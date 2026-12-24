@@ -1417,8 +1417,8 @@ export class FileApacheSslCert extends $kinds.KindObject {
   get createdBy(): string | null;
   /** email. */
   get email(): string | null;
-  /** expiration-date. */
-  get expirationDate(): bigint | null;
+  /** not-after. */
+  get notAfter(): bigint | null;
   /** expiration-string. */
   get expirationString(): string | null;
   /** fingerprint. */
@@ -1762,7 +1762,7 @@ export class FileSslCert extends $kinds.KindObject {
   /** Issuer. The device sets it. */
   get issuer(): string | null;
   /** Expires. Unit: seconds since 1970. The device sets it. */
-  get expirationDate(): bigint | null;
+  get notAfter(): bigint | null;
   /** Key type. Default: `rsa-private`. The device sets it. */
   get keyType(): string | null;
   /** Key size. Unit: bits. The device sets it. */
@@ -1945,8 +1945,8 @@ export class FileSslCertBundleCertificates extends $kinds.KindObject {
   get subject(): string | null;
   /** issuer. The device sets it. */
   get issuer(): string | null;
-  /** expiration-date. The device sets it. */
-  get expirationDate(): bigint | null;
+  /** not-after. The device sets it. */
+  get notAfter(): bigint | null;
   /** key-type. The device sets it. */
   get keyType(): string | null;
   /** certificate-key-size. The device sets it. */
@@ -2171,8 +2171,8 @@ export class FileSystemSslCert extends $kinds.KindObject {
   get createdBy(): string | null;
   /** email. */
   get email(): string | null;
-  /** expiration-date. */
-  get expirationDate(): bigint | null;
+  /** not-after. */
+  get notAfter(): bigint | null;
   /** expiration-string. */
   get expirationString(): string | null;
   /** fingerprint. */

@@ -49,7 +49,7 @@ fn a_type_reads_typed_fields_of_an_observation() -> Result<(), Error> {
     let member: ltm::PoolMembers = members[WEB1];
     assert_eq!(member.ratio()?, Some(2));
     assert_eq!(members[WEB2].ratio()?, Some(3));
-    assert_eq!(member.node()?.as_deref(), Some("/P/web1"));
+    assert_eq!(member.node_name()?.as_deref(), Some("/P/web1"));
     let all = model::all::<ltm::Pool>(&view);
     assert_eq!(all.into_iter().collect::<Vec<_>>(), [(POOL, checkout)]);
     Ok(())
@@ -79,9 +79,9 @@ fn a_field_that_the_load_did_not_read_is_an_error_not_none() -> Result<(), Error
 #[test]
 fn a_type_refuses_an_observation_of_another_kind() -> Result<(), Error> {
     let view = loaded()?;
-    let observation = view.observation(&pool(POOL)).expect("the pool");
-    assert_eq!(code(ltm::Virtual::try_from(observation)), "bigip.view.kind");
-    assert!(ltm::Pool::try_from(observation).is_ok());
+    let object = view.get(&pool(POOL)).expect("the pool");
+    assert_eq!(code(ltm::Virtual::try_from(object)), "bigip.view.kind");
+    assert!(ltm::Pool::try_from(object).is_ok());
     let (_, device) = opened()?;
     let mut tx = device.transaction(None);
     let virtual_key = device.key(ltm::Virtual::KIND, "/P/checkout")?;

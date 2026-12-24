@@ -155,13 +155,17 @@ import io.github.bitwisecook.bigip.model.ltm.ProfileDns
 import io.github.bitwisecook.bigip.model.ltm.ProfileDnsLogging
 import io.github.bitwisecook.bigip.model.ltm.ProfileFasthttp
 import io.github.bitwisecook.bigip.model.ltm.ProfileFastl4
+import io.github.bitwisecook.bigip.model.ltm.ProfileFastl4Edit
 import io.github.bitwisecook.bigip.model.ltm.ProfileFix
 import io.github.bitwisecook.bigip.model.ltm.ProfileFtp
 import io.github.bitwisecook.bigip.model.ltm.ProfileGtp
 import io.github.bitwisecook.bigip.model.ltm.ProfileHtml
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttp
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttp2
+import io.github.bitwisecook.bigip.model.ltm.ProfileHttp2Edit
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttpCompression
+import io.github.bitwisecook.bigip.model.ltm.ProfileHttpCompressionEdit
+import io.github.bitwisecook.bigip.model.ltm.ProfileHttpEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttpProxyConnect
 import io.github.bitwisecook.bigip.model.ltm.ProfileIcap
 import io.github.bitwisecook.bigip.model.ltm.ProfileIlx
@@ -174,6 +178,7 @@ import io.github.bitwisecook.bigip.model.ltm.ProfileNetflow
 import io.github.bitwisecook.bigip.model.ltm.ProfileNtlm
 import io.github.bitwisecook.bigip.model.ltm.ProfileOcspStaplingParams
 import io.github.bitwisecook.bigip.model.ltm.ProfileOneConnect
+import io.github.bitwisecook.bigip.model.ltm.ProfileOneConnectEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfilePcp
 import io.github.bitwisecook.bigip.model.ltm.ProfilePptp
 import io.github.bitwisecook.bigip.model.ltm.ProfileQoe
@@ -196,12 +201,16 @@ import io.github.bitwisecook.bigip.model.ltm.ProfileSplitsessionclient
 import io.github.bitwisecook.bigip.model.ltm.ProfileSplitsessionserver
 import io.github.bitwisecook.bigip.model.ltm.ProfileStatistics
 import io.github.bitwisecook.bigip.model.ltm.ProfileStream
+import io.github.bitwisecook.bigip.model.ltm.ProfileStreamEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileTcp
 import io.github.bitwisecook.bigip.model.ltm.ProfileTcpAnalytics
+import io.github.bitwisecook.bigip.model.ltm.ProfileTcpEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileTftp
 import io.github.bitwisecook.bigip.model.ltm.ProfileTrafficAcceleration
 import io.github.bitwisecook.bigip.model.ltm.ProfileUdp
+import io.github.bitwisecook.bigip.model.ltm.ProfileUdpEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileWebAcceleration
+import io.github.bitwisecook.bigip.model.ltm.ProfileWebAccelerationEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileWebSecurity
 import io.github.bitwisecook.bigip.model.ltm.ProfileWebsocket
 import io.github.bitwisecook.bigip.model.ltm.ProfileXml
@@ -6632,8 +6641,8 @@ val PolicyRulesConditions.major: Boolean?
     get() = major().orElse(null)
 
 /** matches. Default: `equals`. */
-val PolicyRulesConditions.matches: Boolean?
-    get() = matches().orElse(null)
+val PolicyRulesConditions.matchesValue: Boolean?
+    get() = matchesValue().orElse(null)
 
 /** minor. Default: `all`. */
 val PolicyRulesConditions.minor: Boolean?
@@ -8828,6 +8837,250 @@ val ProfileFastl4.tcpWscaleMode: String?
 val ProfileFastl4.timeoutRecovery: String?
     get() = timeoutRecovery().orElse(null)
 
+/** Returns the edit of a `ltm/profile/fastl4` in this transaction. No I/O. */
+fun Transaction.edit(target: ProfileFastl4): ProfileFastl4Edit =
+    edit(target.key(), ::ProfileFastl4Edit)
+
+/** app-service. */
+var ProfileFastl4Edit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** client-timeout. Default: `30`. */
+var ProfileFastl4Edit.clientTimeout: Long
+    get() = writeOnly("client-timeout")
+    set(value) = setClientTimeout(value)
+
+/** defaults-from. */
+var ProfileFastl4Edit.defaultsFrom: String
+    get() = writeOnly("defaults-from")
+    set(value) = setDefaultsFrom(value)
+
+/** description. */
+var ProfileFastl4Edit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** explicit-flow-migration. Default: `disabled`. */
+var ProfileFastl4Edit.explicitFlowMigration: String
+    get() = writeOnly("explicit-flow-migration")
+    set(value) = setExplicitFlowMigration(value)
+
+/** hardware-syn-cookie. Default: `disabled`. */
+var ProfileFastl4Edit.hardwareSynCookie: String
+    get() = writeOnly("hardware-syn-cookie")
+    set(value) = setHardwareSynCookie(value)
+
+/** idle-timeout. Default: `300`. */
+var ProfileFastl4Edit.idleTimeout: String
+    get() = writeOnly("idle-timeout")
+    set(value) = setIdleTimeout(value)
+
+/** ip-df-mode. Default: `preserve`. */
+var ProfileFastl4Edit.ipDfMode: String
+    get() = writeOnly("ip-df-mode")
+    set(value) = setIpDfMode(value)
+
+/** ip-tos-to-client. Default: `65535`. */
+var ProfileFastl4Edit.ipTosToClient: String
+    get() = writeOnly("ip-tos-to-client")
+    set(value) = setIpTosToClient(value)
+
+/** ip-tos-to-server. Default: `65535`. */
+var ProfileFastl4Edit.ipTosToServer: String
+    get() = writeOnly("ip-tos-to-server")
+    set(value) = setIpTosToServer(value)
+
+/** ip-ttl-mode. Default: `decrement`. */
+var ProfileFastl4Edit.ipTtlMode: String
+    get() = writeOnly("ip-ttl-mode")
+    set(value) = setIpTtlMode(value)
+
+/** ip-ttl-v4. Default: `255`. */
+var ProfileFastl4Edit.ipTtlV4: Long
+    get() = writeOnly("ip-ttl-v4")
+    set(value) = setIpTtlV4(value)
+
+/** ip-ttl-v6. Default: `64`. */
+var ProfileFastl4Edit.ipTtlV6: Long
+    get() = writeOnly("ip-ttl-v6")
+    set(value) = setIpTtlV6(value)
+
+/** keep-alive-interval. Default: `0`. */
+var ProfileFastl4Edit.keepAliveInterval: String
+    get() = writeOnly("keep-alive-interval")
+    set(value) = setKeepAliveInterval(value)
+
+/** late-binding. Default: `disabled`. */
+var ProfileFastl4Edit.lateBinding: String
+    get() = writeOnly("late-binding")
+    set(value) = setLateBinding(value)
+
+/** link-qos-to-client. Default: `65535`. */
+var ProfileFastl4Edit.linkQosToClient: String
+    get() = writeOnly("link-qos-to-client")
+    set(value) = setLinkQosToClient(value)
+
+/** link-qos-to-server. Default: `65535`. */
+var ProfileFastl4Edit.linkQosToServer: String
+    get() = writeOnly("link-qos-to-server")
+    set(value) = setLinkQosToServer(value)
+
+/** loose-close. Default: `disabled`. */
+var ProfileFastl4Edit.looseClose: String
+    get() = writeOnly("loose-close")
+    set(value) = setLooseClose(value)
+
+/** loose-initialization. Default: `disabled`. */
+var ProfileFastl4Edit.looseInitialization: String
+    get() = writeOnly("loose-initialization")
+    set(value) = setLooseInitialization(value)
+
+/** mss-override. Default: `0`. */
+var ProfileFastl4Edit.mssOverride: Long
+    get() = writeOnly("mss-override")
+    set(value) = setMssOverride(value)
+
+/** tm-partition. */
+var ProfileFastl4Edit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** priority-to-client. Default: `65535`. */
+var ProfileFastl4Edit.priorityToClient: String
+    get() = writeOnly("priority-to-client")
+    set(value) = setPriorityToClient(value)
+
+/** priority-to-server. Default: `65535`. */
+var ProfileFastl4Edit.priorityToServer: String
+    get() = writeOnly("priority-to-server")
+    set(value) = setPriorityToServer(value)
+
+/** pva-acceleration. Default: `full`. */
+var ProfileFastl4Edit.pvaAcceleration: String
+    get() = writeOnly("pva-acceleration")
+    set(value) = setPvaAcceleration(value)
+
+/** pva-dynamic-client-packets. Default: `1`. */
+var ProfileFastl4Edit.pvaDynamicClientPackets: Long
+    get() = writeOnly("pva-dynamic-client-packets")
+    set(value) = setPvaDynamicClientPackets(value)
+
+/** pva-dynamic-server-packets. Default: `0`. */
+var ProfileFastl4Edit.pvaDynamicServerPackets: Long
+    get() = writeOnly("pva-dynamic-server-packets")
+    set(value) = setPvaDynamicServerPackets(value)
+
+/** pva-flow-aging. Default: `enabled`. */
+var ProfileFastl4Edit.pvaFlowAging: String
+    get() = writeOnly("pva-flow-aging")
+    set(value) = setPvaFlowAging(value)
+
+/** pva-flow-evict. Default: `enabled`. */
+var ProfileFastl4Edit.pvaFlowEvict: String
+    get() = writeOnly("pva-flow-evict")
+    set(value) = setPvaFlowEvict(value)
+
+/** pva-offload-dynamic. Default: `enabled`. */
+var ProfileFastl4Edit.pvaOffloadDynamic: String
+    get() = writeOnly("pva-offload-dynamic")
+    set(value) = setPvaOffloadDynamic(value)
+
+/** pva-offload-state. Default: `embryonic`. */
+var ProfileFastl4Edit.pvaOffloadState: String
+    get() = writeOnly("pva-offload-state")
+    set(value) = setPvaOffloadState(value)
+
+/** reassemble-fragments. Default: `enabled`. */
+var ProfileFastl4Edit.reassembleFragments: String
+    get() = writeOnly("reassemble-fragments")
+    set(value) = setReassembleFragments(value)
+
+/** receive-window-size. */
+var ProfileFastl4Edit.receiveWindowSize: Long
+    get() = writeOnly("receive-window-size")
+    set(value) = setReceiveWindowSize(value)
+
+/** reset-on-timeout. */
+var ProfileFastl4Edit.resetOnTimeout: String
+    get() = writeOnly("reset-on-timeout")
+    set(value) = setResetOnTimeout(value)
+
+/** rtt-from-client. Default: `disabled`. */
+var ProfileFastl4Edit.rttFromClient: String
+    get() = writeOnly("rtt-from-client")
+    set(value) = setRttFromClient(value)
+
+/** rtt-from-server. Default: `disabled`. */
+var ProfileFastl4Edit.rttFromServer: String
+    get() = writeOnly("rtt-from-server")
+    set(value) = setRttFromServer(value)
+
+/** server-sack. Default: `disabled`. */
+var ProfileFastl4Edit.serverSack: String
+    get() = writeOnly("server-sack")
+    set(value) = setServerSack(value)
+
+/** server-timestamp. Default: `disabled`. */
+var ProfileFastl4Edit.serverTimestamp: String
+    get() = writeOnly("server-timestamp")
+    set(value) = setServerTimestamp(value)
+
+/** software-syn-cookie. Default: `disabled`. */
+var ProfileFastl4Edit.softwareSynCookie: String
+    get() = writeOnly("software-syn-cookie")
+    set(value) = setSoftwareSynCookie(value)
+
+/** syn-cookie-enable. Default: `enabled`. */
+var ProfileFastl4Edit.synCookieEnable: String
+    get() = writeOnly("syn-cookie-enable")
+    set(value) = setSynCookieEnable(value)
+
+/** syn-cookie-whitelist. Default: `disabled`. */
+var ProfileFastl4Edit.synCookieWhitelist: String
+    get() = writeOnly("syn-cookie-whitelist")
+    set(value) = setSynCookieWhitelist(value)
+
+/** tcp-close-timeout. Default: `5`. */
+var ProfileFastl4Edit.tcpCloseTimeout: String
+    get() = writeOnly("tcp-close-timeout")
+    set(value) = setTcpCloseTimeout(value)
+
+/** tcp-generate-isn. */
+var ProfileFastl4Edit.tcpGenerateIsn: String
+    get() = writeOnly("tcp-generate-isn")
+    set(value) = setTcpGenerateIsn(value)
+
+/** tcp-handshake-timeout. Default: `5`. */
+var ProfileFastl4Edit.tcpHandshakeTimeout: String
+    get() = writeOnly("tcp-handshake-timeout")
+    set(value) = setTcpHandshakeTimeout(value)
+
+/** tcp-strip-sack. */
+var ProfileFastl4Edit.tcpStripSack: String
+    get() = writeOnly("tcp-strip-sack")
+    set(value) = setTcpStripSack(value)
+
+/** tcp-time-wait-timeout. Default: `0`. */
+var ProfileFastl4Edit.tcpTimeWaitTimeout: Long
+    get() = writeOnly("tcp-time-wait-timeout")
+    set(value) = setTcpTimeWaitTimeout(value)
+
+/** tcp-timestamp-mode. Default: `preserve`. */
+var ProfileFastl4Edit.tcpTimestampMode: String
+    get() = writeOnly("tcp-timestamp-mode")
+    set(value) = setTcpTimestampMode(value)
+
+/** tcp-wscale-mode. Default: `preserve`. */
+var ProfileFastl4Edit.tcpWscaleMode: String
+    get() = writeOnly("tcp-wscale-mode")
+    set(value) = setTcpWscaleMode(value)
+
+/** timeout-recovery. Default: `disconnect`. */
+var ProfileFastl4Edit.timeoutRecovery: String
+    get() = writeOnly("timeout-recovery")
+    set(value) = setTimeoutRecovery(value)
+
 /** app-service. */
 val ProfileFix.appService: String?
     get() = appService().orElse(null)
@@ -9076,6 +9329,139 @@ val ProfileHttp.viaResponse: String?
 val ProfileHttp.xffAlternativeNames: String?
     get() = xffAlternativeNames().orElse(null)
 
+/** Returns the edit of a `ltm/profile/http` in this transaction. No I/O. */
+fun Transaction.edit(target: ProfileHttp): ProfileHttpEdit = edit(target.key(), ::ProfileHttpEdit)
+
+/** accept-xff. Default: `disabled`. */
+var ProfileHttpEdit.acceptXff: String
+    get() = writeOnly("accept-xff")
+    set(value) = setAcceptXff(value)
+
+/** app-service. */
+var ProfileHttpEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** basic-auth-realm. */
+var ProfileHttpEdit.basicAuthRealm: String
+    get() = writeOnly("basic-auth-realm")
+    set(value) = setBasicAuthRealm(value)
+
+/** defaults-from. */
+var ProfileHttpEdit.defaultsFrom: String
+    get() = writeOnly("defaults-from")
+    set(value) = setDefaultsFrom(value)
+
+/** description. */
+var ProfileHttpEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** encrypt-cookie-secret. */
+var ProfileHttpEdit.encryptCookieSecret: String
+    get() = writeOnly("encrypt-cookie-secret")
+    set(value) = setEncryptCookieSecret(value)
+
+/** encrypt-cookies. */
+var ProfileHttpEdit.encryptCookies: String
+    get() = writeOnly("encrypt-cookies")
+    set(value) = setEncryptCookies(value)
+
+/** fallback-host. */
+var ProfileHttpEdit.fallbackHost: String
+    get() = writeOnly("fallback-host")
+    set(value) = setFallbackHost(value)
+
+/** fallback-status-codes. */
+var ProfileHttpEdit.fallbackStatusCodes: String
+    get() = writeOnly("fallback-status-codes")
+    set(value) = setFallbackStatusCodes(value)
+
+/** header-erase. */
+var ProfileHttpEdit.headerErase: String
+    get() = writeOnly("header-erase")
+    set(value) = setHeaderErase(value)
+
+/** header-insert. */
+var ProfileHttpEdit.headerInsert: String
+    get() = writeOnly("header-insert")
+    set(value) = setHeaderInsert(value)
+
+/** insert-xforwarded-for. Default: `disabled`. */
+var ProfileHttpEdit.insertXforwardedFor: String
+    get() = writeOnly("insert-xforwarded-for")
+    set(value) = setInsertXforwardedFor(value)
+
+/** lws-separator. */
+var ProfileHttpEdit.lwsSeparator: String
+    get() = writeOnly("lws-separator")
+    set(value) = setLwsSeparator(value)
+
+/** lws-width. Default: `80`. */
+var ProfileHttpEdit.lwsWidth: Long
+    get() = writeOnly("lws-width")
+    set(value) = setLwsWidth(value)
+
+/** oneconnect-transformations. */
+var ProfileHttpEdit.oneconnectTransformations: String
+    get() = writeOnly("oneconnect-transformations")
+    set(value) = setOneconnectTransformations(value)
+
+/** tm-partition. */
+var ProfileHttpEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** proxy-type. Default: `reverse`. */
+var ProfileHttpEdit.proxyType: String
+    get() = writeOnly("proxy-type")
+    set(value) = setProxyType(value)
+
+/** redirect-rewrite. Default: `none`. */
+var ProfileHttpEdit.redirectRewrite: String
+    get() = writeOnly("redirect-rewrite")
+    set(value) = setRedirectRewrite(value)
+
+/** request-chunking. Default: `preserve`. */
+var ProfileHttpEdit.requestChunking: String
+    get() = writeOnly("request-chunking")
+    set(value) = setRequestChunking(value)
+
+/** response-chunking. Default: `preserve`. */
+var ProfileHttpEdit.responseChunking: String
+    get() = writeOnly("response-chunking")
+    set(value) = setResponseChunking(value)
+
+/** response-headers-permitted. */
+var ProfileHttpEdit.responseHeadersPermitted: String
+    get() = writeOnly("response-headers-permitted")
+    set(value) = setResponseHeadersPermitted(value)
+
+/** server-agent-name. Default: `BigIP`. */
+var ProfileHttpEdit.serverAgentName: String
+    get() = writeOnly("server-agent-name")
+    set(value) = setServerAgentName(value)
+
+/** via-host-name. */
+var ProfileHttpEdit.viaHostName: String
+    get() = writeOnly("via-host-name")
+    set(value) = setViaHostName(value)
+
+/** via-request. Default: `preserve`. */
+var ProfileHttpEdit.viaRequest: String
+    get() = writeOnly("via-request")
+    set(value) = setViaRequest(value)
+
+/** via-response. Default: `preserve`. */
+var ProfileHttpEdit.viaResponse: String
+    get() = writeOnly("via-response")
+    set(value) = setViaResponse(value)
+
+/** xff-alternative-names. */
+var ProfileHttpEdit.xffAlternativeNames: String
+    get() = writeOnly("xff-alternative-names")
+    set(value) = setXffAlternativeNames(value)
+
 /** allow-http-10. */
 val ProfileHttpCompression.allowHttp10: String?
     get() = allowHttp10().orElse(null)
@@ -9164,6 +9550,120 @@ val ProfileHttpCompression.uriInclude: String?
 val ProfileHttpCompression.varyHeader: String?
     get() = varyHeader().orElse(null)
 
+/** Returns the edit of a `ltm/profile/http-compression` in this transaction. No I/O. */
+fun Transaction.edit(target: ProfileHttpCompression): ProfileHttpCompressionEdit =
+    edit(target.key(), ::ProfileHttpCompressionEdit)
+
+/** allow-http-10. */
+var ProfileHttpCompressionEdit.allowHttp10: String
+    get() = writeOnly("allow-http-10")
+    set(value) = setAllowHttp10(value)
+
+/** app-service. */
+var ProfileHttpCompressionEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** browser-workarounds. */
+var ProfileHttpCompressionEdit.browserWorkarounds: String
+    get() = writeOnly("browser-workarounds")
+    set(value) = setBrowserWorkarounds(value)
+
+/** buffer-size. */
+var ProfileHttpCompressionEdit.bufferSize: Long
+    get() = writeOnly("buffer-size")
+    set(value) = setBufferSize(value)
+
+/** content-type-exclude. */
+var ProfileHttpCompressionEdit.contentTypeExclude: String
+    get() = writeOnly("content-type-exclude")
+    set(value) = setContentTypeExclude(value)
+
+/** content-type-include. */
+var ProfileHttpCompressionEdit.contentTypeInclude: String
+    get() = writeOnly("content-type-include")
+    set(value) = setContentTypeInclude(value)
+
+/** cpu-saver. */
+var ProfileHttpCompressionEdit.cpuSaver: String
+    get() = writeOnly("cpu-saver")
+    set(value) = setCpuSaver(value)
+
+/** cpu-saver-high. Default: `90`. */
+var ProfileHttpCompressionEdit.cpuSaverHigh: Long
+    get() = writeOnly("cpu-saver-high")
+    set(value) = setCpuSaverHigh(value)
+
+/** cpu-saver-low. Default: `75`. */
+var ProfileHttpCompressionEdit.cpuSaverLow: Long
+    get() = writeOnly("cpu-saver-low")
+    set(value) = setCpuSaverLow(value)
+
+/** defaults-from. */
+var ProfileHttpCompressionEdit.defaultsFrom: String
+    get() = writeOnly("defaults-from")
+    set(value) = setDefaultsFrom(value)
+
+/** description. */
+var ProfileHttpCompressionEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** gzip-level. */
+var ProfileHttpCompressionEdit.gzipLevel: Long
+    get() = writeOnly("gzip-level")
+    set(value) = setGzipLevel(value)
+
+/** gzip-memory-level. */
+var ProfileHttpCompressionEdit.gzipMemoryLevel: Long
+    get() = writeOnly("gzip-memory-level")
+    set(value) = setGzipMemoryLevel(value)
+
+/** gzip-window-size. */
+var ProfileHttpCompressionEdit.gzipWindowSize: Long
+    get() = writeOnly("gzip-window-size")
+    set(value) = setGzipWindowSize(value)
+
+/** keep-accept-encoding. */
+var ProfileHttpCompressionEdit.keepAcceptEncoding: String
+    get() = writeOnly("keep-accept-encoding")
+    set(value) = setKeepAcceptEncoding(value)
+
+/** method-prefer. Default: `deflate`. */
+var ProfileHttpCompressionEdit.methodPrefer: String
+    get() = writeOnly("method-prefer")
+    set(value) = setMethodPrefer(value)
+
+/** min-size. */
+var ProfileHttpCompressionEdit.minSize: Long
+    get() = writeOnly("min-size")
+    set(value) = setMinSize(value)
+
+/** tm-partition. */
+var ProfileHttpCompressionEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** selective. */
+var ProfileHttpCompressionEdit.selective: String
+    get() = writeOnly("selective")
+    set(value) = setSelective(value)
+
+/** uri-exclude. */
+var ProfileHttpCompressionEdit.uriExclude: String
+    get() = writeOnly("uri-exclude")
+    set(value) = setUriExclude(value)
+
+/** uri-include. */
+var ProfileHttpCompressionEdit.uriInclude: String
+    get() = writeOnly("uri-include")
+    set(value) = setUriInclude(value)
+
+/** vary-header. */
+var ProfileHttpCompressionEdit.varyHeader: String
+    get() = writeOnly("vary-header")
+    set(value) = setVaryHeader(value)
+
 /** app-service. */
 val ProfileHttpProxyConnect.appService: String?
     get() = appService().orElse(null)
@@ -9239,6 +9739,80 @@ val ProfileHttp2.receiveWindow: Long?
 /** write-size. Default: `16384`. */
 val ProfileHttp2.writeSize: Long?
     get() = writeSize().orNull()
+
+/** Returns the edit of a `ltm/profile/http2` in this transaction. No I/O. */
+fun Transaction.edit(target: ProfileHttp2): ProfileHttp2Edit =
+    edit(target.key(), ::ProfileHttp2Edit)
+
+/** activation-modes. Default: `alpn npn`. */
+var ProfileHttp2Edit.activationModes: String
+    get() = writeOnly("activation-modes")
+    set(value) = setActivationModes(value)
+
+/** app-service. */
+var ProfileHttp2Edit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** concurrent-streams-per-connection. Default: `10`. */
+var ProfileHttp2Edit.concurrentStreamsPerConnection: Long
+    get() = writeOnly("concurrent-streams-per-connection")
+    set(value) = setConcurrentStreamsPerConnection(value)
+
+/** connection-idle-timeout. Default: `300`. */
+var ProfileHttp2Edit.connectionIdleTimeout: Long
+    get() = writeOnly("connection-idle-timeout")
+    set(value) = setConnectionIdleTimeout(value)
+
+/** defaults-from. */
+var ProfileHttp2Edit.defaultsFrom: String
+    get() = writeOnly("defaults-from")
+    set(value) = setDefaultsFrom(value)
+
+/** description. */
+var ProfileHttp2Edit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** enforce-tls-requirements. Default: `enabled`. */
+var ProfileHttp2Edit.enforceTlsRequirements: String
+    get() = writeOnly("enforce-tls-requirements")
+    set(value) = setEnforceTlsRequirements(value)
+
+/** frame-size. Default: `2048`. */
+var ProfileHttp2Edit.frameSize: Long
+    get() = writeOnly("frame-size")
+    set(value) = setFrameSize(value)
+
+/** header-table-size. Default: `4096`. */
+var ProfileHttp2Edit.headerTableSize: Long
+    get() = writeOnly("header-table-size")
+    set(value) = setHeaderTableSize(value)
+
+/** insert-header. Default: `disabled`. */
+var ProfileHttp2Edit.insertHeader: String
+    get() = writeOnly("insert-header")
+    set(value) = setInsertHeader(value)
+
+/** insert-header-name. Default: `X-HTTP2-Enabled`. */
+var ProfileHttp2Edit.insertHeaderName: String
+    get() = writeOnly("insert-header-name")
+    set(value) = setInsertHeaderName(value)
+
+/** tm-partition. */
+var ProfileHttp2Edit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** receive-window. Default: `32`. */
+var ProfileHttp2Edit.receiveWindow: Long
+    get() = writeOnly("receive-window")
+    set(value) = setReceiveWindow(value)
+
+/** write-size. Default: `16384`. */
+var ProfileHttp2Edit.writeSize: Long
+    get() = writeOnly("write-size")
+    set(value) = setWriteSize(value)
 
 /** app-service. */
 val ProfileIcap.appService: String?
@@ -9667,6 +10241,65 @@ val ProfileOneConnect.sharePools: String?
 /** source-mask. */
 val ProfileOneConnect.sourceMask: String?
     get() = sourceMask().orElse(null)
+
+/** Returns the edit of a `ltm/profile/one-connect` in this transaction. No I/O. */
+fun Transaction.edit(target: ProfileOneConnect): ProfileOneConnectEdit =
+    edit(target.key(), ::ProfileOneConnectEdit)
+
+/** app-service. */
+var ProfileOneConnectEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** defaults-from. */
+var ProfileOneConnectEdit.defaultsFrom: String
+    get() = writeOnly("defaults-from")
+    set(value) = setDefaultsFrom(value)
+
+/** description. */
+var ProfileOneConnectEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** idle-timeout-override. Default: `0`. */
+var ProfileOneConnectEdit.idleTimeoutOverride: String
+    get() = writeOnly("idle-timeout-override")
+    set(value) = setIdleTimeoutOverride(value)
+
+/** limit-type. Default: `none`. */
+var ProfileOneConnectEdit.limitType: String
+    get() = writeOnly("limit-type")
+    set(value) = setLimitType(value)
+
+/** max-age. Default: `-1`. */
+var ProfileOneConnectEdit.maxAge: Long
+    get() = writeOnly("max-age")
+    set(value) = setMaxAge(value)
+
+/** max-reuse. Default: `-1`. */
+var ProfileOneConnectEdit.maxReuse: Long
+    get() = writeOnly("max-reuse")
+    set(value) = setMaxReuse(value)
+
+/** max-size. Default: `-1`. */
+var ProfileOneConnectEdit.maxSize: Long
+    get() = writeOnly("max-size")
+    set(value) = setMaxSize(value)
+
+/** tm-partition. */
+var ProfileOneConnectEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** share-pools. Default: `disabled`. */
+var ProfileOneConnectEdit.sharePools: String
+    get() = writeOnly("share-pools")
+    set(value) = setSharePools(value)
+
+/** source-mask. */
+var ProfileOneConnectEdit.sourceMask: String
+    get() = writeOnly("source-mask")
+    set(value) = setSourceMask(value)
 
 /** announce-after-failover. Default: `disabled`. */
 val ProfilePcp.announceAfterFailover: String?
@@ -11108,6 +11741,50 @@ val ProfileStream.source: String?
 val ProfileStream.tmTarget: String?
     get() = tmTarget().orElse(null)
 
+/** Returns the edit of a `ltm/profile/stream` in this transaction. No I/O. */
+fun Transaction.edit(target: ProfileStream): ProfileStreamEdit =
+    edit(target.key(), ::ProfileStreamEdit)
+
+/** app-service. */
+var ProfileStreamEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** chunk-size. Default: `4096`. */
+var ProfileStreamEdit.chunkSize: Long
+    get() = writeOnly("chunk-size")
+    set(value) = setChunkSize(value)
+
+/** chunking. Default: `disabled`. */
+var ProfileStreamEdit.chunking: String
+    get() = writeOnly("chunking")
+    set(value) = setChunking(value)
+
+/** defaults-from. */
+var ProfileStreamEdit.defaultsFrom: String
+    get() = writeOnly("defaults-from")
+    set(value) = setDefaultsFrom(value)
+
+/** description. */
+var ProfileStreamEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** tm-partition. */
+var ProfileStreamEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** source. */
+var ProfileStreamEdit.source: String
+    get() = writeOnly("source")
+    set(value) = setSource(value)
+
+/** tm-target. */
+var ProfileStreamEdit.tmTarget: String
+    get() = writeOnly("tm-target")
+    set(value) = setTmTarget(value)
+
 /** abc. Default: `enabled`. */
 val ProfileTcp.abc: String?
     get() = abc().orElse(null)
@@ -11436,6 +12113,419 @@ val ProfileTcp.verifiedAccept: String?
 val ProfileTcp.zeroWindowTimeout: Long?
     get() = zeroWindowTimeout().orNull()
 
+/** Returns the edit of a `ltm/profile/tcp` in this transaction. No I/O. */
+fun Transaction.edit(target: ProfileTcp): ProfileTcpEdit = edit(target.key(), ::ProfileTcpEdit)
+
+/** abc. Default: `enabled`. */
+var ProfileTcpEdit.abc: String
+    get() = writeOnly("abc")
+    set(value) = setAbc(value)
+
+/** ack-on-push. Default: `disabled`. */
+var ProfileTcpEdit.ackOnPush: String
+    get() = writeOnly("ack-on-push")
+    set(value) = setAckOnPush(value)
+
+/** app-service. */
+var ProfileTcpEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** auto-proxy-buffer-size. Default: `disabled`. */
+var ProfileTcpEdit.autoProxyBufferSize: String
+    get() = writeOnly("auto-proxy-buffer-size")
+    set(value) = setAutoProxyBufferSize(value)
+
+/** auto-receive-window-size. Default: `disabled`. */
+var ProfileTcpEdit.autoReceiveWindowSize: String
+    get() = writeOnly("auto-receive-window-size")
+    set(value) = setAutoReceiveWindowSize(value)
+
+/** auto-send-buffer-size. Default: `disabled`. */
+var ProfileTcpEdit.autoSendBufferSize: String
+    get() = writeOnly("auto-send-buffer-size")
+    set(value) = setAutoSendBufferSize(value)
+
+/** close-wait-timeout. */
+var ProfileTcpEdit.closeWaitTimeout: Long
+    get() = writeOnly("close-wait-timeout")
+    set(value) = setCloseWaitTimeout(value)
+
+/** cmetrics-cache. Default: `enabled`. */
+var ProfileTcpEdit.cmetricsCache: String
+    get() = writeOnly("cmetrics-cache")
+    set(value) = setCmetricsCache(value)
+
+/** cmetrics-cache-timeout. Default: `0`. */
+var ProfileTcpEdit.cmetricsCacheTimeout: Long
+    get() = writeOnly("cmetrics-cache-timeout")
+    set(value) = setCmetricsCacheTimeout(value)
+
+/** congestion-control. Default: `new-reno`. */
+var ProfileTcpEdit.congestionControl: String
+    get() = writeOnly("congestion-control")
+    set(value) = setCongestionControl(value)
+
+/** defaults-from. */
+var ProfileTcpEdit.defaultsFrom: String
+    get() = writeOnly("defaults-from")
+    set(value) = setDefaultsFrom(value)
+
+/** deferred-accept. */
+var ProfileTcpEdit.deferredAccept: String
+    get() = writeOnly("deferred-accept")
+    set(value) = setDeferredAccept(value)
+
+/** delay-window-control. Default: `disabled`. */
+var ProfileTcpEdit.delayWindowControl: String
+    get() = writeOnly("delay-window-control")
+    set(value) = setDelayWindowControl(value)
+
+/** delayed-acks. */
+var ProfileTcpEdit.delayedAcks: String
+    get() = writeOnly("delayed-acks")
+    set(value) = setDelayedAcks(value)
+
+/** description. */
+var ProfileTcpEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** dsack. */
+var ProfileTcpEdit.dsack: String
+    get() = writeOnly("dsack")
+    set(value) = setDsack(value)
+
+/** early-retransmit. Default: `disabled`. */
+var ProfileTcpEdit.earlyRetransmit: String
+    get() = writeOnly("early-retransmit")
+    set(value) = setEarlyRetransmit(value)
+
+/** ecn. */
+var ProfileTcpEdit.ecn: String
+    get() = writeOnly("ecn")
+    set(value) = setEcn(value)
+
+/** enhanced-loss-recovery. Default: `disabled`. */
+var ProfileTcpEdit.enhancedLossRecovery: String
+    get() = writeOnly("enhanced-loss-recovery")
+    set(value) = setEnhancedLossRecovery(value)
+
+/** fast-open. Default: `disabled`. */
+var ProfileTcpEdit.fastOpen: String
+    get() = writeOnly("fast-open")
+    set(value) = setFastOpen(value)
+
+/** fast-open-cookie-expiration. Default: `21600`. */
+var ProfileTcpEdit.fastOpenCookieExpiration: Long
+    get() = writeOnly("fast-open-cookie-expiration")
+    set(value) = setFastOpenCookieExpiration(value)
+
+/** fin-wait-2-timeout. Default: `300`. */
+var ProfileTcpEdit.finWait2Timeout: Long
+    get() = writeOnly("fin-wait-2-timeout")
+    set(value) = setFinWait2Timeout(value)
+
+/** fin-wait-timeout. */
+var ProfileTcpEdit.finWaitTimeout: Long
+    get() = writeOnly("fin-wait-timeout")
+    set(value) = setFinWaitTimeout(value)
+
+/** hardware-syn-cookie. Default: `enabled`. */
+var ProfileTcpEdit.hardwareSynCookie: String
+    get() = writeOnly("hardware-syn-cookie")
+    set(value) = setHardwareSynCookie(value)
+
+/** idle-timeout. Default: `300`. */
+var ProfileTcpEdit.idleTimeout: Long
+    get() = writeOnly("idle-timeout")
+    set(value) = setIdleTimeout(value)
+
+/** init-cwnd. Default: `0`. */
+var ProfileTcpEdit.initCwnd: Long
+    get() = writeOnly("init-cwnd")
+    set(value) = setInitCwnd(value)
+
+/** init-rwnd. Default: `0`. */
+var ProfileTcpEdit.initRwnd: Long
+    get() = writeOnly("init-rwnd")
+    set(value) = setInitRwnd(value)
+
+/** ip-df-mode. Default: `pmtu`. */
+var ProfileTcpEdit.ipDfMode: String
+    get() = writeOnly("ip-df-mode")
+    set(value) = setIpDfMode(value)
+
+/** ip-tos-to-client. Default: `0`. */
+var ProfileTcpEdit.ipTosToClient: String
+    get() = writeOnly("ip-tos-to-client")
+    set(value) = setIpTosToClient(value)
+
+/** ip-ttl-mode. Default: `proxy`. */
+var ProfileTcpEdit.ipTtlMode: String
+    get() = writeOnly("ip-ttl-mode")
+    set(value) = setIpTtlMode(value)
+
+/** ip-ttl-v4. Default: `255`. */
+var ProfileTcpEdit.ipTtlV4: Long
+    get() = writeOnly("ip-ttl-v4")
+    set(value) = setIpTtlV4(value)
+
+/** ip-ttl-v6. Default: `64`. */
+var ProfileTcpEdit.ipTtlV6: Long
+    get() = writeOnly("ip-ttl-v6")
+    set(value) = setIpTtlV6(value)
+
+/** keep-alive-interval. */
+var ProfileTcpEdit.keepAliveInterval: Long
+    get() = writeOnly("keep-alive-interval")
+    set(value) = setKeepAliveInterval(value)
+
+/** limited-transmit. Default: `enabled`. */
+var ProfileTcpEdit.limitedTransmit: String
+    get() = writeOnly("limited-transmit")
+    set(value) = setLimitedTransmit(value)
+
+/** link-qos-to-client. Default: `0`. */
+var ProfileTcpEdit.linkQosToClient: String
+    get() = writeOnly("link-qos-to-client")
+    set(value) = setLinkQosToClient(value)
+
+/** max-retrans. */
+var ProfileTcpEdit.maxRetrans: Long
+    get() = writeOnly("max-retrans")
+    set(value) = setMaxRetrans(value)
+
+/** max-segment-size. Default: `1460`. */
+var ProfileTcpEdit.maxSegmentSize: Long
+    get() = writeOnly("max-segment-size")
+    set(value) = setMaxSegmentSize(value)
+
+/** md5-signature. Default: `disabled`. */
+var ProfileTcpEdit.md5Signature: String
+    get() = writeOnly("md5-signature")
+    set(value) = setMd5Signature(value)
+
+/** md5-signature-passphrase. */
+var ProfileTcpEdit.md5SignaturePassphrase: String
+    get() = writeOnly("md5-signature-passphrase")
+    set(value) = setMd5SignaturePassphrase(value)
+
+/** minimum-rto. Default: `0`. */
+var ProfileTcpEdit.minimumRto: Long
+    get() = writeOnly("minimum-rto")
+    set(value) = setMinimumRto(value)
+
+/** mptcp. Default: `disabled`. */
+var ProfileTcpEdit.mptcp: String
+    get() = writeOnly("mptcp")
+    set(value) = setMptcp(value)
+
+/** mptcp-csum. Default: `disabled`. */
+var ProfileTcpEdit.mptcpCsum: String
+    get() = writeOnly("mptcp-csum")
+    set(value) = setMptcpCsum(value)
+
+/** mptcp-csum-verify. Default: `disabled`. */
+var ProfileTcpEdit.mptcpCsumVerify: String
+    get() = writeOnly("mptcp-csum-verify")
+    set(value) = setMptcpCsumVerify(value)
+
+/** mptcp-debug. Default: `disabled`. */
+var ProfileTcpEdit.mptcpDebug: String
+    get() = writeOnly("mptcp-debug")
+    set(value) = setMptcpDebug(value)
+
+/** mptcp-fallback. Default: `reset`. */
+var ProfileTcpEdit.mptcpFallback: String
+    get() = writeOnly("mptcp-fallback")
+    set(value) = setMptcpFallback(value)
+
+/** mptcp-fastjoin. Default: `disabled`. */
+var ProfileTcpEdit.mptcpFastjoin: String
+    get() = writeOnly("mptcp-fastjoin")
+    set(value) = setMptcpFastjoin(value)
+
+/** mptcp-idle-timeout. Default: `300`. */
+var ProfileTcpEdit.mptcpIdleTimeout: Long
+    get() = writeOnly("mptcp-idle-timeout")
+    set(value) = setMptcpIdleTimeout(value)
+
+/** mptcp-join-max. Default: `5`. */
+var ProfileTcpEdit.mptcpJoinMax: Long
+    get() = writeOnly("mptcp-join-max")
+    set(value) = setMptcpJoinMax(value)
+
+/** mptcp-makeafterbreak. Default: `disabled`. */
+var ProfileTcpEdit.mptcpMakeafterbreak: String
+    get() = writeOnly("mptcp-makeafterbreak")
+    set(value) = setMptcpMakeafterbreak(value)
+
+/** mptcp-nojoindssack. Default: `disabled`. */
+var ProfileTcpEdit.mptcpNojoindssack: String
+    get() = writeOnly("mptcp-nojoindssack")
+    set(value) = setMptcpNojoindssack(value)
+
+/** mptcp-rtomax. Default: `5`. */
+var ProfileTcpEdit.mptcpRtomax: Long
+    get() = writeOnly("mptcp-rtomax")
+    set(value) = setMptcpRtomax(value)
+
+/** mptcp-rxmitmin. Default: `1000`. */
+var ProfileTcpEdit.mptcpRxmitmin: Long
+    get() = writeOnly("mptcp-rxmitmin")
+    set(value) = setMptcpRxmitmin(value)
+
+/** mptcp-subflowmax. Default: `6`. */
+var ProfileTcpEdit.mptcpSubflowmax: Long
+    get() = writeOnly("mptcp-subflowmax")
+    set(value) = setMptcpSubflowmax(value)
+
+/** mptcp-timeout. Default: `3600`. */
+var ProfileTcpEdit.mptcpTimeout: Long
+    get() = writeOnly("mptcp-timeout")
+    set(value) = setMptcpTimeout(value)
+
+/** nagle. Default: `disabled`. */
+var ProfileTcpEdit.nagle: String
+    get() = writeOnly("nagle")
+    set(value) = setNagle(value)
+
+/** tm-partition. */
+var ProfileTcpEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** pkt-loss-ignore-burst. Default: `0`. */
+var ProfileTcpEdit.pktLossIgnoreBurst: Long
+    get() = writeOnly("pkt-loss-ignore-burst")
+    set(value) = setPktLossIgnoreBurst(value)
+
+/** pkt-loss-ignore-rate. Default: `0`. */
+var ProfileTcpEdit.pktLossIgnoreRate: Long
+    get() = writeOnly("pkt-loss-ignore-rate")
+    set(value) = setPktLossIgnoreRate(value)
+
+/** proxy-buffer-high. Default: `16384`. */
+var ProfileTcpEdit.proxyBufferHigh: Long
+    get() = writeOnly("proxy-buffer-high")
+    set(value) = setProxyBufferHigh(value)
+
+/** proxy-buffer-low. Default: `4096`. */
+var ProfileTcpEdit.proxyBufferLow: Long
+    get() = writeOnly("proxy-buffer-low")
+    set(value) = setProxyBufferLow(value)
+
+/** proxy-mss. Default: `enabled`. */
+var ProfileTcpEdit.proxyMss: String
+    get() = writeOnly("proxy-mss")
+    set(value) = setProxyMss(value)
+
+/** proxy-options. Default: `enabled`. */
+var ProfileTcpEdit.proxyOptions: String
+    get() = writeOnly("proxy-options")
+    set(value) = setProxyOptions(value)
+
+/** rate-pace. Default: `disabled`. */
+var ProfileTcpEdit.ratePace: String
+    get() = writeOnly("rate-pace")
+    set(value) = setRatePace(value)
+
+/** rate-pace-max-rate. Default: `0`. */
+var ProfileTcpEdit.ratePaceMaxRate: Long
+    get() = writeOnly("rate-pace-max-rate")
+    set(value) = setRatePaceMaxRate(value)
+
+/** receive-window-size. Default: `65535`. */
+var ProfileTcpEdit.receiveWindowSize: Long
+    get() = writeOnly("receive-window-size")
+    set(value) = setReceiveWindowSize(value)
+
+/** reset-on-timeout. */
+var ProfileTcpEdit.resetOnTimeout: String
+    get() = writeOnly("reset-on-timeout")
+    set(value) = setResetOnTimeout(value)
+
+/** rexmt-thresh. Default: `3`. */
+var ProfileTcpEdit.rexmtThresh: Long
+    get() = writeOnly("rexmt-thresh")
+    set(value) = setRexmtThresh(value)
+
+/** selective-acks. */
+var ProfileTcpEdit.selectiveAcks: String
+    get() = writeOnly("selective-acks")
+    set(value) = setSelectiveAcks(value)
+
+/** selective-nack. Default: `disabled`. */
+var ProfileTcpEdit.selectiveNack: String
+    get() = writeOnly("selective-nack")
+    set(value) = setSelectiveNack(value)
+
+/** send-buffer-size. Default: `65535`. */
+var ProfileTcpEdit.sendBufferSize: Long
+    get() = writeOnly("send-buffer-size")
+    set(value) = setSendBufferSize(value)
+
+/** slow-start. Default: `enabled`. */
+var ProfileTcpEdit.slowStart: String
+    get() = writeOnly("slow-start")
+    set(value) = setSlowStart(value)
+
+/** syn-cookie-enable. Default: `enabled`. */
+var ProfileTcpEdit.synCookieEnable: String
+    get() = writeOnly("syn-cookie-enable")
+    set(value) = setSynCookieEnable(value)
+
+/** syn-cookie-whitelist. Default: `disabled`. */
+var ProfileTcpEdit.synCookieWhitelist: String
+    get() = writeOnly("syn-cookie-whitelist")
+    set(value) = setSynCookieWhitelist(value)
+
+/** syn-max-retrans. */
+var ProfileTcpEdit.synMaxRetrans: Long
+    get() = writeOnly("syn-max-retrans")
+    set(value) = setSynMaxRetrans(value)
+
+/** syn-rto-base. Default: `0`. */
+var ProfileTcpEdit.synRtoBase: Long
+    get() = writeOnly("syn-rto-base")
+    set(value) = setSynRtoBase(value)
+
+/** tail-loss-probe. Default: `disabled`. */
+var ProfileTcpEdit.tailLossProbe: String
+    get() = writeOnly("tail-loss-probe")
+    set(value) = setTailLossProbe(value)
+
+/** tcp-options. */
+var ProfileTcpEdit.tcpOptions: String
+    get() = writeOnly("tcp-options")
+    set(value) = setTcpOptions(value)
+
+/** time-wait-recycle. */
+var ProfileTcpEdit.timeWaitRecycle: String
+    get() = writeOnly("time-wait-recycle")
+    set(value) = setTimeWaitRecycle(value)
+
+/** time-wait-timeout. Default: `2000`. */
+var ProfileTcpEdit.timeWaitTimeout: String
+    get() = writeOnly("time-wait-timeout")
+    set(value) = setTimeWaitTimeout(value)
+
+/** timestamps. Default: `enabled`. */
+var ProfileTcpEdit.timestamps: String
+    get() = writeOnly("timestamps")
+    set(value) = setTimestamps(value)
+
+/** verified-accept. Default: `disabled`. */
+var ProfileTcpEdit.verifiedAccept: String
+    get() = writeOnly("verified-accept")
+    set(value) = setVerifiedAccept(value)
+
+/** zero-window-timeout. Default: `20000`. */
+var ProfileTcpEdit.zeroWindowTimeout: Long
+    get() = writeOnly("zero-window-timeout")
+    set(value) = setZeroWindowTimeout(value)
+
 /** app-service. */
 val ProfileTcpAnalytics.appService: String?
     get() = appService().orElse(null)
@@ -11628,6 +12718,94 @@ val ProfileUdp.tmPartition: String?
 val ProfileUdp.proxyMss: String?
     get() = proxyMss().orElse(null)
 
+/** Returns the edit of a `ltm/profile/udp` in this transaction. No I/O. */
+fun Transaction.edit(target: ProfileUdp): ProfileUdpEdit = edit(target.key(), ::ProfileUdpEdit)
+
+/** allow-no-payload. Default: `disabled`. */
+var ProfileUdpEdit.allowNoPayload: String
+    get() = writeOnly("allow-no-payload")
+    set(value) = setAllowNoPayload(value)
+
+/** app-service. */
+var ProfileUdpEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** buffer-max-bytes. Default: `655350`. */
+var ProfileUdpEdit.bufferMaxBytes: Long
+    get() = writeOnly("buffer-max-bytes")
+    set(value) = setBufferMaxBytes(value)
+
+/** buffer-max-packets. Default: `0`. */
+var ProfileUdpEdit.bufferMaxPackets: Long
+    get() = writeOnly("buffer-max-packets")
+    set(value) = setBufferMaxPackets(value)
+
+/** datagram-load-balancing. Default: `disabled`. */
+var ProfileUdpEdit.datagramLoadBalancing: String
+    get() = writeOnly("datagram-load-balancing")
+    set(value) = setDatagramLoadBalancing(value)
+
+/** defaults-from. */
+var ProfileUdpEdit.defaultsFrom: String
+    get() = writeOnly("defaults-from")
+    set(value) = setDefaultsFrom(value)
+
+/** description. */
+var ProfileUdpEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** idle-timeout. Default: `60`. */
+var ProfileUdpEdit.idleTimeout: String
+    get() = writeOnly("idle-timeout")
+    set(value) = setIdleTimeout(value)
+
+/** ip-df-mode. Default: `pmtu`. */
+var ProfileUdpEdit.ipDfMode: String
+    get() = writeOnly("ip-df-mode")
+    set(value) = setIpDfMode(value)
+
+/** ip-tos-to-client. Default: `0`. */
+var ProfileUdpEdit.ipTosToClient: String
+    get() = writeOnly("ip-tos-to-client")
+    set(value) = setIpTosToClient(value)
+
+/** ip-ttl-mode. Default: `proxy`. */
+var ProfileUdpEdit.ipTtlMode: String
+    get() = writeOnly("ip-ttl-mode")
+    set(value) = setIpTtlMode(value)
+
+/** ip-ttl-v4. Default: `255`. */
+var ProfileUdpEdit.ipTtlV4: Long
+    get() = writeOnly("ip-ttl-v4")
+    set(value) = setIpTtlV4(value)
+
+/** ip-ttl-v6. Default: `64`. */
+var ProfileUdpEdit.ipTtlV6: Long
+    get() = writeOnly("ip-ttl-v6")
+    set(value) = setIpTtlV6(value)
+
+/** link-qos-to-client. Default: `0`. */
+var ProfileUdpEdit.linkQosToClient: String
+    get() = writeOnly("link-qos-to-client")
+    set(value) = setLinkQosToClient(value)
+
+/** no-checksum. Default: `disabled`. */
+var ProfileUdpEdit.noChecksum: String
+    get() = writeOnly("no-checksum")
+    set(value) = setNoChecksum(value)
+
+/** tm-partition. */
+var ProfileUdpEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** proxy-mss. */
+var ProfileUdpEdit.proxyMss: String
+    get() = writeOnly("proxy-mss")
+    set(value) = setProxyMss(value)
+
 /** app-service. */
 val ProfileWebAcceleration.appService: String?
     get() = appService().orElse(null)
@@ -11695,6 +12873,95 @@ val ProfileWebAcceleration.metadataCacheMaxSize: Long?
 /** tm-partition. */
 val ProfileWebAcceleration.tmPartition: String?
     get() = tmPartition().orElse(null)
+
+/** Returns the edit of a `ltm/profile/web-acceleration` in this transaction. No I/O. */
+fun Transaction.edit(target: ProfileWebAcceleration): ProfileWebAccelerationEdit =
+    edit(target.key(), ::ProfileWebAccelerationEdit)
+
+/** app-service. */
+var ProfileWebAccelerationEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** applications. */
+var ProfileWebAccelerationEdit.applications: String
+    get() = writeOnly("applications")
+    set(value) = setApplications(value)
+
+/** cache-aging-rate. */
+var ProfileWebAccelerationEdit.cacheAgingRate: Long
+    get() = writeOnly("cache-aging-rate")
+    set(value) = setCacheAgingRate(value)
+
+/** cache-client-cache-control-mode. Default: `none`. */
+var ProfileWebAccelerationEdit.cacheClientCacheControlMode: String
+    get() = writeOnly("cache-client-cache-control-mode")
+    set(value) = setCacheClientCacheControlMode(value)
+
+/** cache-insert-age-header. Default: `disabled`. */
+var ProfileWebAccelerationEdit.cacheInsertAgeHeader: String
+    get() = writeOnly("cache-insert-age-header")
+    set(value) = setCacheInsertAgeHeader(value)
+
+/** cache-max-age. */
+var ProfileWebAccelerationEdit.cacheMaxAge: Long
+    get() = writeOnly("cache-max-age")
+    set(value) = setCacheMaxAge(value)
+
+/** cache-max-entries. */
+var ProfileWebAccelerationEdit.cacheMaxEntries: Long
+    get() = writeOnly("cache-max-entries")
+    set(value) = setCacheMaxEntries(value)
+
+/** cache-object-max-size. */
+var ProfileWebAccelerationEdit.cacheObjectMaxSize: Long
+    get() = writeOnly("cache-object-max-size")
+    set(value) = setCacheObjectMaxSize(value)
+
+/** cache-object-min-size. */
+var ProfileWebAccelerationEdit.cacheObjectMinSize: Long
+    get() = writeOnly("cache-object-min-size")
+    set(value) = setCacheObjectMinSize(value)
+
+/** cache-size. */
+var ProfileWebAccelerationEdit.cacheSize: Long
+    get() = writeOnly("cache-size")
+    set(value) = setCacheSize(value)
+
+/** cache-uri-exclude. */
+var ProfileWebAccelerationEdit.cacheUriExclude: String
+    get() = writeOnly("cache-uri-exclude")
+    set(value) = setCacheUriExclude(value)
+
+/** cache-uri-include. */
+var ProfileWebAccelerationEdit.cacheUriInclude: String
+    get() = writeOnly("cache-uri-include")
+    set(value) = setCacheUriInclude(value)
+
+/** cache-uri-include-override. */
+var ProfileWebAccelerationEdit.cacheUriIncludeOverride: String
+    get() = writeOnly("cache-uri-include-override")
+    set(value) = setCacheUriIncludeOverride(value)
+
+/** cache-uri-pinned. */
+var ProfileWebAccelerationEdit.cacheUriPinned: String
+    get() = writeOnly("cache-uri-pinned")
+    set(value) = setCacheUriPinned(value)
+
+/** defaults-from. */
+var ProfileWebAccelerationEdit.defaultsFrom: String
+    get() = writeOnly("defaults-from")
+    set(value) = setDefaultsFrom(value)
+
+/** metadata-cache-max-size. Default: `25`. */
+var ProfileWebAccelerationEdit.metadataCacheMaxSize: Long
+    get() = writeOnly("metadata-cache-max-size")
+    set(value) = setMetadataCacheMaxSize(value)
+
+/** tm-partition. */
+var ProfileWebAccelerationEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
 
 /** defaults-from. */
 val ProfileWebSecurity.defaultsFrom: String?

@@ -95,6 +95,14 @@ tar = "0.4"
 name = "loaded_views"
 required-features = ["model-cli", "model-gtm", "model-ltm"]
 
+[[example]]
+name = "certificate_path"
+required-features = ["model-ltm", "model-sys"]
+
+[[test]]
+name = "certificate_path"
+required-features = ["model-ltm", "model-sys"]
+
 [[test]]
 name = "model"
 required-features = ["model-ltm"]

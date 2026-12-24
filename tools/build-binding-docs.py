@@ -93,6 +93,7 @@ EXAMPLE_FILES = {
              "crates/control/examples/pool_members.rs",
              "crates/control/examples/monitor_timing.rs",
              "crates/control/examples/virtual_configuration.rs",
+             "crates/control/examples/certificate_path.rs",
              "crates/control/examples/objects.rs",
              "fixtures/archive-objects.scf"),
     "ruby": ("bindings/ruby/examples/model/endpoint.rb", "bindings/ruby/examples/model/monitor_policy.rb",

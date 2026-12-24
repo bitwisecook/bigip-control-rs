@@ -169,14 +169,19 @@ pub struct Field {
     /// The name in an observation and in an edit, such as `default-pool`.
     pub id: Box<str>,
     /// The catalogue name, which gives the names in each language. It is the
-    /// `id`, except for source code: the kind names it, such as `definition`,
-    /// and each observation has it as `code`.
+    /// `id`, except for source code and for the end of the validity of a
+    /// certificate. The kind names its code, such as `definition`, and each
+    /// observation has it as `code`.
     pub label: Box<str>,
     /// The form.
     pub form: Form,
     /// The kinds that a link can name, or the kind of the parts. A family,
     /// such as `ltm/profile/*`, is here as each of its kinds.
     pub to: Vec<Box<str>>,
+    /// The link of each part to the object that it is named after, such as the
+    /// `profile` of an entry in the profiles of a virtual server. A class then
+    /// gives the profiles themselves, and has the entries with its links.
+    pub through: Option<Box<str>>,
     /// The words that the field accepts, such as `indefinite` beside an
     /// integer.
     pub words: Words,
@@ -207,6 +212,7 @@ impl Field {
             label: name.into(),
             form,
             to: vec![],
+            through: None,
             words: Words::default(),
             default: None,
             display: None,
@@ -233,7 +239,7 @@ impl Field {
             Planned::Monitors(to) => (Form::Monitors, to),
             Planned::Parts(to) => (Form::Parts, std::slice::from_ref(to)),
         };
-        let to: Vec<Box<str>> = to.iter().map(|kind| kind.as_str().into()).collect();
+        let to: Vec<Box<str>> = to.iter().map(|kind| kind.path().into()).collect();
         let known: Vec<Box<str>> = field.keywords.iter().map(|word| (**word).into()).collect();
         Self {
             to: family(&to, kinds),
@@ -245,7 +251,7 @@ impl Field {
         }
     }
 
-    fn of(entry: &FieldEntry, kinds: &BTreeSet<&str>) -> Option<Self> {
+    fn of(kind: &str, entry: &FieldEntry, kinds: &BTreeSet<&str>) -> Option<Self> {
         if entry.name.starts_with('/') || *entry.name == *NAMELESS {
             return None;
         }
@@ -256,9 +262,10 @@ impl Field {
             } else {
                 entry.name.clone()
             },
-            label: entry.name.clone(),
+            label: label(kind, &entry.name).into(),
             form,
             to: family(&entry.to, kinds),
+            through: None,
             words: Words::of(form, entry.keywords.clone(), entry.default.as_deref()),
             default: entry.default.clone(),
             display: entry.display.clone(),
@@ -343,7 +350,7 @@ impl Kind {
         let mut fields: Vec<Field> = entry
             .fields
             .iter()
-            .filter_map(|field| Field::of(field, kinds))
+            .filter_map(|field| Field::of(&entry.id, field, kinds))
             .collect();
         if let Some(schema) = bigip_adaptor::schema().get(&bigip_object::Kind::new(&entry.id)) {
             add_planned(&mut fields, schema, kinds);
@@ -423,13 +430,21 @@ impl Kind {
     }
 }
 
-/// Adds the fields that the core reads and the catalogue does not have, such as
-/// the address translation of a virtual server.
+/// Adds the fields that the core reads and the catalogue does not have, and the
+/// links that the catalogue has only as text, such as the address translation of
+/// a virtual server.
 fn add_planned(fields: &mut Vec<Field>, schema: &KindSchema, kinds: &BTreeSet<&str>) {
-    for planned in &schema.fields {
-        let known = fields.iter().any(|field| *field.id == *planned.name);
-        if !known && *planned.name != *NAMELESS {
-            fields.push(Field::planned(planned, kinds));
+    for planned in schema.fields.iter().filter(|f| *f.name != *NAMELESS) {
+        let planned = Field::planned(planned, kinds);
+        let link = matches!(planned.form, Form::Link | Form::Links);
+        match fields.iter_mut().find(|field| field.id == planned.id) {
+            None => fields.push(planned),
+            Some(field) if link && field.form == Form::Text => {
+                field.form = planned.form;
+                field.to = planned.to;
+                field.words = planned.words;
+            }
+            Some(_) => {}
         }
     }
 }
@@ -443,6 +458,10 @@ fn add_entries(fields: &mut Vec<Field>, kind: &str, kinds: &BTreeSet<&str>) {
             continue;
         }
         let mut parts = Field::new(name, Form::Parts);
+        parts.through = bigip_adaptor::schema()
+            .get(&bigip_object::Kind::new(&part))
+            .and_then(bigip_adaptor::linked)
+            .map(|link| (*link.name).into());
         parts.to = vec![part];
         match fields.iter_mut().find(|field| *field.id == *name) {
             Some(field) => {
@@ -452,6 +471,15 @@ fn add_entries(fields: &mut Vec<Field>, kind: &str, kinds: &BTreeSet<&str>) {
             }
             None => fields.push(parts),
         }
+    }
+}
+
+/// The name that a field has in every language. The end of the validity of a
+/// certificate has the X.509 name, as its start has.
+fn label<'n>(kind: &str, name: &'n str) -> &'n str {
+    match name {
+        "expiration-date" if kind.contains("ssl-cert") => "not-after",
+        _ => name,
     }
 }
 
@@ -495,6 +523,12 @@ impl Module {
 #[must_use]
 pub fn module_name(language: Language, module: &str) -> String {
     names::module(language, module)
+}
+
+/// The class name of a path in a language, as a kind of that path has it.
+#[must_use]
+pub fn class_name(language: Language, path: &str) -> String {
+    names::class(language, path)
 }
 
 /// The interface of every kind in the catalogue.

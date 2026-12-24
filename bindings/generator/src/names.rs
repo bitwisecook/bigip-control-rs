@@ -195,7 +195,6 @@ fn runtime(language: Language, name: &str) -> bool {
 /// The members of a generated class. A field with one of these names, without
 /// case and `_`, gets a suffix. The names are in snake case, and take the case of each language.
 const MEMBERS: &[&str] = &[
-    "key",
     "kind",
     "name",
     "parent",
@@ -205,7 +204,20 @@ const MEMBERS: &[&str] = &[
     "parts",
     "access",
     "field_state",
+    "links",
+    "used_by",
+    "matches",
 ];
+
+/// The member that names an object. A certificate entry has a field `key`, and
+/// `entry.key` must be that key, so the member has another name.
+const fn reference(language: Language) -> &'static str {
+    match language {
+        // `ref` is a reserved word.
+        Language::Rust => "object_ref",
+        _ => "key",
+    }
+}
 
 /// Members that a language gives every object, which a field must not hide.
 /// Names with a leading `_`, such as `__proto__` or `__class__`, are not here:
@@ -534,6 +546,7 @@ pub(crate) fn field(language: Language, id: &str) -> String {
 pub(crate) fn members(language: Language) -> Vec<String> {
     MEMBERS
         .iter()
+        .chain([&reference(language)])
         .map(|m| cased(language.case(), m))
         .chain(language_members(language).iter().map(|m| (*m).to_owned()))
         .collect()

@@ -38,14 +38,18 @@
 //! value never looks empty. A value that does not fit the field gives
 //! `bigip.view.not-recognised`.
 
+mod link;
 mod runtime;
+#[cfg(feature = "model-sys")]
+mod tls;
 
 pub use bigip_object::{Address, Endpoint};
+pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};
 pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};
 
 /// The digest of the compiled catalogue that the types come from.
 pub const CATALOGUE: &str =
-    "sha256:99c6b02f9ef0907920b674d37a4dd59b95e0756de9ba718db217de65b5bb4ec3";
+    "sha256:f92ac70015316ddffc75abfaf7ab755e090a50c4d4e9bc13be275efbe27c187b";
 
 /// The modules of the catalogue, each with the feature `model-<module>`.
 pub const MODULES: &[&str] = &[

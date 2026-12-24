@@ -150,3 +150,49 @@ name = "public-key"
 form = "text"
 device = true
 display = "Digest of the public key"
+
+# The base profiles that a virtual server often has. A source that has only the
+# name of one still gives its kind.
+[[kind]]
+id = "ltm/profile/client-ssl"
+supplied-names = ["/Common/clientssl"]
+
+[[kind]]
+id = "ltm/profile/server-ssl"
+supplied-names = ["/Common/serverssl"]
+
+[[kind]]
+id = "ltm/profile/tcp"
+supplied-names = ["/Common/f5-tcp-lan", "/Common/f5-tcp-mobile", "/Common/f5-tcp-progressive", "/Common/f5-tcp-wan", "/Common/tcp", "/Common/tcp-lan-optimized", "/Common/tcp-mobile-optimized", "/Common/tcp-wan-optimized"]
+
+[[kind]]
+id = "ltm/profile/fastl4"
+supplied-names = ["/Common/fastL4"]
+
+[[kind]]
+id = "ltm/profile/http"
+supplied-names = ["/Common/http"]
+
+[[kind]]
+id = "ltm/profile/http2"
+supplied-names = ["/Common/http2"]
+
+[[kind]]
+id = "ltm/profile/http-compression"
+supplied-names = ["/Common/httpcompression"]
+
+[[kind]]
+id = "ltm/profile/one-connect"
+supplied-names = ["/Common/oneconnect"]
+
+[[kind]]
+id = "ltm/profile/stream"
+supplied-names = ["/Common/stream"]
+
+[[kind]]
+id = "ltm/profile/udp"
+supplied-names = ["/Common/udp"]
+
+[[kind]]
+id = "ltm/profile/web-acceleration"
+supplied-names = ["/Common/webacceleration"]

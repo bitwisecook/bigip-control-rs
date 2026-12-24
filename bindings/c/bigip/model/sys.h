@@ -4693,10 +4693,10 @@ bigip_sys_file_apache_ssl_cert_get_email(bigip_sys_file_apache_ssl_cert object,
                                          const char **value) {
     return bigip_model_text(object.observation, "email", value);
 }
-/** expiration-date. */
+/** not-after. */
 static inline bigip_got
-bigip_sys_file_apache_ssl_cert_get_expiration_date(bigip_sys_file_apache_ssl_cert object,
-                                                   int64_t *value) {
+bigip_sys_file_apache_ssl_cert_get_not_after(bigip_sys_file_apache_ssl_cert object,
+                                             int64_t *value) {
     return bigip_model_integer(object.observation, "expiration-date", value);
 }
 /** expiration-string. */
@@ -5491,8 +5491,8 @@ static inline bigip_got bigip_sys_file_ssl_cert_get_issuer(bigip_sys_file_ssl_ce
     return bigip_model_text(object.observation, "issuer", value);
 }
 /** Expires. Unit: seconds since 1970. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_get_expiration_date(bigip_sys_file_ssl_cert object,
-                                                                    int64_t *value) {
+static inline bigip_got bigip_sys_file_ssl_cert_get_not_after(bigip_sys_file_ssl_cert object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "expiration-date", value);
 }
 /** Key type. Default: `rsa-private`. The device sets it. */
@@ -5913,8 +5913,8 @@ static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_issuer(
     bigip_sys_file_ssl_cert_bundle_certificates object, const char **value) {
     return bigip_model_text(object.observation, "issuer", value);
 }
-/** expiration-date. The device sets it. */
-static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_expiration_date(
+/** not-after. The device sets it. */
+static inline bigip_got bigip_sys_file_ssl_cert_bundle_certificates_get_not_after(
     bigip_sys_file_ssl_cert_bundle_certificates object, int64_t *value) {
     return bigip_model_integer(object.observation, "expiration-date", value);
 }
@@ -6387,10 +6387,10 @@ bigip_sys_file_system_ssl_cert_get_email(bigip_sys_file_system_ssl_cert object,
                                          const char **value) {
     return bigip_model_text(object.observation, "email", value);
 }
-/** expiration-date. */
+/** not-after. */
 static inline bigip_got
-bigip_sys_file_system_ssl_cert_get_expiration_date(bigip_sys_file_system_ssl_cert object,
-                                                   int64_t *value) {
+bigip_sys_file_system_ssl_cert_get_not_after(bigip_sys_file_system_ssl_cert object,
+                                             int64_t *value) {
     return bigip_model_integer(object.observation, "expiration-date", value);
 }
 /** expiration-string. */

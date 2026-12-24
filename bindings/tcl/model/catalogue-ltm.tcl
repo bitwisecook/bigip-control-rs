@@ -2420,7 +2420,7 @@
             less_or_equal {less-or-equal flag 1 clear_less_or_equal {} {}}
             local {local flag 1 clear_local {} {}}
             major {major flag 1 clear_major {} {}}
-            matches {matches flag 1 clear_matches {} {}}
+            matches_value {matches flag 1 clear_matches {} {}}
             minor {minor flag 1 clear_minor {} {}}
             missing {missing flag 1 clear_missing {} {}}
             mss {mss flag 1 clear_mss {} {}}
@@ -2863,7 +2863,7 @@
         }
     }
     ProfileFastl4 {
-        kind ltm/profile/fastl4 access read
+        kind ltm/profile/fastl4 access manage
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             client_timeout {client-timeout integer 1 clear_client_timeout {} {}}
@@ -2977,7 +2977,7 @@
         }
     }
     ProfileHttp {
-        kind ltm/profile/http access read
+        kind ltm/profile/http access manage
         fields {
             accept_xff {accept-xff text 1 clear_accept_xff {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
@@ -3008,7 +3008,7 @@
         }
     }
     ProfileHttpCompression {
-        kind ltm/profile/http-compression access read
+        kind ltm/profile/http-compression access manage
         fields {
             allow_http_10 {allow-http-10 text 1 clear_allow_http_10 {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
@@ -3045,7 +3045,7 @@
         }
     }
     ProfileHttp2 {
-        kind ltm/profile/http2 access read
+        kind ltm/profile/http2 access manage
         fields {
             activation_modes {activation-modes text 1 clear_activation_modes {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
@@ -3260,7 +3260,7 @@
         }
     }
     ProfileOneConnect {
-        kind ltm/profile/one-connect access read
+        kind ltm/profile/one-connect access manage
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             defaults_from {defaults-from text 1 clear_defaults_from {} {}}
@@ -3692,7 +3692,7 @@
         }
     }
     ProfileStream {
-        kind ltm/profile/stream access read
+        kind ltm/profile/stream access manage
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             chunk_size {chunk-size integer 1 clear_chunk_size {} {}}
@@ -3705,7 +3705,7 @@
         }
     }
     ProfileTcp {
-        kind ltm/profile/tcp access read
+        kind ltm/profile/tcp access manage
         fields {
             abc {abc text 1 clear_abc {} {}}
             ack_on_push {ack-on-push text 1 clear_ack_on_push {} {}}
@@ -3848,7 +3848,7 @@
         }
     }
     ProfileUdp {
-        kind ltm/profile/udp access read
+        kind ltm/profile/udp access manage
         fields {
             allow_no_payload {allow-no-payload text 1 clear_allow_no_payload {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
@@ -3875,7 +3875,7 @@
         }
     }
     ProfileWebAcceleration {
-        kind ltm/profile/web-acceleration access read
+        kind ltm/profile/web-acceleration access manage
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             applications {applications text 1 clear_applications {} {}}
@@ -4148,8 +4148,8 @@
             ip_intelligence_policy {ip-intelligence-policy text 1 clear_ip_intelligence_policy {} {}}
             mobile_app_tunnel {mobile-app-tunnel text 1 clear_mobile_app_tunnel {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            snat {snat text 1 clear_snat {} {}}
-            snatpool {snatpool text 1 clear_snatpool {} {}}
+            snat {snat link 1 clear_snat {} {}}
+            snatpool {snatpool link 1 clear_snatpool {} {}}
             stateless {stateless flag 1 clear_stateless {} {}}
             syn_cookie_status {syn-cookie-status text 1 clear_syn_cookie_status {} {}}
             throughput_capacity {throughput-capacity integer 1 clear_throughput_capacity {} {}}

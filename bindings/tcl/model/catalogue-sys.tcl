@@ -703,7 +703,7 @@
             create_time {create-time text 1 clear_create_time {} {}}
             created_by {created-by text 1 clear_created_by {} {}}
             email {email text 1 clear_email {} {}}
-            expiration_date {expiration-date integer 1 clear_expiration_date {} {}}
+            not_after {expiration-date integer 1 clear_not_after {} {}}
             expiration_string {expiration-string text 1 clear_expiration_string {} {}}
             fingerprint {fingerprint text 1 clear_fingerprint {} {}}
             is_bundle {is-bundle text 1 clear_is_bundle {} {}}
@@ -875,7 +875,7 @@
         fields {
             subject {subject text 0 clear_subject {} {}}
             issuer {issuer text 0 clear_issuer {} {}}
-            expiration_date {expiration-date integer 0 clear_expiration_date {} {}}
+            not_after {expiration-date integer 0 clear_not_after {} {}}
             key_type {key-type text 0 clear_key_type {} {}}
             certificate_key_size {certificate-key-size integer 0 clear_certificate_key_size {} {}}
             certificate_key_curve_name {certificate-key-curve-name text 0 clear_certificate_key_curve_name {} {}}
@@ -913,7 +913,7 @@
         fields {
             subject {subject text 0 clear_subject {} {}}
             issuer {issuer text 0 clear_issuer {} {}}
-            expiration_date {expiration-date integer 0 clear_expiration_date {} {}}
+            not_after {expiration-date integer 0 clear_not_after {} {}}
             key_type {key-type text 0 clear_key_type {} {}}
             certificate_key_size {certificate-key-size integer 0 clear_certificate_key_size {} {}}
             certificate_key_curve_name {certificate-key-curve-name text 0 clear_certificate_key_curve_name {} {}}
@@ -1022,7 +1022,7 @@
             create_time {create-time text 1 clear_create_time {} {}}
             created_by {created-by text 1 clear_created_by {} {}}
             email {email text 1 clear_email {} {}}
-            expiration_date {expiration-date integer 1 clear_expiration_date {} {}}
+            not_after {expiration-date integer 1 clear_not_after {} {}}
             expiration_string {expiration-string text 1 clear_expiration_string {} {}}
             fingerprint {fingerprint text 1 clear_fingerprint {} {}}
             is_bundle {is-bundle text 1 clear_is_bundle {} {}}

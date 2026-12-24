@@ -1579,8 +1579,8 @@ module BigIP
         # email.
         def email: () -> String?
 
-        # expiration-date.
-        def expiration_date: () -> Integer?
+        # not-after.
+        def not_after: () -> Integer?
 
         # expiration-string.
         def expiration_string: () -> String?
@@ -2026,7 +2026,7 @@ module BigIP
         def issuer: () -> String?
 
         # Expires. Unit: seconds since 1970. The device sets it.
-        def expiration_date: () -> Integer?
+        def not_after: () -> Integer?
 
         # Key type. Default: <tt>rsa-private</tt>. The device sets it.
         def key_type: () -> String?
@@ -2238,8 +2238,8 @@ module BigIP
         # issuer. The device sets it.
         def issuer: () -> String?
 
-        # expiration-date. The device sets it.
-        def expiration_date: () -> Integer?
+        # not-after. The device sets it.
+        def not_after: () -> Integer?
 
         # key-type. The device sets it.
         def key_type: () -> String?
@@ -2522,8 +2522,8 @@ module BigIP
         # email.
         def email: () -> String?
 
-        # expiration-date.
-        def expiration_date: () -> Integer?
+        # not-after.
+        def not_after: () -> Integer?
 
         # expiration-string.
         def expiration_string: () -> String?

@@ -1661,8 +1661,8 @@ class FileApacheSslCert(Object):
     def email(self) -> str | None:
         """email."""
     @property
-    def expiration_date(self) -> int | None:
-        """expiration-date."""
+    def not_after(self) -> int | None:
+        """not-after."""
     @property
     def expiration_string(self) -> str | None:
         """expiration-string."""
@@ -2117,7 +2117,7 @@ class FileSslCert(Object):
     def issuer(self) -> str | None:
         """Issuer. The device sets it."""
     @property
-    def expiration_date(self) -> int | None:
+    def not_after(self) -> int | None:
         """Expires. Unit: seconds since 1970. The device sets it."""
     @property
     def key_type(self) -> str | None:
@@ -2372,8 +2372,8 @@ class FileSslCertBundleCertificates(Object):
     def issuer(self) -> str | None:
         """issuer. The device sets it."""
     @property
-    def expiration_date(self) -> int | None:
-        """expiration-date. The device sets it."""
+    def not_after(self) -> int | None:
+        """not-after. The device sets it."""
     @property
     def key_type(self) -> str | None:
         """key-type. The device sets it."""
@@ -2664,8 +2664,8 @@ class FileSystemSslCert(Object):
     def email(self) -> str | None:
         """email."""
     @property
-    def expiration_date(self) -> int | None:
-        """expiration-date."""
+    def not_after(self) -> int | None:
+        """not-after."""
     @property
     def expiration_string(self) -> str | None:
         """expiration-string."""

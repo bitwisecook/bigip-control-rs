@@ -1432,9 +1432,9 @@ val FileApacheSslCert.createdBy: String?
 val FileApacheSslCert.email: String?
     get() = email().orElse(null)
 
-/** expiration-date. */
-val FileApacheSslCert.expirationDate: Long?
-    get() = expirationDate().orNull()
+/** not-after. */
+val FileApacheSslCert.notAfter: Long?
+    get() = notAfter().orNull()
 
 /** expiration-string. */
 val FileApacheSslCert.expirationString: String?
@@ -1921,8 +1921,8 @@ val FileSslCert.issuer: String?
     get() = issuer().orElse(null)
 
 /** Expires. Unit: seconds since 1970. The device sets it. */
-val FileSslCert.expirationDate: Long?
-    get() = expirationDate().orNull()
+val FileSslCert.notAfter: Long?
+    get() = notAfter().orNull()
 
 /** Key type. Default: `rsa-private`. The device sets it. */
 val FileSslCert.keyType: String?
@@ -2155,9 +2155,9 @@ val FileSslCertBundleCertificates.subject: String?
 val FileSslCertBundleCertificates.issuer: String?
     get() = issuer().orElse(null)
 
-/** expiration-date. The device sets it. */
-val FileSslCertBundleCertificates.expirationDate: Long?
-    get() = expirationDate().orNull()
+/** not-after. The device sets it. */
+val FileSslCertBundleCertificates.notAfter: Long?
+    get() = notAfter().orNull()
 
 /** key-type. The device sets it. */
 val FileSslCertBundleCertificates.keyType: String?
@@ -2451,9 +2451,9 @@ val FileSystemSslCert.createdBy: String?
 val FileSystemSslCert.email: String?
     get() = email().orElse(null)
 
-/** expiration-date. */
-val FileSystemSslCert.expirationDate: Long?
-    get() = expirationDate().orNull()
+/** not-after. */
+val FileSystemSslCert.notAfter: Long?
+    get() = notAfter().orNull()
 
 /** expiration-string. */
 val FileSystemSslCert.expirationString: String?

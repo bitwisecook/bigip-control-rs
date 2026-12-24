@@ -492,6 +492,7 @@ pub fn schema() -> &'static Schema {
                 }),
         );
         schema.supplied = catalogue.supplied;
+        schema.supplied_names = catalogue.supplied_names;
         schema.digest = catalogue.digest;
         schema
     })

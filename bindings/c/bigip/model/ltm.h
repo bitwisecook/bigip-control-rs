@@ -1781,11 +1781,15 @@ typedef struct bigip_ltm_profile_fasthttp {
 /**
  * ltm/profile/fastl4.
  *
- * Kind `ltm/profile/fastl4`. Access: read.
+ * Kind `ltm/profile/fastl4`. Access: manage.
  */
 typedef struct bigip_ltm_profile_fastl4 {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_profile_fastl4;
+/** The changes to one `ltm/profile/fastl4` in a transaction. */
+typedef struct bigip_ltm_profile_fastl4_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_profile_fastl4_edit;
 
 /**
  * ltm/profile/fix.
@@ -1835,20 +1839,28 @@ typedef struct bigip_ltm_profile_html {
 /**
  * ltm/profile/http.
  *
- * Kind `ltm/profile/http`. Access: read.
+ * Kind `ltm/profile/http`. Access: manage.
  */
 typedef struct bigip_ltm_profile_http {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_profile_http;
+/** The changes to one `ltm/profile/http` in a transaction. */
+typedef struct bigip_ltm_profile_http_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_profile_http_edit;
 
 /**
  * ltm/profile/http-compression.
  *
- * Kind `ltm/profile/http-compression`. Access: read.
+ * Kind `ltm/profile/http-compression`. Access: manage.
  */
 typedef struct bigip_ltm_profile_http_compression {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_profile_http_compression;
+/** The changes to one `ltm/profile/http-compression` in a transaction. */
+typedef struct bigip_ltm_profile_http_compression_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_profile_http_compression_edit;
 
 /**
  * ltm/profile/http-proxy-connect.
@@ -1862,11 +1874,15 @@ typedef struct bigip_ltm_profile_http_proxy_connect {
 /**
  * ltm/profile/http2.
  *
- * Kind `ltm/profile/http2`. Access: read.
+ * Kind `ltm/profile/http2`. Access: manage.
  */
 typedef struct bigip_ltm_profile_http2 {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_profile_http2;
+/** The changes to one `ltm/profile/http2` in a transaction. */
+typedef struct bigip_ltm_profile_http2_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_profile_http2_edit;
 
 /**
  * ltm/profile/http3.
@@ -2051,11 +2067,15 @@ typedef struct bigip_ltm_profile_ocsp_stapling_params {
 /**
  * ltm/profile/one-connect.
  *
- * Kind `ltm/profile/one-connect`. Access: read.
+ * Kind `ltm/profile/one-connect`. Access: manage.
  */
 typedef struct bigip_ltm_profile_one_connect {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_profile_one_connect;
+/** The changes to one `ltm/profile/one-connect` in a transaction. */
+typedef struct bigip_ltm_profile_one_connect_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_profile_one_connect_edit;
 
 /**
  * ltm/profile/pcp.
@@ -2289,20 +2309,28 @@ typedef struct bigip_ltm_profile_statistics {
 /**
  * ltm/profile/stream.
  *
- * Kind `ltm/profile/stream`. Access: read.
+ * Kind `ltm/profile/stream`. Access: manage.
  */
 typedef struct bigip_ltm_profile_stream {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_profile_stream;
+/** The changes to one `ltm/profile/stream` in a transaction. */
+typedef struct bigip_ltm_profile_stream_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_profile_stream_edit;
 
 /**
  * ltm/profile/tcp.
  *
- * Kind `ltm/profile/tcp`. Access: read.
+ * Kind `ltm/profile/tcp`. Access: manage.
  */
 typedef struct bigip_ltm_profile_tcp {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_profile_tcp;
+/** The changes to one `ltm/profile/tcp` in a transaction. */
+typedef struct bigip_ltm_profile_tcp_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_profile_tcp_edit;
 
 /**
  * ltm/profile/tcp-analytics.
@@ -2352,11 +2380,15 @@ typedef struct bigip_ltm_profile_traffic_acceleration {
 /**
  * ltm/profile/udp.
  *
- * Kind `ltm/profile/udp`. Access: read.
+ * Kind `ltm/profile/udp`. Access: manage.
  */
 typedef struct bigip_ltm_profile_udp {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_profile_udp;
+/** The changes to one `ltm/profile/udp` in a transaction. */
+typedef struct bigip_ltm_profile_udp_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_profile_udp_edit;
 
 /**
  * ltm/profile/wa-cache.
@@ -2370,11 +2402,15 @@ typedef struct bigip_ltm_profile_wa_cache {
 /**
  * ltm/profile/web-acceleration.
  *
- * Kind `ltm/profile/web-acceleration`. Access: read.
+ * Kind `ltm/profile/web-acceleration`. Access: manage.
  */
 typedef struct bigip_ltm_profile_web_acceleration {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_profile_web_acceleration;
+/** The changes to one `ltm/profile/web-acceleration` in a transaction. */
+typedef struct bigip_ltm_profile_web_acceleration_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_profile_web_acceleration_edit;
 
 /**
  * ltm/profile/web-security.
@@ -13521,8 +13557,8 @@ bigip_ltm_policy_rules_conditions_get_major(bigip_ltm_policy_rules_conditions ob
 }
 /** matches. Default: `equals`. */
 static inline bigip_got
-bigip_ltm_policy_rules_conditions_get_matches(bigip_ltm_policy_rules_conditions object,
-                                              bool *value) {
+bigip_ltm_policy_rules_conditions_get_matches_value(bigip_ltm_policy_rules_conditions object,
+                                                    bool *value) {
     return bigip_model_flag(object.observation, "matches", value);
 }
 /** minor. Default: `all`. */
@@ -17135,8 +17171,8 @@ bigip_ltm_profile_fasthttp_get_unclean_shutdown(bigip_ltm_profile_fasthttp objec
 
 /** The kind `ltm/profile/fastl4`. */
 #define BIGIP_LTM_PROFILE_FASTL4_KIND "ltm/profile/fastl4"
-/** The access to `ltm/profile/fastl4`: `read`. */
-#define BIGIP_LTM_PROFILE_FASTL4_ACCESS "read"
+/** The access to `ltm/profile/fastl4`: `manage`. */
+#define BIGIP_LTM_PROFILE_FASTL4_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/profile/fastl4`. */
 static inline bool bigip_ltm_profile_fastl4_of(const bigip_observation *observation,
                                                bigip_ltm_profile_fastl4 *object) {
@@ -17403,6 +17439,587 @@ bigip_ltm_profile_fastl4_get_timeout_recovery(bigip_ltm_profile_fastl4 object, c
     return bigip_model_text(object.observation, "timeout-recovery", value);
 }
 
+/** True, and the edit, if the key has the kind `ltm/profile/fastl4`. The edit borrows the
+ * transaction and the key. */
+static inline bool bigip_ltm_profile_fastl4_edit_of(bigip_transaction *transaction,
+                                                    const bigip_key *key,
+                                                    bigip_ltm_profile_fastl4_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/profile/fastl4", &edit->edit);
+}
+/** Sets `app-service`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_app_service(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_app_service(bigip_ltm_profile_fastl4_edit edit,
+                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `client-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_client_timeout(bigip_ltm_profile_fastl4_edit edit, int64_t value,
+                                            bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "client-timeout", value, error);
+}
+/** Gives `client-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_client_timeout(bigip_ltm_profile_fastl4_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "client-timeout", error);
+}
+/** Sets `defaults-from`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_defaults_from(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                           bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "defaults-from", value, error);
+}
+/** Gives `defaults-from` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_defaults_from(bigip_ltm_profile_fastl4_edit edit,
+                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "defaults-from", error);
+}
+/** Sets `description`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_description(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_description(bigip_ltm_profile_fastl4_edit edit,
+                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `explicit-flow-migration`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_explicit_flow_migration(bigip_ltm_profile_fastl4_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "explicit-flow-migration", value, error);
+}
+/** Gives `explicit-flow-migration` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_explicit_flow_migration(bigip_ltm_profile_fastl4_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "explicit-flow-migration", error);
+}
+/** Sets `hardware-syn-cookie`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_hardware_syn_cookie(bigip_ltm_profile_fastl4_edit edit,
+                                                 const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "hardware-syn-cookie", value, error);
+}
+/** Gives `hardware-syn-cookie` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_hardware_syn_cookie(bigip_ltm_profile_fastl4_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "hardware-syn-cookie", error);
+}
+/** Sets `idle-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_idle_timeout(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                          bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "idle-timeout", value, error);
+}
+/** Gives `idle-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_idle_timeout(bigip_ltm_profile_fastl4_edit edit,
+                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "idle-timeout", error);
+}
+/** Sets `ip-df-mode`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_ip_df_mode(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                        bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-df-mode", value, error);
+}
+/** Gives `ip-df-mode` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_ip_df_mode(bigip_ltm_profile_fastl4_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-df-mode", error);
+}
+/** Sets `ip-tos-to-client`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_ip_tos_to_client(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-tos-to-client", value, error);
+}
+/** Gives `ip-tos-to-client` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_ip_tos_to_client(bigip_ltm_profile_fastl4_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-tos-to-client", error);
+}
+/** Sets `ip-tos-to-server`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_ip_tos_to_server(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-tos-to-server", value, error);
+}
+/** Gives `ip-tos-to-server` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_ip_tos_to_server(bigip_ltm_profile_fastl4_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-tos-to-server", error);
+}
+/** Sets `ip-ttl-mode`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_ip_ttl_mode(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-ttl-mode", value, error);
+}
+/** Gives `ip-ttl-mode` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_ip_ttl_mode(bigip_ltm_profile_fastl4_edit edit,
+                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-ttl-mode", error);
+}
+/** Sets `ip-ttl-v4`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_ip_ttl_v4(bigip_ltm_profile_fastl4_edit edit, int64_t value,
+                                       bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "ip-ttl-v4", value, error);
+}
+/** Gives `ip-ttl-v4` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_ip_ttl_v4(bigip_ltm_profile_fastl4_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-ttl-v4", error);
+}
+/** Sets `ip-ttl-v6`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_ip_ttl_v6(bigip_ltm_profile_fastl4_edit edit, int64_t value,
+                                       bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "ip-ttl-v6", value, error);
+}
+/** Gives `ip-ttl-v6` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_ip_ttl_v6(bigip_ltm_profile_fastl4_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-ttl-v6", error);
+}
+/** Sets `keep-alive-interval`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_keep_alive_interval(bigip_ltm_profile_fastl4_edit edit,
+                                                 const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "keep-alive-interval", value, error);
+}
+/** Gives `keep-alive-interval` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_keep_alive_interval(bigip_ltm_profile_fastl4_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "keep-alive-interval", error);
+}
+/** Sets `late-binding`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_late_binding(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                          bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "late-binding", value, error);
+}
+/** Gives `late-binding` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_late_binding(bigip_ltm_profile_fastl4_edit edit,
+                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "late-binding", error);
+}
+/** Sets `link-qos-to-client`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_link_qos_to_client(bigip_ltm_profile_fastl4_edit edit,
+                                                const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "link-qos-to-client", value, error);
+}
+/** Gives `link-qos-to-client` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_link_qos_to_client(bigip_ltm_profile_fastl4_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "link-qos-to-client", error);
+}
+/** Sets `link-qos-to-server`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_link_qos_to_server(bigip_ltm_profile_fastl4_edit edit,
+                                                const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "link-qos-to-server", value, error);
+}
+/** Gives `link-qos-to-server` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_link_qos_to_server(bigip_ltm_profile_fastl4_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "link-qos-to-server", error);
+}
+/** Sets `loose-close`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_loose_close(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "loose-close", value, error);
+}
+/** Gives `loose-close` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_loose_close(bigip_ltm_profile_fastl4_edit edit,
+                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "loose-close", error);
+}
+/** Sets `loose-initialization`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_loose_initialization(bigip_ltm_profile_fastl4_edit edit,
+                                                  const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "loose-initialization", value, error);
+}
+/** Gives `loose-initialization` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_loose_initialization(bigip_ltm_profile_fastl4_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "loose-initialization", error);
+}
+/** Sets `mss-override`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_mss_override(bigip_ltm_profile_fastl4_edit edit, int64_t value,
+                                          bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "mss-override", value, error);
+}
+/** Gives `mss-override` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_mss_override(bigip_ltm_profile_fastl4_edit edit,
+                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mss-override", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_tm_partition(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                          bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_tm_partition(bigip_ltm_profile_fastl4_edit edit,
+                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `priority-to-client`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_priority_to_client(bigip_ltm_profile_fastl4_edit edit,
+                                                const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "priority-to-client", value, error);
+}
+/** Gives `priority-to-client` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_priority_to_client(bigip_ltm_profile_fastl4_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "priority-to-client", error);
+}
+/** Sets `priority-to-server`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_priority_to_server(bigip_ltm_profile_fastl4_edit edit,
+                                                const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "priority-to-server", value, error);
+}
+/** Gives `priority-to-server` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_priority_to_server(bigip_ltm_profile_fastl4_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "priority-to-server", error);
+}
+/** Sets `pva-acceleration`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_pva_acceleration(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "pva-acceleration", value, error);
+}
+/** Gives `pva-acceleration` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_pva_acceleration(bigip_ltm_profile_fastl4_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "pva-acceleration", error);
+}
+/** Sets `pva-dynamic-client-packets`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_pva_dynamic_client_packets(bigip_ltm_profile_fastl4_edit edit,
+                                                        int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "pva-dynamic-client-packets", value, error);
+}
+/** Gives `pva-dynamic-client-packets` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_pva_dynamic_client_packets(bigip_ltm_profile_fastl4_edit edit,
+                                                          bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "pva-dynamic-client-packets", error);
+}
+/** Sets `pva-dynamic-server-packets`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_pva_dynamic_server_packets(bigip_ltm_profile_fastl4_edit edit,
+                                                        int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "pva-dynamic-server-packets", value, error);
+}
+/** Gives `pva-dynamic-server-packets` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_pva_dynamic_server_packets(bigip_ltm_profile_fastl4_edit edit,
+                                                          bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "pva-dynamic-server-packets", error);
+}
+/** Sets `pva-flow-aging`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_pva_flow_aging(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "pva-flow-aging", value, error);
+}
+/** Gives `pva-flow-aging` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_pva_flow_aging(bigip_ltm_profile_fastl4_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "pva-flow-aging", error);
+}
+/** Sets `pva-flow-evict`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_pva_flow_evict(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "pva-flow-evict", value, error);
+}
+/** Gives `pva-flow-evict` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_pva_flow_evict(bigip_ltm_profile_fastl4_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "pva-flow-evict", error);
+}
+/** Sets `pva-offload-dynamic`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_pva_offload_dynamic(bigip_ltm_profile_fastl4_edit edit,
+                                                 const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "pva-offload-dynamic", value, error);
+}
+/** Gives `pva-offload-dynamic` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_pva_offload_dynamic(bigip_ltm_profile_fastl4_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "pva-offload-dynamic", error);
+}
+/** Sets `pva-offload-state`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_pva_offload_state(bigip_ltm_profile_fastl4_edit edit,
+                                               const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "pva-offload-state", value, error);
+}
+/** Gives `pva-offload-state` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_pva_offload_state(bigip_ltm_profile_fastl4_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "pva-offload-state", error);
+}
+/** Sets `reassemble-fragments`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_reassemble_fragments(bigip_ltm_profile_fastl4_edit edit,
+                                                  const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "reassemble-fragments", value, error);
+}
+/** Gives `reassemble-fragments` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_reassemble_fragments(bigip_ltm_profile_fastl4_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "reassemble-fragments", error);
+}
+/** Sets `receive-window-size`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_receive_window_size(bigip_ltm_profile_fastl4_edit edit, int64_t value,
+                                                 bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "receive-window-size", value, error);
+}
+/** Gives `receive-window-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_receive_window_size(bigip_ltm_profile_fastl4_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "receive-window-size", error);
+}
+/** Sets `reset-on-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_reset_on_timeout(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "reset-on-timeout", value, error);
+}
+/** Gives `reset-on-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_reset_on_timeout(bigip_ltm_profile_fastl4_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "reset-on-timeout", error);
+}
+/** Sets `rtt-from-client`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_rtt_from_client(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "rtt-from-client", value, error);
+}
+/** Gives `rtt-from-client` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_rtt_from_client(bigip_ltm_profile_fastl4_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "rtt-from-client", error);
+}
+/** Sets `rtt-from-server`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_rtt_from_server(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "rtt-from-server", value, error);
+}
+/** Gives `rtt-from-server` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_rtt_from_server(bigip_ltm_profile_fastl4_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "rtt-from-server", error);
+}
+/** Sets `server-sack`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_server_sack(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "server-sack", value, error);
+}
+/** Gives `server-sack` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_server_sack(bigip_ltm_profile_fastl4_edit edit,
+                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "server-sack", error);
+}
+/** Sets `server-timestamp`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_server_timestamp(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "server-timestamp", value, error);
+}
+/** Gives `server-timestamp` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_server_timestamp(bigip_ltm_profile_fastl4_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "server-timestamp", error);
+}
+/** Sets `software-syn-cookie`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_software_syn_cookie(bigip_ltm_profile_fastl4_edit edit,
+                                                 const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "software-syn-cookie", value, error);
+}
+/** Gives `software-syn-cookie` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_software_syn_cookie(bigip_ltm_profile_fastl4_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "software-syn-cookie", error);
+}
+/** Sets `syn-cookie-enable`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_syn_cookie_enable(bigip_ltm_profile_fastl4_edit edit,
+                                               const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "syn-cookie-enable", value, error);
+}
+/** Gives `syn-cookie-enable` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_syn_cookie_enable(bigip_ltm_profile_fastl4_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "syn-cookie-enable", error);
+}
+/** Sets `syn-cookie-whitelist`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_syn_cookie_whitelist(bigip_ltm_profile_fastl4_edit edit,
+                                                  const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "syn-cookie-whitelist", value, error);
+}
+/** Gives `syn-cookie-whitelist` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_syn_cookie_whitelist(bigip_ltm_profile_fastl4_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "syn-cookie-whitelist", error);
+}
+/** Sets `tcp-close-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_tcp_close_timeout(bigip_ltm_profile_fastl4_edit edit,
+                                               const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tcp-close-timeout", value, error);
+}
+/** Gives `tcp-close-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_tcp_close_timeout(bigip_ltm_profile_fastl4_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tcp-close-timeout", error);
+}
+/** Sets `tcp-generate-isn`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_tcp_generate_isn(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tcp-generate-isn", value, error);
+}
+/** Gives `tcp-generate-isn` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_tcp_generate_isn(bigip_ltm_profile_fastl4_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tcp-generate-isn", error);
+}
+/** Sets `tcp-handshake-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_tcp_handshake_timeout(bigip_ltm_profile_fastl4_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tcp-handshake-timeout", value, error);
+}
+/** Gives `tcp-handshake-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_tcp_handshake_timeout(bigip_ltm_profile_fastl4_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tcp-handshake-timeout", error);
+}
+/** Sets `tcp-strip-sack`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_tcp_strip_sack(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tcp-strip-sack", value, error);
+}
+/** Gives `tcp-strip-sack` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_tcp_strip_sack(bigip_ltm_profile_fastl4_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tcp-strip-sack", error);
+}
+/** Sets `tcp-time-wait-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_tcp_time_wait_timeout(bigip_ltm_profile_fastl4_edit edit,
+                                                   int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "tcp-time-wait-timeout", value, error);
+}
+/** Gives `tcp-time-wait-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_tcp_time_wait_timeout(bigip_ltm_profile_fastl4_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tcp-time-wait-timeout", error);
+}
+/** Sets `tcp-timestamp-mode`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_tcp_timestamp_mode(bigip_ltm_profile_fastl4_edit edit,
+                                                const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tcp-timestamp-mode", value, error);
+}
+/** Gives `tcp-timestamp-mode` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_tcp_timestamp_mode(bigip_ltm_profile_fastl4_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tcp-timestamp-mode", error);
+}
+/** Sets `tcp-wscale-mode`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_tcp_wscale_mode(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tcp-wscale-mode", value, error);
+}
+/** Gives `tcp-wscale-mode` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_tcp_wscale_mode(bigip_ltm_profile_fastl4_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tcp-wscale-mode", error);
+}
+/** Sets `timeout-recovery`. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_timeout_recovery(bigip_ltm_profile_fastl4_edit edit, const char *value,
+                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "timeout-recovery", value, error);
+}
+/** Gives `timeout-recovery` back its default. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_clear_timeout_recovery(bigip_ltm_profile_fastl4_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "timeout-recovery", error);
+}
+
 // ltm/profile/fix
 
 /** The kind `ltm/profile/fix`. */
@@ -17647,8 +18264,8 @@ static inline bigip_got bigip_ltm_profile_html_get_rules(bigip_ltm_profile_html 
 
 /** The kind `ltm/profile/http`. */
 #define BIGIP_LTM_PROFILE_HTTP_KIND "ltm/profile/http"
-/** The access to `ltm/profile/http`: `read`. */
-#define BIGIP_LTM_PROFILE_HTTP_ACCESS "read"
+/** The access to `ltm/profile/http`: `manage`. */
+#define BIGIP_LTM_PROFILE_HTTP_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/profile/http`. */
 static inline bool bigip_ltm_profile_http_of(const bigip_observation *observation,
                                              bigip_ltm_profile_http *object) {
@@ -17791,12 +18408,318 @@ bigip_ltm_profile_http_get_xff_alternative_names(bigip_ltm_profile_http object,
     return bigip_model_text(object.observation, "xff-alternative-names", value);
 }
 
+/** True, and the edit, if the key has the kind `ltm/profile/http`. The edit borrows the transaction
+ * and the key. */
+static inline bool bigip_ltm_profile_http_edit_of(bigip_transaction *transaction,
+                                                  const bigip_key *key,
+                                                  bigip_ltm_profile_http_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/profile/http", &edit->edit);
+}
+/** Sets `accept-xff`. */
+static inline bigip_result bigip_ltm_profile_http_set_accept_xff(bigip_ltm_profile_http_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "accept-xff", value, error);
+}
+/** Gives `accept-xff` back its default. */
+static inline bigip_result bigip_ltm_profile_http_clear_accept_xff(bigip_ltm_profile_http_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "accept-xff", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result bigip_ltm_profile_http_set_app_service(bigip_ltm_profile_http_edit edit,
+                                                                  const char *value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_app_service(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `basic-auth-realm`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_basic_auth_realm(bigip_ltm_profile_http_edit edit, const char *value,
+                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "basic-auth-realm", value, error);
+}
+/** Gives `basic-auth-realm` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_basic_auth_realm(bigip_ltm_profile_http_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "basic-auth-realm", error);
+}
+/** Sets `defaults-from`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_defaults_from(bigip_ltm_profile_http_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "defaults-from", value, error);
+}
+/** Gives `defaults-from` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_defaults_from(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "defaults-from", error);
+}
+/** Sets `description`. */
+static inline bigip_result bigip_ltm_profile_http_set_description(bigip_ltm_profile_http_edit edit,
+                                                                  const char *value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_description(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `encrypt-cookie-secret`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_encrypt_cookie_secret(bigip_ltm_profile_http_edit edit,
+                                                 const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "encrypt-cookie-secret", value, error);
+}
+/** Gives `encrypt-cookie-secret` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_encrypt_cookie_secret(bigip_ltm_profile_http_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "encrypt-cookie-secret", error);
+}
+/** Sets `encrypt-cookies`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_encrypt_cookies(bigip_ltm_profile_http_edit edit, const char *value,
+                                           bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "encrypt-cookies", value, error);
+}
+/** Gives `encrypt-cookies` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_encrypt_cookies(bigip_ltm_profile_http_edit edit,
+                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "encrypt-cookies", error);
+}
+/** Sets `fallback-host`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_fallback_host(bigip_ltm_profile_http_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "fallback-host", value, error);
+}
+/** Gives `fallback-host` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_fallback_host(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fallback-host", error);
+}
+/** Sets `fallback-status-codes`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_fallback_status_codes(bigip_ltm_profile_http_edit edit,
+                                                 const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "fallback-status-codes", value, error);
+}
+/** Gives `fallback-status-codes` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_fallback_status_codes(bigip_ltm_profile_http_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fallback-status-codes", error);
+}
+/** Sets `header-erase`. */
+static inline bigip_result bigip_ltm_profile_http_set_header_erase(bigip_ltm_profile_http_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "header-erase", value, error);
+}
+/** Gives `header-erase` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_header_erase(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "header-erase", error);
+}
+/** Sets `header-insert`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_header_insert(bigip_ltm_profile_http_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "header-insert", value, error);
+}
+/** Gives `header-insert` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_header_insert(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "header-insert", error);
+}
+/** Sets `insert-xforwarded-for`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_insert_xforwarded_for(bigip_ltm_profile_http_edit edit,
+                                                 const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "insert-xforwarded-for", value, error);
+}
+/** Gives `insert-xforwarded-for` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_insert_xforwarded_for(bigip_ltm_profile_http_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "insert-xforwarded-for", error);
+}
+/** Sets `lws-separator`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_lws_separator(bigip_ltm_profile_http_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "lws-separator", value, error);
+}
+/** Gives `lws-separator` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_lws_separator(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "lws-separator", error);
+}
+/** Sets `lws-width`. */
+static inline bigip_result bigip_ltm_profile_http_set_lws_width(bigip_ltm_profile_http_edit edit,
+                                                                int64_t value,
+                                                                bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "lws-width", value, error);
+}
+/** Gives `lws-width` back its default. */
+static inline bigip_result bigip_ltm_profile_http_clear_lws_width(bigip_ltm_profile_http_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "lws-width", error);
+}
+/** Sets `oneconnect-transformations`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_oneconnect_transformations(bigip_ltm_profile_http_edit edit,
+                                                      const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "oneconnect-transformations", value, error);
+}
+/** Gives `oneconnect-transformations` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_oneconnect_transformations(bigip_ltm_profile_http_edit edit,
+                                                        bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "oneconnect-transformations", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result bigip_ltm_profile_http_set_tm_partition(bigip_ltm_profile_http_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_tm_partition(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `proxy-type`. */
+static inline bigip_result bigip_ltm_profile_http_set_proxy_type(bigip_ltm_profile_http_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "proxy-type", value, error);
+}
+/** Gives `proxy-type` back its default. */
+static inline bigip_result bigip_ltm_profile_http_clear_proxy_type(bigip_ltm_profile_http_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "proxy-type", error);
+}
+/** Sets `redirect-rewrite`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_redirect_rewrite(bigip_ltm_profile_http_edit edit, const char *value,
+                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "redirect-rewrite", value, error);
+}
+/** Gives `redirect-rewrite` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_redirect_rewrite(bigip_ltm_profile_http_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "redirect-rewrite", error);
+}
+/** Sets `request-chunking`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_request_chunking(bigip_ltm_profile_http_edit edit, const char *value,
+                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "request-chunking", value, error);
+}
+/** Gives `request-chunking` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_request_chunking(bigip_ltm_profile_http_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "request-chunking", error);
+}
+/** Sets `response-chunking`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_response_chunking(bigip_ltm_profile_http_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "response-chunking", value, error);
+}
+/** Gives `response-chunking` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_response_chunking(bigip_ltm_profile_http_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "response-chunking", error);
+}
+/** Sets `response-headers-permitted`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_response_headers_permitted(bigip_ltm_profile_http_edit edit,
+                                                      const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "response-headers-permitted", value, error);
+}
+/** Gives `response-headers-permitted` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_response_headers_permitted(bigip_ltm_profile_http_edit edit,
+                                                        bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "response-headers-permitted", error);
+}
+/** Sets `server-agent-name`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_server_agent_name(bigip_ltm_profile_http_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "server-agent-name", value, error);
+}
+/** Gives `server-agent-name` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_server_agent_name(bigip_ltm_profile_http_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "server-agent-name", error);
+}
+/** Sets `via-host-name`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_via_host_name(bigip_ltm_profile_http_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "via-host-name", value, error);
+}
+/** Gives `via-host-name` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_via_host_name(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "via-host-name", error);
+}
+/** Sets `via-request`. */
+static inline bigip_result bigip_ltm_profile_http_set_via_request(bigip_ltm_profile_http_edit edit,
+                                                                  const char *value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "via-request", value, error);
+}
+/** Gives `via-request` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_via_request(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "via-request", error);
+}
+/** Sets `via-response`. */
+static inline bigip_result bigip_ltm_profile_http_set_via_response(bigip_ltm_profile_http_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "via-response", value, error);
+}
+/** Gives `via-response` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_via_response(bigip_ltm_profile_http_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "via-response", error);
+}
+/** Sets `xff-alternative-names`. */
+static inline bigip_result
+bigip_ltm_profile_http_set_xff_alternative_names(bigip_ltm_profile_http_edit edit,
+                                                 const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "xff-alternative-names", value, error);
+}
+/** Gives `xff-alternative-names` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_clear_xff_alternative_names(bigip_ltm_profile_http_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "xff-alternative-names", error);
+}
+
 // ltm/profile/http-compression
 
 /** The kind `ltm/profile/http-compression`. */
 #define BIGIP_LTM_PROFILE_HTTP_COMPRESSION_KIND "ltm/profile/http-compression"
-/** The access to `ltm/profile/http-compression`: `read`. */
-#define BIGIP_LTM_PROFILE_HTTP_COMPRESSION_ACCESS "read"
+/** The access to `ltm/profile/http-compression`: `manage`. */
+#define BIGIP_LTM_PROFILE_HTTP_COMPRESSION_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/profile/http-compression`. */
 static inline bool
 bigip_ltm_profile_http_compression_of(const bigip_observation *observation,
@@ -17932,6 +18855,265 @@ bigip_ltm_profile_http_compression_get_vary_header(bigip_ltm_profile_http_compre
     return bigip_model_text(object.observation, "vary-header", value);
 }
 
+/** True, and the edit, if the key has the kind `ltm/profile/http-compression`. The edit borrows the
+ * transaction and the key. */
+static inline bool
+bigip_ltm_profile_http_compression_edit_of(bigip_transaction *transaction, const bigip_key *key,
+                                           bigip_ltm_profile_http_compression_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/profile/http-compression", &edit->edit);
+}
+/** Sets `allow-http-10`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_allow_http_10(bigip_ltm_profile_http_compression_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "allow-http-10", value, error);
+}
+/** Gives `allow-http-10` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_allow_http_10(bigip_ltm_profile_http_compression_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "allow-http-10", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_app_service(bigip_ltm_profile_http_compression_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_app_service(bigip_ltm_profile_http_compression_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `browser-workarounds`. */
+static inline bigip_result bigip_ltm_profile_http_compression_set_browser_workarounds(
+    bigip_ltm_profile_http_compression_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "browser-workarounds", value, error);
+}
+/** Gives `browser-workarounds` back its default. */
+static inline bigip_result bigip_ltm_profile_http_compression_clear_browser_workarounds(
+    bigip_ltm_profile_http_compression_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "browser-workarounds", error);
+}
+/** Sets `buffer-size`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_buffer_size(bigip_ltm_profile_http_compression_edit edit,
+                                                   int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "buffer-size", value, error);
+}
+/** Gives `buffer-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_buffer_size(bigip_ltm_profile_http_compression_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "buffer-size", error);
+}
+/** Sets `content-type-exclude`. */
+static inline bigip_result bigip_ltm_profile_http_compression_set_content_type_exclude(
+    bigip_ltm_profile_http_compression_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "content-type-exclude", value, error);
+}
+/** Gives `content-type-exclude` back its default. */
+static inline bigip_result bigip_ltm_profile_http_compression_clear_content_type_exclude(
+    bigip_ltm_profile_http_compression_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "content-type-exclude", error);
+}
+/** Sets `content-type-include`. */
+static inline bigip_result bigip_ltm_profile_http_compression_set_content_type_include(
+    bigip_ltm_profile_http_compression_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "content-type-include", value, error);
+}
+/** Gives `content-type-include` back its default. */
+static inline bigip_result bigip_ltm_profile_http_compression_clear_content_type_include(
+    bigip_ltm_profile_http_compression_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "content-type-include", error);
+}
+/** Sets `cpu-saver`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_cpu_saver(bigip_ltm_profile_http_compression_edit edit,
+                                                 const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cpu-saver", value, error);
+}
+/** Gives `cpu-saver` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_cpu_saver(bigip_ltm_profile_http_compression_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cpu-saver", error);
+}
+/** Sets `cpu-saver-high`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_cpu_saver_high(bigip_ltm_profile_http_compression_edit edit,
+                                                      int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "cpu-saver-high", value, error);
+}
+/** Gives `cpu-saver-high` back its default. */
+static inline bigip_result bigip_ltm_profile_http_compression_clear_cpu_saver_high(
+    bigip_ltm_profile_http_compression_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cpu-saver-high", error);
+}
+/** Sets `cpu-saver-low`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_cpu_saver_low(bigip_ltm_profile_http_compression_edit edit,
+                                                     int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "cpu-saver-low", value, error);
+}
+/** Gives `cpu-saver-low` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_cpu_saver_low(bigip_ltm_profile_http_compression_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cpu-saver-low", error);
+}
+/** Sets `defaults-from`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_defaults_from(bigip_ltm_profile_http_compression_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "defaults-from", value, error);
+}
+/** Gives `defaults-from` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_defaults_from(bigip_ltm_profile_http_compression_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "defaults-from", error);
+}
+/** Sets `description`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_description(bigip_ltm_profile_http_compression_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_description(bigip_ltm_profile_http_compression_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `gzip-level`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_gzip_level(bigip_ltm_profile_http_compression_edit edit,
+                                                  int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "gzip-level", value, error);
+}
+/** Gives `gzip-level` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_gzip_level(bigip_ltm_profile_http_compression_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "gzip-level", error);
+}
+/** Sets `gzip-memory-level`. */
+static inline bigip_result bigip_ltm_profile_http_compression_set_gzip_memory_level(
+    bigip_ltm_profile_http_compression_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "gzip-memory-level", value, error);
+}
+/** Gives `gzip-memory-level` back its default. */
+static inline bigip_result bigip_ltm_profile_http_compression_clear_gzip_memory_level(
+    bigip_ltm_profile_http_compression_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "gzip-memory-level", error);
+}
+/** Sets `gzip-window-size`. */
+static inline bigip_result bigip_ltm_profile_http_compression_set_gzip_window_size(
+    bigip_ltm_profile_http_compression_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "gzip-window-size", value, error);
+}
+/** Gives `gzip-window-size` back its default. */
+static inline bigip_result bigip_ltm_profile_http_compression_clear_gzip_window_size(
+    bigip_ltm_profile_http_compression_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "gzip-window-size", error);
+}
+/** Sets `keep-accept-encoding`. */
+static inline bigip_result bigip_ltm_profile_http_compression_set_keep_accept_encoding(
+    bigip_ltm_profile_http_compression_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "keep-accept-encoding", value, error);
+}
+/** Gives `keep-accept-encoding` back its default. */
+static inline bigip_result bigip_ltm_profile_http_compression_clear_keep_accept_encoding(
+    bigip_ltm_profile_http_compression_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "keep-accept-encoding", error);
+}
+/** Sets `method-prefer`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_method_prefer(bigip_ltm_profile_http_compression_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "method-prefer", value, error);
+}
+/** Gives `method-prefer` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_method_prefer(bigip_ltm_profile_http_compression_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "method-prefer", error);
+}
+/** Sets `min-size`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_min_size(bigip_ltm_profile_http_compression_edit edit,
+                                                int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "min-size", value, error);
+}
+/** Gives `min-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_min_size(bigip_ltm_profile_http_compression_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "min-size", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_tm_partition(bigip_ltm_profile_http_compression_edit edit,
+                                                    const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_tm_partition(bigip_ltm_profile_http_compression_edit edit,
+                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `selective`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_selective(bigip_ltm_profile_http_compression_edit edit,
+                                                 const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "selective", value, error);
+}
+/** Gives `selective` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_selective(bigip_ltm_profile_http_compression_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "selective", error);
+}
+/** Sets `uri-exclude`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_uri_exclude(bigip_ltm_profile_http_compression_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "uri-exclude", value, error);
+}
+/** Gives `uri-exclude` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_uri_exclude(bigip_ltm_profile_http_compression_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "uri-exclude", error);
+}
+/** Sets `uri-include`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_uri_include(bigip_ltm_profile_http_compression_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "uri-include", value, error);
+}
+/** Gives `uri-include` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_uri_include(bigip_ltm_profile_http_compression_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "uri-include", error);
+}
+/** Sets `vary-header`. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_set_vary_header(bigip_ltm_profile_http_compression_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "vary-header", value, error);
+}
+/** Gives `vary-header` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http_compression_clear_vary_header(bigip_ltm_profile_http_compression_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "vary-header", error);
+}
+
 // ltm/profile/http-proxy-connect
 
 /** The kind `ltm/profile/http-proxy-connect`. */
@@ -17979,8 +19161,8 @@ bigip_ltm_profile_http_proxy_connect_get_tm_partition(bigip_ltm_profile_http_pro
 
 /** The kind `ltm/profile/http2`. */
 #define BIGIP_LTM_PROFILE_HTTP2_KIND "ltm/profile/http2"
-/** The access to `ltm/profile/http2`: `read`. */
-#define BIGIP_LTM_PROFILE_HTTP2_ACCESS "read"
+/** The access to `ltm/profile/http2`: `manage`. */
+#define BIGIP_LTM_PROFILE_HTTP2_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/profile/http2`. */
 static inline bool bigip_ltm_profile_http2_of(const bigip_observation *observation,
                                               bigip_ltm_profile_http2 *object) {
@@ -18058,6 +19240,177 @@ static inline bigip_got bigip_ltm_profile_http2_get_receive_window(bigip_ltm_pro
 static inline bigip_got bigip_ltm_profile_http2_get_write_size(bigip_ltm_profile_http2 object,
                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "write-size", value);
+}
+
+/** True, and the edit, if the key has the kind `ltm/profile/http2`. The edit borrows the
+ * transaction and the key. */
+static inline bool bigip_ltm_profile_http2_edit_of(bigip_transaction *transaction,
+                                                   const bigip_key *key,
+                                                   bigip_ltm_profile_http2_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/profile/http2", &edit->edit);
+}
+/** Sets `activation-modes`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_activation_modes(bigip_ltm_profile_http2_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "activation-modes", value, error);
+}
+/** Gives `activation-modes` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_activation_modes(bigip_ltm_profile_http2_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "activation-modes", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_app_service(bigip_ltm_profile_http2_edit edit, const char *value,
+                                        bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_app_service(bigip_ltm_profile_http2_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `concurrent-streams-per-connection`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_concurrent_streams_per_connection(bigip_ltm_profile_http2_edit edit,
+                                                              int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "concurrent-streams-per-connection", value, error);
+}
+/** Gives `concurrent-streams-per-connection` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_concurrent_streams_per_connection(bigip_ltm_profile_http2_edit edit,
+                                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "concurrent-streams-per-connection", error);
+}
+/** Sets `connection-idle-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_connection_idle_timeout(bigip_ltm_profile_http2_edit edit,
+                                                    int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "connection-idle-timeout", value, error);
+}
+/** Gives `connection-idle-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_connection_idle_timeout(bigip_ltm_profile_http2_edit edit,
+                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "connection-idle-timeout", error);
+}
+/** Sets `defaults-from`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_defaults_from(bigip_ltm_profile_http2_edit edit, const char *value,
+                                          bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "defaults-from", value, error);
+}
+/** Gives `defaults-from` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_defaults_from(bigip_ltm_profile_http2_edit edit,
+                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "defaults-from", error);
+}
+/** Sets `description`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_description(bigip_ltm_profile_http2_edit edit, const char *value,
+                                        bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_description(bigip_ltm_profile_http2_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `enforce-tls-requirements`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_enforce_tls_requirements(bigip_ltm_profile_http2_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "enforce-tls-requirements", value, error);
+}
+/** Gives `enforce-tls-requirements` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_enforce_tls_requirements(bigip_ltm_profile_http2_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "enforce-tls-requirements", error);
+}
+/** Sets `frame-size`. */
+static inline bigip_result bigip_ltm_profile_http2_set_frame_size(bigip_ltm_profile_http2_edit edit,
+                                                                  int64_t value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "frame-size", value, error);
+}
+/** Gives `frame-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_frame_size(bigip_ltm_profile_http2_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "frame-size", error);
+}
+/** Sets `header-table-size`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_header_table_size(bigip_ltm_profile_http2_edit edit, int64_t value,
+                                              bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "header-table-size", value, error);
+}
+/** Gives `header-table-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_header_table_size(bigip_ltm_profile_http2_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "header-table-size", error);
+}
+/** Sets `insert-header`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_insert_header(bigip_ltm_profile_http2_edit edit, const char *value,
+                                          bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "insert-header", value, error);
+}
+/** Gives `insert-header` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_insert_header(bigip_ltm_profile_http2_edit edit,
+                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "insert-header", error);
+}
+/** Sets `insert-header-name`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_insert_header_name(bigip_ltm_profile_http2_edit edit, const char *value,
+                                               bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "insert-header-name", value, error);
+}
+/** Gives `insert-header-name` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_insert_header_name(bigip_ltm_profile_http2_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "insert-header-name", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_tm_partition(bigip_ltm_profile_http2_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_tm_partition(bigip_ltm_profile_http2_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `receive-window`. */
+static inline bigip_result
+bigip_ltm_profile_http2_set_receive_window(bigip_ltm_profile_http2_edit edit, int64_t value,
+                                           bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "receive-window", value, error);
+}
+/** Gives `receive-window` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_receive_window(bigip_ltm_profile_http2_edit edit,
+                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "receive-window", error);
+}
+/** Sets `write-size`. */
+static inline bigip_result bigip_ltm_profile_http2_set_write_size(bigip_ltm_profile_http2_edit edit,
+                                                                  int64_t value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "write-size", value, error);
+}
+/** Gives `write-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_http2_clear_write_size(bigip_ltm_profile_http2_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "write-size", error);
 }
 
 // ltm/profile/http3
@@ -18798,8 +20151,8 @@ static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_use_proxy_ser
 
 /** The kind `ltm/profile/one-connect`. */
 #define BIGIP_LTM_PROFILE_ONE_CONNECT_KIND "ltm/profile/one-connect"
-/** The access to `ltm/profile/one-connect`: `read`. */
-#define BIGIP_LTM_PROFILE_ONE_CONNECT_ACCESS "read"
+/** The access to `ltm/profile/one-connect`: `manage`. */
+#define BIGIP_LTM_PROFILE_ONE_CONNECT_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/profile/one-connect`. */
 static inline bool bigip_ltm_profile_one_connect_of(const bigip_observation *observation,
                                                     bigip_ltm_profile_one_connect *object) {
@@ -18867,6 +20220,146 @@ static inline bigip_got
 bigip_ltm_profile_one_connect_get_source_mask(bigip_ltm_profile_one_connect object,
                                               const char **value) {
     return bigip_model_text(object.observation, "source-mask", value);
+}
+
+/** True, and the edit, if the key has the kind `ltm/profile/one-connect`. The edit borrows the
+ * transaction and the key. */
+static inline bool bigip_ltm_profile_one_connect_edit_of(bigip_transaction *transaction,
+                                                         const bigip_key *key,
+                                                         bigip_ltm_profile_one_connect_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/profile/one-connect", &edit->edit);
+}
+/** Sets `app-service`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_app_service(bigip_ltm_profile_one_connect_edit edit,
+                                              const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_app_service(bigip_ltm_profile_one_connect_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `defaults-from`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_defaults_from(bigip_ltm_profile_one_connect_edit edit,
+                                                const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "defaults-from", value, error);
+}
+/** Gives `defaults-from` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_defaults_from(bigip_ltm_profile_one_connect_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "defaults-from", error);
+}
+/** Sets `description`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_description(bigip_ltm_profile_one_connect_edit edit,
+                                              const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_description(bigip_ltm_profile_one_connect_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `idle-timeout-override`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_idle_timeout_override(bigip_ltm_profile_one_connect_edit edit,
+                                                        const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "idle-timeout-override", value, error);
+}
+/** Gives `idle-timeout-override` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_idle_timeout_override(bigip_ltm_profile_one_connect_edit edit,
+                                                          bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "idle-timeout-override", error);
+}
+/** Sets `limit-type`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_limit_type(bigip_ltm_profile_one_connect_edit edit,
+                                             const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "limit-type", value, error);
+}
+/** Gives `limit-type` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_limit_type(bigip_ltm_profile_one_connect_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "limit-type", error);
+}
+/** Sets `max-age`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_max_age(bigip_ltm_profile_one_connect_edit edit, int64_t value,
+                                          bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-age", value, error);
+}
+/** Gives `max-age` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_max_age(bigip_ltm_profile_one_connect_edit edit,
+                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-age", error);
+}
+/** Sets `max-reuse`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_max_reuse(bigip_ltm_profile_one_connect_edit edit, int64_t value,
+                                            bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-reuse", value, error);
+}
+/** Gives `max-reuse` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_max_reuse(bigip_ltm_profile_one_connect_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-reuse", error);
+}
+/** Sets `max-size`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_max_size(bigip_ltm_profile_one_connect_edit edit, int64_t value,
+                                           bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-size", value, error);
+}
+/** Gives `max-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_max_size(bigip_ltm_profile_one_connect_edit edit,
+                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-size", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_tm_partition(bigip_ltm_profile_one_connect_edit edit,
+                                               const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_tm_partition(bigip_ltm_profile_one_connect_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `share-pools`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_share_pools(bigip_ltm_profile_one_connect_edit edit,
+                                              const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "share-pools", value, error);
+}
+/** Gives `share-pools` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_share_pools(bigip_ltm_profile_one_connect_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "share-pools", error);
+}
+/** Sets `source-mask`. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_set_source_mask(bigip_ltm_profile_one_connect_edit edit,
+                                              const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "source-mask", value, error);
+}
+/** Gives `source-mask` back its default. */
+static inline bigip_result
+bigip_ltm_profile_one_connect_clear_source_mask(bigip_ltm_profile_one_connect_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "source-mask", error);
 }
 
 // ltm/profile/pcp
@@ -21326,8 +22819,8 @@ bigip_ltm_profile_statistics_get_tm_partition(bigip_ltm_profile_statistics objec
 
 /** The kind `ltm/profile/stream`. */
 #define BIGIP_LTM_PROFILE_STREAM_KIND "ltm/profile/stream"
-/** The access to `ltm/profile/stream`: `read`. */
-#define BIGIP_LTM_PROFILE_STREAM_ACCESS "read"
+/** The access to `ltm/profile/stream`: `manage`. */
+#define BIGIP_LTM_PROFILE_STREAM_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/profile/stream`. */
 static inline bool bigip_ltm_profile_stream_of(const bigip_observation *observation,
                                                bigip_ltm_profile_stream *object) {
@@ -21374,12 +22867,112 @@ static inline bigip_got bigip_ltm_profile_stream_get_tm_target(bigip_ltm_profile
     return bigip_model_text(object.observation, "tm-target", value);
 }
 
+/** True, and the edit, if the key has the kind `ltm/profile/stream`. The edit borrows the
+ * transaction and the key. */
+static inline bool bigip_ltm_profile_stream_edit_of(bigip_transaction *transaction,
+                                                    const bigip_key *key,
+                                                    bigip_ltm_profile_stream_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/profile/stream", &edit->edit);
+}
+/** Sets `app-service`. */
+static inline bigip_result
+bigip_ltm_profile_stream_set_app_service(bigip_ltm_profile_stream_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result
+bigip_ltm_profile_stream_clear_app_service(bigip_ltm_profile_stream_edit edit,
+                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `chunk-size`. */
+static inline bigip_result
+bigip_ltm_profile_stream_set_chunk_size(bigip_ltm_profile_stream_edit edit, int64_t value,
+                                        bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "chunk-size", value, error);
+}
+/** Gives `chunk-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_stream_clear_chunk_size(bigip_ltm_profile_stream_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "chunk-size", error);
+}
+/** Sets `chunking`. */
+static inline bigip_result bigip_ltm_profile_stream_set_chunking(bigip_ltm_profile_stream_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "chunking", value, error);
+}
+/** Gives `chunking` back its default. */
+static inline bigip_result
+bigip_ltm_profile_stream_clear_chunking(bigip_ltm_profile_stream_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "chunking", error);
+}
+/** Sets `defaults-from`. */
+static inline bigip_result
+bigip_ltm_profile_stream_set_defaults_from(bigip_ltm_profile_stream_edit edit, const char *value,
+                                           bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "defaults-from", value, error);
+}
+/** Gives `defaults-from` back its default. */
+static inline bigip_result
+bigip_ltm_profile_stream_clear_defaults_from(bigip_ltm_profile_stream_edit edit,
+                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "defaults-from", error);
+}
+/** Sets `description`. */
+static inline bigip_result
+bigip_ltm_profile_stream_set_description(bigip_ltm_profile_stream_edit edit, const char *value,
+                                         bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result
+bigip_ltm_profile_stream_clear_description(bigip_ltm_profile_stream_edit edit,
+                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result
+bigip_ltm_profile_stream_set_tm_partition(bigip_ltm_profile_stream_edit edit, const char *value,
+                                          bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result
+bigip_ltm_profile_stream_clear_tm_partition(bigip_ltm_profile_stream_edit edit,
+                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `source`. */
+static inline bigip_result bigip_ltm_profile_stream_set_source(bigip_ltm_profile_stream_edit edit,
+                                                               const char *value,
+                                                               bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "source", value, error);
+}
+/** Gives `source` back its default. */
+static inline bigip_result bigip_ltm_profile_stream_clear_source(bigip_ltm_profile_stream_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "source", error);
+}
+/** Sets `tm-target`. */
+static inline bigip_result
+bigip_ltm_profile_stream_set_tm_target(bigip_ltm_profile_stream_edit edit, const char *value,
+                                       bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-target", value, error);
+}
+/** Gives `tm-target` back its default. */
+static inline bigip_result
+bigip_ltm_profile_stream_clear_tm_target(bigip_ltm_profile_stream_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-target", error);
+}
+
 // ltm/profile/tcp
 
 /** The kind `ltm/profile/tcp`. */
 #define BIGIP_LTM_PROFILE_TCP_KIND "ltm/profile/tcp"
-/** The access to `ltm/profile/tcp`: `read`. */
-#define BIGIP_LTM_PROFILE_TCP_ACCESS "read"
+/** The access to `ltm/profile/tcp`: `manage`. */
+#define BIGIP_LTM_PROFILE_TCP_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/profile/tcp`. */
 static inline bool bigip_ltm_profile_tcp_of(const bigip_observation *observation,
                                             bigip_ltm_profile_tcp *object) {
@@ -21799,6 +23392,935 @@ static inline bigip_got bigip_ltm_profile_tcp_get_zero_window_timeout(bigip_ltm_
     return bigip_model_integer(object.observation, "zero-window-timeout", value);
 }
 
+/** True, and the edit, if the key has the kind `ltm/profile/tcp`. The edit borrows the transaction
+ * and the key. */
+static inline bool bigip_ltm_profile_tcp_edit_of(bigip_transaction *transaction,
+                                                 const bigip_key *key,
+                                                 bigip_ltm_profile_tcp_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/profile/tcp", &edit->edit);
+}
+/** Sets `abc`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_abc(bigip_ltm_profile_tcp_edit edit,
+                                                         const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "abc", value, error);
+}
+/** Gives `abc` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_abc(bigip_ltm_profile_tcp_edit edit,
+                                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "abc", error);
+}
+/** Sets `ack-on-push`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_ack_on_push(bigip_ltm_profile_tcp_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ack-on-push", value, error);
+}
+/** Gives `ack-on-push` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_ack_on_push(bigip_ltm_profile_tcp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ack-on-push", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_app_service(bigip_ltm_profile_tcp_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_app_service(bigip_ltm_profile_tcp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `auto-proxy-buffer-size`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_auto_proxy_buffer_size(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "auto-proxy-buffer-size", value, error);
+}
+/** Gives `auto-proxy-buffer-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_auto_proxy_buffer_size(bigip_ltm_profile_tcp_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-proxy-buffer-size", error);
+}
+/** Sets `auto-receive-window-size`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_auto_receive_window_size(bigip_ltm_profile_tcp_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "auto-receive-window-size", value, error);
+}
+/** Gives `auto-receive-window-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_auto_receive_window_size(bigip_ltm_profile_tcp_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-receive-window-size", error);
+}
+/** Sets `auto-send-buffer-size`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_auto_send_buffer_size(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "auto-send-buffer-size", value, error);
+}
+/** Gives `auto-send-buffer-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_auto_send_buffer_size(bigip_ltm_profile_tcp_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-send-buffer-size", error);
+}
+/** Sets `close-wait-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_close_wait_timeout(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                             bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "close-wait-timeout", value, error);
+}
+/** Gives `close-wait-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_close_wait_timeout(bigip_ltm_profile_tcp_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "close-wait-timeout", error);
+}
+/** Sets `cmetrics-cache`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_cmetrics_cache(bigip_ltm_profile_tcp_edit edit,
+                                                                    const char *value,
+                                                                    bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cmetrics-cache", value, error);
+}
+/** Gives `cmetrics-cache` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_cmetrics_cache(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cmetrics-cache", error);
+}
+/** Sets `cmetrics-cache-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_cmetrics_cache_timeout(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                                 bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "cmetrics-cache-timeout", value, error);
+}
+/** Gives `cmetrics-cache-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_cmetrics_cache_timeout(bigip_ltm_profile_tcp_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cmetrics-cache-timeout", error);
+}
+/** Sets `congestion-control`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_congestion_control(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "congestion-control", value, error);
+}
+/** Gives `congestion-control` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_congestion_control(bigip_ltm_profile_tcp_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "congestion-control", error);
+}
+/** Sets `defaults-from`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_defaults_from(bigip_ltm_profile_tcp_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "defaults-from", value, error);
+}
+/** Gives `defaults-from` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_defaults_from(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "defaults-from", error);
+}
+/** Sets `deferred-accept`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_deferred_accept(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                          bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "deferred-accept", value, error);
+}
+/** Gives `deferred-accept` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_deferred_accept(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "deferred-accept", error);
+}
+/** Sets `delay-window-control`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_delay_window_control(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                               bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "delay-window-control", value, error);
+}
+/** Gives `delay-window-control` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_delay_window_control(bigip_ltm_profile_tcp_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "delay-window-control", error);
+}
+/** Sets `delayed-acks`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_delayed_acks(bigip_ltm_profile_tcp_edit edit,
+                                                                  const char *value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "delayed-acks", value, error);
+}
+/** Gives `delayed-acks` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_delayed_acks(bigip_ltm_profile_tcp_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "delayed-acks", error);
+}
+/** Sets `description`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_description(bigip_ltm_profile_tcp_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_description(bigip_ltm_profile_tcp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `dsack`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_dsack(bigip_ltm_profile_tcp_edit edit,
+                                                           const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "dsack", value, error);
+}
+/** Gives `dsack` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_dsack(bigip_ltm_profile_tcp_edit edit,
+                                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "dsack", error);
+}
+/** Sets `early-retransmit`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_early_retransmit(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                           bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "early-retransmit", value, error);
+}
+/** Gives `early-retransmit` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_early_retransmit(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "early-retransmit", error);
+}
+/** Sets `ecn`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_ecn(bigip_ltm_profile_tcp_edit edit,
+                                                         const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ecn", value, error);
+}
+/** Gives `ecn` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_ecn(bigip_ltm_profile_tcp_edit edit,
+                                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ecn", error);
+}
+/** Sets `enhanced-loss-recovery`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_enhanced_loss_recovery(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "enhanced-loss-recovery", value, error);
+}
+/** Gives `enhanced-loss-recovery` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_enhanced_loss_recovery(bigip_ltm_profile_tcp_edit edit,
+                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "enhanced-loss-recovery", error);
+}
+/** Sets `fast-open`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_fast_open(bigip_ltm_profile_tcp_edit edit,
+                                                               const char *value,
+                                                               bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "fast-open", value, error);
+}
+/** Gives `fast-open` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_fast_open(bigip_ltm_profile_tcp_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fast-open", error);
+}
+/** Sets `fast-open-cookie-expiration`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_fast_open_cookie_expiration(bigip_ltm_profile_tcp_edit edit,
+                                                      int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "fast-open-cookie-expiration", value, error);
+}
+/** Gives `fast-open-cookie-expiration` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_fast_open_cookie_expiration(bigip_ltm_profile_tcp_edit edit,
+                                                        bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fast-open-cookie-expiration", error);
+}
+/** Sets `fin-wait-2-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_fin_wait_2_timeout(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                             bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "fin-wait-2-timeout", value, error);
+}
+/** Gives `fin-wait-2-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_fin_wait_2_timeout(bigip_ltm_profile_tcp_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fin-wait-2-timeout", error);
+}
+/** Sets `fin-wait-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_fin_wait_timeout(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                           bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "fin-wait-timeout", value, error);
+}
+/** Gives `fin-wait-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_fin_wait_timeout(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fin-wait-timeout", error);
+}
+/** Sets `hardware-syn-cookie`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_hardware_syn_cookie(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "hardware-syn-cookie", value, error);
+}
+/** Gives `hardware-syn-cookie` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_hardware_syn_cookie(bigip_ltm_profile_tcp_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "hardware-syn-cookie", error);
+}
+/** Sets `idle-timeout`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_idle_timeout(bigip_ltm_profile_tcp_edit edit,
+                                                                  int64_t value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "idle-timeout", value, error);
+}
+/** Gives `idle-timeout` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_idle_timeout(bigip_ltm_profile_tcp_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "idle-timeout", error);
+}
+/** Sets `init-cwnd`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_init_cwnd(bigip_ltm_profile_tcp_edit edit,
+                                                               int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "init-cwnd", value, error);
+}
+/** Gives `init-cwnd` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_init_cwnd(bigip_ltm_profile_tcp_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "init-cwnd", error);
+}
+/** Sets `init-rwnd`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_init_rwnd(bigip_ltm_profile_tcp_edit edit,
+                                                               int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "init-rwnd", value, error);
+}
+/** Gives `init-rwnd` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_init_rwnd(bigip_ltm_profile_tcp_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "init-rwnd", error);
+}
+/** Sets `ip-df-mode`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_ip_df_mode(bigip_ltm_profile_tcp_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-df-mode", value, error);
+}
+/** Gives `ip-df-mode` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_ip_df_mode(bigip_ltm_profile_tcp_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-df-mode", error);
+}
+/** Sets `ip-tos-to-client`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_ip_tos_to_client(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                           bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-tos-to-client", value, error);
+}
+/** Gives `ip-tos-to-client` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_ip_tos_to_client(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-tos-to-client", error);
+}
+/** Sets `ip-ttl-mode`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_ip_ttl_mode(bigip_ltm_profile_tcp_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-ttl-mode", value, error);
+}
+/** Gives `ip-ttl-mode` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_ip_ttl_mode(bigip_ltm_profile_tcp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-ttl-mode", error);
+}
+/** Sets `ip-ttl-v4`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_ip_ttl_v4(bigip_ltm_profile_tcp_edit edit,
+                                                               int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "ip-ttl-v4", value, error);
+}
+/** Gives `ip-ttl-v4` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_ip_ttl_v4(bigip_ltm_profile_tcp_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-ttl-v4", error);
+}
+/** Sets `ip-ttl-v6`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_ip_ttl_v6(bigip_ltm_profile_tcp_edit edit,
+                                                               int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "ip-ttl-v6", value, error);
+}
+/** Gives `ip-ttl-v6` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_ip_ttl_v6(bigip_ltm_profile_tcp_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-ttl-v6", error);
+}
+/** Sets `keep-alive-interval`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_keep_alive_interval(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                              bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "keep-alive-interval", value, error);
+}
+/** Gives `keep-alive-interval` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_keep_alive_interval(bigip_ltm_profile_tcp_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "keep-alive-interval", error);
+}
+/** Sets `limited-transmit`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_limited_transmit(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                           bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "limited-transmit", value, error);
+}
+/** Gives `limited-transmit` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_limited_transmit(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "limited-transmit", error);
+}
+/** Sets `link-qos-to-client`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_link_qos_to_client(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "link-qos-to-client", value, error);
+}
+/** Gives `link-qos-to-client` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_link_qos_to_client(bigip_ltm_profile_tcp_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "link-qos-to-client", error);
+}
+/** Sets `max-retrans`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_max_retrans(bigip_ltm_profile_tcp_edit edit,
+                                                                 int64_t value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-retrans", value, error);
+}
+/** Gives `max-retrans` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_max_retrans(bigip_ltm_profile_tcp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-retrans", error);
+}
+/** Sets `max-segment-size`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_max_segment_size(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                           bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-segment-size", value, error);
+}
+/** Gives `max-segment-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_max_segment_size(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-segment-size", error);
+}
+/** Sets `md5-signature`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_md5_signature(bigip_ltm_profile_tcp_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "md5-signature", value, error);
+}
+/** Gives `md5-signature` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_md5_signature(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "md5-signature", error);
+}
+/** Sets `md5-signature-passphrase`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_md5_signature_passphrase(bigip_ltm_profile_tcp_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "md5-signature-passphrase", value, error);
+}
+/** Gives `md5-signature-passphrase` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_md5_signature_passphrase(bigip_ltm_profile_tcp_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "md5-signature-passphrase", error);
+}
+/** Sets `minimum-rto`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_minimum_rto(bigip_ltm_profile_tcp_edit edit,
+                                                                 int64_t value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "minimum-rto", value, error);
+}
+/** Gives `minimum-rto` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_minimum_rto(bigip_ltm_profile_tcp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "minimum-rto", error);
+}
+/** Sets `mptcp`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_mptcp(bigip_ltm_profile_tcp_edit edit,
+                                                           const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "mptcp", value, error);
+}
+/** Gives `mptcp` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_mptcp(bigip_ltm_profile_tcp_edit edit,
+                                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp", error);
+}
+/** Sets `mptcp-csum`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_mptcp_csum(bigip_ltm_profile_tcp_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "mptcp-csum", value, error);
+}
+/** Gives `mptcp-csum` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_mptcp_csum(bigip_ltm_profile_tcp_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-csum", error);
+}
+/** Sets `mptcp-csum-verify`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_mptcp_csum_verify(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "mptcp-csum-verify", value, error);
+}
+/** Gives `mptcp-csum-verify` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_mptcp_csum_verify(bigip_ltm_profile_tcp_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-csum-verify", error);
+}
+/** Sets `mptcp-debug`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_mptcp_debug(bigip_ltm_profile_tcp_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "mptcp-debug", value, error);
+}
+/** Gives `mptcp-debug` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_mptcp_debug(bigip_ltm_profile_tcp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-debug", error);
+}
+/** Sets `mptcp-fallback`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_mptcp_fallback(bigip_ltm_profile_tcp_edit edit,
+                                                                    const char *value,
+                                                                    bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "mptcp-fallback", value, error);
+}
+/** Gives `mptcp-fallback` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_mptcp_fallback(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-fallback", error);
+}
+/** Sets `mptcp-fastjoin`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_mptcp_fastjoin(bigip_ltm_profile_tcp_edit edit,
+                                                                    const char *value,
+                                                                    bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "mptcp-fastjoin", value, error);
+}
+/** Gives `mptcp-fastjoin` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_mptcp_fastjoin(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-fastjoin", error);
+}
+/** Sets `mptcp-idle-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_mptcp_idle_timeout(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                             bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "mptcp-idle-timeout", value, error);
+}
+/** Gives `mptcp-idle-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_mptcp_idle_timeout(bigip_ltm_profile_tcp_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-idle-timeout", error);
+}
+/** Sets `mptcp-join-max`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_mptcp_join_max(bigip_ltm_profile_tcp_edit edit,
+                                                                    int64_t value,
+                                                                    bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "mptcp-join-max", value, error);
+}
+/** Gives `mptcp-join-max` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_mptcp_join_max(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-join-max", error);
+}
+/** Sets `mptcp-makeafterbreak`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_mptcp_makeafterbreak(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                               bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "mptcp-makeafterbreak", value, error);
+}
+/** Gives `mptcp-makeafterbreak` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_mptcp_makeafterbreak(bigip_ltm_profile_tcp_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-makeafterbreak", error);
+}
+/** Sets `mptcp-nojoindssack`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_mptcp_nojoindssack(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "mptcp-nojoindssack", value, error);
+}
+/** Gives `mptcp-nojoindssack` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_mptcp_nojoindssack(bigip_ltm_profile_tcp_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-nojoindssack", error);
+}
+/** Sets `mptcp-rtomax`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_mptcp_rtomax(bigip_ltm_profile_tcp_edit edit,
+                                                                  int64_t value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "mptcp-rtomax", value, error);
+}
+/** Gives `mptcp-rtomax` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_mptcp_rtomax(bigip_ltm_profile_tcp_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-rtomax", error);
+}
+/** Sets `mptcp-rxmitmin`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_mptcp_rxmitmin(bigip_ltm_profile_tcp_edit edit,
+                                                                    int64_t value,
+                                                                    bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "mptcp-rxmitmin", value, error);
+}
+/** Gives `mptcp-rxmitmin` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_mptcp_rxmitmin(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-rxmitmin", error);
+}
+/** Sets `mptcp-subflowmax`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_mptcp_subflowmax(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                           bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "mptcp-subflowmax", value, error);
+}
+/** Gives `mptcp-subflowmax` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_mptcp_subflowmax(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-subflowmax", error);
+}
+/** Sets `mptcp-timeout`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_mptcp_timeout(bigip_ltm_profile_tcp_edit edit,
+                                                                   int64_t value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "mptcp-timeout", value, error);
+}
+/** Gives `mptcp-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_mptcp_timeout(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mptcp-timeout", error);
+}
+/** Sets `nagle`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_nagle(bigip_ltm_profile_tcp_edit edit,
+                                                           const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "nagle", value, error);
+}
+/** Gives `nagle` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_nagle(bigip_ltm_profile_tcp_edit edit,
+                                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "nagle", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_tm_partition(bigip_ltm_profile_tcp_edit edit,
+                                                                  const char *value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_tm_partition(bigip_ltm_profile_tcp_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `pkt-loss-ignore-burst`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_pkt_loss_ignore_burst(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                                bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "pkt-loss-ignore-burst", value, error);
+}
+/** Gives `pkt-loss-ignore-burst` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_pkt_loss_ignore_burst(bigip_ltm_profile_tcp_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "pkt-loss-ignore-burst", error);
+}
+/** Sets `pkt-loss-ignore-rate`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_pkt_loss_ignore_rate(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                               bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "pkt-loss-ignore-rate", value, error);
+}
+/** Gives `pkt-loss-ignore-rate` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_pkt_loss_ignore_rate(bigip_ltm_profile_tcp_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "pkt-loss-ignore-rate", error);
+}
+/** Sets `proxy-buffer-high`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_proxy_buffer_high(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                            bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "proxy-buffer-high", value, error);
+}
+/** Gives `proxy-buffer-high` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_proxy_buffer_high(bigip_ltm_profile_tcp_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "proxy-buffer-high", error);
+}
+/** Sets `proxy-buffer-low`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_proxy_buffer_low(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                           bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "proxy-buffer-low", value, error);
+}
+/** Gives `proxy-buffer-low` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_proxy_buffer_low(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "proxy-buffer-low", error);
+}
+/** Sets `proxy-mss`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_proxy_mss(bigip_ltm_profile_tcp_edit edit,
+                                                               const char *value,
+                                                               bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "proxy-mss", value, error);
+}
+/** Gives `proxy-mss` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_proxy_mss(bigip_ltm_profile_tcp_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "proxy-mss", error);
+}
+/** Sets `proxy-options`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_proxy_options(bigip_ltm_profile_tcp_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "proxy-options", value, error);
+}
+/** Gives `proxy-options` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_proxy_options(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "proxy-options", error);
+}
+/** Sets `rate-pace`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_rate_pace(bigip_ltm_profile_tcp_edit edit,
+                                                               const char *value,
+                                                               bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "rate-pace", value, error);
+}
+/** Gives `rate-pace` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_rate_pace(bigip_ltm_profile_tcp_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "rate-pace", error);
+}
+/** Sets `rate-pace-max-rate`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_rate_pace_max_rate(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                             bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "rate-pace-max-rate", value, error);
+}
+/** Gives `rate-pace-max-rate` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_rate_pace_max_rate(bigip_ltm_profile_tcp_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "rate-pace-max-rate", error);
+}
+/** Sets `receive-window-size`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_receive_window_size(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                              bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "receive-window-size", value, error);
+}
+/** Gives `receive-window-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_receive_window_size(bigip_ltm_profile_tcp_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "receive-window-size", error);
+}
+/** Sets `reset-on-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_reset_on_timeout(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                           bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "reset-on-timeout", value, error);
+}
+/** Gives `reset-on-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_reset_on_timeout(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "reset-on-timeout", error);
+}
+/** Sets `rexmt-thresh`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_rexmt_thresh(bigip_ltm_profile_tcp_edit edit,
+                                                                  int64_t value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "rexmt-thresh", value, error);
+}
+/** Gives `rexmt-thresh` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_rexmt_thresh(bigip_ltm_profile_tcp_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "rexmt-thresh", error);
+}
+/** Sets `selective-acks`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_selective_acks(bigip_ltm_profile_tcp_edit edit,
+                                                                    const char *value,
+                                                                    bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "selective-acks", value, error);
+}
+/** Gives `selective-acks` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_selective_acks(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "selective-acks", error);
+}
+/** Sets `selective-nack`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_selective_nack(bigip_ltm_profile_tcp_edit edit,
+                                                                    const char *value,
+                                                                    bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "selective-nack", value, error);
+}
+/** Gives `selective-nack` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_selective_nack(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "selective-nack", error);
+}
+/** Sets `send-buffer-size`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_send_buffer_size(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                           bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "send-buffer-size", value, error);
+}
+/** Gives `send-buffer-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_send_buffer_size(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "send-buffer-size", error);
+}
+/** Sets `slow-start`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_slow_start(bigip_ltm_profile_tcp_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "slow-start", value, error);
+}
+/** Gives `slow-start` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_slow_start(bigip_ltm_profile_tcp_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "slow-start", error);
+}
+/** Sets `syn-cookie-enable`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_syn_cookie_enable(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "syn-cookie-enable", value, error);
+}
+/** Gives `syn-cookie-enable` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_syn_cookie_enable(bigip_ltm_profile_tcp_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "syn-cookie-enable", error);
+}
+/** Sets `syn-cookie-whitelist`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_syn_cookie_whitelist(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                               bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "syn-cookie-whitelist", value, error);
+}
+/** Gives `syn-cookie-whitelist` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_syn_cookie_whitelist(bigip_ltm_profile_tcp_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "syn-cookie-whitelist", error);
+}
+/** Sets `syn-max-retrans`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_syn_max_retrans(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                          bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "syn-max-retrans", value, error);
+}
+/** Gives `syn-max-retrans` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_syn_max_retrans(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "syn-max-retrans", error);
+}
+/** Sets `syn-rto-base`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_syn_rto_base(bigip_ltm_profile_tcp_edit edit,
+                                                                  int64_t value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "syn-rto-base", value, error);
+}
+/** Gives `syn-rto-base` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_syn_rto_base(bigip_ltm_profile_tcp_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "syn-rto-base", error);
+}
+/** Sets `tail-loss-probe`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_tail_loss_probe(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                          bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tail-loss-probe", value, error);
+}
+/** Gives `tail-loss-probe` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_tail_loss_probe(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tail-loss-probe", error);
+}
+/** Sets `tcp-options`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_tcp_options(bigip_ltm_profile_tcp_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tcp-options", value, error);
+}
+/** Gives `tcp-options` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_tcp_options(bigip_ltm_profile_tcp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tcp-options", error);
+}
+/** Sets `time-wait-recycle`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_time_wait_recycle(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "time-wait-recycle", value, error);
+}
+/** Gives `time-wait-recycle` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_time_wait_recycle(bigip_ltm_profile_tcp_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "time-wait-recycle", error);
+}
+/** Sets `time-wait-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_time_wait_timeout(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "time-wait-timeout", value, error);
+}
+/** Gives `time-wait-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_time_wait_timeout(bigip_ltm_profile_tcp_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "time-wait-timeout", error);
+}
+/** Sets `timestamps`. */
+static inline bigip_result bigip_ltm_profile_tcp_set_timestamps(bigip_ltm_profile_tcp_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "timestamps", value, error);
+}
+/** Gives `timestamps` back its default. */
+static inline bigip_result bigip_ltm_profile_tcp_clear_timestamps(bigip_ltm_profile_tcp_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "timestamps", error);
+}
+/** Sets `verified-accept`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_verified_accept(bigip_ltm_profile_tcp_edit edit, const char *value,
+                                          bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "verified-accept", value, error);
+}
+/** Gives `verified-accept` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_verified_accept(bigip_ltm_profile_tcp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "verified-accept", error);
+}
+/** Sets `zero-window-timeout`. */
+static inline bigip_result
+bigip_ltm_profile_tcp_set_zero_window_timeout(bigip_ltm_profile_tcp_edit edit, int64_t value,
+                                              bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "zero-window-timeout", value, error);
+}
+/** Gives `zero-window-timeout` back its default. */
+static inline bigip_result
+bigip_ltm_profile_tcp_clear_zero_window_timeout(bigip_ltm_profile_tcp_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "zero-window-timeout", error);
+}
+
 // ltm/profile/tcp-analytics
 
 /** The kind `ltm/profile/tcp-analytics`. */
@@ -22032,8 +24554,8 @@ static inline bigip_got bigip_ltm_profile_traffic_acceleration_get_time_wait_tim
 
 /** The kind `ltm/profile/udp`. */
 #define BIGIP_LTM_PROFILE_UDP_KIND "ltm/profile/udp"
-/** The access to `ltm/profile/udp`: `read`. */
-#define BIGIP_LTM_PROFILE_UDP_ACCESS "read"
+/** The access to `ltm/profile/udp`: `manage`. */
+#define BIGIP_LTM_PROFILE_UDP_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/profile/udp`. */
 static inline bool bigip_ltm_profile_udp_of(const bigip_observation *observation,
                                             bigip_ltm_profile_udp *object) {
@@ -22126,6 +24648,202 @@ static inline bigip_got bigip_ltm_profile_udp_get_proxy_mss(bigip_ltm_profile_ud
     return bigip_model_text(object.observation, "proxy-mss", value);
 }
 
+/** True, and the edit, if the key has the kind `ltm/profile/udp`. The edit borrows the transaction
+ * and the key. */
+static inline bool bigip_ltm_profile_udp_edit_of(bigip_transaction *transaction,
+                                                 const bigip_key *key,
+                                                 bigip_ltm_profile_udp_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/profile/udp", &edit->edit);
+}
+/** Sets `allow-no-payload`. */
+static inline bigip_result
+bigip_ltm_profile_udp_set_allow_no_payload(bigip_ltm_profile_udp_edit edit, const char *value,
+                                           bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "allow-no-payload", value, error);
+}
+/** Gives `allow-no-payload` back its default. */
+static inline bigip_result
+bigip_ltm_profile_udp_clear_allow_no_payload(bigip_ltm_profile_udp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "allow-no-payload", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result bigip_ltm_profile_udp_set_app_service(bigip_ltm_profile_udp_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result bigip_ltm_profile_udp_clear_app_service(bigip_ltm_profile_udp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `buffer-max-bytes`. */
+static inline bigip_result
+bigip_ltm_profile_udp_set_buffer_max_bytes(bigip_ltm_profile_udp_edit edit, int64_t value,
+                                           bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "buffer-max-bytes", value, error);
+}
+/** Gives `buffer-max-bytes` back its default. */
+static inline bigip_result
+bigip_ltm_profile_udp_clear_buffer_max_bytes(bigip_ltm_profile_udp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "buffer-max-bytes", error);
+}
+/** Sets `buffer-max-packets`. */
+static inline bigip_result
+bigip_ltm_profile_udp_set_buffer_max_packets(bigip_ltm_profile_udp_edit edit, int64_t value,
+                                             bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "buffer-max-packets", value, error);
+}
+/** Gives `buffer-max-packets` back its default. */
+static inline bigip_result
+bigip_ltm_profile_udp_clear_buffer_max_packets(bigip_ltm_profile_udp_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "buffer-max-packets", error);
+}
+/** Sets `datagram-load-balancing`. */
+static inline bigip_result
+bigip_ltm_profile_udp_set_datagram_load_balancing(bigip_ltm_profile_udp_edit edit,
+                                                  const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "datagram-load-balancing", value, error);
+}
+/** Gives `datagram-load-balancing` back its default. */
+static inline bigip_result
+bigip_ltm_profile_udp_clear_datagram_load_balancing(bigip_ltm_profile_udp_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "datagram-load-balancing", error);
+}
+/** Sets `defaults-from`. */
+static inline bigip_result bigip_ltm_profile_udp_set_defaults_from(bigip_ltm_profile_udp_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "defaults-from", value, error);
+}
+/** Gives `defaults-from` back its default. */
+static inline bigip_result
+bigip_ltm_profile_udp_clear_defaults_from(bigip_ltm_profile_udp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "defaults-from", error);
+}
+/** Sets `description`. */
+static inline bigip_result bigip_ltm_profile_udp_set_description(bigip_ltm_profile_udp_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result bigip_ltm_profile_udp_clear_description(bigip_ltm_profile_udp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `idle-timeout`. */
+static inline bigip_result bigip_ltm_profile_udp_set_idle_timeout(bigip_ltm_profile_udp_edit edit,
+                                                                  const char *value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "idle-timeout", value, error);
+}
+/** Gives `idle-timeout` back its default. */
+static inline bigip_result bigip_ltm_profile_udp_clear_idle_timeout(bigip_ltm_profile_udp_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "idle-timeout", error);
+}
+/** Sets `ip-df-mode`. */
+static inline bigip_result bigip_ltm_profile_udp_set_ip_df_mode(bigip_ltm_profile_udp_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-df-mode", value, error);
+}
+/** Gives `ip-df-mode` back its default. */
+static inline bigip_result bigip_ltm_profile_udp_clear_ip_df_mode(bigip_ltm_profile_udp_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-df-mode", error);
+}
+/** Sets `ip-tos-to-client`. */
+static inline bigip_result
+bigip_ltm_profile_udp_set_ip_tos_to_client(bigip_ltm_profile_udp_edit edit, const char *value,
+                                           bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-tos-to-client", value, error);
+}
+/** Gives `ip-tos-to-client` back its default. */
+static inline bigip_result
+bigip_ltm_profile_udp_clear_ip_tos_to_client(bigip_ltm_profile_udp_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-tos-to-client", error);
+}
+/** Sets `ip-ttl-mode`. */
+static inline bigip_result bigip_ltm_profile_udp_set_ip_ttl_mode(bigip_ltm_profile_udp_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-ttl-mode", value, error);
+}
+/** Gives `ip-ttl-mode` back its default. */
+static inline bigip_result bigip_ltm_profile_udp_clear_ip_ttl_mode(bigip_ltm_profile_udp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-ttl-mode", error);
+}
+/** Sets `ip-ttl-v4`. */
+static inline bigip_result bigip_ltm_profile_udp_set_ip_ttl_v4(bigip_ltm_profile_udp_edit edit,
+                                                               int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "ip-ttl-v4", value, error);
+}
+/** Gives `ip-ttl-v4` back its default. */
+static inline bigip_result bigip_ltm_profile_udp_clear_ip_ttl_v4(bigip_ltm_profile_udp_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-ttl-v4", error);
+}
+/** Sets `ip-ttl-v6`. */
+static inline bigip_result bigip_ltm_profile_udp_set_ip_ttl_v6(bigip_ltm_profile_udp_edit edit,
+                                                               int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "ip-ttl-v6", value, error);
+}
+/** Gives `ip-ttl-v6` back its default. */
+static inline bigip_result bigip_ltm_profile_udp_clear_ip_ttl_v6(bigip_ltm_profile_udp_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-ttl-v6", error);
+}
+/** Sets `link-qos-to-client`. */
+static inline bigip_result
+bigip_ltm_profile_udp_set_link_qos_to_client(bigip_ltm_profile_udp_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "link-qos-to-client", value, error);
+}
+/** Gives `link-qos-to-client` back its default. */
+static inline bigip_result
+bigip_ltm_profile_udp_clear_link_qos_to_client(bigip_ltm_profile_udp_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "link-qos-to-client", error);
+}
+/** Sets `no-checksum`. */
+static inline bigip_result bigip_ltm_profile_udp_set_no_checksum(bigip_ltm_profile_udp_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "no-checksum", value, error);
+}
+/** Gives `no-checksum` back its default. */
+static inline bigip_result bigip_ltm_profile_udp_clear_no_checksum(bigip_ltm_profile_udp_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "no-checksum", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result bigip_ltm_profile_udp_set_tm_partition(bigip_ltm_profile_udp_edit edit,
+                                                                  const char *value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result bigip_ltm_profile_udp_clear_tm_partition(bigip_ltm_profile_udp_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `proxy-mss`. */
+static inline bigip_result bigip_ltm_profile_udp_set_proxy_mss(bigip_ltm_profile_udp_edit edit,
+                                                               const char *value,
+                                                               bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "proxy-mss", value, error);
+}
+/** Gives `proxy-mss` back its default. */
+static inline bigip_result bigip_ltm_profile_udp_clear_proxy_mss(bigip_ltm_profile_udp_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "proxy-mss", error);
+}
+
 // ltm/profile/wa-cache
 
 /** The kind `ltm/profile/wa-cache`. */
@@ -22142,8 +24860,8 @@ static inline bool bigip_ltm_profile_wa_cache_of(const bigip_observation *observ
 
 /** The kind `ltm/profile/web-acceleration`. */
 #define BIGIP_LTM_PROFILE_WEB_ACCELERATION_KIND "ltm/profile/web-acceleration"
-/** The access to `ltm/profile/web-acceleration`: `read`. */
-#define BIGIP_LTM_PROFILE_WEB_ACCELERATION_ACCESS "read"
+/** The access to `ltm/profile/web-acceleration`: `manage`. */
+#define BIGIP_LTM_PROFILE_WEB_ACCELERATION_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/profile/web-acceleration`. */
 static inline bool
 bigip_ltm_profile_web_acceleration_of(const bigip_observation *observation,
@@ -22245,6 +24963,196 @@ static inline bigip_got
 bigip_ltm_profile_web_acceleration_get_tm_partition(bigip_ltm_profile_web_acceleration object,
                                                     const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
+}
+
+/** True, and the edit, if the key has the kind `ltm/profile/web-acceleration`. The edit borrows the
+ * transaction and the key. */
+static inline bool
+bigip_ltm_profile_web_acceleration_edit_of(bigip_transaction *transaction, const bigip_key *key,
+                                           bigip_ltm_profile_web_acceleration_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/profile/web-acceleration", &edit->edit);
+}
+/** Sets `app-service`. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_set_app_service(bigip_ltm_profile_web_acceleration_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_clear_app_service(bigip_ltm_profile_web_acceleration_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `applications`. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_set_applications(bigip_ltm_profile_web_acceleration_edit edit,
+                                                    const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "applications", value, error);
+}
+/** Gives `applications` back its default. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_clear_applications(bigip_ltm_profile_web_acceleration_edit edit,
+                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "applications", error);
+}
+/** Sets `cache-aging-rate`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_aging_rate(
+    bigip_ltm_profile_web_acceleration_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "cache-aging-rate", value, error);
+}
+/** Gives `cache-aging-rate` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_aging_rate(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-aging-rate", error);
+}
+/** Sets `cache-client-cache-control-mode`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_client_cache_control_mode(
+    bigip_ltm_profile_web_acceleration_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cache-client-cache-control-mode", value, error);
+}
+/** Gives `cache-client-cache-control-mode` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_client_cache_control_mode(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-client-cache-control-mode", error);
+}
+/** Sets `cache-insert-age-header`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_insert_age_header(
+    bigip_ltm_profile_web_acceleration_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cache-insert-age-header", value, error);
+}
+/** Gives `cache-insert-age-header` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_insert_age_header(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-insert-age-header", error);
+}
+/** Sets `cache-max-age`. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_set_cache_max_age(bigip_ltm_profile_web_acceleration_edit edit,
+                                                     int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "cache-max-age", value, error);
+}
+/** Gives `cache-max-age` back its default. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_clear_cache_max_age(bigip_ltm_profile_web_acceleration_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-max-age", error);
+}
+/** Sets `cache-max-entries`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_max_entries(
+    bigip_ltm_profile_web_acceleration_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "cache-max-entries", value, error);
+}
+/** Gives `cache-max-entries` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_max_entries(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-max-entries", error);
+}
+/** Sets `cache-object-max-size`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_object_max_size(
+    bigip_ltm_profile_web_acceleration_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "cache-object-max-size", value, error);
+}
+/** Gives `cache-object-max-size` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_object_max_size(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-object-max-size", error);
+}
+/** Sets `cache-object-min-size`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_object_min_size(
+    bigip_ltm_profile_web_acceleration_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "cache-object-min-size", value, error);
+}
+/** Gives `cache-object-min-size` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_object_min_size(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-object-min-size", error);
+}
+/** Sets `cache-size`. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_set_cache_size(bigip_ltm_profile_web_acceleration_edit edit,
+                                                  int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "cache-size", value, error);
+}
+/** Gives `cache-size` back its default. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_clear_cache_size(bigip_ltm_profile_web_acceleration_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-size", error);
+}
+/** Sets `cache-uri-exclude`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_uri_exclude(
+    bigip_ltm_profile_web_acceleration_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cache-uri-exclude", value, error);
+}
+/** Gives `cache-uri-exclude` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_exclude(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-uri-exclude", error);
+}
+/** Sets `cache-uri-include`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_uri_include(
+    bigip_ltm_profile_web_acceleration_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cache-uri-include", value, error);
+}
+/** Gives `cache-uri-include` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_include(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-uri-include", error);
+}
+/** Sets `cache-uri-include-override`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_uri_include_override(
+    bigip_ltm_profile_web_acceleration_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cache-uri-include-override", value, error);
+}
+/** Gives `cache-uri-include-override` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_include_override(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-uri-include-override", error);
+}
+/** Sets `cache-uri-pinned`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_cache_uri_pinned(
+    bigip_ltm_profile_web_acceleration_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cache-uri-pinned", value, error);
+}
+/** Gives `cache-uri-pinned` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_cache_uri_pinned(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cache-uri-pinned", error);
+}
+/** Sets `defaults-from`. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_set_defaults_from(bigip_ltm_profile_web_acceleration_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "defaults-from", value, error);
+}
+/** Gives `defaults-from` back its default. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_clear_defaults_from(bigip_ltm_profile_web_acceleration_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "defaults-from", error);
+}
+/** Sets `metadata-cache-max-size`. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_set_metadata_cache_max_size(
+    bigip_ltm_profile_web_acceleration_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "metadata-cache-max-size", value, error);
+}
+/** Gives `metadata-cache-max-size` back its default. */
+static inline bigip_result bigip_ltm_profile_web_acceleration_clear_metadata_cache_max_size(
+    bigip_ltm_profile_web_acceleration_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "metadata-cache-max-size", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_set_tm_partition(bigip_ltm_profile_web_acceleration_edit edit,
+                                                    const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result
+bigip_ltm_profile_web_acceleration_clear_tm_partition(bigip_ltm_profile_web_acceleration_edit edit,
+                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
 }
 
 // ltm/profile/web-security

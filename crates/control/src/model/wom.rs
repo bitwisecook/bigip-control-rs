@@ -10,12 +10,13 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
+use std::time::SystemTime;
 
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, read_kind};
-use super::{Address, Endpoint, PartsEdit};
+use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::{Address, Any, Endpoint, Links, MonitorRule, OrKeyword, PartsEdit};
 
 read_kind! {
     /// wom.
@@ -35,7 +36,7 @@ impl<'v> AdvertisedRoute<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -43,7 +44,7 @@ impl<'v> AdvertisedRoute<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -51,7 +52,7 @@ impl<'v> AdvertisedRoute<'v> {
     /// dest.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dest(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dest")
     }
@@ -59,7 +60,7 @@ impl<'v> AdvertisedRoute<'v> {
     /// include. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn include(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("include")
     }
@@ -67,7 +68,7 @@ impl<'v> AdvertisedRoute<'v> {
     /// label.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn label(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("label")
     }
@@ -75,7 +76,7 @@ impl<'v> AdvertisedRoute<'v> {
     /// metric.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn metric(&self) -> Result<Option<i64>, Error> {
         self.0.integer("metric")
     }
@@ -83,7 +84,7 @@ impl<'v> AdvertisedRoute<'v> {
     /// origin. Default: `configured`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn origin(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("origin")
     }
@@ -100,7 +101,7 @@ impl<'v> Deduplication<'v> {
     /// active-codec. Default: `sdd-v2`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn active_codec(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("active-codec")
     }
@@ -108,7 +109,7 @@ impl<'v> Deduplication<'v> {
     /// codec. Default: `sdd-v2`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn codec(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("codec")
     }
@@ -116,7 +117,7 @@ impl<'v> Deduplication<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -124,7 +125,7 @@ impl<'v> Deduplication<'v> {
     /// dictionary-size. Default: `128`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dictionary_size(&self) -> Result<Option<i64>, Error> {
         self.0.integer("dictionary-size")
     }
@@ -132,7 +133,7 @@ impl<'v> Deduplication<'v> {
     /// disabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
     }
@@ -140,7 +141,7 @@ impl<'v> Deduplication<'v> {
     /// disk-cache-size. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disk_cache_size(&self) -> Result<Option<i64>, Error> {
         self.0.integer("disk-cache-size")
     }
@@ -148,7 +149,7 @@ impl<'v> Deduplication<'v> {
     /// enabled. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
     }
@@ -156,7 +157,7 @@ impl<'v> Deduplication<'v> {
     /// max-endpoint-count. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_endpoint_count(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-endpoint-count")
     }
@@ -180,7 +181,7 @@ impl<'v> EndpointDiscovery<'v> {
     /// auto-save. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn auto_save(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("auto-save")
     }
@@ -188,7 +189,7 @@ impl<'v> EndpointDiscovery<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -196,7 +197,7 @@ impl<'v> EndpointDiscovery<'v> {
     /// discoverable. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn discoverable(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("discoverable")
     }
@@ -204,7 +205,7 @@ impl<'v> EndpointDiscovery<'v> {
     /// discovered-endpoint. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn discovered_endpoint(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("discovered-endpoint")
     }
@@ -212,7 +213,7 @@ impl<'v> EndpointDiscovery<'v> {
     /// icmp-max-requests. Default: `1024`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn icmp_max_requests(&self) -> Result<Option<i64>, Error> {
         self.0.integer("icmp-max-requests")
     }
@@ -220,7 +221,7 @@ impl<'v> EndpointDiscovery<'v> {
     /// icmp-min-backoff. Default: `5`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn icmp_min_backoff(&self) -> Result<Option<i64>, Error> {
         self.0.integer("icmp-min-backoff")
     }
@@ -228,7 +229,7 @@ impl<'v> EndpointDiscovery<'v> {
     /// icmp-num-retries. Default: `10`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn icmp_num_retries(&self) -> Result<Option<i64>, Error> {
         self.0.integer("icmp-num-retries")
     }
@@ -236,7 +237,7 @@ impl<'v> EndpointDiscovery<'v> {
     /// max-endpoint-count. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_endpoint_count(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-endpoint-count")
     }
@@ -244,7 +245,7 @@ impl<'v> EndpointDiscovery<'v> {
     /// mode. Default: `enable-all`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("mode")
     }
@@ -261,7 +262,7 @@ impl<'v> LocalEndpoint<'v> {
     /// addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("addresses")
     }
@@ -269,7 +270,7 @@ impl<'v> LocalEndpoint<'v> {
     /// allow-nat. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allow_nat(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("allow-nat")
     }
@@ -277,7 +278,7 @@ impl<'v> LocalEndpoint<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -285,7 +286,7 @@ impl<'v> LocalEndpoint<'v> {
     /// endpoint. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn endpoint(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("endpoint")
     }
@@ -293,7 +294,7 @@ impl<'v> LocalEndpoint<'v> {
     /// internal-forwarding. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn internal_forwarding(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("internal-forwarding")
     }
@@ -301,7 +302,7 @@ impl<'v> LocalEndpoint<'v> {
     /// ip-encap-mtu.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ip_encap_mtu(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ip-encap-mtu")
     }
@@ -309,7 +310,7 @@ impl<'v> LocalEndpoint<'v> {
     /// ip-encap-profile.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ip_encap_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ip-encap-profile")
     }
@@ -317,7 +318,7 @@ impl<'v> LocalEndpoint<'v> {
     /// ip-encap-type. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ip_encap_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ip-encap-type")
     }
@@ -325,7 +326,7 @@ impl<'v> LocalEndpoint<'v> {
     /// no-route. Default: `passthru`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn no_route(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("no-route")
     }
@@ -333,7 +334,7 @@ impl<'v> LocalEndpoint<'v> {
     /// server-ssl.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn server_ssl(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("server-ssl")
     }
@@ -341,7 +342,7 @@ impl<'v> LocalEndpoint<'v> {
     /// snat. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn snat(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("snat")
     }
@@ -349,7 +350,7 @@ impl<'v> LocalEndpoint<'v> {
     /// tunnel-port. Default: `443`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tunnel_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("tunnel-port")
     }
@@ -366,7 +367,7 @@ impl<'v> ProfileCifs<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -374,7 +375,7 @@ impl<'v> ProfileCifs<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -382,7 +383,7 @@ impl<'v> ProfileCifs<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -390,7 +391,7 @@ impl<'v> ProfileCifs<'v> {
     /// fast-close. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fast_close(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fast-close")
     }
@@ -398,7 +399,7 @@ impl<'v> ProfileCifs<'v> {
     /// fast-set-file-info. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fast_set_file_info(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fast-set-file-info")
     }
@@ -406,7 +407,7 @@ impl<'v> ProfileCifs<'v> {
     /// office-2003-extended. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn office_2003_extended(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("office-2003-extended")
     }
@@ -414,7 +415,7 @@ impl<'v> ProfileCifs<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -422,7 +423,7 @@ impl<'v> ProfileCifs<'v> {
     /// read-ahead. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn read_ahead(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("read-ahead")
     }
@@ -430,7 +431,7 @@ impl<'v> ProfileCifs<'v> {
     /// record-replay. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn record_replay(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("record-replay")
     }
@@ -438,7 +439,7 @@ impl<'v> ProfileCifs<'v> {
     /// write-behind. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn write_behind(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("write-behind")
     }
@@ -455,7 +456,7 @@ impl<'v> ProfileIsession<'v> {
     /// adaptive-compression. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn adaptive_compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("adaptive-compression")
     }
@@ -463,7 +464,7 @@ impl<'v> ProfileIsession<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -471,7 +472,7 @@ impl<'v> ProfileIsession<'v> {
     /// compression. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("compression")
     }
@@ -479,7 +480,7 @@ impl<'v> ProfileIsession<'v> {
     /// compression-codecs.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn compression_codecs(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("compression-codecs")
     }
@@ -487,7 +488,7 @@ impl<'v> ProfileIsession<'v> {
     /// data-encryption. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_encryption(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("data-encryption")
     }
@@ -495,7 +496,7 @@ impl<'v> ProfileIsession<'v> {
     /// deduplication. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn deduplication(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("deduplication")
     }
@@ -503,7 +504,7 @@ impl<'v> ProfileIsession<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -511,7 +512,7 @@ impl<'v> ProfileIsession<'v> {
     /// deflate-compression-level. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn deflate_compression_level(&self) -> Result<Option<i64>, Error> {
         self.0.integer("deflate-compression-level")
     }
@@ -519,7 +520,7 @@ impl<'v> ProfileIsession<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -527,7 +528,7 @@ impl<'v> ProfileIsession<'v> {
     /// mode. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("mode")
     }
@@ -535,7 +536,7 @@ impl<'v> ProfileIsession<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -543,7 +544,7 @@ impl<'v> ProfileIsession<'v> {
     /// port-transparency. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn port_transparency(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("port-transparency")
     }
@@ -551,7 +552,7 @@ impl<'v> ProfileIsession<'v> {
     /// reuse-connection. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn reuse_connection(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("reuse-connection")
     }
@@ -559,7 +560,7 @@ impl<'v> ProfileIsession<'v> {
     /// target-virtual. Default: `virtual-match-all`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn target_virtual(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("target-virtual")
     }
@@ -576,7 +577,7 @@ impl<'v> ProfileMapi<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -584,7 +585,7 @@ impl<'v> ProfileMapi<'v> {
     /// defaults-from.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn defaults_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("defaults-from")
     }
@@ -592,7 +593,7 @@ impl<'v> ProfileMapi<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -600,7 +601,7 @@ impl<'v> ProfileMapi<'v> {
     /// discover-exchange-servers. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn discover_exchange_servers(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("discover-exchange-servers")
     }
@@ -608,7 +609,7 @@ impl<'v> ProfileMapi<'v> {
     /// native-compression. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn native_compression(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("native-compression")
     }
@@ -616,7 +617,7 @@ impl<'v> ProfileMapi<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -633,7 +634,7 @@ impl<'v> ProfilePassthruWocPlugin<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -650,7 +651,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// address.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("address")
     }
@@ -658,7 +659,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// allow-routing. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allow_routing(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("allow-routing")
     }
@@ -666,7 +667,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -674,7 +675,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// dedup-action.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dedup_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dedup-action")
     }
@@ -682,7 +683,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// dedup-codec. Default: `sdd-v2`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn dedup_codec(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dedup-codec")
     }
@@ -690,7 +691,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -698,7 +699,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// endpoint. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn endpoint(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("endpoint")
     }
@@ -706,7 +707,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// internal-forwarding. Default: `default`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn internal_forwarding(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("internal-forwarding")
     }
@@ -714,7 +715,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// ip-encap-mtu.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ip_encap_mtu(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ip-encap-mtu")
     }
@@ -722,7 +723,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// ip-encap-profile.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ip_encap_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ip-encap-profile")
     }
@@ -730,7 +731,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// ip-encap-type. Default: `default`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ip_encap_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ip-encap-type")
     }
@@ -738,7 +739,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// origin. Default: `configured`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn origin(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("origin")
     }
@@ -746,7 +747,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// server-ssl.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn server_ssl(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("server-ssl")
     }
@@ -754,7 +755,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// snat. Default: `default`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn snat(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("snat")
     }
@@ -762,7 +763,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// tunnel-encrypt. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tunnel_encrypt(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tunnel-encrypt")
     }
@@ -770,7 +771,7 @@ impl<'v> RemoteEndpoint<'v> {
     /// tunnel-port. Default: `443`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tunnel_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("tunnel-port")
     }
@@ -794,7 +795,7 @@ impl<'v> ServerDiscovery<'v> {
     /// auto-save. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn auto_save(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("auto-save")
     }
@@ -802,7 +803,7 @@ impl<'v> ServerDiscovery<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -810,7 +811,7 @@ impl<'v> ServerDiscovery<'v> {
     /// filter-mode. Default: `exclude`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn filter_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("filter-mode")
     }
@@ -818,7 +819,7 @@ impl<'v> ServerDiscovery<'v> {
     /// idle-time-limit. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn idle_time_limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("idle-time-limit")
     }
@@ -826,7 +827,7 @@ impl<'v> ServerDiscovery<'v> {
     /// ip-ttl-limit. Default: `5`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ip_ttl_limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ip-ttl-limit")
     }
@@ -834,7 +835,7 @@ impl<'v> ServerDiscovery<'v> {
     /// max-server-count. Default: `50`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn max_server_count(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-server-count")
     }
@@ -842,7 +843,7 @@ impl<'v> ServerDiscovery<'v> {
     /// min-idle-time. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn min_idle_time(&self) -> Result<Option<i64>, Error> {
         self.0.integer("min-idle-time")
     }
@@ -850,7 +851,7 @@ impl<'v> ServerDiscovery<'v> {
     /// min-prefix-length-ipv4. Default: `32`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn min_prefix_length_ipv4(&self) -> Result<Option<i64>, Error> {
         self.0.integer("min-prefix-length-ipv4")
     }
@@ -858,7 +859,7 @@ impl<'v> ServerDiscovery<'v> {
     /// min-prefix-length-ipv6. Default: `128`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn min_prefix_length_ipv6(&self) -> Result<Option<i64>, Error> {
         self.0.integer("min-prefix-length-ipv6")
     }
@@ -866,7 +867,7 @@ impl<'v> ServerDiscovery<'v> {
     /// mode. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("mode")
     }
@@ -874,7 +875,7 @@ impl<'v> ServerDiscovery<'v> {
     /// rtt-threshold. Default: `10`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn rtt_threshold(&self) -> Result<Option<i64>, Error> {
         self.0.integer("rtt-threshold")
     }
@@ -882,7 +883,7 @@ impl<'v> ServerDiscovery<'v> {
     /// subnet-filter.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn subnet_filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("subnet-filter")
     }
@@ -890,7 +891,7 @@ impl<'v> ServerDiscovery<'v> {
     /// time-unit. Default: `days`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn time_unit(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("time-unit")
     }

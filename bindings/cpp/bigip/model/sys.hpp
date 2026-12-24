@@ -2101,8 +2101,8 @@ class FileApacheSslCert : public ::bigip::model::Object {
     ::std::optional<::std::string> created_by() const { return text_("created-by"); }
     /** email. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> email() const { return text_("email"); }
-    /** expiration-date. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> expiration_date() const { return integer_("expiration-date"); }
+    /** not-after. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> not_after() const { return integer_("expiration-date"); }
     /** expiration-string. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> expiration_string() const { return text_("expiration-string"); }
     /** fingerprint. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2505,7 +2505,7 @@ class FileSslCert : public ::bigip::model::Object {
     ::std::optional<::std::string> issuer() const { return text_("issuer"); }
     /** Expires. Unit: seconds since 1970. The device sets it. @throws bigip::not_loaded_error If the load did not read
      * it. */
-    ::std::optional<::std::int64_t> expiration_date() const { return integer_("expiration-date"); }
+    ::std::optional<::std::int64_t> not_after() const { return integer_("expiration-date"); }
     /** Key type. Default: `rsa-private`. The device sets it. @throws bigip::not_loaded_error If the load did not read
      * it. */
     ::std::optional<::std::string> key_type() const { return text_("key-type"); }
@@ -2688,8 +2688,8 @@ class FileSslCertBundleCertificates : public ::bigip::model::Object {
     ::std::optional<::std::string> subject() const { return text_("subject"); }
     /** issuer. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> issuer() const { return text_("issuer"); }
-    /** expiration-date. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> expiration_date() const { return integer_("expiration-date"); }
+    /** not-after. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> not_after() const { return integer_("expiration-date"); }
     /** key-type. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> key_type() const { return text_("key-type"); }
     /** certificate-key-size. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2964,8 +2964,8 @@ class FileSystemSslCert : public ::bigip::model::Object {
     ::std::optional<::std::string> created_by() const { return text_("created-by"); }
     /** email. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> email() const { return text_("email"); }
-    /** expiration-date. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> expiration_date() const { return integer_("expiration-date"); }
+    /** not-after. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> not_after() const { return integer_("expiration-date"); }
     /** expiration-string. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> expiration_string() const { return text_("expiration-string"); }
     /** fingerprint. @throws bigip::not_loaded_error If the load did not read it. */

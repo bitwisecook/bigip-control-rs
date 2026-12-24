@@ -3183,8 +3183,8 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email") }
         }
 
-        /// expiration-date.
-        public var expirationDate: Swift.Int64? {
+        /// not-after.
+        public var notAfter: Swift.Int64? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.integer(observation, Self.kind, "expiration-date")
             }
@@ -3992,7 +3992,7 @@ extension Sys {
         }
 
         /// Expires. Unit: seconds since 1970. The device sets it.
-        public var expirationDate: Swift.Int64? {
+        public var notAfter: Swift.Int64? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.integer(observation, Self.kind, "expiration-date")
             }
@@ -4347,8 +4347,8 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "issuer") }
         }
 
-        /// expiration-date. The device sets it.
-        public var expirationDate: Swift.Int64? {
+        /// not-after. The device sets it.
+        public var notAfter: Swift.Int64? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.integer(observation, Self.kind, "expiration-date")
             }
@@ -4883,8 +4883,8 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email") }
         }
 
-        /// expiration-date.
-        public var expirationDate: Swift.Int64? {
+        /// not-after.
+        public var notAfter: Swift.Int64? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.integer(observation, Self.kind, "expiration-date")
             }
