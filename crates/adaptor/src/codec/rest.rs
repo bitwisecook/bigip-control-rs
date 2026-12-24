@@ -2034,7 +2034,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             iapps::ROUTE => self.iapp_submit(call, unit, attempt, recorder),
             iapps_lx::ROUTE => self.lx_submit(call, unit, attempt, recorder),
             extensions::ROUTE => self.extension_submit(call, unit, attempt, recorder),
-            WAF_BULK_ROUTE => self.asm().submit(call, unit, attempt, recorder),
+            WAF_BULK_ROUTE => self.asm().submit(call, unit, attempt, recorder, self),
             crate::copy::WAF_COPY_ROUTE => self.asm().stage_copy(call, unit, attempt),
             crate::copy::access::ACCESS_COPY_ROUTE => self.stage_access_copy(call, unit, attempt),
             ACCESS_APPLY_ROUTE => self.apply_submit(call, unit, run, attempt, recorder),
@@ -2074,7 +2074,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             iapps::ROUTE => self.iapp_resolve(call, unit, attempt, receipt),
             iapps_lx::ROUTE => self.lx_resolve(call, unit, attempt, receipt),
             extensions::ROUTE => self.extension_resolve(call, unit, attempt, receipt),
-            WAF_BULK_ROUTE => self.asm().resolve(call, unit, attempt, receipt),
+            WAF_BULK_ROUTE => self.asm().resolve(call, unit, attempt, receipt, self),
             crate::copy::WAF_COPY_ROUTE => {
                 self.asm()
                     .copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt)

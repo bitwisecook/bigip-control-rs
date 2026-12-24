@@ -1796,3 +1796,33 @@ fn a_new_xml_profile_comes_back_and_one_with_other_limits_needs_a_consent() {
         revert(&made);
     }
 }
+
+/// The shell carries only the WAF routes, so the folder of a policy that is gone
+/// comes from tmsh.
+#[test]
+fn a_recovery_reads_the_folder_of_a_policy_on_each_carrier() {
+    let call = Call::new();
+    for (carrier, device, adaptor) in carriers() {
+        let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+        tx.set(&policy(), &["description"], "changed".into());
+        device.fault("POST", "/mgmt/tm/asm/tasks/bulk", true);
+        device.fault("GET", "/mgmt/tm/asm/tasks/bulk", false);
+        let sent = tx.commit(&call);
+        assert!(
+            matches!(sent, Err(Error::InDoubt(_))),
+            "{carrier}: {sent:?}"
+        );
+        {
+            let mut state = device.state();
+            for task in state.bulk_tasks.values_mut() {
+                task["status"] = json!("FAILURE");
+            }
+            state.waf.by_id.clear();
+        }
+        let runs = adaptor.recover(&call).unwrap();
+        assert_eq!(runs.len(), 1, "{carrier}");
+        assert_eq!(runs[0].state, "in-doubt", "{carrier}");
+        let cause = runs[0].cause.as_ref().unwrap();
+        assert_eq!(cause.code, "bigip.waf.bulk-unknown", "{carrier}: {cause:?}");
+    }
+}
