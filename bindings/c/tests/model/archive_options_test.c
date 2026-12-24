@@ -75,6 +75,7 @@ int main(int argc, char **argv) {
     bigip_drivers *drivers = bigip_drivers_new();
     add_archive(drivers, "plain", argv[1], "ucs", &token);
     add_archive(drivers, "encrypted", argv[2], "ucs", &token);
+    add_archive(drivers, "later", argv[2], "ucs", &token);
     add_archive(drivers, "wrong", argv[2], "qkview", &token);
 
     bigip_adaptor *adaptor = NULL;
@@ -86,10 +87,10 @@ int main(int argc, char **argv) {
     assert(atomic_load(&store.calls) == 0);
     check_read(adaptor, "encrypted", NULL);
     check_read(adaptor, "encrypted", NULL);
-    assert(atomic_load(&store.calls) == 2);
+    assert(atomic_load(&store.calls) == 1);
     atomic_store(&store.deny, true);
-    check_read(adaptor, "encrypted", "bigip.archive.decrypt");
-    assert(atomic_load(&store.calls) == 3);
+    check_read(adaptor, "later", "bigip.archive.decrypt");
+    assert(atomic_load(&store.calls) == 2);
     bigip_adaptor_free(adaptor);
     memset(store.value, 0, sizeof(store.value));
     return 0;

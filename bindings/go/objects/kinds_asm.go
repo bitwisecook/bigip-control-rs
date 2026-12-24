@@ -3338,7 +3338,7 @@ func (o ASMPolicyURL) Method() (string, error) { return text(o.node, "method") }
 // Description returns description. Description.
 func (o ASMPolicyURL) Description() (string, error) { return text(o.node, "description") }
 
-// IsAllowed returns is-allowed. Allowed. Default: true.
+// IsAllowed returns is-allowed. Allowed. Default: true. Only a replacement of the object changes it.
 func (o ASMPolicyURL) IsAllowed() (bool, error) { return flag(o.node, "is-allowed") }
 
 // PerformStaging returns perform-staging. Staging.
@@ -3419,7 +3419,7 @@ func (e ASMPolicyURLEdit) ClearDescription() ASMPolicyURLEdit {
 	return e
 }
 
-// SetIsAllowed sets is-allowed. Allowed. Default: true.
+// SetIsAllowed sets is-allowed. Allowed. Default: true. Only a replacement of the object changes it.
 func (e ASMPolicyURLEdit) SetIsAllowed(value bool) ASMPolicyURLEdit {
 	e.set("is-allowed", native.Flag(value))
 	return e

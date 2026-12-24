@@ -87,6 +87,23 @@ impl Device {
         pool::run(move || device.make_artefact(&call, &request, permit_save)).await
     }
 
+    /// Saves the running configuration of the named partitions.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::save_partitions`].
+    pub async fn save_partitions(&self, call: &Call, partitions: &[&str]) -> Result<(), Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.save_partitions(call, partitions);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        let partitions: Vec<String> = partitions.iter().map(|name| (*name).into()).collect();
+        pool::run(move || {
+            let names: Vec<&str> = partitions.iter().map(String::as_str).collect();
+            device.save_partitions(&call, &names)
+        })
+        .await
+    }
+
     /// Fetches and verifies the bytes of an artefact within the supplied limit.
     ///
     /// # Errors
@@ -521,6 +538,36 @@ impl Device {
     ) -> Result<Transaction, Error> {
         self.0
             .change_device_group(step, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Reads the settings of each floating traffic group, and the devices that
+    /// can take one.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::traffic_groups`].
+    pub async fn traffic_groups(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::traffic_groups::Observed, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.traffic_groups(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.traffic_groups(&call)).await
+    }
+
+    /// Drafts the creation, change or removal of one traffic group.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::change_traffic_group`].
+    pub fn change_traffic_group(
+        &self,
+        step: &crate::baseline::traffic_groups::TrafficGroupStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .change_traffic_group(step, request_id)
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 

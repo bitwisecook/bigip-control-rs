@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Each option of a client SSL profile, a node, an iRule, a cipher rule, a
+//! Each option of an SSL profile, a node, an iRule, a cipher rule, a
 //! cipher group and a tmsh script, through REST and through tmsh: a create, a
 //! second preview that has nothing to do, a change, and an exact revert.
 
@@ -188,6 +188,7 @@ fn each_option_is_made_changed_and_given_back() {
     ];
     for kind in [
         "ltm/profile/client-ssl",
+        "ltm/profile/server-ssl",
         "ltm/node",
         "ltm/rule",
         "ltm/cipher/rule",
@@ -256,6 +257,95 @@ fn the_code_of_a_rule_and_of_a_script_is_changed_and_given_back() {
         CODE,
         &[PROC.into(), PROC.replace("one", "two").as_str().into()],
     );
+}
+
+#[test]
+fn a_server_ssl_profile_warns_when_the_name_is_not_checked() {
+    let key = ObjectRef::new("ltm/profile/server-ssl", "/P/tls");
+    let untrusted = "untrusted-cert-response-control";
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let warnings = |edits: &[Edit]| {
+            let preview = plan_all(codec, &key, edits);
+            assert_eq!(preview.blockers, [], "{}", codec.name);
+            preview
+                .warnings
+                .iter()
+                .map(|one| one.code.clone())
+                .collect::<Vec<_>>()
+        };
+        let weak = ["bigip.preview.unchecked-name"];
+        let required = [("peer-cert-mode", "require".into())];
+        let both = [
+            ("peer-cert-mode", "require".into()),
+            (untrusted, "ignore".into()),
+        ];
+        let unused = [
+            ("peer-cert-mode", "ignore".into()),
+            (untrusted, "ignore".into()),
+        ];
+        assert_eq!(warnings(&[add(&key, &required)]), [""; 0]);
+        assert_eq!(warnings(&[add(&key, &unused)]), [""; 0]);
+        assert_eq!(warnings(&[add(&key, &both)]), weak);
+
+        let (units, _) = plan(codec, add(&key, &required));
+        send(codec, &units, "create");
+        let ignore = set_in(&key, untrusted, &"ignore".into());
+        assert_eq!(warnings(std::slice::from_ref(&ignore)), weak);
+        let off = set_in(&key, "peer-cert-mode", &"ignore".into());
+        assert_eq!(warnings(&[ignore.clone(), off]), [""; 0]);
+        let (units, _) = plan(codec, ignore);
+        send(codec, &units, "ignore");
+        let name = set_in(&key, "authenticate-name", &"web.example".into());
+        assert_eq!(warnings(&[name]), weak);
+        assert_eq!(
+            warnings(&[set_in(&key, "description", &"one".into())]),
+            [""; 0]
+        );
+        device.state().gtm.clear();
+    }
+}
+
+/// The create has code of more than one line, so it is a merge. The other writes
+/// are commands in a transaction.
+#[test]
+fn each_write_of_a_script_over_tmsh_has_a_record_for_its_route() {
+    let key = ObjectRef::new("cli/script", "/P/drain");
+    let device = Device::with_pool("/P/checkout", &[]);
+    let [_, tmsh] = &codecs(&device);
+    let records = bigip_adaptor::appliance::capabilities();
+    for (edit, operation, route) in [
+        (
+            add(&key, &[(CODE, PROC.into())]),
+            "create",
+            "route:tmsh-merge:1",
+        ),
+        (
+            set_in(&key, "description", &"one".into()),
+            "set-field",
+            "route:tmsh-transaction:1",
+        ),
+        (
+            Edit::Delete { key: key.clone() },
+            "delete",
+            "route:tmsh-transaction:1",
+        ),
+    ] {
+        let (units, blockers) = plan(tmsh, edit);
+        assert_eq!(blockers, [], "{operation}");
+        let needs: Vec<_> = units.iter().flat_map(|unit| &unit.needs).collect();
+        let [need] = needs[..] else {
+            panic!("{operation}: {needs:?}");
+        };
+        assert_eq!((&*need.operation, &*need.route), (operation, route));
+        assert!(
+            records.iter().any(|record| record.kind == need.kind
+                && record.operation == need.operation
+                && record.route == need.route),
+            "{need:?}"
+        );
+        send(tmsh, &units, operation);
+    }
 }
 
 fn add(key: &ObjectRef, fields: &[(&str, Value)]) -> Edit {
@@ -1261,4 +1351,37 @@ fn a_deleted_virtual_server_comes_back() {
         ("ip-protocol", "udp".into()),
     ];
     goes_and_comes_back("ltm/virtual", &given);
+}
+
+/// A record without data has an empty text on both routes, and `none` is a word.
+#[test]
+fn the_data_of_a_record_is_cleared_and_given_back() {
+    let device = Device::with_pool("/P/pool", &[("/P/a:80", 1)]);
+    let records = [("one", "1"), ("two", "none"), ("three", "")];
+    let records = records.map(|(name, data)| (name.to_owned(), data.to_owned()));
+    device.state().data_groups = [("/P/hosts".to_owned(), (records.into(), 5))].into();
+    let key = ObjectRef::new("ltm/data-group/internal", "/P/hosts");
+    let stored = || device.state().data_groups["/P/hosts"].0.clone();
+    let before = stored();
+    for codec in codecs(&device) {
+        let clear = |record: &str| {
+            let edit = Edit::Clear {
+                key: key.clone(),
+                path: FieldPath::new(["records", record, "data"]),
+            };
+            let (units, blockers) = plan(&codec, edit);
+            assert_eq!(codes(&blockers), <[&str; 0]>::default(), "{}", codec.name);
+            units
+        };
+        assert_eq!(clear("three"), [], "{}", codec.name);
+        for record in ["one", "two"] {
+            let units = clear(record);
+            send(&codec, &units, &format!("{}-{record}", codec.name));
+            assert_eq!(stored()[record], "", "{}", codec.name);
+            assert_eq!(clear(record), [], "{}", codec.name);
+            let back = inverse(&codec, &units, &key);
+            send(&codec, &back, &format!("{}-{record}-back", codec.name));
+            assert_eq!(stored(), before, "{}", codec.name);
+        }
+    }
 }

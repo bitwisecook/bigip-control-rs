@@ -1851,7 +1851,7 @@ func (o LTMDataGroupInternalRecord) Ref() Ref[LTMDataGroupInternalRecord] {
 	return Ref[LTMDataGroupInternalRecord]{o.NativeKey()}
 }
 
-// Data returns data. data.
+// Data returns data. data. Default: .
 func (o LTMDataGroupInternalRecord) Data() (string, error) { return text(o.node, "data") }
 
 // LTMDefaultNodeMonitor is an object of the kind ltm/default-node-monitor.
@@ -15862,6 +15862,84 @@ func (o LTMProfileServerLDAP) Description() (string, error) { return text(o.node
 // TmPartition returns tm-partition. tm-partition.
 func (o LTMProfileServerLDAP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
 
+// LTMProfileServerSSLAuthenticate is a word of the method Authenticate of [LTMProfileServerSSL]. A device of a later version
+// can give another word.
+type LTMProfileServerSSLAuthenticate string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServerSSLAuthenticateAlways LTMProfileServerSSLAuthenticate = "always"
+	LTMProfileServerSSLAuthenticateOnce   LTMProfileServerSSLAuthenticate = "once"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServerSSLAuthenticate) Known() bool {
+	switch word {
+	case LTMProfileServerSSLAuthenticateAlways, LTMProfileServerSSLAuthenticateOnce:
+		return true
+	}
+	return false
+}
+
+// LTMProfileServerSSLExpireCertResponseControl is a word of the method ExpireCertResponseControl of [LTMProfileServerSSL]. A device of a later version
+// can give another word.
+type LTMProfileServerSSLExpireCertResponseControl string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServerSSLExpireCertResponseControlDrop   LTMProfileServerSSLExpireCertResponseControl = "drop"
+	LTMProfileServerSSLExpireCertResponseControlIgnore LTMProfileServerSSLExpireCertResponseControl = "ignore"
+	LTMProfileServerSSLExpireCertResponseControlMask   LTMProfileServerSSLExpireCertResponseControl = "mask"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServerSSLExpireCertResponseControl) Known() bool {
+	switch word {
+	case LTMProfileServerSSLExpireCertResponseControlDrop, LTMProfileServerSSLExpireCertResponseControlIgnore, LTMProfileServerSSLExpireCertResponseControlMask:
+		return true
+	}
+	return false
+}
+
+// LTMProfileServerSSLPeerCertMode is a word of the method PeerCertMode of [LTMProfileServerSSL]. A device of a later version
+// can give another word.
+type LTMProfileServerSSLPeerCertMode string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServerSSLPeerCertModeIgnore  LTMProfileServerSSLPeerCertMode = "ignore"
+	LTMProfileServerSSLPeerCertModeRequire LTMProfileServerSSLPeerCertMode = "require"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServerSSLPeerCertMode) Known() bool {
+	switch word {
+	case LTMProfileServerSSLPeerCertModeIgnore, LTMProfileServerSSLPeerCertModeRequire:
+		return true
+	}
+	return false
+}
+
+// LTMProfileServerSSLUntrustedCertResponseControl is a word of the method UntrustedCertResponseControl of [LTMProfileServerSSL]. A device of a later version
+// can give another word.
+type LTMProfileServerSSLUntrustedCertResponseControl string
+
+// The words that the catalogue has.
+const (
+	LTMProfileServerSSLUntrustedCertResponseControlDrop   LTMProfileServerSSLUntrustedCertResponseControl = "drop"
+	LTMProfileServerSSLUntrustedCertResponseControlIgnore LTMProfileServerSSLUntrustedCertResponseControl = "ignore"
+	LTMProfileServerSSLUntrustedCertResponseControlMask   LTMProfileServerSSLUntrustedCertResponseControl = "mask"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileServerSSLUntrustedCertResponseControl) Known() bool {
+	switch word {
+	case LTMProfileServerSSLUntrustedCertResponseControlDrop, LTMProfileServerSSLUntrustedCertResponseControlIgnore, LTMProfileServerSSLUntrustedCertResponseControlMask:
+		return true
+	}
+	return false
+}
+
 // LTMProfileServerSSL is an object of the kind ltm/profile/server-ssl.
 //
 // Server SSL profile.
@@ -15925,8 +16003,49 @@ func (o LTMProfileServerSSL) Chain() (SysFileSSLCert, error) { return o.ChainLin
 // Ciphers returns ciphers. Ciphers.
 func (o LTMProfileServerSSL) Ciphers() (string, error) { return text(o.node, "ciphers") }
 
+// Authenticate returns authenticate. Frequency of server authentication.
+func (o LTMProfileServerSSL) Authenticate() (LTMProfileServerSSLAuthenticate, error) {
+	return word[LTMProfileServerSSLAuthenticate](o.node, "authenticate")
+}
+
 // Options returns options. Options.
 func (o LTMProfileServerSSL) Options() (string, error) { return text(o.node, "options") }
+
+// AuthenticateDepth returns authenticate-depth. Certificate chain depth.
+func (o LTMProfileServerSSL) AuthenticateDepth() (int64, error) {
+	return integer(o.node, "authenticate-depth")
+}
+
+// AuthenticateName returns authenticate-name. Name in the certificate of the server.
+func (o LTMProfileServerSSL) AuthenticateName() (string, error) {
+	return text(o.node, "authenticate-name")
+}
+
+// CAFileLink returns the link of [LTMProfileServerSSL.CAFile] with its state.
+func (o LTMProfileServerSSL) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. Trusted certificate authorities.
+func (o LTMProfileServerSSL) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// ExpireCertResponseControl returns expire-cert-response-control. Expired server certificate. Default: drop.
+func (o LTMProfileServerSSL) ExpireCertResponseControl() (LTMProfileServerSSLExpireCertResponseControl, error) {
+	return word[LTMProfileServerSSLExpireCertResponseControl](o.node, "expire-cert-response-control")
+}
+
+// PeerCertMode returns peer-cert-mode. Server certificate. Default: ignore.
+func (o LTMProfileServerSSL) PeerCertMode() (LTMProfileServerSSLPeerCertMode, error) {
+	return word[LTMProfileServerSSLPeerCertMode](o.node, "peer-cert-mode")
+}
+
+// ServerName returns server-name. Server name.
+func (o LTMProfileServerSSL) ServerName() (string, error) { return text(o.node, "server-name") }
+
+// UntrustedCertResponseControl returns untrusted-cert-response-control. Untrusted server certificate. Default: drop.
+func (o LTMProfileServerSSL) UntrustedCertResponseControl() (LTMProfileServerSSLUntrustedCertResponseControl, error) {
+	return word[LTMProfileServerSSLUntrustedCertResponseControl](o.node, "untrusted-cert-response-control")
+}
 
 // AlertTimeout returns alert-timeout. alert-timeout.
 func (o LTMProfileServerSSL) AlertTimeout() (string, error) { return text(o.node, "alert-timeout") }
@@ -15939,19 +16058,6 @@ func (o LTMProfileServerSSL) AllowExpiredCRL() (string, error) {
 // AppService returns app-service. app-service.
 func (o LTMProfileServerSSL) AppService() (string, error) { return text(o.node, "app-service") }
 
-// Authenticate returns authenticate. authenticate.
-func (o LTMProfileServerSSL) Authenticate() (string, error) { return text(o.node, "authenticate") }
-
-// AuthenticateDepth returns authenticate-depth. authenticate-depth.
-func (o LTMProfileServerSSL) AuthenticateDepth() (int64, error) {
-	return integer(o.node, "authenticate-depth")
-}
-
-// AuthenticateName returns authenticate-name. authenticate-name.
-func (o LTMProfileServerSSL) AuthenticateName() (string, error) {
-	return text(o.node, "authenticate-name")
-}
-
 // BypassOnClientCertFail returns bypass-on-client-cert-fail. bypass-on-client-cert-fail. Default: disabled.
 func (o LTMProfileServerSSL) BypassOnClientCertFail() (string, error) {
 	return text(o.node, "bypass-on-client-cert-fail")
@@ -15961,9 +16067,6 @@ func (o LTMProfileServerSSL) BypassOnClientCertFail() (string, error) {
 func (o LTMProfileServerSSL) BypassOnHandshakeAlert() (string, error) {
 	return text(o.node, "bypass-on-handshake-alert")
 }
-
-// CAFile returns ca-file. ca-file.
-func (o LTMProfileServerSSL) CAFile() (string, error) { return text(o.node, "ca-file") }
 
 // CacheSize returns cache-size. cache-size.
 func (o LTMProfileServerSSL) CacheSize() (int64, error) { return integer(o.node, "cache-size") }
@@ -15976,11 +16079,6 @@ func (o LTMProfileServerSSL) CRLFile() (string, error) { return text(o.node, "cr
 
 // Description returns description. description.
 func (o LTMProfileServerSSL) Description() (string, error) { return text(o.node, "description") }
-
-// ExpireCertResponseControl returns expire-cert-response-control. expire-cert-response-control. Default: drop.
-func (o LTMProfileServerSSL) ExpireCertResponseControl() (string, error) {
-	return text(o.node, "expire-cert-response-control")
-}
 
 // GenericAlert returns generic-alert. generic-alert. Default: enabled.
 func (o LTMProfileServerSSL) GenericAlert() (string, error) { return text(o.node, "generic-alert") }
@@ -16009,9 +16107,6 @@ func (o LTMProfileServerSSL) TmPartition() (string, error) { return text(o.node,
 
 // Passphrase returns passphrase. passphrase.
 func (o LTMProfileServerSSL) Passphrase() (string, error) { return text(o.node, "passphrase") }
-
-// PeerCertMode returns peer-cert-mode. peer-cert-mode. Default: ignore.
-func (o LTMProfileServerSSL) PeerCertMode() (string, error) { return text(o.node, "peer-cert-mode") }
 
 // ProxySSL returns proxy-ssl. proxy-ssl. Default: disabled.
 func (o LTMProfileServerSSL) ProxySSL() (string, error) { return text(o.node, "proxy-ssl") }
@@ -16043,9 +16138,6 @@ func (o LTMProfileServerSSL) RetainCertificate() (string, error) {
 func (o LTMProfileServerSSL) SecureRenegotiation() (string, error) {
 	return text(o.node, "secure-renegotiation")
 }
-
-// ServerName returns server-name. server-name.
-func (o LTMProfileServerSSL) ServerName() (string, error) { return text(o.node, "server-name") }
 
 // SessionMirroring returns session-mirroring. session-mirroring. Default: disabled.
 func (o LTMProfileServerSSL) SessionMirroring() (string, error) {
@@ -16080,11 +16172,6 @@ func (o LTMProfileServerSSL) StrictResume() (string, error) { return text(o.node
 // UncleanShutdown returns unclean-shutdown. unclean-shutdown.
 func (o LTMProfileServerSSL) UncleanShutdown() (string, error) {
 	return text(o.node, "unclean-shutdown")
-}
-
-// UntrustedCertResponseControl returns untrusted-cert-response-control. untrusted-cert-response-control. Default: drop.
-func (o LTMProfileServerSSL) UntrustedCertResponseControl() (string, error) {
-	return text(o.node, "untrusted-cert-response-control")
 }
 
 // LTMProfileServerSSLEdit changes one ltm/profile/server-ssl in a transaction. A Set method sets a field, and a
@@ -16169,6 +16256,18 @@ func (e LTMProfileServerSSLEdit) ClearCiphers() LTMProfileServerSSLEdit {
 	return e
 }
 
+// SetAuthenticate sets authenticate. Frequency of server authentication.
+func (e LTMProfileServerSSLEdit) SetAuthenticate(value LTMProfileServerSSLAuthenticate) LTMProfileServerSSLEdit {
+	e.word("authenticate", string(value), value.Known())
+	return e
+}
+
+// ClearAuthenticate gives authenticate its default.
+func (e LTMProfileServerSSLEdit) ClearAuthenticate() LTMProfileServerSSLEdit {
+	e.clear("authenticate")
+	return e
+}
+
 // SetOptions sets options. Options.
 func (e LTMProfileServerSSLEdit) SetOptions(value string) LTMProfileServerSSLEdit {
 	e.set("options", native.Text(value))
@@ -16178,6 +16277,90 @@ func (e LTMProfileServerSSLEdit) SetOptions(value string) LTMProfileServerSSLEdi
 // ClearOptions gives options its default.
 func (e LTMProfileServerSSLEdit) ClearOptions() LTMProfileServerSSLEdit {
 	e.clear("options")
+	return e
+}
+
+// SetAuthenticateDepth sets authenticate-depth. Certificate chain depth.
+func (e LTMProfileServerSSLEdit) SetAuthenticateDepth(value int64) LTMProfileServerSSLEdit {
+	e.set("authenticate-depth", native.Integer(value))
+	return e
+}
+
+// ClearAuthenticateDepth gives authenticate-depth its default.
+func (e LTMProfileServerSSLEdit) ClearAuthenticateDepth() LTMProfileServerSSLEdit {
+	e.clear("authenticate-depth")
+	return e
+}
+
+// SetAuthenticateName sets authenticate-name. Name in the certificate of the server.
+func (e LTMProfileServerSSLEdit) SetAuthenticateName(value string) LTMProfileServerSSLEdit {
+	e.set("authenticate-name", native.Text(value))
+	return e
+}
+
+// ClearAuthenticateName gives authenticate-name its default.
+func (e LTMProfileServerSSLEdit) ClearAuthenticateName() LTMProfileServerSSLEdit {
+	e.clear("authenticate-name")
+	return e
+}
+
+// SetCAFile sets ca-file. Trusted certificate authorities.
+func (e LTMProfileServerSSLEdit) SetCAFile(target Named[SysFileSSLCert]) LTMProfileServerSSLEdit {
+	linkTo(e.edit, "ca-file", target)
+	return e
+}
+
+// ClearCAFile gives ca-file its default.
+func (e LTMProfileServerSSLEdit) ClearCAFile() LTMProfileServerSSLEdit {
+	e.clear("ca-file")
+	return e
+}
+
+// SetExpireCertResponseControl sets expire-cert-response-control. Expired server certificate. Default: drop.
+func (e LTMProfileServerSSLEdit) SetExpireCertResponseControl(value LTMProfileServerSSLExpireCertResponseControl) LTMProfileServerSSLEdit {
+	e.word("expire-cert-response-control", string(value), value.Known())
+	return e
+}
+
+// ClearExpireCertResponseControl gives expire-cert-response-control its default.
+func (e LTMProfileServerSSLEdit) ClearExpireCertResponseControl() LTMProfileServerSSLEdit {
+	e.clear("expire-cert-response-control")
+	return e
+}
+
+// SetPeerCertMode sets peer-cert-mode. Server certificate. Default: ignore.
+func (e LTMProfileServerSSLEdit) SetPeerCertMode(value LTMProfileServerSSLPeerCertMode) LTMProfileServerSSLEdit {
+	e.word("peer-cert-mode", string(value), value.Known())
+	return e
+}
+
+// ClearPeerCertMode gives peer-cert-mode its default.
+func (e LTMProfileServerSSLEdit) ClearPeerCertMode() LTMProfileServerSSLEdit {
+	e.clear("peer-cert-mode")
+	return e
+}
+
+// SetServerName sets server-name. Server name.
+func (e LTMProfileServerSSLEdit) SetServerName(value string) LTMProfileServerSSLEdit {
+	e.set("server-name", native.Text(value))
+	return e
+}
+
+// ClearServerName gives server-name its default.
+func (e LTMProfileServerSSLEdit) ClearServerName() LTMProfileServerSSLEdit {
+	e.clear("server-name")
+	return e
+}
+
+// SetUntrustedCertResponseControl sets untrusted-cert-response-control. Untrusted server certificate. Default: drop.
+func (e LTMProfileServerSSLEdit) SetUntrustedCertResponseControl(value LTMProfileServerSSLUntrustedCertResponseControl) LTMProfileServerSSLEdit {
+	e.word("untrusted-cert-response-control", string(value), value.Known())
+	return e
+}
+
+// ClearUntrustedCertResponseControl gives untrusted-cert-response-control its default.
+func (e LTMProfileServerSSLEdit) ClearUntrustedCertResponseControl() LTMProfileServerSSLEdit {
+	e.clear("untrusted-cert-response-control")
 	return e
 }
 
@@ -16217,42 +16400,6 @@ func (e LTMProfileServerSSLEdit) ClearAppService() LTMProfileServerSSLEdit {
 	return e
 }
 
-// SetAuthenticate sets authenticate. authenticate.
-func (e LTMProfileServerSSLEdit) SetAuthenticate(value string) LTMProfileServerSSLEdit {
-	e.set("authenticate", native.Text(value))
-	return e
-}
-
-// ClearAuthenticate gives authenticate its default.
-func (e LTMProfileServerSSLEdit) ClearAuthenticate() LTMProfileServerSSLEdit {
-	e.clear("authenticate")
-	return e
-}
-
-// SetAuthenticateDepth sets authenticate-depth. authenticate-depth.
-func (e LTMProfileServerSSLEdit) SetAuthenticateDepth(value int64) LTMProfileServerSSLEdit {
-	e.set("authenticate-depth", native.Integer(value))
-	return e
-}
-
-// ClearAuthenticateDepth gives authenticate-depth its default.
-func (e LTMProfileServerSSLEdit) ClearAuthenticateDepth() LTMProfileServerSSLEdit {
-	e.clear("authenticate-depth")
-	return e
-}
-
-// SetAuthenticateName sets authenticate-name. authenticate-name.
-func (e LTMProfileServerSSLEdit) SetAuthenticateName(value string) LTMProfileServerSSLEdit {
-	e.set("authenticate-name", native.Text(value))
-	return e
-}
-
-// ClearAuthenticateName gives authenticate-name its default.
-func (e LTMProfileServerSSLEdit) ClearAuthenticateName() LTMProfileServerSSLEdit {
-	e.clear("authenticate-name")
-	return e
-}
-
 // SetBypassOnClientCertFail sets bypass-on-client-cert-fail. bypass-on-client-cert-fail. Default: disabled.
 func (e LTMProfileServerSSLEdit) SetBypassOnClientCertFail(value string) LTMProfileServerSSLEdit {
 	e.set("bypass-on-client-cert-fail", native.Text(value))
@@ -16274,18 +16421,6 @@ func (e LTMProfileServerSSLEdit) SetBypassOnHandshakeAlert(value string) LTMProf
 // ClearBypassOnHandshakeAlert gives bypass-on-handshake-alert its default.
 func (e LTMProfileServerSSLEdit) ClearBypassOnHandshakeAlert() LTMProfileServerSSLEdit {
 	e.clear("bypass-on-handshake-alert")
-	return e
-}
-
-// SetCAFile sets ca-file. ca-file.
-func (e LTMProfileServerSSLEdit) SetCAFile(value string) LTMProfileServerSSLEdit {
-	e.set("ca-file", native.Text(value))
-	return e
-}
-
-// ClearCAFile gives ca-file its default.
-func (e LTMProfileServerSSLEdit) ClearCAFile() LTMProfileServerSSLEdit {
-	e.clear("ca-file")
 	return e
 }
 
@@ -16334,18 +16469,6 @@ func (e LTMProfileServerSSLEdit) SetDescription(value string) LTMProfileServerSS
 // ClearDescription gives description its default.
 func (e LTMProfileServerSSLEdit) ClearDescription() LTMProfileServerSSLEdit {
 	e.clear("description")
-	return e
-}
-
-// SetExpireCertResponseControl sets expire-cert-response-control. expire-cert-response-control. Default: drop.
-func (e LTMProfileServerSSLEdit) SetExpireCertResponseControl(value string) LTMProfileServerSSLEdit {
-	e.set("expire-cert-response-control", native.Text(value))
-	return e
-}
-
-// ClearExpireCertResponseControl gives expire-cert-response-control its default.
-func (e LTMProfileServerSSLEdit) ClearExpireCertResponseControl() LTMProfileServerSSLEdit {
-	e.clear("expire-cert-response-control")
 	return e
 }
 
@@ -16445,18 +16568,6 @@ func (e LTMProfileServerSSLEdit) ClearPassphrase() LTMProfileServerSSLEdit {
 	return e
 }
 
-// SetPeerCertMode sets peer-cert-mode. peer-cert-mode. Default: ignore.
-func (e LTMProfileServerSSLEdit) SetPeerCertMode(value string) LTMProfileServerSSLEdit {
-	e.set("peer-cert-mode", native.Text(value))
-	return e
-}
-
-// ClearPeerCertMode gives peer-cert-mode its default.
-func (e LTMProfileServerSSLEdit) ClearPeerCertMode() LTMProfileServerSSLEdit {
-	e.clear("peer-cert-mode")
-	return e
-}
-
 // SetProxySSL sets proxy-ssl. proxy-ssl. Default: disabled.
 func (e LTMProfileServerSSLEdit) SetProxySSL(value string) LTMProfileServerSSLEdit {
 	e.set("proxy-ssl", native.Text(value))
@@ -16538,18 +16649,6 @@ func (e LTMProfileServerSSLEdit) SetSecureRenegotiation(value string) LTMProfile
 // ClearSecureRenegotiation gives secure-renegotiation its default.
 func (e LTMProfileServerSSLEdit) ClearSecureRenegotiation() LTMProfileServerSSLEdit {
 	e.clear("secure-renegotiation")
-	return e
-}
-
-// SetServerName sets server-name. server-name.
-func (e LTMProfileServerSSLEdit) SetServerName(value string) LTMProfileServerSSLEdit {
-	e.set("server-name", native.Text(value))
-	return e
-}
-
-// ClearServerName gives server-name its default.
-func (e LTMProfileServerSSLEdit) ClearServerName() LTMProfileServerSSLEdit {
-	e.clear("server-name")
 	return e
 }
 
@@ -16658,18 +16757,6 @@ func (e LTMProfileServerSSLEdit) SetUncleanShutdown(value string) LTMProfileServ
 // ClearUncleanShutdown gives unclean-shutdown its default.
 func (e LTMProfileServerSSLEdit) ClearUncleanShutdown() LTMProfileServerSSLEdit {
 	e.clear("unclean-shutdown")
-	return e
-}
-
-// SetUntrustedCertResponseControl sets untrusted-cert-response-control. untrusted-cert-response-control. Default: drop.
-func (e LTMProfileServerSSLEdit) SetUntrustedCertResponseControl(value string) LTMProfileServerSSLEdit {
-	e.set("untrusted-cert-response-control", native.Text(value))
-	return e
-}
-
-// ClearUntrustedCertResponseControl gives untrusted-cert-response-control its default.
-func (e LTMProfileServerSSLEdit) ClearUntrustedCertResponseControl() LTMProfileServerSSLEdit {
-	e.clear("untrusted-cert-response-control")
 	return e
 }
 

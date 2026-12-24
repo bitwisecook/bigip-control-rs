@@ -144,13 +144,18 @@ Time and counter epoch are `null` when the saved inputs do not establish them.
 import init, { NativeAdaptor, NativeDrivers, SavedTmstat, useBrowserClock } from "bigip-control-wasm";
 import { readSavedStatistics } from "bigip-control-wasm/browser";
 
+// Start the WebAssembly module, and let it read the time of the browser.
 await init();
 useBrowserClock();
+
+// Open the archive as a device, and load its virtual servers.
 const drivers = new NativeDrivers();
 drivers.addArchive("east", "east.scf", configurationBytes);
 const adaptor = NativeAdaptor.open(drivers);
 const device = adaptor.device("east");
 const view = device.loadView("ltm/virtual", [], "[]", false);
+
+// Add each saved file of statistics to one set.
 const segments = new SavedTmstat();
 try {
   for (const file of savedSegmentFiles) {

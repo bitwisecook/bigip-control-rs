@@ -1182,7 +1182,7 @@ val PolicyUrl.method: String?
 val PolicyUrl.description: String?
     get() = description().orElse(null)
 
-/** Allowed. Default: `true`. */
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
 val PolicyUrl.isAllowed: Boolean?
     get() = isAllowed().orElse(null)
 
@@ -1233,7 +1233,7 @@ var PolicyUrlEdit.description: String
         setDescription(value)
     }
 
-/** Allowed. Default: `true`. */
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
 var PolicyUrlEdit.isAllowed: Boolean
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("is-allowed")
     set(value) {

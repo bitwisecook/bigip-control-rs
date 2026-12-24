@@ -3,6 +3,7 @@
 
 //! The plain options of a pool and of a virtual server, in REST and in tmsh.
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::iter::Peekable;
 
@@ -10,7 +11,17 @@ use bigip_conf_tree::{objects, tmsh};
 use bigip_transport::TmshReply;
 use serde_json::{Map, Value, json};
 
-use crate::{Device, State};
+use crate::{Device, Pool, State};
+
+/// The refusal of a commit that deletes a pool of a virtual server.
+pub(crate) fn pool_in_use(state: &State, before: &BTreeMap<String, Pool>) -> Option<String> {
+    state.virtual_fields.iter().find_map(|(server, fields)| {
+        let pool = fields.get("pool")?.as_str()?;
+        (before.contains_key(pool) && !state.pools.contains_key(pool)).then(|| {
+            format!("01070265:3: The Pool ({pool}) cannot be deleted because it is in use by a Virtual Server ({server}).")
+        })
+    })
+}
 
 /// The options that a device shows for a pool with none set.
 pub(crate) fn pool_defaults() -> Value {

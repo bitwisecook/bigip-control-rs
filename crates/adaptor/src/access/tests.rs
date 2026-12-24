@@ -309,6 +309,7 @@ fn a_device_setting_needs_a_role_for_the_whole_device() {
         (trust::KIND, "/device"),
         (device_groups::KIND, "/device"),
         (failover::KIND, "/device"),
+        (traffic_groups::KIND, "/device"),
         (software::KIND, "/device"),
         (software_boot::KIND, "/device"),
         (extensions::KIND, "/extension-packages"),

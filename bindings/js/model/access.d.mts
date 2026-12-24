@@ -15,8 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `access/addressspace/discover`. Access: refer.
  */
-export class AddressspaceDiscover
-  extends $kinds.KindObject<"access/addressspace/discover"> {
+export class AddressspaceDiscover extends $kinds.KindObject<
+  "access/addressspace/discover"
+> {
   static readonly KIND: "access/addressspace/discover";
   static readonly ACCESS: "refer";
 }
@@ -26,8 +27,9 @@ export class AddressspaceDiscover
  *
  * Kind `access/bundle-install-tasks`. Access: refer.
  */
-export class BundleInstallTasks
-  extends $kinds.KindObject<"access/bundle-install-tasks"> {
+export class BundleInstallTasks extends $kinds.KindObject<
+  "access/bundle-install-tasks"
+> {
   static readonly KIND: "access/bundle-install-tasks";
   static readonly ACCESS: "refer";
 }
@@ -37,8 +39,9 @@ export class BundleInstallTasks
  *
  * Kind `access/gcapi-config-status`. Access: refer.
  */
-export class GcapiConfigStatus
-  extends $kinds.KindObject<"access/gcapi-config-status"> {
+export class GcapiConfigStatus extends $kinds.KindObject<
+  "access/gcapi-config-status"
+> {
   static readonly KIND: "access/gcapi-config-status";
   static readonly ACCESS: "refer";
 }
@@ -48,7 +51,9 @@ export class GcapiConfigStatus
  *
  * Kind `access/oidc/discover`. Access: refer.
  */
-export class OidcDiscover extends $kinds.KindObject<"access/oidc/discover"> {
+export class OidcDiscover extends $kinds.KindObject<
+  "access/oidc/discover"
+> {
   static readonly KIND: "access/oidc/discover";
   static readonly ACCESS: "refer";
 }
@@ -58,8 +63,9 @@ export class OidcDiscover extends $kinds.KindObject<"access/oidc/discover"> {
  *
  * Kind `access/query-user-group-tasks`. Access: refer.
  */
-export class QueryUserGroupTasks
-  extends $kinds.KindObject<"access/query-user-group-tasks"> {
+export class QueryUserGroupTasks extends $kinds.KindObject<
+  "access/query-user-group-tasks"
+> {
   static readonly KIND: "access/query-user-group-tasks";
   static readonly ACCESS: "refer";
 }
@@ -69,8 +75,9 @@ export class QueryUserGroupTasks
  *
  * Kind `access/redeploy-iapp-tasks`. Access: refer.
  */
-export class RedeployIappTasks
-  extends $kinds.KindObject<"access/redeploy-iapp-tasks"> {
+export class RedeployIappTasks extends $kinds.KindObject<
+  "access/redeploy-iapp-tasks"
+> {
   static readonly KIND: "access/redeploy-iapp-tasks";
   static readonly ACCESS: "refer";
 }

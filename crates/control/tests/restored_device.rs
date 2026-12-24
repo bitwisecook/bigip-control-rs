@@ -15,7 +15,7 @@ use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::{
     Connection, HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest,
 };
-use bigip_control::{Call, Class, Error, Problem, pool};
+use bigip_control::{Call, Class, Error, ObjectRef, Problem, Value, pool};
 use bigip_transport_fixture::{Device, Generations, State};
 
 const POOL: &str = "/P/checkout";
@@ -296,6 +296,37 @@ fn a_request_id_does_not_report_a_change_that_the_restore_took_back() -> Result<
                 .is_committed()
         );
         assert_eq!(bench.ratios(), [Some(5), Some(1)], "{}", bench.name);
+        Ok(())
+    })
+}
+
+/// Over tmsh, a new iRule is a merge, which has no fence.
+#[test]
+fn a_request_id_does_not_report_a_rule_that_the_restore_removed() -> Result<(), Error> {
+    const CODE: &str = "when CLIENT_ACCEPTED {\n    log local0. new\n}";
+    each(|bench| {
+        let call = Call::new();
+        let rule = ObjectRef::new("ltm/rule", "/P/web");
+        let is_there = || {
+            let state = bench.line.device.state();
+            state
+                .gtm
+                .get("ltm/rule")
+                .is_some_and(|rules| rules.contains_key("/P/web"))
+        };
+        let archive = bench.line.device.archive();
+        let draft = || -> Result<Transaction, Error> {
+            let mut tx = bench.adaptor.device("east-a")?.transaction(Some(REQUEST));
+            tx.add(&rule, [("code".into(), Value::Text(CODE.into()))]);
+            Ok(tx)
+        };
+        assert!(draft()?.commit(&call)?.is_committed(), "{}", bench.name);
+        assert!(is_there(), "{}", bench.name);
+        bench.restore(&archive);
+        bench.check_refused("the same request", "bigip.request.reused", || {
+            draft()?.commit(&call).map(drop)
+        });
+        assert!(!is_there(), "{}", bench.name);
         Ok(())
     })
 }

@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -160,6 +161,17 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
     }
 
     /**
+     * Frequency of server authentication.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Authenticate> authenticate() {
+        return readWord("authenticate", Authenticate.values());
+    }
+
+    /**
      * Options.
      *
      * @return the value, or empty when it is not set
@@ -168,6 +180,94 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
      */
     public Optional<String> options() {
         return readText("options");
+    }
+
+    /**
+     * Certificate chain depth.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong authenticateDepth() {
+        return readInteger("authenticate-depth");
+    }
+
+    /**
+     * Name in the certificate of the server.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> authenticateName() {
+        return readText("authenticate-name");
+    }
+
+    /**
+     * Trusted certificate authorities.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> caFile() {
+        return caFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #caFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> caFileLink() {
+        return readLink("ca-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
+    }
+
+    /**
+     * Expired server certificate. Default: <code>drop</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ExpireCertResponseControl> expireCertResponseControl() {
+        return readWord("expire-cert-response-control", ExpireCertResponseControl.values());
+    }
+
+    /**
+     * Server certificate. Default: <code>ignore</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PeerCertMode> peerCertMode() {
+        return readWord("peer-cert-mode", PeerCertMode.values());
+    }
+
+    /**
+     * Server name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> serverName() {
+        return readText("server-name");
+    }
+
+    /**
+     * Untrusted server certificate. Default: <code>drop</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<UntrustedCertResponseControl> untrustedCertResponseControl() {
+        return readWord("untrusted-cert-response-control", UntrustedCertResponseControl.values());
     }
 
     /**
@@ -204,39 +304,6 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
     }
 
     /**
-     * authenticate.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> authenticate() {
-        return readText("authenticate");
-    }
-
-    /**
-     * authenticate-depth.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public OptionalLong authenticateDepth() {
-        return readInteger("authenticate-depth");
-    }
-
-    /**
-     * authenticate-name.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> authenticateName() {
-        return readText("authenticate-name");
-    }
-
-    /**
      * bypass-on-client-cert-fail. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
@@ -256,17 +323,6 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
      */
     public Optional<String> bypassOnHandshakeAlert() {
         return readText("bypass-on-handshake-alert");
-    }
-
-    /**
-     * ca-file.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> caFile() {
-        return readText("ca-file");
     }
 
     /**
@@ -311,17 +367,6 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
      */
     public Optional<String> description() {
         return readText("description");
-    }
-
-    /**
-     * expire-cert-response-control. Default: <code>drop</code>.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> expireCertResponseControl() {
-        return readText("expire-cert-response-control");
     }
 
     /**
@@ -413,17 +458,6 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
     }
 
     /**
-     * peer-cert-mode. Default: <code>ignore</code>.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> peerCertMode() {
-        return readText("peer-cert-mode");
-    }
-
-    /**
      * proxy-ssl. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
@@ -498,17 +532,6 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
      */
     public Optional<String> secureRenegotiation() {
         return readText("secure-renegotiation");
-    }
-
-    /**
-     * server-name.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> serverName() {
-        return readText("server-name");
     }
 
     /**
@@ -610,14 +633,91 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
         return readText("unclean-shutdown");
     }
 
-    /**
-     * untrusted-cert-response-control. Default: <code>drop</code>.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> untrustedCertResponseControl() {
-        return readText("untrusted-cert-response-control");
+    /** The words of <code>authenticate</code>. */
+    public enum Authenticate implements Word {
+        /** <code>always</code>. */
+        ALWAYS("always"),
+        /** <code>once</code>. */
+        ONCE("once"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Authenticate(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>expire-cert-response-control</code>. */
+    public enum ExpireCertResponseControl implements Word {
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** <code>mask</code>. */
+        MASK("mask"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ExpireCertResponseControl(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>peer-cert-mode</code>. */
+    public enum PeerCertMode implements Word {
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** <code>require</code>. */
+        REQUIRE("require"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PeerCertMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>untrusted-cert-response-control</code>. */
+    public enum UntrustedCertResponseControl implements Word {
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** <code>mask</code>. */
+        MASK("mask"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        UntrustedCertResponseControl(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

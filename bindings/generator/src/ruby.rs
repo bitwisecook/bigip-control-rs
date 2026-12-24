@@ -98,10 +98,7 @@ pub(crate) fn files(interface: &Interface) -> Files {
     }
     index.push_str("      }.freeze\n    end\n\n");
     for (_, constant, file) in &names {
-        let _ = writeln!(
-            index,
-            "    autoload :{constant}, \"#{{__dir__}}/{file}\""
-        );
+        let _ = writeln!(index, "    autoload :{constant}, \"#{{__dir__}}/{file}\"");
     }
     index.push_str("  end\nend\n");
     files.insert(PathBuf::from("lib/bigip/model/catalogue.rb"), index);
@@ -251,7 +248,10 @@ fn edit_type(interface: &Interface, field: &Field) -> String {
         Shape::Link => object(),
         Shape::LinkOrWord => format!("{} | {}", object(), symbols(field)),
         Shape::Links => format!("Array[{}]", object()),
-        Shape::Monitors => "::BigIP::Model::MonitorRule | ::BigIP::Model::KindObject | ::BigIP::Key | String".into(),
+        Shape::Monitors => {
+            "::BigIP::Model::MonitorRule | ::BigIP::Model::KindObject | ::BigIP::Key | String"
+                .into()
+        }
         Shape::Text | Shape::Parts | Shape::Attachments => "String".into(),
     }
 }

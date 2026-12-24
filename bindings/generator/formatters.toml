@@ -28,7 +28,7 @@
 name = "rustfmt"
 extensions = [".rs"]
 probe = ["rustfmt", "--version"]
-version = "1.11.0"
+version = "1.12.0"
 input = "stdin"
 command = ["rustfmt", "--edition", "2024"]
 check = ["rustfmt", "--edition", "2024", "--check"]

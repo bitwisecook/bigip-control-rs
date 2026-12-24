@@ -1437,7 +1437,7 @@ val DataGroupInternal.type: String?
 val DataGroupInternal.records: Map<String, DataGroupInternalRecord>
     get() = records()
 
-/** data. */
+/** data. Default: ``. */
 val DataGroupInternalRecord.data: String?
     get() = data().orElse(null)
 
@@ -11700,9 +11700,45 @@ val ProfileServerSsl.chainLink: Link<io.github.bitwisecook.bigip.model.sys.FileS
 val ProfileServerSsl.ciphers: String?
     get() = ciphers().orElse(null)
 
+/** Frequency of server authentication. */
+val ProfileServerSsl.authenticate: ProfileServerSsl.Authenticate?
+    get() = authenticate().orElse(null)
+
 /** Options. */
 val ProfileServerSsl.options: String?
     get() = options().orElse(null)
+
+/** Certificate chain depth. */
+val ProfileServerSsl.authenticateDepth: Long?
+    get() = authenticateDepth().orNull()
+
+/** Name in the certificate of the server. */
+val ProfileServerSsl.authenticateName: String?
+    get() = authenticateName().orElse(null)
+
+/** Trusted certificate authorities. */
+val ProfileServerSsl.caFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
+    get() = caFile().orElse(null)
+
+/** The link of [caFile], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.caFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = caFileLink().orElse(null)
+
+/** Expired server certificate. Default: `drop`. */
+val ProfileServerSsl.expireCertResponseControl: ProfileServerSsl.ExpireCertResponseControl?
+    get() = expireCertResponseControl().orElse(null)
+
+/** Server certificate. Default: `ignore`. */
+val ProfileServerSsl.peerCertMode: ProfileServerSsl.PeerCertMode?
+    get() = peerCertMode().orElse(null)
+
+/** Server name. */
+val ProfileServerSsl.serverName: String?
+    get() = serverName().orElse(null)
+
+/** Untrusted server certificate. Default: `drop`. */
+val ProfileServerSsl.untrustedCertResponseControl: ProfileServerSsl.UntrustedCertResponseControl?
+    get() = untrustedCertResponseControl().orElse(null)
 
 /** alert-timeout. */
 val ProfileServerSsl.alertTimeout: String?
@@ -11716,18 +11752,6 @@ val ProfileServerSsl.allowExpiredCrl: String?
 val ProfileServerSsl.appService: String?
     get() = appService().orElse(null)
 
-/** authenticate. */
-val ProfileServerSsl.authenticate: String?
-    get() = authenticate().orElse(null)
-
-/** authenticate-depth. */
-val ProfileServerSsl.authenticateDepth: Long?
-    get() = authenticateDepth().orNull()
-
-/** authenticate-name. */
-val ProfileServerSsl.authenticateName: String?
-    get() = authenticateName().orElse(null)
-
 /** bypass-on-client-cert-fail. Default: `disabled`. */
 val ProfileServerSsl.bypassOnClientCertFail: String?
     get() = bypassOnClientCertFail().orElse(null)
@@ -11735,10 +11759,6 @@ val ProfileServerSsl.bypassOnClientCertFail: String?
 /** bypass-on-handshake-alert. Default: `disabled`. */
 val ProfileServerSsl.bypassOnHandshakeAlert: String?
     get() = bypassOnHandshakeAlert().orElse(null)
-
-/** ca-file. */
-val ProfileServerSsl.caFile: String?
-    get() = caFile().orElse(null)
 
 /** cache-size. */
 val ProfileServerSsl.cacheSize: Long?
@@ -11755,10 +11775,6 @@ val ProfileServerSsl.crlFile: String?
 /** description. */
 val ProfileServerSsl.description: String?
     get() = description().orElse(null)
-
-/** expire-cert-response-control. Default: `drop`. */
-val ProfileServerSsl.expireCertResponseControl: String?
-    get() = expireCertResponseControl().orElse(null)
 
 /** generic-alert. Default: `enabled`. */
 val ProfileServerSsl.genericAlert: String?
@@ -11792,10 +11808,6 @@ val ProfileServerSsl.tmPartition: String?
 val ProfileServerSsl.passphrase: String?
     get() = passphrase().orElse(null)
 
-/** peer-cert-mode. Default: `ignore`. */
-val ProfileServerSsl.peerCertMode: String?
-    get() = peerCertMode().orElse(null)
-
 /** proxy-ssl. Default: `disabled`. */
 val ProfileServerSsl.proxySsl: String?
     get() = proxySsl().orElse(null)
@@ -11823,10 +11835,6 @@ val ProfileServerSsl.retainCertificate: String?
 /** secure-renegotiation. Default: `request`. */
 val ProfileServerSsl.secureRenegotiation: String?
     get() = secureRenegotiation().orElse(null)
-
-/** server-name. */
-val ProfileServerSsl.serverName: String?
-    get() = serverName().orElse(null)
 
 /** session-mirroring. Default: `disabled`. */
 val ProfileServerSsl.sessionMirroring: String?
@@ -11863,10 +11871,6 @@ val ProfileServerSsl.strictResume: String?
 /** unclean-shutdown. */
 val ProfileServerSsl.uncleanShutdown: String?
     get() = uncleanShutdown().orElse(null)
-
-/** untrusted-cert-response-control. Default: `drop`. */
-val ProfileServerSsl.untrustedCertResponseControl: String?
-    get() = untrustedCertResponseControl().orElse(null)
 
 /**
  * Edits a `ltm/profile/server-ssl` in this transaction, in a block or with the edit that it
@@ -11919,11 +11923,69 @@ var ProfileServerSslEdit.ciphers: String
         setCiphers(value)
     }
 
+/** Frequency of server authentication. */
+var ProfileServerSslEdit.authenticate: ProfileServerSsl.Authenticate
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate")
+    set(value) {
+        setAuthenticate(value)
+    }
+
 /** Options. */
 var ProfileServerSslEdit.options: String
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("options")
     set(value) {
         setOptions(value)
+    }
+
+/** Certificate chain depth. */
+var ProfileServerSslEdit.authenticateDepth: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate-depth")
+    set(value) {
+        setAuthenticateDepth(value)
+    }
+
+/** Name in the certificate of the server. */
+var ProfileServerSslEdit.authenticateName: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate-name")
+    set(value) {
+        setAuthenticateName(value)
+    }
+
+/** Trusted certificate authorities. */
+var ProfileServerSslEdit.caFile: Named<io.github.bitwisecook.bigip.model.sys.FileSslCert>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ca-file")
+    set(value) {
+        setCaFile(value)
+    }
+
+/** Expired server certificate. Default: `drop`. */
+var ProfileServerSslEdit.expireCertResponseControl: ProfileServerSsl.ExpireCertResponseControl
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("expire-cert-response-control")
+    set(value) {
+        setExpireCertResponseControl(value)
+    }
+
+/** Server certificate. Default: `ignore`. */
+var ProfileServerSslEdit.peerCertMode: ProfileServerSsl.PeerCertMode
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("peer-cert-mode")
+    set(value) {
+        setPeerCertMode(value)
+    }
+
+/** Server name. */
+var ProfileServerSslEdit.serverName: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("server-name")
+    set(value) {
+        setServerName(value)
+    }
+
+/** Untrusted server certificate. Default: `drop`. */
+var ProfileServerSslEdit.untrustedCertResponseControl: ProfileServerSsl.UntrustedCertResponseControl
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
+    get() = writeOnly("untrusted-cert-response-control")
+    set(value) {
+        setUntrustedCertResponseControl(value)
     }
 
 /** alert-timeout. */
@@ -11947,27 +12009,6 @@ var ProfileServerSslEdit.appService: String
         setAppService(value)
     }
 
-/** authenticate. */
-var ProfileServerSslEdit.authenticate: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate")
-    set(value) {
-        setAuthenticate(value)
-    }
-
-/** authenticate-depth. */
-var ProfileServerSslEdit.authenticateDepth: Long
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate-depth")
-    set(value) {
-        setAuthenticateDepth(value)
-    }
-
-/** authenticate-name. */
-var ProfileServerSslEdit.authenticateName: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("authenticate-name")
-    set(value) {
-        setAuthenticateName(value)
-    }
-
 /** bypass-on-client-cert-fail. Default: `disabled`. */
 var ProfileServerSslEdit.bypassOnClientCertFail: String
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
@@ -11982,13 +12023,6 @@ var ProfileServerSslEdit.bypassOnHandshakeAlert: String
     get() = writeOnly("bypass-on-handshake-alert")
     set(value) {
         setBypassOnHandshakeAlert(value)
-    }
-
-/** ca-file. */
-var ProfileServerSslEdit.caFile: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ca-file")
-    set(value) {
-        setCaFile(value)
     }
 
 /** cache-size. */
@@ -12017,14 +12051,6 @@ var ProfileServerSslEdit.description: String
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
     set(value) {
         setDescription(value)
-    }
-
-/** expire-cert-response-control. Default: `drop`. */
-var ProfileServerSslEdit.expireCertResponseControl: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
-    get() = writeOnly("expire-cert-response-control")
-    set(value) {
-        setExpireCertResponseControl(value)
     }
 
 /** generic-alert. Default: `enabled`. */
@@ -12084,13 +12110,6 @@ var ProfileServerSslEdit.passphrase: SecretToken
         setPassphrase(value)
     }
 
-/** peer-cert-mode. Default: `ignore`. */
-var ProfileServerSslEdit.peerCertMode: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("peer-cert-mode")
-    set(value) {
-        setPeerCertMode(value)
-    }
-
 /** proxy-ssl. Default: `disabled`. */
 var ProfileServerSslEdit.proxySsl: String
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("proxy-ssl")
@@ -12140,13 +12159,6 @@ var ProfileServerSslEdit.secureRenegotiation: String
     get() = writeOnly("secure-renegotiation")
     set(value) {
         setSecureRenegotiation(value)
-    }
-
-/** server-name. */
-var ProfileServerSslEdit.serverName: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("server-name")
-    set(value) {
-        setServerName(value)
     }
 
 /** session-mirroring. Default: `disabled`. */
@@ -12211,14 +12223,6 @@ var ProfileServerSslEdit.uncleanShutdown: String
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("unclean-shutdown")
     set(value) {
         setUncleanShutdown(value)
-    }
-
-/** untrusted-cert-response-control. Default: `drop`. */
-var ProfileServerSslEdit.untrustedCertResponseControl: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
-    get() = writeOnly("untrusted-cert-response-control")
-    set(value) {
-        setUntrustedCertResponseControl(value)
     }
 
 /** alg-enable. Default: `disabled`. */

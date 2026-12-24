@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `saas`. Access: refer.
  */
-export class Saas extends $kinds.KindObject<"saas"> {
+export class Saas extends $kinds.KindObject<
+  "saas"
+> {
   static readonly KIND: "saas";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +27,9 @@ export class Saas extends $kinds.KindObject<"saas"> {
  *
  * Kind `saas/ap-ai/profile`. Access: refer.
  */
-export class ApAiProfile extends $kinds.KindObject<"saas/ap-ai/profile"> {
+export class ApAiProfile extends $kinds.KindObject<
+  "saas/ap-ai/profile"
+> {
   static readonly KIND: "saas/ap-ai/profile";
   static readonly ACCESS: "refer";
 }
@@ -35,8 +39,9 @@ export class ApAiProfile extends $kinds.KindObject<"saas/ap-ai/profile"> {
  *
  * Kind `saas/ap-ai/profile/protected-endpoints`. Access: refer.
  */
-export class ApAiProfileProtectedEndpoint
-  extends $kinds.KindObject<"saas/ap-ai/profile/protected-endpoints"> {
+export class ApAiProfileProtectedEndpoint extends $kinds.KindObject<
+  "saas/ap-ai/profile/protected-endpoints"
+> {
   static readonly KIND: "saas/ap-ai/profile/protected-endpoints";
   static readonly ACCESS: "refer";
 }
@@ -46,7 +51,9 @@ export class ApAiProfileProtectedEndpoint
  *
  * Kind `saas/ati/profile`. Access: refer.
  */
-export class AtiProfile extends $kinds.KindObject<"saas/ati/profile"> {
+export class AtiProfile extends $kinds.KindObject<
+  "saas/ati/profile"
+> {
   static readonly KIND: "saas/ati/profile";
   static readonly ACCESS: "refer";
 }
@@ -56,7 +63,9 @@ export class AtiProfile extends $kinds.KindObject<"saas/ati/profile"> {
  *
  * Kind `saas/bd/profile`. Access: refer.
  */
-export class BdProfile extends $kinds.KindObject<"saas/bd/profile"> {
+export class BdProfile extends $kinds.KindObject<
+  "saas/bd/profile"
+> {
   static readonly KIND: "saas/bd/profile";
   static readonly ACCESS: "refer";
 }
@@ -66,8 +75,9 @@ export class BdProfile extends $kinds.KindObject<"saas/bd/profile"> {
  *
  * Kind `saas/bd/profile/block-responses`. Access: refer.
  */
-export class BdProfileBlockResponse
-  extends $kinds.KindObject<"saas/bd/profile/block-responses"> {
+export class BdProfileBlockResponse extends $kinds.KindObject<
+  "saas/bd/profile/block-responses"
+> {
   static readonly KIND: "saas/bd/profile/block-responses";
   static readonly ACCESS: "refer";
 }
@@ -77,8 +87,9 @@ export class BdProfileBlockResponse
  *
  * Kind `saas/bd/profile/mobile-protected-endpoints`. Access: refer.
  */
-export class BdProfileMobileProtectedEndpoint
-  extends $kinds.KindObject<"saas/bd/profile/mobile-protected-endpoints"> {
+export class BdProfileMobileProtectedEndpoint extends $kinds.KindObject<
+  "saas/bd/profile/mobile-protected-endpoints"
+> {
   static readonly KIND: "saas/bd/profile/mobile-protected-endpoints";
   static readonly ACCESS: "refer";
 }
@@ -88,8 +99,9 @@ export class BdProfileMobileProtectedEndpoint
  *
  * Kind `saas/bd/profile/protected-endpoints`. Access: refer.
  */
-export class BdProfileProtectedEndpoint
-  extends $kinds.KindObject<"saas/bd/profile/protected-endpoints"> {
+export class BdProfileProtectedEndpoint extends $kinds.KindObject<
+  "saas/bd/profile/protected-endpoints"
+> {
   static readonly KIND: "saas/bd/profile/protected-endpoints";
   static readonly ACCESS: "refer";
 }
@@ -99,8 +111,9 @@ export class BdProfileProtectedEndpoint
  *
  * Kind `saas/bd/profile/redirect-responses`. Access: refer.
  */
-export class BdProfileRedirectResponse
-  extends $kinds.KindObject<"saas/bd/profile/redirect-responses"> {
+export class BdProfileRedirectResponse extends $kinds.KindObject<
+  "saas/bd/profile/redirect-responses"
+> {
   static readonly KIND: "saas/bd/profile/redirect-responses";
   static readonly ACCESS: "refer";
 }
@@ -110,7 +123,9 @@ export class BdProfileRedirectResponse
  *
  * Kind `saas/csd/profile`. Access: refer.
  */
-export class CsdProfile extends $kinds.KindObject<"saas/csd/profile"> {
+export class CsdProfile extends $kinds.KindObject<
+  "saas/csd/profile"
+> {
   static readonly KIND: "saas/csd/profile";
   static readonly ACCESS: "refer";
 }

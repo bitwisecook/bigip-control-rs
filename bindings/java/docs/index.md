@@ -98,7 +98,7 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
 - **Drivers.** `RestDriver` and `TmshDriver` read and write. `ArchiveDriver` reads a
   UCS, SCF or QKView. Its `withFormat(ArchiveFormat)` refuses another format, and
   `withPassphrase(SecretToken)` names the passphrase of an encrypted UCS, which the resolver of
-  the `Providers` gives for each read that needs it. `TmuiDriver` is only an option: `withTmui` of a REST or tmsh
+  the `Providers` gives when the first read opens the file. `TmuiDriver` is only an option: `withTmui` of a REST or tmsh
   driver. Add `new TmctlDriver(shell)` alongside REST or tmsh to read statistics over a shell.
 - **Statistics.** `device.statistics(view, "ltm/virtual")` reads against a view loaded from
   that device. `AsyncDevice.statistics` returns a `BigipFuture<String>`. Both give JSON with

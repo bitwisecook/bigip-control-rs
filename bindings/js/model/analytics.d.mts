@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `analytics`. Access: refer.
  */
-export class Analytics extends $kinds.KindObject<"analytics"> {
+export class Analytics extends $kinds.KindObject<
+  "analytics"
+> {
   static readonly KIND: "analytics";
   static readonly ACCESS: "refer";
 }
@@ -25,8 +27,9 @@ export class Analytics extends $kinds.KindObject<"analytics"> {
  *
  * Kind `analytics/afm-sweeper/report`. Access: read.
  */
-export class AfmSweeperReport
-  extends $kinds.KindObject<"analytics/afm-sweeper/report"> {
+export class AfmSweeperReport extends $kinds.KindObject<
+  "analytics/afm-sweeper/report"
+> {
   static readonly KIND: "analytics/afm-sweeper/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -64,8 +67,9 @@ export class AfmSweeperReport
  *
  * Kind `analytics/afm-sweeper/scheduled-report`. Access: read.
  */
-export class AfmSweeperScheduledReport
-  extends $kinds.KindObject<"analytics/afm-sweeper/scheduled-report"> {
+export class AfmSweeperScheduledReport extends $kinds.KindObject<
+  "analytics/afm-sweeper/scheduled-report"
+> {
   static readonly KIND: "analytics/afm-sweeper/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -103,8 +107,9 @@ export class AfmSweeperScheduledReport
  *
  * Kind `analytics/apm-api-protection/scheduled-report`. Access: refer.
  */
-export class ApmApiProtectionScheduledReport
-  extends $kinds.KindObject<"analytics/apm-api-protection/scheduled-report"> {
+export class ApmApiProtectionScheduledReport extends $kinds.KindObject<
+  "analytics/apm-api-protection/scheduled-report"
+> {
   static readonly KIND: "analytics/apm-api-protection/scheduled-report";
   static readonly ACCESS: "refer";
 }
@@ -114,8 +119,9 @@ export class ApmApiProtectionScheduledReport
  *
  * Kind `analytics/application-security-anomalies/report`. Access: read.
  */
-export class ApplicationSecurityAnomaliesReport
-  extends $kinds.KindObject<"analytics/application-security-anomalies/report"> {
+export class ApplicationSecurityAnomaliesReport extends $kinds.KindObject<
+  "analytics/application-security-anomalies/report"
+> {
   static readonly KIND: "analytics/application-security-anomalies/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -195,8 +201,9 @@ export class ApplicationSecurityAnomaliesScheduledReport
  *
  * Kind `analytics/application-security-incidents/report`. Access: read.
  */
-export class ApplicationSecurityIncidentsReport
-  extends $kinds.KindObject<"analytics/application-security-incidents/report"> {
+export class ApplicationSecurityIncidentsReport extends $kinds.KindObject<
+  "analytics/application-security-incidents/report"
+> {
   static readonly KIND: "analytics/application-security-incidents/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -234,8 +241,9 @@ export class ApplicationSecurityIncidentsReport
  *
  * Kind `analytics/application-security-network/report`. Access: read.
  */
-export class ApplicationSecurityNetworkReport
-  extends $kinds.KindObject<"analytics/application-security-network/report"> {
+export class ApplicationSecurityNetworkReport extends $kinds.KindObject<
+  "analytics/application-security-network/report"
+> {
   static readonly KIND: "analytics/application-security-network/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -315,8 +323,9 @@ export class ApplicationSecurityNetworkScheduledReport
  *
  * Kind `analytics/application-security/report`. Access: read.
  */
-export class ApplicationSecurityReport
-  extends $kinds.KindObject<"analytics/application-security/report"> {
+export class ApplicationSecurityReport extends $kinds.KindObject<
+  "analytics/application-security/report"
+> {
   static readonly KIND: "analytics/application-security/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -354,8 +363,9 @@ export class ApplicationSecurityReport
  *
  * Kind `analytics/application-security/scheduled-report`. Access: read.
  */
-export class ApplicationSecurityScheduledReport
-  extends $kinds.KindObject<"analytics/application-security/scheduled-report"> {
+export class ApplicationSecurityScheduledReport extends $kinds.KindObject<
+  "analytics/application-security/scheduled-report"
+> {
   static readonly KIND: "analytics/application-security/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -393,8 +403,9 @@ export class ApplicationSecurityScheduledReport
  *
  * Kind `analytics/asm-bypass/report`. Access: read.
  */
-export class AsmBypassReport
-  extends $kinds.KindObject<"analytics/asm-bypass/report"> {
+export class AsmBypassReport extends $kinds.KindObject<
+  "analytics/asm-bypass/report"
+> {
   static readonly KIND: "analytics/asm-bypass/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -432,8 +443,9 @@ export class AsmBypassReport
  *
  * Kind `analytics/asm-bypass/scheduled-report`. Access: read.
  */
-export class AsmBypassScheduledReport
-  extends $kinds.KindObject<"analytics/asm-bypass/scheduled-report"> {
+export class AsmBypassScheduledReport extends $kinds.KindObject<
+  "analytics/asm-bypass/scheduled-report"
+> {
   static readonly KIND: "analytics/asm-bypass/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -471,8 +483,9 @@ export class AsmBypassScheduledReport
  *
  * Kind `analytics/asm-cpu/report`. Access: read.
  */
-export class AsmCpuReport
-  extends $kinds.KindObject<"analytics/asm-cpu/report"> {
+export class AsmCpuReport extends $kinds.KindObject<
+  "analytics/asm-cpu/report"
+> {
   static readonly KIND: "analytics/asm-cpu/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -510,8 +523,9 @@ export class AsmCpuReport
  *
  * Kind `analytics/asm-cpu/scheduled-report`. Access: read.
  */
-export class AsmCpuScheduledReport
-  extends $kinds.KindObject<"analytics/asm-cpu/scheduled-report"> {
+export class AsmCpuScheduledReport extends $kinds.KindObject<
+  "analytics/asm-cpu/scheduled-report"
+> {
   static readonly KIND: "analytics/asm-cpu/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -549,8 +563,9 @@ export class AsmCpuScheduledReport
  *
  * Kind `analytics/asm-enforced-entities/report`. Access: read.
  */
-export class AsmEnforcedEntitiesReport
-  extends $kinds.KindObject<"analytics/asm-enforced-entities/report"> {
+export class AsmEnforcedEntitiesReport extends $kinds.KindObject<
+  "analytics/asm-enforced-entities/report"
+> {
   static readonly KIND: "analytics/asm-enforced-entities/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -588,8 +603,9 @@ export class AsmEnforcedEntitiesReport
  *
  * Kind `analytics/asm-learning-suggestions/report`. Access: read.
  */
-export class AsmLearningSuggestionsReport
-  extends $kinds.KindObject<"analytics/asm-learning-suggestions/report"> {
+export class AsmLearningSuggestionsReport extends $kinds.KindObject<
+  "analytics/asm-learning-suggestions/report"
+> {
   static readonly KIND: "analytics/asm-learning-suggestions/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -627,8 +643,9 @@ export class AsmLearningSuggestionsReport
  *
  * Kind `analytics/asm-memory/report`. Access: read.
  */
-export class AsmMemoryReport
-  extends $kinds.KindObject<"analytics/asm-memory/report"> {
+export class AsmMemoryReport extends $kinds.KindObject<
+  "analytics/asm-memory/report"
+> {
   static readonly KIND: "analytics/asm-memory/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -666,8 +683,9 @@ export class AsmMemoryReport
  *
  * Kind `analytics/asm-memory/scheduled-report`. Access: read.
  */
-export class AsmMemoryScheduledReport
-  extends $kinds.KindObject<"analytics/asm-memory/scheduled-report"> {
+export class AsmMemoryScheduledReport extends $kinds.KindObject<
+  "analytics/asm-memory/scheduled-report"
+> {
   static readonly KIND: "analytics/asm-memory/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -705,8 +723,9 @@ export class AsmMemoryScheduledReport
  *
  * Kind `analytics/asm-policy-changes/report`. Access: read.
  */
-export class AsmPolicyChangesReport
-  extends $kinds.KindObject<"analytics/asm-policy-changes/report"> {
+export class AsmPolicyChangesReport extends $kinds.KindObject<
+  "analytics/asm-policy-changes/report"
+> {
   static readonly KIND: "analytics/asm-policy-changes/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -744,8 +763,9 @@ export class AsmPolicyChangesReport
  *
  * Kind `analytics/asm-violation/report`. Access: refer.
  */
-export class AsmViolationReport
-  extends $kinds.KindObject<"analytics/asm-violation/report"> {
+export class AsmViolationReport extends $kinds.KindObject<
+  "analytics/asm-violation/report"
+> {
   static readonly KIND: "analytics/asm-violation/report";
   static readonly ACCESS: "refer";
 }
@@ -755,8 +775,9 @@ export class AsmViolationReport
  *
  * Kind `analytics/asm-violation/scheduled-report`. Access: refer.
  */
-export class AsmViolationScheduledReport
-  extends $kinds.KindObject<"analytics/asm-violation/scheduled-report"> {
+export class AsmViolationScheduledReport extends $kinds.KindObject<
+  "analytics/asm-violation/scheduled-report"
+> {
   static readonly KIND: "analytics/asm-violation/scheduled-report";
   static readonly ACCESS: "refer";
 }
@@ -766,8 +787,9 @@ export class AsmViolationScheduledReport
  *
  * Kind `analytics/bot-defense-event/report`. Access: refer.
  */
-export class BotDefenseEventReport
-  extends $kinds.KindObject<"analytics/bot-defense-event/report"> {
+export class BotDefenseEventReport extends $kinds.KindObject<
+  "analytics/bot-defense-event/report"
+> {
   static readonly KIND: "analytics/bot-defense-event/report";
   static readonly ACCESS: "refer";
 }
@@ -777,8 +799,9 @@ export class BotDefenseEventReport
  *
  * Kind `analytics/cpu-per-vip/report`. Access: refer.
  */
-export class CpuPerVipReport
-  extends $kinds.KindObject<"analytics/cpu-per-vip/report"> {
+export class CpuPerVipReport extends $kinds.KindObject<
+  "analytics/cpu-per-vip/report"
+> {
   static readonly KIND: "analytics/cpu-per-vip/report";
   static readonly ACCESS: "refer";
 }
@@ -788,7 +811,9 @@ export class CpuPerVipReport
  *
  * Kind `analytics/cpu/report`. Access: read.
  */
-export class CpuReport extends $kinds.KindObject<"analytics/cpu/report"> {
+export class CpuReport extends $kinds.KindObject<
+  "analytics/cpu/report"
+> {
   static readonly KIND: "analytics/cpu/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -826,8 +851,9 @@ export class CpuReport extends $kinds.KindObject<"analytics/cpu/report"> {
  *
  * Kind `analytics/cpu/scheduled-report`. Access: read.
  */
-export class CpuScheduledReport
-  extends $kinds.KindObject<"analytics/cpu/scheduled-report"> {
+export class CpuScheduledReport extends $kinds.KindObject<
+  "analytics/cpu/scheduled-report"
+> {
   static readonly KIND: "analytics/cpu/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -865,8 +891,9 @@ export class CpuScheduledReport
  *
  * Kind `analytics/device-traffic/report`. Access: refer.
  */
-export class DeviceTrafficReport
-  extends $kinds.KindObject<"analytics/device-traffic/report"> {
+export class DeviceTrafficReport extends $kinds.KindObject<
+  "analytics/device-traffic/report"
+> {
   static readonly KIND: "analytics/device-traffic/report";
   static readonly ACCESS: "refer";
 }
@@ -876,8 +903,9 @@ export class DeviceTrafficReport
  *
  * Kind `analytics/device-traffic/scheduled-report`. Access: refer.
  */
-export class DeviceTrafficScheduledReport
-  extends $kinds.KindObject<"analytics/device-traffic/scheduled-report"> {
+export class DeviceTrafficScheduledReport extends $kinds.KindObject<
+  "analytics/device-traffic/scheduled-report"
+> {
   static readonly KIND: "analytics/device-traffic/scheduled-report";
   static readonly ACCESS: "refer";
 }
@@ -887,8 +915,9 @@ export class DeviceTrafficScheduledReport
  *
  * Kind `analytics/disk-info/report`. Access: read.
  */
-export class DiskInfoReport
-  extends $kinds.KindObject<"analytics/disk-info/report"> {
+export class DiskInfoReport extends $kinds.KindObject<
+  "analytics/disk-info/report"
+> {
   static readonly KIND: "analytics/disk-info/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -926,8 +955,9 @@ export class DiskInfoReport
  *
  * Kind `analytics/disk-info/scheduled-report`. Access: read.
  */
-export class DiskInfoScheduledReport
-  extends $kinds.KindObject<"analytics/disk-info/scheduled-report"> {
+export class DiskInfoScheduledReport extends $kinds.KindObject<
+  "analytics/disk-info/scheduled-report"
+> {
   static readonly KIND: "analytics/disk-info/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -965,8 +995,9 @@ export class DiskInfoScheduledReport
  *
  * Kind `analytics/dns-cache-resolver/report`. Access: read.
  */
-export class DnsCacheResolverReport
-  extends $kinds.KindObject<"analytics/dns-cache-resolver/report"> {
+export class DnsCacheResolverReport extends $kinds.KindObject<
+  "analytics/dns-cache-resolver/report"
+> {
   static readonly KIND: "analytics/dns-cache-resolver/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1004,8 +1035,9 @@ export class DnsCacheResolverReport
  *
  * Kind `analytics/dns-dos/report`. Access: read.
  */
-export class DnsDosReport
-  extends $kinds.KindObject<"analytics/dns-dos/report"> {
+export class DnsDosReport extends $kinds.KindObject<
+  "analytics/dns-dos/report"
+> {
   static readonly KIND: "analytics/dns-dos/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1043,8 +1075,9 @@ export class DnsDosReport
  *
  * Kind `analytics/dns-profile/report`. Access: read.
  */
-export class DnsProfileReport
-  extends $kinds.KindObject<"analytics/dns-profile/report"> {
+export class DnsProfileReport extends $kinds.KindObject<
+  "analytics/dns-profile/report"
+> {
   static readonly KIND: "analytics/dns-profile/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1082,8 +1115,9 @@ export class DnsProfileReport
  *
  * Kind `analytics/dns-protocol/report`. Access: read.
  */
-export class DnsProtocolReport
-  extends $kinds.KindObject<"analytics/dns-protocol/report"> {
+export class DnsProtocolReport extends $kinds.KindObject<
+  "analytics/dns-protocol/report"
+> {
   static readonly KIND: "analytics/dns-protocol/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1121,8 +1155,9 @@ export class DnsProtocolReport
  *
  * Kind `analytics/dns-protocol/scheduled-report`. Access: refer.
  */
-export class DnsProtocolScheduledReport
-  extends $kinds.KindObject<"analytics/dns-protocol/scheduled-report"> {
+export class DnsProtocolScheduledReport extends $kinds.KindObject<
+  "analytics/dns-protocol/scheduled-report"
+> {
   static readonly KIND: "analytics/dns-protocol/scheduled-report";
   static readonly ACCESS: "refer";
 }
@@ -1132,8 +1167,9 @@ export class DnsProtocolScheduledReport
  *
  * Kind `analytics/dns-rpz/report`. Access: refer.
  */
-export class DnsRpzReport
-  extends $kinds.KindObject<"analytics/dns-rpz/report"> {
+export class DnsRpzReport extends $kinds.KindObject<
+  "analytics/dns-rpz/report"
+> {
   static readonly KIND: "analytics/dns-rpz/report";
   static readonly ACCESS: "refer";
 }
@@ -1143,7 +1179,9 @@ export class DnsRpzReport
  *
  * Kind `analytics/dns/report`. Access: read.
  */
-export class DnsReport extends $kinds.KindObject<"analytics/dns/report"> {
+export class DnsReport extends $kinds.KindObject<
+  "analytics/dns/report"
+> {
   static readonly KIND: "analytics/dns/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1181,8 +1219,9 @@ export class DnsReport extends $kinds.KindObject<"analytics/dns/report"> {
  *
  * Kind `analytics/dns/scheduled-report`. Access: read.
  */
-export class DnsScheduledReport
-  extends $kinds.KindObject<"analytics/dns/scheduled-report"> {
+export class DnsScheduledReport extends $kinds.KindObject<
+  "analytics/dns/scheduled-report"
+> {
   static readonly KIND: "analytics/dns/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1220,7 +1259,9 @@ export class DnsScheduledReport
  *
  * Kind `analytics/dos-l3/report`. Access: read.
  */
-export class DosL3Report extends $kinds.KindObject<"analytics/dos-l3/report"> {
+export class DosL3Report extends $kinds.KindObject<
+  "analytics/dos-l3/report"
+> {
   static readonly KIND: "analytics/dos-l3/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1258,8 +1299,9 @@ export class DosL3Report extends $kinds.KindObject<"analytics/dos-l3/report"> {
  *
  * Kind `analytics/dos-l3/scheduled-report`. Access: read.
  */
-export class DosL3ScheduledReport
-  extends $kinds.KindObject<"analytics/dos-l3/scheduled-report"> {
+export class DosL3ScheduledReport extends $kinds.KindObject<
+  "analytics/dos-l3/scheduled-report"
+> {
   static readonly KIND: "analytics/dos-l3/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1297,7 +1339,9 @@ export class DosL3ScheduledReport
  *
  * Kind `analytics/dos-l7/report`. Access: read.
  */
-export class DosL7Report extends $kinds.KindObject<"analytics/dos-l7/report"> {
+export class DosL7Report extends $kinds.KindObject<
+  "analytics/dos-l7/report"
+> {
   static readonly KIND: "analytics/dos-l7/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1335,8 +1379,9 @@ export class DosL7Report extends $kinds.KindObject<"analytics/dos-l7/report"> {
  *
  * Kind `analytics/dos-vis-attacks/report`. Access: read.
  */
-export class DosVisAttacksReport
-  extends $kinds.KindObject<"analytics/dos-vis-attacks/report"> {
+export class DosVisAttacksReport extends $kinds.KindObject<
+  "analytics/dos-vis-attacks/report"
+> {
   static readonly KIND: "analytics/dos-vis-attacks/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1374,8 +1419,9 @@ export class DosVisAttacksReport
  *
  * Kind `analytics/dos-vis-common/report`. Access: read.
  */
-export class DosVisCommonReport
-  extends $kinds.KindObject<"analytics/dos-vis-common/report"> {
+export class DosVisCommonReport extends $kinds.KindObject<
+  "analytics/dos-vis-common/report"
+> {
   static readonly KIND: "analytics/dos-vis-common/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1413,8 +1459,9 @@ export class DosVisCommonReport
  *
  * Kind `analytics/dos-vis-vips/report`. Access: read.
  */
-export class DosVisVipsReport
-  extends $kinds.KindObject<"analytics/dos-vis-vips/report"> {
+export class DosVisVipsReport extends $kinds.KindObject<
+  "analytics/dos-vis-vips/report"
+> {
   static readonly KIND: "analytics/dos-vis-vips/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1452,7 +1499,9 @@ export class DosVisVipsReport
  *
  * Kind `analytics/fw-nat/report`. Access: refer.
  */
-export class FwNatReport extends $kinds.KindObject<"analytics/fw-nat/report"> {
+export class FwNatReport extends $kinds.KindObject<
+  "analytics/fw-nat/report"
+> {
   static readonly KIND: "analytics/fw-nat/report";
   static readonly ACCESS: "refer";
 }
@@ -1462,8 +1511,9 @@ export class FwNatReport extends $kinds.KindObject<"analytics/fw-nat/report"> {
  *
  * Kind `analytics/fw-nat/scheduled-report`. Access: refer.
  */
-export class FwNatScheduledReport
-  extends $kinds.KindObject<"analytics/fw-nat/scheduled-report"> {
+export class FwNatScheduledReport extends $kinds.KindObject<
+  "analytics/fw-nat/scheduled-report"
+> {
   static readonly KIND: "analytics/fw-nat/scheduled-report";
   static readonly ACCESS: "refer";
 }
@@ -1473,8 +1523,9 @@ export class FwNatScheduledReport
  *
  * Kind `analytics/global-settings`. Access: read.
  */
-export class GlobalSettings
-  extends $kinds.KindObject<"analytics/global-settings"> {
+export class GlobalSettings extends $kinds.KindObject<
+  "analytics/global-settings"
+> {
   static readonly KIND: "analytics/global-settings";
   static readonly ACCESS: "read";
   /** avrd-debug-mode. Default: `disabled`. */
@@ -1506,8 +1557,9 @@ export class GlobalSettings
  *
  * Kind `analytics/gtm-wideip/report`. Access: read.
  */
-export class GtmWideipReport
-  extends $kinds.KindObject<"analytics/gtm-wideip/report"> {
+export class GtmWideipReport extends $kinds.KindObject<
+  "analytics/gtm-wideip/report"
+> {
   static readonly KIND: "analytics/gtm-wideip/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1545,7 +1597,9 @@ export class GtmWideipReport
  *
  * Kind `analytics/gui-widget`. Access: read.
  */
-export class GuiWidget extends $kinds.KindObject<"analytics/gui-widget"> {
+export class GuiWidget extends $kinds.KindObject<
+  "analytics/gui-widget"
+> {
   static readonly KIND: "analytics/gui-widget";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1583,7 +1637,9 @@ export class GuiWidget extends $kinds.KindObject<"analytics/gui-widget"> {
  *
  * Kind `analytics/http/report`. Access: read.
  */
-export class HttpReport extends $kinds.KindObject<"analytics/http/report"> {
+export class HttpReport extends $kinds.KindObject<
+  "analytics/http/report"
+> {
   static readonly KIND: "analytics/http/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1621,8 +1677,9 @@ export class HttpReport extends $kinds.KindObject<"analytics/http/report"> {
  *
  * Kind `analytics/http/scheduled-report`. Access: read.
  */
-export class HttpScheduledReport
-  extends $kinds.KindObject<"analytics/http/scheduled-report"> {
+export class HttpScheduledReport extends $kinds.KindObject<
+  "analytics/http/scheduled-report"
+> {
   static readonly KIND: "analytics/http/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1660,8 +1717,9 @@ export class HttpScheduledReport
  *
  * Kind `analytics/ip-intelligence/report`. Access: read.
  */
-export class IpIntelligenceReport
-  extends $kinds.KindObject<"analytics/ip-intelligence/report"> {
+export class IpIntelligenceReport extends $kinds.KindObject<
+  "analytics/ip-intelligence/report"
+> {
   static readonly KIND: "analytics/ip-intelligence/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1699,8 +1757,9 @@ export class IpIntelligenceReport
  *
  * Kind `analytics/ip-intelligence/scheduled-report`. Access: read.
  */
-export class IpIntelligenceScheduledReport
-  extends $kinds.KindObject<"analytics/ip-intelligence/scheduled-report"> {
+export class IpIntelligenceScheduledReport extends $kinds.KindObject<
+  "analytics/ip-intelligence/scheduled-report"
+> {
   static readonly KIND: "analytics/ip-intelligence/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1738,8 +1797,9 @@ export class IpIntelligenceScheduledReport
  *
  * Kind `analytics/ip-layer/report`. Access: read.
  */
-export class IpLayerReport
-  extends $kinds.KindObject<"analytics/ip-layer/report"> {
+export class IpLayerReport extends $kinds.KindObject<
+  "analytics/ip-layer/report"
+> {
   static readonly KIND: "analytics/ip-layer/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1777,8 +1837,9 @@ export class IpLayerReport
  *
  * Kind `analytics/ip-layer/scheduled-report`. Access: read.
  */
-export class IpLayerScheduledReport
-  extends $kinds.KindObject<"analytics/ip-layer/scheduled-report"> {
+export class IpLayerScheduledReport extends $kinds.KindObject<
+  "analytics/ip-layer/scheduled-report"
+> {
   static readonly KIND: "analytics/ip-layer/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1816,8 +1877,9 @@ export class IpLayerScheduledReport
  *
  * Kind `analytics/lsn-pool/report`. Access: read.
  */
-export class LsnPoolReport
-  extends $kinds.KindObject<"analytics/lsn-pool/report"> {
+export class LsnPoolReport extends $kinds.KindObject<
+  "analytics/lsn-pool/report"
+> {
   static readonly KIND: "analytics/lsn-pool/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1855,8 +1917,9 @@ export class LsnPoolReport
  *
  * Kind `analytics/lsn-pool/scheduled-report`. Access: read.
  */
-export class LsnPoolScheduledReport
-  extends $kinds.KindObject<"analytics/lsn-pool/scheduled-report"> {
+export class LsnPoolScheduledReport extends $kinds.KindObject<
+  "analytics/lsn-pool/scheduled-report"
+> {
   static readonly KIND: "analytics/lsn-pool/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1894,8 +1957,9 @@ export class LsnPoolScheduledReport
  *
  * Kind `analytics/memory-per-process/report`. Access: refer.
  */
-export class MemoryPerProcessReport
-  extends $kinds.KindObject<"analytics/memory-per-process/report"> {
+export class MemoryPerProcessReport extends $kinds.KindObject<
+  "analytics/memory-per-process/report"
+> {
   static readonly KIND: "analytics/memory-per-process/report";
   static readonly ACCESS: "refer";
 }
@@ -1905,7 +1969,9 @@ export class MemoryPerProcessReport
  *
  * Kind `analytics/memory/report`. Access: read.
  */
-export class MemoryReport extends $kinds.KindObject<"analytics/memory/report"> {
+export class MemoryReport extends $kinds.KindObject<
+  "analytics/memory/report"
+> {
   static readonly KIND: "analytics/memory/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1943,8 +2009,9 @@ export class MemoryReport extends $kinds.KindObject<"analytics/memory/report"> {
  *
  * Kind `analytics/memory/scheduled-report`. Access: read.
  */
-export class MemoryScheduledReport
-  extends $kinds.KindObject<"analytics/memory/scheduled-report"> {
+export class MemoryScheduledReport extends $kinds.KindObject<
+  "analytics/memory/scheduled-report"
+> {
   static readonly KIND: "analytics/memory/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1982,8 +2049,9 @@ export class MemoryScheduledReport
  *
  * Kind `analytics/network/report`. Access: read.
  */
-export class NetworkReport
-  extends $kinds.KindObject<"analytics/network/report"> {
+export class NetworkReport extends $kinds.KindObject<
+  "analytics/network/report"
+> {
   static readonly KIND: "analytics/network/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2021,8 +2089,9 @@ export class NetworkReport
  *
  * Kind `analytics/network/scheduled-report`. Access: read.
  */
-export class NetworkScheduledReport
-  extends $kinds.KindObject<"analytics/network/scheduled-report"> {
+export class NetworkScheduledReport extends $kinds.KindObject<
+  "analytics/network/scheduled-report"
+> {
   static readonly KIND: "analytics/network/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2060,8 +2129,9 @@ export class NetworkScheduledReport
  *
  * Kind `analytics/network/stale-rules`. Access: read.
  */
-export class NetworkStaleRules
-  extends $kinds.KindObject<"analytics/network/stale-rules"> {
+export class NetworkStaleRules extends $kinds.KindObject<
+  "analytics/network/stale-rules"
+> {
   static readonly KIND: "analytics/network/stale-rules";
   static readonly ACCESS: "read";
   /** drilldown. */
@@ -2081,7 +2151,9 @@ export class NetworkStaleRules
  *
  * Kind `analytics/pem/report`. Access: read.
  */
-export class PemReport extends $kinds.KindObject<"analytics/pem/report"> {
+export class PemReport extends $kinds.KindObject<
+  "analytics/pem/report"
+> {
   static readonly KIND: "analytics/pem/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2119,8 +2191,9 @@ export class PemReport extends $kinds.KindObject<"analytics/pem/report"> {
  *
  * Kind `analytics/pem/scheduled-report`. Access: read.
  */
-export class PemScheduledReport
-  extends $kinds.KindObject<"analytics/pem/scheduled-report"> {
+export class PemScheduledReport extends $kinds.KindObject<
+  "analytics/pem/scheduled-report"
+> {
   static readonly KIND: "analytics/pem/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2158,8 +2231,9 @@ export class PemScheduledReport
  *
  * Kind `analytics/pool-traffic/report`. Access: read.
  */
-export class PoolTrafficReport
-  extends $kinds.KindObject<"analytics/pool-traffic/report"> {
+export class PoolTrafficReport extends $kinds.KindObject<
+  "analytics/pool-traffic/report"
+> {
   static readonly KIND: "analytics/pool-traffic/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2197,8 +2271,9 @@ export class PoolTrafficReport
  *
  * Kind `analytics/pool-traffic/scheduled-report`. Access: read.
  */
-export class PoolTrafficScheduledReport
-  extends $kinds.KindObject<"analytics/pool-traffic/scheduled-report"> {
+export class PoolTrafficScheduledReport extends $kinds.KindObject<
+  "analytics/pool-traffic/scheduled-report"
+> {
   static readonly KIND: "analytics/pool-traffic/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2236,8 +2311,9 @@ export class PoolTrafficScheduledReport
  *
  * Kind `analytics/predefined-report`. Access: read.
  */
-export class PredefinedReport
-  extends $kinds.KindObject<"analytics/predefined-report"> {
+export class PredefinedReport extends $kinds.KindObject<
+  "analytics/predefined-report"
+> {
   static readonly KIND: "analytics/predefined-report";
   static readonly ACCESS: "read";
   /** absolute-time-range. */
@@ -2281,8 +2357,9 @@ export class PredefinedReport
  *
  * Kind `analytics/proc-cpu/report`. Access: read.
  */
-export class ProcCpuReport
-  extends $kinds.KindObject<"analytics/proc-cpu/report"> {
+export class ProcCpuReport extends $kinds.KindObject<
+  "analytics/proc-cpu/report"
+> {
   static readonly KIND: "analytics/proc-cpu/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2320,8 +2397,9 @@ export class ProcCpuReport
  *
  * Kind `analytics/proc-cpu/scheduled-report`. Access: read.
  */
-export class ProcCpuScheduledReport
-  extends $kinds.KindObject<"analytics/proc-cpu/scheduled-report"> {
+export class ProcCpuScheduledReport extends $kinds.KindObject<
+  "analytics/proc-cpu/scheduled-report"
+> {
   static readonly KIND: "analytics/proc-cpu/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2359,8 +2437,9 @@ export class ProcCpuScheduledReport
  *
  * Kind `analytics/protocol-inspection/report`. Access: refer.
  */
-export class ProtocolInspectionReport
-  extends $kinds.KindObject<"analytics/protocol-inspection/report"> {
+export class ProtocolInspectionReport extends $kinds.KindObject<
+  "analytics/protocol-inspection/report"
+> {
   static readonly KIND: "analytics/protocol-inspection/report";
   static readonly ACCESS: "refer";
 }
@@ -2370,8 +2449,9 @@ export class ProtocolInspectionReport
  *
  * Kind `analytics/protocol-security-http/report`. Access: read.
  */
-export class ProtocolSecurityHttpReport
-  extends $kinds.KindObject<"analytics/protocol-security-http/report"> {
+export class ProtocolSecurityHttpReport extends $kinds.KindObject<
+  "analytics/protocol-security-http/report"
+> {
   static readonly KIND: "analytics/protocol-security-http/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2449,8 +2529,9 @@ export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject<
  *
  * Kind `analytics/protocol-security/report`. Access: read.
  */
-export class ProtocolSecurityReport
-  extends $kinds.KindObject<"analytics/protocol-security/report"> {
+export class ProtocolSecurityReport extends $kinds.KindObject<
+  "analytics/protocol-security/report"
+> {
   static readonly KIND: "analytics/protocol-security/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2488,8 +2569,9 @@ export class ProtocolSecurityReport
  *
  * Kind `analytics/protocol-security/scheduled-report`. Access: read.
  */
-export class ProtocolSecurityScheduledReport
-  extends $kinds.KindObject<"analytics/protocol-security/scheduled-report"> {
+export class ProtocolSecurityScheduledReport extends $kinds.KindObject<
+  "analytics/protocol-security/scheduled-report"
+> {
   static readonly KIND: "analytics/protocol-security/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2527,7 +2609,9 @@ export class ProtocolSecurityScheduledReport
  *
  * Kind `analytics/report`. Access: read.
  */
-export class Report extends $kinds.KindObject<"analytics/report"> {
+export class Report extends $kinds.KindObject<
+  "analytics/report"
+> {
   static readonly KIND: "analytics/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2565,8 +2649,9 @@ export class Report extends $kinds.KindObject<"analytics/report"> {
  *
  * Kind `analytics/sip-dos/report`. Access: read.
  */
-export class SipDosReport
-  extends $kinds.KindObject<"analytics/sip-dos/report"> {
+export class SipDosReport extends $kinds.KindObject<
+  "analytics/sip-dos/report"
+> {
   static readonly KIND: "analytics/sip-dos/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2604,8 +2689,9 @@ export class SipDosReport
  *
  * Kind `analytics/sip-dos/scheduled-report`. Access: read.
  */
-export class SipDosScheduledReport
-  extends $kinds.KindObject<"analytics/sip-dos/scheduled-report"> {
+export class SipDosScheduledReport extends $kinds.KindObject<
+  "analytics/sip-dos/scheduled-report"
+> {
   static readonly KIND: "analytics/sip-dos/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2643,7 +2729,9 @@ export class SipDosScheduledReport
  *
  * Kind `analytics/sip/report`. Access: read.
  */
-export class SipReport extends $kinds.KindObject<"analytics/sip/report"> {
+export class SipReport extends $kinds.KindObject<
+  "analytics/sip/report"
+> {
   static readonly KIND: "analytics/sip/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2681,8 +2769,9 @@ export class SipReport extends $kinds.KindObject<"analytics/sip/report"> {
  *
  * Kind `analytics/sip/scheduled-report`. Access: read.
  */
-export class SipScheduledReport
-  extends $kinds.KindObject<"analytics/sip/scheduled-report"> {
+export class SipScheduledReport extends $kinds.KindObject<
+  "analytics/sip/scheduled-report"
+> {
   static readonly KIND: "analytics/sip/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2746,8 +2835,9 @@ export class SslOrchestratorServiceVirtualScheduledReport
  *
  * Kind `analytics/ssl-orchestrator/report`. Access: read.
  */
-export class SslOrchestratorReport
-  extends $kinds.KindObject<"analytics/ssl-orchestrator/report"> {
+export class SslOrchestratorReport extends $kinds.KindObject<
+  "analytics/ssl-orchestrator/report"
+> {
   static readonly KIND: "analytics/ssl-orchestrator/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2785,8 +2875,9 @@ export class SslOrchestratorReport
  *
  * Kind `analytics/ssl-orchestrator/scheduled-report`. Access: read.
  */
-export class SslOrchestratorScheduledReport
-  extends $kinds.KindObject<"analytics/ssl-orchestrator/scheduled-report"> {
+export class SslOrchestratorScheduledReport extends $kinds.KindObject<
+  "analytics/ssl-orchestrator/scheduled-report"
+> {
   static readonly KIND: "analytics/ssl-orchestrator/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2824,8 +2915,9 @@ export class SslOrchestratorScheduledReport
  *
  * Kind `analytics/swg-blocked/report`. Access: read.
  */
-export class SwgBlockedReport
-  extends $kinds.KindObject<"analytics/swg-blocked/report"> {
+export class SwgBlockedReport extends $kinds.KindObject<
+  "analytics/swg-blocked/report"
+> {
   static readonly KIND: "analytics/swg-blocked/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2863,8 +2955,9 @@ export class SwgBlockedReport
  *
  * Kind `analytics/swg-blocked/scheduled-report`. Access: read.
  */
-export class SwgBlockedScheduledReport
-  extends $kinds.KindObject<"analytics/swg-blocked/scheduled-report"> {
+export class SwgBlockedScheduledReport extends $kinds.KindObject<
+  "analytics/swg-blocked/scheduled-report"
+> {
   static readonly KIND: "analytics/swg-blocked/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2902,7 +2995,9 @@ export class SwgBlockedScheduledReport
  *
  * Kind `analytics/swg/report`. Access: read.
  */
-export class SwgReport extends $kinds.KindObject<"analytics/swg/report"> {
+export class SwgReport extends $kinds.KindObject<
+  "analytics/swg/report"
+> {
   static readonly KIND: "analytics/swg/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2940,8 +3035,9 @@ export class SwgReport extends $kinds.KindObject<"analytics/swg/report"> {
  *
  * Kind `analytics/swg/scheduled-report`. Access: read.
  */
-export class SwgScheduledReport
-  extends $kinds.KindObject<"analytics/swg/scheduled-report"> {
+export class SwgScheduledReport extends $kinds.KindObject<
+  "analytics/swg/scheduled-report"
+> {
   static readonly KIND: "analytics/swg/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2979,8 +3075,9 @@ export class SwgScheduledReport
  *
  * Kind `analytics/system-monitor/report`. Access: read.
  */
-export class SystemMonitorReport
-  extends $kinds.KindObject<"analytics/system-monitor/report"> {
+export class SystemMonitorReport extends $kinds.KindObject<
+  "analytics/system-monitor/report"
+> {
   static readonly KIND: "analytics/system-monitor/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3018,8 +3115,9 @@ export class SystemMonitorReport
  *
  * Kind `analytics/tcp-analytics/report`. Access: read.
  */
-export class TcpAnalyticsReport
-  extends $kinds.KindObject<"analytics/tcp-analytics/report"> {
+export class TcpAnalyticsReport extends $kinds.KindObject<
+  "analytics/tcp-analytics/report"
+> {
   static readonly KIND: "analytics/tcp-analytics/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3057,8 +3155,9 @@ export class TcpAnalyticsReport
  *
  * Kind `analytics/tcp-analytics/scheduled-report`. Access: read.
  */
-export class TcpAnalyticsScheduledReport
-  extends $kinds.KindObject<"analytics/tcp-analytics/scheduled-report"> {
+export class TcpAnalyticsScheduledReport extends $kinds.KindObject<
+  "analytics/tcp-analytics/scheduled-report"
+> {
   static readonly KIND: "analytics/tcp-analytics/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3096,7 +3195,9 @@ export class TcpAnalyticsScheduledReport
  *
  * Kind `analytics/tcp/report`. Access: read.
  */
-export class TcpReport extends $kinds.KindObject<"analytics/tcp/report"> {
+export class TcpReport extends $kinds.KindObject<
+  "analytics/tcp/report"
+> {
   static readonly KIND: "analytics/tcp/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3134,8 +3235,9 @@ export class TcpReport extends $kinds.KindObject<"analytics/tcp/report"> {
  *
  * Kind `analytics/tcp/scheduled-report`. Access: read.
  */
-export class TcpScheduledReport
-  extends $kinds.KindObject<"analytics/tcp/scheduled-report"> {
+export class TcpScheduledReport extends $kinds.KindObject<
+  "analytics/tcp/scheduled-report"
+> {
   static readonly KIND: "analytics/tcp/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3173,8 +3275,9 @@ export class TcpScheduledReport
  *
  * Kind `analytics/tmm-dns-zone/report`. Access: read.
  */
-export class TmmDnsZoneReport
-  extends $kinds.KindObject<"analytics/tmm-dns-zone/report"> {
+export class TmmDnsZoneReport extends $kinds.KindObject<
+  "analytics/tmm-dns-zone/report"
+> {
   static readonly KIND: "analytics/tmm-dns-zone/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3212,8 +3315,9 @@ export class TmmDnsZoneReport
  *
  * Kind `analytics/traffic-classification/report`. Access: read.
  */
-export class TrafficClassificationReport
-  extends $kinds.KindObject<"analytics/traffic-classification/report"> {
+export class TrafficClassificationReport extends $kinds.KindObject<
+  "analytics/traffic-classification/report"
+> {
   static readonly KIND: "analytics/traffic-classification/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3291,7 +3395,9 @@ export class TrafficClassificationScheduledReport extends $kinds.KindObject<
  *
  * Kind `analytics/udp/report`. Access: read.
  */
-export class UdpReport extends $kinds.KindObject<"analytics/udp/report"> {
+export class UdpReport extends $kinds.KindObject<
+  "analytics/udp/report"
+> {
   static readonly KIND: "analytics/udp/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3329,8 +3435,9 @@ export class UdpReport extends $kinds.KindObject<"analytics/udp/report"> {
  *
  * Kind `analytics/udp/scheduled-report`. Access: read.
  */
-export class UdpScheduledReport
-  extends $kinds.KindObject<"analytics/udp/scheduled-report"> {
+export class UdpScheduledReport extends $kinds.KindObject<
+  "analytics/udp/scheduled-report"
+> {
   static readonly KIND: "analytics/udp/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3368,7 +3475,9 @@ export class UdpScheduledReport
  *
  * Kind `analytics/uri-type`. Access: refer.
  */
-export class UriType extends $kinds.KindObject<"analytics/uri-type"> {
+export class UriType extends $kinds.KindObject<
+  "analytics/uri-type"
+> {
   static readonly KIND: "analytics/uri-type";
   static readonly ACCESS: "refer";
 }
@@ -3378,7 +3487,9 @@ export class UriType extends $kinds.KindObject<"analytics/uri-type"> {
  *
  * Kind `analytics/vcmp/report`. Access: read.
  */
-export class VcmpReport extends $kinds.KindObject<"analytics/vcmp/report"> {
+export class VcmpReport extends $kinds.KindObject<
+  "analytics/vcmp/report"
+> {
   static readonly KIND: "analytics/vcmp/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3416,8 +3527,9 @@ export class VcmpReport extends $kinds.KindObject<"analytics/vcmp/report"> {
  *
  * Kind `analytics/vcmp/scheduled-report`. Access: read.
  */
-export class VcmpScheduledReport
-  extends $kinds.KindObject<"analytics/vcmp/scheduled-report"> {
+export class VcmpScheduledReport extends $kinds.KindObject<
+  "analytics/vcmp/scheduled-report"
+> {
   static readonly KIND: "analytics/vcmp/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3455,8 +3567,9 @@ export class VcmpScheduledReport
  *
  * Kind `analytics/virtual/report`. Access: read.
  */
-export class VirtualReport
-  extends $kinds.KindObject<"analytics/virtual/report"> {
+export class VirtualReport extends $kinds.KindObject<
+  "analytics/virtual/report"
+> {
   static readonly KIND: "analytics/virtual/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3494,8 +3607,9 @@ export class VirtualReport
  *
  * Kind `analytics/virtual/scheduled-report`. Access: read.
  */
-export class VirtualScheduledReport
-  extends $kinds.KindObject<"analytics/virtual/scheduled-report"> {
+export class VirtualScheduledReport extends $kinds.KindObject<
+  "analytics/virtual/scheduled-report"
+> {
   static readonly KIND: "analytics/virtual/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */

@@ -2299,7 +2299,8 @@ class PolicyUrl : public ::bigip::model::Object {
     ::std::optional<::std::string> method() const { return text_("method"); }
     /** Description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** Allowed. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Allowed. Default: `true`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
+     * load did not read it. */
     ::std::optional<bool> is_allowed() const { return flag_("is-allowed"); }
     /** Staging. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> perform_staging() const { return flag_("perform-staging"); }

@@ -169,6 +169,27 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
+     * Sets: Frequency of server authentication.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setAuthenticate(ProfileServerSsl.Authenticate value) {
+        change("authenticate", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>authenticate</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearAuthenticate() {
+        clearField("authenticate");
+        return this;
+    }
+
+    /**
      * Sets: Options.
      *
      * @param value the value
@@ -186,6 +207,156 @@ public final class ProfileServerSslEdit extends Edit {
      */
     public ProfileServerSslEdit clearOptions() {
         clearField("options");
+        return this;
+    }
+
+    /**
+     * Sets: Certificate chain depth.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setAuthenticateDepth(long value) {
+        change("authenticate-depth", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>authenticate-depth</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearAuthenticateDepth() {
+        clearField("authenticate-depth");
+        return this;
+    }
+
+    /**
+     * Sets: Name in the certificate of the server.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setAuthenticateName(String value) {
+        change("authenticate-name", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>authenticate-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearAuthenticateName() {
+        clearField("authenticate-name");
+        return this;
+    }
+
+    /**
+     * Sets: Trusted certificate authorities.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setCaFile(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslCert> value) {
+        change("ca-file", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>ca-file</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearCaFile() {
+        clearField("ca-file");
+        return this;
+    }
+
+    /**
+     * Sets: Expired server certificate. Default: <code>drop</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setExpireCertResponseControl(
+            ProfileServerSsl.ExpireCertResponseControl value) {
+        change("expire-cert-response-control", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>expire-cert-response-control</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearExpireCertResponseControl() {
+        clearField("expire-cert-response-control");
+        return this;
+    }
+
+    /**
+     * Sets: Server certificate. Default: <code>ignore</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setPeerCertMode(ProfileServerSsl.PeerCertMode value) {
+        change("peer-cert-mode", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>peer-cert-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearPeerCertMode() {
+        clearField("peer-cert-mode");
+        return this;
+    }
+
+    /**
+     * Sets: Server name.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setServerName(String value) {
+        change("server-name", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>server-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearServerName() {
+        clearField("server-name");
+        return this;
+    }
+
+    /**
+     * Sets: Untrusted server certificate. Default: <code>drop</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setUntrustedCertResponseControl(
+            ProfileServerSsl.UntrustedCertResponseControl value) {
+        change("untrusted-cert-response-control", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>untrusted-cert-response-control</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearUntrustedCertResponseControl() {
+        clearField("untrusted-cert-response-control");
         return this;
     }
 
@@ -253,69 +424,6 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
-     * Sets: authenticate.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileServerSslEdit setAuthenticate(String value) {
-        change("authenticate", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>authenticate</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ProfileServerSslEdit clearAuthenticate() {
-        clearField("authenticate");
-        return this;
-    }
-
-    /**
-     * Sets: authenticate-depth.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileServerSslEdit setAuthenticateDepth(long value) {
-        change("authenticate-depth", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>authenticate-depth</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ProfileServerSslEdit clearAuthenticateDepth() {
-        clearField("authenticate-depth");
-        return this;
-    }
-
-    /**
-     * Sets: authenticate-name.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileServerSslEdit setAuthenticateName(String value) {
-        change("authenticate-name", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>authenticate-name</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ProfileServerSslEdit clearAuthenticateName() {
-        clearField("authenticate-name");
-        return this;
-    }
-
-    /**
      * Sets: bypass-on-client-cert-fail. Default: <code>disabled</code>.
      *
      * @param value the value
@@ -354,27 +462,6 @@ public final class ProfileServerSslEdit extends Edit {
      */
     public ProfileServerSslEdit clearBypassOnHandshakeAlert() {
         clearField("bypass-on-handshake-alert");
-        return this;
-    }
-
-    /**
-     * Sets: ca-file.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileServerSslEdit setCaFile(String value) {
-        change("ca-file", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>ca-file</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ProfileServerSslEdit clearCaFile() {
-        clearField("ca-file");
         return this;
     }
 
@@ -459,27 +546,6 @@ public final class ProfileServerSslEdit extends Edit {
      */
     public ProfileServerSslEdit clearDescription() {
         clearField("description");
-        return this;
-    }
-
-    /**
-     * Sets: expire-cert-response-control. Default: <code>drop</code>.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileServerSslEdit setExpireCertResponseControl(String value) {
-        change("expire-cert-response-control", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>expire-cert-response-control</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ProfileServerSslEdit clearExpireCertResponseControl() {
-        clearField("expire-cert-response-control");
         return this;
     }
 
@@ -652,27 +718,6 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
-     * Sets: peer-cert-mode. Default: <code>ignore</code>.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileServerSslEdit setPeerCertMode(String value) {
-        change("peer-cert-mode", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>peer-cert-mode</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ProfileServerSslEdit clearPeerCertMode() {
-        clearField("peer-cert-mode");
-        return this;
-    }
-
-    /**
      * Sets: proxy-ssl. Default: <code>disabled</code>.
      *
      * @param value the value
@@ -816,27 +861,6 @@ public final class ProfileServerSslEdit extends Edit {
      */
     public ProfileServerSslEdit clearSecureRenegotiation() {
         clearField("secure-renegotiation");
-        return this;
-    }
-
-    /**
-     * Sets: server-name.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileServerSslEdit setServerName(String value) {
-        change("server-name", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>server-name</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ProfileServerSslEdit clearServerName() {
-        clearField("server-name");
         return this;
     }
 
@@ -1026,27 +1050,6 @@ public final class ProfileServerSslEdit extends Edit {
      */
     public ProfileServerSslEdit clearUncleanShutdown() {
         clearField("unclean-shutdown");
-        return this;
-    }
-
-    /**
-     * Sets: untrusted-cert-response-control. Default: <code>drop</code>.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileServerSslEdit setUntrustedCertResponseControl(String value) {
-        change("untrusted-cert-response-control", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>untrusted-cert-response-control</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ProfileServerSslEdit clearUntrustedCertResponseControl() {
-        clearField("untrusted-cert-response-control");
         return this;
     }
 }

@@ -36,6 +36,10 @@ pub type SecretCheck<'a> =
     &'a dyn Fn(&str, &bigip_call::secret::SecretToken, &str) -> Result<(), Problem>;
 
 /// Removes each value of a secret from the text of a problem.
+/// What the device says when the program that packs a UCS fails.
+const SAVE_FAILED: &str = "UCS saving process failed";
+const LEFT_SOCKET: &str = "the encrypted UCS save did not succeed, and the device gives no cause. One known cause is a socket that an earlier encrypted save over tmsh left in the home folder of an account, such as /home/admin/.gnupg/S.gpg-agent. It stops each UCS save over REST. Remove it, or save over tmsh";
+
 fn hide(mut problem: Problem, values: &[bigip_secrets::SecretValue]) -> Problem {
     for value in values {
         let Ok(text) = value.reveal_text() else {
@@ -489,6 +493,47 @@ impl<E: HttpExchange> RestDriver<E> {
         json_reply(&reply.body)
     }
 
+    /// The body of an encrypted UCS save, with the value of the passphrase.
+    fn encrypted_save(
+        &self,
+        name: &str,
+        token: &bigip_call::secret::SecretToken,
+    ) -> Result<zeroize::Zeroizing<String>, Problem> {
+        let refuse = |reason: &str, message: String| {
+            bigip_call::secret::problem(reason, message).delivered(Delivery::NotSent)
+        };
+        self.carries_secrets()?;
+        let resolver = self
+            .secrets
+            .as_deref()
+            .ok_or_else(|| refuse("no_resolver", "the driver has no secret resolver".into()))?;
+        let value = bigip_secrets::resolve(resolver, token)
+            .map_err(|error| refuse(error.reason(), error.to_string()))?;
+        let text = value.reveal_text().map_err(|_| {
+            refuse(
+                "invalid_value",
+                format!("the value for {token} is not text"),
+            )
+        })?;
+        let word = bigip_secrets::ucs_passphrase(text).ok_or_else(|| {
+            let mut problem = Problem::new(
+                Class::Invalid,
+                "bigip.artefact.passphrase",
+                bigip_secrets::UCS_PASSPHRASE,
+            )
+            .delivered(Delivery::NotSent);
+            problem.retry = bigip_call::Advice::Never;
+            problem
+        })?;
+        let mut body = json!({
+            "command": "save", "name": name,
+            "options": [{"passphrase": word.as_str()}],
+        });
+        let text = zeroize::Zeroizing::new(body.to_string());
+        zeroize_strings(&mut body);
+        Ok(text)
+    }
+
     /// Requests one encrypted UCS save through verified iControl REST.
     ///
     /// The caller qualifies the save and verifies the resulting file. This
@@ -508,7 +553,7 @@ impl<E: HttpExchange> RestDriver<E> {
             || !stem
                 .bytes()
                 .all(|byte| byte.is_ascii_alphanumeric() || b"_.-".contains(&byte))
-            || stem.starts_with('.')
+            || stem.starts_with(['.', '-'])
         {
             return Err(Problem::new(
                 Class::Invalid,
@@ -517,20 +562,23 @@ impl<E: HttpExchange> RestDriver<E> {
             ));
         }
         call.check()?;
-        let body = json!({
-            "command": "save", "name": name,
-            "options": [{"passphrase": passphrase}],
-        });
-        let (body, _) = self.filled(&body, &|_, _, _| Ok(()))?;
-        let body = zeroize::Zeroizing::new(body);
+        let body = self.encrypted_save(name, passphrase)?;
         let mut request = HttpRequest::new("POST", "/mgmt/tm/sys/ucs").json(&body);
         let result = self.send_raw(call, &request, RetryClass::Once);
         zeroize::Zeroize::zeroize(&mut request.body);
         let mut raw = result.map_err(|problem| {
+            // The device gives the passphrase back in its text, so no part of
+            // the text goes on.
+            let failed = problem.native.text.as_deref();
+            let is_cut_short = failed.is_some_and(|text| text.contains(SAVE_FAILED));
             let mut safe = Problem::new(
                 problem.class,
                 &problem.code,
-                "the encrypted UCS save did not succeed",
+                if is_cut_short {
+                    LEFT_SOCKET
+                } else {
+                    "the encrypted UCS save did not succeed"
+                },
             )
             .step(RetryClass::Once)
             .delivered(problem.delivery);
@@ -1418,12 +1466,20 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         400 | 404 => is_starting(&text),
         _ => false,
     };
-    let class = if starting { Class::Unavailable } else { class };
+    // On 21.1.0.4 the REST service answers a write that takes longer than about
+    // 60 seconds with a 400 or a 500 that gives no reason, and the write goes on.
+    // A read that waits for that write can get the same answer.
+    let unexplained = matches!(status, 400 | 500) && !gives_reason(status, envelope.as_ref(), body);
+    let class = if starting || unexplained {
+        Class::Unavailable
+    } else {
+        class
+    };
     let absent = status == 400 && is_absent_kind(&text);
     // A gateway error comes from the web front of the device, not from the
     // configuration: the request may have reached the service behind it.
     // On 21.1.0.4 a commit with a 502 reply took effect.
-    let delivery = if matches!(status, 502..=504) {
+    let delivery = if unexplained && step != RetryClass::Read || matches!(status, 502..=504) {
         Delivery::MaybeDelivered
     } else {
         Delivery::Answered
@@ -1435,11 +1491,12 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
             "the device does not have this kind of object, because of its version or its modules",
         )
     } else {
-        Problem::new(
-            class,
-            &format!("bigip.rest.{status}"),
-            format!("the device replied {status}"),
-        )
+        let message = if unexplained {
+            format!("the device replied {status} without a reason; it can still work on a change")
+        } else {
+            format!("the device replied {status}")
+        };
+        Problem::new(class, &format!("bigip.rest.{status}"), message)
     };
     problem
         .step(step)
@@ -1451,6 +1508,19 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
             text: Some(text),
             ..Native::default()
         })
+}
+
+/// Whether a 400 or a 500 says why the device refused the request. The reply to
+/// a slow write is a message with only the sender and the method, or, with a
+/// 500, a page of the web server.
+fn gives_reason(status: u16, envelope: Option<&Value>, body: &[u8]) -> bool {
+    match envelope {
+        Some(envelope) => envelope["message"].as_str().is_some_and(|message| {
+            let message = message.trim();
+            !message.is_empty() && !message.starts_with("remoteSender:")
+        }),
+        None => status == 400 && !body.trim_ascii().is_empty(),
+    }
 }
 
 /// The start of the text about a path that the REST service does not have.
@@ -1837,6 +1907,33 @@ mod tests {
         assert!(!RetryClass::Once.driver_may_resend(problem.delivery));
         let refused = native_error(400, br#"{"message":"01070734:3: bad"}"#, RetryClass::Once);
         assert_eq!(refused.delivery, Delivery::Answered);
+    }
+
+    #[test]
+    fn a_reply_without_a_reason_is_possibly_delivered() {
+        let slow = br#"{"code":400,"message":"remoteSender:192.0.2.1, method:PATCH ","referer":"192.0.2.1","restOperationId":7342793,"kind":":resterrorresponse"}"#;
+        let page = b"<html><head><title>Error 500 AsyncContext timeout</title></head></html>";
+        for (status, body) in [
+            (400, &slow[..]),
+            (400, br#"{"code":400}"#),
+            (400, b""),
+            (500, page),
+            (500, slow),
+            (500, b""),
+        ] {
+            let problem = native_error(status, body, RetryClass::Once);
+            assert_eq!(problem.delivery, Delivery::MaybeDelivered);
+            assert_eq!(problem.class, Class::Unavailable);
+            let read = native_error(status, body, RetryClass::Read);
+            assert_eq!(read.delivery, Delivery::Answered);
+            assert_eq!(read.class, Class::Unavailable);
+            assert!(read.message.contains("without a reason"));
+        }
+        let waf = br#"{"code":500,"message":"Could not update the Policy Attributes","kind":":resterrorresponse"}"#;
+        for (status, body) in [(400, &b"Bad Request"[..]), (500, waf)] {
+            let refused = native_error(status, body, RetryClass::Once);
+            assert_eq!(refused.delivery, Delivery::Answered);
+        }
     }
 
     #[test]

@@ -17,7 +17,9 @@ import type * as $net from "./net.mjs";
  *
  * Kind `gtm`. Access: refer.
  */
-export class Gtm extends $kinds.KindObject<"gtm"> {
+export class Gtm extends $kinds.KindObject<
+  "gtm"
+> {
   static readonly KIND: "gtm";
   static readonly ACCESS: "refer";
 }
@@ -27,7 +29,9 @@ export class Gtm extends $kinds.KindObject<"gtm"> {
  *
  * Kind `gtm/datacenter`. Access: read.
  */
-export class Datacenter extends $kinds.KindObject<"gtm/datacenter"> {
+export class Datacenter extends $kinds.KindObject<
+  "gtm/datacenter"
+> {
   static readonly KIND: "gtm/datacenter";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -55,7 +59,9 @@ export class Datacenter extends $kinds.KindObject<"gtm/datacenter"> {
  *
  * Kind `gtm/distributed-app`. Access: read.
  */
-export class DistributedApp extends $kinds.KindObject<"gtm/distributed-app"> {
+export class DistributedApp extends $kinds.KindObject<
+  "gtm/distributed-app"
+> {
   static readonly KIND: "gtm/distributed-app";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -81,8 +87,9 @@ export class DistributedApp extends $kinds.KindObject<"gtm/distributed-app"> {
  *
  * Kind `gtm/global-settings/general`. Access: read.
  */
-export class GlobalSettingsGeneral
-  extends $kinds.KindObject<"gtm/global-settings/general"> {
+export class GlobalSettingsGeneral extends $kinds.KindObject<
+  "gtm/global-settings/general"
+> {
   static readonly KIND: "gtm/global-settings/general";
   static readonly ACCESS: "read";
   /** auto-discovery. Default: `yes`. */
@@ -136,8 +143,9 @@ export class GlobalSettingsGeneral
  *
  * Kind `gtm/global-settings/load-balancing`. Access: read.
  */
-export class GlobalSettingsLoadBalancing
-  extends $kinds.KindObject<"gtm/global-settings/load-balancing"> {
+export class GlobalSettingsLoadBalancing extends $kinds.KindObject<
+  "gtm/global-settings/load-balancing"
+> {
   static readonly KIND: "gtm/global-settings/load-balancing";
   static readonly ACCESS: "read";
   /** failure-rcode. Default: `noerror`. */
@@ -181,8 +189,9 @@ export class GlobalSettingsLoadBalancing
  *
  * Kind `gtm/global-settings/metrics`. Access: read.
  */
-export class GlobalSettingsMetrics
-  extends $kinds.KindObject<"gtm/global-settings/metrics"> {
+export class GlobalSettingsMetrics extends $kinds.KindObject<
+  "gtm/global-settings/metrics"
+> {
   static readonly KIND: "gtm/global-settings/metrics";
   static readonly ACCESS: "read";
   /** default-probe-limit. Default: `12`. */
@@ -218,8 +227,9 @@ export class GlobalSettingsMetrics
  *
  * Kind `gtm/global-settings/metrics-exclusions`. Access: read.
  */
-export class GlobalSettingsMetricsExclusions
-  extends $kinds.KindObject<"gtm/global-settings/metrics-exclusions"> {
+export class GlobalSettingsMetricsExclusions extends $kinds.KindObject<
+  "gtm/global-settings/metrics-exclusions"
+> {
   static readonly KIND: "gtm/global-settings/metrics-exclusions";
   static readonly ACCESS: "read";
   /** addresses. */
@@ -231,7 +241,9 @@ export class GlobalSettingsMetricsExclusions
  *
  * Kind `gtm/iquery`. Access: refer.
  */
-export class Iquery extends $kinds.KindObject<"gtm/iquery"> {
+export class Iquery extends $kinds.KindObject<
+  "gtm/iquery"
+> {
   static readonly KIND: "gtm/iquery";
   static readonly ACCESS: "refer";
 }
@@ -241,7 +253,9 @@ export class Iquery extends $kinds.KindObject<"gtm/iquery"> {
  *
  * Kind `gtm/ldns`. Access: refer.
  */
-export class Ldns extends $kinds.KindObject<"gtm/ldns"> {
+export class Ldns extends $kinds.KindObject<
+  "gtm/ldns"
+> {
   static readonly KIND: "gtm/ldns";
   static readonly ACCESS: "refer";
 }
@@ -251,7 +265,9 @@ export class Ldns extends $kinds.KindObject<"gtm/ldns"> {
  *
  * Kind `gtm/link`. Access: read.
  */
-export class LinkObject extends $kinds.KindObject<"gtm/link"> {
+export class LinkObject extends $kinds.KindObject<
+  "gtm/link"
+> {
   static readonly KIND: "gtm/link";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -299,7 +315,9 @@ export class LinkObject extends $kinds.KindObject<"gtm/link"> {
  *
  * Kind `gtm/listener`. Access: read.
  */
-export class Listener extends $kinds.KindObject<"gtm/listener"> {
+export class Listener extends $kinds.KindObject<
+  "gtm/listener"
+> {
   static readonly KIND: "gtm/listener";
   static readonly ACCESS: "read";
   /** address. */
@@ -353,8 +371,9 @@ export class Listener extends $kinds.KindObject<"gtm/listener"> {
  *
  * Kind `gtm/listener-doh-proxy`. Access: refer.
  */
-export class ListenerDohProxy
-  extends $kinds.KindObject<"gtm/listener-doh-proxy"> {
+export class ListenerDohProxy extends $kinds.KindObject<
+  "gtm/listener-doh-proxy"
+> {
   static readonly KIND: "gtm/listener-doh-proxy";
   static readonly ACCESS: "refer";
 }
@@ -364,8 +383,9 @@ export class ListenerDohProxy
  *
  * Kind `gtm/listener-doh-proxy/profiles`. Access: refer.
  */
-export class ListenerDohProxyProfile
-  extends $kinds.KindObject<"gtm/listener-doh-proxy/profiles"> {
+export class ListenerDohProxyProfile extends $kinds.KindObject<
+  "gtm/listener-doh-proxy/profiles"
+> {
   static readonly KIND: "gtm/listener-doh-proxy/profiles";
   static readonly ACCESS: "refer";
 }
@@ -375,8 +395,9 @@ export class ListenerDohProxyProfile
  *
  * Kind `gtm/listener-doh-server`. Access: refer.
  */
-export class ListenerDohServer
-  extends $kinds.KindObject<"gtm/listener-doh-server"> {
+export class ListenerDohServer extends $kinds.KindObject<
+  "gtm/listener-doh-server"
+> {
   static readonly KIND: "gtm/listener-doh-server";
   static readonly ACCESS: "refer";
 }
@@ -386,8 +407,9 @@ export class ListenerDohServer
  *
  * Kind `gtm/listener-doh-server/profiles`. Access: refer.
  */
-export class ListenerDohServerProfile
-  extends $kinds.KindObject<"gtm/listener-doh-server/profiles"> {
+export class ListenerDohServerProfile extends $kinds.KindObject<
+  "gtm/listener-doh-server/profiles"
+> {
   static readonly KIND: "gtm/listener-doh-server/profiles";
   static readonly ACCESS: "refer";
 }
@@ -397,8 +419,9 @@ export class ListenerDohServerProfile
  *
  * Kind `gtm/listener/profiles`. Access: read.
  */
-export class ListenerProfile
-  extends $kinds.KindObject<"gtm/listener/profiles"> {
+export class ListenerProfile extends $kinds.KindObject<
+  "gtm/listener/profiles"
+> {
   static readonly KIND: "gtm/listener/profiles";
   static readonly ACCESS: "read";
   /** context. Default: `all`. */
@@ -410,7 +433,9 @@ export class ListenerProfile
  *
  * Kind `gtm/monitor/bigip`. Access: read.
  */
-export class MonitorBigip extends $kinds.KindObject<"gtm/monitor/bigip"> {
+export class MonitorBigip extends $kinds.KindObject<
+  "gtm/monitor/bigip"
+> {
   static readonly KIND: "gtm/monitor/bigip";
   static readonly ACCESS: "read";
   /** aggregate-dynamic-ratios. Default: `none`. */
@@ -438,8 +463,9 @@ export class MonitorBigip extends $kinds.KindObject<"gtm/monitor/bigip"> {
  *
  * Kind `gtm/monitor/bigip-link`. Access: read.
  */
-export class MonitorBigipLink
-  extends $kinds.KindObject<"gtm/monitor/bigip-link"> {
+export class MonitorBigipLink extends $kinds.KindObject<
+  "gtm/monitor/bigip-link"
+> {
   static readonly KIND: "gtm/monitor/bigip-link";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -465,7 +491,9 @@ export class MonitorBigipLink
  *
  * Kind `gtm/monitor/external`. Access: read.
  */
-export class MonitorExternal extends $kinds.KindObject<"gtm/monitor/external"> {
+export class MonitorExternal extends $kinds.KindObject<
+  "gtm/monitor/external"
+> {
   static readonly KIND: "gtm/monitor/external";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -499,7 +527,9 @@ export class MonitorExternal extends $kinds.KindObject<"gtm/monitor/external"> {
  *
  * Kind `gtm/monitor/firepass`. Access: read.
  */
-export class MonitorFirepass extends $kinds.KindObject<"gtm/monitor/firepass"> {
+export class MonitorFirepass extends $kinds.KindObject<
+  "gtm/monitor/firepass"
+> {
   static readonly KIND: "gtm/monitor/firepass";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -541,7 +571,9 @@ export class MonitorFirepass extends $kinds.KindObject<"gtm/monitor/firepass"> {
  *
  * Kind `gtm/monitor/ftp`. Access: read.
  */
-export class MonitorFtp extends $kinds.KindObject<"gtm/monitor/ftp"> {
+export class MonitorFtp extends $kinds.KindObject<
+  "gtm/monitor/ftp"
+> {
   static readonly KIND: "gtm/monitor/ftp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -583,8 +615,9 @@ export class MonitorFtp extends $kinds.KindObject<"gtm/monitor/ftp"> {
  *
  * Kind `gtm/monitor/gateway-icmp`. Access: read.
  */
-export class MonitorGatewayIcmp
-  extends $kinds.KindObject<"gtm/monitor/gateway-icmp"> {
+export class MonitorGatewayIcmp extends $kinds.KindObject<
+  "gtm/monitor/gateway-icmp"
+> {
   static readonly KIND: "gtm/monitor/gateway-icmp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -618,7 +651,9 @@ export class MonitorGatewayIcmp
  *
  * Kind `gtm/monitor/gtp`. Access: read.
  */
-export class MonitorGtp extends $kinds.KindObject<"gtm/monitor/gtp"> {
+export class MonitorGtp extends $kinds.KindObject<
+  "gtm/monitor/gtp"
+> {
   static readonly KIND: "gtm/monitor/gtp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -652,7 +687,9 @@ export class MonitorGtp extends $kinds.KindObject<"gtm/monitor/gtp"> {
  *
  * Kind `gtm/monitor/http`. Access: read.
  */
-export class MonitorHttp extends $kinds.KindObject<"gtm/monitor/http"> {
+export class MonitorHttp extends $kinds.KindObject<
+  "gtm/monitor/http"
+> {
   static readonly KIND: "gtm/monitor/http";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -696,7 +733,9 @@ export class MonitorHttp extends $kinds.KindObject<"gtm/monitor/http"> {
  *
  * Kind `gtm/monitor/https`. Access: read.
  */
-export class MonitorHttps extends $kinds.KindObject<"gtm/monitor/https"> {
+export class MonitorHttps extends $kinds.KindObject<
+  "gtm/monitor/https"
+> {
   static readonly KIND: "gtm/monitor/https";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -748,7 +787,9 @@ export class MonitorHttps extends $kinds.KindObject<"gtm/monitor/https"> {
  *
  * Kind `gtm/monitor/imap`. Access: read.
  */
-export class MonitorImap extends $kinds.KindObject<"gtm/monitor/imap"> {
+export class MonitorImap extends $kinds.KindObject<
+  "gtm/monitor/imap"
+> {
   static readonly KIND: "gtm/monitor/imap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -788,7 +829,9 @@ export class MonitorImap extends $kinds.KindObject<"gtm/monitor/imap"> {
  *
  * Kind `gtm/monitor/ldap`. Access: read.
  */
-export class MonitorLdap extends $kinds.KindObject<"gtm/monitor/ldap"> {
+export class MonitorLdap extends $kinds.KindObject<
+  "gtm/monitor/ldap"
+> {
   static readonly KIND: "gtm/monitor/ldap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -836,7 +879,9 @@ export class MonitorLdap extends $kinds.KindObject<"gtm/monitor/ldap"> {
  *
  * Kind `gtm/monitor/mssql`. Access: read.
  */
-export class MonitorMssql extends $kinds.KindObject<"gtm/monitor/mssql"> {
+export class MonitorMssql extends $kinds.KindObject<
+  "gtm/monitor/mssql"
+> {
   static readonly KIND: "gtm/monitor/mssql";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -886,7 +931,9 @@ export class MonitorMssql extends $kinds.KindObject<"gtm/monitor/mssql"> {
  *
  * Kind `gtm/monitor/mysql`. Access: read.
  */
-export class MonitorMysql extends $kinds.KindObject<"gtm/monitor/mysql"> {
+export class MonitorMysql extends $kinds.KindObject<
+  "gtm/monitor/mysql"
+> {
   static readonly KIND: "gtm/monitor/mysql";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -936,7 +983,9 @@ export class MonitorMysql extends $kinds.KindObject<"gtm/monitor/mysql"> {
  *
  * Kind `gtm/monitor/nntp`. Access: read.
  */
-export class MonitorNntp extends $kinds.KindObject<"gtm/monitor/nntp"> {
+export class MonitorNntp extends $kinds.KindObject<
+  "gtm/monitor/nntp"
+> {
   static readonly KIND: "gtm/monitor/nntp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -976,7 +1025,9 @@ export class MonitorNntp extends $kinds.KindObject<"gtm/monitor/nntp"> {
  *
  * Kind `gtm/monitor/none`. Access: read.
  */
-export class MonitorNone extends $kinds.KindObject<"gtm/monitor/none"> {
+export class MonitorNone extends $kinds.KindObject<
+  "gtm/monitor/none"
+> {
   static readonly KIND: "gtm/monitor/none";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1006,7 +1057,9 @@ export class MonitorNone extends $kinds.KindObject<"gtm/monitor/none"> {
  *
  * Kind `gtm/monitor/oracle`. Access: read.
  */
-export class MonitorOracle extends $kinds.KindObject<"gtm/monitor/oracle"> {
+export class MonitorOracle extends $kinds.KindObject<
+  "gtm/monitor/oracle"
+> {
   static readonly KIND: "gtm/monitor/oracle";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1056,7 +1109,9 @@ export class MonitorOracle extends $kinds.KindObject<"gtm/monitor/oracle"> {
  *
  * Kind `gtm/monitor/pop3`. Access: read.
  */
-export class MonitorPop3 extends $kinds.KindObject<"gtm/monitor/pop3"> {
+export class MonitorPop3 extends $kinds.KindObject<
+  "gtm/monitor/pop3"
+> {
   static readonly KIND: "gtm/monitor/pop3";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1094,8 +1149,9 @@ export class MonitorPop3 extends $kinds.KindObject<"gtm/monitor/pop3"> {
  *
  * Kind `gtm/monitor/postgresql`. Access: read.
  */
-export class MonitorPostgresql
-  extends $kinds.KindObject<"gtm/monitor/postgresql"> {
+export class MonitorPostgresql extends $kinds.KindObject<
+  "gtm/monitor/postgresql"
+> {
   static readonly KIND: "gtm/monitor/postgresql";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1145,7 +1201,9 @@ export class MonitorPostgresql
  *
  * Kind `gtm/monitor/radius`. Access: read.
  */
-export class MonitorRadius extends $kinds.KindObject<"gtm/monitor/radius"> {
+export class MonitorRadius extends $kinds.KindObject<
+  "gtm/monitor/radius"
+> {
   static readonly KIND: "gtm/monitor/radius";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1191,8 +1249,9 @@ export class MonitorRadius extends $kinds.KindObject<"gtm/monitor/radius"> {
  *
  * Kind `gtm/monitor/radius-accounting`. Access: read.
  */
-export class MonitorRadiusAccounting
-  extends $kinds.KindObject<"gtm/monitor/radius-accounting"> {
+export class MonitorRadiusAccounting extends $kinds.KindObject<
+  "gtm/monitor/radius-accounting"
+> {
   static readonly KIND: "gtm/monitor/radius-accounting";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1232,8 +1291,9 @@ export class MonitorRadiusAccounting
  *
  * Kind `gtm/monitor/real-server`. Access: read.
  */
-export class MonitorRealServer
-  extends $kinds.KindObject<"gtm/monitor/real-server"> {
+export class MonitorRealServer extends $kinds.KindObject<
+  "gtm/monitor/real-server"
+> {
   static readonly KIND: "gtm/monitor/real-server";
   static readonly ACCESS: "read";
   /** agent. */
@@ -1269,7 +1329,9 @@ export class MonitorRealServer
  *
  * Kind `gtm/monitor/scripted`. Access: read.
  */
-export class MonitorScripted extends $kinds.KindObject<"gtm/monitor/scripted"> {
+export class MonitorScripted extends $kinds.KindObject<
+  "gtm/monitor/scripted"
+> {
   static readonly KIND: "gtm/monitor/scripted";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1301,7 +1363,9 @@ export class MonitorScripted extends $kinds.KindObject<"gtm/monitor/scripted"> {
  *
  * Kind `gtm/monitor/sip`. Access: read.
  */
-export class MonitorSip extends $kinds.KindObject<"gtm/monitor/sip"> {
+export class MonitorSip extends $kinds.KindObject<
+  "gtm/monitor/sip"
+> {
   static readonly KIND: "gtm/monitor/sip";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1349,7 +1413,9 @@ export class MonitorSip extends $kinds.KindObject<"gtm/monitor/sip"> {
  *
  * Kind `gtm/monitor/smtp`. Access: read.
  */
-export class MonitorSmtp extends $kinds.KindObject<"gtm/monitor/smtp"> {
+export class MonitorSmtp extends $kinds.KindObject<
+  "gtm/monitor/smtp"
+> {
   static readonly KIND: "gtm/monitor/smtp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1381,7 +1447,9 @@ export class MonitorSmtp extends $kinds.KindObject<"gtm/monitor/smtp"> {
  *
  * Kind `gtm/monitor/snmp`. Access: read.
  */
-export class MonitorSnmp extends $kinds.KindObject<"gtm/monitor/snmp"> {
+export class MonitorSnmp extends $kinds.KindObject<
+  "gtm/monitor/snmp"
+> {
   static readonly KIND: "gtm/monitor/snmp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1419,8 +1487,9 @@ export class MonitorSnmp extends $kinds.KindObject<"gtm/monitor/snmp"> {
  *
  * Kind `gtm/monitor/snmp-link`. Access: read.
  */
-export class MonitorSnmpLink
-  extends $kinds.KindObject<"gtm/monitor/snmp-link"> {
+export class MonitorSnmpLink extends $kinds.KindObject<
+  "gtm/monitor/snmp-link"
+> {
   static readonly KIND: "gtm/monitor/snmp-link";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1458,7 +1527,9 @@ export class MonitorSnmpLink
  *
  * Kind `gtm/monitor/soap`. Access: read.
  */
-export class MonitorSoap extends $kinds.KindObject<"gtm/monitor/soap"> {
+export class MonitorSoap extends $kinds.KindObject<
+  "gtm/monitor/soap"
+> {
   static readonly KIND: "gtm/monitor/soap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1518,7 +1589,9 @@ export class MonitorSoap extends $kinds.KindObject<"gtm/monitor/soap"> {
  *
  * Kind `gtm/monitor/tcp`. Access: read.
  */
-export class MonitorTcp extends $kinds.KindObject<"gtm/monitor/tcp"> {
+export class MonitorTcp extends $kinds.KindObject<
+  "gtm/monitor/tcp"
+> {
   static readonly KIND: "gtm/monitor/tcp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1554,8 +1627,9 @@ export class MonitorTcp extends $kinds.KindObject<"gtm/monitor/tcp"> {
  *
  * Kind `gtm/monitor/tcp-half-open`. Access: read.
  */
-export class MonitorTcpHalfOpen
-  extends $kinds.KindObject<"gtm/monitor/tcp-half-open"> {
+export class MonitorTcpHalfOpen extends $kinds.KindObject<
+  "gtm/monitor/tcp-half-open"
+> {
   static readonly KIND: "gtm/monitor/tcp-half-open";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1589,7 +1663,9 @@ export class MonitorTcpHalfOpen
  *
  * Kind `gtm/monitor/udp`. Access: read.
  */
-export class MonitorUdp extends $kinds.KindObject<"gtm/monitor/udp"> {
+export class MonitorUdp extends $kinds.KindObject<
+  "gtm/monitor/udp"
+> {
   static readonly KIND: "gtm/monitor/udp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1629,7 +1705,9 @@ export class MonitorUdp extends $kinds.KindObject<"gtm/monitor/udp"> {
  *
  * Kind `gtm/monitor/wap`. Access: read.
  */
-export class MonitorWap extends $kinds.KindObject<"gtm/monitor/wap"> {
+export class MonitorWap extends $kinds.KindObject<
+  "gtm/monitor/wap"
+> {
   static readonly KIND: "gtm/monitor/wap";
   static readonly ACCESS: "read";
   /** accounting-node. */
@@ -1681,7 +1759,9 @@ export class MonitorWap extends $kinds.KindObject<"gtm/monitor/wap"> {
  *
  * Kind `gtm/monitor/wmi`. Access: read.
  */
-export class MonitorWmi extends $kinds.KindObject<"gtm/monitor/wmi"> {
+export class MonitorWmi extends $kinds.KindObject<
+  "gtm/monitor/wmi"
+> {
   static readonly KIND: "gtm/monitor/wmi";
   static readonly ACCESS: "read";
   /** agent. */
@@ -1729,7 +1809,9 @@ export class MonitorWmi extends $kinds.KindObject<"gtm/monitor/wmi"> {
  *
  * Kind `gtm/path`. Access: refer.
  */
-export class Path extends $kinds.KindObject<"gtm/path"> {
+export class Path extends $kinds.KindObject<
+  "gtm/path"
+> {
   static readonly KIND: "gtm/path";
   static readonly ACCESS: "refer";
 }
@@ -1739,7 +1821,9 @@ export class Path extends $kinds.KindObject<"gtm/path"> {
  *
  * Kind `gtm/persist`. Access: read.
  */
-export class Persist extends $kinds.KindObject<"gtm/persist"> {
+export class Persist extends $kinds.KindObject<
+  "gtm/persist"
+> {
   static readonly KIND: "gtm/persist";
   static readonly ACCESS: "read";
   /** destination. */
@@ -1761,7 +1845,9 @@ export class Persist extends $kinds.KindObject<"gtm/persist"> {
  *
  * Kind `gtm/pool/a`. Access: read.
  */
-export class PoolA extends $kinds.KindObject<"gtm/pool/a"> {
+export class PoolA extends $kinds.KindObject<
+  "gtm/pool/a"
+> {
   static readonly KIND: "gtm/pool/a";
   static readonly ACCESS: "read";
   /** alternate-mode. Default: `round-robin`. */
@@ -1835,7 +1921,9 @@ export class PoolA extends $kinds.KindObject<"gtm/pool/a"> {
  *
  * Kind `gtm/pool/a/members`. Access: read.
  */
-export class PoolAMember extends $kinds.KindObject<"gtm/pool/a/members"> {
+export class PoolAMember extends $kinds.KindObject<
+  "gtm/pool/a/members"
+> {
   static readonly KIND: "gtm/pool/a/members";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -1857,7 +1945,9 @@ export class PoolAMember extends $kinds.KindObject<"gtm/pool/a/members"> {
  *
  * Kind `gtm/pool/aaaa`. Access: read.
  */
-export class PoolAaaa extends $kinds.KindObject<"gtm/pool/aaaa"> {
+export class PoolAaaa extends $kinds.KindObject<
+  "gtm/pool/aaaa"
+> {
   static readonly KIND: "gtm/pool/aaaa";
   static readonly ACCESS: "read";
   /** alternate-mode. Default: `round-robin`. */
@@ -1931,7 +2021,9 @@ export class PoolAaaa extends $kinds.KindObject<"gtm/pool/aaaa"> {
  *
  * Kind `gtm/pool/aaaa/members`. Access: read.
  */
-export class PoolAaaaMember extends $kinds.KindObject<"gtm/pool/aaaa/members"> {
+export class PoolAaaaMember extends $kinds.KindObject<
+  "gtm/pool/aaaa/members"
+> {
   static readonly KIND: "gtm/pool/aaaa/members";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -1953,7 +2045,9 @@ export class PoolAaaaMember extends $kinds.KindObject<"gtm/pool/aaaa/members"> {
  *
  * Kind `gtm/pool/cname`. Access: read.
  */
-export class PoolCname extends $kinds.KindObject<"gtm/pool/cname"> {
+export class PoolCname extends $kinds.KindObject<
+  "gtm/pool/cname"
+> {
   static readonly KIND: "gtm/pool/cname";
   static readonly ACCESS: "read";
   /** alternate-mode. Default: `round-robin`. */
@@ -2009,8 +2103,9 @@ export class PoolCname extends $kinds.KindObject<"gtm/pool/cname"> {
  *
  * Kind `gtm/pool/cname/members`. Access: read.
  */
-export class PoolCnameMember
-  extends $kinds.KindObject<"gtm/pool/cname/members"> {
+export class PoolCnameMember extends $kinds.KindObject<
+  "gtm/pool/cname/members"
+> {
   static readonly KIND: "gtm/pool/cname/members";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2030,7 +2125,9 @@ export class PoolCnameMember
  *
  * Kind `gtm/pool/https`. Access: read.
  */
-export class PoolHttps extends $kinds.KindObject<"gtm/pool/https"> {
+export class PoolHttps extends $kinds.KindObject<
+  "gtm/pool/https"
+> {
   static readonly KIND: "gtm/pool/https";
   static readonly ACCESS: "read";
   /** members. */
@@ -2042,8 +2139,9 @@ export class PoolHttps extends $kinds.KindObject<"gtm/pool/https"> {
  *
  * Kind `gtm/pool/https/members`. Access: read.
  */
-export class PoolHttpsMember
-  extends $kinds.KindObject<"gtm/pool/https/members"> {
+export class PoolHttpsMember extends $kinds.KindObject<
+  "gtm/pool/https/members"
+> {
   static readonly KIND: "gtm/pool/https/members";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2063,7 +2161,9 @@ export class PoolHttpsMember
  *
  * Kind `gtm/pool/mx`. Access: read.
  */
-export class PoolMx extends $kinds.KindObject<"gtm/pool/mx"> {
+export class PoolMx extends $kinds.KindObject<
+  "gtm/pool/mx"
+> {
   static readonly KIND: "gtm/pool/mx";
   static readonly ACCESS: "read";
   /** alternate-mode. Default: `round-robin`. */
@@ -2121,7 +2221,9 @@ export class PoolMx extends $kinds.KindObject<"gtm/pool/mx"> {
  *
  * Kind `gtm/pool/mx/members`. Access: read.
  */
-export class PoolMxMember extends $kinds.KindObject<"gtm/pool/mx/members"> {
+export class PoolMxMember extends $kinds.KindObject<
+  "gtm/pool/mx/members"
+> {
   static readonly KIND: "gtm/pool/mx/members";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2141,7 +2243,9 @@ export class PoolMxMember extends $kinds.KindObject<"gtm/pool/mx/members"> {
  *
  * Kind `gtm/pool/naptr`. Access: read.
  */
-export class PoolNaptr extends $kinds.KindObject<"gtm/pool/naptr"> {
+export class PoolNaptr extends $kinds.KindObject<
+  "gtm/pool/naptr"
+> {
   static readonly KIND: "gtm/pool/naptr";
   static readonly ACCESS: "read";
   /** alternate-mode. Default: `round-robin`. */
@@ -2199,8 +2303,9 @@ export class PoolNaptr extends $kinds.KindObject<"gtm/pool/naptr"> {
  *
  * Kind `gtm/pool/naptr/members`. Access: read.
  */
-export class PoolNaptrMember
-  extends $kinds.KindObject<"gtm/pool/naptr/members"> {
+export class PoolNaptrMember extends $kinds.KindObject<
+  "gtm/pool/naptr/members"
+> {
   static readonly KIND: "gtm/pool/naptr/members";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2220,7 +2325,9 @@ export class PoolNaptrMember
  *
  * Kind `gtm/pool/srv`. Access: read.
  */
-export class PoolSrv extends $kinds.KindObject<"gtm/pool/srv"> {
+export class PoolSrv extends $kinds.KindObject<
+  "gtm/pool/srv"
+> {
   static readonly KIND: "gtm/pool/srv";
   static readonly ACCESS: "read";
   /** alternate-mode. Default: `round-robin`. */
@@ -2278,7 +2385,9 @@ export class PoolSrv extends $kinds.KindObject<"gtm/pool/srv"> {
  *
  * Kind `gtm/pool/srv/members`. Access: read.
  */
-export class PoolSrvMember extends $kinds.KindObject<"gtm/pool/srv/members"> {
+export class PoolSrvMember extends $kinds.KindObject<
+  "gtm/pool/srv/members"
+> {
   static readonly KIND: "gtm/pool/srv/members";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2298,7 +2407,9 @@ export class PoolSrvMember extends $kinds.KindObject<"gtm/pool/srv/members"> {
  *
  * Kind `gtm/pool/svcb`. Access: read.
  */
-export class PoolSvcb extends $kinds.KindObject<"gtm/pool/svcb"> {
+export class PoolSvcb extends $kinds.KindObject<
+  "gtm/pool/svcb"
+> {
   static readonly KIND: "gtm/pool/svcb";
   static readonly ACCESS: "read";
   /** members. */
@@ -2310,7 +2421,9 @@ export class PoolSvcb extends $kinds.KindObject<"gtm/pool/svcb"> {
  *
  * Kind `gtm/pool/svcb/members`. Access: read.
  */
-export class PoolSvcbMember extends $kinds.KindObject<"gtm/pool/svcb/members"> {
+export class PoolSvcbMember extends $kinds.KindObject<
+  "gtm/pool/svcb/members"
+> {
   static readonly KIND: "gtm/pool/svcb/members";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2330,7 +2443,9 @@ export class PoolSvcbMember extends $kinds.KindObject<"gtm/pool/svcb/members"> {
  *
  * Kind `gtm/prober-pool`. Access: read.
  */
-export class ProberPool extends $kinds.KindObject<"gtm/prober-pool"> {
+export class ProberPool extends $kinds.KindObject<
+  "gtm/prober-pool"
+> {
   static readonly KIND: "gtm/prober-pool";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2352,8 +2467,9 @@ export class ProberPool extends $kinds.KindObject<"gtm/prober-pool"> {
  *
  * Kind `gtm/prober-pool/members`. Access: read.
  */
-export class ProberPoolMember
-  extends $kinds.KindObject<"gtm/prober-pool/members"> {
+export class ProberPoolMember extends $kinds.KindObject<
+  "gtm/prober-pool/members"
+> {
   static readonly KIND: "gtm/prober-pool/members";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2373,7 +2489,9 @@ export class ProberPoolMember
  *
  * Kind `gtm/region`. Access: read.
  */
-export class Region extends $kinds.KindObject<"gtm/region"> {
+export class Region extends $kinds.KindObject<
+  "gtm/region"
+> {
   static readonly KIND: "gtm/region";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2389,7 +2507,9 @@ export class Region extends $kinds.KindObject<"gtm/region"> {
  *
  * Kind `gtm/rule`. Access: manage.
  */
-export class Rule extends $kinds.KindObject<"gtm/rule"> {
+export class Rule extends $kinds.KindObject<
+  "gtm/rule"
+> {
   static readonly KIND: "gtm/rule";
   static readonly ACCESS: "manage";
   /** Definition. */
@@ -2419,8 +2539,11 @@ export interface RuleFields {
 }
 
 /** The changes to one `gtm/rule` in a transaction. */
-export class RuleEdit
-  extends $kinds.KindEdit<"gtm/rule", RuleFields, keyof RuleFields> {
+export class RuleEdit extends $kinds.KindEdit<
+  "gtm/rule",
+  RuleFields,
+  keyof RuleFields
+> {
   static readonly KIND: "gtm/rule";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -2435,7 +2558,9 @@ export class RuleEdit
  *
  * Kind `gtm/server`. Access: read.
  */
-export class Server extends $kinds.KindObject<"gtm/server"> {
+export class Server extends $kinds.KindObject<
+  "gtm/server"
+> {
   static readonly KIND: "gtm/server";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2501,7 +2626,9 @@ export class Server extends $kinds.KindObject<"gtm/server"> {
  *
  * Kind `gtm/server/devices`. Access: read.
  */
-export class ServerDevice extends $kinds.KindObject<"gtm/server/devices"> {
+export class ServerDevice extends $kinds.KindObject<
+  "gtm/server/devices"
+> {
   static readonly KIND: "gtm/server/devices";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2517,8 +2644,9 @@ export class ServerDevice extends $kinds.KindObject<"gtm/server/devices"> {
  *
  * Kind `gtm/server/virtual-servers`. Access: read.
  */
-export class ServerVirtualServer
-  extends $kinds.KindObject<"gtm/server/virtual-servers"> {
+export class ServerVirtualServer extends $kinds.KindObject<
+  "gtm/server/virtual-servers"
+> {
   static readonly KIND: "gtm/server/virtual-servers";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2562,7 +2690,9 @@ export class ServerVirtualServer
  *
  * Kind `gtm/topology`. Access: read.
  */
-export class Topology extends $kinds.KindObject<"gtm/topology"> {
+export class Topology extends $kinds.KindObject<
+  "gtm/topology"
+> {
   static readonly KIND: "gtm/topology";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2580,7 +2710,9 @@ export class Topology extends $kinds.KindObject<"gtm/topology"> {
  *
  * Kind `gtm/traffic`. Access: refer.
  */
-export class Traffic extends $kinds.KindObject<"gtm/traffic"> {
+export class Traffic extends $kinds.KindObject<
+  "gtm/traffic"
+> {
   static readonly KIND: "gtm/traffic";
   static readonly ACCESS: "refer";
 }
@@ -2590,7 +2722,9 @@ export class Traffic extends $kinds.KindObject<"gtm/traffic"> {
  *
  * Kind `gtm/wideip/a`. Access: read.
  */
-export class WideipA extends $kinds.KindObject<"gtm/wideip/a"> {
+export class WideipA extends $kinds.KindObject<
+  "gtm/wideip/a"
+> {
   static readonly KIND: "gtm/wideip/a";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2640,7 +2774,9 @@ export class WideipA extends $kinds.KindObject<"gtm/wideip/a"> {
  *
  * Kind `gtm/wideip/a/pools`. Access: read.
  */
-export class WideipAPool extends $kinds.KindObject<"gtm/wideip/a/pools"> {
+export class WideipAPool extends $kinds.KindObject<
+  "gtm/wideip/a/pools"
+> {
   static readonly KIND: "gtm/wideip/a/pools";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2656,7 +2792,9 @@ export class WideipAPool extends $kinds.KindObject<"gtm/wideip/a/pools"> {
  *
  * Kind `gtm/wideip/aaaa`. Access: read.
  */
-export class WideipAaaa extends $kinds.KindObject<"gtm/wideip/aaaa"> {
+export class WideipAaaa extends $kinds.KindObject<
+  "gtm/wideip/aaaa"
+> {
   static readonly KIND: "gtm/wideip/aaaa";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2706,7 +2844,9 @@ export class WideipAaaa extends $kinds.KindObject<"gtm/wideip/aaaa"> {
  *
  * Kind `gtm/wideip/aaaa/pools`. Access: read.
  */
-export class WideipAaaaPool extends $kinds.KindObject<"gtm/wideip/aaaa/pools"> {
+export class WideipAaaaPool extends $kinds.KindObject<
+  "gtm/wideip/aaaa/pools"
+> {
   static readonly KIND: "gtm/wideip/aaaa/pools";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2722,7 +2862,9 @@ export class WideipAaaaPool extends $kinds.KindObject<"gtm/wideip/aaaa/pools"> {
  *
  * Kind `gtm/wideip/cname`. Access: read.
  */
-export class WideipCname extends $kinds.KindObject<"gtm/wideip/cname"> {
+export class WideipCname extends $kinds.KindObject<
+  "gtm/wideip/cname"
+> {
   static readonly KIND: "gtm/wideip/cname";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2772,8 +2914,9 @@ export class WideipCname extends $kinds.KindObject<"gtm/wideip/cname"> {
  *
  * Kind `gtm/wideip/cname/pools`. Access: read.
  */
-export class WideipCnamePool
-  extends $kinds.KindObject<"gtm/wideip/cname/pools"> {
+export class WideipCnamePool extends $kinds.KindObject<
+  "gtm/wideip/cname/pools"
+> {
   static readonly KIND: "gtm/wideip/cname/pools";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2789,7 +2932,9 @@ export class WideipCnamePool
  *
  * Kind `gtm/wideip/https`. Access: read.
  */
-export class WideipHttps extends $kinds.KindObject<"gtm/wideip/https"> {
+export class WideipHttps extends $kinds.KindObject<
+  "gtm/wideip/https"
+> {
   static readonly KIND: "gtm/wideip/https";
   static readonly ACCESS: "read";
   /** pools. */
@@ -2801,8 +2946,9 @@ export class WideipHttps extends $kinds.KindObject<"gtm/wideip/https"> {
  *
  * Kind `gtm/wideip/https/pools`. Access: read.
  */
-export class WideipHttpsPool
-  extends $kinds.KindObject<"gtm/wideip/https/pools"> {
+export class WideipHttpsPool extends $kinds.KindObject<
+  "gtm/wideip/https/pools"
+> {
   static readonly KIND: "gtm/wideip/https/pools";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2818,7 +2964,9 @@ export class WideipHttpsPool
  *
  * Kind `gtm/wideip/mx`. Access: read.
  */
-export class WideipMx extends $kinds.KindObject<"gtm/wideip/mx"> {
+export class WideipMx extends $kinds.KindObject<
+  "gtm/wideip/mx"
+> {
   static readonly KIND: "gtm/wideip/mx";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2868,7 +3016,9 @@ export class WideipMx extends $kinds.KindObject<"gtm/wideip/mx"> {
  *
  * Kind `gtm/wideip/mx/pools`. Access: read.
  */
-export class WideipMxPool extends $kinds.KindObject<"gtm/wideip/mx/pools"> {
+export class WideipMxPool extends $kinds.KindObject<
+  "gtm/wideip/mx/pools"
+> {
   static readonly KIND: "gtm/wideip/mx/pools";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2884,7 +3034,9 @@ export class WideipMxPool extends $kinds.KindObject<"gtm/wideip/mx/pools"> {
  *
  * Kind `gtm/wideip/naptr`. Access: read.
  */
-export class WideipNaptr extends $kinds.KindObject<"gtm/wideip/naptr"> {
+export class WideipNaptr extends $kinds.KindObject<
+  "gtm/wideip/naptr"
+> {
   static readonly KIND: "gtm/wideip/naptr";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2934,8 +3086,9 @@ export class WideipNaptr extends $kinds.KindObject<"gtm/wideip/naptr"> {
  *
  * Kind `gtm/wideip/naptr/pools`. Access: read.
  */
-export class WideipNaptrPool
-  extends $kinds.KindObject<"gtm/wideip/naptr/pools"> {
+export class WideipNaptrPool extends $kinds.KindObject<
+  "gtm/wideip/naptr/pools"
+> {
   static readonly KIND: "gtm/wideip/naptr/pools";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -2951,7 +3104,9 @@ export class WideipNaptrPool
  *
  * Kind `gtm/wideip/srv`. Access: read.
  */
-export class WideipSrv extends $kinds.KindObject<"gtm/wideip/srv"> {
+export class WideipSrv extends $kinds.KindObject<
+  "gtm/wideip/srv"
+> {
   static readonly KIND: "gtm/wideip/srv";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3001,7 +3156,9 @@ export class WideipSrv extends $kinds.KindObject<"gtm/wideip/srv"> {
  *
  * Kind `gtm/wideip/srv/pools`. Access: read.
  */
-export class WideipSrvPool extends $kinds.KindObject<"gtm/wideip/srv/pools"> {
+export class WideipSrvPool extends $kinds.KindObject<
+  "gtm/wideip/srv/pools"
+> {
   static readonly KIND: "gtm/wideip/srv/pools";
   static readonly ACCESS: "read";
   /** The object that has this part. */
@@ -3017,7 +3174,9 @@ export class WideipSrvPool extends $kinds.KindObject<"gtm/wideip/srv/pools"> {
  *
  * Kind `gtm/wideip/svcb`. Access: read.
  */
-export class WideipSvcb extends $kinds.KindObject<"gtm/wideip/svcb"> {
+export class WideipSvcb extends $kinds.KindObject<
+  "gtm/wideip/svcb"
+> {
   static readonly KIND: "gtm/wideip/svcb";
   static readonly ACCESS: "read";
   /** pools. */
@@ -3029,7 +3188,9 @@ export class WideipSvcb extends $kinds.KindObject<"gtm/wideip/svcb"> {
  *
  * Kind `gtm/wideip/svcb/pools`. Access: read.
  */
-export class WideipSvcbPool extends $kinds.KindObject<"gtm/wideip/svcb/pools"> {
+export class WideipSvcbPool extends $kinds.KindObject<
+  "gtm/wideip/svcb/pools"
+> {
   static readonly KIND: "gtm/wideip/svcb/pools";
   static readonly ACCESS: "read";
   /** The object that has this part. */

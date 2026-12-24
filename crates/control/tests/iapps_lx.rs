@@ -796,6 +796,48 @@ fn a_failed_processor_ends_the_run_and_the_block_can_be_repaired() {
     std::fs::remove_dir_all(path).unwrap();
 }
 
+#[test]
+fn a_state_that_does_not_accept_the_step_names_the_way_out() {
+    let call = Call::new();
+    let id = BlockId::parse(WORKLOAD).unwrap();
+    let inputs = || {
+        SecretToken::new("lx-inputs")
+            .unwrap()
+            .with_version("v2")
+            .unwrap()
+    };
+    for (state, action, way) in [
+        ("ERROR", None, "Deactivate the block, update its inputs"),
+        ("BINDING", None, "its processor still works"),
+        (
+            "BOUND",
+            Some(Lifecycle::Delete),
+            "deactivate the block first",
+        ),
+        (
+            "UNBINDING",
+            Some(Lifecycle::Activate),
+            "its processor still works",
+        ),
+    ] {
+        let (device, exchange) = workload(state, MutationResponse::Acknowledged);
+        let mut tx = match action {
+            None => device.iapps_lx_input_update(&id, inputs(), "payments", None),
+            Some(action) => device.iapps_lx_lifecycle(&id, action, "payments", None),
+        }
+        .unwrap();
+        tx.load(&call).unwrap();
+        let preview = tx.preview();
+        let [blocker] = preview.blockers.as_slice() else {
+            panic!("{state}: {:?}", preview.blockers);
+        };
+        assert_eq!(blocker.code, "bigip.preview.state", "{state}");
+        assert!(blocker.message.contains(state), "{}", blocker.message);
+        assert!(blocker.message.contains(way), "{}", blocker.message);
+        assert_eq!(exchange.0.lock().unwrap().writes.len(), 0);
+    }
+}
+
 /// A block service that answers each write with this status and body.
 struct Echo(Arc<WorkloadExchange>, u16, String);
 

@@ -502,6 +502,7 @@ suspend fun anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() {
         "plain" to ArchiveDriver(plain, ArchiveFormat.UCS, token),
         "file" to ArchiveDriver(encrypted, ArchiveFormat.UCS, token),
         "bytes" to ArchiveDriver(bytes, passphrase = token),
+        "later" to ArchiveDriver(encrypted, ArchiveFormat.UCS, token),
         "wrong" to ArchiveDriver(encrypted, ArchiveFormat.QKVIEW, token),
     )
     Adaptor.open(drivers, providers).use { adaptor ->
@@ -514,9 +515,9 @@ suspend fun anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() {
         check(expect<BigipException> { presence("wrong") }.code() == "bigip.archive.format")
         check(asked.get() == 0)
         for (authority in listOf("file", "bytes", "file")) check(presence(authority) == Presence.PRESENT)
-        check(asked.get() == 3)
+        check(asked.get() == 2)
         deny.set(true)
-        val refused = expect<BigipException> { presence("bytes") }
+        val refused = expect<BigipException> { presence("later") }
         check(refused.code() == "bigip.archive.decrypt")
         check("private resolver message" !in refused.message.orEmpty())
     }

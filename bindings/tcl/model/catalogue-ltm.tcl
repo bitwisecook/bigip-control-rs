@@ -3512,21 +3512,24 @@
             key_value {key link 1 clear_key {} {}}
             chain {chain link 1 clear_chain {} {}}
             ciphers {ciphers text 1 clear_ciphers {} {}}
+            authenticate {authenticate text 1 clear_authenticate {} {}}
             options {options text 1 clear_options {} {}}
+            authenticate_depth {authenticate-depth integer 1 clear_authenticate_depth {} {}}
+            authenticate_name {authenticate-name text 1 clear_authenticate_name {} {}}
+            ca_file {ca-file link 1 clear_ca_file {} {}}
+            expire_cert_response_control {expire-cert-response-control text 1 clear_expire_cert_response_control {} {}}
+            peer_cert_mode {peer-cert-mode text 1 clear_peer_cert_mode {} {}}
+            server_name {server-name text 1 clear_server_name {} {}}
+            untrusted_cert_response_control {untrusted-cert-response-control text 1 clear_untrusted_cert_response_control {} {}}
             alert_timeout {alert-timeout text 1 clear_alert_timeout {} {}}
             allow_expired_crl {allow-expired-crl text 1 clear_allow_expired_crl {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
-            authenticate {authenticate text 1 clear_authenticate {} {}}
-            authenticate_depth {authenticate-depth integer 1 clear_authenticate_depth {} {}}
-            authenticate_name {authenticate-name text 1 clear_authenticate_name {} {}}
             bypass_on_client_cert_fail {bypass-on-client-cert-fail text 1 clear_bypass_on_client_cert_fail {} {}}
             bypass_on_handshake_alert {bypass-on-handshake-alert text 1 clear_bypass_on_handshake_alert {} {}}
-            ca_file {ca-file text 1 clear_ca_file {} {}}
             cache_size {cache-size integer 1 clear_cache_size {} {}}
             cache_timeout {cache-timeout integer 1 clear_cache_timeout {} {}}
             crl_file {crl-file text 1 clear_crl_file {} {}}
             description {description text 1 clear_description {} {}}
-            expire_cert_response_control {expire-cert-response-control text 1 clear_expire_cert_response_control {} {}}
             generic_alert {generic-alert text 1 clear_generic_alert {} {}}
             handshake_timeout {handshake-timeout text 1 clear_handshake_timeout {} {}}
             max_active_handshakes {max-active-handshakes text 1 clear_max_active_handshakes {} {}}
@@ -3535,7 +3538,6 @@
             ocsp {ocsp text 1 clear_ocsp {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             passphrase {passphrase text 1 clear_passphrase {} {}}
-            peer_cert_mode {peer-cert-mode text 1 clear_peer_cert_mode {} {}}
             proxy_ssl {proxy-ssl text 1 clear_proxy_ssl {} {}}
             proxy_ssl_passthrough {proxy-ssl-passthrough text 1 clear_proxy_ssl_passthrough {} {}}
             renegotiate_period {renegotiate-period text 1 clear_renegotiate_period {} {}}
@@ -3543,7 +3545,6 @@
             renegotiation {renegotiation text 1 clear_renegotiation {} {}}
             retain_certificate {retain-certificate text 1 clear_retain_certificate {} {}}
             secure_renegotiation {secure-renegotiation text 1 clear_secure_renegotiation {} {}}
-            server_name {server-name text 1 clear_server_name {} {}}
             session_mirroring {session-mirroring text 1 clear_session_mirroring {} {}}
             session_ticket {session-ticket text 1 clear_session_ticket {} {}}
             sni_default {sni-default text 1 clear_sni_default {} {}}
@@ -3553,7 +3554,6 @@
             ssl_sign_hash {ssl-sign-hash text 1 clear_ssl_sign_hash {} {}}
             strict_resume {strict-resume text 1 clear_strict_resume {} {}}
             unclean_shutdown {unclean-shutdown text 1 clear_unclean_shutdown {} {}}
-            untrusted_cert_response_control {untrusted-cert-response-control text 1 clear_untrusted_cert_response_control {} {}}
         }
     }
     ProfileService {

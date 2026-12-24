@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `zonerunner/options`. Access: manage.
  */
-export class Options extends $kinds.KindObject<"zonerunner/options"> {
+export class Options extends $kinds.KindObject<
+  "zonerunner/options"
+> {
   static readonly KIND: "zonerunner/options";
   static readonly ACCESS: "manage";
   /** Recursion. */
@@ -60,7 +62,9 @@ export class OptionsEdit extends $kinds.KindEdit<
  *
  * Kind `zonerunner/record`. Access: manage.
  */
-export class Record extends $kinds.KindObject<"zonerunner/record"> {
+export class Record extends $kinds.KindObject<
+  "zonerunner/record"
+> {
   static readonly KIND: "zonerunner/record";
   static readonly ACCESS: "manage";
   /** TTL. */
@@ -97,7 +101,9 @@ export class RecordEdit extends $kinds.KindEdit<
  *
  * Kind `zonerunner/view`. Access: manage.
  */
-export class ViewObject extends $kinds.KindObject<"zonerunner/view"> {
+export class ViewObject extends $kinds.KindObject<
+  "zonerunner/view"
+> {
   static readonly KIND: "zonerunner/view";
   static readonly ACCESS: "manage";
   /** Clients that the view matches, after its own address. */
@@ -132,7 +138,9 @@ export class ViewObjectEdit extends $kinds.KindEdit<
  *
  * Kind `zonerunner/zone`. Access: manage.
  */
-export class Zone extends $kinds.KindObject<"zonerunner/zone"> {
+export class Zone extends $kinds.KindObject<
+  "zonerunner/zone"
+> {
   static readonly KIND: "zonerunner/zone";
   static readonly ACCESS: "manage";
   /** Zone type. Default: `master`. Only a replacement of the object changes it. */
@@ -160,8 +168,11 @@ export interface ZoneFields {
 }
 
 /** The changes to one `zonerunner/zone` in a transaction. */
-export class ZoneEdit
-  extends $kinds.KindEdit<"zonerunner/zone", ZoneFields, keyof ZoneFields> {
+export class ZoneEdit extends $kinds.KindEdit<
+  "zonerunner/zone",
+  ZoneFields,
+  keyof ZoneFields
+> {
   static readonly KIND: "zonerunner/zone";
   /** Creates the object with these fields. No I/O. */
   static add(

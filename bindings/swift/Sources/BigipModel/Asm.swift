@@ -2942,7 +2942,7 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// Allowed. Default: `true`.
+        /// Allowed. Default: `true`. Only a replacement of the object changes it.
         public var isAllowed: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("is-allowed") }
         }
@@ -3060,7 +3060,7 @@ extension Asm {
             nonmutating set { _set("description", newValue) }
         }
 
-        /// Allowed. Default: `true`.
+        /// Allowed. Default: `true`. Only a replacement of the object changes it.
         public var isAllowed: Swift.Bool? {
             get { _get("is-allowed") }
             nonmutating set { _set("is-allowed", newValue) }

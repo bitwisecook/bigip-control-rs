@@ -281,7 +281,9 @@ impl Driver {
                 (Bound::Codec(Arc::new(codec)), Some(writes))
             }
             Route::Tmsh(connection) => {
-                let codec = TmshCodec::new(connection.tmsh_carrier("the tmsh driver")?);
+                connection.tmsh_carrier("the tmsh driver")?;
+                let carrier: Arc<dyn bigip_transport::TmshCarrier> = Arc::new(connection.clone());
+                let codec = TmshCodec::new(carrier);
                 let codec = match &providers.secrets {
                     Some(resolver) => codec.with_secrets(Arc::clone(resolver)),
                     None => codec,

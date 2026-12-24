@@ -2377,7 +2377,7 @@ extension Ltm {
             self.observation = observation
         }
 
-        /// data.
+        /// data. Default: ``.
         public var data: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("data") }
         }
@@ -17870,9 +17870,54 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("ciphers") }
         }
 
+        /// Frequency of server authentication.
+        public var authenticate: Authenticate? {
+            get throws(BigipErrors.BigipError) { try _word("authenticate") }
+        }
+
         /// Options.
         public var options: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("options") }
+        }
+
+        /// Certificate chain depth.
+        public var authenticateDepth: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("authenticate-depth") }
+        }
+
+        /// Name in the certificate of the server.
+        public var authenticateName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("authenticate-name") }
+        }
+
+        /// Trusted certificate authorities.
+        public var caFile: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try caFileLink?.target }
+        }
+
+        /// The link of `caFile`, with the name of its target. It does not follow the link.
+        public var caFileLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("ca-file") }
+        }
+
+        /// Expired server certificate. Default: `drop`.
+        public var expireCertResponseControl: ExpireCertResponseControl? {
+            get throws(BigipErrors.BigipError) { try _word("expire-cert-response-control") }
+        }
+
+        /// Server certificate. Default: `ignore`.
+        public var peerCertMode: PeerCertMode? {
+            get throws(BigipErrors.BigipError) { try _word("peer-cert-mode") }
+        }
+
+        /// Server name.
+        public var serverName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("server-name") }
+        }
+
+        /// Untrusted server certificate. Default: `drop`.
+        public var untrustedCertResponseControl: UntrustedCertResponseControl? {
+            get throws(BigipErrors.BigipError) { try _word("untrusted-cert-response-control") }
         }
 
         /// alert-timeout.
@@ -17890,21 +17935,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
-        /// authenticate.
-        public var authenticate: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("authenticate") }
-        }
-
-        /// authenticate-depth.
-        public var authenticateDepth: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("authenticate-depth") }
-        }
-
-        /// authenticate-name.
-        public var authenticateName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("authenticate-name") }
-        }
-
         /// bypass-on-client-cert-fail. Default: `disabled`.
         public var bypassOnClientCertFail: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("bypass-on-client-cert-fail") }
@@ -17913,11 +17943,6 @@ extension Ltm {
         /// bypass-on-handshake-alert. Default: `disabled`.
         public var bypassOnHandshakeAlert: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("bypass-on-handshake-alert") }
-        }
-
-        /// ca-file.
-        public var caFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ca-file") }
         }
 
         /// cache-size.
@@ -17938,11 +17963,6 @@ extension Ltm {
         /// description.
         public var description: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("description") }
-        }
-
-        /// expire-cert-response-control. Default: `drop`.
-        public var expireCertResponseControl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("expire-cert-response-control") }
         }
 
         /// generic-alert. Default: `enabled`.
@@ -17985,11 +18005,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("passphrase") }
         }
 
-        /// peer-cert-mode. Default: `ignore`.
-        public var peerCertMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("peer-cert-mode") }
-        }
-
         /// proxy-ssl. Default: `disabled`.
         public var proxySsl: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("proxy-ssl") }
@@ -18023,11 +18038,6 @@ extension Ltm {
         /// secure-renegotiation. Default: `request`.
         public var secureRenegotiation: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("secure-renegotiation") }
-        }
-
-        /// server-name.
-        public var serverName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("server-name") }
         }
 
         /// session-mirroring. Default: `disabled`.
@@ -18075,9 +18085,132 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("unclean-shutdown") }
         }
 
-        /// untrusted-cert-response-control. Default: `drop`.
-        public var untrustedCertResponseControl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("untrusted-cert-response-control") }
+        /// The words of `authenticate`.
+        public enum Authenticate: BigipModel.Word {
+            /// `always`
+            case always
+            /// `once`
+            case once
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "always": self = .always
+                case "once": self = .once
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .always: "always"
+                case .once: "once"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `expire-cert-response-control`.
+        public enum ExpireCertResponseControl: BigipModel.Word {
+            /// `drop`
+            case drop
+            /// `ignore`
+            case ignore
+            /// `mask`
+            case mask
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop": self = .drop
+                case "ignore": self = .ignore
+                case "mask": self = .mask
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .drop: "drop"
+                case .ignore: "ignore"
+                case .mask: "mask"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `peer-cert-mode`.
+        public enum PeerCertMode: BigipModel.Word {
+            /// `ignore`
+            case ignore
+            /// `require`
+            case require
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "ignore": self = .ignore
+                case "require": self = .require
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .ignore: "ignore"
+                case .require: "require"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `untrusted-cert-response-control`.
+        public enum UntrustedCertResponseControl: BigipModel.Word {
+            /// `drop`
+            case drop
+            /// `ignore`
+            case ignore
+            /// `mask`
+            case mask
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop": self = .drop
+                case "ignore": self = .ignore
+                case "mask": self = .mask
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .drop: "drop"
+                case .ignore: "ignore"
+                case .mask: "mask"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -18124,10 +18257,58 @@ extension Ltm {
             nonmutating set { _set("ciphers", newValue) }
         }
 
+        /// Frequency of server authentication.
+        public var authenticate: BigipModel.Ltm.ProfileServerSsl.Authenticate? {
+            get { _get("authenticate") }
+            nonmutating set { _set("authenticate", word: newValue) }
+        }
+
         /// Options.
         public var options: Swift.String? {
             get { _get("options") }
             nonmutating set { _set("options", newValue) }
+        }
+
+        /// Certificate chain depth.
+        public var authenticateDepth: Swift.Int? {
+            get { _get("authenticate-depth") }
+            nonmutating set { _set("authenticate-depth", newValue) }
+        }
+
+        /// Name in the certificate of the server.
+        public var authenticateName: Swift.String? {
+            get { _get("authenticate-name") }
+            nonmutating set { _set("authenticate-name", newValue) }
+        }
+
+        /// Trusted certificate authorities.
+        public var caFile: (any BigipModel.Named<BigipModel.Sys.FileSslCert>)? {
+            get { _get("ca-file") }
+            nonmutating set { _set("ca-file", link: newValue) }
+        }
+
+        /// Expired server certificate. Default: `drop`.
+        public var expireCertResponseControl: BigipModel.Ltm.ProfileServerSsl.ExpireCertResponseControl? {
+            get { _get("expire-cert-response-control") }
+            nonmutating set { _set("expire-cert-response-control", word: newValue) }
+        }
+
+        /// Server certificate. Default: `ignore`.
+        public var peerCertMode: BigipModel.Ltm.ProfileServerSsl.PeerCertMode? {
+            get { _get("peer-cert-mode") }
+            nonmutating set { _set("peer-cert-mode", word: newValue) }
+        }
+
+        /// Server name.
+        public var serverName: Swift.String? {
+            get { _get("server-name") }
+            nonmutating set { _set("server-name", newValue) }
+        }
+
+        /// Untrusted server certificate. Default: `drop`.
+        public var untrustedCertResponseControl: BigipModel.Ltm.ProfileServerSsl.UntrustedCertResponseControl? {
+            get { _get("untrusted-cert-response-control") }
+            nonmutating set { _set("untrusted-cert-response-control", word: newValue) }
         }
 
         /// alert-timeout.
@@ -18148,24 +18329,6 @@ extension Ltm {
             nonmutating set { _set("app-service", newValue) }
         }
 
-        /// authenticate.
-        public var authenticate: Swift.String? {
-            get { _get("authenticate") }
-            nonmutating set { _set("authenticate", newValue) }
-        }
-
-        /// authenticate-depth.
-        public var authenticateDepth: Swift.Int? {
-            get { _get("authenticate-depth") }
-            nonmutating set { _set("authenticate-depth", newValue) }
-        }
-
-        /// authenticate-name.
-        public var authenticateName: Swift.String? {
-            get { _get("authenticate-name") }
-            nonmutating set { _set("authenticate-name", newValue) }
-        }
-
         /// bypass-on-client-cert-fail. Default: `disabled`.
         public var bypassOnClientCertFail: Swift.String? {
             get { _get("bypass-on-client-cert-fail") }
@@ -18176,12 +18339,6 @@ extension Ltm {
         public var bypassOnHandshakeAlert: Swift.String? {
             get { _get("bypass-on-handshake-alert") }
             nonmutating set { _set("bypass-on-handshake-alert", newValue) }
-        }
-
-        /// ca-file.
-        public var caFile: Swift.String? {
-            get { _get("ca-file") }
-            nonmutating set { _set("ca-file", newValue) }
         }
 
         /// cache-size.
@@ -18206,12 +18363,6 @@ extension Ltm {
         public var description: Swift.String? {
             get { _get("description") }
             nonmutating set { _set("description", newValue) }
-        }
-
-        /// expire-cert-response-control. Default: `drop`.
-        public var expireCertResponseControl: Swift.String? {
-            get { _get("expire-cert-response-control") }
-            nonmutating set { _set("expire-cert-response-control", newValue) }
         }
 
         /// generic-alert. Default: `enabled`.
@@ -18262,12 +18413,6 @@ extension Ltm {
             nonmutating set { _set("passphrase", newValue) }
         }
 
-        /// peer-cert-mode. Default: `ignore`.
-        public var peerCertMode: Swift.String? {
-            get { _get("peer-cert-mode") }
-            nonmutating set { _set("peer-cert-mode", newValue) }
-        }
-
         /// proxy-ssl. Default: `disabled`.
         public var proxySsl: Swift.String? {
             get { _get("proxy-ssl") }
@@ -18308,12 +18453,6 @@ extension Ltm {
         public var secureRenegotiation: Swift.String? {
             get { _get("secure-renegotiation") }
             nonmutating set { _set("secure-renegotiation", newValue) }
-        }
-
-        /// server-name.
-        public var serverName: Swift.String? {
-            get { _get("server-name") }
-            nonmutating set { _set("server-name", newValue) }
         }
 
         /// session-mirroring. Default: `disabled`.
@@ -18368,12 +18507,6 @@ extension Ltm {
         public var uncleanShutdown: Swift.String? {
             get { _get("unclean-shutdown") }
             nonmutating set { _set("unclean-shutdown", newValue) }
-        }
-
-        /// untrusted-cert-response-control. Default: `drop`.
-        public var untrustedCertResponseControl: Swift.String? {
-            get { _get("untrusted-cert-response-control") }
-            nonmutating set { _set("untrusted-cert-response-control", newValue) }
         }
     }
 

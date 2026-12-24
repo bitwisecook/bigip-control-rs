@@ -1277,7 +1277,7 @@ class DataGroupInternalRecord(Object):
 
     @property
     def data(self) -> str | None:
-        """data."""
+        """data. Default: ````."""
 
 class DefaultNodeMonitor(Object):
     """ltm/default-node-monitor.
@@ -10630,6 +10630,32 @@ class ProfileServerLdap(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
 
+class ProfileServerSslAuthenticate(Word):
+    """The words of ``ProfileServerSsl.authenticate``."""
+
+    ALWAYS = "always"
+    ONCE = "once"
+
+class ProfileServerSslExpireCertResponseControl(Word):
+    """The words of ``ProfileServerSsl.expire_cert_response_control``."""
+
+    DROP = "drop"
+    IGNORE = "ignore"
+    MASK = "mask"
+
+class ProfileServerSslPeerCertMode(Word):
+    """The words of ``ProfileServerSsl.peer_cert_mode``."""
+
+    IGNORE = "ignore"
+    REQUIRE = "require"
+
+class ProfileServerSslUntrustedCertResponseControl(Word):
+    """The words of ``ProfileServerSsl.untrusted_cert_response_control``."""
+
+    DROP = "drop"
+    IGNORE = "ignore"
+    MASK = "mask"
+
 class ProfileServerSslLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/server-ssl``."""
 
@@ -10648,6 +10674,9 @@ class ProfileServerSslLinks(ObjectLinks):
     @property
     def chain(self) -> Link[_sys.FileSslCert]:
         """Chain."""
+    @property
+    def ca_file(self) -> Link[_sys.FileSslCert]:
+        """Trusted certificate authorities."""
 
 class ProfileServerSsl(Object):
     """Server SSL profile.
@@ -10677,8 +10706,36 @@ class ProfileServerSsl(Object):
     def ciphers(self) -> str | None:
         """Ciphers."""
     @property
+    def authenticate(self) -> ProfileServerSslAuthenticate | None:
+        """Frequency of server authentication."""
+    @property
     def options(self) -> str | None:
         """Options."""
+    @property
+    def authenticate_depth(self) -> int | None:
+        """Certificate chain depth."""
+    @property
+    def authenticate_name(self) -> str | None:
+        """Name in the certificate of the server."""
+    @property
+    def ca_file(self) -> _sys.FileSslCert | None:
+        """Trusted certificate authorities."""
+    @property
+    def expire_cert_response_control(
+        self,
+    ) -> ProfileServerSslExpireCertResponseControl | None:
+        """Expired server certificate. Default: ``drop``."""
+    @property
+    def peer_cert_mode(self) -> ProfileServerSslPeerCertMode | None:
+        """Server certificate. Default: ``ignore``."""
+    @property
+    def server_name(self) -> str | None:
+        """Server name."""
+    @property
+    def untrusted_cert_response_control(
+        self,
+    ) -> ProfileServerSslUntrustedCertResponseControl | None:
+        """Untrusted server certificate. Default: ``drop``."""
     @property
     def alert_timeout(self) -> str | None:
         """alert-timeout."""
@@ -10689,23 +10746,11 @@ class ProfileServerSsl(Object):
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def authenticate(self) -> str | None:
-        """authenticate."""
-    @property
-    def authenticate_depth(self) -> int | None:
-        """authenticate-depth."""
-    @property
-    def authenticate_name(self) -> str | None:
-        """authenticate-name."""
-    @property
     def bypass_on_client_cert_fail(self) -> str | None:
         """bypass-on-client-cert-fail. Default: ``disabled``."""
     @property
     def bypass_on_handshake_alert(self) -> str | None:
         """bypass-on-handshake-alert. Default: ``disabled``."""
-    @property
-    def ca_file(self) -> str | None:
-        """ca-file."""
     @property
     def cache_size(self) -> int | None:
         """cache-size."""
@@ -10718,9 +10763,6 @@ class ProfileServerSsl(Object):
     @property
     def description(self) -> str | None:
         """description."""
-    @property
-    def expire_cert_response_control(self) -> str | None:
-        """expire-cert-response-control. Default: ``drop``."""
     @property
     def generic_alert(self) -> str | None:
         """generic-alert. Default: ``enabled``."""
@@ -10746,9 +10788,6 @@ class ProfileServerSsl(Object):
     def passphrase(self) -> str | None:
         """passphrase."""
     @property
-    def peer_cert_mode(self) -> str | None:
-        """peer-cert-mode. Default: ``ignore``."""
-    @property
     def proxy_ssl(self) -> str | None:
         """proxy-ssl. Default: ``disabled``."""
     @property
@@ -10769,9 +10808,6 @@ class ProfileServerSsl(Object):
     @property
     def secure_renegotiation(self) -> str | None:
         """secure-renegotiation. Default: ``request``."""
-    @property
-    def server_name(self) -> str | None:
-        """server-name."""
     @property
     def session_mirroring(self) -> str | None:
         """session-mirroring. Default: ``disabled``."""
@@ -10799,9 +10835,6 @@ class ProfileServerSsl(Object):
     @property
     def unclean_shutdown(self) -> str | None:
         """unclean-shutdown."""
-    @property
-    def untrusted_cert_response_control(self) -> str | None:
-        """untrusted-cert-response-control. Default: ``drop``."""
     def _edit(self) -> ProfileServerSslEdit: ...
 
 class ProfileServerSslEdit(Edit):
@@ -10848,11 +10881,77 @@ class ProfileServerSslEdit(Edit):
     def ciphers(self, value: str) -> None: ...
     def clear_ciphers(self) -> None: ...
     @property
+    def authenticate(self) -> ProfileServerSslAuthenticate | None:
+        """Frequency of server authentication."""
+    @authenticate.setter
+    def authenticate(
+        self, value: ProfileServerSslAuthenticate | Literal["always", "once"]
+    ) -> None: ...
+    def clear_authenticate(self) -> None: ...
+    @property
     def options(self) -> str | None:
         """Options."""
     @options.setter
     def options(self, value: str) -> None: ...
     def clear_options(self) -> None: ...
+    @property
+    def authenticate_depth(self) -> int | None:
+        """Certificate chain depth."""
+    @authenticate_depth.setter
+    def authenticate_depth(self, value: int) -> None: ...
+    def clear_authenticate_depth(self) -> None: ...
+    @property
+    def authenticate_name(self) -> str | None:
+        """Name in the certificate of the server."""
+    @authenticate_name.setter
+    def authenticate_name(self, value: str) -> None: ...
+    def clear_authenticate_name(self) -> None: ...
+    @property
+    def ca_file(self) -> str | None:
+        """Trusted certificate authorities."""
+    @ca_file.setter
+    def ca_file(
+        self, value: _sys.FileSslCert | Key[_sys.FileSslCert] | str
+    ) -> None: ...
+    def clear_ca_file(self) -> None: ...
+    @property
+    def expire_cert_response_control(
+        self,
+    ) -> ProfileServerSslExpireCertResponseControl | None:
+        """Expired server certificate. Default: ``drop``."""
+    @expire_cert_response_control.setter
+    def expire_cert_response_control(
+        self,
+        value: ProfileServerSslExpireCertResponseControl
+        | Literal["drop", "ignore", "mask"],
+    ) -> None: ...
+    def clear_expire_cert_response_control(self) -> None: ...
+    @property
+    def peer_cert_mode(self) -> ProfileServerSslPeerCertMode | None:
+        """Server certificate. Default: ``ignore``."""
+    @peer_cert_mode.setter
+    def peer_cert_mode(
+        self, value: ProfileServerSslPeerCertMode | Literal["ignore", "require"]
+    ) -> None: ...
+    def clear_peer_cert_mode(self) -> None: ...
+    @property
+    def server_name(self) -> str | None:
+        """Server name."""
+    @server_name.setter
+    def server_name(self, value: str) -> None: ...
+    def clear_server_name(self) -> None: ...
+    @property
+    def untrusted_cert_response_control(
+        self,
+    ) -> ProfileServerSslUntrustedCertResponseControl | None:
+        """Untrusted server certificate. Default: ``drop``."""
+    @untrusted_cert_response_control.setter
+    def untrusted_cert_response_control(
+        self,
+        value: ProfileServerSslUntrustedCertResponseControl
+        | Literal["drop", "ignore", "mask"],
+    ) -> None: ...
+    def clear_untrusted_cert_response_control(self) -> None: ...
     @property
     def alert_timeout(self) -> str | None:
         """alert-timeout."""
@@ -10872,24 +10971,6 @@ class ProfileServerSslEdit(Edit):
     def app_service(self, value: str) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
-    def authenticate(self) -> str | None:
-        """authenticate."""
-    @authenticate.setter
-    def authenticate(self, value: str) -> None: ...
-    def clear_authenticate(self) -> None: ...
-    @property
-    def authenticate_depth(self) -> int | None:
-        """authenticate-depth."""
-    @authenticate_depth.setter
-    def authenticate_depth(self, value: int) -> None: ...
-    def clear_authenticate_depth(self) -> None: ...
-    @property
-    def authenticate_name(self) -> str | None:
-        """authenticate-name."""
-    @authenticate_name.setter
-    def authenticate_name(self, value: str) -> None: ...
-    def clear_authenticate_name(self) -> None: ...
-    @property
     def bypass_on_client_cert_fail(self) -> str | None:
         """bypass-on-client-cert-fail. Default: ``disabled``."""
     @bypass_on_client_cert_fail.setter
@@ -10901,12 +10982,6 @@ class ProfileServerSslEdit(Edit):
     @bypass_on_handshake_alert.setter
     def bypass_on_handshake_alert(self, value: str) -> None: ...
     def clear_bypass_on_handshake_alert(self) -> None: ...
-    @property
-    def ca_file(self) -> str | None:
-        """ca-file."""
-    @ca_file.setter
-    def ca_file(self, value: str) -> None: ...
-    def clear_ca_file(self) -> None: ...
     @property
     def cache_size(self) -> int | None:
         """cache-size."""
@@ -10931,12 +11006,6 @@ class ProfileServerSslEdit(Edit):
     @description.setter
     def description(self, value: str) -> None: ...
     def clear_description(self) -> None: ...
-    @property
-    def expire_cert_response_control(self) -> str | None:
-        """expire-cert-response-control. Default: ``drop``."""
-    @expire_cert_response_control.setter
-    def expire_cert_response_control(self, value: str) -> None: ...
-    def clear_expire_cert_response_control(self) -> None: ...
     @property
     def generic_alert(self) -> str | None:
         """generic-alert. Default: ``enabled``."""
@@ -10986,12 +11055,6 @@ class ProfileServerSslEdit(Edit):
     def passphrase(self, value: str) -> None: ...
     def clear_passphrase(self) -> None: ...
     @property
-    def peer_cert_mode(self) -> str | None:
-        """peer-cert-mode. Default: ``ignore``."""
-    @peer_cert_mode.setter
-    def peer_cert_mode(self, value: str) -> None: ...
-    def clear_peer_cert_mode(self) -> None: ...
-    @property
     def proxy_ssl(self) -> str | None:
         """proxy-ssl. Default: ``disabled``."""
     @proxy_ssl.setter
@@ -11033,12 +11096,6 @@ class ProfileServerSslEdit(Edit):
     @secure_renegotiation.setter
     def secure_renegotiation(self, value: str) -> None: ...
     def clear_secure_renegotiation(self) -> None: ...
-    @property
-    def server_name(self) -> str | None:
-        """server-name."""
-    @server_name.setter
-    def server_name(self, value: str) -> None: ...
-    def clear_server_name(self) -> None: ...
     @property
     def session_mirroring(self) -> str | None:
         """session-mirroring. Default: ``disabled``."""
@@ -11093,12 +11150,6 @@ class ProfileServerSslEdit(Edit):
     @unclean_shutdown.setter
     def unclean_shutdown(self, value: str) -> None: ...
     def clear_unclean_shutdown(self) -> None: ...
-    @property
-    def untrusted_cert_response_control(self) -> str | None:
-        """untrusted-cert-response-control. Default: ``drop``."""
-    @untrusted_cert_response_control.setter
-    def untrusted_cert_response_control(self, value: str) -> None: ...
-    def clear_untrusted_cert_response_control(self) -> None: ...
 
 class ProfileService(Object):
     """ltm/profile/service.
@@ -14648,8 +14699,12 @@ __all__ = [
     "ProfileSctpLinks",
     "ProfileServerLdap",
     "ProfileServerSsl",
+    "ProfileServerSslAuthenticate",
     "ProfileServerSslEdit",
+    "ProfileServerSslExpireCertResponseControl",
     "ProfileServerSslLinks",
+    "ProfileServerSslPeerCertMode",
+    "ProfileServerSslUntrustedCertResponseControl",
     "ProfileService",
     "ProfileSip",
     "ProfileSmtp",

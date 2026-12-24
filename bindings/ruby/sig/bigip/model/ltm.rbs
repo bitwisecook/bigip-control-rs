@@ -1258,7 +1258,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # data.
+        # data. Default: <tt></tt>.
         def data: () -> String?
       end
 
@@ -10809,8 +10809,32 @@ module BigIP
         # Ciphers.
         def ciphers: () -> String?
 
+        # Frequency of server authentication.
+        def authenticate: () -> (:always | :once | String)?
+
         # Options.
         def options: () -> String?
+
+        # Certificate chain depth.
+        def authenticate_depth: () -> Integer?
+
+        # Name in the certificate of the server.
+        def authenticate_name: () -> String?
+
+        # Trusted certificate authorities.
+        def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
+
+        # Expired server certificate. Default: <tt>drop</tt>.
+        def expire_cert_response_control: () -> (:drop | :ignore | :mask | String)?
+
+        # Server certificate. Default: <tt>ignore</tt>.
+        def peer_cert_mode: () -> (:ignore | :require | String)?
+
+        # Server name.
+        def server_name: () -> String?
+
+        # Untrusted server certificate. Default: <tt>drop</tt>.
+        def untrusted_cert_response_control: () -> (:drop | :ignore | :mask | String)?
 
         # alert-timeout.
         def alert_timeout: () -> String?
@@ -10821,23 +10845,11 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # authenticate.
-        def authenticate: () -> String?
-
-        # authenticate-depth.
-        def authenticate_depth: () -> Integer?
-
-        # authenticate-name.
-        def authenticate_name: () -> String?
-
         # bypass-on-client-cert-fail. Default: <tt>disabled</tt>.
         def bypass_on_client_cert_fail: () -> String?
 
         # bypass-on-handshake-alert. Default: <tt>disabled</tt>.
         def bypass_on_handshake_alert: () -> String?
-
-        # ca-file.
-        def ca_file: () -> String?
 
         # cache-size.
         def cache_size: () -> Integer?
@@ -10850,9 +10862,6 @@ module BigIP
 
         # description.
         def description: () -> String?
-
-        # expire-cert-response-control. Default: <tt>drop</tt>.
-        def expire_cert_response_control: () -> String?
 
         # generic-alert. Default: <tt>enabled</tt>.
         def generic_alert: () -> String?
@@ -10878,9 +10887,6 @@ module BigIP
         # passphrase.
         def passphrase: () -> String?
 
-        # peer-cert-mode. Default: <tt>ignore</tt>.
-        def peer_cert_mode: () -> String?
-
         # proxy-ssl. Default: <tt>disabled</tt>.
         def proxy_ssl: () -> String?
 
@@ -10901,9 +10907,6 @@ module BigIP
 
         # secure-renegotiation. Default: <tt>request</tt>.
         def secure_renegotiation: () -> String?
-
-        # server-name.
-        def server_name: () -> String?
 
         # session-mirroring. Default: <tt>disabled</tt>.
         def session_mirroring: () -> String?
@@ -10931,9 +10934,6 @@ module BigIP
 
         # unclean-shutdown.
         def unclean_shutdown: () -> String?
-
-        # untrusted-cert-response-control. Default: <tt>drop</tt>.
-        def untrusted_cert_response_control: () -> String?
       end
 
       # The state of each link of a <tt>ltm/profile/server-ssl</tt>.
@@ -10943,6 +10943,7 @@ module BigIP
         def cipher_group: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::CipherGroup]
         def key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
         def chain: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
       # The changes to one <tt>ltm/profile/server-ssl</tt> in a transaction. Assign a field to set it, and call its
@@ -10980,10 +10981,50 @@ module BigIP
         # Gives <tt>ciphers</tt> its default.
         def clear_ciphers: () -> self
 
+        # Frequency of server authentication.
+        def authenticate=: ((:always | :once | ::BigIP::Model::later) value) -> void
+        # Gives <tt>authenticate</tt> its default.
+        def clear_authenticate: () -> self
+
         # Options.
         def options=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>options</tt> its default.
         def clear_options: () -> self
+
+        # Certificate chain depth.
+        def authenticate_depth=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>authenticate-depth</tt> its default.
+        def clear_authenticate_depth: () -> self
+
+        # Name in the certificate of the server.
+        def authenticate_name=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>authenticate-name</tt> its default.
+        def clear_authenticate_name: () -> self
+
+        # Trusted certificate authorities.
+        def ca_file=: ((::BigIP::Model::Sys::FileSslCert | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>ca-file</tt> its default.
+        def clear_ca_file: () -> self
+
+        # Expired server certificate. Default: <tt>drop</tt>.
+        def expire_cert_response_control=: ((:drop | :ignore | :mask | ::BigIP::Model::later) value) -> void
+        # Gives <tt>expire-cert-response-control</tt> its default.
+        def clear_expire_cert_response_control: () -> self
+
+        # Server certificate. Default: <tt>ignore</tt>.
+        def peer_cert_mode=: ((:ignore | :require | ::BigIP::Model::later) value) -> void
+        # Gives <tt>peer-cert-mode</tt> its default.
+        def clear_peer_cert_mode: () -> self
+
+        # Server name.
+        def server_name=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>server-name</tt> its default.
+        def clear_server_name: () -> self
+
+        # Untrusted server certificate. Default: <tt>drop</tt>.
+        def untrusted_cert_response_control=: ((:drop | :ignore | :mask | ::BigIP::Model::later) value) -> void
+        # Gives <tt>untrusted-cert-response-control</tt> its default.
+        def clear_untrusted_cert_response_control: () -> self
 
         # alert-timeout.
         def alert_timeout=: ((String | ::BigIP::Model::later) value) -> void
@@ -11000,21 +11041,6 @@ module BigIP
         # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
-        # authenticate.
-        def authenticate=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>authenticate</tt> its default.
-        def clear_authenticate: () -> self
-
-        # authenticate-depth.
-        def authenticate_depth=: ((Integer | ::BigIP::Model::later) value) -> void
-        # Gives <tt>authenticate-depth</tt> its default.
-        def clear_authenticate_depth: () -> self
-
-        # authenticate-name.
-        def authenticate_name=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>authenticate-name</tt> its default.
-        def clear_authenticate_name: () -> self
-
         # bypass-on-client-cert-fail. Default: <tt>disabled</tt>.
         def bypass_on_client_cert_fail=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>bypass-on-client-cert-fail</tt> its default.
@@ -11024,11 +11050,6 @@ module BigIP
         def bypass_on_handshake_alert=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>bypass-on-handshake-alert</tt> its default.
         def clear_bypass_on_handshake_alert: () -> self
-
-        # ca-file.
-        def ca_file=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>ca-file</tt> its default.
-        def clear_ca_file: () -> self
 
         # cache-size.
         def cache_size=: ((Integer | ::BigIP::Model::later) value) -> void
@@ -11049,11 +11070,6 @@ module BigIP
         def description=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>description</tt> its default.
         def clear_description: () -> self
-
-        # expire-cert-response-control. Default: <tt>drop</tt>.
-        def expire_cert_response_control=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>expire-cert-response-control</tt> its default.
-        def clear_expire_cert_response_control: () -> self
 
         # generic-alert. Default: <tt>enabled</tt>.
         def generic_alert=: ((String | ::BigIP::Model::later) value) -> void
@@ -11095,11 +11111,6 @@ module BigIP
         # Gives <tt>passphrase</tt> its default.
         def clear_passphrase: () -> self
 
-        # peer-cert-mode. Default: <tt>ignore</tt>.
-        def peer_cert_mode=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>peer-cert-mode</tt> its default.
-        def clear_peer_cert_mode: () -> self
-
         # proxy-ssl. Default: <tt>disabled</tt>.
         def proxy_ssl=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>proxy-ssl</tt> its default.
@@ -11134,11 +11145,6 @@ module BigIP
         def secure_renegotiation=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>secure-renegotiation</tt> its default.
         def clear_secure_renegotiation: () -> self
-
-        # server-name.
-        def server_name=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>server-name</tt> its default.
-        def clear_server_name: () -> self
 
         # session-mirroring. Default: <tt>disabled</tt>.
         def session_mirroring=: ((String | ::BigIP::Model::later) value) -> void
@@ -11184,11 +11190,6 @@ module BigIP
         def unclean_shutdown=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>unclean-shutdown</tt> its default.
         def clear_unclean_shutdown: () -> self
-
-        # untrusted-cert-response-control. Default: <tt>drop</tt>.
-        def untrusted_cert_response_control=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>untrusted-cert-response-control</tt> its default.
-        def clear_untrusted_cert_response_control: () -> self
       end
 
       # ltm/profile/service.

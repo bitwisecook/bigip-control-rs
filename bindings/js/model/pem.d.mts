@@ -16,7 +16,9 @@ import type * as $gtm from "./gtm.mjs";
  *
  * Kind `pem`. Access: refer.
  */
-export class Pem extends $kinds.KindObject<"pem"> {
+export class Pem extends $kinds.KindObject<
+  "pem"
+> {
   static readonly KIND: "pem";
   static readonly ACCESS: "refer";
 }
@@ -26,8 +28,9 @@ export class Pem extends $kinds.KindObject<"pem"> {
  *
  * Kind `pem/forwarding-endpoint`. Access: read.
  */
-export class ForwardingEndpoint
-  extends $kinds.KindObject<"pem/forwarding-endpoint"> {
+export class ForwardingEndpoint extends $kinds.KindObject<
+  "pem/forwarding-endpoint"
+> {
   static readonly KIND: "pem/forwarding-endpoint";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -55,8 +58,9 @@ export class ForwardingEndpoint
  *
  * Kind `pem/global-settings/analytics`. Access: read.
  */
-export class GlobalSettingsAnalytics
-  extends $kinds.KindObject<"pem/global-settings/analytics"> {
+export class GlobalSettingsAnalytics extends $kinds.KindObject<
+  "pem/global-settings/analytics"
+> {
   static readonly KIND: "pem/global-settings/analytics";
   static readonly ACCESS: "read";
   /** mode. Default: `disabled`. */
@@ -70,8 +74,9 @@ export class GlobalSettingsAnalytics
  *
  * Kind `pem/global-settings/gx`. Access: refer.
  */
-export class GlobalSettingsGx
-  extends $kinds.KindObject<"pem/global-settings/gx"> {
+export class GlobalSettingsGx extends $kinds.KindObject<
+  "pem/global-settings/gx"
+> {
   static readonly KIND: "pem/global-settings/gx";
   static readonly ACCESS: "refer";
 }
@@ -81,8 +86,9 @@ export class GlobalSettingsGx
  *
  * Kind `pem/global-settings/hsl-flow`. Access: refer.
  */
-export class GlobalSettingsHslFlow
-  extends $kinds.KindObject<"pem/global-settings/hsl-flow"> {
+export class GlobalSettingsHslFlow extends $kinds.KindObject<
+  "pem/global-settings/hsl-flow"
+> {
   static readonly KIND: "pem/global-settings/hsl-flow";
   static readonly ACCESS: "refer";
 }
@@ -92,8 +98,9 @@ export class GlobalSettingsHslFlow
  *
  * Kind `pem/global-settings/hsl-report`. Access: refer.
  */
-export class GlobalSettingsHslReport
-  extends $kinds.KindObject<"pem/global-settings/hsl-report"> {
+export class GlobalSettingsHslReport extends $kinds.KindObject<
+  "pem/global-settings/hsl-report"
+> {
   static readonly KIND: "pem/global-settings/hsl-report";
   static readonly ACCESS: "refer";
 }
@@ -103,8 +110,9 @@ export class GlobalSettingsHslReport
  *
  * Kind `pem/global-settings/insert-content`. Access: read.
  */
-export class GlobalSettingsInsertContent
-  extends $kinds.KindObject<"pem/global-settings/insert-content"> {
+export class GlobalSettingsInsertContent extends $kinds.KindObject<
+  "pem/global-settings/insert-content"
+> {
   static readonly KIND: "pem/global-settings/insert-content";
   static readonly ACCESS: "read";
   /** max-duration. Default: `86400`. */
@@ -116,8 +124,9 @@ export class GlobalSettingsInsertContent
  *
  * Kind `pem/global-settings/policy`. Access: refer.
  */
-export class GlobalSettingsPolicy
-  extends $kinds.KindObject<"pem/global-settings/policy"> {
+export class GlobalSettingsPolicy extends $kinds.KindObject<
+  "pem/global-settings/policy"
+> {
   static readonly KIND: "pem/global-settings/policy";
   static readonly ACCESS: "refer";
 }
@@ -127,8 +136,9 @@ export class GlobalSettingsPolicy
  *
  * Kind `pem/global-settings/quota-mgmt`. Access: read.
  */
-export class GlobalSettingsQuotaMgmt
-  extends $kinds.KindObject<"pem/global-settings/quota-mgmt"> {
+export class GlobalSettingsQuotaMgmt extends $kinds.KindObject<
+  "pem/global-settings/quota-mgmt"
+> {
   static readonly KIND: "pem/global-settings/quota-mgmt";
   static readonly ACCESS: "read";
   /** default-rating-group. */
@@ -144,8 +154,9 @@ export class GlobalSettingsQuotaMgmt
  *
  * Kind `pem/global-settings/session-mgmt-attributes`. Access: read.
  */
-export class GlobalSettingsSessionMgmtAttributes
-  extends $kinds.KindObject<"pem/global-settings/session-mgmt-attributes"> {
+export class GlobalSettingsSessionMgmtAttributes extends $kinds.KindObject<
+  "pem/global-settings/session-mgmt-attributes"
+> {
   static readonly KIND: "pem/global-settings/session-mgmt-attributes";
   static readonly ACCESS: "read";
   /** clear-on-nas-reboot. Default: `disabled`. */
@@ -159,8 +170,9 @@ export class GlobalSettingsSessionMgmtAttributes
  *
  * Kind `pem/global-settings/subscriber-activity-log`. Access: read.
  */
-export class GlobalSettingsSubscriberActivityLog
-  extends $kinds.KindObject<"pem/global-settings/subscriber-activity-log"> {
+export class GlobalSettingsSubscriberActivityLog extends $kinds.KindObject<
+  "pem/global-settings/subscriber-activity-log"
+> {
   static readonly KIND: "pem/global-settings/subscriber-activity-log";
   static readonly ACCESS: "read";
   /** tm-name. */
@@ -176,8 +188,9 @@ export class GlobalSettingsSubscriberActivityLog
  *
  * Kind `pem/interception-endpoint`. Access: read.
  */
-export class InterceptionEndpoint
-  extends $kinds.KindObject<"pem/interception-endpoint"> {
+export class InterceptionEndpoint extends $kinds.KindObject<
+  "pem/interception-endpoint"
+> {
   static readonly KIND: "pem/interception-endpoint";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -195,7 +208,9 @@ export class InterceptionEndpoint
  *
  * Kind `pem/irule`. Access: read.
  */
-export class Irule extends $kinds.KindObject<"pem/irule"> {
+export class Irule extends $kinds.KindObject<
+  "pem/irule"
+> {
   static readonly KIND: "pem/irule";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -213,7 +228,9 @@ export class Irule extends $kinds.KindObject<"pem/irule"> {
  *
  * Kind `pem/listener`. Access: read.
  */
-export class Listener extends $kinds.KindObject<"pem/listener"> {
+export class Listener extends $kinds.KindObject<
+  "pem/listener"
+> {
   static readonly KIND: "pem/listener";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -235,7 +252,9 @@ export class Listener extends $kinds.KindObject<"pem/listener"> {
  *
  * Kind `pem/policy`. Access: read.
  */
-export class Policy extends $kinds.KindObject<"pem/policy"> {
+export class Policy extends $kinds.KindObject<
+  "pem/policy"
+> {
   static readonly KIND: "pem/policy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -257,7 +276,9 @@ export class Policy extends $kinds.KindObject<"pem/policy"> {
  *
  * Kind `pem/policy/rules`. Access: read.
  */
-export class PolicyRule extends $kinds.KindObject<"pem/policy/rules"> {
+export class PolicyRule extends $kinds.KindObject<
+  "pem/policy/rules"
+> {
   static readonly KIND: "pem/policy/rules";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -301,8 +322,9 @@ export class PolicyRule extends $kinds.KindObject<"pem/policy/rules"> {
  *
  * Kind `pem/policy/rules/flow-info-filters`. Access: read.
  */
-export class PolicyRuleFlowInfoFilter
-  extends $kinds.KindObject<"pem/policy/rules/flow-info-filters"> {
+export class PolicyRuleFlowInfoFilter extends $kinds.KindObject<
+  "pem/policy/rules/flow-info-filters"
+> {
   static readonly KIND: "pem/policy/rules/flow-info-filters";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -334,8 +356,9 @@ export class PolicyRuleFlowInfoFilter
  *
  * Kind `pem/profile/diameter-endpoint`. Access: read.
  */
-export class ProfileDiameterEndpoint
-  extends $kinds.KindObject<"pem/profile/diameter-endpoint"> {
+export class ProfileDiameterEndpoint extends $kinds.KindObject<
+  "pem/profile/diameter-endpoint"
+> {
   static readonly KIND: "pem/profile/diameter-endpoint";
   static readonly ACCESS: "read";
   /** defaults-from. */
@@ -369,8 +392,9 @@ export class ProfileDiameterEndpoint
  *
  * Kind `pem/profile/radius-aaa`. Access: read.
  */
-export class ProfileRadiusAaa
-  extends $kinds.KindObject<"pem/profile/radius-aaa"> {
+export class ProfileRadiusAaa extends $kinds.KindObject<
+  "pem/profile/radius-aaa"
+> {
   static readonly KIND: "pem/profile/radius-aaa";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -404,7 +428,9 @@ export class ProfileRadiusAaa
  *
  * Kind `pem/profile/spm`. Access: read.
  */
-export class ProfileSpm extends $kinds.KindObject<"pem/profile/spm"> {
+export class ProfileSpm extends $kinds.KindObject<
+  "pem/profile/spm"
+> {
   static readonly KIND: "pem/profile/spm";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -432,8 +458,9 @@ export class ProfileSpm extends $kinds.KindObject<"pem/profile/spm"> {
  *
  * Kind `pem/profile/subscriber-mgmt`. Access: read.
  */
-export class ProfileSubscriberMgmt
-  extends $kinds.KindObject<"pem/profile/subscriber-mgmt"> {
+export class ProfileSubscriberMgmt extends $kinds.KindObject<
+  "pem/profile/subscriber-mgmt"
+> {
   static readonly KIND: "pem/profile/subscriber-mgmt";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -455,8 +482,9 @@ export class ProfileSubscriberMgmt
  *
  * Kind `pem/protocol/diameter-avp`. Access: read.
  */
-export class ProtocolDiameterAvp
-  extends $kinds.KindObject<"pem/protocol/diameter-avp"> {
+export class ProtocolDiameterAvp extends $kinds.KindObject<
+  "pem/protocol/diameter-avp"
+> {
   static readonly KIND: "pem/protocol/diameter-avp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -482,8 +510,9 @@ export class ProtocolDiameterAvp
  *
  * Kind `pem/protocol/profile/diameter`. Access: refer.
  */
-export class ProtocolProfileDiameter
-  extends $kinds.KindObject<"pem/protocol/profile/diameter"> {
+export class ProtocolProfileDiameter extends $kinds.KindObject<
+  "pem/protocol/profile/diameter"
+> {
   static readonly KIND: "pem/protocol/profile/diameter";
   static readonly ACCESS: "refer";
 }
@@ -493,8 +522,9 @@ export class ProtocolProfileDiameter
  *
  * Kind `pem/protocol/profile/gx`. Access: read.
  */
-export class ProtocolProfileGx
-  extends $kinds.KindObject<"pem/protocol/profile/gx"> {
+export class ProtocolProfileGx extends $kinds.KindObject<
+  "pem/protocol/profile/gx"
+> {
   static readonly KIND: "pem/protocol/profile/gx";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -510,8 +540,9 @@ export class ProtocolProfileGx
  *
  * Kind `pem/protocol/profile/radius`. Access: read.
  */
-export class ProtocolProfileRadius
-  extends $kinds.KindObject<"pem/protocol/profile/radius"> {
+export class ProtocolProfileRadius extends $kinds.KindObject<
+  "pem/protocol/profile/radius"
+> {
   static readonly KIND: "pem/protocol/profile/radius";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -529,8 +560,9 @@ export class ProtocolProfileRadius
  *
  * Kind `pem/protocol/radius-avp`. Access: read.
  */
-export class ProtocolRadiusAvp
-  extends $kinds.KindObject<"pem/protocol/radius-avp"> {
+export class ProtocolRadiusAvp extends $kinds.KindObject<
+  "pem/protocol/radius-avp"
+> {
   static readonly KIND: "pem/protocol/radius-avp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -558,8 +590,9 @@ export class ProtocolRadiusAvp
  *
  * Kind `pem/quota-mgmt/rating-group`. Access: read.
  */
-export class QuotaMgmtRatingGroup
-  extends $kinds.KindObject<"pem/quota-mgmt/rating-group"> {
+export class QuotaMgmtRatingGroup extends $kinds.KindObject<
+  "pem/quota-mgmt/rating-group"
+> {
   static readonly KIND: "pem/quota-mgmt/rating-group";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -589,8 +622,9 @@ export class QuotaMgmtRatingGroup
  *
  * Kind `pem/reporting/format-script`. Access: read.
  */
-export class ReportingFormatScript
-  extends $kinds.KindObject<"pem/reporting/format-script"> {
+export class ReportingFormatScript extends $kinds.KindObject<
+  "pem/reporting/format-script"
+> {
   static readonly KIND: "pem/reporting/format-script";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -608,8 +642,9 @@ export class ReportingFormatScript
  *
  * Kind `pem/service-chain-endpoint`. Access: read.
  */
-export class ServiceChainEndpoint
-  extends $kinds.KindObject<"pem/service-chain-endpoint"> {
+export class ServiceChainEndpoint extends $kinds.KindObject<
+  "pem/service-chain-endpoint"
+> {
   static readonly KIND: "pem/service-chain-endpoint";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -623,7 +658,9 @@ export class ServiceChainEndpoint
  *
  * Kind `pem/sessiondb`. Access: read.
  */
-export class Sessiondb extends $kinds.KindObject<"pem/sessiondb"> {
+export class Sessiondb extends $kinds.KindObject<
+  "pem/sessiondb"
+> {
   static readonly KIND: "pem/sessiondb";
   static readonly ACCESS: "read";
   /** attr. */
@@ -675,8 +712,9 @@ export class Sessiondb extends $kinds.KindObject<"pem/sessiondb"> {
  *
  * Kind `pem/sfc/metadata-format`. Access: manage.
  */
-export class SfcMetadataFormat
-  extends $kinds.KindObject<"pem/sfc/metadata-format"> {
+export class SfcMetadataFormat extends $kinds.KindObject<
+  "pem/sfc/metadata-format"
+> {
   static readonly KIND: "pem/sfc/metadata-format";
   static readonly ACCESS: "manage";
   /** Description. */
@@ -713,7 +751,9 @@ export class SfcMetadataFormatEdit extends $kinds.KindEdit<
  *
  * Kind `pem/stats/action`. Access: refer.
  */
-export class StatsAction extends $kinds.KindObject<"pem/stats/action"> {
+export class StatsAction extends $kinds.KindObject<
+  "pem/stats/action"
+> {
   static readonly KIND: "pem/stats/action";
   static readonly ACCESS: "refer";
 }
@@ -723,7 +763,9 @@ export class StatsAction extends $kinds.KindObject<"pem/stats/action"> {
  *
  * Kind `pem/stats/dtos`. Access: refer.
  */
-export class StatsDtos extends $kinds.KindObject<"pem/stats/dtos"> {
+export class StatsDtos extends $kinds.KindObject<
+  "pem/stats/dtos"
+> {
   static readonly KIND: "pem/stats/dtos";
   static readonly ACCESS: "refer";
 }
@@ -733,7 +775,9 @@ export class StatsDtos extends $kinds.KindObject<"pem/stats/dtos"> {
  *
  * Kind `pem/stats/gx`. Access: refer.
  */
-export class StatsGx extends $kinds.KindObject<"pem/stats/gx"> {
+export class StatsGx extends $kinds.KindObject<
+  "pem/stats/gx"
+> {
   static readonly KIND: "pem/stats/gx";
   static readonly ACCESS: "refer";
 }
@@ -743,7 +787,9 @@ export class StatsGx extends $kinds.KindObject<"pem/stats/gx"> {
  *
  * Kind `pem/stats/gy`. Access: refer.
  */
-export class StatsGy extends $kinds.KindObject<"pem/stats/gy"> {
+export class StatsGy extends $kinds.KindObject<
+  "pem/stats/gy"
+> {
   static readonly KIND: "pem/stats/gy";
   static readonly ACCESS: "refer";
 }
@@ -753,7 +799,9 @@ export class StatsGy extends $kinds.KindObject<"pem/stats/gy"> {
  *
  * Kind `pem/stats/hsl`. Access: refer.
  */
-export class StatsHsl extends $kinds.KindObject<"pem/stats/hsl"> {
+export class StatsHsl extends $kinds.KindObject<
+  "pem/stats/hsl"
+> {
   static readonly KIND: "pem/stats/hsl";
   static readonly ACCESS: "refer";
 }
@@ -763,8 +811,9 @@ export class StatsHsl extends $kinds.KindObject<"pem/stats/hsl"> {
  *
  * Kind `pem/stats/hudnode-opt`. Access: refer.
  */
-export class StatsHudnodeOpt
-  extends $kinds.KindObject<"pem/stats/hudnode-opt"> {
+export class StatsHudnodeOpt extends $kinds.KindObject<
+  "pem/stats/hudnode-opt"
+> {
   static readonly KIND: "pem/stats/hudnode-opt";
   static readonly ACCESS: "refer";
 }
@@ -774,8 +823,9 @@ export class StatsHudnodeOpt
  *
  * Kind `pem/stats/multiple-ip`. Access: refer.
  */
-export class StatsMultipleIp
-  extends $kinds.KindObject<"pem/stats/multiple-ip"> {
+export class StatsMultipleIp extends $kinds.KindObject<
+  "pem/stats/multiple-ip"
+> {
   static readonly KIND: "pem/stats/multiple-ip";
   static readonly ACCESS: "refer";
 }
@@ -785,8 +835,9 @@ export class StatsMultipleIp
  *
  * Kind `pem/stats/persistence`. Access: refer.
  */
-export class StatsPersistence
-  extends $kinds.KindObject<"pem/stats/persistence"> {
+export class StatsPersistence extends $kinds.KindObject<
+  "pem/stats/persistence"
+> {
   static readonly KIND: "pem/stats/persistence";
   static readonly ACCESS: "refer";
 }
@@ -796,7 +847,9 @@ export class StatsPersistence
  *
  * Kind `pem/stats/radius`. Access: refer.
  */
-export class StatsRadius extends $kinds.KindObject<"pem/stats/radius"> {
+export class StatsRadius extends $kinds.KindObject<
+  "pem/stats/radius"
+> {
   static readonly KIND: "pem/stats/radius";
   static readonly ACCESS: "refer";
 }
@@ -806,7 +859,9 @@ export class StatsRadius extends $kinds.KindObject<"pem/stats/radius"> {
  *
  * Kind `pem/stats/sd`. Access: refer.
  */
-export class StatsSd extends $kinds.KindObject<"pem/stats/sd"> {
+export class StatsSd extends $kinds.KindObject<
+  "pem/stats/sd"
+> {
   static readonly KIND: "pem/stats/sd";
   static readonly ACCESS: "refer";
 }
@@ -816,7 +871,9 @@ export class StatsSd extends $kinds.KindObject<"pem/stats/sd"> {
  *
  * Kind `pem/stats/subscriber`. Access: refer.
  */
-export class StatsSubscriber extends $kinds.KindObject<"pem/stats/subscriber"> {
+export class StatsSubscriber extends $kinds.KindObject<
+  "pem/stats/subscriber"
+> {
   static readonly KIND: "pem/stats/subscriber";
   static readonly ACCESS: "refer";
 }
@@ -826,7 +883,9 @@ export class StatsSubscriber extends $kinds.KindObject<"pem/stats/subscriber"> {
  *
  * Kind `pem/stats/tethering`. Access: refer.
  */
-export class StatsTethering extends $kinds.KindObject<"pem/stats/tethering"> {
+export class StatsTethering extends $kinds.KindObject<
+  "pem/stats/tethering"
+> {
   static readonly KIND: "pem/stats/tethering";
   static readonly ACCESS: "refer";
 }
@@ -836,7 +895,9 @@ export class StatsTethering extends $kinds.KindObject<"pem/stats/tethering"> {
  *
  * Kind `pem/subscriber`. Access: read.
  */
-export class Subscriber extends $kinds.KindObject<"pem/subscriber"> {
+export class Subscriber extends $kinds.KindObject<
+  "pem/subscriber"
+> {
   static readonly KIND: "pem/subscriber";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -856,8 +917,9 @@ export class Subscriber extends $kinds.KindObject<"pem/subscriber"> {
  *
  * Kind `pem/subscriber-attribute`. Access: read.
  */
-export class SubscriberAttribute
-  extends $kinds.KindObject<"pem/subscriber-attribute"> {
+export class SubscriberAttribute extends $kinds.KindObject<
+  "pem/subscriber-attribute"
+> {
   static readonly KIND: "pem/subscriber-attribute";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -879,7 +941,9 @@ export class SubscriberAttribute
  *
  * Kind `pem/subscribers`. Access: refer.
  */
-export class Subscribers extends $kinds.KindObject<"pem/subscribers"> {
+export class Subscribers extends $kinds.KindObject<
+  "pem/subscribers"
+> {
   static readonly KIND: "pem/subscribers";
   static readonly ACCESS: "refer";
 }

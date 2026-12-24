@@ -16,7 +16,9 @@ import type * as $net from "./net.mjs";
  *
  * Kind `vcmp`. Access: refer.
  */
-export class Vcmp extends $kinds.KindObject<"vcmp"> {
+export class Vcmp extends $kinds.KindObject<
+  "vcmp"
+> {
   static readonly KIND: "vcmp";
   static readonly ACCESS: "refer";
 }
@@ -26,7 +28,9 @@ export class Vcmp extends $kinds.KindObject<"vcmp"> {
  *
  * Kind `vcmp/global`. Access: refer.
  */
-export class Global extends $kinds.KindObject<"vcmp/global"> {
+export class Global extends $kinds.KindObject<
+  "vcmp/global"
+> {
   static readonly KIND: "vcmp/global";
   static readonly ACCESS: "refer";
 }
@@ -36,7 +40,9 @@ export class Global extends $kinds.KindObject<"vcmp/global"> {
  *
  * Kind `vcmp/guest`. Access: read.
  */
-export class Guest extends $kinds.KindObject<"vcmp/guest"> {
+export class Guest extends $kinds.KindObject<
+  "vcmp/guest"
+> {
   static readonly KIND: "vcmp/guest";
   static readonly ACCESS: "read";
   /** allowed-slots. */
@@ -86,7 +92,9 @@ export class Guest extends $kinds.KindObject<"vcmp/guest"> {
  *
  * Kind `vcmp/health/ha-status`. Access: refer.
  */
-export class HealthHaStatus extends $kinds.KindObject<"vcmp/health/ha-status"> {
+export class HealthHaStatus extends $kinds.KindObject<
+  "vcmp/health/ha-status"
+> {
   static readonly KIND: "vcmp/health/ha-status";
   static readonly ACCESS: "refer";
 }
@@ -96,8 +104,9 @@ export class HealthHaStatus extends $kinds.KindObject<"vcmp/health/ha-status"> {
  *
  * Kind `vcmp/health/module-provision`. Access: refer.
  */
-export class HealthModuleProvision
-  extends $kinds.KindObject<"vcmp/health/module-provision"> {
+export class HealthModuleProvision extends $kinds.KindObject<
+  "vcmp/health/module-provision"
+> {
   static readonly KIND: "vcmp/health/module-provision";
   static readonly ACCESS: "refer";
 }
@@ -107,7 +116,9 @@ export class HealthModuleProvision
  *
  * Kind `vcmp/health/prompt`. Access: refer.
  */
-export class HealthPrompt extends $kinds.KindObject<"vcmp/health/prompt"> {
+export class HealthPrompt extends $kinds.KindObject<
+  "vcmp/health/prompt"
+> {
   static readonly KIND: "vcmp/health/prompt";
   static readonly ACCESS: "refer";
 }
@@ -117,7 +128,9 @@ export class HealthPrompt extends $kinds.KindObject<"vcmp/health/prompt"> {
  *
  * Kind `vcmp/health/software`. Access: refer.
  */
-export class HealthSoftware extends $kinds.KindObject<"vcmp/health/software"> {
+export class HealthSoftware extends $kinds.KindObject<
+  "vcmp/health/software"
+> {
   static readonly KIND: "vcmp/health/software";
   static readonly ACCESS: "refer";
 }
@@ -127,7 +140,9 @@ export class HealthSoftware extends $kinds.KindObject<"vcmp/health/software"> {
  *
  * Kind `vcmp/traffic-profile`. Access: read.
  */
-export class TrafficProfile extends $kinds.KindObject<"vcmp/traffic-profile"> {
+export class TrafficProfile extends $kinds.KindObject<
+  "vcmp/traffic-profile"
+> {
   static readonly KIND: "vcmp/traffic-profile";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -141,7 +156,9 @@ export class TrafficProfile extends $kinds.KindObject<"vcmp/traffic-profile"> {
  *
  * Kind `vcmp/virtual-disk`. Access: read.
  */
-export class VirtualDisk extends $kinds.KindObject<"vcmp/virtual-disk"> {
+export class VirtualDisk extends $kinds.KindObject<
+  "vcmp/virtual-disk"
+> {
   static readonly KIND: "vcmp/virtual-disk";
   static readonly ACCESS: "read";
   /** operating-system. Default: `unknown`. */
@@ -153,8 +170,9 @@ export class VirtualDisk extends $kinds.KindObject<"vcmp/virtual-disk"> {
  *
  * Kind `vcmp/virtual-disk-template`. Access: read.
  */
-export class VirtualDiskTemplate
-  extends $kinds.KindObject<"vcmp/virtual-disk-template"> {
+export class VirtualDiskTemplate extends $kinds.KindObject<
+  "vcmp/virtual-disk-template"
+> {
   static readonly KIND: "vcmp/virtual-disk-template";
   static readonly ACCESS: "read";
   /** iso-version. */

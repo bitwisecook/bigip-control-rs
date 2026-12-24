@@ -565,6 +565,31 @@ impl Device {
         self.state().access.insert(name.into(), active);
     }
 
+    /// Adds a firewall policy that is in effect. Each rule accepts the
+    /// addresses of one list, as (rule, list).
+    pub fn add_firewall_policy(&self, name: &str, rules: &[(&str, &str)]) {
+        let rules = rules.iter().map(|(rule, list)| {
+            let facts = firewall::Rule {
+                action: "accept".into(),
+                lists: vec![(*list).into()],
+            };
+            ((*rule).to_owned(), facts)
+        });
+        let rules: BTreeMap<_, _> = rules.collect();
+        let firewall = &mut self.state().firewall;
+        firewall.stored.insert(name.into(), rules.clone());
+        firewall.enforced.insert(name.into(), rules);
+    }
+
+    /// The address lists in effect for a rule of a firewall policy.
+    #[must_use]
+    pub fn enforced_lists(&self, policy: &str, rule: &str) -> Vec<String> {
+        let state = self.state();
+        let rules = state.firewall.enforced.get(policy);
+        let rule = rules.and_then(|rules| rules.get(rule));
+        rule.map_or_else(Vec::new, |rule| rule.lists.clone())
+    }
+
     /// Adds a virtual server with these profiles.
     pub fn add_virtual(&self, name: &str, profiles: &[&str]) {
         let profiles = profiles.iter().map(|p| (*p).to_owned()).collect();
@@ -1945,7 +1970,8 @@ impl State {
         let refused = commands
             .iter()
             .find_map(|(method, path, body)| self.apply(method, path, body).err())
-            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)));
+            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)))
+            .or_else(|| traffic::pool_in_use(self, &saved.1).map(|text| (400, text)));
         self.drafts_written = None;
         if let Some((status, text)) = refused {
             (
@@ -2464,7 +2490,12 @@ fn tmsh_group_line(
             "01020066:3: The requested value list ({full}) already exists in partition {partition}."
         )),
         ("create", _) => {
-            let (_, records) = tmsh_records(line);
+            // The settings of a new object can be in a block of their own.
+            let flat = line.split_once(" { type ").and_then(|(head, rest)| {
+                let rest = rest.trim_end().strip_suffix('}')?;
+                Some(format!("{head} type {rest}"))
+            });
+            let (_, records) = tmsh_records(flat.as_deref().unwrap_or(line));
             state.data_groups.insert(full, (records, generation));
             Ok(())
         }
@@ -2738,6 +2769,7 @@ impl Device {
         }
         state.drafts_written = None;
         failure = failure.or_else(|| policy::settle_waf(&mut state).err());
+        failure = failure.or_else(|| traffic::pool_in_use(&state, &saved.1));
         if submitted && failure.is_none() {
             state.commits += 1;
         } else {

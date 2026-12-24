@@ -1,13 +1,24 @@
 // SPDX-License-Identifier: MIT
 
-// Reads a pool and writes a secret through a driver that uses `fetch`.
+// Use your own HTTP client with the library: read a pool, and write the password of a monitor.
+//
+// The program changes the device. This example uses fetch, and any other client can take its place. It needs
+// BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, BIGIP_JOURNAL and SHOP_CHECKOUT_PROBE in the environment.
+//
+//     node driver.mjs /Common/backend /Common/probe checkout-probe
 
-import { Adaptor, BigipError, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken } from "bigip-control";
+import {
+  Adaptor, BigipError, Connection, EnvSecretResolver, Exchange, RestDriver, SecretToken,
+} from "bigip-control";
+import { MonitorHttp, Pool } from "bigip-control/model/ltm";
 
-// A driver for one device. The client does not follow a redirect.
-function fetchDriver({ origin, username, password }) {
+/** An exchange sends one request and gives its answer. The library makes the request and checks the answer. */
+function fetchExchange({ origin, username, password }) {
   const authorization = `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`;
   const management = new URL(origin);
+
+  // Send each request one time, with a time limit. The library decides if a second try is safe.
+  // Refuse a redirect and another address, because a request can have a secret in its body.
   return new Exchange(({ method, target, headers, body }) => {
     const url = new URL(target, management);
     if (url.origin !== management.origin) throw new Error("request is outside the management origin");
@@ -18,6 +29,7 @@ function fetchDriver({ origin, username, password }) {
   }, { verifiesTls: true });
 }
 
+// This variable stops the verification of TLS certificates in Node.js. The secret must not go to an unknown server.
 if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") {
   throw new Error("TLS verification is required");
 }
@@ -26,29 +38,39 @@ const [pool, monitor, secret] = process.argv.slice(2);
 const { BIGIP_HOST: host, BIGIP_USERNAME: username, BIGIP_PASSWORD: password, BIGIP_REST_PORT: port = "443",
   BIGIP_JOURNAL: journal } = process.env;
 if (secret === undefined || !host || !username || password === undefined || !journal) {
-  throw new Error("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, BIGIP_JOURNAL, and the pool, HTTP monitor and secret");
+  throw new Error("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, BIGIP_JOURNAL, "
+    + "and the pool, HTTP monitor and secret");
 }
+
+// Give the exchange to the REST driver. The other steps are the same as with the HTTP client of the library.
 const endpoint = host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
-const exchange = fetchDriver({ origin: `https://${endpoint}:${port}`, username, password });
+const exchange = fetchExchange({ origin: `https://${endpoint}:${port}`, username, password });
 const driver = new RestDriver(Connection.exchange(exchange).withAccount(username));
-const appliance = await Adaptor.open({ site: driver }, { journal, secrets: new EnvSecretResolver("SHOP_") });
+
+// Open the device. The journal records each change, and the resolver finds the secret in the environment.
+const adaptor = await Adaptor.open({ site: driver }, { journal, secrets: new EnvSecretResolver("SHOP_") });
 try {
-  const device = appliance.device("site");
-  const poolKey = device.key("ltm/pool", pool);
-  const view = await device.load({ keys: [poolKey] });
-  const backend = view.get(poolKey);
-  if (!backend || backend.presence !== "present") throw new Error(`pool ${pool} is unavailable`);
-  console.log(`${pool} has ${backend.parts.size} members`);
+  const device = adaptor.device("site");
+
+  // Read the pool with its members, and show how many it has.
+  const key = Pool.keyOf(device, pool);
+  const backend = Pool.find(await device.load({ keys: [key] }), key);
+  if (backend?.observation.presence !== "present") throw new Error(`pool ${pool} is unavailable`);
+  console.log(`${pool} has ${backend.members.size} members`);
+
+  // Write the password of the monitor. The transaction has only the name of the secret.
+  // BIG-IP does not show the old password, so the library cannot put it back. Accept that before the commit.
   const transaction = device.transaction();
-  transaction.secret(device.key("ltm/monitor/http", monitor), ["password"], new SecretToken(secret));
+  transaction.secret(MonitorHttp.keyOf(device, monitor), ["password"], new SecretToken(secret));
   transaction.acceptIrreversible();
   const outcome = await transaction.commit();
   console.log(`password of ltm monitor http ${monitor}: ${outcome.committed ? "committed" : "unchanged"}`);
 } catch (error) {
-  // A callback cause may repeat protected input, so it stays out of the report.
+  // Show only the code. The cause of an error can have a part of a request.
   if (!(error instanceof BigipError)) throw error;
   console.error(`${error.code}: the checked operation failed`);
   process.exitCode = 1;
 } finally {
-  await appliance.close();
+  // Close the adaptor, also after an error. The library then ends its session on the device.
+  await adaptor.close();
 }

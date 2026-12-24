@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `wom`. Access: refer.
  */
-export class Wom extends $kinds.KindObject<"wom"> {
+export class Wom extends $kinds.KindObject<
+  "wom"
+> {
   static readonly KIND: "wom";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +27,9 @@ export class Wom extends $kinds.KindObject<"wom"> {
  *
  * Kind `wom/advertised-route`. Access: read.
  */
-export class AdvertisedRoute extends $kinds.KindObject<"wom/advertised-route"> {
+export class AdvertisedRoute extends $kinds.KindObject<
+  "wom/advertised-route"
+> {
   static readonly KIND: "wom/advertised-route";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -49,7 +53,9 @@ export class AdvertisedRoute extends $kinds.KindObject<"wom/advertised-route"> {
  *
  * Kind `wom/deduplication`. Access: read.
  */
-export class Deduplication extends $kinds.KindObject<"wom/deduplication"> {
+export class Deduplication extends $kinds.KindObject<
+  "wom/deduplication"
+> {
   static readonly KIND: "wom/deduplication";
   static readonly ACCESS: "read";
   /** active-codec. Default: `sdd-v2`. */
@@ -75,7 +81,9 @@ export class Deduplication extends $kinds.KindObject<"wom/deduplication"> {
  *
  * Kind `wom/diagnose-conn`. Access: refer.
  */
-export class DiagnoseConn extends $kinds.KindObject<"wom/diagnose-conn"> {
+export class DiagnoseConn extends $kinds.KindObject<
+  "wom/diagnose-conn"
+> {
   static readonly KIND: "wom/diagnose-conn";
   static readonly ACCESS: "refer";
 }
@@ -85,8 +93,9 @@ export class DiagnoseConn extends $kinds.KindObject<"wom/diagnose-conn"> {
  *
  * Kind `wom/endpoint-discovery`. Access: read.
  */
-export class EndpointDiscovery
-  extends $kinds.KindObject<"wom/endpoint-discovery"> {
+export class EndpointDiscovery extends $kinds.KindObject<
+  "wom/endpoint-discovery"
+> {
   static readonly KIND: "wom/endpoint-discovery";
   static readonly ACCESS: "read";
   /** auto-save. Default: `enabled`. */
@@ -114,7 +123,9 @@ export class EndpointDiscovery
  *
  * Kind `wom/local-endpoint`. Access: read.
  */
-export class LocalEndpoint extends $kinds.KindObject<"wom/local-endpoint"> {
+export class LocalEndpoint extends $kinds.KindObject<
+  "wom/local-endpoint"
+> {
   static readonly KIND: "wom/local-endpoint";
   static readonly ACCESS: "read";
   /** addresses. */
@@ -148,7 +159,9 @@ export class LocalEndpoint extends $kinds.KindObject<"wom/local-endpoint"> {
  *
  * Kind `wom/profile/cifs`. Access: read.
  */
-export class ProfileCifs extends $kinds.KindObject<"wom/profile/cifs"> {
+export class ProfileCifs extends $kinds.KindObject<
+  "wom/profile/cifs"
+> {
   static readonly KIND: "wom/profile/cifs";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -178,7 +191,9 @@ export class ProfileCifs extends $kinds.KindObject<"wom/profile/cifs"> {
  *
  * Kind `wom/profile/isession`. Access: read.
  */
-export class ProfileIsession extends $kinds.KindObject<"wom/profile/isession"> {
+export class ProfileIsession extends $kinds.KindObject<
+  "wom/profile/isession"
+> {
   static readonly KIND: "wom/profile/isession";
   static readonly ACCESS: "read";
   /** adaptive-compression. Default: `enabled`. */
@@ -216,7 +231,9 @@ export class ProfileIsession extends $kinds.KindObject<"wom/profile/isession"> {
  *
  * Kind `wom/profile/mapi`. Access: read.
  */
-export class ProfileMapi extends $kinds.KindObject<"wom/profile/mapi"> {
+export class ProfileMapi extends $kinds.KindObject<
+  "wom/profile/mapi"
+> {
   static readonly KIND: "wom/profile/mapi";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -238,8 +255,9 @@ export class ProfileMapi extends $kinds.KindObject<"wom/profile/mapi"> {
  *
  * Kind `wom/profile/passthru-woc-plugin`. Access: read.
  */
-export class ProfilePassthruWocPlugin
-  extends $kinds.KindObject<"wom/profile/passthru-woc-plugin"> {
+export class ProfilePassthruWocPlugin extends $kinds.KindObject<
+  "wom/profile/passthru-woc-plugin"
+> {
   static readonly KIND: "wom/profile/passthru-woc-plugin";
   static readonly ACCESS: "read";
   /** tm-partition. */
@@ -251,7 +269,9 @@ export class ProfilePassthruWocPlugin
  *
  * Kind `wom/remote-endpoint`. Access: read.
  */
-export class RemoteEndpoint extends $kinds.KindObject<"wom/remote-endpoint"> {
+export class RemoteEndpoint extends $kinds.KindObject<
+  "wom/remote-endpoint"
+> {
   static readonly KIND: "wom/remote-endpoint";
   static readonly ACCESS: "read";
   /** address. */
@@ -293,7 +313,9 @@ export class RemoteEndpoint extends $kinds.KindObject<"wom/remote-endpoint"> {
  *
  * Kind `wom/remote-route`. Access: refer.
  */
-export class RemoteRoute extends $kinds.KindObject<"wom/remote-route"> {
+export class RemoteRoute extends $kinds.KindObject<
+  "wom/remote-route"
+> {
   static readonly KIND: "wom/remote-route";
   static readonly ACCESS: "refer";
 }
@@ -303,7 +325,9 @@ export class RemoteRoute extends $kinds.KindObject<"wom/remote-route"> {
  *
  * Kind `wom/server-discovery`. Access: read.
  */
-export class ServerDiscovery extends $kinds.KindObject<"wom/server-discovery"> {
+export class ServerDiscovery extends $kinds.KindObject<
+  "wom/server-discovery"
+> {
   static readonly KIND: "wom/server-discovery";
   static readonly ACCESS: "read";
   /** auto-save. Default: `enabled`. */
@@ -339,7 +363,9 @@ export class ServerDiscovery extends $kinds.KindObject<"wom/server-discovery"> {
  *
  * Kind `wom/verify-config`. Access: refer.
  */
-export class VerifyConfig extends $kinds.KindObject<"wom/verify-config"> {
+export class VerifyConfig extends $kinds.KindObject<
+  "wom/verify-config"
+> {
   static readonly KIND: "wom/verify-config";
   static readonly ACCESS: "refer";
 }

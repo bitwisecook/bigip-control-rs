@@ -144,7 +144,7 @@ public final class PolicyUrlEdit extends Edit {
     }
 
     /**
-     * Sets: Allowed. Default: <code>true</code>.
+     * Sets: Allowed. Default: <code>true</code>. Only a replacement of the object changes it.
      *
      * @param value the value
      * @return this edit

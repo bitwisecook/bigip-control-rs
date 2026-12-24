@@ -13,7 +13,7 @@ import { Virtual } from "bigip-control/model/ltm";
 const [path, option, ...extra] = process.argv.slice(2);
 const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password, BIGIP_REST_PORT: port = "443",
   BIGIP_REST_TEST_INSECURE: insecure } = process.env;
-if (!path || (option !== undefined && option !== "--tmsh") || extra.length || !host || !account || password === undefined) {
+if (!path || (option && option !== "--tmsh") || extra.length || !host || !account || password === undefined) {
   throw new Error("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and the qualified virtual server path");
 }
 

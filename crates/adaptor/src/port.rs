@@ -1522,6 +1522,24 @@ pub(crate) fn commit_error(cause: Problem) -> Problem {
 /// limit of a path, after which no late commit of it can start.
 pub const IN_DOUBT_CHECK: Duration = Duration::from_secs(30);
 
+/// The time after the send of a commit when no transaction can still take
+/// effect: the idle limit of 120 s and then the execution limit of 300 s.
+pub(crate) const TRANSACTION_LIFE: Duration = Duration::from_secs(420);
+
+/// Whether a request that was sent at this time can no longer take effect.
+pub(crate) fn expired(at: Option<u64>) -> bool {
+    at.is_some_and(|at| epoch_now() >= at.saturating_add(TRANSACTION_LIFE.as_secs()))
+}
+
+pub(crate) fn possibly_delivered() -> Problem {
+    Problem::new(
+        Class::Unavailable,
+        "bigip.commit.unknown",
+        "the commit was possibly delivered",
+    )
+    .delivered(bigip_call::Delivery::MaybeDelivered)
+}
+
 /// The wall-clock time in seconds since the epoch.
 pub(crate) fn epoch_now() -> u64 {
     SystemTime::now()
@@ -1996,22 +2014,10 @@ pub(crate) fn locate<'a>(
 /// True for the state that a clear of the field leaves on a device that gives
 /// the default as an ordinary value.
 fn is_default(kind: &Kind, name: &str, state: &FieldState) -> bool {
-    let known = crate::schema()
+    crate::schema()
         .get(kind)
-        .and_then(|known| known.fields.iter().find(|field| &*field.name == name));
-    let Some(field) = known else { return false };
-    let default = field.omitted.as_deref();
-    let none = default.is_none_or(|text| text == "none")
-        && field.keywords.iter().any(|word| &**word == "none");
-    match (state, state.value()) {
-        (FieldState::ExplicitNull, _) => none,
-        (_, Some(Value::List(items))) => items.is_empty(),
-        (_, Some(value)) => {
-            let value = value.to_string();
-            default == Some(&*value) || none && value == "none"
-        }
-        _ => false,
-    }
+        .and_then(|known| known.get(name))
+        .is_some_and(|field| bigip_planner::rule_text::is_cleared(field, state))
 }
 
 /// True when the observation of the owner shows one entry of the after-image.

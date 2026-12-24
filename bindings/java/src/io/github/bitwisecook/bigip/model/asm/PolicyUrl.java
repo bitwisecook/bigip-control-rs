@@ -93,7 +93,7 @@ public final class PolicyUrl extends TypedObject implements Named<PolicyUrl> {
     }
 
     /**
-     * Allowed. Default: <code>true</code>.
+     * Allowed. Default: <code>true</code>. Only a replacement of the object changes it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
