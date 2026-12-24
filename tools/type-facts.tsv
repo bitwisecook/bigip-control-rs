@@ -4,6 +4,8 @@
 # `device` says that only the device sets it, and `rest` gives the name in REST.
 property	form	kinds or words
 analytics/afm-sweeper/report#email-addresses	list	
+analytics/afm-sweeper/report#measures	open	avg-connections-age evicted-connections total-bytes-in total-bytes-out
+analytics/afm-sweeper/report#order-by/measure	open	avg-connections-age evicted-connections total-bytes-in total-bytes-out
 analytics/afm-sweeper/report#smtp-config-override	link	sys/smtp-server
 analytics/afm-sweeper/scheduled-report#app-service	link	sys/application/service
 analytics/afm-sweeper/scheduled-report#device-group	link	cm/device-group
@@ -20,6 +22,8 @@ analytics/afm-sweeper/scheduled-report#predefined-report-name	link	analytics/pre
 analytics/afm-sweeper/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/apm-api-protection/scheduled-report#device-group	link	cm/device-group
 analytics/application-security-anomalies/report#email-addresses	list	
+analytics/application-security-anomalies/report#measures	open	rejected-requests total-attacks total-violations
+analytics/application-security-anomalies/report#order-by/measure	open	rejected-requests total-attacks total-violations
 analytics/application-security-anomalies/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security-anomalies/scheduled-report#app-service	link	sys/application/service
 analytics/application-security-anomalies/scheduled-report#device-group	link	cm/device-group
@@ -35,8 +39,12 @@ analytics/application-security-anomalies/scheduled-report#multi-leveled-report/v
 analytics/application-security-anomalies/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security-anomalies/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/application-security-incidents/report#email-addresses	list	
+analytics/application-security-incidents/report#measures	open	rejected-requests total-attacks total-violations
+analytics/application-security-incidents/report#order-by/measure	open	rejected-requests total-attacks total-violations
 analytics/application-security-incidents/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security-network/report#email-addresses	list	
+analytics/application-security-network/report#measures	open	events throughput tps
+analytics/application-security-network/report#order-by/measure	open	events throughput tps
 analytics/application-security-network/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security-network/scheduled-report#app-service	link	sys/application/service
 analytics/application-security-network/scheduled-report#device-group	link	cm/device-group
@@ -52,6 +60,8 @@ analytics/application-security-network/scheduled-report#multi-leveled-report/vie
 analytics/application-security-network/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security-network/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/application-security/report#email-addresses	list	
+analytics/application-security/report#measures	open	requests occurrences
+analytics/application-security/report#order-by/measure	open	requests occurrences
 analytics/application-security/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security/scheduled-report#app-service	link	sys/application/service
 analytics/application-security/scheduled-report#device-group	link	cm/device-group
@@ -67,6 +77,8 @@ analytics/application-security/scheduled-report#multi-leveled-report/view-by	tex
 analytics/application-security/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-bypass/report#email-addresses	list	
+analytics/asm-bypass/report#measures	open	backlog-messages http-requests transactions-bypass
+analytics/asm-bypass/report#order-by/measure	open	backlog-messages http-requests transactions-bypass
 analytics/asm-bypass/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-bypass/scheduled-report#app-service	link	sys/application/service
 analytics/asm-bypass/scheduled-report#device-group	link	cm/device-group
@@ -82,6 +94,8 @@ analytics/asm-bypass/scheduled-report#multi-leveled-report/view-by	text
 analytics/asm-bypass/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-bypass/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-cpu/report#email-addresses	list	
+analytics/asm-cpu/report#measures	open	bd-cpu-utilization tmm-cpu-utilization
+analytics/asm-cpu/report#order-by/measure	open	bd-cpu-utilization tmm-cpu-utilization
 analytics/asm-cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-cpu/scheduled-report#app-service	link	sys/application/service
 analytics/asm-cpu/scheduled-report#device-group	link	cm/device-group
@@ -97,10 +111,16 @@ analytics/asm-cpu/scheduled-report#multi-leveled-report/view-by	text
 analytics/asm-cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-cpu/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-enforced-entities/report#email-addresses	list	
+analytics/asm-enforced-entities/report#measures	open	enforced-entities-count not-enforced-entities-count
+analytics/asm-enforced-entities/report#order-by/measure	open	enforced-entities-count not-enforced-entities-count
 analytics/asm-enforced-entities/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-learning-suggestions/report#email-addresses	list	
+analytics/asm-learning-suggestions/report#measures	open	accepted-suggestions-count ignored-suggestions-count pending-high-score-suggestions-count pending-low-score-suggestions-count
+analytics/asm-learning-suggestions/report#order-by/measure	open	accepted-suggestions-count ignored-suggestions-count pending-high-score-suggestions-count pending-low-score-suggestions-count
 analytics/asm-learning-suggestions/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-memory/report#email-addresses	list	
+analytics/asm-memory/report#measures	open	bd-memory-utilization tmm-memory-util bd-swap-size total-swap-size
+analytics/asm-memory/report#order-by/measure	open	bd-memory-utilization tmm-memory-util bd-swap-size total-swap-size
 analytics/asm-memory/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-memory/scheduled-report#app-service	link	sys/application/service
 analytics/asm-memory/scheduled-report#device-group	link	cm/device-group
@@ -116,7 +136,11 @@ analytics/asm-memory/scheduled-report#multi-leveled-report/view-by	text
 analytics/asm-memory/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-memory/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-policy-changes/report#email-addresses	list	
+analytics/asm-policy-changes/report#measures	open	policy-changes-count
+analytics/asm-policy-changes/report#order-by/measure	open	policy-changes-count
 analytics/asm-policy-changes/report#smtp-config-override	link	sys/smtp-server
+analytics/asm-violation/report#measures	open	occurrences requests
+analytics/asm-violation/report#order-by/measure	open	occurrences requests
 analytics/asm-violation/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-violation/scheduled-report#device-group	link	cm/device-group
 analytics/asm-violation/scheduled-report#multi-leveled-report	block	
@@ -125,8 +149,14 @@ analytics/asm-violation/scheduled-report#multi-leveled-report/limit	integer
 analytics/asm-violation/scheduled-report#multi-leveled-report/measures	list	
 analytics/asm-violation/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
 analytics/asm-violation/scheduled-report#multi-leveled-report/view-by	text	
+analytics/bot-defense-event/report#measures	open	occurrences
+analytics/bot-defense-event/report#order-by/measure	open	occurrences
 analytics/bot-defense-event/report#smtp-config-override	link	sys/smtp-server
+analytics/cpu-per-vip/report#measures	open	avg-1min avg-5min avg-5sec
+analytics/cpu-per-vip/report#order-by/measure	open	avg-1min avg-5min avg-5sec
 analytics/cpu/report#email-addresses	list	
+analytics/cpu/report#measures	open	cpu-usage io stolen
+analytics/cpu/report#order-by/measure	open	cpu-usage io stolen
 analytics/cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/cpu/scheduled-report#app-service	link	sys/application/service
 analytics/cpu/scheduled-report#device-group	link	cm/device-group
@@ -141,6 +171,8 @@ analytics/cpu/scheduled-report#multi-leveled-report/time-diff	closed	last-hour l
 analytics/cpu/scheduled-report#multi-leveled-report/view-by	text	
 analytics/cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/cpu/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/device-traffic/report#measures	open	avg-client-concurrent-connections avg-server-concurrent-connections client-bits-in client-bits-out client-connections client-packets-in client-packets-out max-client-concurrent-connections max-server-concurrent-connections requests server-bits-in server-bits-out server-connections server-packets-in server-packets-out
+analytics/device-traffic/report#order-by/measure	open	avg-client-concurrent-connections avg-server-concurrent-connections client-bits-in client-bits-out client-connections client-packets-in client-packets-out max-client-concurrent-connections max-server-concurrent-connections requests server-bits-in server-bits-out server-connections server-packets-in server-packets-out
 analytics/device-traffic/scheduled-report#device-group	link	cm/device-group
 analytics/device-traffic/scheduled-report#multi-leveled-report	block	
 analytics/device-traffic/scheduled-report#multi-leveled-report/chart-path	list	
@@ -149,6 +181,8 @@ analytics/device-traffic/scheduled-report#multi-leveled-report/measures	list
 analytics/device-traffic/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
 analytics/device-traffic/scheduled-report#multi-leveled-report/view-by	text	
 analytics/disk-info/report#email-addresses	list	
+analytics/disk-info/report#measures	open	total-ios read-operations read-merged write-operations write-merged read-bytes write-bytes max-read-latency average-read-latency
+analytics/disk-info/report#order-by/measure	open	total-ios read-operations read-merged write-operations write-merged read-bytes write-bytes max-read-latency average-read-latency
 analytics/disk-info/report#smtp-config-override	link	sys/smtp-server
 analytics/disk-info/scheduled-report#app-service	link	sys/application/service
 analytics/disk-info/scheduled-report#device-group	link	cm/device-group
@@ -164,10 +198,14 @@ analytics/disk-info/scheduled-report#multi-leveled-report/view-by	text
 analytics/disk-info/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/disk-info/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dns-cache-resolver/report#email-addresses	list	
+analytics/dns-cache-resolver/report#measures	open	hit-ratio rpz-rewrite
+analytics/dns-cache-resolver/report#order-by/measure	open	hit-ratio rpz-rewrite
 analytics/dns-cache-resolver/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-dos/report#email-addresses	list	
 analytics/dns-dos/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-profile/report#email-addresses	list	
+analytics/dns-profile/report#measures	open	average-a-reqs average-aaaa-reqs average-any-reqs average-cname-reqs average-dns64fails average-dns64reqs average-dns64trans average-drops average-fast-dns-allowed average-fast-dns-drops average-fast-dns-queries average-fast-dns-resp-ne average-fast-dns-resp-nx average-fast-dns-resp-rf average-fast-dns-resp-tc average-fast-dns-responses average-hdr-aa average-hdr-ad average-hdr-ra average-hdr-tc average-hints average-hit-ratio average-hw-inspected average-improperly-formatted average-invalid-authority average-malformed average-mx-reqs average-naptr-reqs average-ns-reqs average-other-reqs average-ptr-reqs average-queries average-r-noerror average-r-nxdomain average-r-refused average-r-servfail average-rejects average-responses average-soa-reqs average-srv-reqs average-success-queries average-todns average-txt-reqs
+analytics/dns-profile/report#order-by/measure	open	average-a-reqs average-aaaa-reqs average-any-reqs average-cname-reqs average-dns64fails average-dns64reqs average-dns64trans average-drops average-fast-dns-allowed average-fast-dns-drops average-fast-dns-queries average-fast-dns-resp-ne average-fast-dns-resp-nx average-fast-dns-resp-rf average-fast-dns-resp-tc average-fast-dns-responses average-hdr-aa average-hdr-ad average-hdr-ra average-hdr-tc average-hints average-hit-ratio average-hw-inspected average-improperly-formatted average-invalid-authority average-malformed average-mx-reqs average-naptr-reqs average-ns-reqs average-other-reqs average-ptr-reqs average-queries average-r-noerror average-r-nxdomain average-r-refused average-r-servfail average-rejects average-responses average-soa-reqs average-srv-reqs average-success-queries average-todns average-txt-reqs
 analytics/dns-profile/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-protocol/report#email-addresses	list	
 analytics/dns-protocol/report#smtp-config-override	link	sys/smtp-server
@@ -178,7 +216,11 @@ analytics/dns-protocol/scheduled-report#multi-leveled-report/limit	integer
 analytics/dns-protocol/scheduled-report#multi-leveled-report/measures	list	
 analytics/dns-protocol/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
 analytics/dns-protocol/scheduled-report#multi-leveled-report/view-by	text	
+analytics/dns-rpz/report#measures	open	queries rpz-queries
+analytics/dns-rpz/report#order-by/measure	open	queries rpz-queries
 analytics/dns/report#email-addresses	list	
+analytics/dns/report#measures	open	attacks-count packets packets-per-second
+analytics/dns/report#order-by/measure	open	attacks-count packets packets-per-second
 analytics/dns/report#smtp-config-override	link	sys/smtp-server
 analytics/dns/scheduled-report#app-service	link	sys/application/service
 analytics/dns/scheduled-report#device-group	link	cm/device-group
@@ -194,6 +236,8 @@ analytics/dns/scheduled-report#multi-leveled-report/view-by	text
 analytics/dns/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/dns/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dos-l3/report#email-addresses	list	
+analytics/dos-l3/report#measures	open	allowed-requests allowed-requests-per-second attacks-count dropped-requests dropped-requests-per-second total-requests total-requests-per-second
+analytics/dos-l3/report#order-by/measure	open	allowed-requests allowed-requests-per-second attacks-count dropped-requests dropped-requests-per-second total-requests total-requests-per-second
 analytics/dos-l3/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-l3/scheduled-report#app-service	link	sys/application/service
 analytics/dos-l3/scheduled-report#device-group	link	cm/device-group
@@ -209,13 +253,23 @@ analytics/dos-l3/scheduled-report#multi-leveled-report/view-by	text
 analytics/dos-l3/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/dos-l3/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dos-l7/report#email-addresses	list	
+analytics/dos-l7/report#measures	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
+analytics/dos-l7/report#order-by/measure	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
 analytics/dos-l7/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-vis-attacks/report#email-addresses	list	
+analytics/dos-vis-attacks/report#measures	open	event-start event-end total-blocked concurrent-ips severity
+analytics/dos-vis-attacks/report#order-by/measure	open	event-start event-end total-blocked concurrent-ips severity
 analytics/dos-vis-attacks/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-vis-common/report#email-addresses	list	
+analytics/dos-vis-common/report#measures	open	attacks-count average-tps dns-hits-count http-transactions network-allowed-requests network-allowed-requests-per-second network-dropped-requests network-dropped-requests-per-second network-total-requests network-total-requests-per-second packets-per-second sip-hits-count sip-requests-per-sec
+analytics/dos-vis-common/report#order-by/measure	open	attacks-count average-tps dns-hits-count http-transactions network-allowed-requests network-allowed-requests-per-second network-dropped-requests network-dropped-requests-per-second network-total-requests network-total-requests-per-second packets-per-second sip-hits-count sip-requests-per-sec
 analytics/dos-vis-common/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-vis-vips/report#email-addresses	list	
+analytics/dos-vis-vips/report#measures	open	avg-abandoned-conns avg-client-in-pps avg-client-in-throughput avg-client-out-pps avg-client-out-throughput avg-client-side-concurrent-conns avg-expired-conns avg-failed-conns avg-new-client-conns avg-new-server-conns avg-server-in-pps avg-server-in-throughput avg-server-latency avg-server-latency-health avg-server-out-pps avg-server-out-throughput avg-server-side-concurrent-conns avg-throughput-health concurrent-attacking-ips concurrent-blocked-ips concurrent-conns-health concurrent-ips max-concurrent-attacks max-concurrent-attacks-overtime max-concurrent-client-conns max-concurrent-server-conns special-concurrent-ips-for-all-vips total-abandoned-conns total-client-in-bytes total-client-out-bytes total-expired-conns total-failed-conns total-health total-new-client-conns total-new-server-conns total-server-in-bytes total-server-out-bytes
+analytics/dos-vis-vips/report#order-by/measure	open	avg-abandoned-conns avg-client-in-pps avg-client-in-throughput avg-client-out-pps avg-client-out-throughput avg-client-side-concurrent-conns avg-expired-conns avg-failed-conns avg-new-client-conns avg-new-server-conns avg-server-in-pps avg-server-in-throughput avg-server-latency avg-server-latency-health avg-server-out-pps avg-server-out-throughput avg-server-side-concurrent-conns avg-throughput-health concurrent-attacking-ips concurrent-blocked-ips concurrent-conns-health concurrent-ips max-concurrent-attacks max-concurrent-attacks-overtime max-concurrent-client-conns max-concurrent-server-conns special-concurrent-ips-for-all-vips total-abandoned-conns total-client-in-bytes total-client-out-bytes total-expired-conns total-failed-conns total-health total-new-client-conns total-new-server-conns total-server-in-bytes total-server-out-bytes
 analytics/dos-vis-vips/report#smtp-config-override	link	sys/smtp-server
+analytics/fw-nat/report#measures	open	avg-source-translation-requests avg-source-translation-request-failures avg-destination-translation-requests avg-destination-translation-request-failures avg-active-translations avg-backup-pool-translations avg-log-attempts avg-log-failures avg-active-port-blocks avg-port-block-allocations avg-port-block-deallocations avg-zombie-port-blocks-created avg-zombie-port-blocks-deleted avg-active-clients-reached-limit avg-clients-reached-limit avg-pcp-request avg-pcp-response avg-pcp-error
+analytics/fw-nat/report#order-by/measure	open	avg-source-translation-requests avg-source-translation-request-failures avg-destination-translation-requests avg-destination-translation-request-failures avg-active-translations avg-backup-pool-translations avg-log-attempts avg-log-failures avg-active-port-blocks avg-port-block-allocations avg-port-block-deallocations avg-zombie-port-blocks-created avg-zombie-port-blocks-deleted avg-active-clients-reached-limit avg-clients-reached-limit avg-pcp-request avg-pcp-response avg-pcp-error
 analytics/fw-nat/scheduled-report#device-group	link	cm/device-group
 analytics/fw-nat/scheduled-report#multi-leveled-report	block	
 analytics/fw-nat/scheduled-report#multi-leveled-report/chart-path	list	
@@ -231,9 +285,13 @@ analytics/global-settings#use-ecm	open	disabled
 analytics/global-settings#use-hsl	open	disabled
 analytics/global-settings#use-offbox	open	disabled
 analytics/gtm-wideip/report#email-addresses	list	
+analytics/gtm-wideip/report#measures	open	alternate cname-resolutions dropped fallback preferred requests resolutions return-from-dns return-to-dns
+analytics/gtm-wideip/report#order-by/measure	open	alternate cname-resolutions dropped fallback preferred requests resolutions return-from-dns return-to-dns
 analytics/gtm-wideip/report#smtp-config-override	link	sys/smtp-server
 analytics/gui-widget#app-service	link	sys/application/service
 analytics/http/report#email-addresses	list	
+analytics/http/report#measures	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
+analytics/http/report#order-by/measure	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
 analytics/http/report#smtp-config-override	link	sys/smtp-server
 analytics/http/scheduled-report#app-service	link	sys/application/service
 analytics/http/scheduled-report#device-group	link	cm/device-group
@@ -249,6 +307,8 @@ analytics/http/scheduled-report#multi-leveled-report/view-by	text
 analytics/http/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/http/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/ip-intelligence/report#email-addresses	list	
+analytics/ip-intelligence/report#measures	open	count-class request-count
+analytics/ip-intelligence/report#order-by/measure	open	count-class request-count
 analytics/ip-intelligence/report#smtp-config-override	link	sys/smtp-server
 analytics/ip-intelligence/scheduled-report#app-service	link	sys/application/service
 analytics/ip-intelligence/scheduled-report#device-group	link	cm/device-group
@@ -264,6 +324,8 @@ analytics/ip-intelligence/scheduled-report#multi-leveled-report/view-by	text
 analytics/ip-intelligence/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ip-intelligence/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/ip-layer/report#email-addresses	list	
+analytics/ip-layer/report#measures	open	transmitted-pkts received-pkts dropped-pkts err-invalid-len err-memory err-retransmitted err-protocol err-options err-checksum received-frags received_dropped_frags transmitted-frags transmitted-dropped-frags reassembled-frags reassembled-dropped-frags
+analytics/ip-layer/report#order-by/measure	open	transmitted-pkts received-pkts dropped-pkts err-invalid-len err-memory err-retransmitted err-protocol err-options err-checksum received-frags received_dropped_frags transmitted-frags transmitted-dropped-frags reassembled-frags reassembled-dropped-frags
 analytics/ip-layer/report#smtp-config-override	link	sys/smtp-server
 analytics/ip-layer/scheduled-report#app-service	link	sys/application/service
 analytics/ip-layer/scheduled-report#device-group	link	cm/device-group
@@ -279,6 +341,8 @@ analytics/ip-layer/scheduled-report#multi-leveled-report/view-by	text
 analytics/ip-layer/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ip-layer/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/lsn-pool/report#email-addresses	list	
+analytics/lsn-pool/report#measures	open	active-translations translation-request translation-failure translation-from-backup active-pb pb-allocations pb-freed zombie-block-created zombie-block-deleted active-pb-clients-reached-limit pb-client-reached-limit pcp-requests pcp-responses pcp-errors log-attempts log-failures
+analytics/lsn-pool/report#order-by/measure	open	active-translations translation-request translation-failure translation-from-backup active-pb pb-allocations pb-freed zombie-block-created zombie-block-deleted active-pb-clients-reached-limit pb-client-reached-limit pcp-requests pcp-responses pcp-errors log-attempts log-failures
 analytics/lsn-pool/report#smtp-config-override	link	sys/smtp-server
 analytics/lsn-pool/scheduled-report#app-service	link	sys/application/service
 analytics/lsn-pool/scheduled-report#device-group	link	cm/device-group
@@ -293,6 +357,8 @@ analytics/lsn-pool/scheduled-report#multi-leveled-report/time-diff	closed	last-h
 analytics/lsn-pool/scheduled-report#multi-leveled-report/view-by	text	
 analytics/lsn-pool/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/lsn-pool/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/memory-per-process/report#measures	open	rss vsz
+analytics/memory-per-process/report#order-by/measure	open	rss vsz
 analytics/memory/report#email-addresses	list	
 analytics/memory/report#smtp-config-override	link	sys/smtp-server
 analytics/memory/scheduled-report#app-service	link	sys/application/service
@@ -309,6 +375,8 @@ analytics/memory/scheduled-report#multi-leveled-report/view-by	text
 analytics/memory/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/memory/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/network/report#email-addresses	list	
+analytics/network/report#measures	open	acl-matches errors
+analytics/network/report#order-by/measure	open	acl-matches errors
 analytics/network/report#smtp-config-override	link	sys/smtp-server
 analytics/network/scheduled-report#app-service	link	sys/application/service
 analytics/network/scheduled-report#device-group	link	cm/device-group
@@ -324,6 +392,8 @@ analytics/network/scheduled-report#multi-leveled-report/view-by	text
 analytics/network/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/network/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/pem/report#email-addresses	list	
+analytics/pem/report#measures	open	hitcount total-bytes-in total-bytes-out total-flows-opened total-flows-closed total-subscribers-login total-subscribers-logout avg-distinct-apps avg-distinct-categories
+analytics/pem/report#order-by/measure	open	hitcount total-bytes-in total-bytes-out total-flows-opened total-flows-closed total-subscribers-login total-subscribers-logout avg-distinct-apps avg-distinct-categories
 analytics/pem/report#smtp-config-override	link	sys/smtp-server
 analytics/pem/scheduled-report#app-service	link	sys/application/service
 analytics/pem/scheduled-report#device-group	link	cm/device-group
@@ -339,6 +409,8 @@ analytics/pem/scheduled-report#multi-leveled-report/view-by	text
 analytics/pem/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/pem/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/pool-traffic/report#email-addresses	list	
+analytics/pool-traffic/report#measures	open	max-server-concurrent-connections server-bits-in server-bits-out server-concurrent-connections server-connections server-packets-in server-packets-out
+analytics/pool-traffic/report#order-by/measure	open	max-server-concurrent-connections server-bits-in server-bits-out server-concurrent-connections server-connections server-packets-in server-packets-out
 analytics/pool-traffic/report#smtp-config-override	link	sys/smtp-server
 analytics/pool-traffic/scheduled-report#app-service	link	sys/application/service
 analytics/pool-traffic/scheduled-report#device-group	link	cm/device-group
@@ -357,6 +429,8 @@ analytics/predefined-report#app-service	link	sys/application/service
 analytics/predefined-report#has-irrelevant-proxy-log-fields	open	disabled
 analytics/predefined-report#is-proxy-log-filter	open	disabled
 analytics/proc-cpu/report#email-addresses	list	
+analytics/proc-cpu/report#measures	open	cpu-usage
+analytics/proc-cpu/report#order-by/measure	open	cpu-usage
 analytics/proc-cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/proc-cpu/scheduled-report#app-service	link	sys/application/service
 analytics/proc-cpu/scheduled-report#device-group	link	cm/device-group
@@ -371,7 +445,11 @@ analytics/proc-cpu/scheduled-report#multi-leveled-report/time-diff	closed	last-h
 analytics/proc-cpu/scheduled-report#multi-leveled-report/view-by	text	
 analytics/proc-cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/proc-cpu/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/protocol-inspection/report#measures	open	dest-ip-count last-updated occurrences source-ip-count virtual-count
+analytics/protocol-inspection/report#order-by/measure	open	dest-ip-count last-updated occurrences source-ip-count virtual-count
 analytics/protocol-security-http/report#email-addresses	list	
+analytics/protocol-security-http/report#measures	open	occurrences requests
+analytics/protocol-security-http/report#order-by/measure	open	occurrences requests
 analytics/protocol-security-http/report#smtp-config-override	link	sys/smtp-server
 analytics/protocol-security-http/scheduled-report#app-service	link	sys/application/service
 analytics/protocol-security-http/scheduled-report#device-group	link	cm/device-group
@@ -387,6 +465,8 @@ analytics/protocol-security-http/scheduled-report#multi-leveled-report/view-by	t
 analytics/protocol-security-http/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/protocol-security-http/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/protocol-security/report#email-addresses	list	
+analytics/protocol-security/report#measures	open	requests occurrences
+analytics/protocol-security/report#order-by/measure	open	requests occurrences
 analytics/protocol-security/report#smtp-config-override	link	sys/smtp-server
 analytics/protocol-security/scheduled-report#app-service	link	sys/application/service
 analytics/protocol-security/scheduled-report#device-group	link	cm/device-group
@@ -402,8 +482,12 @@ analytics/protocol-security/scheduled-report#multi-leveled-report/view-by	text
 analytics/protocol-security/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/protocol-security/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/report#email-addresses	list	
+analytics/report#measures	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
+analytics/report#order-by/measure	open	average-concurrent-sessions average-new-sessions average-page-load-time average-request-throughput average-response-throughput average-server-latency average-tps client-side-sampled-transactions max-page-load-time max-request-throughput max-response-throughput max-server-latency max-tps transactions min-server-latency average-request-size average-response-size average-application-response-time min-application-response-time max-application-response-time average-client-ttfb min-client-ttfb max-client-ttfb average-clientside-network-latency min-clientside-network-latency max-clientside-network-latency average-serverside-network-latency min-serverside-network-latency max-serverside-network-latency average-request-duration min-request-duration max-request-duration average-response-duration min-response-duration max-response-duration attacks-count valid average-valid-tps mitigated average-mitigated-tps blocked average-blocked-tps incomplete average-incomplete-tps
 analytics/report#smtp-config-override	link	sys/smtp-server
 analytics/sip-dos/report#email-addresses	list	
+analytics/sip-dos/report#measures	open	attacks-count requests-count requests-per-sec
+analytics/sip-dos/report#order-by/measure	open	attacks-count requests-count requests-per-sec
 analytics/sip-dos/report#smtp-config-override	link	sys/smtp-server
 analytics/sip-dos/scheduled-report#app-service	link	sys/application/service
 analytics/sip-dos/scheduled-report#device-group	link	cm/device-group
@@ -419,6 +503,8 @@ analytics/sip-dos/scheduled-report#multi-leveled-report/view-by	text
 analytics/sip-dos/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/sip-dos/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/sip/report#email-addresses	list	
+analytics/sip/report#measures	open	attacks-count requests-count requests-per-sec
+analytics/sip/report#order-by/measure	open	attacks-count requests-count requests-per-sec
 analytics/sip/report#smtp-config-override	link	sys/smtp-server
 analytics/sip/scheduled-report#app-service	link	sys/application/service
 analytics/sip/scheduled-report#device-group	link	cm/device-group
@@ -433,6 +519,8 @@ analytics/sip/scheduled-report#multi-leveled-report/time-diff	closed	last-hour l
 analytics/sip/scheduled-report#multi-leveled-report/view-by	text	
 analytics/sip/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/sip/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/ssl-orchestrator-service-virtual/report#measures	open	avg-server-side-concurrent-conns max-server-side-concurrent-conns server-side-bits-in server-side-bits-out server-side-conns
+analytics/ssl-orchestrator-service-virtual/report#order-by/measure	open	avg-server-side-concurrent-conns max-server-side-concurrent-conns server-side-bits-in server-side-bits-out server-side-conns
 analytics/ssl-orchestrator-service-virtual/scheduled-report#device-group	link	cm/device-group
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report	block	
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/chart-path	list	
@@ -441,6 +529,8 @@ analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/view-by	text	
 analytics/ssl-orchestrator/report#email-addresses	list	
+analytics/ssl-orchestrator/report#measures	open	client-bytes-in client-bytes-in-per-sec client-bytes-out client-bytes-per-sec duration hits-count hits-count-per-sec server-bytes-in server-bytes-in-per-sec server-bytes-out server-bytes-out-per-sec
+analytics/ssl-orchestrator/report#order-by/measure	open	client-bytes-in client-bytes-in-per-sec client-bytes-out client-bytes-per-sec duration hits-count hits-count-per-sec server-bytes-in server-bytes-in-per-sec server-bytes-out server-bytes-out-per-sec
 analytics/ssl-orchestrator/report#smtp-config-override	link	sys/smtp-server
 analytics/ssl-orchestrator/scheduled-report#app-service	link	sys/application/service
 analytics/ssl-orchestrator/scheduled-report#device-group	link	cm/device-group
@@ -456,6 +546,8 @@ analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/view-by	text
 analytics/ssl-orchestrator/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ssl-orchestrator/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/swg-blocked/report#email-addresses	list	
+analytics/swg-blocked/report#measures	open	blocked-count
+analytics/swg-blocked/report#order-by/measure	open	blocked-count
 analytics/swg-blocked/report#smtp-config-override	link	sys/smtp-server
 analytics/swg-blocked/scheduled-report#app-service	link	sys/application/service
 analytics/swg-blocked/scheduled-report#device-group	link	cm/device-group
@@ -471,6 +563,8 @@ analytics/swg-blocked/scheduled-report#multi-leveled-report/view-by	text
 analytics/swg-blocked/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/swg-blocked/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/swg/report#email-addresses	list	
+analytics/swg/report#measures	open	request-count
+analytics/swg/report#order-by/measure	open	request-count
 analytics/swg/report#smtp-config-override	link	sys/smtp-server
 analytics/swg/scheduled-report#app-service	link	sys/application/service
 analytics/swg/scheduled-report#device-group	link	cm/device-group
@@ -486,8 +580,12 @@ analytics/swg/scheduled-report#multi-leveled-report/view-by	text
 analytics/swg/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/swg/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/system-monitor/report#email-addresses	list	
+analytics/system-monitor/report#measures	open	avg-concurrent-connections avg-cpu avg-memory avg-throughput concurrent-connections-health cpu-health max-concurrent-connections max-cpu max-memory max-throughput memory-health throughput-health
+analytics/system-monitor/report#order-by/measure	open	avg-concurrent-connections avg-cpu avg-memory avg-throughput concurrent-connections-health cpu-health max-concurrent-connections max-cpu max-memory max-throughput memory-health throughput-health
 analytics/system-monitor/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp-analytics/report#email-addresses	list	
+analytics/tcp-analytics/report#measures	open	avg-connection-goodput-received avg-connection-goodput-sent connections-closed connections-length-mean connections-opened delaystate-3whs delaystate-app delaystate-closing delaystate-cwnd delaystate-nagle delaystate-ratepace delaystate-retx delaystate-rwnd delaystate-sndbuf delaystate-waitforack goodput-received goodput-sent max-connection-goodput-received max-connection-goodput-sent min-connection-goodput-received min-connection-goodput-sent packet-loss-rate packets-lost packets-received packets-sent rtt-avg rtt-max rtt-min rttvar-mean
+analytics/tcp-analytics/report#order-by/measure	open	avg-connection-goodput-received avg-connection-goodput-sent connections-closed connections-length-mean connections-opened delaystate-3whs delaystate-app delaystate-closing delaystate-cwnd delaystate-nagle delaystate-ratepace delaystate-retx delaystate-rwnd delaystate-sndbuf delaystate-waitforack goodput-received goodput-sent max-connection-goodput-received max-connection-goodput-sent min-connection-goodput-received min-connection-goodput-sent packet-loss-rate packets-lost packets-received packets-sent rtt-avg rtt-max rtt-min rttvar-mean
 analytics/tcp-analytics/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp-analytics/scheduled-report#app-service	link	sys/application/service
 analytics/tcp-analytics/scheduled-report#device-group	link	cm/device-group
@@ -503,6 +601,8 @@ analytics/tcp-analytics/scheduled-report#multi-leveled-report/view-by	text
 analytics/tcp-analytics/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/tcp-analytics/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/tcp/report#email-addresses	list	
+analytics/tcp/report#measures	open	avg-active-conns max-active-conns total-accepts total-accept_fails total-new-conns total-failed-conns total-expired-conns total-abandoned-connections total-rst-packets total-malformed-segments total-oo-segs total-rx-cookie total-rxbadcookies total-hw-cookies total-syncacheover total-txrexmits total-sndpack
+analytics/tcp/report#order-by/measure	open	avg-active-conns max-active-conns total-accepts total-accept_fails total-new-conns total-failed-conns total-expired-conns total-abandoned-connections total-rst-packets total-malformed-segments total-oo-segs total-rx-cookie total-rxbadcookies total-hw-cookies total-syncacheover total-txrexmits total-sndpack
 analytics/tcp/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp/scheduled-report#app-service	link	sys/application/service
 analytics/tcp/scheduled-report#device-group	link	cm/device-group
@@ -518,8 +618,12 @@ analytics/tcp/scheduled-report#multi-leveled-report/view-by	text
 analytics/tcp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/tcp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/tmm-dns-zone/report#email-addresses	list	
+analytics/tmm-dns-zone/report#measures	open	a-queries aaaa-queries any-queries axfr-queries cname-queries ixfr-queries mx-queries ns-queries other-queries queries responses soa-queries srv-queries tsig-bad-key tsig-bad-sig tsig-bad-time tsig-missing tsig-not-required tsig-verified txt-queries
+analytics/tmm-dns-zone/report#order-by/measure	open	a-queries aaaa-queries any-queries axfr-queries cname-queries ixfr-queries mx-queries ns-queries other-queries queries responses soa-queries srv-queries tsig-bad-key tsig-bad-sig tsig-bad-time tsig-missing tsig-not-required tsig-verified txt-queries
 analytics/tmm-dns-zone/report#smtp-config-override	link	sys/smtp-server
 analytics/traffic-classification/report#email-addresses	list	
+analytics/traffic-classification/report#measures	open	average-throughput average-throughput-in average-throughput-out flows total-bytes total-bytes-in total-bytes-out
+analytics/traffic-classification/report#order-by/measure	open	average-throughput average-throughput-in average-throughput-out flows total-bytes total-bytes-in total-bytes-out
 analytics/traffic-classification/report#smtp-config-override	link	sys/smtp-server
 analytics/traffic-classification/scheduled-report#app-service	link	sys/application/service
 analytics/traffic-classification/scheduled-report#device-group	link	cm/device-group
@@ -535,6 +639,8 @@ analytics/traffic-classification/scheduled-report#multi-leveled-report/view-by	t
 analytics/traffic-classification/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/traffic-classification/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/udp/report#email-addresses	list	
+analytics/udp/report#measures	open	avg-active-conns max-active-conns total-accepts total-accept_fails total-new-conns total-failed-conns total-expired-conns total-received-datagrams total-malformed-datagrams total-icmp-unreachable total-bad-sum-datagrams total-no-sum-datagrams total-transmitted-datagrams
+analytics/udp/report#order-by/measure	open	avg-active-conns max-active-conns total-accepts total-accept_fails total-new-conns total-failed-conns total-expired-conns total-received-datagrams total-malformed-datagrams total-icmp-unreachable total-bad-sum-datagrams total-no-sum-datagrams total-transmitted-datagrams
 analytics/udp/report#smtp-config-override	link	sys/smtp-server
 analytics/udp/scheduled-report#app-service	link	sys/application/service
 analytics/udp/scheduled-report#device-group	link	cm/device-group
@@ -550,6 +656,8 @@ analytics/udp/scheduled-report#multi-leveled-report/view-by	text
 analytics/udp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/udp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/vcmp/report#email-addresses	list	
+analytics/vcmp/report#measures	open	network-bytes-in network-bytes-out network-average-in-throughput network-average-out-throughput average-guest-cpu-usage diskio-bytes-read diskio-bytes-written diskio-requests-read diskio-requests-written average-process-cpu-usage traffic-client-new-connections traffic-client-avg-connections traffic-client-packets-in traffic-client-packets-out traffic-client-bytes-in traffic-client-bytes-out traffic-server-new-connections traffic-server-avg-connections traffic-server-packets-in traffic-server-packets-out traffic-server-bytes-in traffic-server-bytes-out total-assisted-connections current-assisted-connections hardware-syncookies-generated hardware-syncookies-detected hw-accel-client-packets-in hw-accel-client-packets-out hw-accel-client-bytes-in hw-accel-client-bytes-out hw-accel-client-max-connections hw-accel-client-new-connections hw-accel-client-current-connections hw-accel-server-packets-in hw-accel-server-packets-out hw-accel-server-bytes-in hw-accel-server-bytes-out hw-accel-server-max-connections hw-accel-server-new-connections hw-accel-server-current-connections tmm-total-ram tmm-used-ram tmm-free-ram other-total-ram other-used-ram other-free-ram system-total-ram system-used-ram system-free-ram swap-total-ram swap-used-ram swap-free-ram
+analytics/vcmp/report#order-by/measure	open	network-bytes-in network-bytes-out network-average-in-throughput network-average-out-throughput average-guest-cpu-usage diskio-bytes-read diskio-bytes-written diskio-requests-read diskio-requests-written average-process-cpu-usage traffic-client-new-connections traffic-client-avg-connections traffic-client-packets-in traffic-client-packets-out traffic-client-bytes-in traffic-client-bytes-out traffic-server-new-connections traffic-server-avg-connections traffic-server-packets-in traffic-server-packets-out traffic-server-bytes-in traffic-server-bytes-out total-assisted-connections current-assisted-connections hardware-syncookies-generated hardware-syncookies-detected hw-accel-client-packets-in hw-accel-client-packets-out hw-accel-client-bytes-in hw-accel-client-bytes-out hw-accel-client-max-connections hw-accel-client-new-connections hw-accel-client-current-connections hw-accel-server-packets-in hw-accel-server-packets-out hw-accel-server-bytes-in hw-accel-server-bytes-out hw-accel-server-max-connections hw-accel-server-new-connections hw-accel-server-current-connections tmm-total-ram tmm-used-ram tmm-free-ram other-total-ram other-used-ram other-free-ram system-total-ram system-used-ram system-free-ram swap-total-ram swap-used-ram swap-free-ram
 analytics/vcmp/report#smtp-config-override	link	sys/smtp-server
 analytics/vcmp/scheduled-report#app-service	link	sys/application/service
 analytics/vcmp/scheduled-report#device-group	link	cm/device-group
@@ -565,6 +673,8 @@ analytics/vcmp/scheduled-report#multi-leveled-report/view-by	text
 analytics/vcmp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/vcmp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/virtual/report#email-addresses	list	
+analytics/virtual/report#measures	open	total-client-packets-in total-client-packets-out total-server-packets-in total-server-packets-out total-client-bits-in total-client-bits-out total-server-bits-in total-server-bits-out total-client-conns avg-client-concurrent-conns max-client-concurrent-conns total-server-conns avg-server-concurrent-conns max-server-concurrent-conns total-syncookies total-syncookies-accepts total-syncookies-rejects total-hw-syncookies total-hw-syncookies-accepts
+analytics/virtual/report#order-by/measure	open	total-client-packets-in total-client-packets-out total-server-packets-in total-server-packets-out total-client-bits-in total-client-bits-out total-server-bits-in total-server-bits-out total-client-conns avg-client-concurrent-conns max-client-concurrent-conns total-server-conns avg-server-concurrent-conns max-server-concurrent-conns total-syncookies total-syncookies-accepts total-syncookies-rejects total-hw-syncookies total-hw-syncookies-accepts
 analytics/virtual/report#smtp-config-override	link	sys/smtp-server
 analytics/virtual/scheduled-report#app-service	link	sys/application/service
 analytics/virtual/scheduled-report#device-group	link	cm/device-group
@@ -1034,9 +1144,43 @@ apm/sso/saml-sp-connector#metadata-cert	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-certificate	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-encryption-certificate	link	sys/file/ssl-cert
 apm/url-filter#confirmed-categories	links	ltm/classification/category
+asm/action-items#severity	open	high low
+asm/action-items#type	open	missing-sync-group policy-summary
+asm/advanced-settings#format	open	integer string
 asm/advanced-settings#value	text	
+asm/certificates#certificate-type	open	client
+asm/events/bot-defense-events#schema	open	http
+asm/events/brute-force-attacks#anomaly-attack-type	open	brute-force-attack
+asm/events/brute-force-attacks#attack-status	open	started
+asm/events/brute-force-attacks#current-mitigation	open	alarm
+asm/events/brute-force-attacks#detection-mode	open	number-of-failed-logins-increased
+asm/events/brute-force-attacks#login-page-protocol	open	http
+asm/events/requests#authentication-type	open	request-body
+asm/events/requests#blocking-exception-reason	open	hostname
+asm/events/requests#captcha-result	open	captcha-expired
+asm/events/requests#client-type	open	bot
+asm/events/requests#direction	open	serverToClient
+asm/events/requests#enforced-by	open	application-security-policy
+asm/events/requests#enforcement-state/severity	open	emergency
+asm/events/requests#login-result	open	failed
+asm/events/requests#method	open	GET
+asm/events/requests#raw-request/compression-method	open	gzip
+asm/events/requests#raw-response/compression-method	open	gzip
+asm/events/requests#request-status	open	legal
+asm/events/requests#schema	open	http
+asm/events/requests#web-socket-message-type	open	continuation
+asm/http-methods#default-act-as	open	GET
 asm/httpclass-asm#active-policy-name	link	asm/policy
 asm/httpclass-asm#predefined-policy	link	asm/predefined-policy
+asm/monitors/brute-force-login-pages#login-page-protocol	open	http
+asm/policies#application-language	open	utf-8
+asm/policies#enforcement-mode	open	blocking transparent
+asm/policies#type	open	security
+asm/policies/action-items#severity	open	low
+asm/policies/action-items#type	open	modified-policy
+asm/policies/audit-logs#event-type	open	update
+asm/policies/character-sets#character-set-type	open	url
+asm/policies/extractions#extract-level	open	global
 asm/policies/graphql-profiles#defense-attributes/maximum-batched-queries	integer	
 asm/policies/graphql-profiles#defense-attributes/maximum-batched-queries	open	any
 asm/policies/graphql-profiles#defense-attributes/maximum-query-cost	integer	
@@ -1059,6 +1203,69 @@ asm/policies/plain-text-profiles#defense-attributes/maximum-line-length	integer
 asm/policies/plain-text-profiles#defense-attributes/maximum-line-length	open	any
 asm/policies/plain-text-profiles#defense-attributes/maximum-total-length	integer	
 asm/policies/plain-text-profiles#defense-attributes/maximum-total-length	open	any
+asm/policy-templates#policy-type	open	security
+asm/policy-templates#template-defaults/application-language	open	auto-detect utf-8
+asm/policy-templates#template-defaults/enforcement-mode	open	blocking transparent
+asm/policy-templates#template-defaults/learning-mode	open	automatic disabled manual
+asm/policy-templates#template-defaults/minimum-accuracy-for-auto-added-signatures	open	high medium
+asm/policy-templates#template-defaults/type	open	security
+asm/policy-templates#template-type	open	application-ready generic user-defined
+asm/sections#section-type	open	antivirus attack-signatures content-profiles cookies csrf-protection data-guard database-protection evasion-techniques filetypes general-settings headers http-protocol-compliance ip-addresses parameters policy-building redirection-protection server-technologies sessions-and-logins threat-campaigns urls violations vulnerability-assessment websocket-protocol
+asm/signature-sets#filter/accuracy-filter	open	all ge
+asm/signature-sets#filter/accuracy-value	open	all high low medium
+asm/signature-sets#filter/has-cve	open	all
+asm/signature-sets#filter/last-updated-filter	open	all
+asm/signature-sets#filter/risk-filter	open	all
+asm/signature-sets#filter/risk-value	open	all
+asm/signature-sets#filter/signature-type	open	all request response
+asm/signature-sets#filter/tag-filter	open	all untagged
+asm/signature-sets#filter/user-defined-filter	open	all
+asm/signature-statuses#update-mode	open	Scheduled
+asm/tasks/api-protection-profile-config#status	open	NEW COMPLETED FAILURE
+asm/tasks/apply-policy#status	open	NEW COMPLETED FAILURE
+asm/tasks/apply-server-technologies#status	open	NEW COMPLETED FAILURE
+asm/tasks/associate-idl-files-to-graphql-profile#status	open	NEW COMPLETED FAILURE
+asm/tasks/associate-json-validation-files-to-json-profile#status	open	NEW COMPLETED FAILURE
+asm/tasks/associate-xml-validation-files-to-xml-profile#status	open	NEW COMPLETED FAILURE
+asm/tasks/bulk#status	open	NEW COMPLETED FAILURE
+asm/tasks/check-signatures#status	open	NEW COMPLETED FAILURE
+asm/tasks/check-threat-campaigns#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-data-protection#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-policy#format	open	xml
+asm/tasks/export-policy#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-policy-template#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-requests#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-signatures#format	open	xml
+asm/tasks/export-signatures#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-suggestions#status	open	NEW COMPLETED FAILURE
+asm/tasks/export-to-file#status	open	NEW COMPLETED FAILURE
+asm/tasks/get-vulnerability-assessment-subscriptions#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-certificate#certificate-type	open	client
+asm/tasks/import-certificate#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-data-protection#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-open-api#api-content-format	open	json
+asm/tasks/import-open-api#api-type	open	swagger
+asm/tasks/import-open-api#application-language	open	utf-8
+asm/tasks/import-open-api#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-policy#policy-type	open	parent
+asm/tasks/import-policy#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-policy-template#status	open	NEW COMPLETED FAILURE
+asm/tasks/import-vulnerabilities#status	open	NEW COMPLETED FAILURE
+asm/tasks/initiate-vulnerability-assessment#status	open	NEW COMPLETED FAILURE
+asm/tasks/policy-diff#status	open	NEW COMPLETED FAILURE
+asm/tasks/policy-merge#handle-common-entities	open	ignore
+asm/tasks/policy-merge#status	open	NEW COMPLETED FAILURE
+asm/tasks/resolve-vulnerabilities#status	open	NEW COMPLETED FAILURE
+asm/tasks/terminate-vulnerability-assessment#status	open	NEW COMPLETED FAILURE
+asm/tasks/update-enforcer#status	open	NEW COMPLETED FAILURE
+asm/tasks/update-signatures#status	open	NEW COMPLETED FAILURE
+asm/tasks/update-threat-campaigns#status	open	NEW COMPLETED FAILURE
+asm/threat-campaign-statuses#update-mode	open	Scheduled
+asm/threat-campaigns#risk	open	high
+asm/threat-campaigns#status	open	active
+asm/violations#severity	open	critical emergency error informational notice warning
+asm/violations#type	open	access-violation cookie-violation input-violation length-violation negative-security-violation none rfc-violation
+asm/virtual-server-profiles#profile-type	open	access botdefenseasm http ipip tcp websecurity
 auth/apm-auth#app-service	link	sys/application/service
 auth/apm-auth#profile-access	link	apm/profile/access
 auth/cert-ldap#app-service	link	sys/application/service
@@ -1378,6 +1585,11 @@ gtm/wideip/svcb#rules	links	gtm/rule
 ilx/plugin#from-workspace	link	ilx/workspace
 ilx/workspace#from-plugin	link	ilx/plugin
 ilx/workspace#from-workspace	link	ilx/workspace
+live-update/asm-attack-signatures/installations#status	open	install-complete
+live-update/behavioral-waf/installations#status	open	install-complete
+live-update/bot-signatures/installations#status	open	install-complete
+live-update/browser-challenges/installations#status	open	install-complete
+live-update/server-technologies/installations#status	open	install-complete
 ltm/alg-log-profile#defaults-from	link	ltm/alg-log-profile
 ltm/alg-log-profile#end-control-channel/elements	list	
 ltm/alg-log-profile#end-data-channel/elements	list	
@@ -1407,6 +1619,7 @@ ltm/classification/auto-update/status#message	text
 ltm/classification/auto-update/status#progress-status	device	
 ltm/classification/auto-update/status#progress-status	text	
 ltm/classification/signature-definition#progress-status	open	none success failure
+ltm/classification/urldb-feed-list#default-url-category	link	ltm/classification/url-category sys/url-db/url-category
 ltm/classification/urldb-file#ca-file	link	sys/file/ssl-cert
 ltm/clientssl-proxy/cached-certs#clientssl-profile	link	ltm/profile/client-ssl
 ltm/clientssl-proxy/cached-certs#virtual	link	ltm/virtual
