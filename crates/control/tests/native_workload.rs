@@ -3213,6 +3213,17 @@ fn a_name_and_a_value_need_the_form_of_the_device_and_nothing_is_sent() {
     assert_only_reads(&[&fixture]);
 }
 
+#[test]
+fn a_document_can_give_the_port_of_a_destination_as_a_service() {
+    let edits = |port: &str| {
+        let spec = format!("{{destination: '192.0.2.10:{port}'}}");
+        let text = WAF_BRIDGE.replace("{description: protected}", &spec);
+        format!("{:?}", workload(&text).edits())
+    };
+    assert_eq!(edits("https"), edits("443"));
+    assert_ne!(edits("https"), edits("80"));
+}
+
 const DNS_ENTRIES: &str = r"
 version: 1
 application: checkout

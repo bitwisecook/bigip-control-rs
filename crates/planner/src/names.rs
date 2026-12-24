@@ -34,10 +34,11 @@ pub fn check_record(group_type: &str, name: &str) -> Result<(), String> {
 }
 
 fn check_address(name: &str) -> Result<(), String> {
-    // The device keeps the network of all IPv4 addresses without its prefix.
+    // The device keeps the network of all addresses without its prefix.
     match name {
-        "0.0.0.0" => return Ok(()),
+        "0.0.0.0" | "0.0.0.0/32" | "::" | "::/128" => return Ok(()),
         "0.0.0.0/0" | "default" => return Err("needs the form 0.0.0.0".into()),
+        "::/0" | "default-inet6" => return Err("needs the form ::".into()),
         _ => {}
     }
     let host = name.split(['/', '%']).next().unwrap_or_default();
@@ -79,6 +80,12 @@ fn with_plain_port(text: &str) -> Option<String> {
     let separator = &named[host.len()..=host.len()];
     let plain = format!("{host}{separator}{port}");
     (plain != text).then_some(plain)
+}
+
+/// A destination with its service as a number, such as `192.0.2.1:443`.
+#[must_use]
+pub fn with_port_number(destination: &str) -> String {
+    port_number(destination)
 }
 
 /// Checks the port in the name of a pool member. The device writes a service as
@@ -235,6 +242,9 @@ mod tests {
             "2001:db8::7/128",
             "192.0.2.7%5/32",
             "0.0.0.0",
+            "0.0.0.0/32",
+            "::",
+            "::/128",
         ] {
             assert_eq!(check_record("ip", name), Ok(()), "{name}");
         }
@@ -244,7 +254,7 @@ mod tests {
             ("ip", "2001:0DB8:0::9/128", "the form 2001:db8::9/128"),
             ("ip", "192.0.2.7/24", "bits outside"),
             ("ip", "0.0.0.0/0", "the form 0.0.0.0"),
-            ("ip", "::/0", "no device has shown"),
+            ("ip", "::/0", "the form ::"),
             ("ip", "0.0.0.0%5/0", "no device has shown"),
             ("ip", "www.example.net", "an IP address"),
             ("integer", "007", "the form 7"),
