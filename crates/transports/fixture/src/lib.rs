@@ -1923,7 +1923,8 @@ impl State {
         let refused = commands
             .iter()
             .find_map(|(method, path, body)| self.apply(method, path, body).err())
-            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)));
+            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)))
+            .or_else(|| traffic::pool_in_use(self, &saved.1).map(|text| (400, text)));
         self.drafts_written = None;
         if let Some((status, text)) = refused {
             (
@@ -2716,6 +2717,7 @@ impl Device {
         }
         state.drafts_written = None;
         failure = failure.or_else(|| policy::settle_waf(&mut state).err());
+        failure = failure.or_else(|| traffic::pool_in_use(&state, &saved.1));
         if submitted && failure.is_none() {
             state.commits += 1;
         } else {
