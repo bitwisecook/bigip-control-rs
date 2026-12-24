@@ -36,6 +36,7 @@ const PASSPHRASE: &str = "fixture value, partitions (x) #1";
 /// The passphrase as one word of a command.
 const WORD: &str = "\"fixture value, partitions (x) #1\"";
 const UCS: &[u8] = b"fixture saved UCS";
+const SOCKET: &str = "/home/ops/.gnupg/S.gpg-agent";
 
 struct Disk {
     role: &'static str,
@@ -48,6 +49,8 @@ struct Disk {
     /// The db variable of FIPS mode.
     fips: &'static str,
     ucs_reply: UcsReply,
+    /// The sockets of `gpg-agent` on the device.
+    sockets: &'static str,
     verified: bool,
 }
 
@@ -210,6 +213,9 @@ impl Disk {
                 0,
             );
         }
+        if script.contains("[ ! -S ") {
+            return (self.sockets.into(), 0);
+        }
         if script.contains("[ -e ") {
             let paths = script
                 .lines()
@@ -274,6 +280,7 @@ fn fixture_with(
         forbids_export: false,
         fips: "false",
         ucs_reply,
+        sockets: "",
         verified,
     })));
     let connection = Connection::exchange(Arc::clone(&disk)).with_account("fixture-user");
@@ -496,20 +503,44 @@ fn encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save(
     assert_eq!(made.digest, Digest::of(UCS));
     assert_eq!(exchange.0.lock().unwrap().saves, 1);
 
-    for (reply, class, delivery) in [
-        (UcsReply::Lost, Class::Unavailable, Delivery::MaybeDelivered),
-        (UcsReply::Refused, Class::Refused, Delivery::Answered),
-        (UcsReply::Stopped, Class::Refused, Delivery::Answered),
-        (UcsReply::WrongName, Class::Integrity, Delivery::Answered),
-        (UcsReply::PeerChanged, Class::Integrity, Delivery::Answered),
+    for (reply, class, delivery, sockets) in [
+        (
+            UcsReply::Lost,
+            Class::Unavailable,
+            Delivery::MaybeDelivered,
+            "",
+        ),
+        (UcsReply::Refused, Class::Refused, Delivery::Answered, ""),
+        (UcsReply::Stopped, Class::Refused, Delivery::Answered, ""),
+        (
+            UcsReply::Stopped,
+            Class::Refused,
+            Delivery::Answered,
+            SOCKET,
+        ),
+        (
+            UcsReply::WrongName,
+            Class::Integrity,
+            Delivery::Answered,
+            "",
+        ),
+        (
+            UcsReply::PeerChanged,
+            Class::Integrity,
+            Delivery::Answered,
+            "",
+        ),
     ] {
         let (device, exchange) = fixture_with("admin", true, reply, providers());
+        exchange.0.lock().unwrap().sockets = sockets;
         let error = device.make_artefact(&call, &ucs, true).unwrap_err();
         assert_eq!(error.problem().delivery, delivery);
         assert_eq!(error.problem().class, class);
         assert!(!format!("{error:?} {error}").contains("fixture value"));
-        let names_the_socket = error.problem().message.contains("S.gpg-agent");
-        assert_eq!(names_the_socket, reply == UcsReply::Stopped);
+        let names_the_socket = error.problem().message.contains(SOCKET);
+        assert_eq!(names_the_socket, !sockets.is_empty());
+        let code = "bigip.artefact.agent-socket";
+        assert_eq!(error.problem().code == code, !sockets.is_empty());
         assert!(!error.retryable());
         assert_eq!(exchange.0.lock().unwrap().saves, 1);
     }

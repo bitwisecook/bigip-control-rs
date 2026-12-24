@@ -308,7 +308,9 @@ pub fn fetch_with(
             let collected =
                 collect_file(&device, &save, request, unencrypted_export, deadline).await;
             collected.map_err(|error| match error {
-                SshError::NotSaved { .. } | SshError::Command { .. } if forbidden => {
+                SshError::NotSaved { ref output, .. } | SshError::Command { ref output, .. }
+                    if forbidden && export::is_about_export(output) =>
+                {
                     SshError::ExportRefused(Box::new(error))
                 }
                 error => error,
