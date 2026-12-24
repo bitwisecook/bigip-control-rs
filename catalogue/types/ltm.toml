@@ -9521,6 +9521,54 @@ facts = { name = "actionSpec" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#clone-pool"
+facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#ifile"
+facts = { to = ["ltm/ifile"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#internal-virtual"
+facts = { to = ["ltm/virtual"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#pool"
+facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#rateclass"
+facts = { to = ["net/rate-shaping/class"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#snatpool"
+facts = { to = ["ltm/snatpool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#virtual"
+facts = { to = ["ltm/virtual"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#vlan"
+facts = { to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"], form = "link" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "ltm/policy/rules/conditions#condition_spec"
 facts = { form = "text" }

@@ -195,10 +195,6 @@ TEXT_ENTRIES = re.compile(
     r"|ltm/profile/client-ssl[/#]cert-key-chain|gtm/server[/#](devices|virtual-servers)"
     r"|gtm/pool/\w+[/#]members|gtm/wideip/\w+[/#]pools"
 )
-# A link here makes a policy a user of its pool, and a plan then refuses to delete
-# the pool. The shared changes of the bindings review such a policy by hand, so
-# the links wait for a new fixture of all bindings.
-HELD_LINKS = "ltm/policy/rules/actions#"
 # These options name the same kind on each page that has them.
 SAME_EVERYWHERE = {
     "app-service",
@@ -334,8 +330,8 @@ def stated_facts(path: Path, kinds: set[str]) -> dict[str, dict]:
             if targets:
                 found[place]["keywords"] = targets.split()
             continue
-        if form == "unit":
-            found[place]["unit"] = targets
+        if form in ("unit", "default"):
+            found[place][form] = targets
             continue
         found[place]["form"] = form
         if items:
@@ -648,8 +644,6 @@ def main() -> None:
         if name in SAME_EVERYWHERE and page.get("form", "text") == "text":
             page = {"form": "link", "to": links.of(kind, path, Option(values=["name"]))}
         facts = joined(first, page, words, shapes)
-        if place.startswith(HELD_LINKS) and facts.get("form") in LINKED:
-            continue
         if place in WIDER and facts.get("form") == "link":
             facts["to"] = WIDER[place]
         if not facts.get("form"):
@@ -677,6 +671,11 @@ def main() -> None:
                     facts["unstated"] = "unread"
                 else:
                     facts = with_default(facts, default)
+            if (
+                default := stated.get(place, {}).get("default")
+            ) and "default" not in known:
+                facts["default"] = default
+                facts.pop("unstated", None)
         else:
             block = facts
         if not known and SECRET.search(rest) and (block or facts).get("form") == "text":

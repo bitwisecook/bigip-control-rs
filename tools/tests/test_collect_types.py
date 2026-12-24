@@ -168,3 +168,19 @@ def test_a_word_beside_a_number_is_a_keyword() -> None:
         {"form": "text"}, {"form": "integer"}, {"indefinite", "5"}, {"word"}
     )
     assert facts == {"form": "integer", "keywords": ["indefinite"]}
+
+
+def test_a_facts_file_states_a_default(tmp_path: Path) -> None:
+    path = tmp_path / "facts.tsv"
+    path.write_text(
+        "property\tform\tkinds or words\n"
+        "ltm/thing#mode\tclosed\tfast slow\n"
+        "ltm/thing#mode\tdefault\tslow\n"
+    )
+    assert tool.stated_facts(path, {"ltm/thing"}) == {
+        "ltm/thing#mode": {
+            "keywords": ["fast", "slow"],
+            "closed": True,
+            "default": "slow",
+        }
+    }

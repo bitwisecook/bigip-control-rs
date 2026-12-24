@@ -6553,13 +6553,13 @@ facts = { keywords = ["none", "multipoint"], closed = true }
 part = "model"
 record = "field"
 id = "net/tunnels/gre#rx-csum"
-facts = { keywords = ["enabled", "disabled"], closed = true }
+facts = { keywords = ["enabled", "disabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "net/tunnels/gre#tx-csum"
-facts = { keywords = ["enabled", "disabled"], closed = true }
+facts = { keywords = ["enabled", "disabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "model"
@@ -6817,19 +6817,19 @@ facts = { to = ["net/tunnels/wccp"], form = "link" }
 part = "model"
 record = "field"
 id = "net/tunnels/wccp#rx-csum"
-facts = { keywords = ["enabled", "disabled"], closed = true }
+facts = { keywords = ["enabled", "disabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "net/tunnels/wccp#tx-csum"
-facts = { keywords = ["enabled", "disabled"], closed = true }
+facts = { keywords = ["enabled", "disabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "net/tunnels/wccp#wccp-version"
-facts = { keywords = ["1", "2"], closed = true }
+facts = { keywords = ["1", "2"], closed = true, default = "2" }
 
 [[record]]
 part = "model"
