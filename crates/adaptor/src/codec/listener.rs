@@ -4,8 +4,8 @@
 //! Fields that the catalogue does not have: the source address translation of
 //! a virtual server, and the description and the alert timeout of an SSL profile. The device keeps
 //! the translation in an object with a type and a pool, and here it is the one
-//! field `snat`: `none`, `automap` or the name of a SNAT pool. Its profiles are
-//! entries.
+//! field `snat`: `none`, `automap` or the name of a SNAT pool. Its profiles and
+//! its LTM policies are entries.
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
@@ -30,6 +30,8 @@ pub(crate) const SNATPOOL: &str = "snatpool";
 /// The native names of the translation: in tmsh, then in REST.
 const NATIVE: [&str; 2] = ["source-address-translation", "sourceAddressTranslation"];
 const PROFILES: &str = "profiles";
+/// The LTM policies of a virtual server. An entry has no fields.
+pub(crate) const POLICIES: &str = "ltm/virtual/policies";
 /// The partition of an object, by the name that the public reference gives it.
 pub(crate) const PARTITION: &str = "tm-partition";
 
@@ -42,10 +44,13 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     let ssl = vec![
         Field::new("description", Form::Text),
         Field::new("alert-timeout", Form::Text).named("alert-timeout", "alertTimeout"),
+        Field::new("passphrase", Form::Text),
     ];
+    let mut client = ssl.clone();
+    client.push(Field::new("proxy-ca-passphrase", Form::Text));
     [
         (VIRTUAL, vec![snat, snatpool]),
-        ("ltm/profile/client-ssl", ssl.clone()),
+        ("ltm/profile/client-ssl", client),
         ("ltm/profile/server-ssl", ssl),
     ]
     .into_iter()
@@ -57,6 +62,7 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     // The catalogue also has a field `null` here, which is no property.
     .chain([KindSchema::new("ltm/virtual/profiles")
         .field(Field::new("context", Form::Text).omitted("all"))])
+    .chain([KindSchema::new(POLICIES)])
     .collect()
 }
 
@@ -212,7 +218,9 @@ pub(crate) fn one_translation<'e>(
     let is = |path: &FieldPath, name: &str| matches!(&*path.0, [one] if **one == *name);
     let names = |edit: &Edit, name: &str| match edit {
         Edit::Set { path, .. } | Edit::Clear { path, .. } => is(path, name),
-        Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => fields.contains_key(name),
+        Edit::Add { fields, .. } | Edit::Restore { fields, .. } | Edit::Ensure { fields, .. } => {
+            fields.contains_key(name)
+        }
         Edit::Converge { managed, .. } => managed.contains(name),
         _ => false,
     };
@@ -245,7 +253,9 @@ pub(crate) fn one_translation<'e>(
                 *path = FieldPath::new([SNAT]);
                 has_pool && !both
             }
-            Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => {
+            Edit::Add { fields, .. }
+            | Edit::Restore { fields, .. }
+            | Edit::Ensure { fields, .. } => {
                 if fields.get(SNATPOOL) == Some(&none) {
                     fields.remove(SNATPOOL);
                 } else if let (false, Some(value)) = (both, fields.remove(SNATPOOL)) {
@@ -359,7 +369,7 @@ pub(crate) fn drop_pool(body: &mut serde_json::Map<String, Json>) {
 /// virtual server need none.
 fn needs_verb(kind: &Kind, name: &str) -> bool {
     match kind.path().as_str() {
-        VIRTUAL => matches!(name, PROFILES | "vlans"),
+        VIRTUAL => matches!(name, "policies" | PROFILES | "vlans"),
         "ltm/snatpool" => name == "members",
         _ => false,
     }

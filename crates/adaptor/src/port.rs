@@ -11,7 +11,7 @@ use std::time::{Duration, SystemTime};
 
 use bigip_call::{Call, Class, DeviceIdentity, Problem};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{Change, Operation};
+use bigip_planner::{Change, Operation, parts::is_made};
 use serde_json::{Map, Value as Json, json};
 use sha2::{Digest, Sha256};
 
@@ -861,7 +861,8 @@ fn feed(hash: &mut Sha256, object: &Observation) {
         hash.update(name.as_bytes());
         hash.update(format!("{state:?}"));
     }
-    for part in object.parts.values() {
+    // The next answer of DNS can change the entries that the device made.
+    for part in object.parts.values().filter(|part| !is_made(part)) {
         feed(hash, part);
     }
 }
@@ -999,6 +1000,9 @@ pub enum Receipt {
         queue: Vec<QueueReceipt>,
         /// True once the commit was sent, or possibly sent.
         commit_sent: bool,
+        /// The time just before the commit was sent, in seconds since the
+        /// epoch. An older journal does not have it.
+        at: Option<u64>,
     },
     /// A tmsh `cli transaction`.
     Tmsh {
@@ -1114,6 +1118,9 @@ pub enum Receipt {
         active_before: Option<u64>,
         /// True once the apply was sent, or possibly sent.
         sent: bool,
+        /// The time just before the commit of an apply in a REST transaction
+        /// was sent, in seconds since the epoch.
+        at: Option<u64>,
     },
     /// A merge of configuration text.
     Merge {
@@ -1198,10 +1205,11 @@ impl Receipt {
                 transaction,
                 queue,
                 commit_sent,
+                at,
             } => json!({"rest": {
                 "transaction": transaction,
                 "queue": queue.iter().map(|q| json!({"step": q.step, "order": q.order})).collect::<Vec<_>>(),
-                "commit_sent": commit_sent,
+                "commit_sent": commit_sent, "at": at,
             }}),
             Self::Tmsh { submit_sent } => json!({"tmsh": {"submit_sent": submit_sent}}),
             Self::Declaration { sent } => json!({"declaration": {"sent": sent}}),
@@ -1259,9 +1267,10 @@ impl Receipt {
                 task,
                 active_before,
                 sent,
+                at,
             } => json!({"apply": {
                 "owner": key_json(owner), "task": task,
-                "active_before": active_before, "sent": sent,
+                "active_before": active_before, "sent": sent, "at": at,
             }}),
             Self::Merge { objects, sent } => json!({"merge": {
                 "objects": objects.iter().map(key_json).collect::<Vec<_>>(), "sent": sent,
@@ -1312,6 +1321,7 @@ impl Receipt {
                         .collect::<Option<_>>()?,
                 },
                 commit_sent: sent("commit_sent")?,
+                at: body["at"].as_u64(),
             },
             "tmsh" => Self::Tmsh {
                 submit_sent: sent("submit_sent")?,
@@ -1368,6 +1378,7 @@ impl Receipt {
                 task: body["task"].as_str().map(str::to_owned),
                 active_before: body["active_before"].as_u64(),
                 sent: sent("sent")?,
+                at: body["at"].as_u64(),
             },
             "merge" => Self::Merge {
                 objects: body["objects"]
@@ -1486,6 +1497,13 @@ pub(crate) fn commit_error(cause: Problem) -> Problem {
 /// How long an attempt stays in doubt before the next check: the execution
 /// limit of a path, after which no late commit of it can start.
 pub const IN_DOUBT_CHECK: Duration = Duration::from_secs(30);
+
+/// The wall-clock time in seconds since the epoch.
+pub(crate) fn epoch_now() -> u64 {
+    SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |time| time.as_secs())
+}
 
 /// The wall-clock time of the next check of an attempt in doubt. It is a
 /// wall clock, so the journal keeps it.
@@ -1707,10 +1725,21 @@ fn is_baseline(object: &Observation, unit: &Unit) -> bool {
 /// anything else of an object is not as its unit left it, another writer can
 /// have moved the entries, so its places are not given.
 ///
+/// Also each part that an object of the run has and that no unit made, such as
+/// the profile that BIG-IP gives to a new virtual server, as present.
+///
 /// # Errors
 /// The problem of a read.
 pub fn placed(source: &dyn Source, call: &Call, units: &[Unit]) -> Result<Vec<Expect>, Problem> {
     let mut out = Vec::new();
+    for key in made_whole(units).filter(|key| has_parts(&key.kind)) {
+        let view = crate::read_once(call, "readback", source, &Read::keys([key.clone()]))?;
+        out.extend(foreign(view.observation(key), units).map(|target| Expect {
+            target,
+            field: None,
+            expected: Expected::Present,
+        }));
+    }
     for unit in units.iter().flat_map(Unit::each) {
         let created = || {
             unit.operations.iter().filter_map(|op| match &op.change {
@@ -1755,9 +1784,47 @@ pub fn placed(source: &dyn Source, call: &Call, units: &[Unit]) -> Result<Vec<Ex
     Ok(out)
 }
 
+/// The objects that the units created.
+fn made_whole(units: &[Unit]) -> impl Iterator<Item = &ObjectRef> {
+    let ops = units
+        .iter()
+        .flat_map(Unit::each)
+        .flat_map(|unit| &unit.operations);
+    ops.filter(|op| op.target.parent.is_none() && matches!(op.change, Change::Create(_)))
+        .map(|op| &op.target)
+}
+
+/// Whether the library knows a kind of entry of this kind.
+fn has_parts(kind: &bigip_object::Kind) -> bool {
+    let owner = kind.path();
+    crate::schema().kinds().any(|known| {
+        let path = known.kind.path();
+        path.rsplit_once('/')
+            .is_some_and(|(prefix, _)| prefix == owner)
+    })
+}
+
+/// The parts of the object that no unit made. A member that BIG-IP made from a
+/// domain name is not one.
+fn foreign(owner: Option<&Observation>, units: &[Unit]) -> impl Iterator<Item = ObjectRef> {
+    let made = |key: &ObjectRef| {
+        let mut ops = units
+            .iter()
+            .flat_map(Unit::each)
+            .flat_map(|unit| &unit.operations);
+        ops.any(|op| op.target == *key && matches!(op.change, Change::Create(_)))
+    };
+    owner
+        .into_iter()
+        .flat_map(|owner| owner.parts.values())
+        .filter(move |part| !bigip_planner::parts::is_made(part) && !made(&part.key))
+        .map(|part| part.key.clone())
+}
+
 /// The targets that `inverse` writes and that no longer show what the
 /// committed `units` left there, in the order of the run. `placed` has the
-/// places that [`placed`] gave after the commit.
+/// places and the parts that [`placed`] gave after the commit. A part that came
+/// later counts too when `inverse` deletes its object: nobody asked to remove it.
 ///
 /// # Errors
 /// The problem of a read.
@@ -1809,10 +1876,24 @@ pub fn overtaken(
     }
     left.retain(|(_, entry)| covers(entry));
     let mut out = Vec::new();
+    let goes = |key: &ObjectRef| {
+        let mut ops = written.iter();
+        ops.any(|op| op.target == *key && op.change == Change::Delete)
+    };
+    let created: std::collections::BTreeSet<&ObjectRef> =
+        made_whole(units).filter(|key| goes(key)).collect();
     let keys: std::collections::BTreeSet<&ObjectRef> = left.iter().map(|(key, _)| *key).collect();
     for key in keys {
         let view = crate::read_once(call, "revert", source, &Read::keys([key.clone()]))?;
         let owner = view.observation(key);
+        if created.contains(key) {
+            let known = |part: &ObjectRef| {
+                let mut parts = placed.iter().filter(|e| e.field.is_none());
+                parts.any(|e| e.target == *part)
+            };
+            let later = foreign(owner, units).filter(|part| !known(part));
+            out.extend(later.map(|part| part.to_string()));
+        }
         out.extend(
             left.iter()
                 .filter(|(k, e)| *k == key && !shows(owner, e) && !unread(owner, e))
@@ -2426,6 +2507,7 @@ mod tests {
                     },
                 ],
                 commit_sent: true,
+                at: Some(1_797_636_635),
             },
             Receipt::Tmsh { submit_sent: false },
             Receipt::Declaration { sent: true },
@@ -2453,6 +2535,7 @@ mod tests {
                 task: None,
                 active_before: Some(4),
                 sent: true,
+                at: None,
             },
             Receipt::Merge {
                 objects: vec![pool],
@@ -2473,11 +2556,11 @@ mod tests {
                 Some(receipt.clone())
             );
         }
-        // A receipt that an older journal stored has no queue.
+        // A receipt that an older journal stored has no queue and no time.
         let old = json!({"rest": {"transaction": 3, "commit_sent": false}});
         assert!(matches!(
             Receipt::from_json(&old),
-            Some(Receipt::Rest { transaction: 3, ref queue, commit_sent: false }) if queue.is_empty()
+            Some(Receipt::Rest { transaction: 3, ref queue, commit_sent: false, at: None }) if queue.is_empty()
         ));
         assert!(Receipt::from_json(&json!({"unknown": {}})).is_none());
     }

@@ -245,6 +245,13 @@ fn block(
             // It misses the entry after it fills in another field, and then it
             // plans the default in place of the configured value.
             attribute.default = None;
+            // The replacement is of the resource, so a new entry would delete
+            // the object. The library refuses the change of such a field.
+            if attribute.requires_replace {
+                attribute.requires_replace = false;
+                attribute.description.push(' ');
+                attribute.description.push_str(hosts::NEW_PART_ONLY);
+            }
         }
         out.attributes.push(attribute);
     }
@@ -431,11 +438,13 @@ fn render_attribute(out: &mut String, imports: &mut Imports, attribute: &Attribu
         let _ = writeln!(out, "Default: {text},");
     }
     if attribute.requires_replace {
+        // An omitted field is left to the device. An import has its value in
+        // the state, and without this condition the plan would replace it.
         let planmodifier = imports.use_(PLAN);
         let package = imports.use_(plan);
         let _ = writeln!(
             out,
-            "PlanModifiers: []{planmodifier}.{modifier}{{{package}.RequiresReplace()}},"
+            "PlanModifiers: []{planmodifier}.{modifier}{{{package}.RequiresReplaceIfConfigured()}},"
         );
     }
     let _ = writeln!(out, "}},");
@@ -646,7 +655,15 @@ mod tests {
         assert_eq!(ratio.presence, Presence::OptionalComputed);
         assert_eq!(ratio.default, None);
         let address = attribute(&members.block, "address");
-        assert!(address.requires_replace);
+        // A replacement would be of the pool, and not of the member.
+        assert!(!address.requires_replace);
+        assert!(address.description.ends_with(hosts::NEW_PART_ONLY));
+        let parts = schema.resources.iter().flat_map(|r| &r.block.blocks);
+        assert!(
+            parts
+                .flat_map(|part| &part.block.attributes)
+                .all(|a| !a.requires_replace)
+        );
         assert_eq!(address.presence, Presence::Optional);
     }
 
@@ -697,6 +714,7 @@ mod tests {
             .map(|k| k.id.clone())
             // The library itself describes these entries.
             .chain([
+                "ltm/virtual/policies".into(),
                 "ltm/virtual/profiles".into(),
                 "ltm/profile/client-ssl/cert-key-chain".into(),
             ])

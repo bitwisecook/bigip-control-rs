@@ -22,6 +22,7 @@ pub(crate) fn complete(edits: &[Edit]) -> Cow<'_, [Edit]> {
     let any = edits.iter().any(|edit| match edit {
         Edit::Set { key, .. }
         | Edit::Add { key, .. }
+        | Edit::Restore { key, .. }
         | Edit::Ensure { key, .. }
         | Edit::Converge { key, .. } => of_pool(key),
         _ => false,
@@ -35,9 +36,9 @@ pub(crate) fn complete(edits: &[Edit]) -> Cow<'_, [Edit]> {
             Edit::Set { key, path, value } if matches!(&*path.0, [one] if &**one == MEMBERS) => {
                 (key, Some(value))
             }
-            Edit::Add { key, fields } | Edit::Ensure { key, fields } => {
-                (key, fields.get_mut(MEMBERS))
-            }
+            Edit::Add { key, fields }
+            | Edit::Restore { key, fields }
+            | Edit::Ensure { key, fields } => (key, fields.get_mut(MEMBERS)),
             Edit::Converge { key, desired, .. } => match desired.get_mut(MEMBERS) {
                 Some(Desired::Value(value)) => (key, Some(value)),
                 _ => continue,
@@ -78,8 +79,10 @@ pub(crate) fn refuse_short(plan: &mut Plan) {
             continue;
         }
         let name = op.target.name.as_deref().unwrap_or_default();
-        if kind == "ltm/virtual/profiles" && !name.starts_with('/') {
-            short.push(refusal(&op.target, "profiles", name));
+        if let Some(field @ ("policies" | "profiles")) = kind.strip_prefix("ltm/virtual/")
+            && !name.starts_with('/')
+        {
+            short.push(refusal(&op.target, field, name));
         }
         match (&op.change, op.field.as_deref()) {
             (Change::Set(value), Some(field)) => check(&op.target, field, value, &mut short),

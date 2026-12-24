@@ -199,9 +199,9 @@ fn a_new_process_recovers_the_run_of_a_killed_one() {
     assert_eq!((run.attempts.len(), host.commits_sent()), (1, 1));
     assert_eq!(host.device.ratio(POOL, WEB1), Some(5));
 
-    // The commit can still be on its way, so the new process sends nothing.
+    // The new process deletes the open transaction, and sends no commit.
     let (run, host) = killed_at("not-applied", commit(false));
-    assert_eq!(run.state, RunState::InDoubt, "{run:#?}");
+    assert_eq!(run.state, RunState::NotCommitted, "{run:#?}");
     assert_eq!((run.attempts.len(), host.commits_sent()), (1, 0));
     assert_eq!(host.device.ratio(POOL, WEB1), Some(2));
 

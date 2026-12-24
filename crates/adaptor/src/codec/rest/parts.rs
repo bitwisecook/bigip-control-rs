@@ -12,7 +12,7 @@ use bigip_driver_rest::rest_name;
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
 use bigip_planner::{
     Change, Operation,
-    parts::{is_reported, order_field},
+    parts::{by_place, is_reported, order_field},
 };
 use serde_json::{Map, Value as Json, json};
 
@@ -38,6 +38,7 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
         ["ltm", "pool", "members"] | ["gtm", "pool", _, "members"] => {
             Ok(Place::Subcollection("members", "members"))
         }
+        ["ltm", "virtual", "policies"] => Ok(Place::Subcollection("policies", "policies")),
         ["ltm", "virtual", "profiles"] => Ok(Place::Subcollection("profiles", "profiles")),
         ["gtm", "server", "virtual-servers"] => {
             Ok(Place::Subcollection("virtual-servers", "virtualServers"))
@@ -48,7 +49,9 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
         ["ltm", "profile", "client-ssl", crate::codec::ssl::ENTRIES] => {
             Ok(Place::Inline(crate::codec::ssl::PROPERTY))
         }
-        ["security", "firewall", "policy", "rules"] => Ok(Place::Subcollection("rules", "rules")),
+        ["ltm", "policy", "rules"] | ["security", "firewall", "policy", "rules"] => {
+            Ok(Place::Subcollection("rules", "rules"))
+        }
         _ => Err(unsupported(
             owner,
             format!("no REST route adds, changes or removes an entry of {path}"),
@@ -69,7 +72,7 @@ fn entry(op: &Operation, fields: &BTreeMap<Box<str>, Value>) -> Result<Map<Strin
         }
         let change = Change::Set(value.clone());
         let (word, value) = rest_field(&op.target.kind, &op.target, field, &change)?;
-        body.insert(word, value);
+        crate::codec::node::insert(&mut body, word, value);
     }
     Ok(body)
 }
@@ -148,7 +151,10 @@ pub(super) fn steps(object: &Observation, parts: &[&Operation]) -> Result<Vec<St
     let (mut deletes, mut adds) = (Vec::new(), Vec::new());
     let mut changes: Vec<(String, Map<String, Json>)> = Vec::new();
     let mut inline: Vec<(&Kind, &str)> = Vec::new();
-    for op in parts.iter().filter(|op| !is_with_create(parts, op)) {
+    for op in by_place(parts)
+        .iter()
+        .filter(|op| !is_with_create(parts, op))
+    {
         let kind = &op.target.kind;
         let word = match place(owner, kind)? {
             Place::Subcollection(word, _) => word,

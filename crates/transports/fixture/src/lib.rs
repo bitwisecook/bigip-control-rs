@@ -23,7 +23,9 @@ use serde_json::{Value, json};
 pub mod access;
 pub mod firewall;
 pub mod gtm;
+mod members;
 mod plain;
+mod policy;
 mod traffic;
 pub mod waf;
 
@@ -210,7 +212,8 @@ pub enum Point {
     ReplyAfterApply(u16, &'static str),
 }
 
-/// A fault for one exchange, matched by method and a part of the path.
+/// A fault for one exchange, matched by method and a part of the path. The path
+/// `publish` is the publish of a draft.
 #[derive(Clone, Debug)]
 pub struct Fault {
     /// The method.
@@ -255,6 +258,8 @@ pub struct State {
     pub generation: u64,
     /// Pools by full name.
     pub pools: BTreeMap<String, Pool>,
+    /// The addresses that DNS gives for a domain name.
+    pub dns: BTreeMap<String, Vec<String>>,
     /// Internal data groups: name to records.
     pub data_groups: BTreeMap<String, (BTreeMap<String, String>, u64)>,
     /// HTTP monitors by full name.
@@ -293,6 +298,9 @@ pub struct State {
     /// LTM policies and their drafts by full path, in the REST form with
     /// the rules and their actions expanded.
     pub ltm_policies: BTreeMap<String, Value>,
+    /// The LTM policy drafts that the open transaction made. It cannot publish
+    /// one with `true`. `None` outside a transaction.
+    drafts_written: Option<BTreeMap<String, bool>>,
     /// The profiles of each virtual server, by full name.
     pub virtuals: BTreeMap<String, Vec<String>>,
     /// The side of each profile of a virtual server that is not on both sides.
@@ -730,11 +738,14 @@ impl Device {
         let mut text = format!("ltm pool {pool} {{\n    members {{\n");
         for (name, m) in &p.members {
             let (target, port) = name.rsplit_once(':').unwrap_or((name, ""));
-            let address = target.rsplit_once('/').map_or(target, |(_, n)| n);
+            let of_name = target.rsplit_once('/').map_or(target, |(_, n)| n);
+            let address = m.other.get("address").and_then(Value::as_str);
+            let address = address.unwrap_or(of_name);
             let _ = write!(
                 text,
-                "        {target}:{} {{\n            address {address}\n            ratio {}\n            session {}\n        }}\n",
+                "        {target}:{} {{\n            address {address}\n{}            ratio {}\n            session {}\n        }}\n",
                 service(port),
+                members::text(m),
                 m.ratio,
                 p.shown_session(m)
             );
@@ -789,13 +800,30 @@ fn ltm_policy_json(full_path: &str, generation: u64, rules: &Value) -> Value {
         "strategy": "/Common/first-match",
         "status": if sub_path.is_some() { "draft" } else { "published" },
         "requires": ["http"],
-        "controls": ["asm"],
+        "controls": policy::controls(rules),
         "rulesReference": rules.clone(),
     });
     if let Some(sub_path) = sub_path {
         policy["subPath"] = json!(sub_path);
     }
     policy
+}
+
+fn no_policy(name: &str) -> (u16, String) {
+    (
+        404,
+        format!("01020036:3: The requested Policy ({name}) was not found."),
+    )
+}
+
+/// The copy of a policy with the settings of the other one.
+fn same_policy(policy: &Value, mut copy: Value) -> Value {
+    for field in ["description", "strategy"] {
+        if let Some(value) = policy.get(field) {
+            copy[field] = value.clone();
+        }
+    }
+    copy
 }
 
 /// The draft of an LTM policy: the same name in the folder `Drafts`.
@@ -835,44 +863,12 @@ impl State {
         generation: u64,
     ) -> Result<Value, (u16, String)> {
         let (route, query) = path.split_once('?').unwrap_or((path, ""));
-        let missing = |name: &str| {
-            (
-                404,
-                format!("01020036:3: The requested Policy ({name}) was not found."),
-            )
-        };
+        let missing = no_policy;
         if method == "POST" && route == "/mgmt/tm/ltm/policy" && body["command"] == "publish" {
-            let draft = body["name"].as_str().unwrap_or_default().to_owned();
-            let policy = self
-                .ltm_policies
-                .remove(&draft)
-                .ok_or_else(|| missing(&draft))?;
-            let published = draft.replacen("/Drafts/", "/", 1);
-            let rules = policy["rulesReference"].clone();
-            // As on the device, the virtual servers of the policy go with
-            // the WAF policy that its actions now name.
-            let names = |policy: Option<&Value>| -> Vec<String> {
-                let rules = policy.map(|p| p["rulesReference"]["items"].clone());
-                rules
-                    .as_ref()
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|r| r["actionsReference"]["items"].as_array().cloned())
-                    .flatten()
-                    .filter_map(|a| a["policy"].as_str().map(str::to_owned))
-                    .collect()
-            };
-            let before = names(self.ltm_policies.get(&published));
-            for (old, new) in before.iter().zip(names(Some(&policy))) {
-                self.waf.move_attachment(old, &new);
-            }
-            self.ltm_policies.insert(
-                published.clone(),
-                ltm_policy_json(&published, generation, &rules),
-            );
-            self.generation = generation;
-            return Ok(json!({"command": "publish", "name": draft}));
+            return self.publish_ltm(body, generation);
+        }
+        if method == "POST" && route == "/mgmt/tm/ltm/policy" {
+            return self.new_ltm_draft(body, generation);
         }
         let rest = route.trim_start_matches("/mgmt/tm/ltm/policy/");
         let (object, tail) = rest.split_once('/').unwrap_or((rest, ""));
@@ -890,6 +886,10 @@ impl State {
                 }
                 let policy = self.ltm_policies.get(&name).ok_or_else(|| missing(&name))?;
                 let copy = ltm_policy_json(&draft, generation, &policy["rulesReference"]);
+                let copy = same_policy(policy, copy);
+                if let Some(all) = &mut self.drafts_written {
+                    all.insert(draft.clone(), true);
+                }
                 self.ltm_policies.insert(draft, copy);
             }
             ("DELETE", "", _) => {
@@ -897,11 +897,16 @@ impl State {
                     .remove(&name)
                     .ok_or_else(|| missing(&name))?;
             }
-            ("PATCH", tail, _) if tail.starts_with("rules/") => {
-                let words: Vec<&str> = tail.split('/').collect();
-                let ["rules", rule, "actions", action] = words.as_slice() else {
-                    return Err((400, format!("unsupported {method} {path}")));
-                };
+            ("PATCH", "", _) => {
+                let policy = self
+                    .ltm_policies
+                    .get_mut(&name)
+                    .ok_or_else(|| missing(&name))?;
+                for (field, value) in body.as_object().into_iter().flatten() {
+                    policy[field] = value.clone();
+                }
+            }
+            (_, tail, _) if tail.starts_with("rules") => {
                 if !name.contains("/Drafts/") {
                     return Err((
                         400,
@@ -912,24 +917,125 @@ impl State {
                     .ltm_policies
                     .get_mut(&name)
                     .ok_or_else(|| missing(&name))?;
-                let actions = policy["rulesReference"]["items"]
-                    .as_array_mut()
-                    .and_then(|rules| rules.iter_mut().find(|r| r["name"] == *rule))
-                    .and_then(|r| r["actionsReference"]["items"].as_array_mut())
-                    .ok_or((404, format!("no rule {rule} in {name}")))?;
-                let found = actions
-                    .iter_mut()
-                    .find(|a| a["name"] == *action)
-                    .ok_or((404, format!("no action {action} in {name}")))?;
-                for (field, value) in body.as_object().into_iter().flatten() {
-                    found[field] = value.clone();
+                if let Some(new) = self
+                    .drafts_written
+                    .as_mut()
+                    .and_then(|all| all.get_mut(&name))
+                {
+                    *new = true;
                 }
-                found["generation"] = json!(generation);
+                let words: Vec<String> = tail.split('/').map(path_name).collect();
+                let words: Vec<&str> = words.iter().map(String::as_str).collect();
+                policy::write(policy, method, &words, body)?;
             }
             _ => return Err((400, format!("unsupported {method} {path}"))),
         }
         self.generation = generation;
         Ok(json!({}))
+    }
+
+    /// The publish of a draft.
+    fn publish_ltm(&mut self, body: &Value, generation: u64) -> Result<Value, (u16, String)> {
+        let draft = body["name"].as_str().unwrap_or_default().to_owned();
+        if self
+            .drafts_written
+            .as_ref()
+            .is_some_and(|all| all.get(&draft) == Some(&true))
+        {
+            return Err((
+                400,
+                format!(
+                    "01070712:3: Values ({draft}) specified for policy rule: foreign key index (policy_FK) do not point at an item that exists in the database."
+                ),
+            ));
+        }
+        let policy = self
+            .ltm_policies
+            .remove(&draft)
+            .ok_or_else(|| no_policy(&draft))?;
+        let published = draft.replacen("/Drafts/", "/", 1);
+        let rules = policy["rulesReference"].clone();
+        // As on the device, the virtual servers of the policy go with
+        // the WAF policy that its actions now name.
+        let names = |policy: Option<&Value>| -> Vec<String> {
+            let rules = policy.map(|p| p["rulesReference"]["items"].clone());
+            rules
+                .as_ref()
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|r| r["actionsReference"]["items"].as_array().cloned())
+                .flatten()
+                .filter_map(|a| a["policy"].as_str().map(str::to_owned))
+                .collect()
+        };
+        let before = names(self.ltm_policies.get(&published));
+        for (old, new) in before.iter().zip(names(Some(&policy))) {
+            self.waf.move_attachment(old, &new);
+        }
+        let published_policy =
+            same_policy(&policy, ltm_policy_json(&published, generation, &rules));
+        self.ltm_policies.insert(published, published_policy);
+        self.generation = generation;
+        Ok(json!({"command": "publish", "name": draft}))
+    }
+
+    fn new_ltm_draft(&mut self, body: &Value, generation: u64) -> Result<Value, (u16, String)> {
+        let text = |field: &str| body[field].as_str().unwrap_or_default();
+        if text("subPath") != "Drafts" {
+            return Err((
+                400,
+                "01071712:3: A new policy must be in the folder Drafts".into(),
+            ));
+        }
+        let draft = format!("/{}/Drafts/{}", text("partition"), text("name"));
+        if self.ltm_policies.contains_key(&draft) {
+            return Err((
+                409,
+                format!("01020066:3: The requested Policy ({draft}) already exists in partition."),
+            ));
+        }
+        let mut made = ltm_policy_json(&draft, generation, &policy::rules(body));
+        if let Some(strategy) = body["strategy"].as_str() {
+            made["strategy"] = json!(strategy);
+        }
+        if let Some(all) = &mut self.drafts_written
+            && body["rules"]
+                .as_array()
+                .is_some_and(|rules| !rules.is_empty())
+        {
+            all.insert(draft.clone(), true);
+        }
+        self.ltm_policies.insert(draft, made);
+        self.generation = generation;
+        Ok(json!({}))
+    }
+
+    /// One tmsh line about an LTM policy, as the requests that REST has for it.
+    fn ltm_policy_line(&mut self, words: &[&str], name: &str) -> Result<(), String> {
+        let requests = policy::requests(words)
+            .ok_or_else(|| format!("Syntax Error: the fixture does not model {words:?}"))?;
+        let generation = self.generation + 1;
+        for (method, tail, mut body) in requests {
+            let path = if method == "POST" && tail.is_empty() {
+                let mut parts = name.trim_start_matches('/').rsplitn(2, '/');
+                let short = parts.next().unwrap_or_default();
+                if body["command"].is_null()
+                    && let Some((partition, folder)) =
+                        parts.next().and_then(|rest| rest.split_once('/'))
+                {
+                    body["name"] = json!(short);
+                    body["partition"] = json!(partition);
+                    body["subPath"] = json!(folder);
+                }
+                "/mgmt/tm/ltm/policy".to_owned()
+            } else {
+                format!("/mgmt/tm/ltm/policy/{}{tail}", name.replace('/', "~"))
+            };
+            self.apply_ltm_policy(method, &path, &body, generation)
+                .map_err(|(_, message)| message)?;
+        }
+        Ok(())
     }
 
     fn get_ltm_policy(&self, route: &str) -> HttpReply {
@@ -1050,12 +1156,29 @@ impl State {
         body: &Value,
         generation: u64,
     ) -> Result<Value, (u16, String)> {
-        let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/monitor/http/"));
+        let mut name = path_name(route.trim_start_matches("/mgmt/tm/ltm/monitor/http/"));
+        if method == "POST" {
+            let text = |field: &str| body[field].as_str().unwrap_or_default();
+            name = format!("/{}/{}", text("partition"), text("name"));
+            if self.monitors.contains_key(&name) {
+                let refusal = format!("01020066:3: The requested monitor ({name}) already exists.");
+                return Err((409, refusal));
+            }
+            let monitor = Monitor {
+                interval: 5,
+                password: None,
+                generation,
+            };
+            self.monitors.insert(name.clone(), monitor);
+        } else if method == "DELETE" && self.monitors.remove(&name).is_some() {
+            self.generation = generation;
+            return Ok(json!({}));
+        }
         let monitor = self.monitors.get_mut(&name).ok_or((
             404,
             format!("01020036:3: The requested monitor ({name}) was not found."),
         ))?;
-        if method != "PATCH" {
+        if !matches!(method, "PATCH" | "POST") {
             return Err((400, format!("unsupported {method} {route}")));
         }
         if let Some(interval) = body["interval"].as_i64() {
@@ -1367,6 +1490,16 @@ impl State {
                     return Err((404, format!("the profile {profile} is not on {name}")));
                 }
             }
+            ("POST", "policies") => {
+                let all = traffic::policies(self.virtual_fields.entry(name).or_default());
+                let policy = body["name"].as_str().unwrap_or_default();
+                traffic::attach(all, policy).map_err(|text| (409, text))?;
+            }
+            ("DELETE", t) if t.starts_with("policies/") => {
+                let all = traffic::policies(self.virtual_fields.entry(name).or_default());
+                let policy = path_name(t.trim_start_matches("policies/"));
+                traffic::detach(all, &policy).map_err(|text| (404, text))?;
+            }
             ("PATCH", "") => {
                 if let Some(listener) = self.listeners.get_mut(&name) {
                     if let Some(text) = body["destination"].as_str() {
@@ -1425,6 +1558,11 @@ impl State {
         fields
             .entry("sourceAddressTranslation")
             .or_insert_with(|| json!({"type": "none"}));
+        let attached = traffic::policies(&mut fields);
+        for item in body["policies"].as_array().into_iter().flatten() {
+            let policy = item.as_str().or(item["name"].as_str()).unwrap_or_default();
+            traffic::attach(attached, policy).map_err(|text| (409, text))?;
+        }
         let destination = text("destination").rsplit('/').next().unwrap_or_default();
         let listener = Listener {
             destination: destination.into(),
@@ -1553,7 +1691,7 @@ impl State {
         {
             return answer;
         }
-        if route.starts_with("/mgmt/tm/ltm/monitor/http/") {
+        if route.starts_with("/mgmt/tm/ltm/monitor/http") {
             return self.apply_monitor(method, route, body, generation);
         }
         if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/virtual") {
@@ -1598,6 +1736,7 @@ impl State {
                 pool.replace_members(&name, body, generation)?;
             }
             self.pools.insert(name, pool);
+            members::make(self, generation);
             self.generation = generation;
             return Ok(json!({"generation": generation}));
         }
@@ -1620,6 +1759,9 @@ impl State {
                 404,
                 format!("01020036:3: The requested pool ({pool_name}) was not found."),
             ))?;
+            if let Some(refused) = members::refusal(pool, &pool_name, method, member.as_deref()) {
+                return Err(refused);
+            }
             let items = body["members"].as_array().into_iter().flatten();
             if items
                 .chain([body])
@@ -1662,10 +1804,32 @@ impl State {
                 _ => return Err((400, format!("unsupported {method} {route}"))),
             }
             pool.generation = generation;
+            members::make(self, generation);
             self.generation = generation;
             return Ok(json!({"generation": generation}));
         }
         Err((400, format!("unsupported {method} {route}")))
+    }
+
+    /// A transaction, or the list of its commands.
+    fn get_transaction(&self, r: &str) -> HttpReply {
+        let r = r.trim_start_matches("/mgmt/tm/transaction/");
+        let (id, commands_only) = match r.strip_suffix("/commands") {
+            Some(id) => (id, true),
+            None => (r, false),
+        };
+        let id: u64 = id.parse().unwrap_or_default();
+        match self.transactions.get(&id) {
+            Some((_, commands)) if commands_only => {
+                let items = commands.iter().map(|(method, path, body)| {
+                    json!({"method": method, "uri": format!("https://localhost{path}"),
+                           "body": body})
+                });
+                reply(200, &json!({"items": items.collect::<Vec<_>>()}))
+            }
+            Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
+            None => error(404, &format!("Transaction {id} not found")),
+        }
     }
 
     /// Commits a transaction: every command or none.
@@ -1692,26 +1856,30 @@ impl State {
         let ltm_policies = self.ltm_policies.clone();
         let gtm = self.gtm.clone();
         let contexts = self.contexts.clone();
-        for (method, path, body) in &commands {
-            if let Err((status, text)) = self.apply(method, path, body) {
-                (
-                    self.generation,
-                    self.pools,
-                    self.data_groups,
-                    self.monitors,
-                    self.access,
-                    self.applies,
-                    self.access_objects,
-                    self.virtuals,
-                    self.listeners,
-                    self.virtual_fields,
-                ) = saved;
-                self.ltm_policies = ltm_policies;
-                self.gtm = gtm;
-                self.contexts = contexts;
-                self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
-                return error(status, &format!("transaction failed:{text}"));
-            }
+        self.drafts_written = Some(BTreeMap::new());
+        let refused = commands
+            .iter()
+            .find_map(|(method, path, body)| self.apply(method, path, body).err())
+            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)));
+        self.drafts_written = None;
+        if let Some((status, text)) = refused {
+            (
+                self.generation,
+                self.pools,
+                self.data_groups,
+                self.monitors,
+                self.access,
+                self.applies,
+                self.access_objects,
+                self.virtuals,
+                self.listeners,
+                self.virtual_fields,
+            ) = saved;
+            self.ltm_policies = ltm_policies;
+            self.gtm = gtm;
+            self.contexts = contexts;
+            self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
+            return error(status, &format!("transaction failed:{text}"));
         }
         // One generation for every object of the commit.
         let generation = self.generation;
@@ -1972,19 +2140,7 @@ impl State {
                     &json!({"transId": id, "state": "STARTED", "timeoutSeconds": 120}),
                 )
             }
-            ("GET", r) if r.starts_with("/mgmt/tm/transaction/") => {
-                let id: u64 = r
-                    .trim_start_matches("/mgmt/tm/transaction/")
-                    .split('/')
-                    .next()
-                    .unwrap_or_default()
-                    .parse()
-                    .unwrap_or_default();
-                match self.transactions.get(&id) {
-                    Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
-                    None => error(404, &format!("Transaction {id} not found")),
-                }
-            }
+            ("GET", r) if r.starts_with("/mgmt/tm/transaction/") => self.get_transaction(r),
             ("DELETE", r) if r.starts_with("/mgmt/tm/transaction/") => {
                 let id: u64 = r
                     .trim_start_matches("/mgmt/tm/transaction/")
@@ -2082,10 +2238,13 @@ impl HttpExchange for Device {
         state
             .log
             .push((request.method.clone(), request.path.clone()));
-        let fault = state
-            .faults
-            .iter()
-            .position(|f| f.method == request.method && request.path.contains(&f.path));
+        let fault = state.faults.iter().position(|f| {
+            let publish = || {
+                let body: Value = serde_json::from_slice(&request.body).unwrap_or(Value::Null);
+                f.path == "publish" && body["command"] == "publish"
+            };
+            f.method == request.method && (request.path.contains(&f.path) || publish())
+        });
         let point = fault.map(|index| state.faults.remove(index).point);
         match point {
             Some(Point::BeforeSend) => return Err(not_sent("connection refused")),
@@ -2220,56 +2379,6 @@ fn tmsh_group_line(
     }
 }
 
-/// One `modify ltm pool <name> members modify { <member> { ratio <n> } … }`
-/// line of a `cli transaction`.
-fn tmsh_pool_line(
-    state: &mut State,
-    folder: &str,
-    line: &str,
-    name: &str,
-    rest: &[&str],
-) -> Result<(), String> {
-    let full = if name.starts_with('/') {
-        name.to_owned()
-    } else {
-        format!("{folder}/{name}")
-    };
-    let ["members", "modify", "{", .., "}"] = rest else {
-        return Err(format!("Syntax Error: the fixture does not model {rest:?}"));
-    };
-    let members = tmsh::stanzas(line).0;
-    let members = members
-        .first()
-        .map_or_else(Vec::new, |stanza| tmsh::settings(&stanza.body));
-    state.generation += 1;
-    let generation = state.generation;
-    let pool = state
-        .pools
-        .get_mut(&full)
-        .ok_or_else(|| format!("01020036:3: The requested Pool ({full}) was not found."))?;
-    for member in members {
-        let ratio = tmsh::settings(inner(&member.value));
-        let [ratio] = ratio.as_slice() else {
-            return Err(format!("Syntax Error: the fixture does not model {line}"));
-        };
-        if ratio.key != "ratio" {
-            return Err(format!("Syntax Error: the fixture does not model {line}"));
-        }
-        let member = tmsh::unquote(&member.key);
-        let entry = pool
-            .members
-            .get_mut(member)
-            .ok_or_else(|| format!("01070726:3: Pool member {member} was not found."))?;
-        entry.ratio = ratio
-            .value
-            .parse()
-            .map_err(|_| format!("bad ratio {}", ratio.value))?;
-        entry.generation = generation;
-    }
-    pool.generation = generation;
-    Ok(())
-}
-
 /// The password that the monitored service gets: BIG-IP 21.1.0.4 puts a
 /// backslash before each double quote and backslash, for a write through REST
 /// and through tmsh.
@@ -2368,8 +2477,23 @@ fn fixed_answer(command: &str) -> Option<String> {
     if command == "show sys version" {
         return Some("Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into());
     }
-    // The fixture keeps no LTM policy in tmsh form: a list finds none.
-    command.contains("list ltm policy").then(String::new)
+    None
+}
+
+/// Writes the answer of a line, and gives the error that shows at the `submit`.
+fn answer(stdout: &mut String, result: Result<(), String>, added: bool) -> Option<String> {
+    match result {
+        Err(message) if message.starts_with("Syntax Error") => {
+            let _ = writeln!(stdout, "{message}");
+            None
+        }
+        result => {
+            if added {
+                stdout.push_str("Command added to the current transaction\n");
+            }
+            result.err()
+        }
+    }
 }
 
 impl Device {
@@ -2390,6 +2514,8 @@ impl Device {
             state.listeners.clone(),
             state.virtual_fields.clone(),
         );
+        state.drafts_written = Some(BTreeMap::new());
+        let ltm_policies = state.ltm_policies.clone();
         let mut folder = "/Common".to_owned();
         let mut inside = false;
         let mut submitted = false;
@@ -2399,6 +2525,10 @@ impl Device {
             let words = tmsh::words(line);
             let words: Vec<&str> = words.iter().map(String::as_str).collect();
             let result = match words.as_slice() {
+                words if inside && traffic::read_only(words).is_some() => Err(format!(
+                    "Syntax Error: \"{}\" is a read-only property",
+                    traffic::read_only(words).unwrap_or_default()
+                )),
                 ["cd", path] => {
                     (*path).clone_into(&mut folder);
                     Ok(())
@@ -2419,8 +2549,12 @@ impl Device {
                 {
                     traffic::line(&mut state, line, verb, words[2], name)
                 }
-                ["modify", "ltm", "pool", name, rest @ ..] if inside => {
-                    tmsh_pool_line(&mut state, &folder, line, name, rest)
+                [_, "ltm", "policy", name, ..] if inside => state.ltm_policy_line(&words, name),
+                ["modify", "ltm", "virtual", name, "policies", rest @ ..] if inside => {
+                    traffic::policy_line(&mut state, name, rest)
+                }
+                ["modify", "ltm", "pool", name, "members", rest @ ..] if inside => {
+                    members::line(&mut state, &folder, name, rest)
                 }
                 [
                     verb @ ("create" | "modify" | "delete"),
@@ -2439,18 +2573,11 @@ impl Device {
                 words if inside => tmsh_plain_line(&mut state, line, words),
                 _ => Ok(()),
             };
-            match result {
-                Err(message) if message.starts_with("Syntax Error") => {
-                    let _ = writeln!(stdout, "{message}");
-                }
-                result => {
-                    if inside && !line.is_empty() && !line.starts_with("create cli") {
-                        stdout.push_str("Command added to the current transaction\n");
-                    }
-                    failure = failure.or(result.err());
-                }
-            }
+            let added = inside && !line.is_empty() && !line.starts_with("create cli");
+            failure = failure.or(answer(&mut stdout, result, added));
         }
+        state.drafts_written = None;
+        failure = failure.or_else(|| policy::settle_waf(&mut state).err());
         if submitted && failure.is_none() {
             state.commits += 1;
         } else {
@@ -2465,6 +2592,7 @@ impl Device {
                 state.listeners,
                 state.virtual_fields,
             ) = saved;
+            state.ltm_policies = ltm_policies;
         }
         if let Some(message) = failure.filter(|_| submitted) {
             let _ = writeln!(stdout, "transaction failed: {message}");
@@ -2548,6 +2676,15 @@ impl Device {
     }
 
     fn answer_tmsh(&self, request: &TmshRequest) -> TmshReply {
+        let mut reply = self.answer_command(request);
+        let command = request.command.as_deref().unwrap_or_default();
+        if command.contains("list ") {
+            reply.stdout = traffic::with_partition(&reply.stdout);
+        }
+        reply
+    }
+
+    fn answer_command(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
             .as_deref()
@@ -2575,6 +2712,18 @@ impl Device {
         }
         if let Some(text) = fixed_answer(&command) {
             return shown(text);
+        }
+        if let Some(name) = command.strip_prefix("delete ltm policy ") {
+            let deleted = self
+                .state()
+                .ltm_policy_line(&["delete", "ltm", "policy", name], name);
+            return shown(deleted.err().unwrap_or_default());
+        }
+        if let Some((_, rest)) = command.split_once("list ltm policy ") {
+            let name = rest.split(' ').next().unwrap_or_default();
+            let state = self.state();
+            let found = state.ltm_policies.get(name);
+            return shown(found.map_or_else(String::new, |found| policy::listing(name, found)));
         }
         if let Some(rest) = command.strip_prefix("cd / ; list asm policy ") {
             return self.state().waf.tmsh_policy(rest);

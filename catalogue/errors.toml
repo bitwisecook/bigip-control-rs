@@ -609,6 +609,12 @@ facts = { class = "refused", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.commit.lost"
+facts = { class = "unavailable", advice = "after-delay", template = "the commit did not take effect, and its transaction is gone" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.commit.pending"
 facts = { class = "unavailable", advice = "after-delay", template = "" }
 
@@ -1007,6 +1013,12 @@ part = "errors"
 record = "code"
 id = "bigip.load.observations"
 facts = { class = "unsupported", advice = "never", template = "a source of the customer observes keys, not whole kinds" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.load.no-list"
+facts = { class = "unsupported", advice = "never", template = "{kind} has no list of objects with names" }
 
 [[record]]
 part = "errors"

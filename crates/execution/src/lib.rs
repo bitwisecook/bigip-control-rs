@@ -153,7 +153,7 @@ pub struct RunRecord {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub readback: Option<String>,
     /// The places that the device gave to new entries, where they are not
-    /// the places that the run sent.
+    /// the places that the run sent, and the parts that it added by itself.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub placed: Vec<Json>,
     /// Secret fields that showed clear text in the readback after the
@@ -908,6 +908,9 @@ pub fn edit_json(edit: &Edit) -> Json {
         Edit::Add { key, fields: f } => {
             serde_json::json!({"op": "add", "key": key_json(key), "fields": fields(f)})
         }
+        Edit::Restore { key, fields: f } => {
+            serde_json::json!({"op": "restore", "key": key_json(key), "fields": fields(f)})
+        }
         Edit::Delete { key } => serde_json::json!({"op": "delete", "key": key_json(key)}),
         Edit::Ensure { key, fields: f } => {
             serde_json::json!({"op": "ensure", "key": key_json(key), "fields": fields(f)})
@@ -979,6 +982,10 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
         },
         "clear" => Edit::Clear { key, path: path()? },
         "add" => Edit::Add {
+            key,
+            fields: fields()?,
+        },
+        "restore" => Edit::Restore {
             key,
             fields: fields()?,
         },
@@ -1544,6 +1551,19 @@ impl<'a> Executor<'a> {
         }
         let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
         if !matches!(outcome, Outcome::NotCommitted { .. }) {
+            return Ok(Some(outcome));
+        }
+        // A REST commit that was sent and proven lost ends the run: only a
+        // new run of the program sends another one. The attempt is not marked
+        // as revoked, so a stop before the end is recorded resolves it again.
+        if let (
+            Outcome::NotCommitted {
+                proof: Proof::Revoked,
+                ..
+            },
+            Some(Receipt::Rest { .. } | Receipt::Apply { .. }),
+        ) = (&outcome, &receipt)
+        {
             return Ok(Some(outcome));
         }
         transactions.revoke(call, &unit, receipt.as_ref())?;

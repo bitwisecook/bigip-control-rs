@@ -18,6 +18,7 @@ pub fn order_field(kind: &Kind) -> Option<&'static str> {
     match kind.path().split('/').collect::<Vec<_>>()[..] {
         ["gtm", "pool", _, "members"] => Some("member-order"),
         ["gtm", "wideip", _, "pools"] => Some("order"),
+        ["ltm", "policy", "rules"] => Some("ordinal"),
         _ => None,
     }
 }
@@ -26,7 +27,7 @@ pub fn order_field(kind: &Kind) -> Option<&'static str> {
 pub(crate) fn makes(edit: &Edit) -> bool {
     matches!(
         edit,
-        Edit::Add { .. } | Edit::Converge { .. } | Edit::Ensure { .. }
+        Edit::Add { .. } | Edit::Restore { .. } | Edit::Converge { .. } | Edit::Ensure { .. }
     )
 }
 
@@ -137,14 +138,21 @@ pub(crate) fn append(
     Ok(())
 }
 
-/// Whether a new entry on a taken place gets it, and the others move up. The lab
-/// showed it for a wide IP, which also closes the gap of a removed pool. So the
-/// inverse of a removal can find its place taken. A DNS pool keeps the gap.
-fn inserts(kind: &Kind) -> bool {
-    matches!(
-        kind.path().split('/').collect::<Vec<_>>()[..],
-        ["gtm", "wideip", _, "pools"]
-    )
+/// The operations with the new entries of an ordered list from the first place to
+/// the last. Each new entry moves the ones after it, so another order gives other
+/// places.
+#[must_use]
+pub fn by_place<'o>(operations: &[&'o Operation]) -> Vec<&'o Operation> {
+    let place = |op: &Operation| match (&op.change, order_field(&op.target.kind)) {
+        (Change::Create(fields), Some(field)) => match fields.get(field) {
+            Some(Value::Integer(place)) => *place,
+            _ => i64::MAX,
+        },
+        _ => i64::MIN,
+    };
+    let mut all = operations.to_vec();
+    all.sort_by_key(|op| place(op));
+    all
 }
 
 /// A blocker for each entry that the plan puts in the place of another one, if
@@ -175,12 +183,14 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
                         || op.field.as_deref() == Some(field))
             })
         };
+        // A new entry gets a taken place, and the others move up (LAB-96). No lab
+        // run shows that for the rules of an LTM policy.
         let new = |key: &ObjectRef| {
-            inserts(&key.kind)
-                && plan
-                    .operations
-                    .iter()
-                    .any(|op| op.target == *key && matches!(op.change, Change::Create(_)))
+            if key.kind.path() == crate::policy_text::RULE {
+                return false;
+            }
+            let mut own = plan.operations.iter().filter(|op| op.target == *key);
+            own.any(|op| matches!(op.change, Change::Create(_)))
         };
         let mut taken: BTreeMap<i64, &ObjectRef> = BTreeMap::new();
         for (key, place) in &entries {
@@ -201,53 +211,108 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
     plan.blockers.extend(blockers);
 }
 
-/// Declares each removal of a member of a DNS pool that a revert cannot give
-/// its place back. The device keeps the gap of a removed member, but closes it when
-/// the same change adds one after it, and then another member has the place (LAB-96).
-pub(crate) fn declare_renumbered(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
-    let mut lost = Vec::new();
-    for (at, op) in plan.operations.iter().enumerate() {
-        let key = &op.target;
-        let (Change::Delete, Some(owner), Some(field)) =
-            (&op.change, key.parent.as_deref(), order_field(&key.kind))
-        else {
+/// A blocker for each LTM policy that enables or disables a WAF policy and that
+/// BIG-IP would not publish: each rule needs an `asm` action, and one rule must
+/// have no conditions.
+pub(crate) fn check_waf_rules(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
+    use crate::policy_text::{ACTIONS, CONDITIONS, RULE, parse};
+    let changed: BTreeSet<&ObjectRef> = plan
+        .operations
+        .iter()
+        .filter(|op| op.target.kind.path() == RULE)
+        .filter_map(|op| op.target.parent.as_deref())
+        .collect();
+    let mut blockers = Vec::new();
+    for policy in changed {
+        let texts = |field| texts(baselines.get(policy), policy, field, &plan.operations);
+        let (Some(actions), Some(conditions)) = (texts(ACTIONS), texts(CONDITIONS)) else {
             continue;
         };
-        let added = plan.operations.iter().any(|other| {
-            other.target.parent == key.parent
-                && other.target.kind == key.kind
-                && matches!(other.change, Change::Create(_))
-        });
-        if inserts(&key.kind) || !added {
+        let without: Vec<_> = actions
+            .iter()
+            .filter(|(_, text)| {
+                let terms = parse(ACTIONS, text).unwrap_or_default();
+                !terms
+                    .iter()
+                    .any(|term| term.flags().contains(&"asm".into()))
+            })
+            .map(|(rule, _)| rule)
+            .collect();
+        if without.len() == actions.len() {
             continue;
         }
-        let places = |operations| places(baselines.get(owner), owner, &key.kind, field, operations);
-        let before = places(&[]);
-        let after = places(&plan.operations);
-        let mut left: Vec<_> = after.values().copied().collect();
-        left.sort_unstable();
-        let gap = left.iter().zip(0..).any(|(place, at)| *place != Some(at));
-        let own = before.get(key).copied().flatten();
-        let follows = before
-            .iter()
-            .any(|(other, place)| after.contains_key(other) && *place > own);
-        if gap && follows {
-            lost.push(at);
+        let mut refuse = |text: String| {
+            blockers.push(blocker(
+                Class::Invalid,
+                "bigip.preview.path",
+                format!(
+                    "{policy} has a rule for a WAF policy, so BIG-IP publishes it only if {text}"
+                ),
+                policy,
+            ));
+        };
+        if let Some(rule) = without.first() {
+            refuse(format!(
+                "each rule has an asm action, and {rule} has none: add `asm disable` or `asm enable`"
+            ));
+        }
+        if !conditions.values().any(|text| text.trim().is_empty()) {
+            refuse("one rule has no conditions".into());
         }
     }
-    for at in lost {
-        let op = &mut plan.operations[at];
-        op.inverse = Change::Irreversible;
-        plan.irreversible.push(blocker(
-            Class::Unsupported,
-            "bigip.preview.irreversible",
-            format!(
-                "the removal of {} cannot be undone: the same change adds a member, so the device closes the gap and gives the place to another member",
-                op.target
-            ),
-            &op.target,
-        ));
+    plan.blockers.extend(blockers);
+}
+
+/// One text field of each rule of a policy after the operations, or `None` if the
+/// read did not show one of them.
+fn texts(
+    policy: Option<&Observation>,
+    key: &ObjectRef,
+    field: &str,
+    operations: &[Operation],
+) -> Option<BTreeMap<ObjectRef, String>> {
+    let text = |value: Option<&Value>| match value {
+        Some(Value::Text(text)) => text.to_string(),
+        _ => String::new(),
+    };
+    let mut out = BTreeMap::new();
+    let parts = policy
+        .filter(|policy| policy.presence == Presence::Present)
+        .into_iter()
+        .flat_map(|policy| policy.parts.values())
+        .filter(|part| part.key.kind.path() == crate::policy_text::RULE);
+    for part in parts {
+        let state = part.field(field);
+        out.insert(
+            part.key.clone(),
+            (!matches!(state, FieldState::Unread(_) | FieldState::Opaque(_)))
+                .then(|| text(state.value())),
+        );
     }
+    for op in operations.iter().filter(|op| {
+        op.target.parent.as_deref() == Some(key)
+            && op.target.kind.path() == crate::policy_text::RULE
+    }) {
+        let own = op.field.as_deref() == Some(field);
+        match &op.change {
+            Change::Create(fields) => {
+                out.insert(op.target.clone(), Some(text(fields.get(field))));
+            }
+            Change::Delete => {
+                out.remove(&op.target);
+            }
+            Change::Set(value) if own => {
+                out.insert(op.target.clone(), Some(text(Some(value))));
+            }
+            Change::Clear if own => {
+                out.insert(op.target.clone(), Some(String::new()));
+            }
+            _ => {}
+        }
+    }
+    out.into_iter()
+        .map(|(rule, text)| Some((rule, text?)))
+        .collect()
 }
 
 /// The entries of each listed collection that no edit names.
@@ -270,7 +335,7 @@ pub(crate) fn preserved(
                 .values()
                 .filter(move |part| part.key.kind == *kind)
         })
-        .filter(|part| !edited.contains(&part.key))
+        .filter(|part| !edited.contains(&part.key) && !is_made(part))
         .map(|part| part.key.clone())
         .collect()
 }
@@ -360,10 +425,13 @@ pub(crate) fn check_servers(plan: &mut Plan) {
 
 /// Whether a field says what the device reports, and a create cannot set it: an
 /// owner marker with no owner (LAB-86), the session of a member that is enabled
-/// and has a monitor, or another form of the translation of a virtual server. A
-/// create gives each again.
+/// and has a monitor, another form of the translation of a virtual server, or a
+/// property that is read only in tmsh (WB-085). A create gives each again.
 #[must_use]
 pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
+    if is_read_only(kind, name) {
+        return true;
+    }
     let text = match state {
         FieldState::Opaque(text)
         | FieldState::Known {
@@ -374,6 +442,9 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     };
     match name {
         crate::iapps::OWNER => text == "none",
+        // tmsh lists this word and refuses it in a create.
+        "compatibility" => kind.path() == "ltm/monitor/https" && text == "none",
+        "hints" => kind.path() == "ltm/policy" && text == "none",
         "session" => kind.path() == "ltm/pool/members" && text == "monitor-enabled",
         // The field `snat` has the whole translation.
         "snatpool" | "source-address-translation" | "sourceAddressTranslation" => {
@@ -381,6 +452,183 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
         }
         _ => false,
     }
+}
+
+/// The value of a list or of a block that the catalogue does not describe, if a
+/// create takes it back. The lab has tested each one.
+pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
+    let words = || text.split_whitespace();
+    match (kind.path().as_str(), name) {
+        _ if text == "none" => None,
+        ("ltm/profile/client-ssl", "cert-extension-includes" | "certExtensionIncludes")
+        | ("ltm/profile/http", "encrypt-cookies" | "encryptCookies") => {
+            let names = words().filter(|word| !matches!(*word, "{" | "}"));
+            Some(Value::List(names.map(Value::from).collect()))
+        }
+        ("ltm/profile/http", "enforcement") => {
+            Some(Value::Text(words().collect::<Vec<_>>().join(" ").into()))
+        }
+        _ => None,
+    }
+}
+
+/// Whether tmsh gave a list or a block for an option of a profile. A create could
+/// need another form.
+pub(crate) fn is_unknown_list(kind: &Kind, text: &str) -> bool {
+    kind.path().starts_with("ltm/profile/") && text.starts_with("{ ") && text.ends_with('}')
+}
+
+/// Whether tmsh refuses the property in a create of this kind as read only, or
+/// the reference says that the system sets it.
+fn is_read_only(kind: &Kind, name: &str) -> bool {
+    // The name of the object has its partition.
+    if matches!(name, "partition" | "tm-partition") {
+        return true;
+    }
+    let names: &[&str] = match kind.path().as_str() {
+        "ltm/profile/client-ssl" => &["inherit-ca-certkeychain", "inherit-certkeychain"],
+        "ltm/policy" => &[
+            "status",
+            "last-modified",
+            "lastModified",
+            "references",
+            "draft-copy",
+            "published-copy",
+        ],
+        "ltm/rule" => &["app-project", "appProject"],
+        "ltm/virtual" => &[
+            "creation-time",
+            "creationTime",
+            "last-modified-time",
+            "lastModifiedTime",
+            "syn-cookie-status",
+            "synCookieStatus",
+            "traffic-acceleration-status",
+            "vs-index",
+            "vsIndex",
+        ],
+        "net/self" => &["floating", "inherited-traffic-group", "unit"],
+        "net/vlan" => &["fwd-mode", "fwdMode", "if-index"],
+        _ => &[],
+    };
+    names.contains(&name)
+}
+
+/// Whether an entry is also in a text field of its owner, so that the owner gives
+/// it back: the conditions and the actions of a rule of an LTM policy.
+pub(crate) fn is_in_text(kind: &Kind) -> bool {
+    matches!(
+        kind.path().as_str(),
+        "ltm/policy/rules/actions" | "ltm/policy/rules/conditions"
+    )
+}
+
+/// Whether the rules of an LTM policy explain each word of its `controls` or its
+/// `requires`. The device adds the words that the rules need, so a create gives
+/// them again. `None` for another field.
+pub(crate) fn needed_by_rules(
+    policy: &Observation,
+    name: &str,
+    state: &FieldState,
+) -> Option<bool> {
+    use crate::policy_text::{ACTIONS, CONDITIONS, RULE, Term, parse};
+    if policy.key.kind.path() != "ltm/policy" || !matches!(name, "controls" | "requires") {
+        return None;
+    }
+    let text = match state {
+        FieldState::Opaque(text)
+        | FieldState::Known {
+            value: Value::Text(text),
+            ..
+        } => text,
+        FieldState::Unset => return Some(true),
+        _ => return Some(false),
+    };
+    let terms = |field: &str| -> Vec<Term> {
+        let rules = policy.parts.values().filter(|p| p.key.kind.path() == RULE);
+        rules
+            .filter_map(|rule| match rule.field(field) {
+                FieldState::Known {
+                    value: Value::Text(text),
+                    ..
+                } => parse(field, &text).ok(),
+                _ => None,
+            })
+            .flatten()
+            .collect()
+    };
+    let has = |terms: &[Term], test: &dyn Fn(&str) -> bool| {
+        let mut words = terms.iter().flat_map(Term::flags);
+        words.any(|word| test(word))
+    };
+    let (conditions, actions) = (terms(CONDITIONS), terms(ACTIONS));
+    let http = |word: &str| word.starts_with("http-");
+    let known = text
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
+        .filter(|word| !word.is_empty() && *word != "none")
+        .all(|word| match (name, word) {
+            ("controls", "asm") => has(&actions, &|word| word == "asm"),
+            ("controls", "forwarding") => has(&actions, &|word| word == "forward"),
+            ("requires", "http") => has(&conditions, &http) || has(&actions, &http),
+            _ => false,
+        });
+    Some(known)
+}
+
+/// Whether a profile of a virtual server is the `ASM_<policy>` that BIG-IP adds for
+/// the WAF policy of an attached LTM policy. It comes back with the LTM policy. Only
+/// a read of that LTM policy proves it, because a user can give a profile this name.
+pub(crate) fn is_waf_profile(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    server: &Observation,
+    part: &Observation,
+) -> bool {
+    use crate::policy_text::{ACTIONS, RULE, parse};
+    let Some((folder, waf)) = (part.key.kind.path() == "ltm/virtual/profiles")
+        .then_some(part.key.name.as_deref())
+        .flatten()
+        .and_then(|name| name.rsplit_once("/ASM_"))
+    else {
+        return false;
+    };
+    let waf = format!("{folder}/{waf}");
+    server
+        .parts
+        .values()
+        .filter(|entry| entry.key.kind.path() == "ltm/virtual/policies")
+        .filter_map(|entry| {
+            let name = entry.key.name.as_deref()?;
+            baselines.get(&ObjectRef::new("ltm/policy", name))
+        })
+        .flat_map(|policy| policy.parts.values())
+        .filter(|rule| rule.key.kind.path() == RULE)
+        .filter_map(|rule| match rule.field(ACTIONS).value() {
+            Some(Value::Text(text)) => parse(ACTIONS, text).ok(),
+            _ => None,
+        })
+        .flatten()
+        .any(|action| {
+            action.flags().contains(&"asm".into())
+                && action
+                    .settings()
+                    .get("policy")
+                    .is_some_and(|names| names.contains(&waf))
+        })
+}
+
+/// Whether BIG-IP made the node or the pool member from the answer of DNS for a
+/// domain name. It belongs to the device, and no write can change, delete or
+/// create it.
+#[must_use]
+pub fn is_made(object: &Observation) -> bool {
+    matches!(
+        object.key.kind.path().as_str(),
+        "ltm/node" | "ltm/pool/members"
+    ) && matches!(
+        object.fields.get("ephemeral"),
+        Some(FieldState::Opaque(text) | FieldState::Known { value: Value::Text(text), .. })
+            if &**text == "true"
+    )
 }
 
 /// Whether a field that the catalogue does not describe has the value that
@@ -403,7 +651,9 @@ pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
         "fqdn" => no_domain_name(text),
         "inheritprofile" => text == "enabled",
         // A status that the monitor gives, and not a setting.
-        "state" => matches!(text, "up" | "down" | "unchecked" | "checking"),
+        "state" => {
+            matches!(text, "up" | "down" | "unchecked" | "checking") || text.starts_with("fqdn-")
+        }
         _ => false,
     }
 }

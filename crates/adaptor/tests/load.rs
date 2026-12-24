@@ -6,12 +6,14 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
+use bigip_adaptor::appliance::preview;
 use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::{Bound, Read, ReadPlan, Source, View, kinds};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Endpoint, Kind, Object, ObjectRef, Reason, Value, Via, name};
+use bigip_planner::{Edit, FieldPath};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -880,6 +882,101 @@ fn a_kind_without_a_name_loads_by_its_kind_and_by_its_key() {
     assert_eq!(failed.unwrap_err().class, Class::Invalid);
 }
 
+/// The reply of a device to the list of one kind.
+struct List(&'static str, Json);
+
+impl HttpExchange for List {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let (path, _) = request.path.split_once('?').unwrap();
+        assert_eq!(path, format!("/mgmt/tm/{}", self.0));
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: self.1.to_string().into_bytes(),
+        })
+    }
+}
+
+/// WB-083: the services beside tmsh give a list another type than its path.
+#[test]
+fn a_list_loads_when_its_type_does_not_follow_from_its_path() {
+    let names = |kind: &'static str, native: &str, more: Json| -> Result<Vec<String>, Problem> {
+        let link = format!("https://localhost/mgmt/tm/{kind}?ver=21.1.0");
+        let mut reply = json!({"kind": native, "selfLink": link});
+        let fields = reply.as_object_mut().unwrap();
+        fields.extend(more.as_object().unwrap().clone());
+        fields.retain(|_, value| !value.is_null());
+        let source = Bound::Codec(Arc::new(RestCodec::new(List(kind, reply))));
+        let view = bigip_adaptor::load(&Call::new(), "east", &source, &Read::kind(kind))?;
+        let keys = view.observations().keys();
+        Ok(keys
+            .map(|key| key.name.as_deref().unwrap_or_default().to_owned())
+            .collect())
+    };
+    let empty = || json!({"items": [], "totalItems": 0});
+    let discover = "access/addressspace/discover";
+    let of_discover = "tm:access:addressspace:discover:addressspacediscovercollectionstate";
+    let tasks = "task/cli/script";
+    let of_tasks = "tm:taskcollectionstate";
+    let types = "asm/attack-types";
+    let of_types = "tm:asm:attack-types:attack-typecollectionstate";
+    let item = |name: Json| json!({"id": "x1", "name": name, "selfLink": "https://localhost/x"});
+
+    assert_eq!(names(discover, of_discover, empty()), Ok(vec![]));
+    assert_eq!(names(discover, of_discover, json!({})), Ok(vec![]));
+    assert_eq!(
+        names(tasks, of_tasks, json!({"items": [], "allowedTasks": []})),
+        Ok(vec![])
+    );
+    let untyped = json!({"kind": null, "selfLink": null, "items": [], "generation": 0});
+    assert_eq!(names("cloud/services/iapp", "", untyped), Ok(vec![]));
+    let two = json!({"items": [item("one".into()), item("two".into())]});
+    assert_eq!(
+        names(types, of_types, two),
+        Ok(vec!["one".into(), "two".into()])
+    );
+
+    let refusal = |kind, native, more| {
+        let problem = names(kind, native, more).unwrap_err();
+        (problem.code.clone(), problem.class)
+    };
+    let no_list = ("bigip.load.no-list".to_owned(), Class::Unsupported);
+    let runtime = ("bigip.load.runtime".to_owned(), Class::Unsupported);
+    let broken = ("bigip.rest.reply".to_owned(), Class::Invalid);
+    // Two objects with one name, or an object with none.
+    let same = json!({"items": [item("one".into()), item("one".into())]});
+    assert_eq!(refusal(types, of_types, same), no_list);
+    assert_eq!(
+        refusal(types, of_types, json!({"items": [item(Json::Null)]})),
+        no_list
+    );
+    let group = json!({"items": [{"reference": {"link": "https://localhost/mgmt/tm/ltm/pool"}}]});
+    assert_eq!(refusal("ltm", "tm:ltm:ltmcollectionstate", group), no_list);
+
+    assert_eq!(
+        refusal("sys/cpu", "tm:sys:cpu:cpucollectionstats", json!({})),
+        runtime
+    );
+    let entries = json!({"entries": {"https://localhost/mgmt/tm/cli/version/0": {}}});
+    assert_eq!(
+        refusal("cli/version", "tm:cli:version:versionstats", entries),
+        runtime
+    );
+
+    // The list of another kind, and a reply that only links to other lists.
+    let other = json!({"selfLink": "https://localhost/mgmt/tm/asm/sections", "items": []});
+    assert_eq!(refusal(types, of_types, other), broken);
+    let links = json!({"violationReference": {"link": "https://localhost/x"}});
+    assert_eq!(refusal(types, of_types, links), broken);
+}
+
+/// It only links to its lists, and each of those is a kind.
+#[test]
+fn the_blocking_settings_of_a_waf_policy_are_no_kind() {
+    let refused = kinds(&Read::kind("asm/policies/blocking-settings")).unwrap_err();
+    assert_eq!(refused.code, "bigip.load.unknown");
+}
+
 /// A device where some kinds take `recursive` as the name of an object.
 struct NoRecursion;
 
@@ -1022,10 +1119,21 @@ fn a_kind_with_records_of_the_running_system_is_not_configuration() {
         "ltm/persistence/persist-records",
         "ltm/profile/ramcache",
         "ltm/profile/wa-cache",
+        "sys/clock",
+        "sys/connection",
+        "sys/console",
     ] {
         let refused = kinds(&Read::kind(kind)).unwrap_err();
         assert_eq!(refused.code, "bigip.load.runtime", "{kind}");
         assert_eq!(refused.class, Class::Unsupported);
+        let key = ObjectRef::new(kind, "");
+        let edit = Edit::Set {
+            key: key.clone(),
+            path: FieldPath::new(["idle-timeout"]),
+            value: 300.into(),
+        };
+        let preview = preview(&BTreeMap::new(), &[edit], None);
+        assert_eq!(preview.blockers[0].code, "bigip.load.runtime", "{kind}");
     }
     let plan = ReadPlan {
         kinds: [Kind::new("ltm profile *")].into(),

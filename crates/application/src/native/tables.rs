@@ -1,21 +1,23 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Tables: the records of a data group, the members of a pool, the profiles of a
-//! virtual server, the devices and the virtual servers of a DNS server, and the
-//! pools of a wide IP. Each of them is one entry with its own edit, so the entries of other writers stay.
+//! Tables: the records of a data group, the rules of an LTM policy, the members of a pool, the profiles and
+//! LTM policies of a virtual server, the devices and the virtual servers of a DNS
+//! server, and the pools of a wide IP. Each of them is one entry with its own edit,
+//! so the entries of other writers stay.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::Problem;
 use bigip_object::name::split_port;
 use bigip_object::{Address, Field, Form, Kind, ObjectRef, Schema, Value};
-use bigip_planner::{Desired, Edit};
+use bigip_planner::{Desired, Edit, root};
 use serde_json::{Map, Value as Json};
 
 use super::compile::{full_path, literal};
 use super::invalid;
 
+const POLICIES: &str = "policies";
 const PROFILES: &str = "profiles";
 /// The kinds of the profiles of a virtual server.
 const PROFILE_KINDS: [&str; 3] = ["ltm/profile/*", "apm/profile/*", "security/*"];
@@ -28,7 +30,8 @@ fn tables(kind: &Kind) -> &'static [&'static str] {
     let path = kind.path();
     match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],
-        ["ltm", "virtual"] => &[PROFILES],
+        ["ltm", "policy"] => &["rules"],
+        ["ltm", "virtual"] => &[POLICIES, PROFILES],
         ["ltm", "pool"] | ["gtm", "pool", _] => &["members"],
         ["gtm", "server"] => &["devices", "virtual-servers"],
         ["gtm", "wideip", _] => &["pools"],
@@ -42,12 +45,16 @@ pub(super) fn is_table_field(key: &ObjectRef, field: &str) -> bool {
     tables.contains(&field) || field == "unlisted" && !tables.is_empty()
 }
 
-/// The pools that a wide IP can name through `uses`, and the profiles that a
-/// virtual server can name.
+/// The pools that a wide IP can name through `uses`, and the profiles and LTM
+/// policies that a virtual server can name.
 pub(super) fn slot(key: &ObjectRef, field: &str) -> Option<Field> {
     let path = key.kind.path();
     if path == "ltm/virtual" && field == PROFILES {
         let kinds = PROFILE_KINDS.map(Kind::new).to_vec();
+        return Some(Field::new(field, Form::Links(kinds)));
+    }
+    if path == "ltm/virtual" && field == POLICIES {
+        let kinds = vec![Kind::new("ltm/policy")];
         return Some(Field::new(field, Form::Links(kinds)));
     }
     let record = path.strip_prefix("gtm/wideip/")?;
@@ -57,13 +64,13 @@ pub(super) fn slot(key: &ObjectRef, field: &str) -> Option<Field> {
     })
 }
 
-/// The edits of the entries that a component lists. `used` has the names that
-/// it takes through `uses`, in their order, and they go first. `components` are
-/// the objects of the document.
+/// The edits of the entries that a component lists. `used` has, for each table, the
+/// names that it takes through `uses`, in their order, and they go first.
+/// `components` are the objects of the document.
 pub(super) fn edits(
     key: &ObjectRef,
     spec: &BTreeMap<String, Json>,
-    used: &[Value],
+    used: &BTreeMap<&str, Vec<Value>>,
     components: &[&ObjectRef],
     schema: &Schema,
 ) -> Result<Vec<Edit>, Problem> {
@@ -81,9 +88,10 @@ pub(super) fn edits(
             )));
         }
     }
-    let used: Vec<String> = used.iter().map(ToString::to_string).collect();
     let mut edits = Vec::new();
     for word in words {
+        let used = used.get(word).into_iter().flatten();
+        let used: Vec<String> = used.map(ToString::to_string).collect();
         let empty = Map::new();
         let listed = match spec.get(*word) {
             None => &empty,
@@ -143,6 +151,7 @@ fn named(kind: &Kind, name: &str) -> (bool, &'static str) {
     };
     let server = |name: &str| full_path(name) || word(name);
     match kind.path().split('/').collect::<Vec<_>>()[..] {
+        ["ltm", "policy", ..] => (word(name), "api"),
         ["ltm", "virtual", ..] => (full_path(name), "/P/https"),
         ["ltm", ..] => (full_path(name) && split_port(name).is_some(), "/P/node:443"),
         ["gtm", "pool", ..] => (
@@ -181,6 +190,7 @@ fn object(
         Json::Object(fields) => fields,
         _ => return Err(invalid(format!("{key} needs a map of fields for {name}"))),
     };
+    super::rules::check(&kind, name, fields)?;
     let mut desired = BTreeMap::new();
     for (field, value) in fields {
         let state = known
@@ -189,6 +199,11 @@ fn object(
             .ok_or_else(|| invalid(format!("{key} {name} has no writable field {field}")))?;
         let value = match value {
             Json::Null => Desired::Null,
+            value if super::rules::is_text(&kind, field) => Desired::Value(
+                super::rules::text(name, field, value, schema)?
+                    .as_str()
+                    .into(),
+            ),
             value if word == "devices" && field == "addresses" => {
                 Desired::Value(addresses(key, name, value)?)
             }
@@ -203,6 +218,28 @@ fn object(
         desired.insert("context".into(), Desired::Value(side.into()));
     }
     Ok(entry(key.clone().part(kind, name), desired))
+}
+
+/// The fields of a rule of an LTM policy that a bridge makes.
+pub(super) fn rule_fields(
+    rule: &ObjectRef,
+    fields: &Map<String, Json>,
+    schema: &Schema,
+) -> Result<BTreeMap<Box<str>, Value>, Problem> {
+    let policy = root(rule);
+    let name = rule.name.as_deref().unwrap_or_default().to_owned();
+    let fields = Json::Object(fields.clone());
+    let Edit::Converge { desired, .. } = object(policy, "rules", (&name, &fields), &[], schema)?
+    else {
+        unreachable!("an entry of a table converges")
+    };
+    desired
+        .into_iter()
+        .map(|(field, value)| match value {
+            Desired::Value(value) => Ok((field, value)),
+            _ => Err(invalid(format!("{rule} needs a value for {field}"))),
+        })
+        .collect()
 }
 
 /// The side of a virtual server that takes an SSL profile of the document.
@@ -229,6 +266,7 @@ pub(super) fn target(entry: &ObjectRef) -> Option<(Vec<Kind>, &str)> {
         ["gtm", "wideip", record, "pools"] => {
             Some((vec![Kind::new(&format!("gtm/pool/{record}"))], name))
         }
+        ["ltm", "virtual", "policies"] => Some((vec![Kind::new("ltm/policy")], name)),
         ["ltm", "virtual", "profiles"] => Some((PROFILE_KINDS.map(Kind::new).to_vec(), name)),
         _ => None,
     }

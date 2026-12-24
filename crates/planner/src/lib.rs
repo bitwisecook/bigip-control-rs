@@ -20,6 +20,7 @@ pub mod iapps_lx;
 pub mod lifecycle;
 pub mod order;
 pub mod parts;
+pub mod policy_text;
 pub mod rule_text;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
@@ -86,6 +87,15 @@ pub enum Edit {
         /// The object.
         key: ObjectRef,
         /// The fields that the program sets.
+        fields: BTreeMap<Box<str>, Value>,
+    },
+    /// Make an object that a delete of this library removed, for its revert. A
+    /// field that the catalogue does not describe has the name and the text that
+    /// the source gave before the delete.
+    Restore {
+        /// The object.
+        key: ObjectRef,
+        /// The fields that it had.
         fields: BTreeMap<Box<str>, Value>,
     },
     /// Delete an object.
@@ -201,6 +211,7 @@ impl Edit {
             | Self::Pending { key, .. }
             | Self::Clear { key, .. }
             | Self::Add { key, .. }
+            | Self::Restore { key, .. }
             | Self::Delete { key }
             | Self::Secret { key, .. }
             | Self::Converge { key, .. }
@@ -490,7 +501,7 @@ pub fn plan_with(
         planner.edit(edit);
     }
     parts::check_places(baselines, &mut planner.plan);
-    parts::declare_renumbered(baselines, &mut planner.plan);
+    parts::check_waf_rules(baselines, &mut planner.plan);
     parts::check_servers(&mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
@@ -621,6 +632,7 @@ impl Planner<'_> {
             }
             Edit::Clear { path, .. } => self.field(baseline, path, &FieldEdit::Clear),
             Edit::Add { fields, .. } => self.add(baseline, fields),
+            Edit::Restore { fields, .. } => self.make(baseline, fields, true),
             Edit::Delete { .. } => self.delete(baseline),
             Edit::Secret {
                 path,
@@ -1109,6 +1121,12 @@ impl Planner<'_> {
     }
 
     fn add(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>) {
+        self.make(baseline, fields, false);
+    }
+
+    /// `again` is for an object that a revert gives back: the read before its
+    /// delete gave each of its fields.
+    fn make(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>, again: bool) {
         let key = &baseline.key;
         if let Some(name) = fields.keys().find(|name| is_secret_field(name)) {
             self.plan.blockers.push(blocker(
@@ -1125,7 +1143,9 @@ impl Planner<'_> {
             Presence::Absent => {
                 // The operation stays in the plan, so that the checks of the
                 // adaptor report their problems too.
-                let unknown = fields.keys().filter(|f| self.unreadable(&key.kind, f));
+                let unknown = fields
+                    .keys()
+                    .filter(|f| !again && self.unreadable(&key.kind, f));
                 let unknown: Vec<_> = unknown
                     .map(|f| self.unread(key, &FieldPath::new([f.as_ref()]), key, f))
                     .collect();
@@ -1174,12 +1194,16 @@ impl Planner<'_> {
                     Err("the observed declaration cannot prove complete restoration".into())
                 } else {
                     // The draft removes each entry too, so its own inverse
-                    // gives the entry back.
+                    // gives the entry back. The device makes its own again.
                     let covered = baseline.parts.values().all(|part| {
-                        self.plan
-                            .operations
-                            .iter()
-                            .any(|op| op.target == part.key && op.change == Change::Delete)
+                        parts::is_made(part)
+                            || parts::is_in_text(&part.key.kind)
+                            || parts::is_waf_profile(self.baselines, baseline, part)
+                            || self
+                                .plan
+                                .operations
+                                .iter()
+                                .any(|op| op.target == part.key && op.change == Change::Delete)
                     });
                     sealed.map_or_else(|| restorable(baseline, covered, self.schema), Err)
                 };
@@ -1246,6 +1270,7 @@ fn restorable(
     let collections: BTreeSet<String> = baseline
         .parts
         .values()
+        .filter(|part| !parts::is_in_text(&part.key.kind))
         .filter_map(|part| Some(part.key.kind.path().rsplit('/').next()?.to_owned()))
         .collect();
     for (name, state) in &baseline.fields {
@@ -1258,6 +1283,15 @@ fn restorable(
         {
             continue;
         }
+        match parts::needed_by_rules(baseline, name, state) {
+            Some(true) => continue,
+            Some(false) => {
+                return Err(format!(
+                    "{name} has a word that no rule needs, and a create does not give it back"
+                ));
+            }
+            None => {}
+        }
         if set_by_device(name) {
             // An operator can force a node down, but a create gives no state.
             if matches!(state.value(), Some(Value::Text(text)) if &**text == "user-down") {
@@ -1266,6 +1300,22 @@ fn restorable(
                 ));
             }
             continue;
+        }
+        // The catalogue describes some lists as text.
+        let text = match state {
+            FieldState::Opaque(text)
+            | FieldState::Known {
+                value: Value::Text(text),
+                origin: Origin::Explicit,
+            } => Some(&**text),
+            _ => None,
+        };
+        if let Some(value) = text.and_then(|text| parts::block(&key.kind, name, text)) {
+            fields.insert(name.clone(), value);
+            continue;
+        }
+        if text.is_some_and(|text| parts::is_unknown_list(&key.kind, text)) {
+            return Err(format!("{name} has a list that a create cannot give back"));
         }
         match state {
             FieldState::Known {

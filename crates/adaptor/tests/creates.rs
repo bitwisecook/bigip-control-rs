@@ -117,6 +117,7 @@ fn a_lost_create_without_its_fence_stays_in_doubt() {
         transaction: 7,
         queue: vec![],
         commit_sent: true,
+        at: None,
     };
     let submitted = Receipt::Tmsh { submit_sent: true };
     for description in ["ours", "theirs"] {

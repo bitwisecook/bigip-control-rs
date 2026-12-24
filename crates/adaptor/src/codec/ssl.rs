@@ -12,6 +12,7 @@ use bigip_object::{Field, Form, Input, Kind, KindSchema, ObjectRef, Observation,
 use bigip_planner::{Change, Edit, Plan};
 
 const PROFILE: &str = "ltm/profile/client-ssl";
+const SERVER: &str = "ltm/profile/server-ssl";
 const ENTRY: &str = "ltm/profile/client-ssl/cert-key-chain";
 pub(crate) const ENTRIES: &str = "cert-key-chain";
 /// The property of REST that has the entries.
@@ -36,6 +37,11 @@ pub(crate) fn kind() -> KindSchema {
 
 pub(crate) fn is_entry(kind: &Kind) -> bool {
     kind.path() == ENTRY
+}
+
+/// Whether the object has a key, and a passphrase for a key that is encrypted.
+pub(crate) fn has_key(kind: &Kind) -> bool {
+    is_entry(kind) || matches!(kind.path().as_str(), PROFILE | SERVER)
 }
 
 /// Leaves out the entries that a profile has from its parent, and the text of
@@ -140,9 +146,9 @@ fn refuse_twice(edits: &[Edit], plan: &mut Plan) {
             | Edit::Pending { path, .. }
             | Edit::Clear { path, .. }
             | Edit::Secret { path, .. } => path.0.first().map(AsRef::as_ref).into_iter().collect(),
-            Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => {
-                fields.keys().map(AsRef::as_ref).collect()
-            }
+            Edit::Add { fields, .. }
+            | Edit::Restore { fields, .. }
+            | Edit::Ensure { fields, .. } => fields.keys().map(AsRef::as_ref).collect(),
             Edit::Converge { managed, .. } => managed.iter().map(AsRef::as_ref).collect(),
             _ => vec![],
         };

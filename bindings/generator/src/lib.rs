@@ -256,6 +256,9 @@ impl Kind {
             if bigip_adaptor::has_no_fixed_default(&entry.id, &field.id) {
                 field.default = None;
             }
+            if let Some(default) = bigip_adaptor::corrected_default(&entry.id, &field.id) {
+                field.default = Some(default.into());
+            }
         }
         let access = if entry.reviewed {
             Access::Manage

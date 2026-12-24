@@ -44,6 +44,12 @@ fn the_list_of_managed_fields_tells_what_a_change_can_do() {
     for kind in [
         "analytics/asm-cpu/report",
         "ltm/persistence/persist-records",
+        "cli/version",
+        "sys/clock",
+        "sys/connection",
+        "sys/console",
+        "sys/disk/directory",
+        "sys/fix-connection",
     ] {
         assert!(!kinds.contains_key(kind), "{kind}");
     }
@@ -61,6 +67,7 @@ fn the_list_of_managed_fields_tells_what_a_change_can_do() {
             "sys/iapps-lx-block",
             "sys/management-network",
             "sys/provision",
+            "sys/software-install",
         ];
         let fields = fields && !by_engine.contains(&&*kind);
         assert!(!fields || kinds.contains_key(&kind), "{kind}");
@@ -224,7 +231,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 152);
+    assert_eq!(routes.len(), 154);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -296,7 +303,7 @@ fn a_kind_has_only_the_operations_that_a_run_of_the_hosts_showed() {
 }
 
 #[test]
-fn an_engine_without_a_stale_run_is_recorded_for_one_build() {
+fn an_onboarding_engine_is_recorded_for_one_build() {
     let entries = ["add-part", "remove-part", "set-member-field"];
     let states = [
         "activate",
@@ -305,7 +312,7 @@ fn an_engine_without_a_stale_run_is_recorded_for_one_build() {
         "delete",
         "update-inputs",
     ];
-    let expected: [(&str, &str, &[&str]); 8] = [
+    let expected: [(&str, &str, &[&str]); 10] = [
         (
             "sys/management-network",
             "route:tmsh-management-network:1",
@@ -326,6 +333,12 @@ fn an_engine_without_a_stale_run_is_recorded_for_one_build() {
         ("gtm/server", "route:rest-part:1", &entries),
         ("gtm/pool/a", "route:rest-part:1", &entries),
         ("gtm/wideip/a", "route:rest-part:1", &entries),
+        ("cm/device-group", "route:tmsh-config-sync:1", &["sync"]),
+        (
+            "sys/software-install",
+            "route:tmsh-software-install:1",
+            &["install"],
+        ),
     ];
     let routes = bigip_adaptor::appliance::capabilities();
     for (kind, route, operations) in expected {
@@ -335,10 +348,6 @@ fn an_engine_without_a_stale_run_is_recorded_for_one_build() {
             of_kind.all(|c| c.build.as_deref() == Some("0.0.3")),
             "{kind}"
         );
-    }
-    // These wait for a run that passes.
-    for kind in ["sys/software-install", "cm/device-group"] {
-        assert!(!routes.iter().any(|c| c.kind == kind), "{kind}");
     }
 }
 

@@ -11,7 +11,7 @@ use std::sync::Arc;
 use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
 use bigip_adaptor::codec::rest::{RestCodec, pool};
 use bigip_adaptor::port::{
-    FENCE_GROUP, Fence, Guarantee, Outcome, Receipt, Recorder, Transactions,
+    FENCE_GROUP, Fence, Guarantee, Outcome, Proof, Receipt, Recorder, Transactions,
 };
 use bigip_adaptor::{Appliance, Bound, Preview, Writes};
 use bigip_call::{Call, Class, Problem};
@@ -19,7 +19,7 @@ use bigip_execution::{Executor, MemoryStore, RunState};
 use bigip_object::Value;
 use bigip_planner::{Edit, FieldPath};
 use bigip_transport::{HttpExchange, HttpRequest};
-use bigip_transport_fixture::Device;
+use bigip_transport_fixture::{Device, Point};
 
 const POOL: &str = "/Payments/checkout";
 const WEB1: &str = "/Payments/web1:8443";
@@ -176,4 +176,37 @@ fn an_operator_has_no_fence_and_promises_only_each_step() {
     assert!(groups(&device).is_empty(), "{:?}", groups(&device));
     let session = device.state().pools[POOL].members[WEB1].session.clone();
     assert_eq!(session, "user-disabled");
+}
+
+/// Only a unit with a fence can show that an open transaction is its own.
+#[test]
+fn a_commit_that_never_arrived_settles_by_the_record_and_not_without_a_fence() {
+    for (role, settles) in [("application-editor", true), ("operator", false)] {
+        let device = Device::with_pool(POOL, &[(WEB1, 2)]);
+        provide_group(&device);
+        let preview = qualified(&appliance(&device, role), &[disable(WEB1)]).unwrap();
+        let unit = &preview.units_for_execution()[0];
+        let call = Call::new();
+        let codec = RestCodec::new(device.clone());
+        let commits = device.state().commits;
+        device.fault_at("PATCH", "/mgmt/tm/transaction/", Point::AfterSend);
+        let Outcome::InDoubt { receipt, .. } =
+            codec.submit(&call, unit, "run-a", "run-a.1", &NoStore)
+        else {
+            panic!("{role}")
+        };
+        let outcome = codec.resolve(&call, unit, "run-a", "run-a.1", receipt.as_ref());
+        let not_committed = matches!(
+            outcome,
+            Outcome::NotCommitted {
+                proof: Proof::Revoked,
+                ..
+            }
+        );
+        assert_eq!(not_committed, settles, "{role}: {outcome:?}");
+        let state = device.state();
+        let deleted = state.log.iter().any(|(method, _)| method == "DELETE");
+        assert_eq!(deleted, settles, "{role}");
+        assert_eq!(state.commits, commits);
+    }
 }

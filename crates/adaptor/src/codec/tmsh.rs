@@ -148,9 +148,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             input: input.clone(),
             revision: None,
         }));
-        if crate::codec::zonerunner::is_zonerunner(&key.kind) {
-            // The configuration text never has it.
-            let problem = crate::codec::zonerunner::unreached(&key.kind);
+        if let Some(problem) = crate::codec::not_in_text(&key.kind) {
             batch.joined.unread.names.insert(key.clone(), problem);
         } else if batch.inputs.len() == before && read.complete {
             batch.absent.push(key.clone());
@@ -202,15 +200,16 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
     let known = crate::schema().get(kind);
     let entries = blocks.iter().map(|block| {
         let name = tmsh::unquote(block.header.trim());
-        let mut part =
-            if matches!(field, "members" | "pools" | "profiles") && !name.starts_with('/') {
-                Input::new(
-                    kind.clone(),
-                    &format!("{}/{name}", folder.trim_end_matches('/')),
-                )
-            } else {
-                Input::new(kind.clone(), name)
-            };
+        let mut part = if matches!(field, "members" | "policies" | "pools" | "profiles")
+            && !name.starts_with('/')
+        {
+            Input::new(
+                kind.clone(),
+                &format!("{}/{name}", folder.trim_end_matches('/')),
+            )
+        } else {
+            Input::new(kind.clone(), name)
+        };
         for tmsh::Setting { key, value } in tmsh::settings(&block.body) {
             let flag = known.and_then(|known| {
                 known.fields.iter().find_map(|field| {
@@ -222,13 +221,18 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
             if let Some((name, on)) = flag {
                 part.words.insert(name.into(), on.to_string().into());
             } else if known.is_some_and(|known| known.get(&key).is_some()) {
-                let text = unescape(tmsh::unquote(&value));
+                let text = if crate::codec::ltm_policy::is_raw(kind, &key) {
+                    value
+                } else {
+                    unescape(tmsh::unquote(&value))
+                };
                 part.words.insert(key.into(), text.into());
             } else {
                 part.lists.entry(key.into()).or_default().push(value.into());
             }
         }
         crate::codec::dns::from_tmsh(&mut part);
+        crate::codec::ltm_policy::from_tmsh(&mut part, folder);
         part
     });
     let entries: Vec<_> = entries.collect();
@@ -315,6 +319,10 @@ impl<C: TmshCarrier> crate::codec::zonerunner::Shell for ViaTmsh<'_, C> {
     }
 }
 
+fn goes_whole(op: &Operation) -> bool {
+    op.target.parent.is_none() && op.change == Change::Delete
+}
+
 impl<C: TmshCarrier> TmshCodec<C> {
     fn submit_merge(
         &self,
@@ -383,6 +391,12 @@ impl<C: TmshCarrier> TmshCodec<C> {
         }
         if key.kind.path() == bigip_planner::baseline::software_boot::KIND {
             return self.read_software_boot_into(call, key, batch);
+        }
+        if crate::codec::is_service_kind(&key.kind)
+            && let Some(problem) = crate::codec::not_in_text(&key.kind)
+        {
+            batch.joined.unread.names.insert(key.clone(), problem);
+            return Ok(());
         }
         let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
         let kind = key.kind.as_str();
@@ -1214,7 +1228,7 @@ fn flag_word(
 
 /// The setting that a change of one field of a new or an old object writes: its
 /// name and its text.
-fn tmsh_setting(
+pub(super) fn tmsh_setting(
     kind: &Kind,
     key: &ObjectRef,
     name: &str,
@@ -1226,6 +1240,9 @@ fn tmsh_setting(
     }
     if let Some(word) = flag_word(kind, key, name, change) {
         return word;
+    }
+    if let Some(setting) = crate::codec::blocks::tmsh_setting(kind, name, change) {
+        return Ok(setting);
     }
     let value = tmsh_change(kind, key, name, change)?;
     Ok(crate::codec::node::tmsh_setting(kind, name, &value)
@@ -1247,13 +1264,16 @@ fn needs_merge(name: &str, value: &Value) -> bool {
 /// that exists, and for a part in the same draft.
 fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<String>, Problem> {
     let key = &object.key;
-    let wants = ops
-        .iter()
-        .any(|op| match (&op.change, op.field.as_deref()) {
-            (Change::Create(fields), _) => fields.iter().any(|(n, v)| needs_merge(n, v)),
-            (Change::Set(value), Some(name)) => needs_merge(name, value),
-            _ => false,
-        });
+    // The lines of a rule of an LTM policy go in one tmsh line.
+    let rule = |op: &Operation| op.target.kind.path() == bigip_planner::policy_text::RULE;
+    let wants =
+        ops.iter()
+            .filter(|op| !rule(op))
+            .any(|op| match (&op.change, op.field.as_deref()) {
+                (Change::Create(fields), _) => fields.iter().any(|(n, v)| needs_merge(n, v)),
+                (Change::Set(value), Some(name)) => needs_merge(name, value),
+                _ => false,
+            });
     if !wants {
         return Ok(None);
     }
@@ -1486,7 +1506,7 @@ type Clause = (String, &'static str, Vec<(String, Vec<String>)>);
 fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<String>, Problem> {
     let owner = &object.key;
     let mut clauses: Vec<Clause> = Vec::new();
-    for op in parts {
+    for op in bigip_planner::parts::by_place(parts) {
         let kind = &op.target.kind;
         let name = op.target.name.as_deref().unwrap_or_default();
         let (verb, settings) = match (&op.change, op.field.as_deref()) {
@@ -1498,6 +1518,7 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
                         entry_setting(kind, &op.target, field, &Change::Set(value.clone()), true)
                     })
                     .collect::<Result<_, _>>()?;
+                let settings = crate::codec::node::joined(kind, settings);
                 // The entry of the parent goes away with the first own one.
                 let verb =
                     if crate::codec::ssl::inherits(object) && crate::codec::ssl::is_entry(kind) {
@@ -1581,6 +1602,9 @@ fn entry_setting(
     if let Some(setting) = crate::codec::dns::tmsh_setting(kind, key, name, change, new) {
         return setting;
     }
+    if let Some(setting) = crate::codec::ltm_policy::tmsh_setting(kind, key, name, change, new) {
+        return setting;
+    }
     if let Some(word) = flag_word(kind, key, name, change) {
         return word;
     }
@@ -1588,7 +1612,8 @@ fn entry_setting(
     if let Some(setting) = crate::codec::firewall::tmsh_setting(kind, name, &value) {
         return Ok(setting);
     }
-    Ok(format!("{} {value}", tmsh_name(kind, name)))
+    Ok(crate::codec::node::tmsh_setting(kind, name, &value)
+        .unwrap_or_else(|| format!("{} {value}", tmsh_name(kind, name))))
 }
 
 fn provisioning_step(op: &Operation) -> Option<Step> {
@@ -1701,10 +1726,13 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             Some(stanza) => vec![Step::TmshMerge { stanza }],
             None => object_steps(object, &ops)?,
         };
+        // The delete of an object takes its parts with it, in one command.
+        let whole = ops.iter().any(|op| goes_whole(op));
         let mut needs: Vec<Need> = ops
             .iter()
+            .filter(|op| !whole || goes_whole(op))
             .map(|op| Need {
-                kind: owner.kind.path(),
+                kind: crate::codec::recorded_kind(op),
                 operation: operation_name(op).into(),
                 route: route.into(),
             })

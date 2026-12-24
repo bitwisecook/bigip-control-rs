@@ -266,6 +266,8 @@ struct Held {
     /// is its follower.
     source: Option<(NodeId, Box<str>)>,
     values: BTreeMap<Arc<str>, Value>,
+    /// The fields that the program gave a value.
+    given: BTreeSet<Arc<str>>,
     links: Vec<Link>,
 }
 
@@ -289,6 +291,7 @@ impl Held {
             name: graph.name_of(id).map(Into::into),
             source,
             values: node.values.clone(),
+            given: BTreeSet::new(),
             links: links.collect(),
         }
     }
@@ -559,7 +562,10 @@ impl<'d, 'r> Planner<'d, 'r> {
         let mut want = BTreeMap::new();
         for id in draft.ids() {
             let node = draft.node(id).expect("every position has a node");
-            want.insert(known(id), Held::new(draft, id, node, known));
+            let mut held = Held::new(draft, id, node, known);
+            let given = node.values.keys().filter(|name| draft.is_given(id, name));
+            held.given = given.cloned().collect();
+            want.insert(known(id), held);
         }
         let forward = order::objects(draft).ranks();
         let forward = forward
@@ -780,7 +786,8 @@ impl<'d, 'r> Planner<'d, 'r> {
             Target::Missing { .. } => true,
         });
         self.now.insert(id, held.clone());
-        // A create leaves out a value that is the default of its field.
+        // A create leaves out a default that the program did not give. BIG-IP can take
+        // another value from the parent of a profile, so a given default stays.
         let known = self.now.schema.get(&held.kind);
         let is_default = |name: &Arc<str>| {
             let field = known.and_then(|known| known.get(name));
@@ -789,7 +796,9 @@ impl<'d, 'r> Planner<'d, 'r> {
         };
         let fields = held.fields_of_either(&held).into_iter();
         let fields = fields.filter(|field| {
-            !is_default(field) || held.links.iter().any(|link| link.field == **field)
+            held.given.contains(*field)
+                || !is_default(field)
+                || held.links.iter().any(|link| link.field == **field)
         });
         let settings = fields.map(|field| (field.clone(), self.now.setting(&held, field)));
         let step = Step::Create {

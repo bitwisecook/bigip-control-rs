@@ -4,6 +4,7 @@
 
 pub mod archive;
 pub mod asm;
+pub(crate) mod blocks;
 pub mod declared;
 pub(crate) mod dns;
 mod exact;
@@ -12,6 +13,7 @@ pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;
 pub(crate) mod listener;
+pub(crate) mod ltm_policy;
 pub(crate) mod node;
 pub(crate) mod onboarding;
 pub mod rest;
@@ -25,6 +27,7 @@ use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
+use bigip_call::{Class, Problem};
 use bigip_object::catalogue::Part;
 use bigip_object::{Field, Form, Input, Kind, Value};
 
@@ -45,6 +48,43 @@ const NO_FOLDER: [&str; 12] = [
     "sys/software/image",
     "sys/software/volume",
 ];
+
+/// True for a kind that only a service of the REST interface has.
+pub(crate) fn is_service_kind(kind: &bigip_object::Kind) -> bool {
+    [
+        declared::KIND,
+        bigip_planner::iapps_lx::KIND,
+        bigip_planner::baseline::extensions::KIND,
+        bigip_planner::baseline::onboarding::KIND,
+    ]
+    .contains(&kind.path().as_str())
+}
+
+/// The problem of a kind that no configuration text has, so a text without
+/// it proves nothing. `None` for a kind that a text can have.
+pub(crate) fn not_in_text(kind: &bigip_object::Kind) -> Option<bigip_call::Problem> {
+    let steps = [
+        bigip_planner::baseline::network::KIND,
+        bigip_planner::baseline::software::KIND,
+        bigip_planner::baseline::software_boot::KIND,
+    ];
+    let path = kind.path();
+    if zonerunner::is_zonerunner(kind) {
+        return Some(zonerunner::unreached(kind));
+    }
+    let source = if is_service_kind(kind) {
+        "REST"
+    } else if bigip_planner::baseline::step::is_step(kind) || steps.contains(&path.as_str()) {
+        "tmsh"
+    } else {
+        return None;
+    };
+    Some(bigip_call::Problem::new(
+        bigip_call::Class::Unsupported,
+        "bigip.connection.carrier",
+        format!("only a {source} driver of the device gives {path}"),
+    ))
+}
 
 /// The partition whose rights decide if the account sees the object. `None`
 /// for a name in no partition, and for `/Common`, which each role reads.
@@ -93,6 +133,15 @@ pub(crate) fn is_runtime(kind: &Kind) -> bool {
             .collect()
     });
     kinds.contains(kind)
+}
+
+/// The refusal of a read or a change of such a kind.
+pub(crate) fn no_configuration(kind: &Kind) -> Problem {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.load.runtime",
+        format!("{kind} has records of the running system, and no configuration"),
+    )
 }
 
 fn in_no_folder(kinds: &[Kind]) -> bool {
@@ -179,13 +228,29 @@ pub(crate) fn writable<'a>(kind: &Kind, field: &str, value: &'a Value) -> Cow<'a
     Cow::Borrowed(value)
 }
 
+/// The kind that the capability record of an operation names: the object that
+/// the device stores. The records for the entries of a virtual server came from
+/// its profiles, so an LTM policy there needs a record of its own. So does a rule
+/// of an LTM policy.
+pub(crate) fn recorded_kind(op: &bigip_planner::Operation) -> String {
+    let entry = &op.target.kind;
+    if matches!(
+        entry.path().as_str(),
+        listener::POLICIES | bigip_planner::policy_text::RULE
+    ) {
+        return entry.path();
+    }
+    op.owner().kind.path()
+}
+
 /// The entries of an object that the catalogue has only as text: the native
 /// field and the kind of each entry. Each codec reads them as parts.
 pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
     let path = kind.path();
     let fields: &[&str] = match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],
-        ["ltm", "virtual"] => &["profiles"],
+        ["ltm", "policy"] => &["rules"],
+        ["ltm", "virtual"] => &["policies", "profiles"],
         ["ltm", "profile", "client-ssl"] => &[ssl::ENTRIES],
         ["gtm", "server"] => &["devices", "virtual-servers"],
         ["gtm", "pool", _] => &["members"],

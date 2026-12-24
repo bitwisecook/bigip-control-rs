@@ -4384,7 +4384,7 @@ static inline bigip_got bigip_gtm_pool_a_get_dynamic_ratio(bigip_gtm_pool_a obje
 static inline bigip_got bigip_gtm_pool_a_get_enabled(bigip_gtm_pool_a object, bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
-/** fallback-ip. Default: `0.0.0.0`. */
+/** fallback-ip. Default: `any`. */
 static inline bigip_got bigip_gtm_pool_a_get_fallback_ip(bigip_gtm_pool_a object,
                                                          const char **value) {
     return bigip_model_text(object.observation, "fallback-ip", value);
@@ -4557,7 +4557,7 @@ static inline bigip_got bigip_gtm_pool_aaaa_get_dynamic_ratio(bigip_gtm_pool_aaa
 static inline bigip_got bigip_gtm_pool_aaaa_get_enabled(bigip_gtm_pool_aaaa object, bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
-/** fallback-ip. Default: `0.0.0.0`. */
+/** fallback-ip. Default: `any`. */
 static inline bigip_got bigip_gtm_pool_aaaa_get_fallback_ip(bigip_gtm_pool_aaaa object,
                                                             const char **value) {
     return bigip_model_text(object.observation, "fallback-ip", value);

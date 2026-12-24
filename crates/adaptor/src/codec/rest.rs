@@ -11,6 +11,7 @@
 //! change.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -65,6 +66,19 @@ pub const OBJECT_ROUTE: &str = "route:rest-object:1";
 pub const MEMBER_ROUTE: &str = "route:ltm-pool-member:1";
 /// The message ID of "already exists".
 const EXISTS: &str = crate::EXISTS_ID;
+
+/// The time after the send of a commit when no transaction can still take
+/// effect: the idle limit of 120 s and then the execution limit of 300 s.
+const TRANSACTION_LIFE: Duration = Duration::from_secs(420);
+
+fn possibly_delivered() -> Problem {
+    Problem::new(
+        Class::Unavailable,
+        "bigip.commit.unknown",
+        "the commit was possibly delivered",
+    )
+    .delivered(Delivery::MaybeDelivered)
+}
 
 /// The REST codec over one exchange.
 #[derive(Debug)]
@@ -262,6 +276,7 @@ impl<E: HttpExchange> RestCodec<E> {
     }
 
     /// The outcome from the fence, after a commit whose result is not known.
+    /// Without a fence it is `absent`.
     fn by_fence(
         &self,
         call: &Call,
@@ -269,7 +284,7 @@ impl<E: HttpExchange> RestCodec<E> {
         run: &str,
         attempt: &str,
         receipt: Option<Receipt>,
-        cause: Problem,
+        absent: Outcome,
     ) -> Outcome {
         match self.read_fence_generation(call, unit) {
             Ok(Some((winner, winner_run, generation)))
@@ -284,11 +299,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 )
             }
             Ok(Some((winner, ..))) => Outcome::LostRace { winner },
-            Ok(None) => Outcome::InDoubt {
-                receipt,
-                next_check: next_check(),
-                cause,
-            },
+            Ok(None) => absent,
             Err(problem) => Outcome::InDoubt {
                 next_check: next_check(),
                 receipt,
@@ -315,7 +326,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
     // The rules of an LTM policy, and the actions of each rule, are parts
     // too, so a staged copy finds the actions that name a WAF policy. The
     // text of the rules stays, so a search for names still finds them.
-    if kind.path() == "ltm/policy" {
+    if crate::codec::ltm_policy::is_policy(kind) {
         let items = |value: &Json, field: &str| {
             value[format!("{field}Reference")]["items"]
                 .as_array()
@@ -335,15 +346,20 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
                     .map_err(unfit)?,
                 );
             }
+            crate::codec::ltm_policy::from_rest(&mut part, &rule);
             input.parts.push(part);
         }
     }
     for (word, part) in crate::codec::text_entries(kind) {
+        if word == "rules" {
+            continue;
+        }
         // A wide IP and a data group have their entries in the reply, and not
         // in a subcollection.
         let items = match word {
             "pools" | "records" => &reply[word],
             crate::codec::ssl::ENTRIES => &reply[crate::codec::ssl::PROPERTY],
+            "policies" => &reply["policiesReference"]["items"],
             "profiles" => &reply["profilesReference"]["items"],
             "virtual-servers" => &reply["virtualServersReference"]["items"],
             "devices" => &reply["devicesReference"]["items"],
@@ -373,6 +389,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         .filter_map(|(_, value)| value["items"].as_array())
         .flatten();
     let revision = parts
+        .filter(|part| part["ephemeral"] != "true")
         .filter_map(|part| part["generation"].as_u64())
         .chain(reply["generation"].as_u64())
         .max();
@@ -630,18 +647,96 @@ fn no_kind(kind: &Kind, reply: Problem) -> Problem {
     }
 }
 
+/// Leaves the object unread when the device does not have the service that holds
+/// it. That says nothing about the object.
+fn without_service(
+    key: &ObjectRef,
+    batch: &mut Batch,
+    read: Result<(), Problem>,
+) -> Result<(), Problem> {
+    match read {
+        Err(problem) if is_no_kind(&problem) => {
+            let unread = &mut batch.joined.unread.names;
+            unread.insert(key.clone(), no_kind(&key.kind, problem));
+            Ok(())
+        }
+        read => read,
+    }
+}
+
 fn unreadable(what: String) -> Problem {
     Problem::new(Class::Invalid, "bigip.rest.reply", what).operation("adaptor.load")
+}
+
+fn no_list(what: String) -> Problem {
+    Problem::new(Class::Unsupported, "bigip.load.no-list", what).operation("adaptor.load")
+}
+
+/// Checks that a reply is a page of the list of a kind. The type of most lists
+/// follows from the path. The services beside tmsh, such as those of `asm` and
+/// `access`, have other types, so the link of the page to itself must fit there.
+fn check_page(kind: &Kind, reply: &Json) -> Result<(), Problem> {
+    let path = kind.path();
+    let last = path.rsplit('/').next().unwrap_or_default();
+    let exact = format!("tm:{}:{last}collectionstate", path.replace('/', ":"));
+    let own = reply["selfLink"].as_str().is_some_and(|link| {
+        let link = link.split('?').next().unwrap_or_default();
+        link.split_once("/mgmt/")
+            .is_some_and(|(_, rest)| rest.strip_prefix("tm/") == Some(&*path))
+    });
+    let fits = match reply["kind"].as_str() {
+        Some(native) if native == exact => true,
+        Some(native) if own && native.ends_with("stats") => {
+            return Err(crate::codec::no_configuration(kind).operation("adaptor.load"));
+        }
+        Some(native) => own && native.ends_with("collectionstate"),
+        // `cloud services iapp` gives a list without a type and a link.
+        None => reply["selfLink"].is_null() && reply["items"].is_array(),
+    };
+    if fits && (reply["items"].is_array() || !bigip_driver_rest::has_references(reply)) {
+        return Ok(());
+    }
+    Err(unreadable(format!("{kind}: the reply is not a page")))
+}
+
+/// Checks that each item of a list has a name of its own, because a view finds
+/// an object by its name.
+fn check_names(kind: &Kind, items: &[Json]) -> Result<(), Problem> {
+    let is_group = |item: &Json| {
+        let mut names = ["fullPath", "name", "id"].iter();
+        item["reference"]["link"].is_string() && names.all(|name| item[name].is_null())
+    };
+    if !items.is_empty() && items.iter().all(is_group) {
+        return Err(no_list(format!(
+            "{kind} is a group of kinds and has no objects: load one of its kinds"
+        )));
+    }
+    let mut names = std::collections::BTreeSet::new();
+    let mut without = items
+        .iter()
+        .filter(|item| item["fullPath"].is_null() && item["selfLink"].is_string());
+    if without.any(|item| !item["name"].as_str().is_some_and(|name| names.insert(name))) {
+        return Err(no_list(format!(
+            "iControl REST gives the objects of {kind} without a name of their own, so a load cannot tell them apart"
+        )));
+    }
+    Ok(())
 }
 
 impl<E: HttpExchange> RestCodec<E> {
     fn read_key(&self, call: &Call, key: &ObjectRef, batch: &mut Batch) -> Result<(), Problem> {
         match key.kind.path().as_str() {
-            crate::codec::declared::KIND => return self.declared().read_into(call, key, batch),
+            crate::codec::declared::KIND => {
+                let read = self.declared().read_into(call, key, batch);
+                return without_service(key, batch, read);
+            }
             bigip_planner::iapps::SERVICE | bigip_planner::iapps::TEMPLATE => {
                 return self.iapp_read_into(call, key, batch);
             }
-            bigip_application::iapps_lx::KIND => return self.lx_block_into(call, key, batch),
+            bigip_application::iapps_lx::KIND => {
+                let read = self.lx_block_into(call, key, batch);
+                return without_service(key, batch, read);
+            }
             bigip_planner::baseline::extensions::KIND => {
                 return self.extensions_read_into(call, key, batch);
             }
@@ -761,6 +856,8 @@ impl<E: HttpExchange> RestCodec<E> {
                     unread.insert(one, no_kind(kind, problem));
                     continue;
                 }
+                // A family has only configuration.
+                Err(problem) if one != *kind && problem.code == "bigip.load.runtime" => continue,
                 contents => contents?,
             };
             let kind = one;
@@ -834,9 +931,6 @@ impl<E: HttpExchange> RestCodec<E> {
     ///
     /// A kind without names, such as `sys dns`, answers with its one object.
     fn contents(&self, call: &Call, kind: &Kind) -> Result<Contents, Problem> {
-        let words: Vec<_> = kind.as_str().split(' ').collect();
-        let last = words.last().copied().unwrap_or_default();
-        let state = format!("tm:{}:{last}collectionstate", words.join(":"));
         let mut items: Vec<Json> = vec![];
         loop {
             let path = format!(
@@ -848,9 +942,7 @@ impl<E: HttpExchange> RestCodec<E> {
             if items.is_empty() && is_single(kind, &reply) {
                 return Ok(Contents::Single(reply));
             }
-            if reply["kind"] != state.as_str() {
-                return Err(unreadable(format!("{kind}: the reply is not a page")));
-            }
+            check_page(kind, &reply)?;
             let page = match reply.get_mut("items").map(Json::take) {
                 Some(Json::Array(page)) => page,
                 None => vec![],
@@ -863,13 +955,15 @@ impl<E: HttpExchange> RestCodec<E> {
             let count = page.len();
             items.extend(page);
             match reply["totalItems"].as_u64() {
-                Some(total) if items.len() as u64 == total => return Ok(Contents::Items(items)),
+                Some(total) if items.len() as u64 == total => break,
                 Some(total) if count > 0 && (items.len() as u64) < total => {}
-                None if count < PAGE => return Ok(Contents::Items(items)),
+                None if count < PAGE => break,
                 None => {}
                 _ => return Err(unreadable(format!("{kind}: the pages do not add up"))),
             }
         }
+        check_names(kind, &items)?;
+        Ok(Contents::Items(items))
     }
 }
 
@@ -989,11 +1083,17 @@ pub(crate) fn rest_field(
     if let Some(value) = crate::codec::dns::rest_value(kind, key, name, change) {
         return Ok((name.to_owned(), value?));
     }
+    if let Some(property) = crate::codec::ltm_policy::rest_property(kind, key, name, change) {
+        return property;
+    }
     if let Some(property) = crate::codec::listener::rest_property(kind, key, name, change) {
         return property;
     }
     if let Some(property) = crate::codec::node::rest_property(kind, key, name, change) {
         return property;
+    }
+    if let Some(value) = crate::codec::blocks::rest_value(kind, name, change) {
+        return Ok((name.to_owned(), value));
     }
     Ok((
         rest_name_of(kind, name),
@@ -1081,7 +1181,7 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
     let mut needs = Vec::new();
     let mut need = |op: &Operation, route: &str| {
         needs.push(Need {
-            kind: kind.path(),
+            kind: crate::codec::recorded_kind(op),
             operation: operation_name(op).into(),
             route: route.into(),
         });
@@ -1216,7 +1316,8 @@ pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> Str
         }
     }
     if ops.iter().any(|op| op.target.parent.is_some()) {
-        for (name, member) in &object.parts {
+        let set = |member: &Observation| !bigip_planner::parts::is_made(member);
+        for (name, member) in object.parts.iter().filter(|(_, member)| set(member)) {
             hash.update(name.as_bytes());
             let mut fields = vec!["ratio", "session"];
             fields.extend(bigip_planner::parts::order_field(&member.key.kind));
@@ -1449,6 +1550,7 @@ impl<E: HttpExchange> RestCodec<E> {
             transaction,
             queue: Vec::new(),
             commit_sent: false,
+            at: None,
         };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             let _ = self.driver.discard(call, transaction);
@@ -1485,6 +1587,7 @@ impl<E: HttpExchange> RestCodec<E> {
             transaction,
             queue,
             commit_sent: true,
+            at: Some(crate::port::epoch_now()),
         };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             let _ = self.driver.discard(call, transaction);
@@ -1511,7 +1614,12 @@ impl<E: HttpExchange> RestCodec<E> {
                         unit.fence_form() != Fence::None && t.contains(unit.fence_form().id())
                     }) =>
             {
-                self.by_fence(call, unit, run, attempt, Some(receipt), cause)
+                let absent = Outcome::InDoubt {
+                    next_check: next_check(),
+                    receipt: Some(receipt.clone()),
+                    cause,
+                };
+                self.by_fence(call, unit, run, attempt, Some(receipt), absent)
             }
             Err(cause) if cause.delivery == Delivery::MaybeDelivered => Outcome::InDoubt {
                 next_check: next_check(),
@@ -1553,6 +1661,94 @@ impl<E: HttpExchange> RestCodec<E> {
             .delivered(Delivery::MaybeDelivered)),
             Err(cause) => Err(cause),
         }
+    }
+
+    /// Whether the queue of a transaction holds the fence of this attempt.
+    fn queued_here(
+        &self,
+        call: &Call,
+        transaction: u64,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+    ) -> Result<bool, Problem> {
+        let form = unit.fence_form();
+        let ours = |command: &Json| match form {
+            Fence::None => false,
+            Fence::Group(name) => {
+                let body = &command["body"];
+                body["name"] == name && body["records"][0]["name"] == attempt
+            }
+            Fence::Record { .. } => command["uri"]
+                .as_str()
+                .is_some_and(|uri| uri.contains(&crate::port::fence_record_data(attempt, run))),
+        };
+        Ok(self.driver.commands(call, transaction)?.iter().any(ours))
+    }
+
+    /// Settles a commit that the device possibly never received. It never
+    /// sends the commit again.
+    ///
+    /// An open transaction of this attempt is deleted, so it cannot commit any
+    /// more. One that is not found settles only after [`TRANSACTION_LIFE`]:
+    /// before that, another account or a restart of the service can hide a
+    /// commit that still runs. In both cases the fence is read last, because a
+    /// commit can end just before the transaction goes.
+    fn settle_unreceived(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+        open: Option<u64>,
+    ) -> Outcome {
+        let doubt = |cause| Outcome::InDoubt {
+            next_check: next_check(),
+            receipt: receipt.cloned(),
+            cause,
+        };
+        let mut deleted = false;
+        if let Some(transaction) = open {
+            let ours = self.queued_here(call, transaction, unit, run, attempt);
+            match ours.and_then(|ours| {
+                if ours {
+                    self.driver.discard(call, transaction)?;
+                }
+                Ok(ours)
+            }) {
+                Ok(true) => deleted = true,
+                Ok(false) => return doubt(possibly_delivered()),
+                Err(cause) if cause.class == Class::NotFound => {}
+                Err(cause) => return doubt(cause),
+            }
+        }
+        let expired = match receipt {
+            Some(Receipt::Rest { at: Some(at), .. }) => {
+                crate::port::epoch_now() >= at.saturating_add(TRANSACTION_LIFE.as_secs())
+            }
+            _ => false,
+        };
+        // In a partition that the account does not see, a fence reads as absent.
+        let settles = unit.fence_form() != Fence::None
+            && (deleted || expired)
+            && match sees_partition(&self.driver, call, unit.partition()) {
+                Ok(seen) => seen,
+                Err(cause) => return doubt(cause),
+            };
+        let absent = if settles {
+            Outcome::NotCommitted {
+                proof: Proof::Revoked,
+                cause: Problem::new(
+                    Class::Unavailable,
+                    "bigip.commit.lost",
+                    "the commit did not take effect, and its transaction is gone",
+                ),
+            }
+        } else {
+            doubt(possibly_delivered())
+        };
+        self.by_fence(call, unit, run, attempt, receipt.cloned(), absent)
     }
 
     /// Resolves a REST transaction by its state, then by the fence.
@@ -1602,12 +1798,6 @@ impl<E: HttpExchange> RestCodec<E> {
                 ),
             );
         }
-        let lost = Problem::new(
-            Class::Unavailable,
-            "bigip.commit.unknown",
-            "the commit was possibly delivered",
-        )
-        .delivered(Delivery::MaybeDelivered);
         match self.driver.transaction(call, transaction) {
             Ok(state) if state.state == "COMPLETED" => self.audit_fenced(call, unit, attempt),
             Ok(state) if state.state == "FAILED" => match self.read_fence(call, unit) {
@@ -1621,13 +1811,16 @@ impl<E: HttpExchange> RestCodec<E> {
                     ),
                 },
             },
+            Ok(state) if state.state == "STARTED" => {
+                self.settle_unreceived(call, unit, run, attempt, receipt, Some(transaction))
+            }
             Ok(_) => Outcome::InDoubt {
                 next_check: next_check(),
                 receipt: receipt.cloned(),
-                cause: lost,
+                cause: possibly_delivered(),
             },
             Err(problem) if problem.class == Class::NotFound => {
-                self.by_fence(call, unit, run, attempt, receipt.cloned(), lost)
+                self.settle_unreceived(call, unit, run, attempt, receipt, None)
             }
             Err(cause) => Outcome::InDoubt {
                 next_check: next_check(),

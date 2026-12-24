@@ -64,17 +64,20 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In fixtures, create and remove the entries of pools, DNS servers and wide IPs on REST and tmsh, with an inverse. The writes stay refused until the lab qualifies them (LAB-64 to LAB-69).
   - [x] In fixtures, a managed bridge makes the DNS server entry and the pool member, claims them and reverts only them. A document edits the records of an internal data group, and can require a WAF policy through a rule of an LTM policy.
   - [x] In fixtures, a document lists the monitors of a pool, the members of an LTM or DNS pool, the virtual servers of a DNS server and the pools of a wide IP. Each entry has its own edit, and the preview names the entries that it leaves alone.
-  - [ ] Add a read of the workload status and the update of an entry that a workload made (LAB-13). Add codecs for the rules of an LTM policy and for the policies and profiles of a virtual server. Qualify iRule creation, the bridges, the entries and the data group records live (LAB-75, LAB-76, LAB-81).
-- [ ] **Classic iApps**
+  - [x] In the lab, read the workload status (LAB-88), update an entry that a workload made (LAB-96, LAB-111), create an iRule over REST (LAB-36, LAB-120), and make DNS objects with their entries (LAB-81). The profiles of a virtual server are entries.
+  - [x] In fixtures, attach and detach the LTM policies of a virtual server over REST and tmsh, with an inverse. The writes stay refused until the lab qualifies them (LAB-121).
+  - [ ] Add codecs for the rules of an LTM policy, then the managed bridge of a WAF policy. Qualify the data group records and the managed DNS bridge through the SDK, each with a revert. LAB-75 and LAB-76 show only the raw forms.
+- [x] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
   - [x] In fixtures, a creation records its owner, and a read names the run that made the generation on the device. Any other writer stays unknown.
-  - [ ] Qualify live lifecycle and template-input readback. Verify drift attribution and exclusion across writers (LAB-78).
+  - [x] In the lab, create, reconfigure and retire a service with its readback (LAB-14). A write by another owner is refused, and a read names an outside writer (LAB-78).
 - [ ] **iApps LX**
   - [x] Preview block creation, input replacement, activation, deactivation and deletion. Verify generation checks, task recovery and no replay in fixtures.
   - [x] Verify in fixtures that an input update settles only at the acknowledged generation in its original steady state. A newer generation keeps the receipt in doubt without replay.
   - [x] In fixtures, accept a 202 reply and wait for a steady block. A processor that fails ends the run as refused, and a 4xx reply is a refusal unless the block changed. This follows the replies of LAB-15 and LAB-71.
-  - [ ] Qualify live lifecycle per processor and installed package. Verify complete evidence for protected inputs and block ownership (LAB-77, LAB-78).
+  - [x] In the lab, run the lifecycle with one processor, with protected inputs and block ownership (LAB-77, LAB-78).
+  - [ ] Qualify a second processor or package live.
 - [ ] **Declarative API workloads**
   - [x] Put deployment, readback and retirement behind checked workload transactions. Verify retirement and one-DELETE recovery with both hosts on isolated lab1.
   - [x] In the public Python fixture, reopen the original Declarative API run for an identical request. Refuse changed declarations and retirement under the same request ID before sending another write.
@@ -82,12 +85,13 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Reopen a lost-PUT Declarative run with readback faults and verify that native and nested diagnostic text stays out of surfaced errors and durable records. Keep structured cause metadata and settle the same attempt after exact readback, with one PUT.
   - [x] Bind a Declarative replacement receipt to its original appliance member, release and build. The [public workload fixture](../crates/control/tests/declared_workload.rs) holds mismatched or unbound unresolved receipts in doubt, confirms an original-member readback on both sides of the read and sends one PUT. Completed historical runs remain readable.
   - [x] In fixtures, resolve versioned protected inputs just before the send. Two protected versions with the same public readback stay in doubt after a resolver-free reopen, without replay.
-  - [ ] Qualify protected inputs, further builds, roles, workload effects and restore coverage live. Require attributable proof of the applied version.
+  - [x] In the lab, run the lifecycle as an administrator (LAB-16, LAB-51), protected inputs (LAB-35) and the refusal of outside edits (LAB-80). No reply of BIG-IP names the version of a protected input that it applied, so a run that depends on it stays in doubt. That is a limit of BIG-IP.
+  - [ ] Qualify further builds, other roles, workload effects and restore coverage live.
 
 ### Drivers and checked execution
 
 - [ ] **8. Writes.** Semantic planning, capability checks, stored previews, secret versions and durable execution work through the layered codecs. Finish qualification across the remaining operation families.
-  - [ ] Mark the values that a program gave in an offline draft, and keep them in its create. Now `order::plan` leaves out a value that equals the default of the catalogue, which matters for a profile whose parent is not the root profile.
+  - [x] Mark the values that a program gave in an offline draft, and keep them in its create. This matters for a profile whose parent is not the root profile, because BIG-IP takes other defaults from the parent.
 - [ ] **11. Statistics**
   - [x] Join REST, tmsh and saved tmstat samples to canonical views. Verify that saved tmstat merges reordered columns by name and refuses conflicting segment rules.
   - [x] Compare exact pool-member rows from tmctl and the offline driver against the same frozen TMM segments on both lab guests.

@@ -59,7 +59,10 @@ pub fn unclaimable(units: &[Unit], edits: &[Edit]) -> Vec<Problem> {
         .filter(|edit| {
             matches!(
                 edit,
-                Edit::Converge { .. } | Edit::Add { .. } | Edit::Ensure { .. }
+                Edit::Converge { .. }
+                    | Edit::Add { .. }
+                    | Edit::Restore { .. }
+                    | Edit::Ensure { .. }
             )
         })
         .map(|edit| edit.key().clone())
