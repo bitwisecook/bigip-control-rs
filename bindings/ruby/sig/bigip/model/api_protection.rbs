@@ -26,7 +26,7 @@ module BigIP
       # api-protection/profile/apiprotection/black-white-lists.
       #
       # Kind <tt>api-protection/profile/apiprotection/black-white-lists</tt>. Access: refer.
-      class ProfileApiprotectionBlackWhiteLists < ::BigIP::Model::KindObject
+      class ProfileApiprotectionBlackWhiteList < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -34,7 +34,7 @@ module BigIP
       # api-protection/profile/apiprotection/paths.
       #
       # Kind <tt>api-protection/profile/apiprotection/paths</tt>. Access: refer.
-      class ProfileApiprotectionPaths < ::BigIP::Model::KindObject
+      class ProfileApiprotectionPath < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -42,7 +42,7 @@ module BigIP
       # api-protection/profile/apiprotection/rate-limiting-configs.
       #
       # Kind <tt>api-protection/profile/apiprotection/rate-limiting-configs</tt>. Access: refer.
-      class ProfileApiprotectionRateLimitingConfigs < ::BigIP::Model::KindObject
+      class ProfileApiprotectionRateLimitingConfig < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -50,7 +50,7 @@ module BigIP
       # api-protection/profile/apiprotection/rate-limiting-keys.
       #
       # Kind <tt>api-protection/profile/apiprotection/rate-limiting-keys</tt>. Access: refer.
-      class ProfileApiprotectionRateLimitingKeys < ::BigIP::Model::KindObject
+      class ProfileApiprotectionRateLimitingKey < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -58,7 +58,7 @@ module BigIP
       # api-protection/profile/apiprotection/responses.
       #
       # Kind <tt>api-protection/profile/apiprotection/responses</tt>. Access: refer.
-      class ProfileApiprotectionResponses < ::BigIP::Model::KindObject
+      class ProfileApiprotectionResponse < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -66,7 +66,7 @@ module BigIP
       # api-protection/profile/apiprotection/servers.
       #
       # Kind <tt>api-protection/profile/apiprotection/servers</tt>. Access: refer.
-      class ProfileApiprotectionServers < ::BigIP::Model::KindObject
+      class ProfileApiprotectionServer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -82,7 +82,7 @@ module BigIP
       # api-protection/rate-limiting-config/keys.
       #
       # Kind <tt>api-protection/rate-limiting-config/keys</tt>. Access: refer.
-      class RateLimitingConfigKeys < ::BigIP::Model::KindObject
+      class RateLimitingConfigKey < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -106,7 +106,7 @@ module BigIP
       # api-protection/response/headers.
       #
       # Kind <tt>api-protection/response/headers</tt>. Access: refer.
-      class ResponseHeaders < ::BigIP::Model::KindObject
+      class ResponseHeader < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end

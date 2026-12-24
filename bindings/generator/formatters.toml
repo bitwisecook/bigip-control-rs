@@ -16,6 +16,8 @@
 #   (or its nearest existing parent), so the formatter finds its configuration, and adds their
 #   paths to the command, which changes them in place. A formatter that starts slowly, such as a
 #   JVM, formats all the files in one run.
+# - `passes`: how many times a formatter with `input = "stdin"` runs on each file, 1 by default.
+#   deno breaks a long `extends` clause in one pass and joins it in the next one.
 # - `check`: the command that the tests run in the folder on the generated files, with their
 #   paths added. It fails, or writes to its standard output, when a file is not formatted.
 #
@@ -56,6 +58,7 @@ probe = ["deno", "--version"]
 version = "2.9.9"
 input = "stdin"
 command = ["deno", "fmt", "--ext", "{ext}", "-"]
+passes = 2
 check = ["deno", "fmt", "--check", "--quiet"]
 
 [[formatter]]

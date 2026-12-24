@@ -51,16 +51,16 @@ import io.github.bitwisecook.bigip.model.net.RateShapingShapingPolicy
 import io.github.bitwisecook.bigip.model.net.Route
 import io.github.bitwisecook.bigip.model.net.RouteDomain
 import io.github.bitwisecook.bigip.model.net.RouteDomainFwActive
-import io.github.bitwisecook.bigip.model.net.RouteDomainFwEnforcedPolicyRules
-import io.github.bitwisecook.bigip.model.net.RouteDomainFwStagedPolicyRules
-import io.github.bitwisecook.bigip.model.net.RouteDomainSecurityNatRules
+import io.github.bitwisecook.bigip.model.net.RouteDomainFwEnforcedPolicyRule
+import io.github.bitwisecook.bigip.model.net.RouteDomainFwStagedPolicyRule
+import io.github.bitwisecook.bigip.model.net.RouteDomainSecurityNatRule
 import io.github.bitwisecook.bigip.model.net.RouterAdvertisement
-import io.github.bitwisecook.bigip.model.net.RouterAdvertisementPrefixes
+import io.github.bitwisecook.bigip.model.net.RouterAdvertisementPrefix
 import io.github.bitwisecook.bigip.model.net.Self
 import io.github.bitwisecook.bigip.model.net.SelfAllow
 import io.github.bitwisecook.bigip.model.net.SelfFwActive
-import io.github.bitwisecook.bigip.model.net.SelfFwEnforcedPolicyRules
-import io.github.bitwisecook.bigip.model.net.SelfFwStagedPolicyRules
+import io.github.bitwisecook.bigip.model.net.SelfFwEnforcedPolicyRule
+import io.github.bitwisecook.bigip.model.net.SelfFwStagedPolicyRule
 import io.github.bitwisecook.bigip.model.net.ServicePolicy
 import io.github.bitwisecook.bigip.model.net.Stp
 import io.github.bitwisecook.bigip.model.net.StpGlobals
@@ -83,9 +83,9 @@ import io.github.bitwisecook.bigip.model.net.TunnelsVxlan
 import io.github.bitwisecook.bigip.model.net.TunnelsWccp
 import io.github.bitwisecook.bigip.model.net.Vlan
 import io.github.bitwisecook.bigip.model.net.VlanGroup
-import io.github.bitwisecook.bigip.model.net.VlanInterfaces
+import io.github.bitwisecook.bigip.model.net.VlanInterface
 import io.github.bitwisecook.bigip.model.net.Wccp
-import io.github.bitwisecook.bigip.model.net.WccpServices
+import io.github.bitwisecook.bigip.model.net.WccpService
 
 /** app-service. */
 val Arp.appService: String?
@@ -1392,143 +1392,143 @@ val RouteDomainFwActive.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** action. Default: `none`. */
-val RouteDomainFwEnforcedPolicyRules.action: String?
+val RouteDomainFwEnforcedPolicyRule.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val RouteDomainFwEnforcedPolicyRules.appService: String?
+val RouteDomainFwEnforcedPolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val RouteDomainFwEnforcedPolicyRules.description: String?
+val RouteDomainFwEnforcedPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val RouteDomainFwEnforcedPolicyRules.ipProtocol: String?
+val RouteDomainFwEnforcedPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val RouteDomainFwEnforcedPolicyRules.irule: String?
+val RouteDomainFwEnforcedPolicyRule.irule: String?
     get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val RouteDomainFwEnforcedPolicyRules.iruleSampleRate: Long?
+val RouteDomainFwEnforcedPolicyRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val RouteDomainFwEnforcedPolicyRules.log: String?
+val RouteDomainFwEnforcedPolicyRule.log: String?
     get() = log().orElse(null)
 
 /** place-after. */
-val RouteDomainFwEnforcedPolicyRules.placeAfter: String?
+val RouteDomainFwEnforcedPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val RouteDomainFwEnforcedPolicyRules.placeBefore: String?
+val RouteDomainFwEnforcedPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val RouteDomainFwEnforcedPolicyRules.ruleList: String?
+val RouteDomainFwEnforcedPolicyRule.ruleList: String?
     get() = ruleList().orElse(null)
 
 /** schedule. */
-val RouteDomainFwEnforcedPolicyRules.schedule: String?
+val RouteDomainFwEnforcedPolicyRule.schedule: String?
     get() = schedule().orElse(null)
 
 /** service-policy. */
-val RouteDomainFwEnforcedPolicyRules.servicePolicy: String?
+val RouteDomainFwEnforcedPolicyRule.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val RouteDomainFwEnforcedPolicyRules.status: String?
+val RouteDomainFwEnforcedPolicyRule.status: String?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val RouteDomainFwEnforcedPolicyRules.virtualServer: String?
+val RouteDomainFwEnforcedPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** action. Default: `none`. */
-val RouteDomainFwStagedPolicyRules.action: String?
+val RouteDomainFwStagedPolicyRule.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val RouteDomainFwStagedPolicyRules.appService: String?
+val RouteDomainFwStagedPolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val RouteDomainFwStagedPolicyRules.description: String?
+val RouteDomainFwStagedPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val RouteDomainFwStagedPolicyRules.ipProtocol: String?
+val RouteDomainFwStagedPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val RouteDomainFwStagedPolicyRules.irule: String?
+val RouteDomainFwStagedPolicyRule.irule: String?
     get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val RouteDomainFwStagedPolicyRules.iruleSampleRate: Long?
+val RouteDomainFwStagedPolicyRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val RouteDomainFwStagedPolicyRules.log: String?
+val RouteDomainFwStagedPolicyRule.log: String?
     get() = log().orElse(null)
 
 /** place-after. */
-val RouteDomainFwStagedPolicyRules.placeAfter: String?
+val RouteDomainFwStagedPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val RouteDomainFwStagedPolicyRules.placeBefore: String?
+val RouteDomainFwStagedPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val RouteDomainFwStagedPolicyRules.ruleList: String?
+val RouteDomainFwStagedPolicyRule.ruleList: String?
     get() = ruleList().orElse(null)
 
 /** schedule. */
-val RouteDomainFwStagedPolicyRules.schedule: String?
+val RouteDomainFwStagedPolicyRule.schedule: String?
     get() = schedule().orElse(null)
 
 /** service-policy. */
-val RouteDomainFwStagedPolicyRules.servicePolicy: String?
+val RouteDomainFwStagedPolicyRule.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val RouteDomainFwStagedPolicyRules.status: String?
+val RouteDomainFwStagedPolicyRule.status: String?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val RouteDomainFwStagedPolicyRules.virtualServer: String?
+val RouteDomainFwStagedPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** app-service. */
-val RouteDomainSecurityNatRules.appService: String?
+val RouteDomainSecurityNatRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val RouteDomainSecurityNatRules.description: String?
+val RouteDomainSecurityNatRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val RouteDomainSecurityNatRules.ipProtocol: String?
+val RouteDomainSecurityNatRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** log-profile. */
-val RouteDomainSecurityNatRules.logProfile: String?
+val RouteDomainSecurityNatRule.logProfile: String?
     get() = logProfile().orElse(null)
 
 /** place-after. */
-val RouteDomainSecurityNatRules.placeAfter: String?
+val RouteDomainSecurityNatRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val RouteDomainSecurityNatRules.placeBefore: String?
+val RouteDomainSecurityNatRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** status. Default: `enabled`. */
-val RouteDomainSecurityNatRules.status: String?
+val RouteDomainSecurityNatRule.status: String?
     get() = status().orElse(null)
 
 /** app-service. */
@@ -1604,43 +1604,43 @@ val RouterAdvertisement.prefixes: String?
     get() = prefixes().orElse(null)
 
 /** app-service. */
-val RouterAdvertisementPrefixes.appService: String?
+val RouterAdvertisementPrefix.appService: String?
     get() = appService().orElse(null)
 
 /** autonomous. Default: `true`. */
-val RouterAdvertisementPrefixes.autonomous: Boolean?
+val RouterAdvertisementPrefix.autonomous: Boolean?
     get() = autonomous().orElse(null)
 
 /** description. */
-val RouterAdvertisementPrefixes.description: String?
+val RouterAdvertisementPrefix.description: String?
     get() = description().orElse(null)
 
 /** not-autonomous. Default: `true`. */
-val RouterAdvertisementPrefixes.notAutonomous: Boolean?
+val RouterAdvertisementPrefix.notAutonomous: Boolean?
     get() = notAutonomous().orElse(null)
 
 /** not-on-link. Default: `true`. */
-val RouterAdvertisementPrefixes.notOnLink: Boolean?
+val RouterAdvertisementPrefix.notOnLink: Boolean?
     get() = notOnLink().orElse(null)
 
 /** on-link. Default: `true`. */
-val RouterAdvertisementPrefixes.onLink: Boolean?
+val RouterAdvertisementPrefix.onLink: Boolean?
     get() = onLink().orElse(null)
 
 /** preferred-lifetime. Default: `604800`. */
-val RouterAdvertisementPrefixes.preferredLifetime: Long?
+val RouterAdvertisementPrefix.preferredLifetime: Long?
     get() = preferredLifetime().orNull()
 
 /** prefix. */
-val RouterAdvertisementPrefixes.prefix: String?
+val RouterAdvertisementPrefix.prefix: String?
     get() = prefix().orElse(null)
 
 /** prefix-length. */
-val RouterAdvertisementPrefixes.prefixLength: Long?
+val RouterAdvertisementPrefix.prefixLength: Long?
     get() = prefixLength().orNull()
 
 /** valid-lifetime. Default: `2592000`. */
-val RouterAdvertisementPrefixes.validLifetime: Long?
+val RouterAdvertisementPrefix.validLifetime: Long?
     get() = validLifetime().orNull()
 
 /** address. */
@@ -1772,115 +1772,115 @@ val SelfFwActive.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** action. Default: `none`. */
-val SelfFwEnforcedPolicyRules.action: String?
+val SelfFwEnforcedPolicyRule.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val SelfFwEnforcedPolicyRules.appService: String?
+val SelfFwEnforcedPolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val SelfFwEnforcedPolicyRules.description: String?
+val SelfFwEnforcedPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val SelfFwEnforcedPolicyRules.ipProtocol: String?
+val SelfFwEnforcedPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val SelfFwEnforcedPolicyRules.irule: String?
+val SelfFwEnforcedPolicyRule.irule: String?
     get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val SelfFwEnforcedPolicyRules.iruleSampleRate: Long?
+val SelfFwEnforcedPolicyRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val SelfFwEnforcedPolicyRules.log: String?
+val SelfFwEnforcedPolicyRule.log: String?
     get() = log().orElse(null)
 
 /** place-after. */
-val SelfFwEnforcedPolicyRules.placeAfter: String?
+val SelfFwEnforcedPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val SelfFwEnforcedPolicyRules.placeBefore: String?
+val SelfFwEnforcedPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val SelfFwEnforcedPolicyRules.ruleList: String?
+val SelfFwEnforcedPolicyRule.ruleList: String?
     get() = ruleList().orElse(null)
 
 /** schedule. */
-val SelfFwEnforcedPolicyRules.schedule: String?
+val SelfFwEnforcedPolicyRule.schedule: String?
     get() = schedule().orElse(null)
 
 /** service-policy. */
-val SelfFwEnforcedPolicyRules.servicePolicy: String?
+val SelfFwEnforcedPolicyRule.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val SelfFwEnforcedPolicyRules.status: String?
+val SelfFwEnforcedPolicyRule.status: String?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val SelfFwEnforcedPolicyRules.virtualServer: String?
+val SelfFwEnforcedPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** action. Default: `none`. */
-val SelfFwStagedPolicyRules.action: String?
+val SelfFwStagedPolicyRule.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val SelfFwStagedPolicyRules.appService: String?
+val SelfFwStagedPolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val SelfFwStagedPolicyRules.description: String?
+val SelfFwStagedPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val SelfFwStagedPolicyRules.ipProtocol: String?
+val SelfFwStagedPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val SelfFwStagedPolicyRules.irule: String?
+val SelfFwStagedPolicyRule.irule: String?
     get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val SelfFwStagedPolicyRules.iruleSampleRate: Long?
+val SelfFwStagedPolicyRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val SelfFwStagedPolicyRules.log: String?
+val SelfFwStagedPolicyRule.log: String?
     get() = log().orElse(null)
 
 /** place-after. */
-val SelfFwStagedPolicyRules.placeAfter: String?
+val SelfFwStagedPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val SelfFwStagedPolicyRules.placeBefore: String?
+val SelfFwStagedPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val SelfFwStagedPolicyRules.ruleList: String?
+val SelfFwStagedPolicyRule.ruleList: String?
     get() = ruleList().orElse(null)
 
 /** schedule. */
-val SelfFwStagedPolicyRules.schedule: String?
+val SelfFwStagedPolicyRule.schedule: String?
     get() = schedule().orElse(null)
 
 /** service-policy. */
-val SelfFwStagedPolicyRules.servicePolicy: String?
+val SelfFwStagedPolicyRule.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val SelfFwStagedPolicyRules.status: String?
+val SelfFwStagedPolicyRule.status: String?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val SelfFwStagedPolicyRules.virtualServer: String?
+val SelfFwStagedPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** app-service. */
@@ -2701,19 +2701,19 @@ val VlanGroup.members: List<String>?
     get() = members().orElse(null)
 
 /** app-service. */
-val VlanInterfaces.appService: String?
+val VlanInterface.appService: String?
     get() = appService().orElse(null)
 
 /** tag-mode. Default: `none`. */
-val VlanInterfaces.tagMode: String?
+val VlanInterface.tagMode: String?
     get() = tagMode().orElse(null)
 
 /** tagged. Default: `false`. */
-val VlanInterfaces.tagged: Boolean?
+val VlanInterface.tagged: Boolean?
     get() = tagged().orElse(null)
 
 /** untagged. Default: `false`. */
-val VlanInterfaces.untagged: Boolean?
+val VlanInterface.untagged: Boolean?
     get() = untagged().orElse(null)
 
 /** app-service. */
@@ -2733,57 +2733,57 @@ val Wccp.services: String?
     get() = services().orElse(null)
 
 /** app-service. */
-val WccpServices.appService: String?
+val WccpService.appService: String?
     get() = appService().orElse(null)
 
 /** hash-fields. */
-val WccpServices.hashFields: String?
+val WccpService.hashFields: String?
     get() = hashFields().orElse(null)
 
 /** password. */
-val WccpServices.password: String?
+val WccpService.password: String?
     get() = password().orElse(null)
 
 /** port-type. Default: `none`. */
-val WccpServices.portType: String?
+val WccpService.portType: String?
     get() = portType().orElse(null)
 
 /** ports. */
-val WccpServices.ports: Long?
+val WccpService.ports: Long?
     get() = ports().orNull()
 
 /** priority. Default: `100`. */
-val WccpServices.priority: Long?
+val WccpService.priority: Long?
     get() = priority().orNull()
 
 /** protocol. Default: `tcp`. */
-val WccpServices.protocol: String?
+val WccpService.protocol: String?
     get() = protocol().orElse(null)
 
 /** redirection-method. Default: `gre`. */
-val WccpServices.redirectionMethod: String?
+val WccpService.redirectionMethod: String?
     get() = redirectionMethod().orElse(null)
 
 /** return-method. Default: `gre`. */
-val WccpServices.returnMethod: String?
+val WccpService.returnMethod: String?
     get() = returnMethod().orElse(null)
 
 /** routers. */
-val WccpServices.routers: String?
+val WccpService.routers: String?
     get() = routers().orElse(null)
 
 /** traffic-assign. Default: `hash`. */
-val WccpServices.trafficAssign: String?
+val WccpService.trafficAssign: String?
     get() = trafficAssign().orElse(null)
 
 /** tunnel-local-address. */
-val WccpServices.tunnelLocalAddress: String?
+val WccpService.tunnelLocalAddress: String?
     get() = tunnelLocalAddress().orElse(null)
 
 /** tunnel-remote-addresses. */
-val WccpServices.tunnelRemoteAddresses: String?
+val WccpService.tunnelRemoteAddresses: String?
     get() = tunnelRemoteAddresses().orElse(null)
 
 /** weight. Default: `50`. */
-val WccpServices.weight: Long?
+val WccpService.weight: Long?
     get() = weight().orNull()

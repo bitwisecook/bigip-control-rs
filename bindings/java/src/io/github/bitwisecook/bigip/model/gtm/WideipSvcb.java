@@ -49,7 +49,7 @@ public final class WideipSvcb extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, WideipSvcbPools> pools() {
-        return readParts(WideipSvcbPools.KIND, WideipSvcbPools::new);
+    public Map<String, WideipSvcbPool> pools() {
+        return readParts(WideipSvcbPool.KIND, WideipSvcbPool::new);
     }
 }

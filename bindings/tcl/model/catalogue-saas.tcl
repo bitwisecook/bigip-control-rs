@@ -17,7 +17,7 @@
         fields {
         }
     }
-    ApAiProfileProtectedEndpoints {
+    ApAiProfileProtectedEndpoint {
         kind saas/ap-ai/profile/protected-endpoints access refer
         fields {
         }
@@ -32,22 +32,22 @@
         fields {
         }
     }
-    BdProfileBlockResponses {
+    BdProfileBlockResponse {
         kind saas/bd/profile/block-responses access refer
         fields {
         }
     }
-    BdProfileMobileProtectedEndpoints {
+    BdProfileMobileProtectedEndpoint {
         kind saas/bd/profile/mobile-protected-endpoints access refer
         fields {
         }
     }
-    BdProfileProtectedEndpoints {
+    BdProfileProtectedEndpoint {
         kind saas/bd/profile/protected-endpoints access refer
         fields {
         }
     }
-    BdProfileRedirectResponses {
+    BdProfileRedirectResponse {
         kind saas/bd/profile/redirect-responses access refer
         fields {
         }

@@ -40,7 +40,50 @@ pub struct LoadOptions {
     follow: *const *const c_char,
     follow_count: usize,
     whole: bool,
-    call: Option<&'static CallHandle>,
+    pub(super) call: Option<&'static CallHandle>,
+    kinds: *const *const c_char,
+    kind_count: usize,
+    partial: bool,
+}
+
+impl LoadOptions {
+    /// The read of the options.
+    ///
+    /// # Safety
+    /// Each text, key and array of the options is readable.
+    pub(super) unsafe fn read(&self) -> Outcome<Read> {
+        // SAFETY: the caller promises readable arrays and texts.
+        let (keys, follow, kinds) = unsafe {
+            (
+                array(self.keys, self.key_count, "invalid keys")
+                    .map_err(|e| invalid(e.to_string()))?,
+                texts_in(self.follow, self.follow_count)?,
+                texts_in(self.kinds, self.kind_count)?,
+            )
+        };
+        let mut read = Read {
+            names: keys
+                .iter()
+                .map(|k| {
+                    k.map(|k| k.key.clone())
+                        .ok_or_else(|| invalid("missing key"))
+                })
+                .collect::<Outcome<_>>()?,
+            kinds: kinds.iter().map(|kind| Kind::new(kind)).collect(),
+            follow,
+            whole: self.whole,
+            partial: self.partial,
+        };
+        if !self.kind.is_null() {
+            // SAFETY: a non-null kind is readable.
+            let kind = unsafe { text_in(self.kind, "kind") }?;
+            read.kinds.insert(Kind::new(kind));
+        }
+        if read.kinds.is_empty() && read.names.is_empty() {
+            return Err(invalid("give a kind or keys"));
+        }
+        Ok(read)
+    }
 }
 
 /// Loads objects into an immutable view: every object of `kind`, or the
@@ -58,36 +101,54 @@ pub unsafe extern "C" fn bigip_device_load(
     status(out, error, || {
         let device = device.ok_or_else(|| invalid("missing device"))?;
         let options = options.ok_or_else(|| invalid("missing options"))?;
-        // SAFETY: the caller promises readable arrays and texts.
-        let (keys, follow) = unsafe {
-            (
-                array(options.keys, options.key_count, "invalid keys")
-                    .map_err(|e| invalid(e.to_string()))?,
-                texts_in(options.follow, options.follow_count)?,
-            )
-        };
-        let mut read = Read {
-            names: keys
-                .iter()
-                .map(|k| {
-                    k.map(|k| k.key.clone())
-                        .ok_or_else(|| invalid("missing key"))
-                })
-                .collect::<Outcome<_>>()?,
-            follow,
-            whole: options.whole,
-            ..Read::default()
-        };
-        if !options.kind.is_null() {
-            // SAFETY: a non-null kind is readable.
-            let kind = unsafe { text_in(options.kind, "kind") }?;
-            read.kinds.insert(Kind::new(kind));
-        } else if read.names.is_empty() {
-            return Err(invalid("give a kind or keys"));
-        }
+        // SAFETY: the caller promises readable options.
+        let read = unsafe { options.read() }?;
         let device = device.device.clone();
         let view = wait(options.call, || None, move |call| device.load(call, read))?;
         Ok(ViewHandle::new(&view))
+    })
+}
+
+/// The version and the build of the device as JSON.
+/// Free the result with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_identity(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let device = device.device.clone();
+        let found = wait(call, || None, move |call| device.identity(call))?;
+        Ok(serde_json::json!({"version": found.version, "build": found.build}))
+    })
+}
+
+/// What the account of the device can see as JSON, or `null` for a device
+/// without an account. Free the result with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_access(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let device = device.device.clone();
+        let found = wait(call, || None, move |call| device.access(call))?;
+        Ok(found.map_or(serde_json::Value::Null, |access| {
+            let roles = access.roles.iter();
+            let roles = roles.map(|(partition, role)| (partition.to_string(), role.to_string()));
+            serde_json::json!({
+                "account": access.account.name,
+                "shell": access.shell.as_str(),
+                "roles": roles.collect::<std::collections::BTreeMap<_, _>>(),
+                "sees_all_partitions": access.sees_all_partitions(),
+            })
+        }))
     })
 }
 

@@ -26,7 +26,7 @@ module BigIP
       # saas/ap-ai/profile/protected-endpoints.
       #
       # Kind <tt>saas/ap-ai/profile/protected-endpoints</tt>. Access: refer.
-      class ApAiProfileProtectedEndpoints < ::BigIP::Model::KindObject
+      class ApAiProfileProtectedEndpoint < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -50,7 +50,7 @@ module BigIP
       # saas/bd/profile/block-responses.
       #
       # Kind <tt>saas/bd/profile/block-responses</tt>. Access: refer.
-      class BdProfileBlockResponses < ::BigIP::Model::KindObject
+      class BdProfileBlockResponse < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -58,7 +58,7 @@ module BigIP
       # saas/bd/profile/mobile-protected-endpoints.
       #
       # Kind <tt>saas/bd/profile/mobile-protected-endpoints</tt>. Access: refer.
-      class BdProfileMobileProtectedEndpoints < ::BigIP::Model::KindObject
+      class BdProfileMobileProtectedEndpoint < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -66,7 +66,7 @@ module BigIP
       # saas/bd/profile/protected-endpoints.
       #
       # Kind <tt>saas/bd/profile/protected-endpoints</tt>. Access: refer.
-      class BdProfileProtectedEndpoints < ::BigIP::Model::KindObject
+      class BdProfileProtectedEndpoint < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -74,7 +74,7 @@ module BigIP
       # saas/bd/profile/redirect-responses.
       #
       # Kind <tt>saas/bd/profile/redirect-responses</tt>. Access: refer.
-      class BdProfileRedirectResponses < ::BigIP::Model::KindObject
+      class BdProfileRedirectResponse < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end

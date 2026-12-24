@@ -281,7 +281,7 @@ public final class PoolSrv extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, PoolSrvMembers> members() {
-        return readParts(PoolSrvMembers.KIND, PoolSrvMembers::new);
+    public Map<String, PoolSrvMember> members() {
+        return readParts(PoolSrvMember.KIND, PoolSrvMember::new);
     }
 }

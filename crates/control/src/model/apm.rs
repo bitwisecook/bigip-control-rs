@@ -1187,7 +1187,7 @@ read_kind! {
     /// apm/aaa/oam/accessgates.
     ///
     /// Kind `apm/aaa/oam/accessgates`. Access: refer.
-    AaaOamAccessgates, "apm/aaa/oam/accessgates", Refer
+    AaaOamAccessgate, "apm/aaa/oam/accessgates", Refer
 }
 
 read_kind! {
@@ -2613,7 +2613,7 @@ read_kind! {
     /// apm/aaa/securid/config-files.
     ///
     /// Kind `apm/aaa/securid/config-files`. Access: refer.
-    AaaSecuridConfigFiles, "apm/aaa/securid/config-files", Refer
+    AaaSecuridConfigFile, "apm/aaa/securid/config-files", Refer
 }
 
 read_kind! {
@@ -3272,7 +3272,7 @@ read_kind! {
     /// apm/ephemeral-auth/radius-auth/client/host-groups.
     ///
     /// Kind `apm/ephemeral-auth/radius-auth/client/host-groups`. Access: refer.
-    EphemeralAuthRadiusAuthClientHostGroups, "apm/ephemeral-auth/radius-auth/client/host-groups", Refer
+    EphemeralAuthRadiusAuthClientHostGroup, "apm/ephemeral-auth/radius-auth/client/host-groups", Refer
 }
 
 read_kind! {
@@ -3286,7 +3286,7 @@ read_kind! {
     /// apm/ephemeral-auth/radius-auth/profile/clients.
     ///
     /// Kind `apm/ephemeral-auth/radius-auth/profile/clients`. Access: refer.
-    EphemeralAuthRadiusAuthProfileClients, "apm/ephemeral-auth/radius-auth/profile/clients", Refer
+    EphemeralAuthRadiusAuthProfileClient, "apm/ephemeral-auth/radius-auth/profile/clients", Refer
 }
 
 read_kind! {
@@ -3718,14 +3718,14 @@ read_kind! {
     /// apm/oauth/jwt-config/allowed-keys.
     ///
     /// Kind `apm/oauth/jwt-config/allowed-keys`. Access: refer.
-    OauthJwtConfigAllowedKeys, "apm/oauth/jwt-config/allowed-keys", Refer
+    OauthJwtConfigAllowedKey, "apm/oauth/jwt-config/allowed-keys", Refer
 }
 
 read_kind! {
     /// apm/oauth/jwt-config/blocked-keys.
     ///
     /// Kind `apm/oauth/jwt-config/blocked-keys`. Access: refer.
-    OauthJwtConfigBlockedKeys, "apm/oauth/jwt-config/blocked-keys", Refer
+    OauthJwtConfigBlockedKey, "apm/oauth/jwt-config/blocked-keys", Refer
 }
 
 read_kind! {
@@ -3739,7 +3739,7 @@ read_kind! {
     /// apm/oauth/jwt-provider-list/providers.
     ///
     /// Kind `apm/oauth/jwt-provider-list/providers`. Access: refer.
-    OauthJwtProviderListProviders, "apm/oauth/jwt-provider-list/providers", Refer
+    OauthJwtProviderListProvider, "apm/oauth/jwt-provider-list/providers", Refer
 }
 
 read_kind! {
@@ -3986,28 +3986,28 @@ read_kind! {
     /// apm/oauth/oauth-client-app/id-token-claims.
     ///
     /// Kind `apm/oauth/oauth-client-app/id-token-claims`. Access: refer.
-    OauthOauthClientAppIdTokenClaims, "apm/oauth/oauth-client-app/id-token-claims", Refer
+    OauthOauthClientAppIdTokenClaim, "apm/oauth/oauth-client-app/id-token-claims", Refer
 }
 
 read_kind! {
     /// apm/oauth/oauth-client-app/jwt-access-token-claims.
     ///
     /// Kind `apm/oauth/oauth-client-app/jwt-access-token-claims`. Access: refer.
-    OauthOauthClientAppJwtAccessTokenClaims, "apm/oauth/oauth-client-app/jwt-access-token-claims", Refer
+    OauthOauthClientAppJwtAccessTokenClaim, "apm/oauth/oauth-client-app/jwt-access-token-claims", Refer
 }
 
 read_kind! {
     /// apm/oauth/oauth-client-app/scopes.
     ///
     /// Kind `apm/oauth/oauth-client-app/scopes`. Access: refer.
-    OauthOauthClientAppScopes, "apm/oauth/oauth-client-app/scopes", Refer
+    OauthOauthClientAppScope, "apm/oauth/oauth-client-app/scopes", Refer
 }
 
 read_kind! {
     /// apm/oauth/oauth-client-app/userinfo-claims.
     ///
     /// Kind `apm/oauth/oauth-client-app/userinfo-claims`. Access: refer.
-    OauthOauthClientAppUserinfoClaims, "apm/oauth/oauth-client-app/userinfo-claims", Refer
+    OauthOauthClientAppUserinfoClaim, "apm/oauth/oauth-client-app/userinfo-claims", Refer
 }
 
 read_kind! {
@@ -6307,7 +6307,7 @@ read_kind! {
     /// apm/policy/agent/endpoint-check-software/items.
     ///
     /// Kind `apm/policy/agent/endpoint-check-software/items`. Access: refer.
-    PolicyAgentEndpointCheckSoftwareItems, "apm/policy/agent/endpoint-check-software/items", Refer
+    PolicyAgentEndpointCheckSoftwareItem, "apm/policy/agent/endpoint-check-software/items", Refer
 }
 
 read_kind! {
@@ -8326,7 +8326,7 @@ read_kind! {
     /// apm/policy/customization-group/templates.
     ///
     /// Kind `apm/policy/customization-group/templates`. Access: refer.
-    PolicyCustomizationGroupTemplates, "apm/policy/customization-group/templates", Refer
+    PolicyCustomizationGroupTemplate, "apm/policy/customization-group/templates", Refer
 }
 
 read_kind! {
@@ -10061,7 +10061,7 @@ read_kind! {
     /// apm/profile/access/domain-groups.
     ///
     /// Kind `apm/profile/access/domain-groups`. Access: refer.
-    ProfileAccessDomainGroups, "apm/profile/access/domain-groups", Refer
+    ProfileAccessDomainGroup, "apm/profile/access/domain-groups", Refer
 }
 
 read_kind! {
@@ -10623,56 +10623,56 @@ read_kind! {
     /// apm/profile/oauth/client-apps.
     ///
     /// Kind `apm/profile/oauth/client-apps`. Access: refer.
-    ProfileOauthClientApps, "apm/profile/oauth/client-apps", Refer
+    ProfileOauthClientApp, "apm/profile/oauth/client-apps", Refer
 }
 
 read_kind! {
     /// apm/profile/oauth/dynamic-client-scopes.
     ///
     /// Kind `apm/profile/oauth/dynamic-client-scopes`. Access: refer.
-    ProfileOauthDynamicClientScopes, "apm/profile/oauth/dynamic-client-scopes", Refer
+    ProfileOauthDynamicClientScope, "apm/profile/oauth/dynamic-client-scopes", Refer
 }
 
 read_kind! {
     /// apm/profile/oauth/iat-client-apps.
     ///
     /// Kind `apm/profile/oauth/iat-client-apps`. Access: refer.
-    ProfileOauthIatClientApps, "apm/profile/oauth/iat-client-apps", Refer
+    ProfileOauthIatClientApp, "apm/profile/oauth/iat-client-apps", Refer
 }
 
 read_kind! {
     /// apm/profile/oauth/id-token-claims.
     ///
     /// Kind `apm/profile/oauth/id-token-claims`. Access: refer.
-    ProfileOauthIdTokenClaims, "apm/profile/oauth/id-token-claims", Refer
+    ProfileOauthIdTokenClaim, "apm/profile/oauth/id-token-claims", Refer
 }
 
 read_kind! {
     /// apm/profile/oauth/jwt-access-token-claims.
     ///
     /// Kind `apm/profile/oauth/jwt-access-token-claims`. Access: refer.
-    ProfileOauthJwtAccessTokenClaims, "apm/profile/oauth/jwt-access-token-claims", Refer
+    ProfileOauthJwtAccessTokenClaim, "apm/profile/oauth/jwt-access-token-claims", Refer
 }
 
 read_kind! {
     /// apm/profile/oauth/resource-servers.
     ///
     /// Kind `apm/profile/oauth/resource-servers`. Access: refer.
-    ProfileOauthResourceServers, "apm/profile/oauth/resource-servers", Refer
+    ProfileOauthResourceServer, "apm/profile/oauth/resource-servers", Refer
 }
 
 read_kind! {
     /// apm/profile/oauth/rotation-keys.
     ///
     /// Kind `apm/profile/oauth/rotation-keys`. Access: refer.
-    ProfileOauthRotationKeys, "apm/profile/oauth/rotation-keys", Refer
+    ProfileOauthRotationKey, "apm/profile/oauth/rotation-keys", Refer
 }
 
 read_kind! {
     /// apm/profile/oauth/userinfo-claims.
     ///
     /// Kind `apm/profile/oauth/userinfo-claims`. Access: refer.
-    ProfileOauthUserinfoClaims, "apm/profile/oauth/userinfo-claims", Refer
+    ProfileOauthUserinfoClaim, "apm/profile/oauth/userinfo-claims", Refer
 }
 
 read_kind! {
@@ -11199,7 +11199,7 @@ read_kind! {
     /// apm/resource/app-tunnel/apps.
     ///
     /// Kind `apm/resource/app-tunnel/apps`. Access: refer.
-    ResourceAppTunnelApps, "apm/resource/app-tunnel/apps", Refer
+    ResourceAppTunnelApp, "apm/resource/app-tunnel/apps", Refer
 }
 
 read_kind! {
@@ -11336,7 +11336,7 @@ read_kind! {
     /// apm/resource/client-traffic-classifier/entries.
     ///
     /// Kind `apm/resource/client-traffic-classifier/entries`. Access: refer.
-    ResourceClientTrafficClassifierEntries, "apm/resource/client-traffic-classifier/entries", Refer
+    ResourceClientTrafficClassifierEntry, "apm/resource/client-traffic-classifier/entries", Refer
 }
 
 read_kind! {
@@ -12176,7 +12176,7 @@ read_kind! {
     /// apm/resource/portal-access/items.
     ///
     /// Kind `apm/resource/portal-access/items`. Access: refer.
-    ResourcePortalAccessItems, "apm/resource/portal-access/items", Refer
+    ResourcePortalAccessItem, "apm/resource/portal-access/items", Refer
 }
 
 read_kind! {
@@ -12994,7 +12994,7 @@ read_kind! {
     /// apm/resource/sandbox/files.
     ///
     /// Kind `apm/resource/sandbox/files`. Access: refer.
-    ResourceSandboxFiles, "apm/resource/sandbox/files", Refer
+    ResourceSandboxFile, "apm/resource/sandbox/files", Refer
 }
 
 read_kind! {
@@ -13428,7 +13428,7 @@ read_kind! {
     /// apm/saml/attribute-consuming-service/attributes.
     ///
     /// Kind `apm/saml/attribute-consuming-service/attributes`. Access: refer.
-    SamlAttributeConsumingServiceAttributes, "apm/saml/attribute-consuming-service/attributes", Refer
+    SamlAttributeConsumingServiceAttribute, "apm/saml/attribute-consuming-service/attributes", Refer
 }
 
 read_kind! {
@@ -13766,7 +13766,7 @@ read_kind! {
     /// apm/sso/form-basedv2/forms.
     ///
     /// Kind `apm/sso/form-basedv2/forms`. Access: refer.
-    SsoFormBasedv2Forms, "apm/sso/form-basedv2/forms", Refer
+    SsoFormBasedv2Form, "apm/sso/form-basedv2/forms", Refer
 }
 
 read_kind! {
@@ -14153,7 +14153,7 @@ read_kind! {
     /// apm/sso/oauth-bearer/jwt-access-token-claims.
     ///
     /// Kind `apm/sso/oauth-bearer/jwt-access-token-claims`. Access: refer.
-    SsoOauthBearerJwtAccessTokenClaims, "apm/sso/oauth-bearer/jwt-access-token-claims", Refer
+    SsoOauthBearerJwtAccessTokenClaim, "apm/sso/oauth-bearer/jwt-access-token-claims", Refer
 }
 
 read_kind! {
@@ -14465,7 +14465,7 @@ read_kind! {
     /// apm/sso/saml-sp-automation/metadata-urls.
     ///
     /// Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: refer.
-    SsoSamlSpAutomationMetadataUrls, "apm/sso/saml-sp-automation/metadata-urls", Refer
+    SsoSamlSpAutomationMetadataUrl, "apm/sso/saml-sp-automation/metadata-urls", Refer
 }
 
 read_kind! {

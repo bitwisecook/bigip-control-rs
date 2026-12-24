@@ -153,277 +153,277 @@ class OwaspPolicySetting(Object):
     Kind ``asm/owasp/policy-setting``. Access: refer.
     """
 
-class PoliciesAccessProfiles(Object):
+class PoliciesAccessProfile(Object):
     """asm/policies/access-profiles.
 
     Kind ``asm/policies/access-profiles``. Access: refer.
     """
 
-class PoliciesActionItems(Object):
+class PoliciesActionItem(Object):
     """asm/policies/action-items.
 
     Kind ``asm/policies/action-items``. Access: refer.
     """
 
-class PoliciesAuditLogs(Object):
+class PoliciesAuditLog(Object):
     """asm/policies/audit-logs.
 
     Kind ``asm/policies/audit-logs``. Access: refer.
     """
 
-class PoliciesBlockingSettingsEvasions(Object):
+class PoliciesBlockingSettingsEvasion(Object):
     """asm/policies/blocking-settings/evasions.
 
     Kind ``asm/policies/blocking-settings/evasions``. Access: refer.
     """
 
-class PoliciesBlockingSettingsHttpProtocols(Object):
+class PoliciesBlockingSettingsHttpProtocol(Object):
     """asm/policies/blocking-settings/http-protocols.
 
     Kind ``asm/policies/blocking-settings/http-protocols``. Access: refer.
     """
 
-class PoliciesBlockingSettingsViolations(Object):
+class PoliciesBlockingSettingsViolation(Object):
     """asm/policies/blocking-settings/violations.
 
     Kind ``asm/policies/blocking-settings/violations``. Access: refer.
     """
 
-class PoliciesBlockingSettingsWebServicesSecurities(Object):
+class PoliciesBlockingSettingsWebServicesSecurity(Object):
     """asm/policies/blocking-settings/web-services-securities.
 
     Kind ``asm/policies/blocking-settings/web-services-securities``. Access: refer.
     """
 
-class PoliciesBruteForceAttackPreventions(Object):
+class PoliciesBruteForceAttackPrevention(Object):
     """asm/policies/brute-force-attack-preventions.
 
     Kind ``asm/policies/brute-force-attack-preventions``. Access: refer.
     """
 
-class PoliciesCharacterSets(Object):
+class PoliciesCharacterSet(Object):
     """asm/policies/character-sets.
 
     Kind ``asm/policies/character-sets``. Access: refer.
     """
 
-class PoliciesContentProfiles(Object):
+class PoliciesContentProfile(Object):
     """asm/policies/content-profiles.
 
     Kind ``asm/policies/content-profiles``. Access: refer.
     """
 
-class PoliciesCsrfUrls(Object):
+class PoliciesCsrfUrl(Object):
     """asm/policies/csrf-urls.
 
     Kind ``asm/policies/csrf-urls``. Access: refer.
     """
 
-class PoliciesDeceptionResponsePages(Object):
+class PoliciesDeceptionResponsePage(Object):
     """asm/policies/deception-response-pages.
 
     Kind ``asm/policies/deception-response-pages``. Access: refer.
     """
 
-class PoliciesDisabledActionItems(Object):
+class PoliciesDisabledActionItem(Object):
     """asm/policies/disabled-action-items.
 
     Kind ``asm/policies/disabled-action-items``. Access: refer.
     """
 
-class PoliciesDisallowedGeolocations(Object):
+class PoliciesDisallowedGeolocation(Object):
     """asm/policies/disallowed-geolocations.
 
     Kind ``asm/policies/disallowed-geolocations``. Access: refer.
     """
 
-class PoliciesExtractions(Object):
+class PoliciesExtraction(Object):
     """asm/policies/extractions.
 
     Kind ``asm/policies/extractions``. Access: refer.
     """
 
-class PoliciesFlows(Object):
+class PoliciesFlow(Object):
     """asm/policies/flows.
 
     Kind ``asm/policies/flows``. Access: refer.
     """
 
-class PoliciesGraphqlProfiles(Object):
+class PoliciesGraphqlProfile(Object):
     """asm/policies/graphql-profiles.
 
     Kind ``asm/policies/graphql-profiles``. Access: refer.
     """
 
-class PoliciesGwtProfiles(Object):
+class PoliciesGwtProfile(Object):
     """asm/policies/gwt-profiles.
 
     Kind ``asm/policies/gwt-profiles``. Access: refer.
     """
 
-class PoliciesHistoryRevisions(Object):
+class PoliciesHistoryRevision(Object):
     """asm/policies/history-revisions.
 
     Kind ``asm/policies/history-revisions``. Access: refer.
     """
 
-class PoliciesIdlFiles(Object):
+class PoliciesIdlFile(Object):
     """asm/policies/idl-files.
 
     Kind ``asm/policies/idl-files``. Access: refer.
     """
 
-class PoliciesJsonProfiles(Object):
+class PoliciesJsonProfile(Object):
     """asm/policies/json-profiles.
 
     Kind ``asm/policies/json-profiles``. Access: refer.
     """
 
-class PoliciesJsonValidationFiles(Object):
+class PoliciesJsonValidationFile(Object):
     """asm/policies/json-validation-files.
 
     Kind ``asm/policies/json-validation-files``. Access: refer.
     """
 
-class PoliciesLoginPages(Object):
+class PoliciesLoginPage(Object):
     """asm/policies/login-pages.
 
     Kind ``asm/policies/login-pages``. Access: refer.
     """
 
-class PoliciesMicroservices(Object):
+class PoliciesMicroservice(Object):
     """asm/policies/microservices.
 
     Kind ``asm/policies/microservices``. Access: refer.
     """
 
-class PoliciesNavigationParameters(Object):
+class PoliciesNavigationParameter(Object):
     """asm/policies/navigation-parameters.
 
     Kind ``asm/policies/navigation-parameters``. Access: refer.
     """
 
-class PoliciesOpenApiFiles(Object):
+class PoliciesOpenApiFile(Object):
     """asm/policies/open-api-files.
 
     Kind ``asm/policies/open-api-files``. Access: refer.
     """
 
-class PoliciesPlainTextProfiles(Object):
+class PoliciesPlainTextProfile(Object):
     """asm/policies/plain-text-profiles.
 
     Kind ``asm/policies/plain-text-profiles``. Access: refer.
     """
 
-class PoliciesRedirectionProtectionDomains(Object):
+class PoliciesRedirectionProtectionDomain(Object):
     """asm/policies/redirection-protection-domains.
 
     Kind ``asm/policies/redirection-protection-domains``. Access: refer.
     """
 
-class PoliciesResponsePages(Object):
+class PoliciesResponsePage(Object):
     """asm/policies/response-pages.
 
     Kind ``asm/policies/response-pages``. Access: refer.
     """
 
-class PoliciesSections(Object):
+class PoliciesSection(Object):
     """asm/policies/sections.
 
     Kind ``asm/policies/sections``. Access: refer.
     """
 
-class PoliciesSensitiveParameters(Object):
+class PoliciesSensitiveParameter(Object):
     """asm/policies/sensitive-parameters.
 
     Kind ``asm/policies/sensitive-parameters``. Access: refer.
     """
 
-class PoliciesServerTechnologies(Object):
+class PoliciesServerTechnology(Object):
     """asm/policies/server-technologies.
 
     Kind ``asm/policies/server-technologies``. Access: refer.
     """
 
-class PoliciesSessionTrackingStatuses(Object):
+class PoliciesSessionTrackingStatus(Object):
     """asm/policies/session-tracking-statuses.
 
     Kind ``asm/policies/session-tracking-statuses``. Access: refer.
     """
 
-class PoliciesSignatureRequirements(Object):
+class PoliciesSignatureRequirement(Object):
     """asm/policies/signature-requirements.
 
     Kind ``asm/policies/signature-requirements``. Access: refer.
     """
 
-class PoliciesSignatures(Object):
+class PoliciesSignature(Object):
     """asm/policies/signatures.
 
     Kind ``asm/policies/signatures``. Access: refer.
     """
 
-class PoliciesSsrfHosts(Object):
+class PoliciesSsrfHost(Object):
     """asm/policies/ssrf-hosts.
 
     Kind ``asm/policies/ssrf-hosts``. Access: refer.
     """
 
-class PoliciesSuggestions(Object):
+class PoliciesSuggestion(Object):
     """asm/policies/suggestions.
 
     Kind ``asm/policies/suggestions``. Access: refer.
     """
 
-class PoliciesThreatCampaigns(Object):
+class PoliciesThreatCampaign(Object):
     """asm/policies/threat-campaigns.
 
     Kind ``asm/policies/threat-campaigns``. Access: refer.
     """
 
-class PoliciesUrlsParameters(Object):
+class PoliciesUrlsParameter(Object):
     """asm/policies/urls/parameters.
 
     Kind ``asm/policies/urls/parameters``. Access: refer.
     """
 
-class PoliciesVulnerabilities(Object):
+class PoliciesVulnerability(Object):
     """asm/policies/vulnerabilities.
 
     Kind ``asm/policies/vulnerabilities``. Access: refer.
     """
 
-class PoliciesVulnerabilityAssessmentScannerSyncStatuses(Object):
+class PoliciesVulnerabilityAssessmentScannerSyncStatus(Object):
     """asm/policies/vulnerability-assessment/scanner-sync-statuses.
 
     Kind ``asm/policies/vulnerability-assessment/scanner-sync-statuses``. Access: refer.
     """
 
-class PoliciesWebhooks(Object):
+class PoliciesWebhook(Object):
     """asm/policies/webhooks.
 
     Kind ``asm/policies/webhooks``. Access: refer.
     """
 
-class PoliciesWebsocketUrls(Object):
+class PoliciesWebsocketUrl(Object):
     """asm/policies/websocket-urls.
 
     Kind ``asm/policies/websocket-urls``. Access: refer.
     """
 
-class PoliciesWhitelistIps(Object):
+class PoliciesWhitelistIp(Object):
     """asm/policies/whitelist-ips.
 
     Kind ``asm/policies/whitelist-ips``. Access: refer.
     """
 
-class PoliciesXmlProfiles(Object):
+class PoliciesXmlProfile(Object):
     """asm/policies/xml-profiles.
 
     Kind ``asm/policies/xml-profiles``. Access: refer.
     """
 
-class PoliciesXmlValidationFiles(Object):
+class PoliciesXmlValidationFile(Object):
     """asm/policies/xml-validation-files.
 
     Kind ``asm/policies/xml-validation-files``. Access: refer.
@@ -1981,52 +1981,52 @@ __all__ = [
     "MonitorsPolicyBuilderCentralConfigurationAddresses",
     "OwaspPolicyScore",
     "OwaspPolicySetting",
-    "PoliciesAccessProfiles",
-    "PoliciesActionItems",
-    "PoliciesAuditLogs",
-    "PoliciesBlockingSettingsEvasions",
-    "PoliciesBlockingSettingsHttpProtocols",
-    "PoliciesBlockingSettingsViolations",
-    "PoliciesBlockingSettingsWebServicesSecurities",
-    "PoliciesBruteForceAttackPreventions",
-    "PoliciesCharacterSets",
-    "PoliciesContentProfiles",
-    "PoliciesCsrfUrls",
-    "PoliciesDeceptionResponsePages",
-    "PoliciesDisabledActionItems",
-    "PoliciesDisallowedGeolocations",
-    "PoliciesExtractions",
-    "PoliciesFlows",
-    "PoliciesGraphqlProfiles",
-    "PoliciesGwtProfiles",
-    "PoliciesHistoryRevisions",
-    "PoliciesIdlFiles",
-    "PoliciesJsonProfiles",
-    "PoliciesJsonValidationFiles",
-    "PoliciesLoginPages",
-    "PoliciesMicroservices",
-    "PoliciesNavigationParameters",
-    "PoliciesOpenApiFiles",
-    "PoliciesPlainTextProfiles",
-    "PoliciesRedirectionProtectionDomains",
-    "PoliciesResponsePages",
-    "PoliciesSections",
-    "PoliciesSensitiveParameters",
-    "PoliciesServerTechnologies",
-    "PoliciesSessionTrackingStatuses",
-    "PoliciesSignatureRequirements",
-    "PoliciesSignatures",
-    "PoliciesSsrfHosts",
-    "PoliciesSuggestions",
-    "PoliciesThreatCampaigns",
-    "PoliciesUrlsParameters",
-    "PoliciesVulnerabilities",
-    "PoliciesVulnerabilityAssessmentScannerSyncStatuses",
-    "PoliciesWebhooks",
-    "PoliciesWebsocketUrls",
-    "PoliciesWhitelistIps",
-    "PoliciesXmlProfiles",
-    "PoliciesXmlValidationFiles",
+    "PoliciesAccessProfile",
+    "PoliciesActionItem",
+    "PoliciesAuditLog",
+    "PoliciesBlockingSettingsEvasion",
+    "PoliciesBlockingSettingsHttpProtocol",
+    "PoliciesBlockingSettingsViolation",
+    "PoliciesBlockingSettingsWebServicesSecurity",
+    "PoliciesBruteForceAttackPrevention",
+    "PoliciesCharacterSet",
+    "PoliciesContentProfile",
+    "PoliciesCsrfUrl",
+    "PoliciesDeceptionResponsePage",
+    "PoliciesDisabledActionItem",
+    "PoliciesDisallowedGeolocation",
+    "PoliciesExtraction",
+    "PoliciesFlow",
+    "PoliciesGraphqlProfile",
+    "PoliciesGwtProfile",
+    "PoliciesHistoryRevision",
+    "PoliciesIdlFile",
+    "PoliciesJsonProfile",
+    "PoliciesJsonValidationFile",
+    "PoliciesLoginPage",
+    "PoliciesMicroservice",
+    "PoliciesNavigationParameter",
+    "PoliciesOpenApiFile",
+    "PoliciesPlainTextProfile",
+    "PoliciesRedirectionProtectionDomain",
+    "PoliciesResponsePage",
+    "PoliciesSection",
+    "PoliciesSensitiveParameter",
+    "PoliciesServerTechnology",
+    "PoliciesSessionTrackingStatus",
+    "PoliciesSignature",
+    "PoliciesSignatureRequirement",
+    "PoliciesSsrfHost",
+    "PoliciesSuggestion",
+    "PoliciesThreatCampaign",
+    "PoliciesUrlsParameter",
+    "PoliciesVulnerability",
+    "PoliciesVulnerabilityAssessmentScannerSyncStatus",
+    "PoliciesWebhook",
+    "PoliciesWebsocketUrl",
+    "PoliciesWhitelistIp",
+    "PoliciesXmlProfile",
+    "PoliciesXmlValidationFile",
     "Policy",
     "PolicyBuildingDisallowedFiletypes",
     "PolicyCookie",

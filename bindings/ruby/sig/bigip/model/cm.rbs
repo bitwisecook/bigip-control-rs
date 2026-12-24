@@ -310,7 +310,7 @@ module BigIP
       # cm/device-group/devices.
       #
       # Kind <tt>cm/device-group/devices</tt>. Access: read.
-      class DeviceGroupDevices < ::BigIP::Model::KindObject
+      class DeviceGroupDevice < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 

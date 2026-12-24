@@ -281,7 +281,7 @@ public final class PoolNaptr extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, PoolNaptrMembers> members() {
-        return readParts(PoolNaptrMembers.KIND, PoolNaptrMembers::new);
+    public Map<String, PoolNaptrMember> members() {
+        return readParts(PoolNaptrMember.KIND, PoolNaptrMember::new);
     }
 }

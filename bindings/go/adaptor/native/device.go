@@ -37,14 +37,13 @@ func (device *Device) Authority() string { return device.authority }
 // Key returns the key of an object of a catalogue kind, such as ltm/pool. It
 // checks the kind, and does no I/O.
 func (device *Device) Key(kind, path string) (Key, error) {
-	ptr, ok := device.h.use()
-	if !ok {
+	if _, ok := device.h.use(); !ok {
 		return Key{}, closedError("device")
 	}
 	defer device.h.done()
 	var args memory
 	defer args.release()
-	key := cKey(ptr, &args, Key{Kind: kind, Name: path})
+	key := cKey(&args, Key{Kind: kind, Name: path})
 	if args.err != nil {
 		return Key{}, args.err
 	}
@@ -62,11 +61,11 @@ func goKey(source *C.bigip_key) Key {
 
 // cKey makes the key of the library. The memory frees it. A failure is the
 // error of the memory.
-func cKey(device unsafe.Pointer, args *memory, key Key) *C.bigip_key {
+func cKey(args *memory, key Key) *C.bigip_key {
 	var owner *C.bigip_key
 	parent, part := key.Parent()
 	if part {
-		owner = cKey(device, args, parent)
+		owner = cKey(args, parent)
 	}
 	kind, name := args.text(key.Kind, "kind"), args.text(key.Name, "name")
 	if args.err != nil {
@@ -78,7 +77,7 @@ func cKey(device unsafe.Pointer, args *memory, key Key) *C.bigip_key {
 	if part {
 		result = C.bigip_key_part(owner, kind, name, &made, &problem)
 	} else {
-		result = C.bigip_device_key((*C.bigip_device)(device), kind, name, &made, &problem)
+		result = C.bigip_key_new(kind, name, &made, &problem)
 	}
 	if result != C.BIGIP_SUCCEEDED {
 		args.err = failure(problem)
@@ -95,17 +94,7 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 		return nil, closedError("device")
 	}
 	args := &memory{}
-	settings := (*C.bigip_load_options)(args.alloc(C.sizeof_bigip_load_options))
-	settings.kind = args.optional(options.Kind, "kind")
-	settings.whole = C.bool(options.Whole)
-	if len(options.Keys) != 0 {
-		keys := unsafe.Slice((**C.bigip_key)(args.alloc(uintptr(len(options.Keys))*unsafe.Sizeof((*C.bigip_key)(nil)))), len(options.Keys))
-		for index, key := range options.Keys {
-			keys[index] = cKey(ptr, args, key)
-		}
-		settings.keys, settings.key_count = &keys[0], C.size_t(len(keys))
-	}
-	settings.follow, settings.follow_count = args.texts(options.Follow, "follow path"), C.size_t(len(options.Follow))
+	settings := loadSettings(args, options)
 	found, err := wait(ctx, []*handle{device.h}, args,
 		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 			settings.call = call
@@ -114,12 +103,32 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 	if err != nil {
 		return nil, err
 	}
-	loaded := (*C.bigip_view)(found)
-	// The view keeps the view of the library for an adoption that names it.
-	view := &View{
-		authority: goText(C.bigip_view_authority(loaded)),
-		native:    &libraryView{h: newHandle(found, func(p unsafe.Pointer) { C.bigip_view_free((*C.bigip_view)(p)) })},
+	return newView((*C.bigip_view)(found)), nil
+}
+
+// loadSettings copies the options of a load.
+func loadSettings(args *memory, options LoadOptions) *C.bigip_load_options {
+	settings := (*C.bigip_load_options)(args.alloc(C.sizeof_bigip_load_options))
+	settings.kinds, settings.kind_count = args.texts(options.Kinds, "kind"), C.size_t(len(options.Kinds))
+	settings.partial = C.bool(options.Partial)
+	settings.whole = C.bool(options.Whole)
+	if len(options.Keys) != 0 {
+		keys := unsafe.Slice((**C.bigip_key)(args.alloc(uintptr(len(options.Keys))*unsafe.Sizeof((*C.bigip_key)(nil)))), len(options.Keys))
+		for index, key := range options.Keys {
+			keys[index] = cKey(args, key)
+		}
+		settings.keys, settings.key_count = &keys[0], C.size_t(len(keys))
 	}
+	settings.follow, settings.follow_count = args.texts(options.Follow, "follow path"), C.size_t(len(options.Follow))
+	return settings
+}
+
+// newView copies a view, and takes it.
+func newView(loaded *C.bigip_view) *View {
+	// The view keeps the view of the library for an adoption that names it.
+	view := &View{authority: goText(C.bigip_view_authority(loaded))}
+	free := func(p unsafe.Pointer) { C.bigip_view_free((*C.bigip_view)(p)) }
+	view.native = &libraryView{newHandle(unsafe.Pointer(loaded), free)}
 	runtime.SetFinalizer(view, (*View).Close)
 	for index := range C.bigip_view_count(loaded) {
 		view.observations = append(view.observations, observation(C.bigip_view_at(loaded, index)))
@@ -145,7 +154,14 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 	for _, observed := range view.observations {
 		observed.attach(view.differences)
 	}
-	return view, nil
+	for index := range C.bigip_view_refused_count(loaded) {
+		if view.refused == nil {
+			view.refused = map[string]error{}
+		}
+		kind := goText(C.bigip_view_refused_at(loaded, index))
+		view.refused[kind] = view.KindError(kind)
+	}
+	return view
 }
 
 // Statistics reads one statistics kind against a loaded view of this device.
@@ -183,6 +199,63 @@ func (device *Device) Statistics(ctx context.Context, view *View, kind string) (
 		return nil, err
 	}
 	return stats, nil
+}
+
+// DeviceIdentity is the version and the build of a device.
+type DeviceIdentity struct {
+	Version string `json:"version"`
+	Build   string `json:"build"`
+}
+
+// Identity reads the version and the build of the device. It is one small read,
+// so it also shows if the device answers. An archive gives an error of the class
+// unsupported.
+func (device *Device) Identity(ctx context.Context) (DeviceIdentity, error) {
+	var identity DeviceIdentity
+	err := device.report(ctx, &identity, func(ptr *C.bigip_device, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_device_identity(ptr, call, out, problem)
+	})
+	return identity, err
+}
+
+// Access is what the account of the first connection of a device can see.
+type Access struct {
+	Account string `json:"account"`
+	// Shell is bash, tmsh or none.
+	Shell string `json:"shell"`
+	// Roles is the role in each partition. The partition all-partitions is
+	// every partition.
+	Roles             map[string]string `json:"roles"`
+	SeesAllPartitions bool              `json:"sees_all_partitions"`
+}
+
+// Access reads what the account can see. It is nil for a device without an
+// account, such as an archive.
+func (device *Device) Access(ctx context.Context) (*Access, error) {
+	var access *Access
+	err := device.report(ctx, &access, func(ptr *C.bigip_device, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_device_access(ptr, call, out, problem)
+	})
+	return access, err
+}
+
+// report runs a read of the device that gives JSON.
+func (device *Device) report(ctx context.Context, into any,
+	work func(*C.bigip_device, *C.bigip_call, **C.char, **C.bigip_error) C.bigip_result) error {
+	ptr, ok := device.h.use()
+	if !ok {
+		return closedError("device")
+	}
+	result, err := wait(ctx, []*handle{device.h}, &memory{},
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return work((*C.bigip_device)(ptr), call, (**C.char)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return err
+	}
+	raw := (*C.char)(result)
+	defer C.bigip_text_free(raw)
+	return json.Unmarshal([]byte(goText(raw)), into)
 }
 
 // FirstContact describes the result of a bootstrap login probe.

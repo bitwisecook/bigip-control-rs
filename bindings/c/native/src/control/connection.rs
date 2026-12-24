@@ -15,7 +15,7 @@ use bigip_control::driver::{
     rest::RestDriver,
     tmsh::TmshDriver,
 };
-use bigip_control::transport::{Connection, https};
+use bigip_control::transport::{Carries, Connection, https};
 use bigip_control::{Call, Class, Problem};
 use bigip_control_protocol::ConnectedDriver;
 
@@ -283,6 +283,24 @@ fn make(
     driver: impl FnOnce(Connection) -> DriverHandle,
 ) -> u32 {
     status(out, error, || Ok(driver(self::connection(connection)?)))
+}
+
+/// The driver that suits a connection.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_of(
+    connection: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    make(connection, out, error, |c| {
+        let raw = match c.carries() {
+            Carries::Rest => Raw::Rest,
+            Carries::Tmsh => Raw::Tmsh,
+            Carries::Archive => Raw::Archive,
+            Carries::Shell => Raw::None,
+        };
+        DriverHandle::Adaptor(c.into(), raw)
+    })
 }
 
 /// The iControl REST driver over a connection.

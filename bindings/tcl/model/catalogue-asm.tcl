@@ -117,232 +117,232 @@
         fields {
         }
     }
-    PoliciesAccessProfiles {
+    PoliciesAccessProfile {
         kind asm/policies/access-profiles access refer
         fields {
         }
     }
-    PoliciesActionItems {
+    PoliciesActionItem {
         kind asm/policies/action-items access refer
         fields {
         }
     }
-    PoliciesAuditLogs {
+    PoliciesAuditLog {
         kind asm/policies/audit-logs access refer
         fields {
         }
     }
-    PoliciesBlockingSettingsEvasions {
+    PoliciesBlockingSettingsEvasion {
         kind asm/policies/blocking-settings/evasions access refer
         fields {
         }
     }
-    PoliciesBlockingSettingsHttpProtocols {
+    PoliciesBlockingSettingsHttpProtocol {
         kind asm/policies/blocking-settings/http-protocols access refer
         fields {
         }
     }
-    PoliciesBlockingSettingsViolations {
+    PoliciesBlockingSettingsViolation {
         kind asm/policies/blocking-settings/violations access refer
         fields {
         }
     }
-    PoliciesBlockingSettingsWebServicesSecurities {
+    PoliciesBlockingSettingsWebServicesSecurity {
         kind asm/policies/blocking-settings/web-services-securities access refer
         fields {
         }
     }
-    PoliciesBruteForceAttackPreventions {
+    PoliciesBruteForceAttackPrevention {
         kind asm/policies/brute-force-attack-preventions access refer
         fields {
         }
     }
-    PoliciesCharacterSets {
+    PoliciesCharacterSet {
         kind asm/policies/character-sets access refer
         fields {
         }
     }
-    PoliciesContentProfiles {
+    PoliciesContentProfile {
         kind asm/policies/content-profiles access refer
         fields {
         }
     }
-    PoliciesCsrfUrls {
+    PoliciesCsrfUrl {
         kind asm/policies/csrf-urls access refer
         fields {
         }
     }
-    PoliciesDeceptionResponsePages {
+    PoliciesDeceptionResponsePage {
         kind asm/policies/deception-response-pages access refer
         fields {
         }
     }
-    PoliciesDisabledActionItems {
+    PoliciesDisabledActionItem {
         kind asm/policies/disabled-action-items access refer
         fields {
         }
     }
-    PoliciesDisallowedGeolocations {
+    PoliciesDisallowedGeolocation {
         kind asm/policies/disallowed-geolocations access refer
         fields {
         }
     }
-    PoliciesExtractions {
+    PoliciesExtraction {
         kind asm/policies/extractions access refer
         fields {
         }
     }
-    PoliciesFlows {
+    PoliciesFlow {
         kind asm/policies/flows access refer
         fields {
         }
     }
-    PoliciesGraphqlProfiles {
+    PoliciesGraphqlProfile {
         kind asm/policies/graphql-profiles access refer
         fields {
         }
     }
-    PoliciesGwtProfiles {
+    PoliciesGwtProfile {
         kind asm/policies/gwt-profiles access refer
         fields {
         }
     }
-    PoliciesHistoryRevisions {
+    PoliciesHistoryRevision {
         kind asm/policies/history-revisions access refer
         fields {
         }
     }
-    PoliciesIdlFiles {
+    PoliciesIdlFile {
         kind asm/policies/idl-files access refer
         fields {
         }
     }
-    PoliciesJsonProfiles {
+    PoliciesJsonProfile {
         kind asm/policies/json-profiles access refer
         fields {
         }
     }
-    PoliciesJsonValidationFiles {
+    PoliciesJsonValidationFile {
         kind asm/policies/json-validation-files access refer
         fields {
         }
     }
-    PoliciesLoginPages {
+    PoliciesLoginPage {
         kind asm/policies/login-pages access refer
         fields {
         }
     }
-    PoliciesMicroservices {
+    PoliciesMicroservice {
         kind asm/policies/microservices access refer
         fields {
         }
     }
-    PoliciesNavigationParameters {
+    PoliciesNavigationParameter {
         kind asm/policies/navigation-parameters access refer
         fields {
         }
     }
-    PoliciesOpenApiFiles {
+    PoliciesOpenApiFile {
         kind asm/policies/open-api-files access refer
         fields {
         }
     }
-    PoliciesPlainTextProfiles {
+    PoliciesPlainTextProfile {
         kind asm/policies/plain-text-profiles access refer
         fields {
         }
     }
-    PoliciesRedirectionProtectionDomains {
+    PoliciesRedirectionProtectionDomain {
         kind asm/policies/redirection-protection-domains access refer
         fields {
         }
     }
-    PoliciesResponsePages {
+    PoliciesResponsePage {
         kind asm/policies/response-pages access refer
         fields {
         }
     }
-    PoliciesSections {
+    PoliciesSection {
         kind asm/policies/sections access refer
         fields {
         }
     }
-    PoliciesSensitiveParameters {
+    PoliciesSensitiveParameter {
         kind asm/policies/sensitive-parameters access refer
         fields {
         }
     }
-    PoliciesServerTechnologies {
+    PoliciesServerTechnology {
         kind asm/policies/server-technologies access refer
         fields {
         }
     }
-    PoliciesSessionTrackingStatuses {
+    PoliciesSessionTrackingStatus {
         kind asm/policies/session-tracking-statuses access refer
         fields {
         }
     }
-    PoliciesSignatureRequirements {
+    PoliciesSignatureRequirement {
         kind asm/policies/signature-requirements access refer
         fields {
         }
     }
-    PoliciesSignatures {
+    PoliciesSignature {
         kind asm/policies/signatures access refer
         fields {
         }
     }
-    PoliciesSsrfHosts {
+    PoliciesSsrfHost {
         kind asm/policies/ssrf-hosts access refer
         fields {
         }
     }
-    PoliciesSuggestions {
+    PoliciesSuggestion {
         kind asm/policies/suggestions access refer
         fields {
         }
     }
-    PoliciesThreatCampaigns {
+    PoliciesThreatCampaign {
         kind asm/policies/threat-campaigns access refer
         fields {
         }
     }
-    PoliciesUrlsParameters {
+    PoliciesUrlsParameter {
         kind asm/policies/urls/parameters access refer
         fields {
         }
     }
-    PoliciesVulnerabilities {
+    PoliciesVulnerability {
         kind asm/policies/vulnerabilities access refer
         fields {
         }
     }
-    PoliciesVulnerabilityAssessmentScannerSyncStatuses {
+    PoliciesVulnerabilityAssessmentScannerSyncStatus {
         kind asm/policies/vulnerability-assessment/scanner-sync-statuses access refer
         fields {
         }
     }
-    PoliciesWebhooks {
+    PoliciesWebhook {
         kind asm/policies/webhooks access refer
         fields {
         }
     }
-    PoliciesWebsocketUrls {
+    PoliciesWebsocketUrl {
         kind asm/policies/websocket-urls access refer
         fields {
         }
     }
-    PoliciesWhitelistIps {
+    PoliciesWhitelistIp {
         kind asm/policies/whitelist-ips access refer
         fields {
         }
     }
-    PoliciesXmlProfiles {
+    PoliciesXmlProfile {
         kind asm/policies/xml-profiles access refer
         fields {
         }
     }
-    PoliciesXmlValidationFiles {
+    PoliciesXmlValidationFile {
         kind asm/policies/xml-validation-files access refer
         fields {
         }

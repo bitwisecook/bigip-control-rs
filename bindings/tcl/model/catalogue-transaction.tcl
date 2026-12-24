@@ -12,7 +12,7 @@
         fields {
         }
     }
-    Commands {
+    Command {
         kind transaction/commands access refer
         fields {
         }

@@ -24,7 +24,7 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   const view = await device.load({ keys: [key] });
   const pool: ltm.Pool | undefined = ltm.Pool.find(view, key);
   if (pool === undefined) throw new Error("no pool");
-  const member: ltm.PoolMembers | undefined = pool.members.get(WEB1);
+  const member: ltm.PoolMember | undefined = pool.members.get(WEB1);
   const ratio: number | null | undefined = member?.ratio;
   const all: Map<string, ltm.Pool> = ltm.Pool.allIn(view);
   const kind: "ltm/pool" = pool.kind;

@@ -15,9 +15,7 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `ilx`. Access: refer.
  */
-export class Ilx extends $kinds.KindObject<
-  "ilx"
-> {
+export class Ilx extends $kinds.KindObject<"ilx"> {
   static readonly KIND: "ilx";
   static readonly ACCESS: "refer";
 }
@@ -27,9 +25,7 @@ export class Ilx extends $kinds.KindObject<
  *
  * Kind `ilx/global-settings`. Access: read.
  */
-export class GlobalSettings extends $kinds.KindObject<
-  "ilx/global-settings"
-> {
+export class GlobalSettings extends $kinds.KindObject<"ilx/global-settings"> {
   static readonly KIND: "ilx/global-settings";
   static readonly ACCESS: "read";
   /** debug-port-blacklist. */
@@ -41,9 +37,7 @@ export class GlobalSettings extends $kinds.KindObject<
  *
  * Kind `ilx/node-version`. Access: refer.
  */
-export class NodeVersion extends $kinds.KindObject<
-  "ilx/node-version"
-> {
+export class NodeVersion extends $kinds.KindObject<"ilx/node-version"> {
   static readonly KIND: "ilx/node-version";
   static readonly ACCESS: "refer";
 }
@@ -53,9 +47,7 @@ export class NodeVersion extends $kinds.KindObject<
  *
  * Kind `ilx/plugin`. Access: read.
  */
-export class Plugin extends $kinds.KindObject<
-  "ilx/plugin"
-> {
+export class Plugin extends $kinds.KindObject<"ilx/plugin"> {
   static readonly KIND: "ilx/plugin";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -91,9 +83,8 @@ export class Plugin extends $kinds.KindObject<
  *
  * Kind `ilx/plugin/extensions`. Access: read.
  */
-export class PluginExtensions extends $kinds.KindObject<
-  "ilx/plugin/extensions"
-> {
+export class PluginExtension
+  extends $kinds.KindObject<"ilx/plugin/extensions"> {
   static readonly KIND: "ilx/plugin/extensions";
   static readonly ACCESS: "read";
   /** allowed-route-domains. */
@@ -137,9 +128,7 @@ export class PluginExtensions extends $kinds.KindObject<
  *
  * Kind `ilx/workspace`. Access: read.
  */
-export class Workspace extends $kinds.KindObject<
-  "ilx/workspace"
-> {
+export class Workspace extends $kinds.KindObject<"ilx/workspace"> {
   static readonly KIND: "ilx/workspace";
   static readonly ACCESS: "read";
   /** tm-partition. */

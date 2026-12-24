@@ -23,7 +23,7 @@ import io.github.bitwisecook.bigip.model.Catalogue;
 import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.model.ltm.Pool;
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit;
-import io.github.bitwisecook.bigip.model.ltm.PoolMembers;
+import io.github.bitwisecook.bigip.model.ltm.PoolMember;
 import io.github.bitwisecook.bigip.model.ltm.Virtual;
 import io.github.bitwisecook.bigip.model.ltm.VirtualEdit;
 import io.github.bitwisecook.bigip.transport.Connection;
@@ -96,7 +96,7 @@ public class KindsTest {
             assert pool.loadBalancingMode().equals(Optional.of("round-robin")) : pool.loadBalancingMode();
             assert pool.description().isEmpty();
             assert List.copyOf(pool.members().keySet()).equals(List.of(WEB1, WEB2)) : pool.members();
-            PoolMembers web1 = pool.members().get(WEB1);
+            PoolMember web1 = pool.members().get(WEB1);
             assert web1.ratio().equals(OptionalLong.of(2)) : web1.ratio();
             assert pool.members().get(WEB2).ratio().equals(OptionalLong.of(3));
             assert web1.node().equals(Optional.of("/P/web1")) : web1.node();
@@ -126,7 +126,7 @@ public class KindsTest {
     }
 
     static void aReadClassHasNoSetters() {
-        for (var type : List.of(Pool.class, PoolMembers.class, PoolEdit.class)) {
+        for (var type : List.of(Pool.class, PoolMember.class, PoolEdit.class)) {
             assert Modifier.isFinal(type.getModifiers()) : type;
         }
         assert Arrays.stream(Pool.class.getMethods()).noneMatch(m -> m.getName().startsWith("set")

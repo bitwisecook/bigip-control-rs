@@ -22,7 +22,7 @@ class AddressList;
 class Arp;
 class BwcPolicy;
 class BwcPriorityGroup;
-class BwcPriorityGroupPriorityClasses;
+class BwcPriorityGroupPriorityClass;
 class BwcProbe;
 class BwcTrafficGroup;
 class CloneStats;
@@ -36,7 +36,7 @@ class DnsResolver;
 class DnsValidatingResolver;
 class F5optics;
 class FdbTunnel;
-class FdbTunnelRecords;
+class FdbTunnelRecord;
 class FdbVlan;
 class IkeEvtStat;
 class IkeMsgStat;
@@ -73,15 +73,15 @@ class RateShapingShapingPolicy;
 class Route;
 class RouteDomain;
 class RouteDomainFwActive;
-class RouteDomainFwEnforcedPolicyRules;
-class RouteDomainFwStagedPolicyRules;
-class RouteDomainSecurityNatRules;
+class RouteDomainFwEnforcedPolicyRule;
+class RouteDomainFwStagedPolicyRule;
+class RouteDomainSecurityNatRule;
 class RouterAdvertisement;
-class RouterAdvertisementPrefixes;
+class RouterAdvertisementPrefix;
 class RoutingAccessList;
-class RoutingAccessListEntries;
+class RoutingAccessListEntry;
 class RoutingAsPath;
-class RoutingAsPathEntries;
+class RoutingAsPathEntry;
 class RoutingBfd;
 class RoutingBfdMultihopPeer;
 class RoutingBfdVlan;
@@ -91,25 +91,25 @@ class RoutingBgpNeighbor;
 class RoutingBgpNetwork;
 class RoutingBgpPeerGroup;
 class RoutingCommunityList;
-class RoutingCommunityListEntries;
+class RoutingCommunityListEntry;
 class RoutingDebug;
 class RoutingExtcommunityList;
-class RoutingExtcommunityListEntries;
+class RoutingExtcommunityListEntry;
 class RoutingPrefixList;
-class RoutingPrefixListEntries;
+class RoutingPrefixListEntry;
 class RoutingProfileBgp;
 class RoutingRouteMap;
-class RoutingRouteMapEntries;
+class RoutingRouteMapEntry;
 class RstCause;
 class Self;
 class SelfAllow;
 class SelfFwActive;
-class SelfFwEnforcedPolicyRules;
-class SelfFwStagedPolicyRules;
+class SelfFwEnforcedPolicyRule;
+class SelfFwStagedPolicyRule;
 class ServicePolicy;
 class SfcStats;
 class SfcChain;
-class SfcChainHops;
+class SfcChainHop;
 class SfcHop;
 class SfcSf;
 class Stp;
@@ -136,9 +136,9 @@ class TunnelsWccp;
 class Vlan;
 class VlanAllowed;
 class VlanGroup;
-class VlanInterfaces;
+class VlanInterface;
 class Wccp;
-class WccpServices;
+class WccpService;
 
 /**
  * net.
@@ -265,15 +265,15 @@ class BwcPriorityGroup : public ::bigip::model::Object {
  *
  * Kind `net/bwc/priority-group/priority-classes`. Access: refer.
  */
-class BwcPriorityGroupPriorityClasses : public ::bigip::model::Object {
+class BwcPriorityGroupPriorityClass : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/bwc/priority-group/priority-classes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BwcPriorityGroupPriorityClasses(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "BwcPriorityGroupPriorityClasses") {}
+    explicit BwcPriorityGroupPriorityClass(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BwcPriorityGroupPriorityClass") {}
 };
 
 /**
@@ -572,15 +572,15 @@ class FdbTunnel : public ::bigip::model::Object {
  *
  * Kind `net/fdb/tunnel/records`. Access: refer.
  */
-class FdbTunnelRecords : public ::bigip::model::Object {
+class FdbTunnelRecord : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/fdb/tunnel/records";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FdbTunnelRecords(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FdbTunnelRecords") {}
+    explicit FdbTunnelRecord(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FdbTunnelRecord") {}
 };
 
 /**
@@ -1681,15 +1681,15 @@ class RouteDomainFwActive : public ::bigip::model::Object {
  *
  * Kind `net/route-domain/fw-enforced-policy-rules`. Access: read.
  */
-class RouteDomainFwEnforcedPolicyRules : public ::bigip::model::Object {
+class RouteDomainFwEnforcedPolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RouteDomainFwEnforcedPolicyRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RouteDomainFwEnforcedPolicyRules") {}
+    explicit RouteDomainFwEnforcedPolicyRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RouteDomainFwEnforcedPolicyRule") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1725,15 +1725,15 @@ class RouteDomainFwEnforcedPolicyRules : public ::bigip::model::Object {
  *
  * Kind `net/route-domain/fw-staged-policy-rules`. Access: read.
  */
-class RouteDomainFwStagedPolicyRules : public ::bigip::model::Object {
+class RouteDomainFwStagedPolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RouteDomainFwStagedPolicyRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RouteDomainFwStagedPolicyRules") {}
+    explicit RouteDomainFwStagedPolicyRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RouteDomainFwStagedPolicyRule") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1769,15 +1769,15 @@ class RouteDomainFwStagedPolicyRules : public ::bigip::model::Object {
  *
  * Kind `net/route-domain/security-nat-rules`. Access: read.
  */
-class RouteDomainSecurityNatRules : public ::bigip::model::Object {
+class RouteDomainSecurityNatRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/route-domain/security-nat-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RouteDomainSecurityNatRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RouteDomainSecurityNatRules") {}
+    explicit RouteDomainSecurityNatRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RouteDomainSecurityNatRule") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1851,15 +1851,15 @@ class RouterAdvertisement : public ::bigip::model::Object {
  *
  * Kind `net/router-advertisement/prefixes`. Access: read.
  */
-class RouterAdvertisementPrefixes : public ::bigip::model::Object {
+class RouterAdvertisementPrefix : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/router-advertisement/prefixes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RouterAdvertisementPrefixes(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RouterAdvertisementPrefixes") {}
+    explicit RouterAdvertisementPrefix(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RouterAdvertisementPrefix") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** autonomous. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1903,15 +1903,15 @@ class RoutingAccessList : public ::bigip::model::Object {
  *
  * Kind `net/routing/access-list/entries`. Access: refer.
  */
-class RoutingAccessListEntries : public ::bigip::model::Object {
+class RoutingAccessListEntry : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/routing/access-list/entries";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RoutingAccessListEntries(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RoutingAccessListEntries") {}
+    explicit RoutingAccessListEntry(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RoutingAccessListEntry") {}
 };
 
 /**
@@ -1935,15 +1935,15 @@ class RoutingAsPath : public ::bigip::model::Object {
  *
  * Kind `net/routing/as-path/entries`. Access: refer.
  */
-class RoutingAsPathEntries : public ::bigip::model::Object {
+class RoutingAsPathEntry : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/routing/as-path/entries";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RoutingAsPathEntries(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RoutingAsPathEntries") {}
+    explicit RoutingAsPathEntry(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RoutingAsPathEntry") {}
 };
 
 /**
@@ -2093,15 +2093,15 @@ class RoutingCommunityList : public ::bigip::model::Object {
  *
  * Kind `net/routing/community-list/entries`. Access: refer.
  */
-class RoutingCommunityListEntries : public ::bigip::model::Object {
+class RoutingCommunityListEntry : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/routing/community-list/entries";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RoutingCommunityListEntries(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RoutingCommunityListEntries") {}
+    explicit RoutingCommunityListEntry(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RoutingCommunityListEntry") {}
 };
 
 /**
@@ -2141,15 +2141,15 @@ class RoutingExtcommunityList : public ::bigip::model::Object {
  *
  * Kind `net/routing/extcommunity-list/entries`. Access: refer.
  */
-class RoutingExtcommunityListEntries : public ::bigip::model::Object {
+class RoutingExtcommunityListEntry : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/routing/extcommunity-list/entries";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RoutingExtcommunityListEntries(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RoutingExtcommunityListEntries") {}
+    explicit RoutingExtcommunityListEntry(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RoutingExtcommunityListEntry") {}
 };
 
 /**
@@ -2173,15 +2173,15 @@ class RoutingPrefixList : public ::bigip::model::Object {
  *
  * Kind `net/routing/prefix-list/entries`. Access: refer.
  */
-class RoutingPrefixListEntries : public ::bigip::model::Object {
+class RoutingPrefixListEntry : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/routing/prefix-list/entries";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RoutingPrefixListEntries(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RoutingPrefixListEntries") {}
+    explicit RoutingPrefixListEntry(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RoutingPrefixListEntry") {}
 };
 
 /**
@@ -2221,15 +2221,15 @@ class RoutingRouteMap : public ::bigip::model::Object {
  *
  * Kind `net/routing/route-map/entries`. Access: refer.
  */
-class RoutingRouteMapEntries : public ::bigip::model::Object {
+class RoutingRouteMapEntry : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/routing/route-map/entries";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RoutingRouteMapEntries(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RoutingRouteMapEntries") {}
+    explicit RoutingRouteMapEntry(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RoutingRouteMapEntry") {}
 };
 
 /**
@@ -2362,15 +2362,15 @@ class SelfFwActive : public ::bigip::model::Object {
  *
  * Kind `net/self/fw-enforced-policy-rules`. Access: read.
  */
-class SelfFwEnforcedPolicyRules : public ::bigip::model::Object {
+class SelfFwEnforcedPolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SelfFwEnforcedPolicyRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SelfFwEnforcedPolicyRules") {}
+    explicit SelfFwEnforcedPolicyRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SelfFwEnforcedPolicyRule") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2406,15 +2406,15 @@ class SelfFwEnforcedPolicyRules : public ::bigip::model::Object {
  *
  * Kind `net/self/fw-staged-policy-rules`. Access: read.
  */
-class SelfFwStagedPolicyRules : public ::bigip::model::Object {
+class SelfFwStagedPolicyRule : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SelfFwStagedPolicyRules(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SelfFwStagedPolicyRules") {}
+    explicit SelfFwStagedPolicyRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SelfFwStagedPolicyRule") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2506,15 +2506,14 @@ class SfcChain : public ::bigip::model::Object {
  *
  * Kind `net/sfc/chain/hops`. Access: refer.
  */
-class SfcChainHops : public ::bigip::model::Object {
+class SfcChainHop : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/sfc/chain/hops";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SfcChainHops(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SfcChainHops") {}
+    explicit SfcChainHop(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SfcChainHop") {}
 };
 
 /**
@@ -3344,15 +3343,15 @@ class VlanGroup : public ::bigip::model::Object {
  *
  * Kind `net/vlan/interfaces`. Access: read.
  */
-class VlanInterfaces : public ::bigip::model::Object {
+class VlanInterface : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/vlan/interfaces";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VlanInterfaces(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "VlanInterfaces") {}
+    explicit VlanInterface(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VlanInterface") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** tag-mode. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3391,15 +3390,14 @@ class Wccp : public ::bigip::model::Object {
  *
  * Kind `net/wccp/services`. Access: read.
  */
-class WccpServices : public ::bigip::model::Object {
+class WccpService : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "net/wccp/services";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WccpServices(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "WccpServices") {}
+    explicit WccpService(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WccpService") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** hash-fields. @throws bigip::not_loaded_error If the load did not read it. */

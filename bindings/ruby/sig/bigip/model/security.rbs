@@ -171,7 +171,7 @@ module BigIP
       # security/anti-fraud/profile/rules.
       #
       # Kind <tt>security/anti-fraud/profile/rules</tt>. Access: refer.
-      class AntiFraudProfileRules < ::BigIP::Model::KindObject
+      class AntiFraudProfileRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -179,7 +179,7 @@ module BigIP
       # security/anti-fraud/profile/urls.
       #
       # Kind <tt>security/anti-fraud/profile/urls</tt>. Access: refer.
-      class AntiFraudProfileUrls < ::BigIP::Model::KindObject
+      class AntiFraudProfileUrl < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -187,7 +187,7 @@ module BigIP
       # security/anti-fraud/profile/users.
       #
       # Kind <tt>security/anti-fraud/profile/users</tt>. Access: read.
-      class AntiFraudProfileUsers < ::BigIP::Model::KindObject
+      class AntiFraudProfileUser < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -198,7 +198,7 @@ module BigIP
       # security/anti-fraud/profile/users/modes.
       #
       # Kind <tt>security/anti-fraud/profile/users/modes</tt>. Access: read.
-      class AntiFraudProfileUsersModes < ::BigIP::Model::KindObject
+      class AntiFraudProfileUserMode < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -396,7 +396,7 @@ module BigIP
       # security/bot-defense/class/templates.
       #
       # Kind <tt>security/bot-defense/class/templates</tt>. Access: refer.
-      class BotDefenseClassTemplates < ::BigIP::Model::KindObject
+      class BotDefenseClassTemplate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -412,7 +412,7 @@ module BigIP
       # security/bot-defense/micro-service/classes.
       #
       # Kind <tt>security/bot-defense/micro-service/classes</tt>. Access: refer.
-      class BotDefenseMicroServiceClasses < ::BigIP::Model::KindObject
+      class BotDefenseMicroServiceClass < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -428,7 +428,7 @@ module BigIP
       # security/bot-defense/profile/anomaly-category-overrides.
       #
       # Kind <tt>security/bot-defense/profile/anomaly-category-overrides</tt>. Access: refer.
-      class BotDefenseProfileAnomalyCategoryOverrides < ::BigIP::Model::KindObject
+      class BotDefenseProfileAnomalyCategoryOverride < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -436,7 +436,7 @@ module BigIP
       # security/bot-defense/profile/anomaly-overrides.
       #
       # Kind <tt>security/bot-defense/profile/anomaly-overrides</tt>. Access: refer.
-      class BotDefenseProfileAnomalyOverrides < ::BigIP::Model::KindObject
+      class BotDefenseProfileAnomalyOverride < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -444,7 +444,7 @@ module BigIP
       # security/bot-defense/profile/class-overrides.
       #
       # Kind <tt>security/bot-defense/profile/class-overrides</tt>. Access: refer.
-      class BotDefenseProfileClassOverrides < ::BigIP::Model::KindObject
+      class BotDefenseProfileClassOverride < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -452,7 +452,7 @@ module BigIP
       # security/bot-defense/profile/external-domains.
       #
       # Kind <tt>security/bot-defense/profile/external-domains</tt>. Access: refer.
-      class BotDefenseProfileExternalDomains < ::BigIP::Model::KindObject
+      class BotDefenseProfileExternalDomain < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -460,7 +460,7 @@ module BigIP
       # security/bot-defense/profile/micro-services.
       #
       # Kind <tt>security/bot-defense/profile/micro-services</tt>. Access: refer.
-      class BotDefenseProfileMicroServices < ::BigIP::Model::KindObject
+      class BotDefenseProfileMicroService < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -468,7 +468,7 @@ module BigIP
       # security/bot-defense/profile/micro-services/class-overrides.
       #
       # Kind <tt>security/bot-defense/profile/micro-services/class-overrides</tt>. Access: refer.
-      class BotDefenseProfileMicroServicesClassOverrides < ::BigIP::Model::KindObject
+      class BotDefenseProfileMicroServiceClassOverride < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -476,7 +476,7 @@ module BigIP
       # security/bot-defense/profile/micro-services/urls.
       #
       # Kind <tt>security/bot-defense/profile/micro-services/urls</tt>. Access: refer.
-      class BotDefenseProfileMicroServicesUrls < ::BigIP::Model::KindObject
+      class BotDefenseProfileMicroServiceUrl < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -484,7 +484,7 @@ module BigIP
       # security/bot-defense/profile/signature-category-overrides.
       #
       # Kind <tt>security/bot-defense/profile/signature-category-overrides</tt>. Access: refer.
-      class BotDefenseProfileSignatureCategoryOverrides < ::BigIP::Model::KindObject
+      class BotDefenseProfileSignatureCategoryOverride < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -492,7 +492,7 @@ module BigIP
       # security/bot-defense/profile/signature-overrides.
       #
       # Kind <tt>security/bot-defense/profile/signature-overrides</tt>. Access: refer.
-      class BotDefenseProfileSignatureOverrides < ::BigIP::Model::KindObject
+      class BotDefenseProfileSignatureOverride < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -500,7 +500,7 @@ module BigIP
       # security/bot-defense/profile/site-domains.
       #
       # Kind <tt>security/bot-defense/profile/site-domains</tt>. Access: refer.
-      class BotDefenseProfileSiteDomains < ::BigIP::Model::KindObject
+      class BotDefenseProfileSiteDomain < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -508,7 +508,7 @@ module BigIP
       # security/bot-defense/profile/staged-signatures.
       #
       # Kind <tt>security/bot-defense/profile/staged-signatures</tt>. Access: refer.
-      class BotDefenseProfileStagedSignatures < ::BigIP::Model::KindObject
+      class BotDefenseProfileStagedSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -564,7 +564,7 @@ module BigIP
       # security/cloud-services/application/parameters.
       #
       # Kind <tt>security/cloud-services/application/parameters</tt>. Access: refer.
-      class CloudServicesApplicationParameters < ::BigIP::Model::KindObject
+      class CloudServicesApplicationParameter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1166,7 +1166,7 @@ module BigIP
       # security/dos/profile/custom-signatures.
       #
       # Kind <tt>security/dos/profile/custom-signatures</tt>. Access: refer.
-      class DosProfileCustomSignatures < ::BigIP::Model::KindObject
+      class DosProfileCustomSignature < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1564,7 +1564,7 @@ module BigIP
         ACCESS: String
 
         # Rules.
-        def rules: () -> Hash[String, ::BigIP::Model::Security::FirewallPolicyRules]
+        def rules: () -> Hash[String, ::BigIP::Model::Security::FirewallPolicyRule]
 
         # app-service.
         def app_service: () -> String?
@@ -1585,7 +1585,7 @@ module BigIP
         KIND: String
 
         # Rules.
-        def rules: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Security::FirewallPolicyRulesEdit]
+        def rules: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Security::FirewallPolicyRuleEdit]
 
         # app-service.
         def app_service=: (String value) -> String
@@ -1611,7 +1611,7 @@ module BigIP
       # security/firewall/policy/rules.
       #
       # Kind <tt>security/firewall/policy/rules</tt>. Access: manage.
-      class FirewallPolicyRules < ::BigIP::Model::KindObject
+      class FirewallPolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -1663,7 +1663,7 @@ module BigIP
 
       # The changes to one <tt>security/firewall/policy/rules</tt> in a transaction. Assign a field to set it, and call its
       # <tt>clear_</tt> method to clear it.
-      class FirewallPolicyRulesEdit < ::BigIP::Model::KindEdit
+      class FirewallPolicyRuleEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Source address lists.
@@ -1805,7 +1805,7 @@ module BigIP
       # security/firewall/rule-list/rules.
       #
       # Kind <tt>security/firewall/rule-list/rules</tt>. Access: read.
-      class FirewallRuleListRules < ::BigIP::Model::KindObject
+      class FirewallRuleListRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -1978,7 +1978,7 @@ module BigIP
       # security/flowspec-route-injector/profile/rules.
       #
       # Kind <tt>security/flowspec-route-injector/profile/rules</tt>. Access: refer.
-      class FlowspecRouteInjectorProfileRules < ::BigIP::Model::KindObject
+      class FlowspecRouteInjectorProfileRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2275,7 +2275,7 @@ module BigIP
       # security/log/profile/antifraud/events.
       #
       # Kind <tt>security/log/profile/antifraud/events</tt>. Access: refer.
-      class LogProfileAntifraudEvents < ::BigIP::Model::KindObject
+      class LogProfileAntifraudEvent < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2495,7 +2495,7 @@ module BigIP
       # security/nat/policy/rules.
       #
       # Kind <tt>security/nat/policy/rules</tt>. Access: read.
-      class NatPolicyRules < ::BigIP::Model::KindObject
+      class NatPolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2587,7 +2587,7 @@ module BigIP
       # security/packet-filter/policy/rules.
       #
       # Kind <tt>security/packet-filter/policy/rules</tt>. Access: refer.
-      class PacketFilterPolicyRules < ::BigIP::Model::KindObject
+      class PacketFilterPolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2923,7 +2923,7 @@ module BigIP
       # security/scrubber/profile/scrubber-categories.
       #
       # Kind <tt>security/scrubber/profile/scrubber-categories</tt>. Access: refer.
-      class ScrubberProfileScrubberCategories < ::BigIP::Model::KindObject
+      class ScrubberProfileScrubberCategory < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -3032,7 +3032,7 @@ module BigIP
       # security/ssh/profile/rules.
       #
       # Kind <tt>security/ssh/profile/rules</tt>. Access: read.
-      class SshProfileRules < ::BigIP::Model::KindObject
+      class SshProfileRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 

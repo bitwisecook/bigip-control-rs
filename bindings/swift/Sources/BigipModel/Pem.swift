@@ -515,14 +515,14 @@ extension Pem {
     /// pem/policy/rules.
     ///
     /// Kind `pem/policy/rules`. Access: read.
-    public struct PolicyRules: BigipModel.ModelObject {
+    public struct PolicyRule: BigipModel.ModelObject {
         public static let kind = "pem/policy/rules"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Pem.PolicyRules")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Pem.PolicyRule")
             self.observation = observation
         }
 
@@ -639,14 +639,14 @@ extension Pem {
     /// pem/policy/rules/flow-info-filters.
     ///
     /// Kind `pem/policy/rules/flow-info-filters`. Access: read.
-    public struct PolicyRulesFlowInfoFilters: BigipModel.ModelObject {
+    public struct PolicyRuleFlowInfoFilter: BigipModel.ModelObject {
         public static let kind = "pem/policy/rules/flow-info-filters"
         public static let access = BigipModel.KindAccess.read
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Pem.PolicyRulesFlowInfoFilters")
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Pem.PolicyRuleFlowInfoFilter")
             self.observation = observation
         }
 

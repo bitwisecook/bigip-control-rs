@@ -54,7 +54,7 @@
             priority_classes {priority-classes structure 1 clear_priority_classes {} {}}
         }
     }
-    BwcPriorityGroupPriorityClasses {
+    BwcPriorityGroupPriorityClass {
         kind net/bwc/priority-group/priority-classes access refer
         fields {
         }
@@ -170,7 +170,7 @@
             records {records structure 1 clear_records {} {}}
         }
     }
-    FdbTunnelRecords {
+    FdbTunnelRecord {
         kind net/fdb/tunnel/records access refer
         fields {
         }
@@ -613,7 +613,7 @@
             virtual_server {virtual-server text 1 clear_virtual_server {} {}}
         }
     }
-    RouteDomainFwEnforcedPolicyRules {
+    RouteDomainFwEnforcedPolicyRule {
         kind net/route-domain/fw-enforced-policy-rules access read
         fields {
             action {action text 1 clear_action {} {}}
@@ -632,7 +632,7 @@
             virtual_server {virtual-server text 1 clear_virtual_server {} {}}
         }
     }
-    RouteDomainFwStagedPolicyRules {
+    RouteDomainFwStagedPolicyRule {
         kind net/route-domain/fw-staged-policy-rules access read
         fields {
             action {action text 1 clear_action {} {}}
@@ -651,7 +651,7 @@
             virtual_server {virtual-server text 1 clear_virtual_server {} {}}
         }
     }
-    RouteDomainSecurityNatRules {
+    RouteDomainSecurityNatRule {
         kind net/route-domain/security-nat-rules access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -686,7 +686,7 @@
             prefixes {prefixes structure 1 clear_prefixes {} {}}
         }
     }
-    RouterAdvertisementPrefixes {
+    RouterAdvertisementPrefix {
         kind net/router-advertisement/prefixes access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -706,7 +706,7 @@
         fields {
         }
     }
-    RoutingAccessListEntries {
+    RoutingAccessListEntry {
         kind net/routing/access-list/entries access refer
         fields {
         }
@@ -716,7 +716,7 @@
         fields {
         }
     }
-    RoutingAsPathEntries {
+    RoutingAsPathEntry {
         kind net/routing/as-path/entries access refer
         fields {
         }
@@ -766,7 +766,7 @@
         fields {
         }
     }
-    RoutingCommunityListEntries {
+    RoutingCommunityListEntry {
         kind net/routing/community-list/entries access refer
         fields {
         }
@@ -781,7 +781,7 @@
         fields {
         }
     }
-    RoutingExtcommunityListEntries {
+    RoutingExtcommunityListEntry {
         kind net/routing/extcommunity-list/entries access refer
         fields {
         }
@@ -791,7 +791,7 @@
         fields {
         }
     }
-    RoutingPrefixListEntries {
+    RoutingPrefixListEntry {
         kind net/routing/prefix-list/entries access refer
         fields {
         }
@@ -806,7 +806,7 @@
         fields {
         }
     }
-    RoutingRouteMapEntries {
+    RoutingRouteMapEntry {
         kind net/routing/route-map/entries access refer
         fields {
         }
@@ -863,7 +863,7 @@
             virtual_server {virtual-server text 1 clear_virtual_server {} {}}
         }
     }
-    SelfFwEnforcedPolicyRules {
+    SelfFwEnforcedPolicyRule {
         kind net/self/fw-enforced-policy-rules access read
         fields {
             action {action text 1 clear_action {} {}}
@@ -882,7 +882,7 @@
             virtual_server {virtual-server text 1 clear_virtual_server {} {}}
         }
     }
-    SelfFwStagedPolicyRules {
+    SelfFwStagedPolicyRule {
         kind net/self/fw-staged-policy-rules access read
         fields {
             action {action text 1 clear_action {} {}}
@@ -921,7 +921,7 @@
         fields {
         }
     }
-    SfcChainHops {
+    SfcChainHop {
         kind net/sfc/chain/hops access refer
         fields {
         }
@@ -1228,7 +1228,7 @@
             members {members links 1 clear_members {} {}}
         }
     }
-    VlanInterfaces {
+    VlanInterface {
         kind net/vlan/interfaces access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -1246,7 +1246,7 @@
             services {services structure 1 clear_services {} {}}
         }
     }
-    WccpServices {
+    WccpService {
         kind net/wccp/services access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}

@@ -242,7 +242,7 @@ public final class WideipMx extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, WideipMxPools> pools() {
-        return readParts(WideipMxPools.KIND, WideipMxPools::new);
+    public Map<String, WideipMxPool> pools() {
+        return readParts(WideipMxPool.KIND, WideipMxPool::new);
     }
 }

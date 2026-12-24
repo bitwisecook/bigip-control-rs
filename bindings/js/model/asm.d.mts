@@ -15,9 +15,7 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `asm`. Access: refer.
  */
-export class Asm extends $kinds.KindObject<
-  "asm"
-> {
+export class Asm extends $kinds.KindObject<"asm"> {
   static readonly KIND: "asm";
   static readonly ACCESS: "refer";
 }
@@ -27,9 +25,7 @@ export class Asm extends $kinds.KindObject<
  *
  * Kind `asm/action-items`. Access: refer.
  */
-export class ActionItems extends $kinds.KindObject<
-  "asm/action-items"
-> {
+export class ActionItems extends $kinds.KindObject<"asm/action-items"> {
   static readonly KIND: "asm/action-items";
   static readonly ACCESS: "refer";
 }
@@ -39,9 +35,8 @@ export class ActionItems extends $kinds.KindObject<
  *
  * Kind `asm/advanced-settings`. Access: refer.
  */
-export class AdvancedSettings extends $kinds.KindObject<
-  "asm/advanced-settings"
-> {
+export class AdvancedSettings
+  extends $kinds.KindObject<"asm/advanced-settings"> {
   static readonly KIND: "asm/advanced-settings";
   static readonly ACCESS: "refer";
 }
@@ -51,9 +46,7 @@ export class AdvancedSettings extends $kinds.KindObject<
  *
  * Kind `asm/attack-types`. Access: refer.
  */
-export class AttackTypes extends $kinds.KindObject<
-  "asm/attack-types"
-> {
+export class AttackTypes extends $kinds.KindObject<"asm/attack-types"> {
   static readonly KIND: "asm/attack-types";
   static readonly ACCESS: "refer";
 }
@@ -63,9 +56,7 @@ export class AttackTypes extends $kinds.KindObject<
  *
  * Kind `asm/certificates`. Access: refer.
  */
-export class Certificates extends $kinds.KindObject<
-  "asm/certificates"
-> {
+export class Certificates extends $kinds.KindObject<"asm/certificates"> {
   static readonly KIND: "asm/certificates";
   static readonly ACCESS: "refer";
 }
@@ -75,9 +66,7 @@ export class Certificates extends $kinds.KindObject<
  *
  * Kind `asm/device-sync`. Access: refer.
  */
-export class DeviceSync extends $kinds.KindObject<
-  "asm/device-sync"
-> {
+export class DeviceSync extends $kinds.KindObject<"asm/device-sync"> {
   static readonly KIND: "asm/device-sync";
   static readonly ACCESS: "refer";
 }
@@ -87,9 +76,8 @@ export class DeviceSync extends $kinds.KindObject<
  *
  * Kind `asm/events/bot-defense-events`. Access: refer.
  */
-export class EventsBotDefenseEvents extends $kinds.KindObject<
-  "asm/events/bot-defense-events"
-> {
+export class EventsBotDefenseEvents
+  extends $kinds.KindObject<"asm/events/bot-defense-events"> {
   static readonly KIND: "asm/events/bot-defense-events";
   static readonly ACCESS: "refer";
 }
@@ -99,9 +87,8 @@ export class EventsBotDefenseEvents extends $kinds.KindObject<
  *
  * Kind `asm/events/bot-incidents`. Access: refer.
  */
-export class EventsBotIncidents extends $kinds.KindObject<
-  "asm/events/bot-incidents"
-> {
+export class EventsBotIncidents
+  extends $kinds.KindObject<"asm/events/bot-incidents"> {
   static readonly KIND: "asm/events/bot-incidents";
   static readonly ACCESS: "refer";
 }
@@ -111,9 +98,8 @@ export class EventsBotIncidents extends $kinds.KindObject<
  *
  * Kind `asm/events/brute-force-attacks`. Access: refer.
  */
-export class EventsBruteForceAttacks extends $kinds.KindObject<
-  "asm/events/brute-force-attacks"
-> {
+export class EventsBruteForceAttacks
+  extends $kinds.KindObject<"asm/events/brute-force-attacks"> {
   static readonly KIND: "asm/events/brute-force-attacks";
   static readonly ACCESS: "refer";
 }
@@ -123,9 +109,7 @@ export class EventsBruteForceAttacks extends $kinds.KindObject<
  *
  * Kind `asm/events/incidents`. Access: refer.
  */
-export class EventsIncidents extends $kinds.KindObject<
-  "asm/events/incidents"
-> {
+export class EventsIncidents extends $kinds.KindObject<"asm/events/incidents"> {
   static readonly KIND: "asm/events/incidents";
   static readonly ACCESS: "refer";
 }
@@ -135,9 +119,7 @@ export class EventsIncidents extends $kinds.KindObject<
  *
  * Kind `asm/events/requests`. Access: refer.
  */
-export class EventsRequests extends $kinds.KindObject<
-  "asm/events/requests"
-> {
+export class EventsRequests extends $kinds.KindObject<"asm/events/requests"> {
   static readonly KIND: "asm/events/requests";
   static readonly ACCESS: "refer";
 }
@@ -147,9 +129,8 @@ export class EventsRequests extends $kinds.KindObject<
  *
  * Kind `asm/file-content-detection-formats`. Access: refer.
  */
-export class FileContentDetectionFormats extends $kinds.KindObject<
-  "asm/file-content-detection-formats"
-> {
+export class FileContentDetectionFormats
+  extends $kinds.KindObject<"asm/file-content-detection-formats"> {
   static readonly KIND: "asm/file-content-detection-formats";
   static readonly ACCESS: "refer";
 }
@@ -159,9 +140,8 @@ export class FileContentDetectionFormats extends $kinds.KindObject<
  *
  * Kind `asm/file-transfer/downloads`. Access: refer.
  */
-export class FileTransferDownloads extends $kinds.KindObject<
-  "asm/file-transfer/downloads"
-> {
+export class FileTransferDownloads
+  extends $kinds.KindObject<"asm/file-transfer/downloads"> {
   static readonly KIND: "asm/file-transfer/downloads";
   static readonly ACCESS: "refer";
 }
@@ -171,9 +151,8 @@ export class FileTransferDownloads extends $kinds.KindObject<
  *
  * Kind `asm/file-transfer/uploads`. Access: refer.
  */
-export class FileTransferUploads extends $kinds.KindObject<
-  "asm/file-transfer/uploads"
-> {
+export class FileTransferUploads
+  extends $kinds.KindObject<"asm/file-transfer/uploads"> {
   static readonly KIND: "asm/file-transfer/uploads";
   static readonly ACCESS: "refer";
 }
@@ -183,9 +162,7 @@ export class FileTransferUploads extends $kinds.KindObject<
  *
  * Kind `asm/http-method`. Access: refer.
  */
-export class HttpMethod extends $kinds.KindObject<
-  "asm/http-method"
-> {
+export class HttpMethod extends $kinds.KindObject<"asm/http-method"> {
   static readonly KIND: "asm/http-method";
   static readonly ACCESS: "refer";
 }
@@ -195,9 +172,7 @@ export class HttpMethod extends $kinds.KindObject<
  *
  * Kind `asm/http-methods`. Access: refer.
  */
-export class HttpMethods extends $kinds.KindObject<
-  "asm/http-methods"
-> {
+export class HttpMethods extends $kinds.KindObject<"asm/http-methods"> {
   static readonly KIND: "asm/http-methods";
   static readonly ACCESS: "refer";
 }
@@ -207,9 +182,7 @@ export class HttpMethods extends $kinds.KindObject<
  *
  * Kind `asm/httpclass-asm`. Access: refer.
  */
-export class HttpclassAsm extends $kinds.KindObject<
-  "asm/httpclass-asm"
-> {
+export class HttpclassAsm extends $kinds.KindObject<"asm/httpclass-asm"> {
   static readonly KIND: "asm/httpclass-asm";
   static readonly ACCESS: "refer";
 }
@@ -219,9 +192,7 @@ export class HttpclassAsm extends $kinds.KindObject<
  *
  * Kind `asm/incident-types`. Access: refer.
  */
-export class IncidentTypes extends $kinds.KindObject<
-  "asm/incident-types"
-> {
+export class IncidentTypes extends $kinds.KindObject<"asm/incident-types"> {
   static readonly KIND: "asm/incident-types";
   static readonly ACCESS: "refer";
 }
@@ -231,9 +202,8 @@ export class IncidentTypes extends $kinds.KindObject<
  *
  * Kind `asm/monitors/brute-force-login-pages`. Access: refer.
  */
-export class MonitorsBruteForceLoginPages extends $kinds.KindObject<
-  "asm/monitors/brute-force-login-pages"
-> {
+export class MonitorsBruteForceLoginPages
+  extends $kinds.KindObject<"asm/monitors/brute-force-login-pages"> {
   static readonly KIND: "asm/monitors/brute-force-login-pages";
   static readonly ACCESS: "refer";
 }
@@ -257,9 +227,8 @@ export class MonitorsPolicyBuilderCentralConfigurationAddresses
  *
  * Kind `asm/owasp/policy-score`. Access: refer.
  */
-export class OwaspPolicyScore extends $kinds.KindObject<
-  "asm/owasp/policy-score"
-> {
+export class OwaspPolicyScore
+  extends $kinds.KindObject<"asm/owasp/policy-score"> {
   static readonly KIND: "asm/owasp/policy-score";
   static readonly ACCESS: "refer";
 }
@@ -269,9 +238,8 @@ export class OwaspPolicyScore extends $kinds.KindObject<
  *
  * Kind `asm/owasp/policy-setting`. Access: refer.
  */
-export class OwaspPolicySetting extends $kinds.KindObject<
-  "asm/owasp/policy-setting"
-> {
+export class OwaspPolicySetting
+  extends $kinds.KindObject<"asm/owasp/policy-setting"> {
   static readonly KIND: "asm/owasp/policy-setting";
   static readonly ACCESS: "refer";
 }
@@ -281,9 +249,8 @@ export class OwaspPolicySetting extends $kinds.KindObject<
  *
  * Kind `asm/policies/access-profiles`. Access: refer.
  */
-export class PoliciesAccessProfiles extends $kinds.KindObject<
-  "asm/policies/access-profiles"
-> {
+export class PoliciesAccessProfile
+  extends $kinds.KindObject<"asm/policies/access-profiles"> {
   static readonly KIND: "asm/policies/access-profiles";
   static readonly ACCESS: "refer";
 }
@@ -293,9 +260,8 @@ export class PoliciesAccessProfiles extends $kinds.KindObject<
  *
  * Kind `asm/policies/action-items`. Access: refer.
  */
-export class PoliciesActionItems extends $kinds.KindObject<
-  "asm/policies/action-items"
-> {
+export class PoliciesActionItem
+  extends $kinds.KindObject<"asm/policies/action-items"> {
   static readonly KIND: "asm/policies/action-items";
   static readonly ACCESS: "refer";
 }
@@ -305,9 +271,8 @@ export class PoliciesActionItems extends $kinds.KindObject<
  *
  * Kind `asm/policies/audit-logs`. Access: refer.
  */
-export class PoliciesAuditLogs extends $kinds.KindObject<
-  "asm/policies/audit-logs"
-> {
+export class PoliciesAuditLog
+  extends $kinds.KindObject<"asm/policies/audit-logs"> {
   static readonly KIND: "asm/policies/audit-logs";
   static readonly ACCESS: "refer";
 }
@@ -317,9 +282,8 @@ export class PoliciesAuditLogs extends $kinds.KindObject<
  *
  * Kind `asm/policies/blocking-settings/evasions`. Access: refer.
  */
-export class PoliciesBlockingSettingsEvasions extends $kinds.KindObject<
-  "asm/policies/blocking-settings/evasions"
-> {
+export class PoliciesBlockingSettingsEvasion
+  extends $kinds.KindObject<"asm/policies/blocking-settings/evasions"> {
   static readonly KIND: "asm/policies/blocking-settings/evasions";
   static readonly ACCESS: "refer";
 }
@@ -329,9 +293,8 @@ export class PoliciesBlockingSettingsEvasions extends $kinds.KindObject<
  *
  * Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
  */
-export class PoliciesBlockingSettingsHttpProtocols extends $kinds.KindObject<
-  "asm/policies/blocking-settings/http-protocols"
-> {
+export class PoliciesBlockingSettingsHttpProtocol
+  extends $kinds.KindObject<"asm/policies/blocking-settings/http-protocols"> {
   static readonly KIND: "asm/policies/blocking-settings/http-protocols";
   static readonly ACCESS: "refer";
 }
@@ -341,9 +304,8 @@ export class PoliciesBlockingSettingsHttpProtocols extends $kinds.KindObject<
  *
  * Kind `asm/policies/blocking-settings/violations`. Access: refer.
  */
-export class PoliciesBlockingSettingsViolations extends $kinds.KindObject<
-  "asm/policies/blocking-settings/violations"
-> {
+export class PoliciesBlockingSettingsViolation
+  extends $kinds.KindObject<"asm/policies/blocking-settings/violations"> {
   static readonly KIND: "asm/policies/blocking-settings/violations";
   static readonly ACCESS: "refer";
 }
@@ -353,7 +315,7 @@ export class PoliciesBlockingSettingsViolations extends $kinds.KindObject<
  *
  * Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
  */
-export class PoliciesBlockingSettingsWebServicesSecurities
+export class PoliciesBlockingSettingsWebServicesSecurity
   extends $kinds.KindObject<
     "asm/policies/blocking-settings/web-services-securities"
   > {
@@ -367,9 +329,8 @@ export class PoliciesBlockingSettingsWebServicesSecurities
  *
  * Kind `asm/policies/brute-force-attack-preventions`. Access: refer.
  */
-export class PoliciesBruteForceAttackPreventions extends $kinds.KindObject<
-  "asm/policies/brute-force-attack-preventions"
-> {
+export class PoliciesBruteForceAttackPrevention
+  extends $kinds.KindObject<"asm/policies/brute-force-attack-preventions"> {
   static readonly KIND: "asm/policies/brute-force-attack-preventions";
   static readonly ACCESS: "refer";
 }
@@ -379,9 +340,8 @@ export class PoliciesBruteForceAttackPreventions extends $kinds.KindObject<
  *
  * Kind `asm/policies/character-sets`. Access: refer.
  */
-export class PoliciesCharacterSets extends $kinds.KindObject<
-  "asm/policies/character-sets"
-> {
+export class PoliciesCharacterSet
+  extends $kinds.KindObject<"asm/policies/character-sets"> {
   static readonly KIND: "asm/policies/character-sets";
   static readonly ACCESS: "refer";
 }
@@ -391,9 +351,8 @@ export class PoliciesCharacterSets extends $kinds.KindObject<
  *
  * Kind `asm/policies/content-profiles`. Access: refer.
  */
-export class PoliciesContentProfiles extends $kinds.KindObject<
-  "asm/policies/content-profiles"
-> {
+export class PoliciesContentProfile
+  extends $kinds.KindObject<"asm/policies/content-profiles"> {
   static readonly KIND: "asm/policies/content-profiles";
   static readonly ACCESS: "refer";
 }
@@ -403,9 +362,8 @@ export class PoliciesContentProfiles extends $kinds.KindObject<
  *
  * Kind `asm/policies/csrf-urls`. Access: refer.
  */
-export class PoliciesCsrfUrls extends $kinds.KindObject<
-  "asm/policies/csrf-urls"
-> {
+export class PoliciesCsrfUrl
+  extends $kinds.KindObject<"asm/policies/csrf-urls"> {
   static readonly KIND: "asm/policies/csrf-urls";
   static readonly ACCESS: "refer";
 }
@@ -415,9 +373,8 @@ export class PoliciesCsrfUrls extends $kinds.KindObject<
  *
  * Kind `asm/policies/deception-response-pages`. Access: refer.
  */
-export class PoliciesDeceptionResponsePages extends $kinds.KindObject<
-  "asm/policies/deception-response-pages"
-> {
+export class PoliciesDeceptionResponsePage
+  extends $kinds.KindObject<"asm/policies/deception-response-pages"> {
   static readonly KIND: "asm/policies/deception-response-pages";
   static readonly ACCESS: "refer";
 }
@@ -427,9 +384,8 @@ export class PoliciesDeceptionResponsePages extends $kinds.KindObject<
  *
  * Kind `asm/policies/disabled-action-items`. Access: refer.
  */
-export class PoliciesDisabledActionItems extends $kinds.KindObject<
-  "asm/policies/disabled-action-items"
-> {
+export class PoliciesDisabledActionItem
+  extends $kinds.KindObject<"asm/policies/disabled-action-items"> {
   static readonly KIND: "asm/policies/disabled-action-items";
   static readonly ACCESS: "refer";
 }
@@ -439,9 +395,8 @@ export class PoliciesDisabledActionItems extends $kinds.KindObject<
  *
  * Kind `asm/policies/disallowed-geolocations`. Access: refer.
  */
-export class PoliciesDisallowedGeolocations extends $kinds.KindObject<
-  "asm/policies/disallowed-geolocations"
-> {
+export class PoliciesDisallowedGeolocation
+  extends $kinds.KindObject<"asm/policies/disallowed-geolocations"> {
   static readonly KIND: "asm/policies/disallowed-geolocations";
   static readonly ACCESS: "refer";
 }
@@ -451,9 +406,8 @@ export class PoliciesDisallowedGeolocations extends $kinds.KindObject<
  *
  * Kind `asm/policies/extractions`. Access: refer.
  */
-export class PoliciesExtractions extends $kinds.KindObject<
-  "asm/policies/extractions"
-> {
+export class PoliciesExtraction
+  extends $kinds.KindObject<"asm/policies/extractions"> {
   static readonly KIND: "asm/policies/extractions";
   static readonly ACCESS: "refer";
 }
@@ -463,9 +417,7 @@ export class PoliciesExtractions extends $kinds.KindObject<
  *
  * Kind `asm/policies/flows`. Access: refer.
  */
-export class PoliciesFlows extends $kinds.KindObject<
-  "asm/policies/flows"
-> {
+export class PoliciesFlow extends $kinds.KindObject<"asm/policies/flows"> {
   static readonly KIND: "asm/policies/flows";
   static readonly ACCESS: "refer";
 }
@@ -475,9 +427,8 @@ export class PoliciesFlows extends $kinds.KindObject<
  *
  * Kind `asm/policies/graphql-profiles`. Access: refer.
  */
-export class PoliciesGraphqlProfiles extends $kinds.KindObject<
-  "asm/policies/graphql-profiles"
-> {
+export class PoliciesGraphqlProfile
+  extends $kinds.KindObject<"asm/policies/graphql-profiles"> {
   static readonly KIND: "asm/policies/graphql-profiles";
   static readonly ACCESS: "refer";
 }
@@ -487,9 +438,8 @@ export class PoliciesGraphqlProfiles extends $kinds.KindObject<
  *
  * Kind `asm/policies/gwt-profiles`. Access: refer.
  */
-export class PoliciesGwtProfiles extends $kinds.KindObject<
-  "asm/policies/gwt-profiles"
-> {
+export class PoliciesGwtProfile
+  extends $kinds.KindObject<"asm/policies/gwt-profiles"> {
   static readonly KIND: "asm/policies/gwt-profiles";
   static readonly ACCESS: "refer";
 }
@@ -499,9 +449,8 @@ export class PoliciesGwtProfiles extends $kinds.KindObject<
  *
  * Kind `asm/policies/history-revisions`. Access: refer.
  */
-export class PoliciesHistoryRevisions extends $kinds.KindObject<
-  "asm/policies/history-revisions"
-> {
+export class PoliciesHistoryRevision
+  extends $kinds.KindObject<"asm/policies/history-revisions"> {
   static readonly KIND: "asm/policies/history-revisions";
   static readonly ACCESS: "refer";
 }
@@ -511,9 +460,8 @@ export class PoliciesHistoryRevisions extends $kinds.KindObject<
  *
  * Kind `asm/policies/idl-files`. Access: refer.
  */
-export class PoliciesIdlFiles extends $kinds.KindObject<
-  "asm/policies/idl-files"
-> {
+export class PoliciesIdlFile
+  extends $kinds.KindObject<"asm/policies/idl-files"> {
   static readonly KIND: "asm/policies/idl-files";
   static readonly ACCESS: "refer";
 }
@@ -523,9 +471,8 @@ export class PoliciesIdlFiles extends $kinds.KindObject<
  *
  * Kind `asm/policies/json-profiles`. Access: refer.
  */
-export class PoliciesJsonProfiles extends $kinds.KindObject<
-  "asm/policies/json-profiles"
-> {
+export class PoliciesJsonProfile
+  extends $kinds.KindObject<"asm/policies/json-profiles"> {
   static readonly KIND: "asm/policies/json-profiles";
   static readonly ACCESS: "refer";
 }
@@ -535,9 +482,8 @@ export class PoliciesJsonProfiles extends $kinds.KindObject<
  *
  * Kind `asm/policies/json-validation-files`. Access: refer.
  */
-export class PoliciesJsonValidationFiles extends $kinds.KindObject<
-  "asm/policies/json-validation-files"
-> {
+export class PoliciesJsonValidationFile
+  extends $kinds.KindObject<"asm/policies/json-validation-files"> {
   static readonly KIND: "asm/policies/json-validation-files";
   static readonly ACCESS: "refer";
 }
@@ -547,9 +493,8 @@ export class PoliciesJsonValidationFiles extends $kinds.KindObject<
  *
  * Kind `asm/policies/login-pages`. Access: refer.
  */
-export class PoliciesLoginPages extends $kinds.KindObject<
-  "asm/policies/login-pages"
-> {
+export class PoliciesLoginPage
+  extends $kinds.KindObject<"asm/policies/login-pages"> {
   static readonly KIND: "asm/policies/login-pages";
   static readonly ACCESS: "refer";
 }
@@ -559,9 +504,8 @@ export class PoliciesLoginPages extends $kinds.KindObject<
  *
  * Kind `asm/policies/microservices`. Access: refer.
  */
-export class PoliciesMicroservices extends $kinds.KindObject<
-  "asm/policies/microservices"
-> {
+export class PoliciesMicroservice
+  extends $kinds.KindObject<"asm/policies/microservices"> {
   static readonly KIND: "asm/policies/microservices";
   static readonly ACCESS: "refer";
 }
@@ -571,9 +515,8 @@ export class PoliciesMicroservices extends $kinds.KindObject<
  *
  * Kind `asm/policies/navigation-parameters`. Access: refer.
  */
-export class PoliciesNavigationParameters extends $kinds.KindObject<
-  "asm/policies/navigation-parameters"
-> {
+export class PoliciesNavigationParameter
+  extends $kinds.KindObject<"asm/policies/navigation-parameters"> {
   static readonly KIND: "asm/policies/navigation-parameters";
   static readonly ACCESS: "refer";
 }
@@ -583,9 +526,8 @@ export class PoliciesNavigationParameters extends $kinds.KindObject<
  *
  * Kind `asm/policies/open-api-files`. Access: refer.
  */
-export class PoliciesOpenApiFiles extends $kinds.KindObject<
-  "asm/policies/open-api-files"
-> {
+export class PoliciesOpenApiFile
+  extends $kinds.KindObject<"asm/policies/open-api-files"> {
   static readonly KIND: "asm/policies/open-api-files";
   static readonly ACCESS: "refer";
 }
@@ -595,9 +537,8 @@ export class PoliciesOpenApiFiles extends $kinds.KindObject<
  *
  * Kind `asm/policies/plain-text-profiles`. Access: refer.
  */
-export class PoliciesPlainTextProfiles extends $kinds.KindObject<
-  "asm/policies/plain-text-profiles"
-> {
+export class PoliciesPlainTextProfile
+  extends $kinds.KindObject<"asm/policies/plain-text-profiles"> {
   static readonly KIND: "asm/policies/plain-text-profiles";
   static readonly ACCESS: "refer";
 }
@@ -607,9 +548,8 @@ export class PoliciesPlainTextProfiles extends $kinds.KindObject<
  *
  * Kind `asm/policies/redirection-protection-domains`. Access: refer.
  */
-export class PoliciesRedirectionProtectionDomains extends $kinds.KindObject<
-  "asm/policies/redirection-protection-domains"
-> {
+export class PoliciesRedirectionProtectionDomain
+  extends $kinds.KindObject<"asm/policies/redirection-protection-domains"> {
   static readonly KIND: "asm/policies/redirection-protection-domains";
   static readonly ACCESS: "refer";
 }
@@ -619,9 +559,8 @@ export class PoliciesRedirectionProtectionDomains extends $kinds.KindObject<
  *
  * Kind `asm/policies/response-pages`. Access: refer.
  */
-export class PoliciesResponsePages extends $kinds.KindObject<
-  "asm/policies/response-pages"
-> {
+export class PoliciesResponsePage
+  extends $kinds.KindObject<"asm/policies/response-pages"> {
   static readonly KIND: "asm/policies/response-pages";
   static readonly ACCESS: "refer";
 }
@@ -631,9 +570,8 @@ export class PoliciesResponsePages extends $kinds.KindObject<
  *
  * Kind `asm/policies/sections`. Access: refer.
  */
-export class PoliciesSections extends $kinds.KindObject<
-  "asm/policies/sections"
-> {
+export class PoliciesSection
+  extends $kinds.KindObject<"asm/policies/sections"> {
   static readonly KIND: "asm/policies/sections";
   static readonly ACCESS: "refer";
 }
@@ -643,9 +581,8 @@ export class PoliciesSections extends $kinds.KindObject<
  *
  * Kind `asm/policies/sensitive-parameters`. Access: refer.
  */
-export class PoliciesSensitiveParameters extends $kinds.KindObject<
-  "asm/policies/sensitive-parameters"
-> {
+export class PoliciesSensitiveParameter
+  extends $kinds.KindObject<"asm/policies/sensitive-parameters"> {
   static readonly KIND: "asm/policies/sensitive-parameters";
   static readonly ACCESS: "refer";
 }
@@ -655,9 +592,8 @@ export class PoliciesSensitiveParameters extends $kinds.KindObject<
  *
  * Kind `asm/policies/server-technologies`. Access: refer.
  */
-export class PoliciesServerTechnologies extends $kinds.KindObject<
-  "asm/policies/server-technologies"
-> {
+export class PoliciesServerTechnology
+  extends $kinds.KindObject<"asm/policies/server-technologies"> {
   static readonly KIND: "asm/policies/server-technologies";
   static readonly ACCESS: "refer";
 }
@@ -667,9 +603,8 @@ export class PoliciesServerTechnologies extends $kinds.KindObject<
  *
  * Kind `asm/policies/session-tracking-statuses`. Access: refer.
  */
-export class PoliciesSessionTrackingStatuses extends $kinds.KindObject<
-  "asm/policies/session-tracking-statuses"
-> {
+export class PoliciesSessionTrackingStatus
+  extends $kinds.KindObject<"asm/policies/session-tracking-statuses"> {
   static readonly KIND: "asm/policies/session-tracking-statuses";
   static readonly ACCESS: "refer";
 }
@@ -679,9 +614,8 @@ export class PoliciesSessionTrackingStatuses extends $kinds.KindObject<
  *
  * Kind `asm/policies/signature-requirements`. Access: refer.
  */
-export class PoliciesSignatureRequirements extends $kinds.KindObject<
-  "asm/policies/signature-requirements"
-> {
+export class PoliciesSignatureRequirement
+  extends $kinds.KindObject<"asm/policies/signature-requirements"> {
   static readonly KIND: "asm/policies/signature-requirements";
   static readonly ACCESS: "refer";
 }
@@ -691,9 +625,8 @@ export class PoliciesSignatureRequirements extends $kinds.KindObject<
  *
  * Kind `asm/policies/signatures`. Access: refer.
  */
-export class PoliciesSignatures extends $kinds.KindObject<
-  "asm/policies/signatures"
-> {
+export class PoliciesSignature
+  extends $kinds.KindObject<"asm/policies/signatures"> {
   static readonly KIND: "asm/policies/signatures";
   static readonly ACCESS: "refer";
 }
@@ -703,9 +636,8 @@ export class PoliciesSignatures extends $kinds.KindObject<
  *
  * Kind `asm/policies/ssrf-hosts`. Access: refer.
  */
-export class PoliciesSsrfHosts extends $kinds.KindObject<
-  "asm/policies/ssrf-hosts"
-> {
+export class PoliciesSsrfHost
+  extends $kinds.KindObject<"asm/policies/ssrf-hosts"> {
   static readonly KIND: "asm/policies/ssrf-hosts";
   static readonly ACCESS: "refer";
 }
@@ -715,9 +647,8 @@ export class PoliciesSsrfHosts extends $kinds.KindObject<
  *
  * Kind `asm/policies/suggestions`. Access: refer.
  */
-export class PoliciesSuggestions extends $kinds.KindObject<
-  "asm/policies/suggestions"
-> {
+export class PoliciesSuggestion
+  extends $kinds.KindObject<"asm/policies/suggestions"> {
   static readonly KIND: "asm/policies/suggestions";
   static readonly ACCESS: "refer";
 }
@@ -727,9 +658,8 @@ export class PoliciesSuggestions extends $kinds.KindObject<
  *
  * Kind `asm/policies/threat-campaigns`. Access: refer.
  */
-export class PoliciesThreatCampaigns extends $kinds.KindObject<
-  "asm/policies/threat-campaigns"
-> {
+export class PoliciesThreatCampaign
+  extends $kinds.KindObject<"asm/policies/threat-campaigns"> {
   static readonly KIND: "asm/policies/threat-campaigns";
   static readonly ACCESS: "refer";
 }
@@ -739,9 +669,8 @@ export class PoliciesThreatCampaigns extends $kinds.KindObject<
  *
  * Kind `asm/policies/urls/parameters`. Access: refer.
  */
-export class PoliciesUrlsParameters extends $kinds.KindObject<
-  "asm/policies/urls/parameters"
-> {
+export class PoliciesUrlsParameter
+  extends $kinds.KindObject<"asm/policies/urls/parameters"> {
   static readonly KIND: "asm/policies/urls/parameters";
   static readonly ACCESS: "refer";
 }
@@ -751,9 +680,8 @@ export class PoliciesUrlsParameters extends $kinds.KindObject<
  *
  * Kind `asm/policies/vulnerabilities`. Access: refer.
  */
-export class PoliciesVulnerabilities extends $kinds.KindObject<
-  "asm/policies/vulnerabilities"
-> {
+export class PoliciesVulnerability
+  extends $kinds.KindObject<"asm/policies/vulnerabilities"> {
   static readonly KIND: "asm/policies/vulnerabilities";
   static readonly ACCESS: "refer";
 }
@@ -763,7 +691,7 @@ export class PoliciesVulnerabilities extends $kinds.KindObject<
  *
  * Kind `asm/policies/vulnerability-assessment/scanner-sync-statuses`. Access: refer.
  */
-export class PoliciesVulnerabilityAssessmentScannerSyncStatuses
+export class PoliciesVulnerabilityAssessmentScannerSyncStatus
   extends $kinds.KindObject<
     "asm/policies/vulnerability-assessment/scanner-sync-statuses"
   > {
@@ -777,9 +705,8 @@ export class PoliciesVulnerabilityAssessmentScannerSyncStatuses
  *
  * Kind `asm/policies/webhooks`. Access: refer.
  */
-export class PoliciesWebhooks extends $kinds.KindObject<
-  "asm/policies/webhooks"
-> {
+export class PoliciesWebhook
+  extends $kinds.KindObject<"asm/policies/webhooks"> {
   static readonly KIND: "asm/policies/webhooks";
   static readonly ACCESS: "refer";
 }
@@ -789,9 +716,8 @@ export class PoliciesWebhooks extends $kinds.KindObject<
  *
  * Kind `asm/policies/websocket-urls`. Access: refer.
  */
-export class PoliciesWebsocketUrls extends $kinds.KindObject<
-  "asm/policies/websocket-urls"
-> {
+export class PoliciesWebsocketUrl
+  extends $kinds.KindObject<"asm/policies/websocket-urls"> {
   static readonly KIND: "asm/policies/websocket-urls";
   static readonly ACCESS: "refer";
 }
@@ -801,9 +727,8 @@ export class PoliciesWebsocketUrls extends $kinds.KindObject<
  *
  * Kind `asm/policies/whitelist-ips`. Access: refer.
  */
-export class PoliciesWhitelistIps extends $kinds.KindObject<
-  "asm/policies/whitelist-ips"
-> {
+export class PoliciesWhitelistIp
+  extends $kinds.KindObject<"asm/policies/whitelist-ips"> {
   static readonly KIND: "asm/policies/whitelist-ips";
   static readonly ACCESS: "refer";
 }
@@ -813,9 +738,8 @@ export class PoliciesWhitelistIps extends $kinds.KindObject<
  *
  * Kind `asm/policies/xml-profiles`. Access: refer.
  */
-export class PoliciesXmlProfiles extends $kinds.KindObject<
-  "asm/policies/xml-profiles"
-> {
+export class PoliciesXmlProfile
+  extends $kinds.KindObject<"asm/policies/xml-profiles"> {
   static readonly KIND: "asm/policies/xml-profiles";
   static readonly ACCESS: "refer";
 }
@@ -825,9 +749,8 @@ export class PoliciesXmlProfiles extends $kinds.KindObject<
  *
  * Kind `asm/policies/xml-validation-files`. Access: refer.
  */
-export class PoliciesXmlValidationFiles extends $kinds.KindObject<
-  "asm/policies/xml-validation-files"
-> {
+export class PoliciesXmlValidationFile
+  extends $kinds.KindObject<"asm/policies/xml-validation-files"> {
   static readonly KIND: "asm/policies/xml-validation-files";
   static readonly ACCESS: "refer";
 }
@@ -837,9 +760,7 @@ export class PoliciesXmlValidationFiles extends $kinds.KindObject<
  *
  * Kind `asm/policy`. Access: manage.
  */
-export class Policy extends $kinds.KindObject<
-  "asm/policy"
-> {
+export class Policy extends $kinds.KindObject<"asm/policy"> {
   static readonly KIND: "asm/policy";
   static readonly ACCESS: "manage";
   /** Description. */
@@ -1078,9 +999,8 @@ export class PolicyEdit extends $kinds.KindEdit<
  *
  * Kind `asm/policy-building/disallowed-filetypes`. Access: refer.
  */
-export class PolicyBuildingDisallowedFiletypes extends $kinds.KindObject<
-  "asm/policy-building/disallowed-filetypes"
-> {
+export class PolicyBuildingDisallowedFiletypes
+  extends $kinds.KindObject<"asm/policy-building/disallowed-filetypes"> {
   static readonly KIND: "asm/policy-building/disallowed-filetypes";
   static readonly ACCESS: "refer";
 }
@@ -1090,9 +1010,7 @@ export class PolicyBuildingDisallowedFiletypes extends $kinds.KindObject<
  *
  * Kind `asm/policy-diffs`. Access: refer.
  */
-export class PolicyDiffs extends $kinds.KindObject<
-  "asm/policy-diffs"
-> {
+export class PolicyDiffs extends $kinds.KindObject<"asm/policy-diffs"> {
   static readonly KIND: "asm/policy-diffs";
   static readonly ACCESS: "refer";
 }
@@ -1102,9 +1020,7 @@ export class PolicyDiffs extends $kinds.KindObject<
  *
  * Kind `asm/policy-groups`. Access: refer.
  */
-export class PolicyGroups extends $kinds.KindObject<
-  "asm/policy-groups"
-> {
+export class PolicyGroups extends $kinds.KindObject<"asm/policy-groups"> {
   static readonly KIND: "asm/policy-groups";
   static readonly ACCESS: "refer";
 }
@@ -1114,9 +1030,7 @@ export class PolicyGroups extends $kinds.KindObject<
  *
  * Kind `asm/policy-templates`. Access: refer.
  */
-export class PolicyTemplates extends $kinds.KindObject<
-  "asm/policy-templates"
-> {
+export class PolicyTemplates extends $kinds.KindObject<"asm/policy-templates"> {
   static readonly KIND: "asm/policy-templates";
   static readonly ACCESS: "refer";
 }
@@ -1126,9 +1040,7 @@ export class PolicyTemplates extends $kinds.KindObject<
  *
  * Kind `asm/policy/cookie`. Access: manage.
  */
-export class PolicyCookie extends $kinds.KindObject<
-  "asm/policy/cookie"
-> {
+export class PolicyCookie extends $kinds.KindObject<"asm/policy/cookie"> {
   static readonly KIND: "asm/policy/cookie";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -1193,9 +1105,7 @@ export class PolicyCookieEdit extends $kinds.KindEdit<
  *
  * Kind `asm/policy/filetype`. Access: manage.
  */
-export class PolicyFiletype extends $kinds.KindObject<
-  "asm/policy/filetype"
-> {
+export class PolicyFiletype extends $kinds.KindObject<"asm/policy/filetype"> {
   static readonly KIND: "asm/policy/filetype";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -1272,9 +1182,7 @@ export class PolicyFiletypeEdit extends $kinds.KindEdit<
  *
  * Kind `asm/policy/header`. Access: manage.
  */
-export class PolicyHeader extends $kinds.KindObject<
-  "asm/policy/header"
-> {
+export class PolicyHeader extends $kinds.KindObject<"asm/policy/header"> {
   static readonly KIND: "asm/policy/header";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -1347,9 +1255,7 @@ export class PolicyHeaderEdit extends $kinds.KindEdit<
  *
  * Kind `asm/policy/host-name`. Access: manage.
  */
-export class PolicyHostName extends $kinds.KindObject<
-  "asm/policy/host-name"
-> {
+export class PolicyHostName extends $kinds.KindObject<"asm/policy/host-name"> {
   static readonly KIND: "asm/policy/host-name";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -1382,9 +1288,7 @@ export class PolicyHostNameEdit extends $kinds.KindEdit<
  *
  * Kind `asm/policy/method`. Access: manage.
  */
-export class PolicyMethod extends $kinds.KindObject<
-  "asm/policy/method"
-> {
+export class PolicyMethod extends $kinds.KindObject<"asm/policy/method"> {
   static readonly KIND: "asm/policy/method";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -1417,9 +1321,7 @@ export class PolicyMethodEdit extends $kinds.KindEdit<
  *
  * Kind `asm/policy/parameter`. Access: manage.
  */
-export class PolicyParameter extends $kinds.KindObject<
-  "asm/policy/parameter"
-> {
+export class PolicyParameter extends $kinds.KindObject<"asm/policy/parameter"> {
   static readonly KIND: "asm/policy/parameter";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -1492,9 +1394,8 @@ export class PolicyParameterEdit extends $kinds.KindEdit<
  *
  * Kind `asm/policy/signature-set`. Access: manage.
  */
-export class PolicySignatureSet extends $kinds.KindObject<
-  "asm/policy/signature-set"
-> {
+export class PolicySignatureSet
+  extends $kinds.KindObject<"asm/policy/signature-set"> {
   static readonly KIND: "asm/policy/signature-set";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -1537,9 +1438,7 @@ export class PolicySignatureSetEdit extends $kinds.KindEdit<
  *
  * Kind `asm/policy/url`. Access: manage.
  */
-export class PolicyUrl extends $kinds.KindObject<
-  "asm/policy/url"
-> {
+export class PolicyUrl extends $kinds.KindObject<"asm/policy/url"> {
   static readonly KIND: "asm/policy/url";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -1554,7 +1453,7 @@ export class PolicyUrl extends $kinds.KindObject<
   get method(): string | null;
   /** Description. */
   get description(): string | null;
-  /** Allowed. Default: `true`. Only a replacement of the object changes it. */
+  /** Allowed. Default: `true`. */
   get isAllowed(): boolean | null;
   /** Staging. */
   get performStaging(): boolean | null;
@@ -1576,7 +1475,7 @@ export interface PolicyUrlFields {
   method?: string;
   /** Description. */
   description?: string;
-  /** Allowed. Default: `true`. Only a replacement of the object changes it. */
+  /** Allowed. Default: `true`. */
   isAllowed?: boolean;
   /** Staging. */
   performStaging?: boolean;
@@ -1600,9 +1499,8 @@ export class PolicyUrlEdit extends $kinds.KindEdit<
  *
  * Kind `asm/predefined-policy`. Access: refer.
  */
-export class PredefinedPolicy extends $kinds.KindObject<
-  "asm/predefined-policy"
-> {
+export class PredefinedPolicy
+  extends $kinds.KindObject<"asm/predefined-policy"> {
   static readonly KIND: "asm/predefined-policy";
   static readonly ACCESS: "refer";
 }
@@ -1612,9 +1510,7 @@ export class PredefinedPolicy extends $kinds.KindObject<
  *
  * Kind `asm/refinements`. Access: refer.
  */
-export class Refinements extends $kinds.KindObject<
-  "asm/refinements"
-> {
+export class Refinements extends $kinds.KindObject<"asm/refinements"> {
   static readonly KIND: "asm/refinements";
   static readonly ACCESS: "refer";
 }
@@ -1624,9 +1520,7 @@ export class Refinements extends $kinds.KindObject<
  *
  * Kind `asm/response-code`. Access: refer.
  */
-export class ResponseCode extends $kinds.KindObject<
-  "asm/response-code"
-> {
+export class ResponseCode extends $kinds.KindObject<"asm/response-code"> {
   static readonly KIND: "asm/response-code";
   static readonly ACCESS: "refer";
 }
@@ -1636,9 +1530,7 @@ export class ResponseCode extends $kinds.KindObject<
  *
  * Kind `asm/response-codes`. Access: refer.
  */
-export class ResponseCodes extends $kinds.KindObject<
-  "asm/response-codes"
-> {
+export class ResponseCodes extends $kinds.KindObject<"asm/response-codes"> {
   static readonly KIND: "asm/response-codes";
   static readonly ACCESS: "refer";
 }
@@ -1648,9 +1540,7 @@ export class ResponseCodes extends $kinds.KindObject<
  *
  * Kind `asm/saved-filters`. Access: refer.
  */
-export class SavedFilters extends $kinds.KindObject<
-  "asm/saved-filters"
-> {
+export class SavedFilters extends $kinds.KindObject<"asm/saved-filters"> {
   static readonly KIND: "asm/saved-filters";
   static readonly ACCESS: "refer";
 }
@@ -1660,9 +1550,7 @@ export class SavedFilters extends $kinds.KindObject<
  *
  * Kind `asm/sections`. Access: refer.
  */
-export class Sections extends $kinds.KindObject<
-  "asm/sections"
-> {
+export class Sections extends $kinds.KindObject<"asm/sections"> {
   static readonly KIND: "asm/sections";
   static readonly ACCESS: "refer";
 }
@@ -1672,9 +1560,8 @@ export class Sections extends $kinds.KindObject<
  *
  * Kind `asm/server-technologies`. Access: refer.
  */
-export class ServerTechnologies extends $kinds.KindObject<
-  "asm/server-technologies"
-> {
+export class ServerTechnologies
+  extends $kinds.KindObject<"asm/server-technologies"> {
   static readonly KIND: "asm/server-technologies";
   static readonly ACCESS: "refer";
 }
@@ -1684,9 +1571,7 @@ export class ServerTechnologies extends $kinds.KindObject<
  *
  * Kind `asm/signature-sets`. Access: refer.
  */
-export class SignatureSets extends $kinds.KindObject<
-  "asm/signature-sets"
-> {
+export class SignatureSets extends $kinds.KindObject<"asm/signature-sets"> {
   static readonly KIND: "asm/signature-sets";
   static readonly ACCESS: "refer";
 }
@@ -1696,9 +1581,8 @@ export class SignatureSets extends $kinds.KindObject<
  *
  * Kind `asm/signature-statuses`. Access: refer.
  */
-export class SignatureStatuses extends $kinds.KindObject<
-  "asm/signature-statuses"
-> {
+export class SignatureStatuses
+  extends $kinds.KindObject<"asm/signature-statuses"> {
   static readonly KIND: "asm/signature-statuses";
   static readonly ACCESS: "refer";
 }
@@ -1708,9 +1592,8 @@ export class SignatureStatuses extends $kinds.KindObject<
  *
  * Kind `asm/signature-system-groups`. Access: refer.
  */
-export class SignatureSystemGroups extends $kinds.KindObject<
-  "asm/signature-system-groups"
-> {
+export class SignatureSystemGroups
+  extends $kinds.KindObject<"asm/signature-system-groups"> {
   static readonly KIND: "asm/signature-system-groups";
   static readonly ACCESS: "refer";
 }
@@ -1720,9 +1603,8 @@ export class SignatureSystemGroups extends $kinds.KindObject<
  *
  * Kind `asm/signature-systems`. Access: refer.
  */
-export class SignatureSystems extends $kinds.KindObject<
-  "asm/signature-systems"
-> {
+export class SignatureSystems
+  extends $kinds.KindObject<"asm/signature-systems"> {
   static readonly KIND: "asm/signature-systems";
   static readonly ACCESS: "refer";
 }
@@ -1732,9 +1614,7 @@ export class SignatureSystems extends $kinds.KindObject<
  *
  * Kind `asm/signatures`. Access: refer.
  */
-export class Signatures extends $kinds.KindObject<
-  "asm/signatures"
-> {
+export class Signatures extends $kinds.KindObject<"asm/signatures"> {
   static readonly KIND: "asm/signatures";
   static readonly ACCESS: "refer";
 }
@@ -1744,9 +1624,8 @@ export class Signatures extends $kinds.KindObject<
  *
  * Kind `asm/sub-violations/evasions`. Access: refer.
  */
-export class SubViolationsEvasions extends $kinds.KindObject<
-  "asm/sub-violations/evasions"
-> {
+export class SubViolationsEvasions
+  extends $kinds.KindObject<"asm/sub-violations/evasions"> {
   static readonly KIND: "asm/sub-violations/evasions";
   static readonly ACCESS: "refer";
 }
@@ -1756,9 +1635,8 @@ export class SubViolationsEvasions extends $kinds.KindObject<
  *
  * Kind `asm/sub-violations/http-protocols`. Access: refer.
  */
-export class SubViolationsHttpProtocols extends $kinds.KindObject<
-  "asm/sub-violations/http-protocols"
-> {
+export class SubViolationsHttpProtocols
+  extends $kinds.KindObject<"asm/sub-violations/http-protocols"> {
   static readonly KIND: "asm/sub-violations/http-protocols";
   static readonly ACCESS: "refer";
 }
@@ -1768,9 +1646,8 @@ export class SubViolationsHttpProtocols extends $kinds.KindObject<
  *
  * Kind `asm/sub-violations/web-services-securities`. Access: refer.
  */
-export class SubViolationsWebServicesSecurities extends $kinds.KindObject<
-  "asm/sub-violations/web-services-securities"
-> {
+export class SubViolationsWebServicesSecurities
+  extends $kinds.KindObject<"asm/sub-violations/web-services-securities"> {
   static readonly KIND: "asm/sub-violations/web-services-securities";
   static readonly ACCESS: "refer";
 }
@@ -1780,9 +1657,7 @@ export class SubViolationsWebServicesSecurities extends $kinds.KindObject<
  *
  * Kind `asm/tags`. Access: refer.
  */
-export class Tags extends $kinds.KindObject<
-  "asm/tags"
-> {
+export class Tags extends $kinds.KindObject<"asm/tags"> {
   static readonly KIND: "asm/tags";
   static readonly ACCESS: "refer";
 }
@@ -1792,9 +1667,8 @@ export class Tags extends $kinds.KindObject<
  *
  * Kind `asm/tasks/api-protection-profile-config`. Access: refer.
  */
-export class TasksApiProtectionProfileConfig extends $kinds.KindObject<
-  "asm/tasks/api-protection-profile-config"
-> {
+export class TasksApiProtectionProfileConfig
+  extends $kinds.KindObject<"asm/tasks/api-protection-profile-config"> {
   static readonly KIND: "asm/tasks/api-protection-profile-config";
   static readonly ACCESS: "refer";
 }
@@ -1804,9 +1678,8 @@ export class TasksApiProtectionProfileConfig extends $kinds.KindObject<
  *
  * Kind `asm/tasks/apply-policy`. Access: refer.
  */
-export class TasksApplyPolicy extends $kinds.KindObject<
-  "asm/tasks/apply-policy"
-> {
+export class TasksApplyPolicy
+  extends $kinds.KindObject<"asm/tasks/apply-policy"> {
   static readonly KIND: "asm/tasks/apply-policy";
   static readonly ACCESS: "refer";
 }
@@ -1816,9 +1689,8 @@ export class TasksApplyPolicy extends $kinds.KindObject<
  *
  * Kind `asm/tasks/apply-server-technologies`. Access: refer.
  */
-export class TasksApplyServerTechnologies extends $kinds.KindObject<
-  "asm/tasks/apply-server-technologies"
-> {
+export class TasksApplyServerTechnologies
+  extends $kinds.KindObject<"asm/tasks/apply-server-technologies"> {
   static readonly KIND: "asm/tasks/apply-server-technologies";
   static readonly ACCESS: "refer";
 }
@@ -1868,9 +1740,7 @@ export class TasksAssociateXmlValidationFilesToXmlProfile
  *
  * Kind `asm/tasks/bulk`. Access: refer.
  */
-export class TasksBulk extends $kinds.KindObject<
-  "asm/tasks/bulk"
-> {
+export class TasksBulk extends $kinds.KindObject<"asm/tasks/bulk"> {
   static readonly KIND: "asm/tasks/bulk";
   static readonly ACCESS: "refer";
 }
@@ -1880,9 +1750,8 @@ export class TasksBulk extends $kinds.KindObject<
  *
  * Kind `asm/tasks/check-signatures`. Access: refer.
  */
-export class TasksCheckSignatures extends $kinds.KindObject<
-  "asm/tasks/check-signatures"
-> {
+export class TasksCheckSignatures
+  extends $kinds.KindObject<"asm/tasks/check-signatures"> {
   static readonly KIND: "asm/tasks/check-signatures";
   static readonly ACCESS: "refer";
 }
@@ -1892,9 +1761,8 @@ export class TasksCheckSignatures extends $kinds.KindObject<
  *
  * Kind `asm/tasks/check-threat-campaigns`. Access: refer.
  */
-export class TasksCheckThreatCampaigns extends $kinds.KindObject<
-  "asm/tasks/check-threat-campaigns"
-> {
+export class TasksCheckThreatCampaigns
+  extends $kinds.KindObject<"asm/tasks/check-threat-campaigns"> {
   static readonly KIND: "asm/tasks/check-threat-campaigns";
   static readonly ACCESS: "refer";
 }
@@ -1904,9 +1772,8 @@ export class TasksCheckThreatCampaigns extends $kinds.KindObject<
  *
  * Kind `asm/tasks/export-data-protection`. Access: refer.
  */
-export class TasksExportDataProtection extends $kinds.KindObject<
-  "asm/tasks/export-data-protection"
-> {
+export class TasksExportDataProtection
+  extends $kinds.KindObject<"asm/tasks/export-data-protection"> {
   static readonly KIND: "asm/tasks/export-data-protection";
   static readonly ACCESS: "refer";
 }
@@ -1916,9 +1783,8 @@ export class TasksExportDataProtection extends $kinds.KindObject<
  *
  * Kind `asm/tasks/export-policy`. Access: refer.
  */
-export class TasksExportPolicy extends $kinds.KindObject<
-  "asm/tasks/export-policy"
-> {
+export class TasksExportPolicy
+  extends $kinds.KindObject<"asm/tasks/export-policy"> {
   static readonly KIND: "asm/tasks/export-policy";
   static readonly ACCESS: "refer";
 }
@@ -1928,9 +1794,8 @@ export class TasksExportPolicy extends $kinds.KindObject<
  *
  * Kind `asm/tasks/export-policy-template`. Access: refer.
  */
-export class TasksExportPolicyTemplate extends $kinds.KindObject<
-  "asm/tasks/export-policy-template"
-> {
+export class TasksExportPolicyTemplate
+  extends $kinds.KindObject<"asm/tasks/export-policy-template"> {
   static readonly KIND: "asm/tasks/export-policy-template";
   static readonly ACCESS: "refer";
 }
@@ -1940,9 +1805,8 @@ export class TasksExportPolicyTemplate extends $kinds.KindObject<
  *
  * Kind `asm/tasks/export-requests`. Access: refer.
  */
-export class TasksExportRequests extends $kinds.KindObject<
-  "asm/tasks/export-requests"
-> {
+export class TasksExportRequests
+  extends $kinds.KindObject<"asm/tasks/export-requests"> {
   static readonly KIND: "asm/tasks/export-requests";
   static readonly ACCESS: "refer";
 }
@@ -1952,9 +1816,8 @@ export class TasksExportRequests extends $kinds.KindObject<
  *
  * Kind `asm/tasks/export-signatures`. Access: refer.
  */
-export class TasksExportSignatures extends $kinds.KindObject<
-  "asm/tasks/export-signatures"
-> {
+export class TasksExportSignatures
+  extends $kinds.KindObject<"asm/tasks/export-signatures"> {
   static readonly KIND: "asm/tasks/export-signatures";
   static readonly ACCESS: "refer";
 }
@@ -1964,9 +1827,8 @@ export class TasksExportSignatures extends $kinds.KindObject<
  *
  * Kind `asm/tasks/export-suggestions`. Access: refer.
  */
-export class TasksExportSuggestions extends $kinds.KindObject<
-  "asm/tasks/export-suggestions"
-> {
+export class TasksExportSuggestions
+  extends $kinds.KindObject<"asm/tasks/export-suggestions"> {
   static readonly KIND: "asm/tasks/export-suggestions";
   static readonly ACCESS: "refer";
 }
@@ -1976,9 +1838,8 @@ export class TasksExportSuggestions extends $kinds.KindObject<
  *
  * Kind `asm/tasks/export-to-file`. Access: refer.
  */
-export class TasksExportToFile extends $kinds.KindObject<
-  "asm/tasks/export-to-file"
-> {
+export class TasksExportToFile
+  extends $kinds.KindObject<"asm/tasks/export-to-file"> {
   static readonly KIND: "asm/tasks/export-to-file";
   static readonly ACCESS: "refer";
 }
@@ -2001,9 +1862,8 @@ export class TasksGetVulnerabilityAssessmentSubscriptions
  *
  * Kind `asm/tasks/import-certificate`. Access: refer.
  */
-export class TasksImportCertificate extends $kinds.KindObject<
-  "asm/tasks/import-certificate"
-> {
+export class TasksImportCertificate
+  extends $kinds.KindObject<"asm/tasks/import-certificate"> {
   static readonly KIND: "asm/tasks/import-certificate";
   static readonly ACCESS: "refer";
 }
@@ -2013,9 +1873,8 @@ export class TasksImportCertificate extends $kinds.KindObject<
  *
  * Kind `asm/tasks/import-data-protection`. Access: refer.
  */
-export class TasksImportDataProtection extends $kinds.KindObject<
-  "asm/tasks/import-data-protection"
-> {
+export class TasksImportDataProtection
+  extends $kinds.KindObject<"asm/tasks/import-data-protection"> {
   static readonly KIND: "asm/tasks/import-data-protection";
   static readonly ACCESS: "refer";
 }
@@ -2025,9 +1884,8 @@ export class TasksImportDataProtection extends $kinds.KindObject<
  *
  * Kind `asm/tasks/import-open-api`. Access: refer.
  */
-export class TasksImportOpenApi extends $kinds.KindObject<
-  "asm/tasks/import-open-api"
-> {
+export class TasksImportOpenApi
+  extends $kinds.KindObject<"asm/tasks/import-open-api"> {
   static readonly KIND: "asm/tasks/import-open-api";
   static readonly ACCESS: "refer";
 }
@@ -2037,9 +1895,8 @@ export class TasksImportOpenApi extends $kinds.KindObject<
  *
  * Kind `asm/tasks/import-policy`. Access: refer.
  */
-export class TasksImportPolicy extends $kinds.KindObject<
-  "asm/tasks/import-policy"
-> {
+export class TasksImportPolicy
+  extends $kinds.KindObject<"asm/tasks/import-policy"> {
   static readonly KIND: "asm/tasks/import-policy";
   static readonly ACCESS: "refer";
 }
@@ -2049,9 +1906,8 @@ export class TasksImportPolicy extends $kinds.KindObject<
  *
  * Kind `asm/tasks/import-policy-template`. Access: refer.
  */
-export class TasksImportPolicyTemplate extends $kinds.KindObject<
-  "asm/tasks/import-policy-template"
-> {
+export class TasksImportPolicyTemplate
+  extends $kinds.KindObject<"asm/tasks/import-policy-template"> {
   static readonly KIND: "asm/tasks/import-policy-template";
   static readonly ACCESS: "refer";
 }
@@ -2061,9 +1917,8 @@ export class TasksImportPolicyTemplate extends $kinds.KindObject<
  *
  * Kind `asm/tasks/import-vulnerabilities`. Access: refer.
  */
-export class TasksImportVulnerabilities extends $kinds.KindObject<
-  "asm/tasks/import-vulnerabilities"
-> {
+export class TasksImportVulnerabilities
+  extends $kinds.KindObject<"asm/tasks/import-vulnerabilities"> {
   static readonly KIND: "asm/tasks/import-vulnerabilities";
   static readonly ACCESS: "refer";
 }
@@ -2073,9 +1928,8 @@ export class TasksImportVulnerabilities extends $kinds.KindObject<
  *
  * Kind `asm/tasks/initiate-vulnerability-assessment`. Access: refer.
  */
-export class TasksInitiateVulnerabilityAssessment extends $kinds.KindObject<
-  "asm/tasks/initiate-vulnerability-assessment"
-> {
+export class TasksInitiateVulnerabilityAssessment
+  extends $kinds.KindObject<"asm/tasks/initiate-vulnerability-assessment"> {
   static readonly KIND: "asm/tasks/initiate-vulnerability-assessment";
   static readonly ACCESS: "refer";
 }
@@ -2085,9 +1939,8 @@ export class TasksInitiateVulnerabilityAssessment extends $kinds.KindObject<
  *
  * Kind `asm/tasks/policy-diff`. Access: refer.
  */
-export class TasksPolicyDiff extends $kinds.KindObject<
-  "asm/tasks/policy-diff"
-> {
+export class TasksPolicyDiff
+  extends $kinds.KindObject<"asm/tasks/policy-diff"> {
   static readonly KIND: "asm/tasks/policy-diff";
   static readonly ACCESS: "refer";
 }
@@ -2097,9 +1950,8 @@ export class TasksPolicyDiff extends $kinds.KindObject<
  *
  * Kind `asm/tasks/policy-merge`. Access: refer.
  */
-export class TasksPolicyMerge extends $kinds.KindObject<
-  "asm/tasks/policy-merge"
-> {
+export class TasksPolicyMerge
+  extends $kinds.KindObject<"asm/tasks/policy-merge"> {
   static readonly KIND: "asm/tasks/policy-merge";
   static readonly ACCESS: "refer";
 }
@@ -2109,9 +1961,8 @@ export class TasksPolicyMerge extends $kinds.KindObject<
  *
  * Kind `asm/tasks/resolve-vulnerabilities`. Access: refer.
  */
-export class TasksResolveVulnerabilities extends $kinds.KindObject<
-  "asm/tasks/resolve-vulnerabilities"
-> {
+export class TasksResolveVulnerabilities
+  extends $kinds.KindObject<"asm/tasks/resolve-vulnerabilities"> {
   static readonly KIND: "asm/tasks/resolve-vulnerabilities";
   static readonly ACCESS: "refer";
 }
@@ -2121,9 +1972,8 @@ export class TasksResolveVulnerabilities extends $kinds.KindObject<
  *
  * Kind `asm/tasks/terminate-vulnerability-assessment`. Access: refer.
  */
-export class TasksTerminateVulnerabilityAssessment extends $kinds.KindObject<
-  "asm/tasks/terminate-vulnerability-assessment"
-> {
+export class TasksTerminateVulnerabilityAssessment
+  extends $kinds.KindObject<"asm/tasks/terminate-vulnerability-assessment"> {
   static readonly KIND: "asm/tasks/terminate-vulnerability-assessment";
   static readonly ACCESS: "refer";
 }
@@ -2133,9 +1983,8 @@ export class TasksTerminateVulnerabilityAssessment extends $kinds.KindObject<
  *
  * Kind `asm/tasks/update-enforcer`. Access: refer.
  */
-export class TasksUpdateEnforcer extends $kinds.KindObject<
-  "asm/tasks/update-enforcer"
-> {
+export class TasksUpdateEnforcer
+  extends $kinds.KindObject<"asm/tasks/update-enforcer"> {
   static readonly KIND: "asm/tasks/update-enforcer";
   static readonly ACCESS: "refer";
 }
@@ -2145,9 +1994,8 @@ export class TasksUpdateEnforcer extends $kinds.KindObject<
  *
  * Kind `asm/tasks/update-signatures`. Access: refer.
  */
-export class TasksUpdateSignatures extends $kinds.KindObject<
-  "asm/tasks/update-signatures"
-> {
+export class TasksUpdateSignatures
+  extends $kinds.KindObject<"asm/tasks/update-signatures"> {
   static readonly KIND: "asm/tasks/update-signatures";
   static readonly ACCESS: "refer";
 }
@@ -2157,9 +2005,8 @@ export class TasksUpdateSignatures extends $kinds.KindObject<
  *
  * Kind `asm/tasks/update-threat-campaigns`. Access: refer.
  */
-export class TasksUpdateThreatCampaigns extends $kinds.KindObject<
-  "asm/tasks/update-threat-campaigns"
-> {
+export class TasksUpdateThreatCampaigns
+  extends $kinds.KindObject<"asm/tasks/update-threat-campaigns"> {
   static readonly KIND: "asm/tasks/update-threat-campaigns";
   static readonly ACCESS: "refer";
 }
@@ -2169,9 +2016,8 @@ export class TasksUpdateThreatCampaigns extends $kinds.KindObject<
  *
  * Kind `asm/threat-campaign-statuses`. Access: refer.
  */
-export class ThreatCampaignStatuses extends $kinds.KindObject<
-  "asm/threat-campaign-statuses"
-> {
+export class ThreatCampaignStatuses
+  extends $kinds.KindObject<"asm/threat-campaign-statuses"> {
   static readonly KIND: "asm/threat-campaign-statuses";
   static readonly ACCESS: "refer";
 }
@@ -2181,9 +2027,7 @@ export class ThreatCampaignStatuses extends $kinds.KindObject<
  *
  * Kind `asm/threat-campaigns`. Access: refer.
  */
-export class ThreatCampaigns extends $kinds.KindObject<
-  "asm/threat-campaigns"
-> {
+export class ThreatCampaigns extends $kinds.KindObject<"asm/threat-campaigns"> {
   static readonly KIND: "asm/threat-campaigns";
   static readonly ACCESS: "refer";
 }
@@ -2193,9 +2037,7 @@ export class ThreatCampaigns extends $kinds.KindObject<
  *
  * Kind `asm/violations`. Access: refer.
  */
-export class Violations extends $kinds.KindObject<
-  "asm/violations"
-> {
+export class Violations extends $kinds.KindObject<"asm/violations"> {
   static readonly KIND: "asm/violations";
   static readonly ACCESS: "refer";
 }
@@ -2205,9 +2047,8 @@ export class Violations extends $kinds.KindObject<
  *
  * Kind `asm/virtual-server-profiles`. Access: refer.
  */
-export class VirtualServerProfiles extends $kinds.KindObject<
-  "asm/virtual-server-profiles"
-> {
+export class VirtualServerProfiles
+  extends $kinds.KindObject<"asm/virtual-server-profiles"> {
   static readonly KIND: "asm/virtual-server-profiles";
   static readonly ACCESS: "refer";
 }
@@ -2217,9 +2058,7 @@ export class VirtualServerProfiles extends $kinds.KindObject<
  *
  * Kind `asm/webapp-language`. Access: refer.
  */
-export class WebappLanguage extends $kinds.KindObject<
-  "asm/webapp-language"
-> {
+export class WebappLanguage extends $kinds.KindObject<"asm/webapp-language"> {
   static readonly KIND: "asm/webapp-language";
   static readonly ACCESS: "refer";
 }

@@ -109,7 +109,7 @@
             state {state text 1 clear_state {} {}}
         }
     }
-    ApplicationTemplateActions {
+    ApplicationTemplateAction {
         kind sys/application/template/actions access refer
         fields {
         }
@@ -287,7 +287,7 @@
             trusted_responders {trusted-responders text 1 clear_trusted_responders {} {}}
         }
     }
-    CryptoCertCertValidators {
+    CryptoCertCertValidator {
         kind sys/crypto/cert/cert-validators access refer
         fields {
         }
@@ -725,7 +725,7 @@
             bundle_certificates {bundle-certificates structure 0 clear_bundle_certificates {} {}}
         }
     }
-    FileApacheSslCertBundleCertificates {
+    FileApacheSslCertBundleCertificate {
         kind sys/file/apache-ssl-cert/bundle-certificates access refer
         fields {
         }
@@ -882,7 +882,7 @@
             fingerprint {fingerprint text 0 clear_fingerprint {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             system_path {system-path text 0 clear_system_path {} {}}
-            bundle_certificates {bundle-certificates parts 0 clear_bundle_certificates ::bigip::model::sys::FileSslCertBundleCertificates ::bigip::model::sys::FileSslCertBundleCertificatesEdit}
+            bundle_certificates {bundle-certificates parts 0 clear_bundle_certificates ::bigip::model::sys::FileSslCertBundleCertificate ::bigip::model::sys::FileSslCertBundleCertificateEdit}
             serial_number {serial-number text 0 clear_serial_number {} {}}
             subject_alternative_name {subject-alternative-name text 0 clear_subject_alternative_name {} {}}
             not_before {not-before integer 0 clear_not_before {} {}}
@@ -908,7 +908,7 @@
             cert_validators {cert-validators links 1 clear_cert_validators {} {}}
         }
     }
-    FileSslCertBundleCertificates {
+    FileSslCertBundleCertificate {
         kind sys/file/ssl-cert/bundle-certificates access manage
         fields {
             subject {subject text 0 clear_subject {} {}}
@@ -924,7 +924,7 @@
             public_key {public-key text 0 clear_public_key {} {}}
         }
     }
-    FileSslCertCertValidators {
+    FileSslCertCertValidator {
         kind sys/file/ssl-cert/cert-validators access refer
         fields {
         }
@@ -1044,7 +1044,7 @@
             bundle_certificates {bundle-certificates structure 0 clear_bundle_certificates {} {}}
         }
     }
-    FileSystemSslCertBundleCertificates {
+    FileSystemSslCertBundleCertificate {
         kind sys/file/system-ssl-cert/bundle-certificates access refer
         fields {
         }
@@ -1256,7 +1256,7 @@
             subscriptions {subscriptions structure 1 clear_subscriptions {} {}}
         }
     }
-    IcallHandlerPerpetualSubscriptions {
+    IcallHandlerPerpetualSubscription {
         kind sys/icall/handler/perpetual/subscriptions access refer
         fields {
         }
@@ -1271,7 +1271,7 @@
             subscriptions {subscriptions structure 1 clear_subscriptions {} {}}
         }
     }
-    IcallHandlerTriggeredSubscriptions {
+    IcallHandlerTriggeredSubscription {
         kind sys/icall/handler/triggered/subscriptions access refer
         fields {
         }
@@ -1500,7 +1500,7 @@
         fields {
         }
     }
-    LtcfgClassFields {
+    LtcfgClassField {
         kind sys/ltcfg-class/fields access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -1527,7 +1527,7 @@
         fields {
         }
     }
-    LtcfgInstanceFields {
+    LtcfgInstanceField {
         kind sys/ltcfg-instance/fields access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}

@@ -520,7 +520,7 @@ module BigIP
       # apm/aaa/oam/accessgates.
       #
       # Kind <tt>apm/aaa/oam/accessgates</tt>. Access: refer.
-      class AaaOamAccessgates < ::BigIP::Model::KindObject
+      class AaaOamAccessgate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1116,7 +1116,7 @@ module BigIP
       # apm/aaa/securid/config-files.
       #
       # Kind <tt>apm/aaa/securid/config-files</tt>. Access: refer.
-      class AaaSecuridConfigFiles < ::BigIP::Model::KindObject
+      class AaaSecuridConfigFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1437,7 +1437,7 @@ module BigIP
       # apm/ephemeral-auth/radius-auth/client/host-groups.
       #
       # Kind <tt>apm/ephemeral-auth/radius-auth/client/host-groups</tt>. Access: refer.
-      class EphemeralAuthRadiusAuthClientHostGroups < ::BigIP::Model::KindObject
+      class EphemeralAuthRadiusAuthClientHostGroup < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1453,7 +1453,7 @@ module BigIP
       # apm/ephemeral-auth/radius-auth/profile/clients.
       #
       # Kind <tt>apm/ephemeral-auth/radius-auth/profile/clients</tt>. Access: refer.
-      class EphemeralAuthRadiusAuthProfileClients < ::BigIP::Model::KindObject
+      class EphemeralAuthRadiusAuthProfileClient < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1675,7 +1675,7 @@ module BigIP
       # apm/oauth/jwt-config/allowed-keys.
       #
       # Kind <tt>apm/oauth/jwt-config/allowed-keys</tt>. Access: refer.
-      class OauthJwtConfigAllowedKeys < ::BigIP::Model::KindObject
+      class OauthJwtConfigAllowedKey < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1683,7 +1683,7 @@ module BigIP
       # apm/oauth/jwt-config/blocked-keys.
       #
       # Kind <tt>apm/oauth/jwt-config/blocked-keys</tt>. Access: refer.
-      class OauthJwtConfigBlockedKeys < ::BigIP::Model::KindObject
+      class OauthJwtConfigBlockedKey < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1699,7 +1699,7 @@ module BigIP
       # apm/oauth/jwt-provider-list/providers.
       #
       # Kind <tt>apm/oauth/jwt-provider-list/providers</tt>. Access: refer.
-      class OauthJwtProviderListProviders < ::BigIP::Model::KindObject
+      class OauthJwtProviderListProvider < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1807,7 +1807,7 @@ module BigIP
       # apm/oauth/oauth-client-app/id-token-claims.
       #
       # Kind <tt>apm/oauth/oauth-client-app/id-token-claims</tt>. Access: refer.
-      class OauthOauthClientAppIdTokenClaims < ::BigIP::Model::KindObject
+      class OauthOauthClientAppIdTokenClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1815,7 +1815,7 @@ module BigIP
       # apm/oauth/oauth-client-app/jwt-access-token-claims.
       #
       # Kind <tt>apm/oauth/oauth-client-app/jwt-access-token-claims</tt>. Access: refer.
-      class OauthOauthClientAppJwtAccessTokenClaims < ::BigIP::Model::KindObject
+      class OauthOauthClientAppJwtAccessTokenClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1823,7 +1823,7 @@ module BigIP
       # apm/oauth/oauth-client-app/scopes.
       #
       # Kind <tt>apm/oauth/oauth-client-app/scopes</tt>. Access: refer.
-      class OauthOauthClientAppScopes < ::BigIP::Model::KindObject
+      class OauthOauthClientAppScope < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -1831,7 +1831,7 @@ module BigIP
       # apm/oauth/oauth-client-app/userinfo-claims.
       #
       # Kind <tt>apm/oauth/oauth-client-app/userinfo-claims</tt>. Access: refer.
-      class OauthOauthClientAppUserinfoClaims < ::BigIP::Model::KindObject
+      class OauthOauthClientAppUserinfoClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2897,7 +2897,7 @@ module BigIP
       # apm/policy/agent/endpoint-check-software/items.
       #
       # Kind <tt>apm/policy/agent/endpoint-check-software/items</tt>. Access: refer.
-      class PolicyAgentEndpointCheckSoftwareItems < ::BigIP::Model::KindObject
+      class PolicyAgentEndpointCheckSoftwareItem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -3902,7 +3902,7 @@ module BigIP
       # apm/policy/customization-group/templates.
       #
       # Kind <tt>apm/policy/customization-group/templates</tt>. Access: refer.
-      class PolicyCustomizationGroupTemplates < ::BigIP::Model::KindObject
+      class PolicyCustomizationGroupTemplate < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4597,7 +4597,7 @@ module BigIP
       # apm/profile/access/domain-groups.
       #
       # Kind <tt>apm/profile/access/domain-groups</tt>. Access: refer.
-      class ProfileAccessDomainGroups < ::BigIP::Model::KindObject
+      class ProfileAccessDomainGroup < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4837,7 +4837,7 @@ module BigIP
       # apm/profile/oauth/client-apps.
       #
       # Kind <tt>apm/profile/oauth/client-apps</tt>. Access: refer.
-      class ProfileOauthClientApps < ::BigIP::Model::KindObject
+      class ProfileOauthClientApp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4845,7 +4845,7 @@ module BigIP
       # apm/profile/oauth/dynamic-client-scopes.
       #
       # Kind <tt>apm/profile/oauth/dynamic-client-scopes</tt>. Access: refer.
-      class ProfileOauthDynamicClientScopes < ::BigIP::Model::KindObject
+      class ProfileOauthDynamicClientScope < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4853,7 +4853,7 @@ module BigIP
       # apm/profile/oauth/iat-client-apps.
       #
       # Kind <tt>apm/profile/oauth/iat-client-apps</tt>. Access: refer.
-      class ProfileOauthIatClientApps < ::BigIP::Model::KindObject
+      class ProfileOauthIatClientApp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4861,7 +4861,7 @@ module BigIP
       # apm/profile/oauth/id-token-claims.
       #
       # Kind <tt>apm/profile/oauth/id-token-claims</tt>. Access: refer.
-      class ProfileOauthIdTokenClaims < ::BigIP::Model::KindObject
+      class ProfileOauthIdTokenClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4869,7 +4869,7 @@ module BigIP
       # apm/profile/oauth/jwt-access-token-claims.
       #
       # Kind <tt>apm/profile/oauth/jwt-access-token-claims</tt>. Access: refer.
-      class ProfileOauthJwtAccessTokenClaims < ::BigIP::Model::KindObject
+      class ProfileOauthJwtAccessTokenClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4877,7 +4877,7 @@ module BigIP
       # apm/profile/oauth/resource-servers.
       #
       # Kind <tt>apm/profile/oauth/resource-servers</tt>. Access: refer.
-      class ProfileOauthResourceServers < ::BigIP::Model::KindObject
+      class ProfileOauthResourceServer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4885,7 +4885,7 @@ module BigIP
       # apm/profile/oauth/rotation-keys.
       #
       # Kind <tt>apm/profile/oauth/rotation-keys</tt>. Access: refer.
-      class ProfileOauthRotationKeys < ::BigIP::Model::KindObject
+      class ProfileOauthRotationKey < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -4893,7 +4893,7 @@ module BigIP
       # apm/profile/oauth/userinfo-claims.
       #
       # Kind <tt>apm/profile/oauth/userinfo-claims</tt>. Access: refer.
-      class ProfileOauthUserinfoClaims < ::BigIP::Model::KindObject
+      class ProfileOauthUserinfoClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -5153,7 +5153,7 @@ module BigIP
       # apm/resource/app-tunnel/apps.
       #
       # Kind <tt>apm/resource/app-tunnel/apps</tt>. Access: refer.
-      class ResourceAppTunnelApps < ::BigIP::Model::KindObject
+      class ResourceAppTunnelApp < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -5219,7 +5219,7 @@ module BigIP
       # apm/resource/client-traffic-classifier/entries.
       #
       # Kind <tt>apm/resource/client-traffic-classifier/entries</tt>. Access: refer.
-      class ResourceClientTrafficClassifierEntries < ::BigIP::Model::KindObject
+      class ResourceClientTrafficClassifierEntry < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -5574,7 +5574,7 @@ module BigIP
       # apm/resource/portal-access/items.
       #
       # Kind <tt>apm/resource/portal-access/items</tt>. Access: refer.
-      class ResourcePortalAccessItems < ::BigIP::Model::KindObject
+      class ResourcePortalAccessItem < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -5920,7 +5920,7 @@ module BigIP
       # apm/resource/sandbox/files.
       #
       # Kind <tt>apm/resource/sandbox/files</tt>. Access: refer.
-      class ResourceSandboxFiles < ::BigIP::Model::KindObject
+      class ResourceSandboxFile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -6122,7 +6122,7 @@ module BigIP
       # apm/saml/attribute-consuming-service/attributes.
       #
       # Kind <tt>apm/saml/attribute-consuming-service/attributes</tt>. Access: refer.
-      class SamlAttributeConsumingServiceAttributes < ::BigIP::Model::KindObject
+      class SamlAttributeConsumingServiceAttribute < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -6278,7 +6278,7 @@ module BigIP
       # apm/sso/form-basedv2/forms.
       #
       # Kind <tt>apm/sso/form-basedv2/forms</tt>. Access: refer.
-      class SsoFormBasedv2Forms < ::BigIP::Model::KindObject
+      class SsoFormBasedv2Form < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -6447,7 +6447,7 @@ module BigIP
       # apm/sso/oauth-bearer/jwt-access-token-claims.
       #
       # Kind <tt>apm/sso/oauth-bearer/jwt-access-token-claims</tt>. Access: refer.
-      class SsoOauthBearerJwtAccessTokenClaims < ::BigIP::Model::KindObject
+      class SsoOauthBearerJwtAccessTokenClaim < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -6584,7 +6584,7 @@ module BigIP
       # apm/sso/saml-sp-automation/metadata-urls.
       #
       # Kind <tt>apm/sso/saml-sp-automation/metadata-urls</tt>. Access: refer.
-      class SsoSamlSpAutomationMetadataUrls < ::BigIP::Model::KindObject
+      class SsoSamlSpAutomationMetadataUrl < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end

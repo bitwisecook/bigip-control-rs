@@ -16,9 +16,7 @@ import type * as $ltm from "./ltm.mjs";
  *
  * Kind `apm`. Access: refer.
  */
-export class Apm extends $kinds.KindObject<
-  "apm"
-> {
+export class Apm extends $kinds.KindObject<"apm"> {
   static readonly KIND: "apm";
   static readonly ACCESS: "refer";
 }
@@ -28,9 +26,8 @@ export class Apm extends $kinds.KindObject<
  *
  * Kind `apm/aaa/active-directory`. Access: read.
  */
-export class AaaActiveDirectory extends $kinds.KindObject<
-  "apm/aaa/active-directory"
-> {
+export class AaaActiveDirectory
+  extends $kinds.KindObject<"apm/aaa/active-directory"> {
   static readonly KIND: "apm/aaa/active-directory";
   static readonly ACCESS: "read";
   /**
@@ -76,9 +73,8 @@ export class AaaActiveDirectory extends $kinds.KindObject<
  *
  * Kind `apm/aaa/active-directory-trusted-domains`. Access: read.
  */
-export class AaaActiveDirectoryTrustedDomains extends $kinds.KindObject<
-  "apm/aaa/active-directory-trusted-domains"
-> {
+export class AaaActiveDirectoryTrustedDomains
+  extends $kinds.KindObject<"apm/aaa/active-directory-trusted-domains"> {
   static readonly KIND: "apm/aaa/active-directory-trusted-domains";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -98,9 +94,7 @@ export class AaaActiveDirectoryTrustedDomains extends $kinds.KindObject<
  *
  * Kind `apm/aaa/crldp`. Access: read.
  */
-export class AaaCrldp extends $kinds.KindObject<
-  "apm/aaa/crldp"
-> {
+export class AaaCrldp extends $kinds.KindObject<"apm/aaa/crldp"> {
   static readonly KIND: "apm/aaa/crldp";
   static readonly ACCESS: "read";
   /** address. */
@@ -142,9 +136,8 @@ export class AaaCrldp extends $kinds.KindObject<
  *
  * Kind `apm/aaa/endpoint-management-system`. Access: read.
  */
-export class AaaEndpointManagementSystem extends $kinds.KindObject<
-  "apm/aaa/endpoint-management-system"
-> {
+export class AaaEndpointManagementSystem
+  extends $kinds.KindObject<"apm/aaa/endpoint-management-system"> {
   static readonly KIND: "apm/aaa/endpoint-management-system";
   static readonly ACCESS: "read";
   /** access-key. */
@@ -200,9 +193,8 @@ export class AaaEndpointManagementSystem extends $kinds.KindObject<
  *
  * Kind `apm/aaa/f5-mfa-configuration`. Access: refer.
  */
-export class AaaF5MfaConfiguration extends $kinds.KindObject<
-  "apm/aaa/f5-mfa-configuration"
-> {
+export class AaaF5MfaConfiguration
+  extends $kinds.KindObject<"apm/aaa/f5-mfa-configuration"> {
   static readonly KIND: "apm/aaa/f5-mfa-configuration";
   static readonly ACCESS: "refer";
 }
@@ -212,9 +204,8 @@ export class AaaF5MfaConfiguration extends $kinds.KindObject<
  *
  * Kind `apm/aaa/f5-service-connector`. Access: refer.
  */
-export class AaaF5ServiceConnector extends $kinds.KindObject<
-  "apm/aaa/f5-service-connector"
-> {
+export class AaaF5ServiceConnector
+  extends $kinds.KindObject<"apm/aaa/f5-service-connector"> {
   static readonly KIND: "apm/aaa/f5-service-connector";
   static readonly ACCESS: "refer";
 }
@@ -224,9 +215,7 @@ export class AaaF5ServiceConnector extends $kinds.KindObject<
  *
  * Kind `apm/aaa/http`. Access: read.
  */
-export class AaaHttp extends $kinds.KindObject<
-  "apm/aaa/http"
-> {
+export class AaaHttp extends $kinds.KindObject<"apm/aaa/http"> {
   static readonly KIND: "apm/aaa/http";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -272,9 +261,8 @@ export class AaaHttp extends $kinds.KindObject<
  *
  * Kind `apm/aaa/http-connector-request`. Access: refer.
  */
-export class AaaHttpConnectorRequest extends $kinds.KindObject<
-  "apm/aaa/http-connector-request"
-> {
+export class AaaHttpConnectorRequest
+  extends $kinds.KindObject<"apm/aaa/http-connector-request"> {
   static readonly KIND: "apm/aaa/http-connector-request";
   static readonly ACCESS: "refer";
 }
@@ -284,9 +272,8 @@ export class AaaHttpConnectorRequest extends $kinds.KindObject<
  *
  * Kind `apm/aaa/http-connector-transport`. Access: refer.
  */
-export class AaaHttpConnectorTransport extends $kinds.KindObject<
-  "apm/aaa/http-connector-transport"
-> {
+export class AaaHttpConnectorTransport
+  extends $kinds.KindObject<"apm/aaa/http-connector-transport"> {
   static readonly KIND: "apm/aaa/http-connector-transport";
   static readonly ACCESS: "refer";
 }
@@ -296,9 +283,7 @@ export class AaaHttpConnectorTransport extends $kinds.KindObject<
  *
  * Kind `apm/aaa/kerberos`. Access: read.
  */
-export class AaaKerberos extends $kinds.KindObject<
-  "apm/aaa/kerberos"
-> {
+export class AaaKerberos extends $kinds.KindObject<"apm/aaa/kerberos"> {
   static readonly KIND: "apm/aaa/kerberos";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -320,9 +305,8 @@ export class AaaKerberos extends $kinds.KindObject<
  *
  * Kind `apm/aaa/kerberos-keytab-file`. Access: read.
  */
-export class AaaKerberosKeytabFile extends $kinds.KindObject<
-  "apm/aaa/kerberos-keytab-file"
-> {
+export class AaaKerberosKeytabFile
+  extends $kinds.KindObject<"apm/aaa/kerberos-keytab-file"> {
   static readonly KIND: "apm/aaa/kerberos-keytab-file";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -360,9 +344,7 @@ export class AaaKerberosKeytabFile extends $kinds.KindObject<
  *
  * Kind `apm/aaa/ldap`. Access: read.
  */
-export class AaaLdap extends $kinds.KindObject<
-  "apm/aaa/ldap"
-> {
+export class AaaLdap extends $kinds.KindObject<"apm/aaa/ldap"> {
   static readonly KIND: "apm/aaa/ldap";
   static readonly ACCESS: "read";
   /** address. */
@@ -408,9 +390,7 @@ export class AaaLdap extends $kinds.KindObject<
  *
  * Kind `apm/aaa/localdb`. Access: read.
  */
-export class AaaLocaldb extends $kinds.KindObject<
-  "apm/aaa/localdb"
-> {
+export class AaaLocaldb extends $kinds.KindObject<"apm/aaa/localdb"> {
   static readonly KIND: "apm/aaa/localdb";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -430,9 +410,7 @@ export class AaaLocaldb extends $kinds.KindObject<
  *
  * Kind `apm/aaa/oam`. Access: read.
  */
-export class AaaOam extends $kinds.KindObject<
-  "apm/aaa/oam"
-> {
+export class AaaOam extends $kinds.KindObject<"apm/aaa/oam"> {
   static readonly KIND: "apm/aaa/oam";
   static readonly ACCESS: "read";
   /** access-server-hostname. */
@@ -488,9 +466,8 @@ export class AaaOam extends $kinds.KindObject<
  *
  * Kind `apm/aaa/oam/accessgates`. Access: refer.
  */
-export class AaaOamAccessgates extends $kinds.KindObject<
-  "apm/aaa/oam/accessgates"
-> {
+export class AaaOamAccessgate
+  extends $kinds.KindObject<"apm/aaa/oam/accessgates"> {
   static readonly KIND: "apm/aaa/oam/accessgates";
   static readonly ACCESS: "refer";
 }
@@ -500,9 +477,8 @@ export class AaaOamAccessgates extends $kinds.KindObject<
  *
  * Kind `apm/aaa/oauth-provider`. Access: read.
  */
-export class AaaOauthProvider extends $kinds.KindObject<
-  "apm/aaa/oauth-provider"
-> {
+export class AaaOauthProvider
+  extends $kinds.KindObject<"apm/aaa/oauth-provider"> {
   static readonly KIND: "apm/aaa/oauth-provider";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -526,9 +502,8 @@ export class AaaOauthProvider extends $kinds.KindObject<
  *
  * Kind `apm/aaa/oauth-request`. Access: read.
  */
-export class AaaOauthRequest extends $kinds.KindObject<
-  "apm/aaa/oauth-request"
-> {
+export class AaaOauthRequest
+  extends $kinds.KindObject<"apm/aaa/oauth-request"> {
   static readonly KIND: "apm/aaa/oauth-request";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -550,9 +525,7 @@ export class AaaOauthRequest extends $kinds.KindObject<
  *
  * Kind `apm/aaa/oauth-server`. Access: read.
  */
-export class AaaOauthServer extends $kinds.KindObject<
-  "apm/aaa/oauth-server"
-> {
+export class AaaOauthServer extends $kinds.KindObject<"apm/aaa/oauth-server"> {
   static readonly KIND: "apm/aaa/oauth-server";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -596,9 +569,7 @@ export class AaaOauthServer extends $kinds.KindObject<
  *
  * Kind `apm/aaa/ocsp`. Access: read.
  */
-export class AaaOcsp extends $kinds.KindObject<
-  "apm/aaa/ocsp"
-> {
+export class AaaOcsp extends $kinds.KindObject<"apm/aaa/ocsp"> {
   static readonly KIND: "apm/aaa/ocsp";
   static readonly ACCESS: "read";
   /** allow-certs. Default: `true`. */
@@ -668,9 +639,8 @@ export class AaaOcsp extends $kinds.KindObject<
  *
  * Kind `apm/aaa/okta-connector`. Access: refer.
  */
-export class AaaOktaConnector extends $kinds.KindObject<
-  "apm/aaa/okta-connector"
-> {
+export class AaaOktaConnector
+  extends $kinds.KindObject<"apm/aaa/okta-connector"> {
   static readonly KIND: "apm/aaa/okta-connector";
   static readonly ACCESS: "refer";
 }
@@ -680,9 +650,8 @@ export class AaaOktaConnector extends $kinds.KindObject<
  *
  * Kind `apm/aaa/ping-access-properties-file`. Access: read.
  */
-export class AaaPingAccessPropertiesFile extends $kinds.KindObject<
-  "apm/aaa/ping-access-properties-file"
-> {
+export class AaaPingAccessPropertiesFile
+  extends $kinds.KindObject<"apm/aaa/ping-access-properties-file"> {
   static readonly KIND: "apm/aaa/ping-access-properties-file";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -720,9 +689,7 @@ export class AaaPingAccessPropertiesFile extends $kinds.KindObject<
  *
  * Kind `apm/aaa/radius`. Access: read.
  */
-export class AaaRadius extends $kinds.KindObject<
-  "apm/aaa/radius"
-> {
+export class AaaRadius extends $kinds.KindObject<"apm/aaa/radius"> {
   static readonly KIND: "apm/aaa/radius";
   static readonly ACCESS: "read";
   /** acct-port. Default: `1813`. */
@@ -772,9 +739,7 @@ export class AaaRadius extends $kinds.KindObject<
  *
  * Kind `apm/aaa/rsa-aa`. Access: read.
  */
-export class AaaRsaAa extends $kinds.KindObject<
-  "apm/aaa/rsa-aa"
-> {
+export class AaaRsaAa extends $kinds.KindObject<"apm/aaa/rsa-aa"> {
   static readonly KIND: "apm/aaa/rsa-aa";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -802,9 +767,7 @@ export class AaaRsaAa extends $kinds.KindObject<
  *
  * Kind `apm/aaa/saml`. Access: read.
  */
-export class AaaSaml extends $kinds.KindObject<
-  "apm/aaa/saml"
-> {
+export class AaaSaml extends $kinds.KindObject<"apm/aaa/saml"> {
   static readonly KIND: "apm/aaa/saml";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -870,9 +833,8 @@ export class AaaSaml extends $kinds.KindObject<
  *
  * Kind `apm/aaa/saml-idp-automation`. Access: read.
  */
-export class AaaSamlIdpAutomation extends $kinds.KindObject<
-  "apm/aaa/saml-idp-automation"
-> {
+export class AaaSamlIdpAutomation
+  extends $kinds.KindObject<"apm/aaa/saml-idp-automation"> {
   static readonly KIND: "apm/aaa/saml-idp-automation";
   static readonly ACCESS: "read";
   /** aaa-saml-server. */
@@ -900,9 +862,8 @@ export class AaaSamlIdpAutomation extends $kinds.KindObject<
  *
  * Kind `apm/aaa/saml-idp-connector`. Access: read.
  */
-export class AaaSamlIdpConnector extends $kinds.KindObject<
-  "apm/aaa/saml-idp-connector"
-> {
+export class AaaSamlIdpConnector
+  extends $kinds.KindObject<"apm/aaa/saml-idp-connector"> {
   static readonly KIND: "apm/aaa/saml-idp-connector";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -972,9 +933,7 @@ export class AaaSamlIdpConnector extends $kinds.KindObject<
  *
  * Kind `apm/aaa/securid`. Access: read.
  */
-export class AaaSecurid extends $kinds.KindObject<
-  "apm/aaa/securid"
-> {
+export class AaaSecurid extends $kinds.KindObject<"apm/aaa/securid"> {
   static readonly KIND: "apm/aaa/securid";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -996,9 +955,8 @@ export class AaaSecurid extends $kinds.KindObject<
  *
  * Kind `apm/aaa/securid/config-files`. Access: refer.
  */
-export class AaaSecuridConfigFiles extends $kinds.KindObject<
-  "apm/aaa/securid/config-files"
-> {
+export class AaaSecuridConfigFile
+  extends $kinds.KindObject<"apm/aaa/securid/config-files"> {
   static readonly KIND: "apm/aaa/securid/config-files";
   static readonly ACCESS: "refer";
 }
@@ -1008,9 +966,7 @@ export class AaaSecuridConfigFiles extends $kinds.KindObject<
  *
  * Kind `apm/aaa/tacacsplus`. Access: read.
  */
-export class AaaTacacsplus extends $kinds.KindObject<
-  "apm/aaa/tacacsplus"
-> {
+export class AaaTacacsplus extends $kinds.KindObject<"apm/aaa/tacacsplus"> {
   static readonly KIND: "apm/aaa/tacacsplus";
   static readonly ACCESS: "read";
   /** address. */
@@ -1054,9 +1010,7 @@ export class AaaTacacsplus extends $kinds.KindObject<
  *
  * Kind `apm/access-info`. Access: read.
  */
-export class AccessInfo extends $kinds.KindObject<
-  "apm/access-info"
-> {
+export class AccessInfo extends $kinds.KindObject<"apm/access-info"> {
   static readonly KIND: "apm/access-info";
   static readonly ACCESS: "read";
   /** client-ip. The device sets it. */
@@ -1070,9 +1024,7 @@ export class AccessInfo extends $kinds.KindObject<
  *
  * Kind `apm/acl`. Access: read.
  */
-export class Acl extends $kinds.KindObject<
-  "apm/acl"
-> {
+export class Acl extends $kinds.KindObject<"apm/acl"> {
   static readonly KIND: "apm/acl";
   static readonly ACCESS: "read";
   /** acl-order. Default: `0`. */
@@ -1098,9 +1050,7 @@ export class Acl extends $kinds.KindObject<
  *
  * Kind `apm/apm-avr-config`. Access: read.
  */
-export class ApmAvrConfig extends $kinds.KindObject<
-  "apm/apm-avr-config"
-> {
+export class ApmAvrConfig extends $kinds.KindObject<"apm/apm-avr-config"> {
   static readonly KIND: "apm/apm-avr-config";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1118,9 +1068,7 @@ export class ApmAvrConfig extends $kinds.KindObject<
  *
  * Kind `apm/application`. Access: read.
  */
-export class Application extends $kinds.KindObject<
-  "apm/application"
-> {
+export class Application extends $kinds.KindObject<"apm/application"> {
   static readonly KIND: "apm/application";
   static readonly ACCESS: "read";
   /** app-family. */
@@ -1144,9 +1092,8 @@ export class Application extends $kinds.KindObject<
  *
  * Kind `apm/application-family`. Access: read.
  */
-export class ApplicationFamily extends $kinds.KindObject<
-  "apm/application-family"
-> {
+export class ApplicationFamily
+  extends $kinds.KindObject<"apm/application-family"> {
   static readonly KIND: "apm/application-family";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1164,9 +1111,8 @@ export class ApplicationFamily extends $kinds.KindObject<
  *
  * Kind `apm/application-filter`. Access: read.
  */
-export class ApplicationFilter extends $kinds.KindObject<
-  "apm/application-filter"
-> {
+export class ApplicationFilter
+  extends $kinds.KindObject<"apm/application-filter"> {
   static readonly KIND: "apm/application-filter";
   static readonly ACCESS: "read";
   /** allowed-applications. */
@@ -1190,9 +1136,7 @@ export class ApplicationFilter extends $kinds.KindObject<
  *
  * Kind `apm/client-packaging`. Access: read.
  */
-export class ClientPackaging extends $kinds.KindObject<
-  "apm/client-packaging"
-> {
+export class ClientPackaging extends $kinds.KindObject<"apm/client-packaging"> {
   static readonly KIND: "apm/client-packaging";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1206,9 +1150,7 @@ export class ClientPackaging extends $kinds.KindObject<
  *
  * Kind `apm/client/image`. Access: refer.
  */
-export class ClientImage extends $kinds.KindObject<
-  "apm/client/image"
-> {
+export class ClientImage extends $kinds.KindObject<"apm/client/image"> {
   static readonly KIND: "apm/client/image";
   static readonly ACCESS: "refer";
 }
@@ -1218,9 +1160,8 @@ export class ClientImage extends $kinds.KindObject<
  *
  * Kind `apm/configuration/captcha`. Access: read.
  */
-export class ConfigurationCaptcha extends $kinds.KindObject<
-  "apm/configuration/captcha"
-> {
+export class ConfigurationCaptcha
+  extends $kinds.KindObject<"apm/configuration/captcha"> {
   static readonly KIND: "apm/configuration/captcha";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1274,9 +1215,8 @@ export class ConfigurationCaptcha extends $kinds.KindObject<
  *
  * Kind `apm/ephemeral-auth/access-config`. Access: refer.
  */
-export class EphemeralAuthAccessConfig extends $kinds.KindObject<
-  "apm/ephemeral-auth/access-config"
-> {
+export class EphemeralAuthAccessConfig
+  extends $kinds.KindObject<"apm/ephemeral-auth/access-config"> {
   static readonly KIND: "apm/ephemeral-auth/access-config";
   static readonly ACCESS: "refer";
 }
@@ -1286,9 +1226,8 @@ export class EphemeralAuthAccessConfig extends $kinds.KindObject<
  *
  * Kind `apm/ephemeral-auth/auth-config`. Access: refer.
  */
-export class EphemeralAuthAuthConfig extends $kinds.KindObject<
-  "apm/ephemeral-auth/auth-config"
-> {
+export class EphemeralAuthAuthConfig
+  extends $kinds.KindObject<"apm/ephemeral-auth/auth-config"> {
   static readonly KIND: "apm/ephemeral-auth/auth-config";
   static readonly ACCESS: "refer";
 }
@@ -1298,9 +1237,8 @@ export class EphemeralAuthAuthConfig extends $kinds.KindObject<
  *
  * Kind `apm/ephemeral-auth/ldap-auth/profile`. Access: refer.
  */
-export class EphemeralAuthLdapAuthProfile extends $kinds.KindObject<
-  "apm/ephemeral-auth/ldap-auth/profile"
-> {
+export class EphemeralAuthLdapAuthProfile
+  extends $kinds.KindObject<"apm/ephemeral-auth/ldap-auth/profile"> {
   static readonly KIND: "apm/ephemeral-auth/ldap-auth/profile";
   static readonly ACCESS: "refer";
 }
@@ -1310,9 +1248,8 @@ export class EphemeralAuthLdapAuthProfile extends $kinds.KindObject<
  *
  * Kind `apm/ephemeral-auth/radius-auth/client`. Access: refer.
  */
-export class EphemeralAuthRadiusAuthClient extends $kinds.KindObject<
-  "apm/ephemeral-auth/radius-auth/client"
-> {
+export class EphemeralAuthRadiusAuthClient
+  extends $kinds.KindObject<"apm/ephemeral-auth/radius-auth/client"> {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/client";
   static readonly ACCESS: "refer";
 }
@@ -1322,7 +1259,7 @@ export class EphemeralAuthRadiusAuthClient extends $kinds.KindObject<
  *
  * Kind `apm/ephemeral-auth/radius-auth/client/host-groups`. Access: refer.
  */
-export class EphemeralAuthRadiusAuthClientHostGroups extends $kinds.KindObject<
+export class EphemeralAuthRadiusAuthClientHostGroup extends $kinds.KindObject<
   "apm/ephemeral-auth/radius-auth/client/host-groups"
 > {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/client/host-groups";
@@ -1334,9 +1271,8 @@ export class EphemeralAuthRadiusAuthClientHostGroups extends $kinds.KindObject<
  *
  * Kind `apm/ephemeral-auth/radius-auth/profile`. Access: refer.
  */
-export class EphemeralAuthRadiusAuthProfile extends $kinds.KindObject<
-  "apm/ephemeral-auth/radius-auth/profile"
-> {
+export class EphemeralAuthRadiusAuthProfile
+  extends $kinds.KindObject<"apm/ephemeral-auth/radius-auth/profile"> {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/profile";
   static readonly ACCESS: "refer";
 }
@@ -1346,9 +1282,8 @@ export class EphemeralAuthRadiusAuthProfile extends $kinds.KindObject<
  *
  * Kind `apm/ephemeral-auth/radius-auth/profile/clients`. Access: refer.
  */
-export class EphemeralAuthRadiusAuthProfileClients extends $kinds.KindObject<
-  "apm/ephemeral-auth/radius-auth/profile/clients"
-> {
+export class EphemeralAuthRadiusAuthProfileClient
+  extends $kinds.KindObject<"apm/ephemeral-auth/radius-auth/profile/clients"> {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/profile/clients";
   static readonly ACCESS: "refer";
 }
@@ -1358,9 +1293,8 @@ export class EphemeralAuthRadiusAuthProfileClients extends $kinds.KindObject<
  *
  * Kind `apm/ephemeral-auth/ssh-security-config`. Access: refer.
  */
-export class EphemeralAuthSshSecurityConfig extends $kinds.KindObject<
-  "apm/ephemeral-auth/ssh-security-config"
-> {
+export class EphemeralAuthSshSecurityConfig
+  extends $kinds.KindObject<"apm/ephemeral-auth/ssh-security-config"> {
   static readonly KIND: "apm/ephemeral-auth/ssh-security-config";
   static readonly ACCESS: "refer";
 }
@@ -1370,9 +1304,8 @@ export class EphemeralAuthSshSecurityConfig extends $kinds.KindObject<
  *
  * Kind `apm/epsec/epsec-package`. Access: read.
  */
-export class EpsecEpsecPackage extends $kinds.KindObject<
-  "apm/epsec/epsec-package"
-> {
+export class EpsecEpsecPackage
+  extends $kinds.KindObject<"apm/epsec/epsec-package"> {
   static readonly KIND: "apm/epsec/epsec-package";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1414,9 +1347,8 @@ export class EpsecEpsecPackage extends $kinds.KindObject<
  *
  * Kind `apm/epsec/software-status`. Access: read.
  */
-export class EpsecSoftwareStatus extends $kinds.KindObject<
-  "apm/epsec/software-status"
-> {
+export class EpsecSoftwareStatus
+  extends $kinds.KindObject<"apm/epsec/software-status"> {
   static readonly KIND: "apm/epsec/software-status";
   static readonly ACCESS: "read";
   /** tm-partition. */
@@ -1428,9 +1360,8 @@ export class EpsecSoftwareStatus extends $kinds.KindObject<
  *
  * Kind `apm/kerberos/kerberos-auth`. Access: refer.
  */
-export class KerberosKerberosAuth extends $kinds.KindObject<
-  "apm/kerberos/kerberos-auth"
-> {
+export class KerberosKerberosAuth
+  extends $kinds.KindObject<"apm/kerberos/kerberos-auth"> {
   static readonly KIND: "apm/kerberos/kerberos-auth";
   static readonly ACCESS: "refer";
 }
@@ -1440,9 +1371,7 @@ export class KerberosKerberosAuth extends $kinds.KindObject<
  *
  * Kind `apm/license`. Access: refer.
  */
-export class License extends $kinds.KindObject<
-  "apm/license"
-> {
+export class License extends $kinds.KindObject<"apm/license"> {
   static readonly KIND: "apm/license";
   static readonly ACCESS: "refer";
 }
@@ -1452,9 +1381,7 @@ export class License extends $kinds.KindObject<
  *
  * Kind `apm/log-setting`. Access: read.
  */
-export class LogSetting extends $kinds.KindObject<
-  "apm/log-setting"
-> {
+export class LogSetting extends $kinds.KindObject<"apm/log-setting"> {
   static readonly KIND: "apm/log-setting";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1470,9 +1397,8 @@ export class LogSetting extends $kinds.KindObject<
  *
  * Kind `apm/ntlm/machine-account`. Access: read.
  */
-export class NtlmMachineAccount extends $kinds.KindObject<
-  "apm/ntlm/machine-account"
-> {
+export class NtlmMachineAccount
+  extends $kinds.KindObject<"apm/ntlm/machine-account"> {
   static readonly KIND: "apm/ntlm/machine-account";
   static readonly ACCESS: "read";
   /** action. Default: `noop`. */
@@ -1512,9 +1438,7 @@ export class NtlmMachineAccount extends $kinds.KindObject<
  *
  * Kind `apm/ntlm/ntlm-auth`. Access: read.
  */
-export class NtlmNtlmAuth extends $kinds.KindObject<
-  "apm/ntlm/ntlm-auth"
-> {
+export class NtlmNtlmAuth extends $kinds.KindObject<"apm/ntlm/ntlm-auth"> {
   static readonly KIND: "apm/ntlm/ntlm-auth";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1534,9 +1458,8 @@ export class NtlmNtlmAuth extends $kinds.KindObject<
  *
  * Kind `apm/oauth/db-instance`. Access: read.
  */
-export class OauthDbInstance extends $kinds.KindObject<
-  "apm/oauth/db-instance"
-> {
+export class OauthDbInstance
+  extends $kinds.KindObject<"apm/oauth/db-instance"> {
   static readonly KIND: "apm/oauth/db-instance";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1558,9 +1481,7 @@ export class OauthDbInstance extends $kinds.KindObject<
  *
  * Kind `apm/oauth/jwk-config`. Access: refer.
  */
-export class OauthJwkConfig extends $kinds.KindObject<
-  "apm/oauth/jwk-config"
-> {
+export class OauthJwkConfig extends $kinds.KindObject<"apm/oauth/jwk-config"> {
   static readonly KIND: "apm/oauth/jwk-config";
   static readonly ACCESS: "refer";
 }
@@ -1570,9 +1491,7 @@ export class OauthJwkConfig extends $kinds.KindObject<
  *
  * Kind `apm/oauth/jwt-config`. Access: refer.
  */
-export class OauthJwtConfig extends $kinds.KindObject<
-  "apm/oauth/jwt-config"
-> {
+export class OauthJwtConfig extends $kinds.KindObject<"apm/oauth/jwt-config"> {
   static readonly KIND: "apm/oauth/jwt-config";
   static readonly ACCESS: "refer";
 }
@@ -1582,9 +1501,8 @@ export class OauthJwtConfig extends $kinds.KindObject<
  *
  * Kind `apm/oauth/jwt-config/allowed-keys`. Access: refer.
  */
-export class OauthJwtConfigAllowedKeys extends $kinds.KindObject<
-  "apm/oauth/jwt-config/allowed-keys"
-> {
+export class OauthJwtConfigAllowedKey
+  extends $kinds.KindObject<"apm/oauth/jwt-config/allowed-keys"> {
   static readonly KIND: "apm/oauth/jwt-config/allowed-keys";
   static readonly ACCESS: "refer";
 }
@@ -1594,9 +1512,8 @@ export class OauthJwtConfigAllowedKeys extends $kinds.KindObject<
  *
  * Kind `apm/oauth/jwt-config/blocked-keys`. Access: refer.
  */
-export class OauthJwtConfigBlockedKeys extends $kinds.KindObject<
-  "apm/oauth/jwt-config/blocked-keys"
-> {
+export class OauthJwtConfigBlockedKey
+  extends $kinds.KindObject<"apm/oauth/jwt-config/blocked-keys"> {
   static readonly KIND: "apm/oauth/jwt-config/blocked-keys";
   static readonly ACCESS: "refer";
 }
@@ -1606,9 +1523,8 @@ export class OauthJwtConfigBlockedKeys extends $kinds.KindObject<
  *
  * Kind `apm/oauth/jwt-provider-list`. Access: refer.
  */
-export class OauthJwtProviderList extends $kinds.KindObject<
-  "apm/oauth/jwt-provider-list"
-> {
+export class OauthJwtProviderList
+  extends $kinds.KindObject<"apm/oauth/jwt-provider-list"> {
   static readonly KIND: "apm/oauth/jwt-provider-list";
   static readonly ACCESS: "refer";
 }
@@ -1618,9 +1534,8 @@ export class OauthJwtProviderList extends $kinds.KindObject<
  *
  * Kind `apm/oauth/jwt-provider-list/providers`. Access: refer.
  */
-export class OauthJwtProviderListProviders extends $kinds.KindObject<
-  "apm/oauth/jwt-provider-list/providers"
-> {
+export class OauthJwtProviderListProvider
+  extends $kinds.KindObject<"apm/oauth/jwt-provider-list/providers"> {
   static readonly KIND: "apm/oauth/jwt-provider-list/providers";
   static readonly ACCESS: "refer";
 }
@@ -1630,9 +1545,8 @@ export class OauthJwtProviderListProviders extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-claim`. Access: refer.
  */
-export class OauthOauthClaim extends $kinds.KindObject<
-  "apm/oauth/oauth-claim"
-> {
+export class OauthOauthClaim
+  extends $kinds.KindObject<"apm/oauth/oauth-claim"> {
   static readonly KIND: "apm/oauth/oauth-claim";
   static readonly ACCESS: "refer";
 }
@@ -1642,9 +1556,8 @@ export class OauthOauthClaim extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-client-app`. Access: read.
  */
-export class OauthOauthClientApp extends $kinds.KindObject<
-  "apm/oauth/oauth-client-app"
-> {
+export class OauthOauthClientApp
+  extends $kinds.KindObject<"apm/oauth/oauth-client-app"> {
   static readonly KIND: "apm/oauth/oauth-client-app";
   static readonly ACCESS: "read";
   /** access-token-lifetime. Default: `5`. */
@@ -1726,9 +1639,8 @@ export class OauthOauthClientApp extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-client-app/id-token-claims`. Access: refer.
  */
-export class OauthOauthClientAppIdTokenClaims extends $kinds.KindObject<
-  "apm/oauth/oauth-client-app/id-token-claims"
-> {
+export class OauthOauthClientAppIdTokenClaim
+  extends $kinds.KindObject<"apm/oauth/oauth-client-app/id-token-claims"> {
   static readonly KIND: "apm/oauth/oauth-client-app/id-token-claims";
   static readonly ACCESS: "refer";
 }
@@ -1738,7 +1650,7 @@ export class OauthOauthClientAppIdTokenClaims extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-client-app/jwt-access-token-claims`. Access: refer.
  */
-export class OauthOauthClientAppJwtAccessTokenClaims extends $kinds.KindObject<
+export class OauthOauthClientAppJwtAccessTokenClaim extends $kinds.KindObject<
   "apm/oauth/oauth-client-app/jwt-access-token-claims"
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/jwt-access-token-claims";
@@ -1750,9 +1662,8 @@ export class OauthOauthClientAppJwtAccessTokenClaims extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-client-app/scopes`. Access: refer.
  */
-export class OauthOauthClientAppScopes extends $kinds.KindObject<
-  "apm/oauth/oauth-client-app/scopes"
-> {
+export class OauthOauthClientAppScope
+  extends $kinds.KindObject<"apm/oauth/oauth-client-app/scopes"> {
   static readonly KIND: "apm/oauth/oauth-client-app/scopes";
   static readonly ACCESS: "refer";
 }
@@ -1762,9 +1673,8 @@ export class OauthOauthClientAppScopes extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-client-app/userinfo-claims`. Access: refer.
  */
-export class OauthOauthClientAppUserinfoClaims extends $kinds.KindObject<
-  "apm/oauth/oauth-client-app/userinfo-claims"
-> {
+export class OauthOauthClientAppUserinfoClaim
+  extends $kinds.KindObject<"apm/oauth/oauth-client-app/userinfo-claims"> {
   static readonly KIND: "apm/oauth/oauth-client-app/userinfo-claims";
   static readonly ACCESS: "refer";
 }
@@ -1774,9 +1684,8 @@ export class OauthOauthClientAppUserinfoClaims extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-resource-server`. Access: read.
  */
-export class OauthOauthResourceServer extends $kinds.KindObject<
-  "apm/oauth/oauth-resource-server"
-> {
+export class OauthOauthResourceServer
+  extends $kinds.KindObject<"apm/oauth/oauth-resource-server"> {
   static readonly KIND: "apm/oauth/oauth-resource-server";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1818,9 +1727,8 @@ export class OauthOauthResourceServer extends $kinds.KindObject<
  *
  * Kind `apm/oauth/oauth-scope`. Access: read.
  */
-export class OauthOauthScope extends $kinds.KindObject<
-  "apm/oauth/oauth-scope"
-> {
+export class OauthOauthScope
+  extends $kinds.KindObject<"apm/oauth/oauth-scope"> {
   static readonly KIND: "apm/oauth/oauth-scope";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1842,9 +1750,8 @@ export class OauthOauthScope extends $kinds.KindObject<
  *
  * Kind `apm/oauth/purged-entries`. Access: read.
  */
-export class OauthPurgedEntries extends $kinds.KindObject<
-  "apm/oauth/purged-entries"
-> {
+export class OauthPurgedEntries
+  extends $kinds.KindObject<"apm/oauth/purged-entries"> {
   static readonly KIND: "apm/oauth/purged-entries";
   static readonly ACCESS: "read";
   /** db-instance. The device sets it. */
@@ -1856,9 +1763,8 @@ export class OauthPurgedEntries extends $kinds.KindObject<
  *
  * Kind `apm/oauth/token-details`. Access: read.
  */
-export class OauthTokenDetails extends $kinds.KindObject<
-  "apm/oauth/token-details"
-> {
+export class OauthTokenDetails
+  extends $kinds.KindObject<"apm/oauth/token-details"> {
   static readonly KIND: "apm/oauth/token-details";
   static readonly ACCESS: "read";
   /** access-token-expires-at. */
@@ -1894,9 +1800,8 @@ export class OauthTokenDetails extends $kinds.KindObject<
  *
  * Kind `apm/policy/access-policy`. Access: manage.
  */
-export class PolicyAccessPolicy extends $kinds.KindObject<
-  "apm/policy/access-policy"
-> {
+export class PolicyAccessPolicy
+  extends $kinds.KindObject<"apm/policy/access-policy"> {
   static readonly KIND: "apm/policy/access-policy";
   static readonly ACCESS: "manage";
   /** Items. */
@@ -1965,9 +1870,8 @@ export class PolicyAccessPolicyEdit extends $kinds.KindEdit<
  *
  * Kind `apm/policy/agent/aaa-active-directory`. Access: read.
  */
-export class PolicyAgentAaaActiveDirectory extends $kinds.KindObject<
-  "apm/policy/agent/aaa-active-directory"
-> {
+export class PolicyAgentAaaActiveDirectory
+  extends $kinds.KindObject<"apm/policy/agent/aaa-active-directory"> {
   static readonly KIND: "apm/policy/agent/aaa-active-directory";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2009,9 +1913,8 @@ export class PolicyAgentAaaActiveDirectory extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-client-cert`. Access: read.
  */
-export class PolicyAgentAaaClientCert extends $kinds.KindObject<
-  "apm/policy/agent/aaa-client-cert"
-> {
+export class PolicyAgentAaaClientCert
+  extends $kinds.KindObject<"apm/policy/agent/aaa-client-cert"> {
   static readonly KIND: "apm/policy/agent/aaa-client-cert";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2027,9 +1930,8 @@ export class PolicyAgentAaaClientCert extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-crldp`. Access: read.
  */
-export class PolicyAgentAaaCrldp extends $kinds.KindObject<
-  "apm/policy/agent/aaa-crldp"
-> {
+export class PolicyAgentAaaCrldp
+  extends $kinds.KindObject<"apm/policy/agent/aaa-crldp"> {
   static readonly KIND: "apm/policy/agent/aaa-crldp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2045,9 +1947,8 @@ export class PolicyAgentAaaCrldp extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-f5-mfa-device-registration`. Access: refer.
  */
-export class PolicyAgentAaaF5MfaDeviceRegistration extends $kinds.KindObject<
-  "apm/policy/agent/aaa-f5-mfa-device-registration"
-> {
+export class PolicyAgentAaaF5MfaDeviceRegistration
+  extends $kinds.KindObject<"apm/policy/agent/aaa-f5-mfa-device-registration"> {
   static readonly KIND: "apm/policy/agent/aaa-f5-mfa-device-registration";
   static readonly ACCESS: "refer";
 }
@@ -2057,9 +1958,8 @@ export class PolicyAgentAaaF5MfaDeviceRegistration extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-f5-mfa-user-verification`. Access: refer.
  */
-export class PolicyAgentAaaF5MfaUserVerification extends $kinds.KindObject<
-  "apm/policy/agent/aaa-f5-mfa-user-verification"
-> {
+export class PolicyAgentAaaF5MfaUserVerification
+  extends $kinds.KindObject<"apm/policy/agent/aaa-f5-mfa-user-verification"> {
   static readonly KIND: "apm/policy/agent/aaa-f5-mfa-user-verification";
   static readonly ACCESS: "refer";
 }
@@ -2069,9 +1969,8 @@ export class PolicyAgentAaaF5MfaUserVerification extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-http`. Access: read.
  */
-export class PolicyAgentAaaHttp extends $kinds.KindObject<
-  "apm/policy/agent/aaa-http"
-> {
+export class PolicyAgentAaaHttp
+  extends $kinds.KindObject<"apm/policy/agent/aaa-http"> {
   static readonly KIND: "apm/policy/agent/aaa-http";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2089,9 +1988,8 @@ export class PolicyAgentAaaHttp extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-identity`. Access: read.
  */
-export class PolicyAgentAaaIdentity extends $kinds.KindObject<
-  "apm/policy/agent/aaa-identity"
-> {
+export class PolicyAgentAaaIdentity
+  extends $kinds.KindObject<"apm/policy/agent/aaa-identity"> {
   static readonly KIND: "apm/policy/agent/aaa-identity";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2105,9 +2003,8 @@ export class PolicyAgentAaaIdentity extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-ldap`. Access: read.
  */
-export class PolicyAgentAaaLdap extends $kinds.KindObject<
-  "apm/policy/agent/aaa-ldap"
-> {
+export class PolicyAgentAaaLdap
+  extends $kinds.KindObject<"apm/policy/agent/aaa-ldap"> {
   static readonly KIND: "apm/policy/agent/aaa-ldap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2147,9 +2044,8 @@ export class PolicyAgentAaaLdap extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-localdb`. Access: read.
  */
-export class PolicyAgentAaaLocaldb extends $kinds.KindObject<
-  "apm/policy/agent/aaa-localdb"
-> {
+export class PolicyAgentAaaLocaldb
+  extends $kinds.KindObject<"apm/policy/agent/aaa-localdb"> {
   static readonly KIND: "apm/policy/agent/aaa-localdb";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2167,9 +2063,8 @@ export class PolicyAgentAaaLocaldb extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-madm`. Access: read.
  */
-export class PolicyAgentAaaMadm extends $kinds.KindObject<
-  "apm/policy/agent/aaa-madm"
-> {
+export class PolicyAgentAaaMadm
+  extends $kinds.KindObject<"apm/policy/agent/aaa-madm"> {
   static readonly KIND: "apm/policy/agent/aaa-madm";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2208,9 +2103,8 @@ export class PolicyAgentAaaManagedEndpointNotification
  *
  * Kind `apm/policy/agent/aaa-managed-endpoint-query`. Access: read.
  */
-export class PolicyAgentAaaManagedEndpointQuery extends $kinds.KindObject<
-  "apm/policy/agent/aaa-managed-endpoint-query"
-> {
+export class PolicyAgentAaaManagedEndpointQuery
+  extends $kinds.KindObject<"apm/policy/agent/aaa-managed-endpoint-query"> {
   static readonly KIND: "apm/policy/agent/aaa-managed-endpoint-query";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2236,9 +2130,8 @@ export class PolicyAgentAaaManagedEndpointQuery extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-managed-endpoint-status`. Access: read.
  */
-export class PolicyAgentAaaManagedEndpointStatus extends $kinds.KindObject<
-  "apm/policy/agent/aaa-managed-endpoint-status"
-> {
+export class PolicyAgentAaaManagedEndpointStatus
+  extends $kinds.KindObject<"apm/policy/agent/aaa-managed-endpoint-status"> {
   static readonly KIND: "apm/policy/agent/aaa-managed-endpoint-status";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2254,9 +2147,8 @@ export class PolicyAgentAaaManagedEndpointStatus extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-oauth`. Access: read.
  */
-export class PolicyAgentAaaOauth extends $kinds.KindObject<
-  "apm/policy/agent/aaa-oauth"
-> {
+export class PolicyAgentAaaOauth
+  extends $kinds.KindObject<"apm/policy/agent/aaa-oauth"> {
   static readonly KIND: "apm/policy/agent/aaa-oauth";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2288,9 +2180,8 @@ export class PolicyAgentAaaOauth extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-ocsp`. Access: read.
  */
-export class PolicyAgentAaaOcsp extends $kinds.KindObject<
-  "apm/policy/agent/aaa-ocsp"
-> {
+export class PolicyAgentAaaOcsp
+  extends $kinds.KindObject<"apm/policy/agent/aaa-ocsp"> {
   static readonly KIND: "apm/policy/agent/aaa-ocsp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2308,9 +2199,8 @@ export class PolicyAgentAaaOcsp extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-radius`. Access: read.
  */
-export class PolicyAgentAaaRadius extends $kinds.KindObject<
-  "apm/policy/agent/aaa-radius"
-> {
+export class PolicyAgentAaaRadius
+  extends $kinds.KindObject<"apm/policy/agent/aaa-radius"> {
   static readonly KIND: "apm/policy/agent/aaa-radius";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2330,9 +2220,8 @@ export class PolicyAgentAaaRadius extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-rsa-aa`. Access: read.
  */
-export class PolicyAgentAaaRsaAa extends $kinds.KindObject<
-  "apm/policy/agent/aaa-rsa-aa"
-> {
+export class PolicyAgentAaaRsaAa
+  extends $kinds.KindObject<"apm/policy/agent/aaa-rsa-aa"> {
   static readonly KIND: "apm/policy/agent/aaa-rsa-aa";
   static readonly ACCESS: "read";
   /** answer-complexity-check. Default: `true`. */
@@ -2396,9 +2285,8 @@ export class PolicyAgentAaaRsaAa extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-saml`. Access: read.
  */
-export class PolicyAgentAaaSaml extends $kinds.KindObject<
-  "apm/policy/agent/aaa-saml"
-> {
+export class PolicyAgentAaaSaml
+  extends $kinds.KindObject<"apm/policy/agent/aaa-saml"> {
   static readonly KIND: "apm/policy/agent/aaa-saml";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2414,9 +2302,8 @@ export class PolicyAgentAaaSaml extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/aaa-securid`. Access: read.
  */
-export class PolicyAgentAaaSecurid extends $kinds.KindObject<
-  "apm/policy/agent/aaa-securid"
-> {
+export class PolicyAgentAaaSecurid
+  extends $kinds.KindObject<"apm/policy/agent/aaa-securid"> {
   static readonly KIND: "apm/policy/agent/aaa-securid";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2436,9 +2323,8 @@ export class PolicyAgentAaaSecurid extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/acct-radius`. Access: read.
  */
-export class PolicyAgentAcctRadius extends $kinds.KindObject<
-  "apm/policy/agent/acct-radius"
-> {
+export class PolicyAgentAcctRadius
+  extends $kinds.KindObject<"apm/policy/agent/acct-radius"> {
   static readonly KIND: "apm/policy/agent/acct-radius";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2454,9 +2340,8 @@ export class PolicyAgentAcctRadius extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/acct-tacacsplus`. Access: read.
  */
-export class PolicyAgentAcctTacacsplus extends $kinds.KindObject<
-  "apm/policy/agent/acct-tacacsplus"
-> {
+export class PolicyAgentAcctTacacsplus
+  extends $kinds.KindObject<"apm/policy/agent/acct-tacacsplus"> {
   static readonly KIND: "apm/policy/agent/acct-tacacsplus";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2472,9 +2357,8 @@ export class PolicyAgentAcctTacacsplus extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/api-authentication`. Access: refer.
  */
-export class PolicyAgentApiAuthentication extends $kinds.KindObject<
-  "apm/policy/agent/api-authentication"
-> {
+export class PolicyAgentApiAuthentication
+  extends $kinds.KindObject<"apm/policy/agent/api-authentication"> {
   static readonly KIND: "apm/policy/agent/api-authentication";
   static readonly ACCESS: "refer";
 }
@@ -2484,9 +2368,8 @@ export class PolicyAgentApiAuthentication extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/api-rate-limiting`. Access: refer.
  */
-export class PolicyAgentApiRateLimiting extends $kinds.KindObject<
-  "apm/policy/agent/api-rate-limiting"
-> {
+export class PolicyAgentApiRateLimiting
+  extends $kinds.KindObject<"apm/policy/agent/api-rate-limiting"> {
   static readonly KIND: "apm/policy/agent/api-rate-limiting";
   static readonly ACCESS: "refer";
 }
@@ -2496,9 +2379,8 @@ export class PolicyAgentApiRateLimiting extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/api-server-selection`. Access: refer.
  */
-export class PolicyAgentApiServerSelection extends $kinds.KindObject<
-  "apm/policy/agent/api-server-selection"
-> {
+export class PolicyAgentApiServerSelection
+  extends $kinds.KindObject<"apm/policy/agent/api-server-selection"> {
   static readonly KIND: "apm/policy/agent/api-server-selection";
   static readonly ACCESS: "refer";
 }
@@ -2508,9 +2390,8 @@ export class PolicyAgentApiServerSelection extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/application-filter-lookup`. Access: read.
  */
-export class PolicyAgentApplicationFilterLookup extends $kinds.KindObject<
-  "apm/policy/agent/application-filter-lookup"
-> {
+export class PolicyAgentApplicationFilterLookup
+  extends $kinds.KindObject<"apm/policy/agent/application-filter-lookup"> {
   static readonly KIND: "apm/policy/agent/application-filter-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2526,9 +2407,8 @@ export class PolicyAgentApplicationFilterLookup extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/application-lookup`. Access: read.
  */
-export class PolicyAgentApplicationLookup extends $kinds.KindObject<
-  "apm/policy/agent/application-lookup"
-> {
+export class PolicyAgentApplicationLookup
+  extends $kinds.KindObject<"apm/policy/agent/application-lookup"> {
   static readonly KIND: "apm/policy/agent/application-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2542,9 +2422,8 @@ export class PolicyAgentApplicationLookup extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/category-lookup`. Access: read.
  */
-export class PolicyAgentCategoryLookup extends $kinds.KindObject<
-  "apm/policy/agent/category-lookup"
-> {
+export class PolicyAgentCategoryLookup
+  extends $kinds.KindObject<"apm/policy/agent/category-lookup"> {
   static readonly KIND: "apm/policy/agent/category-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2566,9 +2445,8 @@ export class PolicyAgentCategoryLookup extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/client-information`. Access: refer.
  */
-export class PolicyAgentClientInformation extends $kinds.KindObject<
-  "apm/policy/agent/client-information"
-> {
+export class PolicyAgentClientInformation
+  extends $kinds.KindObject<"apm/policy/agent/client-information"> {
   static readonly KIND: "apm/policy/agent/client-information";
   static readonly ACCESS: "refer";
 }
@@ -2578,9 +2456,8 @@ export class PolicyAgentClientInformation extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/decision-box`. Access: read.
  */
-export class PolicyAgentDecisionBox extends $kinds.KindObject<
-  "apm/policy/agent/decision-box"
-> {
+export class PolicyAgentDecisionBox
+  extends $kinds.KindObject<"apm/policy/agent/decision-box"> {
   static readonly KIND: "apm/policy/agent/decision-box";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2598,9 +2475,8 @@ export class PolicyAgentDecisionBox extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/dynamic-acl`. Access: read.
  */
-export class PolicyAgentDynamicAcl extends $kinds.KindObject<
-  "apm/policy/agent/dynamic-acl"
-> {
+export class PolicyAgentDynamicAcl
+  extends $kinds.KindObject<"apm/policy/agent/dynamic-acl"> {
   static readonly KIND: "apm/policy/agent/dynamic-acl";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2614,9 +2490,8 @@ export class PolicyAgentDynamicAcl extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/email`. Access: read.
  */
-export class PolicyAgentEmail extends $kinds.KindObject<
-  "apm/policy/agent/email"
-> {
+export class PolicyAgentEmail
+  extends $kinds.KindObject<"apm/policy/agent/email"> {
   static readonly KIND: "apm/policy/agent/email";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2642,9 +2517,8 @@ export class PolicyAgentEmail extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/ending-abort`. Access: refer.
  */
-export class PolicyAgentEndingAbort extends $kinds.KindObject<
-  "apm/policy/agent/ending-abort"
-> {
+export class PolicyAgentEndingAbort
+  extends $kinds.KindObject<"apm/policy/agent/ending-abort"> {
   static readonly KIND: "apm/policy/agent/ending-abort";
   static readonly ACCESS: "refer";
 }
@@ -2654,9 +2528,8 @@ export class PolicyAgentEndingAbort extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/ending-allow`. Access: read.
  */
-export class PolicyAgentEndingAllow extends $kinds.KindObject<
-  "apm/policy/agent/ending-allow"
-> {
+export class PolicyAgentEndingAllow
+  extends $kinds.KindObject<"apm/policy/agent/ending-allow"> {
   static readonly KIND: "apm/policy/agent/ending-allow";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2670,9 +2543,8 @@ export class PolicyAgentEndingAllow extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/ending-deny`. Access: read.
  */
-export class PolicyAgentEndingDeny extends $kinds.KindObject<
-  "apm/policy/agent/ending-deny"
-> {
+export class PolicyAgentEndingDeny
+  extends $kinds.KindObject<"apm/policy/agent/ending-deny"> {
   static readonly KIND: "apm/policy/agent/ending-deny";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2688,9 +2560,8 @@ export class PolicyAgentEndingDeny extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/ending-redirect`. Access: read.
  */
-export class PolicyAgentEndingRedirect extends $kinds.KindObject<
-  "apm/policy/agent/ending-redirect"
-> {
+export class PolicyAgentEndingRedirect
+  extends $kinds.KindObject<"apm/policy/agent/ending-redirect"> {
   static readonly KIND: "apm/policy/agent/ending-redirect";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2708,9 +2579,8 @@ export class PolicyAgentEndingRedirect extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/ending-reject`. Access: read.
  */
-export class PolicyAgentEndingReject extends $kinds.KindObject<
-  "apm/policy/agent/ending-reject"
-> {
+export class PolicyAgentEndingReject
+  extends $kinds.KindObject<"apm/policy/agent/ending-reject"> {
   static readonly KIND: "apm/policy/agent/ending-reject";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2724,9 +2594,8 @@ export class PolicyAgentEndingReject extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-check-machine-cert`. Access: read.
  */
-export class PolicyAgentEndpointCheckMachineCert extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-check-machine-cert"
-> {
+export class PolicyAgentEndpointCheckMachineCert
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-check-machine-cert"> {
   static readonly KIND: "apm/policy/agent/endpoint-check-machine-cert";
   static readonly ACCESS: "read";
   /** allow-elevation. Default: `true`. */
@@ -2760,9 +2629,8 @@ export class PolicyAgentEndpointCheckMachineCert extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-check-software`. Access: read.
  */
-export class PolicyAgentEndpointCheckSoftware extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-check-software"
-> {
+export class PolicyAgentEndpointCheckSoftware
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-check-software"> {
   static readonly KIND: "apm/policy/agent/endpoint-check-software";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2786,9 +2654,8 @@ export class PolicyAgentEndpointCheckSoftware extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-check-software/items`. Access: refer.
  */
-export class PolicyAgentEndpointCheckSoftwareItems extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-check-software/items"
-> {
+export class PolicyAgentEndpointCheckSoftwareItem
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-check-software/items"> {
   static readonly KIND: "apm/policy/agent/endpoint-check-software/items";
   static readonly ACCESS: "refer";
 }
@@ -2798,9 +2665,8 @@ export class PolicyAgentEndpointCheckSoftwareItems extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-linux-check-file`. Access: read.
  */
-export class PolicyAgentEndpointLinuxCheckFile extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-linux-check-file"
-> {
+export class PolicyAgentEndpointLinuxCheckFile
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-linux-check-file"> {
   static readonly KIND: "apm/policy/agent/endpoint-linux-check-file";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2818,9 +2684,8 @@ export class PolicyAgentEndpointLinuxCheckFile extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-linux-check-process`. Access: read.
  */
-export class PolicyAgentEndpointLinuxCheckProcess extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-linux-check-process"
-> {
+export class PolicyAgentEndpointLinuxCheckProcess
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-linux-check-process"> {
   static readonly KIND: "apm/policy/agent/endpoint-linux-check-process";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2838,9 +2703,8 @@ export class PolicyAgentEndpointLinuxCheckProcess extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-mac-check-file`. Access: read.
  */
-export class PolicyAgentEndpointMacCheckFile extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-mac-check-file"
-> {
+export class PolicyAgentEndpointMacCheckFile
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-mac-check-file"> {
   static readonly KIND: "apm/policy/agent/endpoint-mac-check-file";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2858,9 +2722,8 @@ export class PolicyAgentEndpointMacCheckFile extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-mac-check-process`. Access: read.
  */
-export class PolicyAgentEndpointMacCheckProcess extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-mac-check-process"
-> {
+export class PolicyAgentEndpointMacCheckProcess
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-mac-check-process"> {
   static readonly KIND: "apm/policy/agent/endpoint-mac-check-process";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2878,9 +2741,8 @@ export class PolicyAgentEndpointMacCheckProcess extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-machine-info`. Access: read.
  */
-export class PolicyAgentEndpointMachineInfo extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-machine-info"
-> {
+export class PolicyAgentEndpointMachineInfo
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-machine-info"> {
   static readonly KIND: "apm/policy/agent/endpoint-machine-info";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2928,9 +2790,8 @@ export class PolicyAgentEndpointWindowsBrowserCacheCleaner
  *
  * Kind `apm/policy/agent/endpoint-windows-check-file`. Access: read.
  */
-export class PolicyAgentEndpointWindowsCheckFile extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-windows-check-file"
-> {
+export class PolicyAgentEndpointWindowsCheckFile
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-windows-check-file"> {
   static readonly KIND: "apm/policy/agent/endpoint-windows-check-file";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2948,9 +2809,8 @@ export class PolicyAgentEndpointWindowsCheckFile extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-windows-check-process`. Access: read.
  */
-export class PolicyAgentEndpointWindowsCheckProcess extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-windows-check-process"
-> {
+export class PolicyAgentEndpointWindowsCheckProcess
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-windows-check-process"> {
   static readonly KIND: "apm/policy/agent/endpoint-windows-check-process";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2988,9 +2848,8 @@ export class PolicyAgentEndpointWindowsCheckRegistry extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-windows-group-policy`. Access: refer.
  */
-export class PolicyAgentEndpointWindowsGroupPolicy extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-windows-group-policy"
-> {
+export class PolicyAgentEndpointWindowsGroupPolicy
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-windows-group-policy"> {
   static readonly KIND: "apm/policy/agent/endpoint-windows-group-policy";
   static readonly ACCESS: "refer";
 }
@@ -3000,9 +2859,8 @@ export class PolicyAgentEndpointWindowsGroupPolicy extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/endpoint-windows-info-os`. Access: read.
  */
-export class PolicyAgentEndpointWindowsInfoOs extends $kinds.KindObject<
-  "apm/policy/agent/endpoint-windows-info-os"
-> {
+export class PolicyAgentEndpointWindowsInfoOs
+  extends $kinds.KindObject<"apm/policy/agent/endpoint-windows-info-os"> {
   static readonly KIND: "apm/policy/agent/endpoint-windows-info-os";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3055,9 +2913,8 @@ export class PolicyAgentEndpointWindowsProtectedWorkspace
  *
  * Kind `apm/policy/agent/event-wait`. Access: refer.
  */
-export class PolicyAgentEventWait extends $kinds.KindObject<
-  "apm/policy/agent/event-wait"
-> {
+export class PolicyAgentEventWait
+  extends $kinds.KindObject<"apm/policy/agent/event-wait"> {
   static readonly KIND: "apm/policy/agent/event-wait";
   static readonly ACCESS: "refer";
 }
@@ -3067,9 +2924,8 @@ export class PolicyAgentEventWait extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/external-logon-page`. Access: read.
  */
-export class PolicyAgentExternalLogonPage extends $kinds.KindObject<
-  "apm/policy/agent/external-logon-page"
-> {
+export class PolicyAgentExternalLogonPage
+  extends $kinds.KindObject<"apm/policy/agent/external-logon-page"> {
   static readonly KIND: "apm/policy/agent/external-logon-page";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3087,9 +2943,8 @@ export class PolicyAgentExternalLogonPage extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/http-connector`. Access: refer.
  */
-export class PolicyAgentHttpConnector extends $kinds.KindObject<
-  "apm/policy/agent/http-connector"
-> {
+export class PolicyAgentHttpConnector
+  extends $kinds.KindObject<"apm/policy/agent/http-connector"> {
   static readonly KIND: "apm/policy/agent/http-connector";
   static readonly ACCESS: "refer";
 }
@@ -3099,9 +2954,8 @@ export class PolicyAgentHttpConnector extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/http-header-modify`. Access: read.
  */
-export class PolicyAgentHttpHeaderModify extends $kinds.KindObject<
-  "apm/policy/agent/http-header-modify"
-> {
+export class PolicyAgentHttpHeaderModify
+  extends $kinds.KindObject<"apm/policy/agent/http-header-modify"> {
   static readonly KIND: "apm/policy/agent/http-header-modify";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3115,9 +2969,8 @@ export class PolicyAgentHttpHeaderModify extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/ip-geolocation-lookup`. Access: refer.
  */
-export class PolicyAgentIpGeolocationLookup extends $kinds.KindObject<
-  "apm/policy/agent/ip-geolocation-lookup"
-> {
+export class PolicyAgentIpGeolocationLookup
+  extends $kinds.KindObject<"apm/policy/agent/ip-geolocation-lookup"> {
   static readonly KIND: "apm/policy/agent/ip-geolocation-lookup";
   static readonly ACCESS: "refer";
 }
@@ -3127,9 +2980,8 @@ export class PolicyAgentIpGeolocationLookup extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/ip-reputation-lookup`. Access: refer.
  */
-export class PolicyAgentIpReputationLookup extends $kinds.KindObject<
-  "apm/policy/agent/ip-reputation-lookup"
-> {
+export class PolicyAgentIpReputationLookup
+  extends $kinds.KindObject<"apm/policy/agent/ip-reputation-lookup"> {
   static readonly KIND: "apm/policy/agent/ip-reputation-lookup";
   static readonly ACCESS: "refer";
 }
@@ -3139,9 +2991,8 @@ export class PolicyAgentIpReputationLookup extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/irule-event`. Access: read.
  */
-export class PolicyAgentIruleEvent extends $kinds.KindObject<
-  "apm/policy/agent/irule-event"
-> {
+export class PolicyAgentIruleEvent
+  extends $kinds.KindObject<"apm/policy/agent/irule-event"> {
   static readonly KIND: "apm/policy/agent/irule-event";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3157,9 +3008,8 @@ export class PolicyAgentIruleEvent extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/kerberos`. Access: read.
  */
-export class PolicyAgentKerberos extends $kinds.KindObject<
-  "apm/policy/agent/kerberos"
-> {
+export class PolicyAgentKerberos
+  extends $kinds.KindObject<"apm/policy/agent/kerberos"> {
   static readonly KIND: "apm/policy/agent/kerberos";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3179,9 +3029,8 @@ export class PolicyAgentKerberos extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/l7-protocol-lookup`. Access: refer.
  */
-export class PolicyAgentL7ProtocolLookup extends $kinds.KindObject<
-  "apm/policy/agent/l7-protocol-lookup"
-> {
+export class PolicyAgentL7ProtocolLookup
+  extends $kinds.KindObject<"apm/policy/agent/l7-protocol-lookup"> {
   static readonly KIND: "apm/policy/agent/l7-protocol-lookup";
   static readonly ACCESS: "refer";
 }
@@ -3191,9 +3040,8 @@ export class PolicyAgentL7ProtocolLookup extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/localdb`. Access: read.
  */
-export class PolicyAgentLocaldb extends $kinds.KindObject<
-  "apm/policy/agent/localdb"
-> {
+export class PolicyAgentLocaldb
+  extends $kinds.KindObject<"apm/policy/agent/localdb"> {
   static readonly KIND: "apm/policy/agent/localdb";
   static readonly ACCESS: "read";
   /** allow-create-user. Default: `false`. */
@@ -3213,9 +3061,8 @@ export class PolicyAgentLocaldb extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/logging`. Access: read.
  */
-export class PolicyAgentLogging extends $kinds.KindObject<
-  "apm/policy/agent/logging"
-> {
+export class PolicyAgentLogging
+  extends $kinds.KindObject<"apm/policy/agent/logging"> {
   static readonly KIND: "apm/policy/agent/logging";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3233,9 +3080,8 @@ export class PolicyAgentLogging extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/logon-page`. Access: read.
  */
-export class PolicyAgentLogonPage extends $kinds.KindObject<
-  "apm/policy/agent/logon-page"
-> {
+export class PolicyAgentLogonPage
+  extends $kinds.KindObject<"apm/policy/agent/logon-page"> {
   static readonly KIND: "apm/policy/agent/logon-page";
   static readonly ACCESS: "read";
   /** aaa-captcha-configuration. */
@@ -3329,9 +3175,8 @@ export class PolicyAgentLogonPage extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/message-box`. Access: read.
  */
-export class PolicyAgentMessageBox extends $kinds.KindObject<
-  "apm/policy/agent/message-box"
-> {
+export class PolicyAgentMessageBox
+  extends $kinds.KindObject<"apm/policy/agent/message-box"> {
   static readonly KIND: "apm/policy/agent/message-box";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3347,9 +3192,7 @@ export class PolicyAgentMessageBox extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/oam`. Access: read.
  */
-export class PolicyAgentOam extends $kinds.KindObject<
-  "apm/policy/agent/oam"
-> {
+export class PolicyAgentOam extends $kinds.KindObject<"apm/policy/agent/oam"> {
   static readonly KIND: "apm/policy/agent/oam";
   static readonly ACCESS: "read";
   /** action. Default: `auth`. */
@@ -3373,9 +3216,8 @@ export class PolicyAgentOam extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/oauth-authz`. Access: read.
  */
-export class PolicyAgentOauthAuthz extends $kinds.KindObject<
-  "apm/policy/agent/oauth-authz"
-> {
+export class PolicyAgentOauthAuthz
+  extends $kinds.KindObject<"apm/policy/agent/oauth-authz"> {
   static readonly KIND: "apm/policy/agent/oauth-authz";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3393,9 +3235,8 @@ export class PolicyAgentOauthAuthz extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/okta-mfa`. Access: refer.
  */
-export class PolicyAgentOktaMfa extends $kinds.KindObject<
-  "apm/policy/agent/okta-mfa"
-> {
+export class PolicyAgentOktaMfa
+  extends $kinds.KindObject<"apm/policy/agent/okta-mfa"> {
   static readonly KIND: "apm/policy/agent/okta-mfa";
   static readonly ACCESS: "refer";
 }
@@ -3405,9 +3246,8 @@ export class PolicyAgentOktaMfa extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/otp-generate`. Access: read.
  */
-export class PolicyAgentOtpGenerate extends $kinds.KindObject<
-  "apm/policy/agent/otp-generate"
-> {
+export class PolicyAgentOtpGenerate
+  extends $kinds.KindObject<"apm/policy/agent/otp-generate"> {
   static readonly KIND: "apm/policy/agent/otp-generate";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3425,9 +3265,8 @@ export class PolicyAgentOtpGenerate extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/otp-verify`. Access: read.
  */
-export class PolicyAgentOtpVerify extends $kinds.KindObject<
-  "apm/policy/agent/otp-verify"
-> {
+export class PolicyAgentOtpVerify
+  extends $kinds.KindObject<"apm/policy/agent/otp-verify"> {
   static readonly KIND: "apm/policy/agent/otp-verify";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3443,9 +3282,8 @@ export class PolicyAgentOtpVerify extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/protocol-lookup`. Access: read.
  */
-export class PolicyAgentProtocolLookup extends $kinds.KindObject<
-  "apm/policy/agent/protocol-lookup"
-> {
+export class PolicyAgentProtocolLookup
+  extends $kinds.KindObject<"apm/policy/agent/protocol-lookup"> {
   static readonly KIND: "apm/policy/agent/protocol-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3459,9 +3297,8 @@ export class PolicyAgentProtocolLookup extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/proxy-select`. Access: read.
  */
-export class PolicyAgentProxySelect extends $kinds.KindObject<
-  "apm/policy/agent/proxy-select"
-> {
+export class PolicyAgentProxySelect
+  extends $kinds.KindObject<"apm/policy/agent/proxy-select"> {
   static readonly KIND: "apm/policy/agent/proxy-select";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3487,9 +3324,8 @@ export class PolicyAgentProxySelect extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/request-classification`. Access: refer.
  */
-export class PolicyAgentRequestClassification extends $kinds.KindObject<
-  "apm/policy/agent/request-classification"
-> {
+export class PolicyAgentRequestClassification
+  extends $kinds.KindObject<"apm/policy/agent/request-classification"> {
   static readonly KIND: "apm/policy/agent/request-classification";
   static readonly ACCESS: "refer";
 }
@@ -3499,9 +3335,8 @@ export class PolicyAgentRequestClassification extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/resource-assign`. Access: read.
  */
-export class PolicyAgentResourceAssign extends $kinds.KindObject<
-  "apm/policy/agent/resource-assign"
-> {
+export class PolicyAgentResourceAssign
+  extends $kinds.KindObject<"apm/policy/agent/resource-assign"> {
   static readonly KIND: "apm/policy/agent/resource-assign";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3519,9 +3354,8 @@ export class PolicyAgentResourceAssign extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/response-analytics`. Access: read.
  */
-export class PolicyAgentResponseAnalytics extends $kinds.KindObject<
-  "apm/policy/agent/response-analytics"
-> {
+export class PolicyAgentResponseAnalytics
+  extends $kinds.KindObject<"apm/policy/agent/response-analytics"> {
   static readonly KIND: "apm/policy/agent/response-analytics";
   static readonly ACCESS: "read";
   /** analytics-max-buffer-size. Default: `1048576`. */
@@ -3545,9 +3379,8 @@ export class PolicyAgentResponseAnalytics extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/response-selection`. Access: refer.
  */
-export class PolicyAgentResponseSelection extends $kinds.KindObject<
-  "apm/policy/agent/response-selection"
-> {
+export class PolicyAgentResponseSelection
+  extends $kinds.KindObject<"apm/policy/agent/response-selection"> {
   static readonly KIND: "apm/policy/agent/response-selection";
   static readonly ACCESS: "refer";
 }
@@ -3557,9 +3390,8 @@ export class PolicyAgentResponseSelection extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/route-domain-selection`. Access: read.
  */
-export class PolicyAgentRouteDomainSelection extends $kinds.KindObject<
-  "apm/policy/agent/route-domain-selection"
-> {
+export class PolicyAgentRouteDomainSelection
+  extends $kinds.KindObject<"apm/policy/agent/route-domain-selection"> {
   static readonly KIND: "apm/policy/agent/route-domain-selection";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3581,9 +3413,8 @@ export class PolicyAgentRouteDomainSelection extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/server-cert-response-control`. Access: refer.
  */
-export class PolicyAgentServerCertResponseControl extends $kinds.KindObject<
-  "apm/policy/agent/server-cert-response-control"
-> {
+export class PolicyAgentServerCertResponseControl
+  extends $kinds.KindObject<"apm/policy/agent/server-cert-response-control"> {
   static readonly KIND: "apm/policy/agent/server-cert-response-control";
   static readonly ACCESS: "refer";
 }
@@ -3593,9 +3424,8 @@ export class PolicyAgentServerCertResponseControl extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/server-cert-status`. Access: refer.
  */
-export class PolicyAgentServerCertStatus extends $kinds.KindObject<
-  "apm/policy/agent/server-cert-status"
-> {
+export class PolicyAgentServerCertStatus
+  extends $kinds.KindObject<"apm/policy/agent/server-cert-status"> {
   static readonly KIND: "apm/policy/agent/server-cert-status";
   static readonly ACCESS: "refer";
 }
@@ -3605,9 +3435,8 @@ export class PolicyAgentServerCertStatus extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/service-connect`. Access: refer.
  */
-export class PolicyAgentServiceConnect extends $kinds.KindObject<
-  "apm/policy/agent/service-connect"
-> {
+export class PolicyAgentServiceConnect
+  extends $kinds.KindObject<"apm/policy/agent/service-connect"> {
   static readonly KIND: "apm/policy/agent/service-connect";
   static readonly ACCESS: "refer";
 }
@@ -3617,9 +3446,8 @@ export class PolicyAgentServiceConnect extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/session-check`. Access: refer.
  */
-export class PolicyAgentSessionCheck extends $kinds.KindObject<
-  "apm/policy/agent/session-check"
-> {
+export class PolicyAgentSessionCheck
+  extends $kinds.KindObject<"apm/policy/agent/session-check"> {
   static readonly KIND: "apm/policy/agent/session-check";
   static readonly ACCESS: "refer";
 }
@@ -3629,9 +3457,8 @@ export class PolicyAgentSessionCheck extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/ssl-bypass-lookup`. Access: read.
  */
-export class PolicyAgentSslBypassLookup extends $kinds.KindObject<
-  "apm/policy/agent/ssl-bypass-lookup"
-> {
+export class PolicyAgentSslBypassLookup
+  extends $kinds.KindObject<"apm/policy/agent/ssl-bypass-lookup"> {
   static readonly KIND: "apm/policy/agent/ssl-bypass-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3645,9 +3472,8 @@ export class PolicyAgentSslBypassLookup extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/ssl-bypass-set`. Access: read.
  */
-export class PolicyAgentSslBypassSet extends $kinds.KindObject<
-  "apm/policy/agent/ssl-bypass-set"
-> {
+export class PolicyAgentSslBypassSet
+  extends $kinds.KindObject<"apm/policy/agent/ssl-bypass-set"> {
   static readonly KIND: "apm/policy/agent/ssl-bypass-set";
   static readonly ACCESS: "read";
   /** action. Default: `bypass`. */
@@ -3663,9 +3489,8 @@ export class PolicyAgentSslBypassSet extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/ssl-check`. Access: refer.
  */
-export class PolicyAgentSslCheck extends $kinds.KindObject<
-  "apm/policy/agent/ssl-check"
-> {
+export class PolicyAgentSslCheck
+  extends $kinds.KindObject<"apm/policy/agent/ssl-check"> {
   static readonly KIND: "apm/policy/agent/ssl-check";
   static readonly ACCESS: "refer";
 }
@@ -3675,9 +3500,8 @@ export class PolicyAgentSslCheck extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/sso-configuration-select`. Access: read.
  */
-export class PolicyAgentSsoConfigurationSelect extends $kinds.KindObject<
-  "apm/policy/agent/sso-configuration-select"
-> {
+export class PolicyAgentSsoConfigurationSelect
+  extends $kinds.KindObject<"apm/policy/agent/sso-configuration-select"> {
   static readonly KIND: "apm/policy/agent/sso-configuration-select";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3693,9 +3517,8 @@ export class PolicyAgentSsoConfigurationSelect extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/tacacsplus`. Access: read.
  */
-export class PolicyAgentTacacsplus extends $kinds.KindObject<
-  "apm/policy/agent/tacacsplus"
-> {
+export class PolicyAgentTacacsplus
+  extends $kinds.KindObject<"apm/policy/agent/tacacsplus"> {
   static readonly KIND: "apm/policy/agent/tacacsplus";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3713,9 +3536,8 @@ export class PolicyAgentTacacsplus extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/url-filter-lookup`. Access: read.
  */
-export class PolicyAgentUrlFilterLookup extends $kinds.KindObject<
-  "apm/policy/agent/url-filter-lookup"
-> {
+export class PolicyAgentUrlFilterLookup
+  extends $kinds.KindObject<"apm/policy/agent/url-filter-lookup"> {
   static readonly KIND: "apm/policy/agent/url-filter-lookup";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3731,9 +3553,8 @@ export class PolicyAgentUrlFilterLookup extends $kinds.KindObject<
  *
  * Kind `apm/policy/agent/variable-assign`. Access: read.
  */
-export class PolicyAgentVariableAssign extends $kinds.KindObject<
-  "apm/policy/agent/variable-assign"
-> {
+export class PolicyAgentVariableAssign
+  extends $kinds.KindObject<"apm/policy/agent/variable-assign"> {
   static readonly KIND: "apm/policy/agent/variable-assign";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3751,9 +3572,8 @@ export class PolicyAgentVariableAssign extends $kinds.KindObject<
  *
  * Kind `apm/policy/customization-group`. Access: read.
  */
-export class PolicyCustomizationGroup extends $kinds.KindObject<
-  "apm/policy/customization-group"
-> {
+export class PolicyCustomizationGroup
+  extends $kinds.KindObject<"apm/policy/customization-group"> {
   static readonly KIND: "apm/policy/customization-group";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3791,9 +3611,8 @@ export class PolicyCustomizationGroup extends $kinds.KindObject<
  *
  * Kind `apm/policy/customization-group-set`. Access: refer.
  */
-export class PolicyCustomizationGroupSet extends $kinds.KindObject<
-  "apm/policy/customization-group-set"
-> {
+export class PolicyCustomizationGroupSet
+  extends $kinds.KindObject<"apm/policy/customization-group-set"> {
   static readonly KIND: "apm/policy/customization-group-set";
   static readonly ACCESS: "refer";
 }
@@ -3803,9 +3622,8 @@ export class PolicyCustomizationGroupSet extends $kinds.KindObject<
  *
  * Kind `apm/policy/customization-group/templates`. Access: refer.
  */
-export class PolicyCustomizationGroupTemplates extends $kinds.KindObject<
-  "apm/policy/customization-group/templates"
-> {
+export class PolicyCustomizationGroupTemplate
+  extends $kinds.KindObject<"apm/policy/customization-group/templates"> {
   static readonly KIND: "apm/policy/customization-group/templates";
   static readonly ACCESS: "refer";
 }
@@ -3815,9 +3633,8 @@ export class PolicyCustomizationGroupTemplates extends $kinds.KindObject<
  *
  * Kind `apm/policy/customization-languages`. Access: read.
  */
-export class PolicyCustomizationLanguages extends $kinds.KindObject<
-  "apm/policy/customization-languages"
-> {
+export class PolicyCustomizationLanguages
+  extends $kinds.KindObject<"apm/policy/customization-languages"> {
   static readonly KIND: "apm/policy/customization-languages";
   static readonly ACCESS: "read";
   /** available. */
@@ -3831,9 +3648,8 @@ export class PolicyCustomizationLanguages extends $kinds.KindObject<
  *
  * Kind `apm/policy/customization-source`. Access: refer.
  */
-export class PolicyCustomizationSource extends $kinds.KindObject<
-  "apm/policy/customization-source"
-> {
+export class PolicyCustomizationSource
+  extends $kinds.KindObject<"apm/policy/customization-source"> {
   static readonly KIND: "apm/policy/customization-source";
   static readonly ACCESS: "refer";
 }
@@ -3843,9 +3659,8 @@ export class PolicyCustomizationSource extends $kinds.KindObject<
  *
  * Kind `apm/policy/image-file`. Access: read.
  */
-export class PolicyImageFile extends $kinds.KindObject<
-  "apm/policy/image-file"
-> {
+export class PolicyImageFile
+  extends $kinds.KindObject<"apm/policy/image-file"> {
   static readonly KIND: "apm/policy/image-file";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3885,9 +3700,8 @@ export class PolicyImageFile extends $kinds.KindObject<
  *
  * Kind `apm/policy/policy-item`. Access: manage.
  */
-export class PolicyPolicyItem extends $kinds.KindObject<
-  "apm/policy/policy-item"
-> {
+export class PolicyPolicyItem
+  extends $kinds.KindObject<"apm/policy/policy-item"> {
   static readonly KIND: "apm/policy/policy-item";
   static readonly ACCESS: "manage";
   /** Caption. */
@@ -3952,9 +3766,8 @@ export class PolicyPolicyItemEdit extends $kinds.KindEdit<
  *
  * Kind `apm/policy/psync-data`. Access: read.
  */
-export class PolicyPsyncData extends $kinds.KindObject<
-  "apm/policy/psync-data"
-> {
+export class PolicyPsyncData
+  extends $kinds.KindObject<"apm/policy/psync-data"> {
   static readonly KIND: "apm/policy/psync-data";
   static readonly ACCESS: "read";
   /** access-profile. */
@@ -3984,9 +3797,8 @@ export class PolicyPsyncData extends $kinds.KindObject<
  *
  * Kind `apm/policy/psync-data-file`. Access: read.
  */
-export class PolicyPsyncDataFile extends $kinds.KindObject<
-  "apm/policy/psync-data-file"
-> {
+export class PolicyPsyncDataFile
+  extends $kinds.KindObject<"apm/policy/psync-data-file"> {
   static readonly KIND: "apm/policy/psync-data-file";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4020,9 +3832,8 @@ export class PolicyPsyncDataFile extends $kinds.KindObject<
  *
  * Kind `apm/policy/psync-dynamic-resource`. Access: read.
  */
-export class PolicyPsyncDynamicResource extends $kinds.KindObject<
-  "apm/policy/psync-dynamic-resource"
-> {
+export class PolicyPsyncDynamicResource
+  extends $kinds.KindObject<"apm/policy/psync-dynamic-resource"> {
   static readonly KIND: "apm/policy/psync-dynamic-resource";
   static readonly ACCESS: "read";
   /** access-profile. */
@@ -4040,9 +3851,8 @@ export class PolicyPsyncDynamicResource extends $kinds.KindObject<
  *
  * Kind `apm/policy/psync-history`. Access: read.
  */
-export class PolicyPsyncHistory extends $kinds.KindObject<
-  "apm/policy/psync-history"
-> {
+export class PolicyPsyncHistory
+  extends $kinds.KindObject<"apm/policy/psync-history"> {
   static readonly KIND: "apm/policy/psync-history";
   static readonly ACCESS: "read";
   /** access-profile. */
@@ -4078,9 +3888,8 @@ export class PolicyPsyncHistory extends $kinds.KindObject<
  *
  * Kind `apm/policy/psync-status`. Access: read.
  */
-export class PolicyPsyncStatus extends $kinds.KindObject<
-  "apm/policy/psync-status"
-> {
+export class PolicyPsyncStatus
+  extends $kinds.KindObject<"apm/policy/psync-status"> {
   static readonly KIND: "apm/policy/psync-status";
   static readonly ACCESS: "read";
   /** access-profile. */
@@ -4106,9 +3915,8 @@ export class PolicyPsyncStatus extends $kinds.KindObject<
  *
  * Kind `apm/policy/windows-group-policy-file`. Access: refer.
  */
-export class PolicyWindowsGroupPolicyFile extends $kinds.KindObject<
-  "apm/policy/windows-group-policy-file"
-> {
+export class PolicyWindowsGroupPolicyFile
+  extends $kinds.KindObject<"apm/policy/windows-group-policy-file"> {
   static readonly KIND: "apm/policy/windows-group-policy-file";
   static readonly ACCESS: "refer";
 }
@@ -4118,9 +3926,7 @@ export class PolicyWindowsGroupPolicyFile extends $kinds.KindObject<
  *
  * Kind `apm/profile/access`. Access: manage.
  */
-export class ProfileAccess extends $kinds.KindObject<
-  "apm/profile/access"
-> {
+export class ProfileAccess extends $kinds.KindObject<"apm/profile/access"> {
   static readonly KIND: "apm/profile/access";
   static readonly ACCESS: "manage";
   /** Access policy. */
@@ -4313,9 +4119,8 @@ export class ProfileAccessEdit extends $kinds.KindEdit<
  *
  * Kind `apm/profile/access/domain-groups`. Access: refer.
  */
-export class ProfileAccessDomainGroups extends $kinds.KindObject<
-  "apm/profile/access/domain-groups"
-> {
+export class ProfileAccessDomainGroup
+  extends $kinds.KindObject<"apm/profile/access/domain-groups"> {
   static readonly KIND: "apm/profile/access/domain-groups";
   static readonly ACCESS: "refer";
 }
@@ -4325,9 +4130,8 @@ export class ProfileAccessDomainGroups extends $kinds.KindObject<
  *
  * Kind `apm/profile/connectivity`. Access: read.
  */
-export class ProfileConnectivity extends $kinds.KindObject<
-  "apm/profile/connectivity"
-> {
+export class ProfileConnectivity
+  extends $kinds.KindObject<"apm/profile/connectivity"> {
   static readonly KIND: "apm/profile/connectivity";
   static readonly ACCESS: "read";
   /** adaptive-compression. Default: `enabled`. */
@@ -4383,9 +4187,8 @@ export class ProfileConnectivity extends $kinds.KindObject<
  *
  * Kind `apm/profile/connectivity/client-policy`. Access: refer.
  */
-export class ProfileConnectivityClientPolicy extends $kinds.KindObject<
-  "apm/profile/connectivity/client-policy"
-> {
+export class ProfileConnectivityClientPolicy
+  extends $kinds.KindObject<"apm/profile/connectivity/client-policy"> {
   static readonly KIND: "apm/profile/connectivity/client-policy";
   static readonly ACCESS: "refer";
 }
@@ -4395,9 +4198,7 @@ export class ProfileConnectivityClientPolicy extends $kinds.KindObject<
  *
  * Kind `apm/profile/eca`. Access: read.
  */
-export class ProfileEca extends $kinds.KindObject<
-  "apm/profile/eca"
-> {
+export class ProfileEca extends $kinds.KindObject<"apm/profile/eca"> {
   static readonly KIND: "apm/profile/eca";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4411,9 +4212,7 @@ export class ProfileEca extends $kinds.KindObject<
  *
  * Kind `apm/profile/exchange`. Access: read.
  */
-export class ProfileExchange extends $kinds.KindObject<
-  "apm/profile/exchange"
-> {
+export class ProfileExchange extends $kinds.KindObject<"apm/profile/exchange"> {
   static readonly KIND: "apm/profile/exchange";
   static readonly ACCESS: "read";
   /** active-sync-auth-type. Default: `basic`. */
@@ -4465,9 +4264,7 @@ export class ProfileExchange extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth`. Access: read.
  */
-export class ProfileOauth extends $kinds.KindObject<
-  "apm/profile/oauth"
-> {
+export class ProfileOauth extends $kinds.KindObject<"apm/profile/oauth"> {
   static readonly KIND: "apm/profile/oauth";
   static readonly ACCESS: "read";
   /** access-token-lifetime. Default: `5`. */
@@ -4513,9 +4310,8 @@ export class ProfileOauth extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/client-apps`. Access: refer.
  */
-export class ProfileOauthClientApps extends $kinds.KindObject<
-  "apm/profile/oauth/client-apps"
-> {
+export class ProfileOauthClientApp
+  extends $kinds.KindObject<"apm/profile/oauth/client-apps"> {
   static readonly KIND: "apm/profile/oauth/client-apps";
   static readonly ACCESS: "refer";
 }
@@ -4525,9 +4321,8 @@ export class ProfileOauthClientApps extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/dynamic-client-scopes`. Access: refer.
  */
-export class ProfileOauthDynamicClientScopes extends $kinds.KindObject<
-  "apm/profile/oauth/dynamic-client-scopes"
-> {
+export class ProfileOauthDynamicClientScope
+  extends $kinds.KindObject<"apm/profile/oauth/dynamic-client-scopes"> {
   static readonly KIND: "apm/profile/oauth/dynamic-client-scopes";
   static readonly ACCESS: "refer";
 }
@@ -4537,9 +4332,8 @@ export class ProfileOauthDynamicClientScopes extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/iat-client-apps`. Access: refer.
  */
-export class ProfileOauthIatClientApps extends $kinds.KindObject<
-  "apm/profile/oauth/iat-client-apps"
-> {
+export class ProfileOauthIatClientApp
+  extends $kinds.KindObject<"apm/profile/oauth/iat-client-apps"> {
   static readonly KIND: "apm/profile/oauth/iat-client-apps";
   static readonly ACCESS: "refer";
 }
@@ -4549,9 +4343,8 @@ export class ProfileOauthIatClientApps extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/id-token-claims`. Access: refer.
  */
-export class ProfileOauthIdTokenClaims extends $kinds.KindObject<
-  "apm/profile/oauth/id-token-claims"
-> {
+export class ProfileOauthIdTokenClaim
+  extends $kinds.KindObject<"apm/profile/oauth/id-token-claims"> {
   static readonly KIND: "apm/profile/oauth/id-token-claims";
   static readonly ACCESS: "refer";
 }
@@ -4561,9 +4354,8 @@ export class ProfileOauthIdTokenClaims extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/jwt-access-token-claims`. Access: refer.
  */
-export class ProfileOauthJwtAccessTokenClaims extends $kinds.KindObject<
-  "apm/profile/oauth/jwt-access-token-claims"
-> {
+export class ProfileOauthJwtAccessTokenClaim
+  extends $kinds.KindObject<"apm/profile/oauth/jwt-access-token-claims"> {
   static readonly KIND: "apm/profile/oauth/jwt-access-token-claims";
   static readonly ACCESS: "refer";
 }
@@ -4573,9 +4365,8 @@ export class ProfileOauthJwtAccessTokenClaims extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/resource-servers`. Access: refer.
  */
-export class ProfileOauthResourceServers extends $kinds.KindObject<
-  "apm/profile/oauth/resource-servers"
-> {
+export class ProfileOauthResourceServer
+  extends $kinds.KindObject<"apm/profile/oauth/resource-servers"> {
   static readonly KIND: "apm/profile/oauth/resource-servers";
   static readonly ACCESS: "refer";
 }
@@ -4585,9 +4376,8 @@ export class ProfileOauthResourceServers extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/rotation-keys`. Access: refer.
  */
-export class ProfileOauthRotationKeys extends $kinds.KindObject<
-  "apm/profile/oauth/rotation-keys"
-> {
+export class ProfileOauthRotationKey
+  extends $kinds.KindObject<"apm/profile/oauth/rotation-keys"> {
   static readonly KIND: "apm/profile/oauth/rotation-keys";
   static readonly ACCESS: "refer";
 }
@@ -4597,9 +4387,8 @@ export class ProfileOauthRotationKeys extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauth/userinfo-claims`. Access: refer.
  */
-export class ProfileOauthUserinfoClaims extends $kinds.KindObject<
-  "apm/profile/oauth/userinfo-claims"
-> {
+export class ProfileOauthUserinfoClaim
+  extends $kinds.KindObject<"apm/profile/oauth/userinfo-claims"> {
   static readonly KIND: "apm/profile/oauth/userinfo-claims";
   static readonly ACCESS: "refer";
 }
@@ -4609,9 +4398,8 @@ export class ProfileOauthUserinfoClaims extends $kinds.KindObject<
  *
  * Kind `apm/profile/oauthplugin`. Access: read.
  */
-export class ProfileOauthplugin extends $kinds.KindObject<
-  "apm/profile/oauthplugin"
-> {
+export class ProfileOauthplugin
+  extends $kinds.KindObject<"apm/profile/oauthplugin"> {
   static readonly KIND: "apm/profile/oauthplugin";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4625,9 +4413,8 @@ export class ProfileOauthplugin extends $kinds.KindObject<
  *
  * Kind `apm/profile/ping-access`. Access: read.
  */
-export class ProfilePingAccess extends $kinds.KindObject<
-  "apm/profile/ping-access"
-> {
+export class ProfilePingAccess
+  extends $kinds.KindObject<"apm/profile/ping-access"> {
   static readonly KIND: "apm/profile/ping-access";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4649,9 +4436,8 @@ export class ProfilePingAccess extends $kinds.KindObject<
  *
  * Kind `apm/profile/remote-desktop`. Access: read.
  */
-export class ProfileRemoteDesktop extends $kinds.KindObject<
-  "apm/profile/remote-desktop"
-> {
+export class ProfileRemoteDesktop
+  extends $kinds.KindObject<"apm/profile/remote-desktop"> {
   static readonly KIND: "apm/profile/remote-desktop";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4669,9 +4455,7 @@ export class ProfileRemoteDesktop extends $kinds.KindObject<
  *
  * Kind `apm/profile/vdi`. Access: read.
  */
-export class ProfileVdi extends $kinds.KindObject<
-  "apm/profile/vdi"
-> {
+export class ProfileVdi extends $kinds.KindObject<"apm/profile/vdi"> {
   static readonly KIND: "apm/profile/vdi";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4693,9 +4477,8 @@ export class ProfileVdi extends $kinds.KindObject<
  *
  * Kind `apm/profile/vmware-view`. Access: read.
  */
-export class ProfileVmwareView extends $kinds.KindObject<
-  "apm/profile/vmware-view"
-> {
+export class ProfileVmwareView
+  extends $kinds.KindObject<"apm/profile/vmware-view"> {
   static readonly KIND: "apm/profile/vmware-view";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4709,9 +4492,7 @@ export class ProfileVmwareView extends $kinds.KindObject<
  *
  * Kind `apm/profile/webssh`. Access: refer.
  */
-export class ProfileWebssh extends $kinds.KindObject<
-  "apm/profile/webssh"
-> {
+export class ProfileWebssh extends $kinds.KindObject<"apm/profile/webssh"> {
   static readonly KIND: "apm/profile/webssh";
   static readonly ACCESS: "refer";
 }
@@ -4721,9 +4502,8 @@ export class ProfileWebssh extends $kinds.KindObject<
  *
  * Kind `apm/report/custom-report`. Access: read.
  */
-export class ReportCustomReport extends $kinds.KindObject<
-  "apm/report/custom-report"
-> {
+export class ReportCustomReport
+  extends $kinds.KindObject<"apm/report/custom-report"> {
   static readonly KIND: "apm/report/custom-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4739,9 +4519,8 @@ export class ReportCustomReport extends $kinds.KindObject<
  *
  * Kind `apm/report/custom-report-field`. Access: read.
  */
-export class ReportCustomReportField extends $kinds.KindObject<
-  "apm/report/custom-report-field"
-> {
+export class ReportCustomReportField
+  extends $kinds.KindObject<"apm/report/custom-report-field"> {
   static readonly KIND: "apm/report/custom-report-field";
   static readonly ACCESS: "read";
   /** alias. */
@@ -4769,9 +4548,8 @@ export class ReportCustomReportField extends $kinds.KindObject<
  *
  * Kind `apm/report/default-report`. Access: read.
  */
-export class ReportDefaultReport extends $kinds.KindObject<
-  "apm/report/default-report"
-> {
+export class ReportDefaultReport
+  extends $kinds.KindObject<"apm/report/default-report"> {
   static readonly KIND: "apm/report/default-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4789,9 +4567,8 @@ export class ReportDefaultReport extends $kinds.KindObject<
  *
  * Kind `apm/report/favorite-report`. Access: read.
  */
-export class ReportFavoriteReport extends $kinds.KindObject<
-  "apm/report/favorite-report"
-> {
+export class ReportFavoriteReport
+  extends $kinds.KindObject<"apm/report/favorite-report"> {
   static readonly KIND: "apm/report/favorite-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4813,9 +4590,8 @@ export class ReportFavoriteReport extends $kinds.KindObject<
  *
  * Kind `apm/resource/address-space`. Access: refer.
  */
-export class ResourceAddressSpace extends $kinds.KindObject<
-  "apm/resource/address-space"
-> {
+export class ResourceAddressSpace
+  extends $kinds.KindObject<"apm/resource/address-space"> {
   static readonly KIND: "apm/resource/address-space";
   static readonly ACCESS: "refer";
 }
@@ -4825,9 +4601,8 @@ export class ResourceAddressSpace extends $kinds.KindObject<
  *
  * Kind `apm/resource/app-tunnel`. Access: read.
  */
-export class ResourceAppTunnel extends $kinds.KindObject<
-  "apm/resource/app-tunnel"
-> {
+export class ResourceAppTunnel
+  extends $kinds.KindObject<"apm/resource/app-tunnel"> {
   static readonly KIND: "apm/resource/app-tunnel";
   static readonly ACCESS: "read";
   /** acl-order. Default: `0`. */
@@ -4857,9 +4632,8 @@ export class ResourceAppTunnel extends $kinds.KindObject<
  *
  * Kind `apm/resource/app-tunnel/apps`. Access: refer.
  */
-export class ResourceAppTunnelApps extends $kinds.KindObject<
-  "apm/resource/app-tunnel/apps"
-> {
+export class ResourceAppTunnelApp
+  extends $kinds.KindObject<"apm/resource/app-tunnel/apps"> {
   static readonly KIND: "apm/resource/app-tunnel/apps";
   static readonly ACCESS: "refer";
 }
@@ -4869,9 +4643,8 @@ export class ResourceAppTunnelApps extends $kinds.KindObject<
  *
  * Kind `apm/resource/client-rate-class`. Access: read.
  */
-export class ResourceClientRateClass extends $kinds.KindObject<
-  "apm/resource/client-rate-class"
-> {
+export class ResourceClientRateClass
+  extends $kinds.KindObject<"apm/resource/client-rate-class"> {
   static readonly KIND: "apm/resource/client-rate-class";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4901,9 +4674,8 @@ export class ResourceClientRateClass extends $kinds.KindObject<
  *
  * Kind `apm/resource/client-traffic-classifier`. Access: read.
  */
-export class ResourceClientTrafficClassifier extends $kinds.KindObject<
-  "apm/resource/client-traffic-classifier"
-> {
+export class ResourceClientTrafficClassifier
+  extends $kinds.KindObject<"apm/resource/client-traffic-classifier"> {
   static readonly KIND: "apm/resource/client-traffic-classifier";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4921,9 +4693,8 @@ export class ResourceClientTrafficClassifier extends $kinds.KindObject<
  *
  * Kind `apm/resource/client-traffic-classifier/entries`. Access: refer.
  */
-export class ResourceClientTrafficClassifierEntries extends $kinds.KindObject<
-  "apm/resource/client-traffic-classifier/entries"
-> {
+export class ResourceClientTrafficClassifierEntry
+  extends $kinds.KindObject<"apm/resource/client-traffic-classifier/entries"> {
   static readonly KIND: "apm/resource/client-traffic-classifier/entries";
   static readonly ACCESS: "refer";
 }
@@ -4933,9 +4704,8 @@ export class ResourceClientTrafficClassifierEntries extends $kinds.KindObject<
  *
  * Kind `apm/resource/ipv6-leasepool`. Access: read.
  */
-export class ResourceIpv6Leasepool extends $kinds.KindObject<
-  "apm/resource/ipv6-leasepool"
-> {
+export class ResourceIpv6Leasepool
+  extends $kinds.KindObject<"apm/resource/ipv6-leasepool"> {
   static readonly KIND: "apm/resource/ipv6-leasepool";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4953,9 +4723,8 @@ export class ResourceIpv6Leasepool extends $kinds.KindObject<
  *
  * Kind `apm/resource/leasepool`. Access: read.
  */
-export class ResourceLeasepool extends $kinds.KindObject<
-  "apm/resource/leasepool"
-> {
+export class ResourceLeasepool
+  extends $kinds.KindObject<"apm/resource/leasepool"> {
   static readonly KIND: "apm/resource/leasepool";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4973,9 +4742,8 @@ export class ResourceLeasepool extends $kinds.KindObject<
  *
  * Kind `apm/resource/network-access`. Access: read.
  */
-export class ResourceNetworkAccess extends $kinds.KindObject<
-  "apm/resource/network-access"
-> {
+export class ResourceNetworkAccess
+  extends $kinds.KindObject<"apm/resource/network-access"> {
   static readonly KIND: "apm/resource/network-access";
   static readonly ACCESS: "read";
   /** address-space-dhcp-requests-excluded. Default: `true`. */
@@ -5141,9 +4909,8 @@ export class ResourceNetworkAccessAddressSpaceInclude extends $kinds.KindObject<
  *
  * Kind `apm/resource/network-access/optimized-app`. Access: refer.
  */
-export class ResourceNetworkAccessOptimizedApp extends $kinds.KindObject<
-  "apm/resource/network-access/optimized-app"
-> {
+export class ResourceNetworkAccessOptimizedApp
+  extends $kinds.KindObject<"apm/resource/network-access/optimized-app"> {
   static readonly KIND: "apm/resource/network-access/optimized-app";
   static readonly ACCESS: "refer";
 }
@@ -5153,9 +4920,8 @@ export class ResourceNetworkAccessOptimizedApp extends $kinds.KindObject<
  *
  * Kind `apm/resource/portal-access`. Access: read.
  */
-export class ResourcePortalAccess extends $kinds.KindObject<
-  "apm/resource/portal-access"
-> {
+export class ResourcePortalAccess
+  extends $kinds.KindObject<"apm/resource/portal-access"> {
   static readonly KIND: "apm/resource/portal-access";
   static readonly ACCESS: "read";
   /** acl-order. Default: `0`. */
@@ -5211,9 +4977,8 @@ export class ResourcePortalAccess extends $kinds.KindObject<
  *
  * Kind `apm/resource/portal-access/items`. Access: refer.
  */
-export class ResourcePortalAccessItems extends $kinds.KindObject<
-  "apm/resource/portal-access/items"
-> {
+export class ResourcePortalAccessItem
+  extends $kinds.KindObject<"apm/resource/portal-access/items"> {
   static readonly KIND: "apm/resource/portal-access/items";
   static readonly ACCESS: "refer";
 }
@@ -5223,9 +4988,8 @@ export class ResourcePortalAccessItems extends $kinds.KindObject<
  *
  * Kind `apm/resource/remote-desktop/citrix`. Access: read.
  */
-export class ResourceRemoteDesktopCitrix extends $kinds.KindObject<
-  "apm/resource/remote-desktop/citrix"
-> {
+export class ResourceRemoteDesktopCitrix
+  extends $kinds.KindObject<"apm/resource/remote-desktop/citrix"> {
   static readonly KIND: "apm/resource/remote-desktop/citrix";
   static readonly ACCESS: "read";
   /** acl-order. Default: `0`. */
@@ -5315,9 +5079,8 @@ export class ResourceRemoteDesktopCitrixClientPackageFile
  *
  * Kind `apm/resource/remote-desktop/quest`. Access: refer.
  */
-export class ResourceRemoteDesktopQuest extends $kinds.KindObject<
-  "apm/resource/remote-desktop/quest"
-> {
+export class ResourceRemoteDesktopQuest
+  extends $kinds.KindObject<"apm/resource/remote-desktop/quest"> {
   static readonly KIND: "apm/resource/remote-desktop/quest";
   static readonly ACCESS: "refer";
 }
@@ -5327,9 +5090,8 @@ export class ResourceRemoteDesktopQuest extends $kinds.KindObject<
  *
  * Kind `apm/resource/remote-desktop/rdp`. Access: read.
  */
-export class ResourceRemoteDesktopRdp extends $kinds.KindObject<
-  "apm/resource/remote-desktop/rdp"
-> {
+export class ResourceRemoteDesktopRdp
+  extends $kinds.KindObject<"apm/resource/remote-desktop/rdp"> {
   static readonly KIND: "apm/resource/remote-desktop/rdp";
   static readonly ACCESS: "read";
   /** acl-order. Default: `0`. */
@@ -5421,9 +5183,8 @@ export class ResourceRemoteDesktopRdp extends $kinds.KindObject<
  *
  * Kind `apm/resource/remote-desktop/vmware-view`. Access: read.
  */
-export class ResourceRemoteDesktopVmwareView extends $kinds.KindObject<
-  "apm/resource/remote-desktop/vmware-view"
-> {
+export class ResourceRemoteDesktopVmwareView
+  extends $kinds.KindObject<"apm/resource/remote-desktop/vmware-view"> {
   static readonly KIND: "apm/resource/remote-desktop/vmware-view";
   static readonly ACCESS: "read";
   /** acl-order. Default: `0`. */
@@ -5473,9 +5234,7 @@ export class ResourceRemoteDesktopVmwareView extends $kinds.KindObject<
  *
  * Kind `apm/resource/sandbox`. Access: read.
  */
-export class ResourceSandbox extends $kinds.KindObject<
-  "apm/resource/sandbox"
-> {
+export class ResourceSandbox extends $kinds.KindObject<"apm/resource/sandbox"> {
   static readonly KIND: "apm/resource/sandbox";
   static readonly ACCESS: "read";
   /** base-uri. */
@@ -5497,9 +5256,8 @@ export class ResourceSandbox extends $kinds.KindObject<
  *
  * Kind `apm/resource/sandbox/files`. Access: refer.
  */
-export class ResourceSandboxFiles extends $kinds.KindObject<
-  "apm/resource/sandbox/files"
-> {
+export class ResourceSandboxFile
+  extends $kinds.KindObject<"apm/resource/sandbox/files"> {
   static readonly KIND: "apm/resource/sandbox/files";
   static readonly ACCESS: "refer";
 }
@@ -5509,9 +5267,8 @@ export class ResourceSandboxFiles extends $kinds.KindObject<
  *
  * Kind `apm/resource/webssh-resource`. Access: refer.
  */
-export class ResourceWebsshResource extends $kinds.KindObject<
-  "apm/resource/webssh-resource"
-> {
+export class ResourceWebsshResource
+  extends $kinds.KindObject<"apm/resource/webssh-resource"> {
   static readonly KIND: "apm/resource/webssh-resource";
   static readonly ACCESS: "refer";
 }
@@ -5521,9 +5278,7 @@ export class ResourceWebsshResource extends $kinds.KindObject<
  *
  * Kind `apm/resource/webtop`. Access: read.
  */
-export class ResourceWebtop extends $kinds.KindObject<
-  "apm/resource/webtop"
-> {
+export class ResourceWebtop extends $kinds.KindObject<"apm/resource/webtop"> {
   static readonly KIND: "apm/resource/webtop";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5561,9 +5316,8 @@ export class ResourceWebtop extends $kinds.KindObject<
  *
  * Kind `apm/resource/webtop-link`. Access: read.
  */
-export class ResourceWebtopLink extends $kinds.KindObject<
-  "apm/resource/webtop-link"
-> {
+export class ResourceWebtopLink
+  extends $kinds.KindObject<"apm/resource/webtop-link"> {
   static readonly KIND: "apm/resource/webtop-link";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5589,9 +5343,8 @@ export class ResourceWebtopLink extends $kinds.KindObject<
  *
  * Kind `apm/resource/webtop-section`. Access: read.
  */
-export class ResourceWebtopSection extends $kinds.KindObject<
-  "apm/resource/webtop-section"
-> {
+export class ResourceWebtopSection
+  extends $kinds.KindObject<"apm/resource/webtop-section"> {
   static readonly KIND: "apm/resource/webtop-section";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5615,9 +5368,7 @@ export class ResourceWebtopSection extends $kinds.KindObject<
  *
  * Kind `apm/risk-class`. Access: read.
  */
-export class RiskClass extends $kinds.KindObject<
-  "apm/risk-class"
-> {
+export class RiskClass extends $kinds.KindObject<"apm/risk-class"> {
   static readonly KIND: "apm/risk-class";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5635,9 +5386,8 @@ export class RiskClass extends $kinds.KindObject<
  *
  * Kind `apm/saml/artifact-resolution-service`. Access: read.
  */
-export class SamlArtifactResolutionService extends $kinds.KindObject<
-  "apm/saml/artifact-resolution-service"
-> {
+export class SamlArtifactResolutionService
+  extends $kinds.KindObject<"apm/saml/artifact-resolution-service"> {
   static readonly KIND: "apm/saml/artifact-resolution-service";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5677,9 +5427,8 @@ export class SamlArtifactResolutionService extends $kinds.KindObject<
  *
  * Kind `apm/saml/attribute-consuming-service`. Access: refer.
  */
-export class SamlAttributeConsumingService extends $kinds.KindObject<
-  "apm/saml/attribute-consuming-service"
-> {
+export class SamlAttributeConsumingService
+  extends $kinds.KindObject<"apm/saml/attribute-consuming-service"> {
   static readonly KIND: "apm/saml/attribute-consuming-service";
   static readonly ACCESS: "refer";
 }
@@ -5689,9 +5438,8 @@ export class SamlAttributeConsumingService extends $kinds.KindObject<
  *
  * Kind `apm/saml/attribute-consuming-service/attributes`. Access: refer.
  */
-export class SamlAttributeConsumingServiceAttributes extends $kinds.KindObject<
-  "apm/saml/attribute-consuming-service/attributes"
-> {
+export class SamlAttributeConsumingServiceAttribute
+  extends $kinds.KindObject<"apm/saml/attribute-consuming-service/attributes"> {
   static readonly KIND: "apm/saml/attribute-consuming-service/attributes";
   static readonly ACCESS: "refer";
 }
@@ -5701,9 +5449,8 @@ export class SamlAttributeConsumingServiceAttributes extends $kinds.KindObject<
  *
  * Kind `apm/saml/auth-context-class-list`. Access: read.
  */
-export class SamlAuthContextClassList extends $kinds.KindObject<
-  "apm/saml/auth-context-class-list"
-> {
+export class SamlAuthContextClassList
+  extends $kinds.KindObject<"apm/saml/auth-context-class-list"> {
   static readonly KIND: "apm/saml/auth-context-class-list";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5719,9 +5466,7 @@ export class SamlAuthContextClassList extends $kinds.KindObject<
  *
  * Kind `apm/session`. Access: refer.
  */
-export class Session extends $kinds.KindObject<
-  "apm/session"
-> {
+export class Session extends $kinds.KindObject<"apm/session"> {
   static readonly KIND: "apm/session";
   static readonly ACCESS: "refer";
 }
@@ -5731,9 +5476,7 @@ export class Session extends $kinds.KindObject<
  *
  * Kind `apm/sso/basic`. Access: read.
  */
-export class SsoBasic extends $kinds.KindObject<
-  "apm/sso/basic"
-> {
+export class SsoBasic extends $kinds.KindObject<"apm/sso/basic"> {
   static readonly KIND: "apm/sso/basic";
   static readonly ACCESS: "read";
   /** apm-log-config. */
@@ -5763,9 +5506,7 @@ export class SsoBasic extends $kinds.KindObject<
  *
  * Kind `apm/sso/form-based`. Access: read.
  */
-export class SsoFormBased extends $kinds.KindObject<
-  "apm/sso/form-based"
-> {
+export class SsoFormBased extends $kinds.KindObject<"apm/sso/form-based"> {
   static readonly KIND: "apm/sso/form-based";
   static readonly ACCESS: "read";
   /** apm-log-config. */
@@ -5811,9 +5552,7 @@ export class SsoFormBased extends $kinds.KindObject<
  *
  * Kind `apm/sso/form-basedv2`. Access: read.
  */
-export class SsoFormBasedv2 extends $kinds.KindObject<
-  "apm/sso/form-basedv2"
-> {
+export class SsoFormBasedv2 extends $kinds.KindObject<"apm/sso/form-basedv2"> {
   static readonly KIND: "apm/sso/form-basedv2";
   static readonly ACCESS: "read";
   /** apm-log-config. */
@@ -5837,9 +5576,8 @@ export class SsoFormBasedv2 extends $kinds.KindObject<
  *
  * Kind `apm/sso/form-basedv2/forms`. Access: refer.
  */
-export class SsoFormBasedv2Forms extends $kinds.KindObject<
-  "apm/sso/form-basedv2/forms"
-> {
+export class SsoFormBasedv2Form
+  extends $kinds.KindObject<"apm/sso/form-basedv2/forms"> {
   static readonly KIND: "apm/sso/form-basedv2/forms";
   static readonly ACCESS: "refer";
 }
@@ -5849,9 +5587,7 @@ export class SsoFormBasedv2Forms extends $kinds.KindObject<
  *
  * Kind `apm/sso/kerberos`. Access: read.
  */
-export class SsoKerberos extends $kinds.KindObject<
-  "apm/sso/kerberos"
-> {
+export class SsoKerberos extends $kinds.KindObject<"apm/sso/kerberos"> {
   static readonly KIND: "apm/sso/kerberos";
   static readonly ACCESS: "read";
   /** account-name. */
@@ -5893,9 +5629,7 @@ export class SsoKerberos extends $kinds.KindObject<
  *
  * Kind `apm/sso/ntlmv1`. Access: read.
  */
-export class SsoNtlmv1 extends $kinds.KindObject<
-  "apm/sso/ntlmv1"
-> {
+export class SsoNtlmv1 extends $kinds.KindObject<"apm/sso/ntlmv1"> {
   static readonly KIND: "apm/sso/ntlmv1";
   static readonly ACCESS: "read";
   /** apm-log-config. */
@@ -5929,9 +5663,7 @@ export class SsoNtlmv1 extends $kinds.KindObject<
  *
  * Kind `apm/sso/ntlmv2`. Access: read.
  */
-export class SsoNtlmv2 extends $kinds.KindObject<
-  "apm/sso/ntlmv2"
-> {
+export class SsoNtlmv2 extends $kinds.KindObject<"apm/sso/ntlmv2"> {
   static readonly KIND: "apm/sso/ntlmv2";
   static readonly ACCESS: "read";
   /** apm-log-config. */
@@ -5965,9 +5697,7 @@ export class SsoNtlmv2 extends $kinds.KindObject<
  *
  * Kind `apm/sso/oauth-bearer`. Access: read.
  */
-export class SsoOauthBearer extends $kinds.KindObject<
-  "apm/sso/oauth-bearer"
-> {
+export class SsoOauthBearer extends $kinds.KindObject<"apm/sso/oauth-bearer"> {
   static readonly KIND: "apm/sso/oauth-bearer";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5987,9 +5717,8 @@ export class SsoOauthBearer extends $kinds.KindObject<
  *
  * Kind `apm/sso/oauth-bearer/jwt-access-token-claims`. Access: refer.
  */
-export class SsoOauthBearerJwtAccessTokenClaims extends $kinds.KindObject<
-  "apm/sso/oauth-bearer/jwt-access-token-claims"
-> {
+export class SsoOauthBearerJwtAccessTokenClaim
+  extends $kinds.KindObject<"apm/sso/oauth-bearer/jwt-access-token-claims"> {
   static readonly KIND: "apm/sso/oauth-bearer/jwt-access-token-claims";
   static readonly ACCESS: "refer";
 }
@@ -5999,9 +5728,7 @@ export class SsoOauthBearerJwtAccessTokenClaims extends $kinds.KindObject<
  *
  * Kind `apm/sso/saml`. Access: read.
  */
-export class SsoSaml extends $kinds.KindObject<
-  "apm/sso/saml"
-> {
+export class SsoSaml extends $kinds.KindObject<"apm/sso/saml"> {
   static readonly KIND: "apm/sso/saml";
   static readonly ACCESS: "read";
   /** apm-log-config. */
@@ -6067,9 +5794,8 @@ export class SsoSaml extends $kinds.KindObject<
  *
  * Kind `apm/sso/saml-resource`. Access: read.
  */
-export class SsoSamlResource extends $kinds.KindObject<
-  "apm/sso/saml-resource"
-> {
+export class SsoSamlResource
+  extends $kinds.KindObject<"apm/sso/saml-resource"> {
   static readonly KIND: "apm/sso/saml-resource";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6093,9 +5819,8 @@ export class SsoSamlResource extends $kinds.KindObject<
  *
  * Kind `apm/sso/saml-sp-automation`. Access: refer.
  */
-export class SsoSamlSpAutomation extends $kinds.KindObject<
-  "apm/sso/saml-sp-automation"
-> {
+export class SsoSamlSpAutomation
+  extends $kinds.KindObject<"apm/sso/saml-sp-automation"> {
   static readonly KIND: "apm/sso/saml-sp-automation";
   static readonly ACCESS: "refer";
 }
@@ -6105,9 +5830,8 @@ export class SsoSamlSpAutomation extends $kinds.KindObject<
  *
  * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: refer.
  */
-export class SsoSamlSpAutomationMetadataUrls extends $kinds.KindObject<
-  "apm/sso/saml-sp-automation/metadata-urls"
-> {
+export class SsoSamlSpAutomationMetadataUrl
+  extends $kinds.KindObject<"apm/sso/saml-sp-automation/metadata-urls"> {
   static readonly KIND: "apm/sso/saml-sp-automation/metadata-urls";
   static readonly ACCESS: "refer";
 }
@@ -6117,9 +5841,8 @@ export class SsoSamlSpAutomationMetadataUrls extends $kinds.KindObject<
  *
  * Kind `apm/sso/saml-sp-connector`. Access: read.
  */
-export class SsoSamlSpConnector extends $kinds.KindObject<
-  "apm/sso/saml-sp-connector"
-> {
+export class SsoSamlSpConnector
+  extends $kinds.KindObject<"apm/sso/saml-sp-connector"> {
   static readonly KIND: "apm/sso/saml-sp-connector";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6193,9 +5916,7 @@ export class SsoSamlSpConnector extends $kinds.KindObject<
  *
  * Kind `apm/swg-content-type`. Access: read.
  */
-export class SwgContentType extends $kinds.KindObject<
-  "apm/swg-content-type"
-> {
+export class SwgContentType extends $kinds.KindObject<"apm/swg-content-type"> {
   static readonly KIND: "apm/swg-content-type";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6209,9 +5930,7 @@ export class SwgContentType extends $kinds.KindObject<
  *
  * Kind `apm/swg-scheme`. Access: read.
  */
-export class SwgScheme extends $kinds.KindObject<
-  "apm/swg-scheme"
-> {
+export class SwgScheme extends $kinds.KindObject<"apm/swg-scheme"> {
   static readonly KIND: "apm/swg-scheme";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -6239,9 +5958,7 @@ export class SwgScheme extends $kinds.KindObject<
  *
  * Kind `apm/url-filter`. Access: read.
  */
-export class UrlFilter extends $kinds.KindObject<
-  "apm/url-filter"
-> {
+export class UrlFilter extends $kinds.KindObject<"apm/url-filter"> {
   static readonly KIND: "apm/url-filter";
   static readonly ACCESS: "read";
   /** allowed-categories. */

@@ -50,8 +50,15 @@ pub struct Formatter {
     pub input: Input,
     /// The command that formats.
     pub command: Vec<String>,
+    /// How many times it runs on a file from the standard input.
+    #[serde(default = "one")]
+    pub passes: u8,
     /// The command that checks files in place, with their paths added.
     pub check: Vec<String>,
+}
+
+fn one() -> u8 {
+    1
 }
 
 #[derive(Deserialize)]
@@ -320,12 +327,17 @@ fn stdin_all(
                         .lock()
                         .unwrap_or_else(std::sync::PoisonError::into_inner);
                     let (path, text) = &mut **slot;
-                    match formatter.stdin(&folder.join(&*path), text) {
-                        Ok(output) => **text = output,
-                        Err(error) => errors
-                            .lock()
-                            .unwrap_or_else(std::sync::PoisonError::into_inner)
-                            .push(error),
+                    for _ in 0..formatter.passes {
+                        match formatter.stdin(&folder.join(&*path), text) {
+                            Ok(output) => **text = output,
+                            Err(error) => {
+                                errors
+                                    .lock()
+                                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                                    .push(error);
+                                break;
+                            }
+                        }
                     }
                 }
             });

@@ -931,6 +931,19 @@ fn a_module_key_is_bare_and_a_name_with_a_partition_is_refused() {
     }
 }
 
+#[test]
+fn a_waf_signature_has_a_bare_name_and_a_policy_needs_its_partition() {
+    let device = provisioning_device(std::sync::Arc::new(ProvisionFixture::default()));
+    for kind in ["asm/signatures", "asm/signature-sets"] {
+        let key = device.key(kind, "Shop SQL injection").unwrap();
+        assert_eq!(key.name.as_deref(), Some("Shop SQL injection"), "{kind}");
+    }
+    for kind in ["asm/policy", "ltm/pool"] {
+        let error = device.key(kind, "shop").unwrap_err();
+        assert_eq!(error.problem().code, "bigip.key.invalid", "{kind}");
+    }
+}
+
 /// A claim that revision 81b1add stored under the key `/ltm`.
 const OLD_CLAIM: &str = "claim-a9982cbd1303b3f24886090abd4e581d.json";
 const OLD_CLAIM_TEXT: &str =

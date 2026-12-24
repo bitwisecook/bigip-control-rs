@@ -2685,7 +2685,7 @@ impl<'v> DataGroupInternal<'v> {
 
     /// records.
     #[must_use]
-    pub fn records(&self) -> BTreeMap<&'v str, DataGroupInternalRecords<'v>> {
+    pub fn records(&self) -> BTreeMap<&'v str, DataGroupInternalRecord<'v>> {
         self.0.parts()
     }
 }
@@ -2694,11 +2694,11 @@ read_kind! {
     /// ltm/data-group/internal/records.
     ///
     /// Kind `ltm/data-group/internal/records`. Access: read.
-    DataGroupInternalRecords, "ltm/data-group/internal/records", Read
+    DataGroupInternalRecord, "ltm/data-group/internal/records", Read
 }
 
-impl<'v> DataGroupInternalRecords<'v> {
-    /// data. Default: ``.
+impl<'v> DataGroupInternalRecord<'v> {
+    /// data.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -3777,7 +3777,7 @@ read_kind! {
     /// ltm/dns/dnssec/zone/external-delegations.
     ///
     /// Kind `ltm/dns/dnssec/zone/external-delegations`. Access: refer.
-    DnsDnssecZoneExternalDelegations, "ltm/dns/dnssec/zone/external-delegations", Refer
+    DnsDnssecZoneExternalDelegation, "ltm/dns/dnssec/zone/external-delegations", Refer
 }
 
 read_kind! {
@@ -4836,7 +4836,7 @@ read_kind! {
     /// ltm/message-routing/diameter/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/diameter/transport-config/profiles`. Access: refer.
-    MessageRoutingDiameterTransportConfigProfiles, "ltm/message-routing/diameter/transport-config/profiles", Refer
+    MessageRoutingDiameterTransportConfigProfile, "ltm/message-routing/diameter/transport-config/profiles", Refer
 }
 
 read_kind! {
@@ -4892,7 +4892,7 @@ read_kind! {
     /// ltm/message-routing/generic/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/generic/transport-config/profiles`. Access: refer.
-    MessageRoutingGenericTransportConfigProfiles, "ltm/message-routing/generic/transport-config/profiles", Refer
+    MessageRoutingGenericTransportConfigProfile, "ltm/message-routing/generic/transport-config/profiles", Refer
 }
 
 read_kind! {
@@ -4948,7 +4948,7 @@ read_kind! {
     /// ltm/message-routing/mqtt/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/mqtt/transport-config/profiles`. Access: refer.
-    MessageRoutingMqttTransportConfigProfiles, "ltm/message-routing/mqtt/transport-config/profiles", Refer
+    MessageRoutingMqttTransportConfigProfile, "ltm/message-routing/mqtt/transport-config/profiles", Refer
 }
 
 read_kind! {
@@ -5004,7 +5004,7 @@ read_kind! {
     /// ltm/message-routing/sip/transport-config/profiles.
     ///
     /// Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
-    MessageRoutingSipTransportConfigProfiles, "ltm/message-routing/sip/transport-config/profiles", Refer
+    MessageRoutingSipTransportConfigProfile, "ltm/message-routing/sip/transport-config/profiles", Refer
 }
 
 read_kind! {
@@ -12372,7 +12372,7 @@ impl<'v> Policy<'v> {
 
     /// rules.
     #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, PolicyRules<'v>> {
+    pub fn rules(&self) -> BTreeMap<&'v str, PolicyRule<'v>> {
         self.0.parts()
     }
 }
@@ -12422,10 +12422,10 @@ read_kind! {
     /// ltm/policy-strategy/operands.
     ///
     /// Kind `ltm/policy-strategy/operands`. Access: read.
-    PolicyStrategyOperands, "ltm/policy-strategy/operands", Read
+    PolicyStrategyOperand, "ltm/policy-strategy/operands", Read
 }
 
-impl<'v> PolicyStrategyOperands<'v> {
+impl<'v> PolicyStrategyOperand<'v> {
     /// all. Default: `all`.
     ///
     /// # Errors
@@ -13023,10 +13023,10 @@ read_kind! {
     /// ltm/policy/rules.
     ///
     /// Kind `ltm/policy/rules`. Access: read.
-    PolicyRules, "ltm/policy/rules", Read
+    PolicyRule, "ltm/policy/rules", Read
 }
 
-impl<'v> PolicyRules<'v> {
+impl<'v> PolicyRule<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -13072,10 +13072,10 @@ read_kind! {
     /// ltm/policy/rules/actions.
     ///
     /// Kind `ltm/policy/rules/actions`. Access: read.
-    PolicyRulesActions, "ltm/policy/rules/actions", Read
+    PolicyRuleAction, "ltm/policy/rules/actions", Read
 }
 
-impl<'v> PolicyRulesActions<'v> {
+impl<'v> PolicyRuleAction<'v> {
     /// app-service.
     ///
     /// # Errors
@@ -13961,10 +13961,10 @@ read_kind! {
     /// ltm/policy/rules/conditions.
     ///
     /// Kind `ltm/policy/rules/conditions`. Access: read.
-    PolicyRulesConditions, "ltm/policy/rules/conditions", Read
+    PolicyRuleCondition, "ltm/policy/rules/conditions", Read
 }
 
-impl<'v> PolicyRulesConditions<'v> {
+impl<'v> PolicyRuleCondition<'v> {
     /// address. Default: `all`.
     ///
     /// # Errors
@@ -14888,7 +14888,7 @@ impl<'v> Pool<'v> {
 
     /// Members.
     #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolMembers<'v>> {
+    pub fn members(&self) -> BTreeMap<&'v str, PoolMember<'v>> {
         self.0.parts()
     }
 
@@ -15187,7 +15187,7 @@ impl PoolEdit<'_> {
     }
 
     /// Members.
-    pub fn members(&mut self) -> PartsEdit<'_, PoolMembersEdit<'_>> {
+    pub fn members(&mut self) -> PartsEdit<'_, PoolMemberEdit<'_>> {
         self.0.parts("members")
     }
 
@@ -15484,10 +15484,10 @@ read_kind! {
     /// Pool member.
     ///
     /// Kind `ltm/pool/members`. Access: manage.
-    PoolMembers, "ltm/pool/members", Manage
+    PoolMember, "ltm/pool/members", Manage
 }
 
-impl<'v> PoolMembers<'v> {
+impl<'v> PoolMember<'v> {
     /// Node.
     ///
     /// # Errors
@@ -15654,10 +15654,10 @@ impl<'v> PoolMembers<'v> {
 edit_kind! {
     /// The changes to one `ltm/pool/members` in a transaction. A `set_` method sets a field,
     /// and a `clear_` method clears it.
-    PoolMembersEdit, "ltm/pool/members"
+    PoolMemberEdit, "ltm/pool/members"
 }
 
-impl PoolMembersEdit<'_> {
+impl PoolMemberEdit<'_> {
     /// Sets `node`.
     ///
     /// Node.
@@ -16215,7 +16215,7 @@ read_kind! {
     /// ltm/profile/analytics/alerts.
     ///
     /// Kind `ltm/profile/analytics/alerts`. Access: refer.
-    ProfileAnalyticsAlerts, "ltm/profile/analytics/alerts", Refer
+    ProfileAnalyticsAlert, "ltm/profile/analytics/alerts", Refer
 }
 
 read_kind! {
@@ -24436,7 +24436,7 @@ read_kind! {
     /// ltm/profile/rewrite/uri-rules.
     ///
     /// Kind `ltm/profile/rewrite/uri-rules`. Access: refer.
-    ProfileRewriteUriRules, "ltm/profile/rewrite/uri-rules", Refer
+    ProfileRewriteUriRule, "ltm/profile/rewrite/uri-rules", Refer
 }
 
 read_kind! {
@@ -25002,90 +25002,12 @@ impl<'v> ProfileServerSsl<'v> {
         self.0.text("ciphers")
     }
 
-    /// Frequency of server authentication.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn authenticate(&self) -> Result<Option<ProfileServerSslAuthenticate>, Error> {
-        self.0.word("authenticate")
-    }
-
     /// Options.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
     pub fn options(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("options")
-    }
-
-    /// Certificate chain depth.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn authenticate_depth(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("authenticate-depth")
-    }
-
-    /// Name in the certificate of the server.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn authenticate_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("authenticate-name")
-    }
-
-    /// Trusted certificate authorities.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    #[cfg(feature = "model-sys")]
-    pub fn ca_file(&self) -> Result<Option<super::sys::FileSslCert<'v>>, Error> {
-        self.0.link("ca-file")
-    }
-
-    /// The full path of the target of [`ca_file`](Self::ca_file), also when the load did
-    /// not read it.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read this object.
-    pub fn ca_file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ca-file")
-    }
-
-    /// Expired server certificate. Default: `drop`.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn expire_cert_response_control(
-        &self,
-    ) -> Result<Option<ProfileServerSslExpireCertResponseControl>, Error> {
-        self.0.word("expire-cert-response-control")
-    }
-
-    /// Server certificate. Default: `ignore`.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn peer_cert_mode(&self) -> Result<Option<ProfileServerSslPeerCertMode>, Error> {
-        self.0.word("peer-cert-mode")
-    }
-
-    /// Server name.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("server-name")
-    }
-
-    /// Untrusted server certificate. Default: `drop`.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn untrusted_cert_response_control(
-        &self,
-    ) -> Result<Option<ProfileServerSslUntrustedCertResponseControl>, Error> {
-        self.0.word("untrusted-cert-response-control")
     }
 
     /// alert-timeout.
@@ -25112,6 +25034,30 @@ impl<'v> ProfileServerSsl<'v> {
         self.0.text("app-service")
     }
 
+    /// authenticate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn authenticate(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("authenticate")
+    }
+
+    /// authenticate-depth.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn authenticate_depth(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("authenticate-depth")
+    }
+
+    /// authenticate-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn authenticate_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("authenticate-name")
+    }
+
     /// bypass-on-client-cert-fail. Default: `disabled`.
     ///
     /// # Errors
@@ -25126,6 +25072,14 @@ impl<'v> ProfileServerSsl<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn bypass_on_handshake_alert(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("bypass-on-handshake-alert")
+    }
+
+    /// ca-file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ca_file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ca-file")
     }
 
     /// cache-size.
@@ -25158,6 +25112,14 @@ impl<'v> ProfileServerSsl<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
+    }
+
+    /// expire-cert-response-control. Default: `drop`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn expire_cert_response_control(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("expire-cert-response-control")
     }
 
     /// generic-alert. Default: `enabled`.
@@ -25224,6 +25186,14 @@ impl<'v> ProfileServerSsl<'v> {
         self.0.text("passphrase")
     }
 
+    /// peer-cert-mode. Default: `ignore`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn peer_cert_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("peer-cert-mode")
+    }
+
     /// proxy-ssl. Default: `disabled`.
     ///
     /// # Errors
@@ -25278,6 +25248,14 @@ impl<'v> ProfileServerSsl<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn secure_renegotiation(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("secure-renegotiation")
+    }
+
+    /// server-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("server-name")
     }
 
     /// session-mirroring. Default: `disabled`.
@@ -25351,39 +25329,13 @@ impl<'v> ProfileServerSsl<'v> {
     pub fn unclean_shutdown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("unclean-shutdown")
     }
-}
 
-words! {
-    /// The words of `authenticate` of `ltm/profile/server-ssl`.
-    ProfileServerSslAuthenticate {
-        Always = "always",
-        Once = "once",
-    }
-}
-
-words! {
-    /// The words of `expire-cert-response-control` of `ltm/profile/server-ssl`.
-    ProfileServerSslExpireCertResponseControl {
-        Drop = "drop",
-        Ignore = "ignore",
-        Mask = "mask",
-    }
-}
-
-words! {
-    /// The words of `peer-cert-mode` of `ltm/profile/server-ssl`.
-    ProfileServerSslPeerCertMode {
-        Ignore = "ignore",
-        Require = "require",
-    }
-}
-
-words! {
-    /// The words of `untrusted-cert-response-control` of `ltm/profile/server-ssl`.
-    ProfileServerSslUntrustedCertResponseControl {
-        Drop = "drop",
-        Ignore = "ignore",
-        Mask = "mask",
+    /// untrusted-cert-response-control. Default: `drop`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn untrusted_cert_response_control(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("untrusted-cert-response-control")
     }
 }
 
@@ -25478,24 +25430,6 @@ impl ProfileServerSslEdit<'_> {
         self
     }
 
-    /// Sets `authenticate`.
-    ///
-    /// Frequency of server authentication.
-    pub fn set_authenticate(
-        &mut self,
-        value: impl Into<ProfileServerSslAuthenticate>,
-    ) -> &mut Self {
-        self.0
-            .set("authenticate", Value::Text(value.into().as_str().into()));
-        self
-    }
-
-    /// Clears `authenticate`.
-    pub fn clear_authenticate(&mut self) -> &mut Self {
-        self.0.clear("authenticate");
-        self
-    }
-
     /// Sets `options`.
     ///
     /// Options.
@@ -25507,120 +25441,6 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `options`.
     pub fn clear_options(&mut self) -> &mut Self {
         self.0.clear("options");
-        self
-    }
-
-    /// Sets `authenticate-depth`.
-    ///
-    /// Certificate chain depth.
-    pub fn set_authenticate_depth(&mut self, value: i64) -> &mut Self {
-        self.0.set("authenticate-depth", Value::Integer(value));
-        self
-    }
-
-    /// Clears `authenticate-depth`.
-    pub fn clear_authenticate_depth(&mut self) -> &mut Self {
-        self.0.clear("authenticate-depth");
-        self
-    }
-
-    /// Sets `authenticate-name`.
-    ///
-    /// Name in the certificate of the server.
-    pub fn set_authenticate_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("authenticate-name", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `authenticate-name`.
-    pub fn clear_authenticate_name(&mut self) -> &mut Self {
-        self.0.clear("authenticate-name");
-        self
-    }
-
-    /// Sets `ca-file`.
-    ///
-    /// Trusted certificate authorities.
-    pub fn set_ca_file(&mut self, path: &str) -> &mut Self {
-        self.0.set("ca-file", link(path));
-        self
-    }
-
-    /// Clears `ca-file`.
-    pub fn clear_ca_file(&mut self) -> &mut Self {
-        self.0.clear("ca-file");
-        self
-    }
-
-    /// Sets `expire-cert-response-control`.
-    ///
-    /// Expired server certificate. Default: `drop`.
-    pub fn set_expire_cert_response_control(
-        &mut self,
-        value: impl Into<ProfileServerSslExpireCertResponseControl>,
-    ) -> &mut Self {
-        self.0.set(
-            "expire-cert-response-control",
-            Value::Text(value.into().as_str().into()),
-        );
-        self
-    }
-
-    /// Clears `expire-cert-response-control`.
-    pub fn clear_expire_cert_response_control(&mut self) -> &mut Self {
-        self.0.clear("expire-cert-response-control");
-        self
-    }
-
-    /// Sets `peer-cert-mode`.
-    ///
-    /// Server certificate. Default: `ignore`.
-    pub fn set_peer_cert_mode(
-        &mut self,
-        value: impl Into<ProfileServerSslPeerCertMode>,
-    ) -> &mut Self {
-        self.0
-            .set("peer-cert-mode", Value::Text(value.into().as_str().into()));
-        self
-    }
-
-    /// Clears `peer-cert-mode`.
-    pub fn clear_peer_cert_mode(&mut self) -> &mut Self {
-        self.0.clear("peer-cert-mode");
-        self
-    }
-
-    /// Sets `server-name`.
-    ///
-    /// Server name.
-    pub fn set_server_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("server-name", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `server-name`.
-    pub fn clear_server_name(&mut self) -> &mut Self {
-        self.0.clear("server-name");
-        self
-    }
-
-    /// Sets `untrusted-cert-response-control`.
-    ///
-    /// Untrusted server certificate. Default: `drop`.
-    pub fn set_untrusted_cert_response_control(
-        &mut self,
-        value: impl Into<ProfileServerSslUntrustedCertResponseControl>,
-    ) -> &mut Self {
-        self.0.set(
-            "untrusted-cert-response-control",
-            Value::Text(value.into().as_str().into()),
-        );
-        self
-    }
-
-    /// Clears `untrusted-cert-response-control`.
-    pub fn clear_untrusted_cert_response_control(&mut self) -> &mut Self {
-        self.0.clear("untrusted-cert-response-control");
         self
     }
 
@@ -25666,6 +25486,48 @@ impl ProfileServerSslEdit<'_> {
         self
     }
 
+    /// Sets `authenticate`.
+    ///
+    /// authenticate.
+    pub fn set_authenticate(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("authenticate", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `authenticate`.
+    pub fn clear_authenticate(&mut self) -> &mut Self {
+        self.0.clear("authenticate");
+        self
+    }
+
+    /// Sets `authenticate-depth`.
+    ///
+    /// authenticate-depth.
+    pub fn set_authenticate_depth(&mut self, value: i64) -> &mut Self {
+        self.0.set("authenticate-depth", Value::Integer(value));
+        self
+    }
+
+    /// Clears `authenticate-depth`.
+    pub fn clear_authenticate_depth(&mut self) -> &mut Self {
+        self.0.clear("authenticate-depth");
+        self
+    }
+
+    /// Sets `authenticate-name`.
+    ///
+    /// authenticate-name.
+    pub fn set_authenticate_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("authenticate-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `authenticate-name`.
+    pub fn clear_authenticate_name(&mut self) -> &mut Self {
+        self.0.clear("authenticate-name");
+        self
+    }
+
     /// Sets `bypass-on-client-cert-fail`.
     ///
     /// bypass-on-client-cert-fail. Default: `disabled`.
@@ -25693,6 +25555,20 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `bypass-on-handshake-alert`.
     pub fn clear_bypass_on_handshake_alert(&mut self) -> &mut Self {
         self.0.clear("bypass-on-handshake-alert");
+        self
+    }
+
+    /// Sets `ca-file`.
+    ///
+    /// ca-file.
+    pub fn set_ca_file(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ca-file", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ca-file`.
+    pub fn clear_ca_file(&mut self) -> &mut Self {
+        self.0.clear("ca-file");
         self
     }
 
@@ -25749,6 +25625,21 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `description`.
     pub fn clear_description(&mut self) -> &mut Self {
         self.0.clear("description");
+        self
+    }
+
+    /// Sets `expire-cert-response-control`.
+    ///
+    /// expire-cert-response-control. Default: `drop`.
+    pub fn set_expire_cert_response_control(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("expire-cert-response-control", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `expire-cert-response-control`.
+    pub fn clear_expire_cert_response_control(&mut self) -> &mut Self {
+        self.0.clear("expire-cert-response-control");
         self
     }
 
@@ -25865,6 +25756,20 @@ impl ProfileServerSslEdit<'_> {
         self
     }
 
+    /// Sets `peer-cert-mode`.
+    ///
+    /// peer-cert-mode. Default: `ignore`.
+    pub fn set_peer_cert_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("peer-cert-mode", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `peer-cert-mode`.
+    pub fn clear_peer_cert_mode(&mut self) -> &mut Self {
+        self.0.clear("peer-cert-mode");
+        self
+    }
+
     /// Sets `proxy-ssl`.
     ///
     /// proxy-ssl. Default: `disabled`.
@@ -25962,6 +25867,20 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `secure-renegotiation`.
     pub fn clear_secure_renegotiation(&mut self) -> &mut Self {
         self.0.clear("secure-renegotiation");
+        self
+    }
+
+    /// Sets `server-name`.
+    ///
+    /// server-name.
+    pub fn set_server_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("server-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `server-name`.
+    pub fn clear_server_name(&mut self) -> &mut Self {
+        self.0.clear("server-name");
         self
     }
 
@@ -26089,6 +26008,21 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `unclean-shutdown`.
     pub fn clear_unclean_shutdown(&mut self) -> &mut Self {
         self.0.clear("unclean-shutdown");
+        self
+    }
+
+    /// Sets `untrusted-cert-response-control`.
+    ///
+    /// untrusted-cert-response-control. Default: `drop`.
+    pub fn set_untrusted_cert_response_control(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("untrusted-cert-response-control", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `untrusted-cert-response-control`.
+    pub fn clear_untrusted_cert_response_control(&mut self) -> &mut Self {
+        self.0.clear("untrusted-cert-response-control");
         self
     }
 }
@@ -29069,7 +29003,7 @@ read_kind! {
     /// ltm/profile/tdr/filters.
     ///
     /// Kind `ltm/profile/tdr/filters`. Access: refer.
-    ProfileTdrFilters, "ltm/profile/tdr/filters", Refer
+    ProfileTdrFilter, "ltm/profile/tdr/filters", Refer
 }
 
 read_kind! {
@@ -31879,7 +31813,7 @@ impl<'v> Virtual<'v> {
 
     /// policies.
     #[must_use]
-    pub fn policies(&self) -> BTreeMap<&'v str, VirtualPolicies<'v>> {
+    pub fn policies(&self) -> BTreeMap<&'v str, VirtualPolicy<'v>> {
         self.0.parts()
     }
 
@@ -31895,7 +31829,7 @@ impl<'v> Virtual<'v> {
     ///
     /// Each link with its settings, by the name of its target.
     #[must_use]
-    pub fn profiles_links(&self) -> BTreeMap<&'v str, VirtualProfiles<'v>> {
+    pub fn profiles_links(&self) -> BTreeMap<&'v str, VirtualProfile<'v>> {
         self.0.parts()
     }
 
@@ -32871,12 +32805,12 @@ impl VirtualEdit<'_> {
     }
 
     /// policies.
-    pub fn policies(&mut self) -> PartsEdit<'_, VirtualPoliciesEdit<'_>> {
+    pub fn policies(&mut self) -> PartsEdit<'_, VirtualPolicyEdit<'_>> {
         self.0.parts("policies")
     }
 
     /// profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-    pub fn profiles(&mut self) -> PartsEdit<'_, VirtualProfilesEdit<'_>> {
+    pub fn profiles(&mut self) -> PartsEdit<'_, VirtualProfileEdit<'_>> {
         self.0.parts("profiles")
     }
 
@@ -33230,10 +33164,10 @@ read_kind! {
     /// ltm/virtual/fw-enforced-policy-rules.
     ///
     /// Kind `ltm/virtual/fw-enforced-policy-rules`. Access: read.
-    VirtualFwEnforcedPolicyRules, "ltm/virtual/fw-enforced-policy-rules", Read
+    VirtualFwEnforcedPolicyRule, "ltm/virtual/fw-enforced-policy-rules", Read
 }
 
-impl<'v> VirtualFwEnforcedPolicyRules<'v> {
+impl<'v> VirtualFwEnforcedPolicyRule<'v> {
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -33351,10 +33285,10 @@ read_kind! {
     /// ltm/virtual/fw-staged-policy-rules.
     ///
     /// Kind `ltm/virtual/fw-staged-policy-rules`. Access: read.
-    VirtualFwStagedPolicyRules, "ltm/virtual/fw-staged-policy-rules", Read
+    VirtualFwStagedPolicyRule, "ltm/virtual/fw-staged-policy-rules", Read
 }
 
-impl<'v> VirtualFwStagedPolicyRules<'v> {
+impl<'v> VirtualFwStagedPolicyRule<'v> {
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -33472,23 +33406,23 @@ read_kind! {
     /// ltm/virtual/policies.
     ///
     /// Kind `ltm/virtual/policies`. Access: manage.
-    VirtualPolicies, "ltm/virtual/policies", Manage
+    VirtualPolicy, "ltm/virtual/policies", Manage
 }
 
 edit_kind! {
     /// The changes to one `ltm/virtual/policies` in a transaction. A `set_` method sets a field,
     /// and a `clear_` method clears it.
-    VirtualPoliciesEdit, "ltm/virtual/policies"
+    VirtualPolicyEdit, "ltm/virtual/policies"
 }
 
 read_kind! {
     /// ltm/virtual/profiles.
     ///
     /// Kind `ltm/virtual/profiles`. Access: manage.
-    VirtualProfiles, "ltm/virtual/profiles", Manage
+    VirtualProfile, "ltm/virtual/profiles", Manage
 }
 
-impl<'v> VirtualProfiles<'v> {
+impl<'v> VirtualProfile<'v> {
     /// Profile.
     ///
     /// # Errors
@@ -33510,14 +33444,14 @@ impl<'v> VirtualProfiles<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn context(&self) -> Result<Option<VirtualProfilesContext>, Error> {
+    pub fn context(&self) -> Result<Option<VirtualProfileContext>, Error> {
         self.0.word("context")
     }
 }
 
 words! {
     /// The words of `context` of `ltm/virtual/profiles`.
-    VirtualProfilesContext {
+    VirtualProfileContext {
         All = "all",
         Clientside = "clientside",
         Serverside = "serverside",
@@ -33527,10 +33461,10 @@ words! {
 edit_kind! {
     /// The changes to one `ltm/virtual/profiles` in a transaction. A `set_` method sets a field,
     /// and a `clear_` method clears it.
-    VirtualProfilesEdit, "ltm/virtual/profiles"
+    VirtualProfileEdit, "ltm/virtual/profiles"
 }
 
-impl VirtualProfilesEdit<'_> {
+impl VirtualProfileEdit<'_> {
     /// Sets `profile`.
     ///
     /// Profile.
@@ -33548,7 +33482,7 @@ impl VirtualProfilesEdit<'_> {
     /// Sets `context`.
     ///
     /// Side of the connection. Default: `all`.
-    pub fn set_context(&mut self, value: impl Into<VirtualProfilesContext>) -> &mut Self {
+    pub fn set_context(&mut self, value: impl Into<VirtualProfileContext>) -> &mut Self {
         self.0
             .set("context", Value::Text(value.into().as_str().into()));
         self
@@ -33565,10 +33499,10 @@ read_kind! {
     /// ltm/virtual/security-nat-rules.
     ///
     /// Kind `ltm/virtual/security-nat-rules`. Access: read.
-    VirtualSecurityNatRules, "ltm/virtual/security-nat-rules", Read
+    VirtualSecurityNatRule, "ltm/virtual/security-nat-rules", Read
 }
 
-impl<'v> VirtualSecurityNatRules<'v> {
+impl<'v> VirtualSecurityNatRule<'v> {
     /// app-service.
     ///
     /// # Errors

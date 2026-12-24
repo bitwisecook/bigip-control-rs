@@ -207,7 +207,7 @@ class _Parts(_Property["Mapping[str, Object]"]):
 
     def read(self, node: Node) -> Mapping[str, Object]:
         part = class_of(self._kind)
-        return MappingProxyType({name: part(found) for name, found in node.parts(self._kind)})
+        return MappingProxyType({name: part(found) for name, found in node.parts(self.id, self._kind)})
 
 
 class _State(_Property["Link[Object]"]):
@@ -319,7 +319,7 @@ class MonitorRule:
 
     @property
     def mode(self) -> str:
-        """``all``, ``minimum``, ``none`` or ``default``."""
+        """``all_of``, ``at_least``, ``disabled`` or ``inherit``."""
         return parse_monitor_policy(self._rule).mode
 
     @property

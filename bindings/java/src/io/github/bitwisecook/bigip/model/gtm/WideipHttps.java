@@ -49,7 +49,7 @@ public final class WideipHttps extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, WideipHttpsPools> pools() {
-        return readParts(WideipHttpsPools.KIND, WideipHttpsPools::new);
+    public Map<String, WideipHttpsPool> pools() {
+        return readParts(WideipHttpsPool.KIND, WideipHttpsPool::new);
     }
 }

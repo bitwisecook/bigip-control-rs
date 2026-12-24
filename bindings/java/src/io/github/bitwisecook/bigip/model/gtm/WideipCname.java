@@ -242,7 +242,7 @@ public final class WideipCname extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, WideipCnamePools> pools() {
-        return readParts(WideipCnamePools.KIND, WideipCnamePools::new);
+    public Map<String, WideipCnamePool> pools() {
+        return readParts(WideipCnamePool.KIND, WideipCnamePool::new);
     }
 }

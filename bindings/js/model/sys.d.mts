@@ -16,9 +16,7 @@ import type * as $ltm from "./ltm.mjs";
  *
  * Kind `sys`. Access: refer.
  */
-export class Sys extends $kinds.KindObject<
-  "sys"
-> {
+export class Sys extends $kinds.KindObject<"sys"> {
   static readonly KIND: "sys";
   static readonly ACCESS: "refer";
 }
@@ -28,9 +26,7 @@ export class Sys extends $kinds.KindObject<
  *
  * Kind `sys/air-filter-reset`. Access: refer.
  */
-export class AirFilterReset extends $kinds.KindObject<
-  "sys/air-filter-reset"
-> {
+export class AirFilterReset extends $kinds.KindObject<"sys/air-filter-reset"> {
   static readonly KIND: "sys/air-filter-reset";
   static readonly ACCESS: "refer";
 }
@@ -40,9 +36,7 @@ export class AirFilterReset extends $kinds.KindObject<
  *
  * Kind `sys/alert/lcd`. Access: read.
  */
-export class AlertLcd extends $kinds.KindObject<
-  "sys/alert/lcd"
-> {
+export class AlertLcd extends $kinds.KindObject<"sys/alert/lcd"> {
   static readonly KIND: "sys/alert/lcd";
   static readonly ACCESS: "read";
   /** priority. Default: `warning`. */
@@ -54,9 +48,7 @@ export class AlertLcd extends $kinds.KindObject<
  *
  * Kind `sys/aom`. Access: read.
  */
-export class Aom extends $kinds.KindObject<
-  "sys/aom"
-> {
+export class Aom extends $kinds.KindObject<"sys/aom"> {
   static readonly KIND: "sys/aom";
   static readonly ACCESS: "read";
   /** ipmi. */
@@ -76,9 +68,7 @@ export class Aom extends $kinds.KindObject<
  *
  * Kind `sys/app-service`. Access: manage.
  */
-export class AppService extends $kinds.KindObject<
-  "sys/app-service"
-> {
+export class AppService extends $kinds.KindObject<"sys/app-service"> {
   static readonly KIND: "sys/app-service";
   static readonly ACCESS: "manage";
   /** Declaration. */
@@ -111,9 +101,7 @@ export class AppServiceEdit extends $kinds.KindEdit<
  *
  * Kind `sys/appiq/config`. Access: read.
  */
-export class AppiqConfig extends $kinds.KindObject<
-  "sys/appiq/config"
-> {
+export class AppiqConfig extends $kinds.KindObject<"sys/appiq/config"> {
   static readonly KIND: "sys/appiq/config";
   static readonly ACCESS: "read";
   /** host-ip. */
@@ -127,9 +115,8 @@ export class AppiqConfig extends $kinds.KindObject<
  *
  * Kind `sys/application/apl-script`. Access: read.
  */
-export class ApplicationAplScript extends $kinds.KindObject<
-  "sys/application/apl-script"
-> {
+export class ApplicationAplScript
+  extends $kinds.KindObject<"sys/application/apl-script"> {
   static readonly KIND: "sys/application/apl-script";
   static readonly ACCESS: "read";
   /** apl-checksum. */
@@ -161,9 +148,8 @@ export class ApplicationAplScript extends $kinds.KindObject<
  *
  * Kind `sys/application/custom-stat`. Access: read.
  */
-export class ApplicationCustomStat extends $kinds.KindObject<
-  "sys/application/custom-stat"
-> {
+export class ApplicationCustomStat
+  extends $kinds.KindObject<"sys/application/custom-stat"> {
   static readonly KIND: "sys/application/custom-stat";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -181,9 +167,8 @@ export class ApplicationCustomStat extends $kinds.KindObject<
  *
  * Kind `sys/application/service`. Access: read.
  */
-export class ApplicationService extends $kinds.KindObject<
-  "sys/application/service"
-> {
+export class ApplicationService
+  extends $kinds.KindObject<"sys/application/service"> {
   static readonly KIND: "sys/application/service";
   static readonly ACCESS: "read";
   /** description. */
@@ -217,9 +202,8 @@ export class ApplicationService extends $kinds.KindObject<
  *
  * Kind `sys/application/template`. Access: read.
  */
-export class ApplicationTemplate extends $kinds.KindObject<
-  "sys/application/template"
-> {
+export class ApplicationTemplate
+  extends $kinds.KindObject<"sys/application/template"> {
   static readonly KIND: "sys/application/template";
   static readonly ACCESS: "read";
   /** description. */
@@ -261,9 +245,8 @@ export class ApplicationTemplate extends $kinds.KindObject<
  *
  * Kind `sys/application/template/actions`. Access: refer.
  */
-export class ApplicationTemplateActions extends $kinds.KindObject<
-  "sys/application/template/actions"
-> {
+export class ApplicationTemplateAction
+  extends $kinds.KindObject<"sys/application/template/actions"> {
   static readonly KIND: "sys/application/template/actions";
   static readonly ACCESS: "refer";
 }
@@ -273,9 +256,7 @@ export class ApplicationTemplateActions extends $kinds.KindObject<
  *
  * Kind `sys/autoscale-group`. Access: read.
  */
-export class AutoscaleGroup extends $kinds.KindObject<
-  "sys/autoscale-group"
-> {
+export class AutoscaleGroup extends $kinds.KindObject<"sys/autoscale-group"> {
   static readonly KIND: "sys/autoscale-group";
   static readonly ACCESS: "read";
   /** autoscale-group-id. */
@@ -289,9 +270,7 @@ export class AutoscaleGroup extends $kinds.KindObject<
  *
  * Kind `sys/availability`. Access: refer.
  */
-export class Availability extends $kinds.KindObject<
-  "sys/availability"
-> {
+export class Availability extends $kinds.KindObject<"sys/availability"> {
   static readonly KIND: "sys/availability";
   static readonly ACCESS: "refer";
 }
@@ -301,9 +280,8 @@ export class Availability extends $kinds.KindObject<
  *
  * Kind `sys/classification-signature`. Access: read.
  */
-export class ClassificationSignature extends $kinds.KindObject<
-  "sys/classification-signature"
-> {
+export class ClassificationSignature
+  extends $kinds.KindObject<"sys/classification-signature"> {
   static readonly KIND: "sys/classification-signature";
   static readonly ACCESS: "read";
   /** debug-so-path. */
@@ -319,9 +297,7 @@ export class ClassificationSignature extends $kinds.KindObject<
  *
  * Kind `sys/clock`. Access: read.
  */
-export class Clock extends $kinds.KindObject<
-  "sys/clock"
-> {
+export class Clock extends $kinds.KindObject<"sys/clock"> {
   static readonly KIND: "sys/clock";
   static readonly ACCESS: "read";
   /** time. */
@@ -333,9 +309,7 @@ export class Clock extends $kinds.KindObject<
  *
  * Kind `sys/cluster`. Access: read.
  */
-export class Cluster extends $kinds.KindObject<
-  "sys/cluster"
-> {
+export class Cluster extends $kinds.KindObject<"sys/cluster"> {
   static readonly KIND: "sys/cluster";
   static readonly ACCESS: "read";
   /** address. */
@@ -351,9 +325,7 @@ export class Cluster extends $kinds.KindObject<
  *
  * Kind `sys/config`. Access: refer.
  */
-export class Config extends $kinds.KindObject<
-  "sys/config"
-> {
+export class Config extends $kinds.KindObject<"sys/config"> {
   static readonly KIND: "sys/config";
   static readonly ACCESS: "refer";
 }
@@ -363,9 +335,7 @@ export class Config extends $kinds.KindObject<
  *
  * Kind `sys/config-diff`. Access: refer.
  */
-export class ConfigDiff extends $kinds.KindObject<
-  "sys/config-diff"
-> {
+export class ConfigDiff extends $kinds.KindObject<"sys/config-diff"> {
   static readonly KIND: "sys/config-diff";
   static readonly ACCESS: "refer";
 }
@@ -375,9 +345,7 @@ export class ConfigDiff extends $kinds.KindObject<
  *
  * Kind `sys/connection`. Access: read.
  */
-export class Connection extends $kinds.KindObject<
-  "sys/connection"
-> {
+export class Connection extends $kinds.KindObject<"sys/connection"> {
   static readonly KIND: "sys/connection";
   static readonly ACCESS: "read";
   /** age. */
@@ -413,9 +381,7 @@ export class Connection extends $kinds.KindObject<
  *
  * Kind `sys/console`. Access: read.
  */
-export class Console extends $kinds.KindObject<
-  "sys/console"
-> {
+export class Console extends $kinds.KindObject<"sys/console"> {
   static readonly KIND: "sys/console";
   static readonly ACCESS: "read";
   /** baud-rate. */
@@ -427,9 +393,7 @@ export class Console extends $kinds.KindObject<
  *
  * Kind `sys/core`. Access: refer.
  */
-export class Core extends $kinds.KindObject<
-  "sys/core"
-> {
+export class Core extends $kinds.KindObject<"sys/core"> {
   static readonly KIND: "sys/core";
   static readonly ACCESS: "refer";
 }
@@ -439,9 +403,7 @@ export class Core extends $kinds.KindObject<
  *
  * Kind `sys/cpu`. Access: refer.
  */
-export class Cpu extends $kinds.KindObject<
-  "sys/cpu"
-> {
+export class Cpu extends $kinds.KindObject<"sys/cpu"> {
   static readonly KIND: "sys/cpu";
   static readonly ACCESS: "refer";
 }
@@ -451,9 +413,8 @@ export class Cpu extends $kinds.KindObject<
  *
  * Kind `sys/crypto/acceleration-strategy`. Access: refer.
  */
-export class CryptoAccelerationStrategy extends $kinds.KindObject<
-  "sys/crypto/acceleration-strategy"
-> {
+export class CryptoAccelerationStrategy
+  extends $kinds.KindObject<"sys/crypto/acceleration-strategy"> {
   static readonly KIND: "sys/crypto/acceleration-strategy";
   static readonly ACCESS: "refer";
 }
@@ -463,9 +424,8 @@ export class CryptoAccelerationStrategy extends $kinds.KindObject<
  *
  * Kind `sys/crypto/acme-provider`. Access: refer.
  */
-export class CryptoAcmeProvider extends $kinds.KindObject<
-  "sys/crypto/acme-provider"
-> {
+export class CryptoAcmeProvider
+  extends $kinds.KindObject<"sys/crypto/acme-provider"> {
   static readonly KIND: "sys/crypto/acme-provider";
   static readonly ACCESS: "refer";
 }
@@ -475,9 +435,8 @@ export class CryptoAcmeProvider extends $kinds.KindObject<
  *
  * Kind `sys/crypto/allow-key-export`. Access: refer.
  */
-export class CryptoAllowKeyExport extends $kinds.KindObject<
-  "sys/crypto/allow-key-export"
-> {
+export class CryptoAllowKeyExport
+  extends $kinds.KindObject<"sys/crypto/allow-key-export"> {
   static readonly KIND: "sys/crypto/allow-key-export";
   static readonly ACCESS: "refer";
 }
@@ -487,9 +446,8 @@ export class CryptoAllowKeyExport extends $kinds.KindObject<
  *
  * Kind `sys/crypto/ca-bundle-manager`. Access: read.
  */
-export class CryptoCaBundleManager extends $kinds.KindObject<
-  "sys/crypto/ca-bundle-manager"
-> {
+export class CryptoCaBundleManager
+  extends $kinds.KindObject<"sys/crypto/ca-bundle-manager"> {
   static readonly KIND: "sys/crypto/ca-bundle-manager";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -525,9 +483,7 @@ export class CryptoCaBundleManager extends $kinds.KindObject<
  *
  * Kind `sys/crypto/cert`. Access: read.
  */
-export class CryptoCert extends $kinds.KindObject<
-  "sys/crypto/cert"
-> {
+export class CryptoCert extends $kinds.KindObject<"sys/crypto/cert"> {
   static readonly KIND: "sys/crypto/cert";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -571,9 +527,8 @@ export class CryptoCert extends $kinds.KindObject<
  *
  * Kind `sys/crypto/cert-order-manager`. Access: refer.
  */
-export class CryptoCertOrderManager extends $kinds.KindObject<
-  "sys/crypto/cert-order-manager"
-> {
+export class CryptoCertOrderManager
+  extends $kinds.KindObject<"sys/crypto/cert-order-manager"> {
   static readonly KIND: "sys/crypto/cert-order-manager";
   static readonly ACCESS: "refer";
 }
@@ -583,9 +538,8 @@ export class CryptoCertOrderManager extends $kinds.KindObject<
  *
  * Kind `sys/crypto/cert-validation-response/ocsp`. Access: read.
  */
-export class CryptoCertValidationResponseOcsp extends $kinds.KindObject<
-  "sys/crypto/cert-validation-response/ocsp"
-> {
+export class CryptoCertValidationResponseOcsp
+  extends $kinds.KindObject<"sys/crypto/cert-validation-response/ocsp"> {
   static readonly KIND: "sys/crypto/cert-validation-response/ocsp";
   static readonly ACCESS: "read";
   /** certificate. */
@@ -597,9 +551,8 @@ export class CryptoCertValidationResponseOcsp extends $kinds.KindObject<
  *
  * Kind `sys/crypto/cert-validator/crl`. Access: refer.
  */
-export class CryptoCertValidatorCrl extends $kinds.KindObject<
-  "sys/crypto/cert-validator/crl"
-> {
+export class CryptoCertValidatorCrl
+  extends $kinds.KindObject<"sys/crypto/cert-validator/crl"> {
   static readonly KIND: "sys/crypto/cert-validator/crl";
   static readonly ACCESS: "refer";
 }
@@ -609,9 +562,8 @@ export class CryptoCertValidatorCrl extends $kinds.KindObject<
  *
  * Kind `sys/crypto/cert-validator/ocsp`. Access: read.
  */
-export class CryptoCertValidatorOcsp extends $kinds.KindObject<
-  "sys/crypto/cert-validator/ocsp"
-> {
+export class CryptoCertValidatorOcsp
+  extends $kinds.KindObject<"sys/crypto/cert-validator/ocsp"> {
   static readonly KIND: "sys/crypto/cert-validator/ocsp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -663,9 +615,8 @@ export class CryptoCertValidatorOcsp extends $kinds.KindObject<
  *
  * Kind `sys/crypto/cert/cert-validators`. Access: refer.
  */
-export class CryptoCertCertValidators extends $kinds.KindObject<
-  "sys/crypto/cert/cert-validators"
-> {
+export class CryptoCertCertValidator
+  extends $kinds.KindObject<"sys/crypto/cert/cert-validators"> {
   static readonly KIND: "sys/crypto/cert/cert-validators";
   static readonly ACCESS: "refer";
 }
@@ -675,9 +626,8 @@ export class CryptoCertCertValidators extends $kinds.KindObject<
  *
  * Kind `sys/crypto/check-cert`. Access: read.
  */
-export class CryptoCheckCert extends $kinds.KindObject<
-  "sys/crypto/check-cert"
-> {
+export class CryptoCheckCert
+  extends $kinds.KindObject<"sys/crypto/check-cert"> {
   static readonly KIND: "sys/crypto/check-cert";
   static readonly ACCESS: "read";
   /** ignore-large-cert-bundles. Default: `disabled`. */
@@ -695,9 +645,7 @@ export class CryptoCheckCert extends $kinds.KindObject<
  *
  * Kind `sys/crypto/client`. Access: read.
  */
-export class CryptoClient extends $kinds.KindObject<
-  "sys/crypto/client"
-> {
+export class CryptoClient extends $kinds.KindObject<"sys/crypto/client"> {
   static readonly KIND: "sys/crypto/client";
   static readonly ACCESS: "read";
   /** addr. */
@@ -729,9 +677,7 @@ export class CryptoClient extends $kinds.KindObject<
  *
  * Kind `sys/crypto/crl`. Access: read.
  */
-export class CryptoCrl extends $kinds.KindObject<
-  "sys/crypto/crl"
-> {
+export class CryptoCrl extends $kinds.KindObject<"sys/crypto/crl"> {
   static readonly KIND: "sys/crypto/crl";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -749,9 +695,7 @@ export class CryptoCrl extends $kinds.KindObject<
  *
  * Kind `sys/crypto/csr`. Access: read.
  */
-export class CryptoCsr extends $kinds.KindObject<
-  "sys/crypto/csr"
-> {
+export class CryptoCsr extends $kinds.KindObject<"sys/crypto/csr"> {
   static readonly KIND: "sys/crypto/csr";
   static readonly ACCESS: "read";
   /** admin-email-address. */
@@ -791,9 +735,8 @@ export class CryptoCsr extends $kinds.KindObject<
  *
  * Kind `sys/crypto/encrypted-attributes`. Access: refer.
  */
-export class CryptoEncryptedAttributes extends $kinds.KindObject<
-  "sys/crypto/encrypted-attributes"
-> {
+export class CryptoEncryptedAttributes
+  extends $kinds.KindObject<"sys/crypto/encrypted-attributes"> {
   static readonly KIND: "sys/crypto/encrypted-attributes";
   static readonly ACCESS: "refer";
 }
@@ -803,9 +746,8 @@ export class CryptoEncryptedAttributes extends $kinds.KindObject<
  *
  * Kind `sys/crypto/fips/by-handle`. Access: refer.
  */
-export class CryptoFipsByHandle extends $kinds.KindObject<
-  "sys/crypto/fips/by-handle"
-> {
+export class CryptoFipsByHandle
+  extends $kinds.KindObject<"sys/crypto/fips/by-handle"> {
   static readonly KIND: "sys/crypto/fips/by-handle";
   static readonly ACCESS: "refer";
 }
@@ -815,9 +757,8 @@ export class CryptoFipsByHandle extends $kinds.KindObject<
  *
  * Kind `sys/crypto/fips/external-hsm`. Access: read.
  */
-export class CryptoFipsExternalHsm extends $kinds.KindObject<
-  "sys/crypto/fips/external-hsm"
-> {
+export class CryptoFipsExternalHsm
+  extends $kinds.KindObject<"sys/crypto/fips/external-hsm"> {
   static readonly KIND: "sys/crypto/fips/external-hsm";
   static readonly ACCESS: "read";
   /** num-threads. */
@@ -837,9 +778,7 @@ export class CryptoFipsExternalHsm extends $kinds.KindObject<
  *
  * Kind `sys/crypto/fips/key`. Access: refer.
  */
-export class CryptoFipsKey extends $kinds.KindObject<
-  "sys/crypto/fips/key"
-> {
+export class CryptoFipsKey extends $kinds.KindObject<"sys/crypto/fips/key"> {
   static readonly KIND: "sys/crypto/fips/key";
   static readonly ACCESS: "refer";
 }
@@ -849,9 +788,8 @@ export class CryptoFipsKey extends $kinds.KindObject<
  *
  * Kind `sys/crypto/fips/nethsm-partition`. Access: refer.
  */
-export class CryptoFipsNethsmPartition extends $kinds.KindObject<
-  "sys/crypto/fips/nethsm-partition"
-> {
+export class CryptoFipsNethsmPartition
+  extends $kinds.KindObject<"sys/crypto/fips/nethsm-partition"> {
   static readonly KIND: "sys/crypto/fips/nethsm-partition";
   static readonly ACCESS: "refer";
 }
@@ -861,9 +799,7 @@ export class CryptoFipsNethsmPartition extends $kinds.KindObject<
  *
  * Kind `sys/crypto/key`. Access: read.
  */
-export class CryptoKey extends $kinds.KindObject<
-  "sys/crypto/key"
-> {
+export class CryptoKey extends $kinds.KindObject<"sys/crypto/key"> {
   static readonly KIND: "sys/crypto/key";
   static readonly ACCESS: "read";
   /** admin-email-address. */
@@ -921,9 +857,8 @@ export class CryptoKey extends $kinds.KindObject<
  *
  * Kind `sys/crypto/key/acme-provider`. Access: refer.
  */
-export class CryptoKeyAcmeProvider extends $kinds.KindObject<
-  "sys/crypto/key/acme-provider"
-> {
+export class CryptoKeyAcmeProvider
+  extends $kinds.KindObject<"sys/crypto/key/acme-provider"> {
   static readonly KIND: "sys/crypto/key/acme-provider";
   static readonly ACCESS: "refer";
 }
@@ -933,9 +868,8 @@ export class CryptoKeyAcmeProvider extends $kinds.KindObject<
  *
  * Kind `sys/crypto/key/cert-order-manager`. Access: refer.
  */
-export class CryptoKeyCertOrderManager extends $kinds.KindObject<
-  "sys/crypto/key/cert-order-manager"
-> {
+export class CryptoKeyCertOrderManager
+  extends $kinds.KindObject<"sys/crypto/key/cert-order-manager"> {
   static readonly KIND: "sys/crypto/key/cert-order-manager";
   static readonly ACCESS: "refer";
 }
@@ -945,9 +879,8 @@ export class CryptoKeyCertOrderManager extends $kinds.KindObject<
  *
  * Kind `sys/crypto/master-key`. Access: refer.
  */
-export class CryptoMasterKey extends $kinds.KindObject<
-  "sys/crypto/master-key"
-> {
+export class CryptoMasterKey
+  extends $kinds.KindObject<"sys/crypto/master-key"> {
   static readonly KIND: "sys/crypto/master-key";
   static readonly ACCESS: "refer";
 }
@@ -957,9 +890,7 @@ export class CryptoMasterKey extends $kinds.KindObject<
  *
  * Kind `sys/crypto/pkcs12`. Access: read.
  */
-export class CryptoPkcs12 extends $kinds.KindObject<
-  "sys/crypto/pkcs12"
-> {
+export class CryptoPkcs12 extends $kinds.KindObject<"sys/crypto/pkcs12"> {
   static readonly KIND: "sys/crypto/pkcs12";
   static readonly ACCESS: "read";
   /** name. */
@@ -995,9 +926,7 @@ export class CryptoPkcs12 extends $kinds.KindObject<
  *
  * Kind `sys/crypto/server`. Access: read.
  */
-export class CryptoServer extends $kinds.KindObject<
-  "sys/crypto/server"
-> {
+export class CryptoServer extends $kinds.KindObject<"sys/crypto/server"> {
   static readonly KIND: "sys/crypto/server";
   static readonly ACCESS: "read";
   /** addr. */
@@ -1021,9 +950,7 @@ export class CryptoServer extends $kinds.KindObject<
  *
  * Kind `sys/daemon-ha`. Access: read.
  */
-export class DaemonHa extends $kinds.KindObject<
-  "sys/daemon-ha"
-> {
+export class DaemonHa extends $kinds.KindObject<"sys/daemon-ha"> {
   static readonly KIND: "sys/daemon-ha";
   static readonly ACCESS: "read";
   /** description. */
@@ -1045,9 +972,8 @@ export class DaemonHa extends $kinds.KindObject<
  *
  * Kind `sys/daemon-log-settings/clusterd`. Access: read.
  */
-export class DaemonLogSettingsClusterd extends $kinds.KindObject<
-  "sys/daemon-log-settings/clusterd"
-> {
+export class DaemonLogSettingsClusterd
+  extends $kinds.KindObject<"sys/daemon-log-settings/clusterd"> {
   static readonly KIND: "sys/daemon-log-settings/clusterd";
   static readonly ACCESS: "read";
   /** log-level. */
@@ -1059,9 +985,8 @@ export class DaemonLogSettingsClusterd extends $kinds.KindObject<
  *
  * Kind `sys/daemon-log-settings/csyncd`. Access: read.
  */
-export class DaemonLogSettingsCsyncd extends $kinds.KindObject<
-  "sys/daemon-log-settings/csyncd"
-> {
+export class DaemonLogSettingsCsyncd
+  extends $kinds.KindObject<"sys/daemon-log-settings/csyncd"> {
   static readonly KIND: "sys/daemon-log-settings/csyncd";
   static readonly ACCESS: "read";
   /** log-level. */
@@ -1073,9 +998,8 @@ export class DaemonLogSettingsCsyncd extends $kinds.KindObject<
  *
  * Kind `sys/daemon-log-settings/icr-eventd`. Access: read.
  */
-export class DaemonLogSettingsIcrEventd extends $kinds.KindObject<
-  "sys/daemon-log-settings/icr-eventd"
-> {
+export class DaemonLogSettingsIcrEventd
+  extends $kinds.KindObject<"sys/daemon-log-settings/icr-eventd"> {
   static readonly KIND: "sys/daemon-log-settings/icr-eventd";
   static readonly ACCESS: "read";
   /** log-level. */
@@ -1087,9 +1011,8 @@ export class DaemonLogSettingsIcrEventd extends $kinds.KindObject<
  *
  * Kind `sys/daemon-log-settings/icrd`. Access: read.
  */
-export class DaemonLogSettingsIcrd extends $kinds.KindObject<
-  "sys/daemon-log-settings/icrd"
-> {
+export class DaemonLogSettingsIcrd
+  extends $kinds.KindObject<"sys/daemon-log-settings/icrd"> {
   static readonly KIND: "sys/daemon-log-settings/icrd";
   static readonly ACCESS: "read";
   /** audit. */
@@ -1101,9 +1024,8 @@ export class DaemonLogSettingsIcrd extends $kinds.KindObject<
  *
  * Kind `sys/daemon-log-settings/lind`. Access: read.
  */
-export class DaemonLogSettingsLind extends $kinds.KindObject<
-  "sys/daemon-log-settings/lind"
-> {
+export class DaemonLogSettingsLind
+  extends $kinds.KindObject<"sys/daemon-log-settings/lind"> {
   static readonly KIND: "sys/daemon-log-settings/lind";
   static readonly ACCESS: "read";
   /** log-level. */
@@ -1115,9 +1037,8 @@ export class DaemonLogSettingsLind extends $kinds.KindObject<
  *
  * Kind `sys/daemon-log-settings/mcpd`. Access: read.
  */
-export class DaemonLogSettingsMcpd extends $kinds.KindObject<
-  "sys/daemon-log-settings/mcpd"
-> {
+export class DaemonLogSettingsMcpd
+  extends $kinds.KindObject<"sys/daemon-log-settings/mcpd"> {
   static readonly KIND: "sys/daemon-log-settings/mcpd";
   static readonly ACCESS: "read";
   /** audit. */
@@ -1131,9 +1052,8 @@ export class DaemonLogSettingsMcpd extends $kinds.KindObject<
  *
  * Kind `sys/daemon-log-settings/tmm`. Access: read.
  */
-export class DaemonLogSettingsTmm extends $kinds.KindObject<
-  "sys/daemon-log-settings/tmm"
-> {
+export class DaemonLogSettingsTmm
+  extends $kinds.KindObject<"sys/daemon-log-settings/tmm"> {
   static readonly KIND: "sys/daemon-log-settings/tmm";
   static readonly ACCESS: "read";
   /** arp-log-level. */
@@ -1163,9 +1083,7 @@ export class DaemonLogSettingsTmm extends $kinds.KindObject<
  *
  * Kind `sys/datastor`. Access: read.
  */
-export class Datastor extends $kinds.KindObject<
-  "sys/datastor"
-> {
+export class Datastor extends $kinds.KindObject<"sys/datastor"> {
   static readonly KIND: "sys/datastor";
   static readonly ACCESS: "read";
   /** cache-size. Default: `0`. */
@@ -1191,9 +1109,7 @@ export class Datastor extends $kinds.KindObject<
  *
  * Kind `sys/db`. Access: read.
  */
-export class Db extends $kinds.KindObject<
-  "sys/db"
-> {
+export class Db extends $kinds.KindObject<"sys/db"> {
   static readonly KIND: "sys/db";
   static readonly ACCESS: "read";
   /** default-value. */
@@ -1211,9 +1127,7 @@ export class Db extends $kinds.KindObject<
  *
  * Kind `sys/default-config`. Access: refer.
  */
-export class DefaultConfig extends $kinds.KindObject<
-  "sys/default-config"
-> {
+export class DefaultConfig extends $kinds.KindObject<"sys/default-config"> {
   static readonly KIND: "sys/default-config";
   static readonly ACCESS: "refer";
 }
@@ -1223,9 +1137,7 @@ export class DefaultConfig extends $kinds.KindObject<
  *
  * Kind `sys/diags/ihealth`. Access: read.
  */
-export class DiagsIhealth extends $kinds.KindObject<
-  "sys/diags/ihealth"
-> {
+export class DiagsIhealth extends $kinds.KindObject<"sys/diags/ihealth"> {
   static readonly KIND: "sys/diags/ihealth";
   static readonly ACCESS: "read";
   /** expiration. Default: `30`. */
@@ -1247,9 +1159,8 @@ export class DiagsIhealth extends $kinds.KindObject<
  *
  * Kind `sys/diags/ihealth-request`. Access: read.
  */
-export class DiagsIhealthRequest extends $kinds.KindObject<
-  "sys/diags/ihealth-request"
-> {
+export class DiagsIhealthRequest
+  extends $kinds.KindObject<"sys/diags/ihealth-request"> {
   static readonly KIND: "sys/diags/ihealth-request";
   static readonly ACCESS: "read";
   /** error. Default: `none`. */
@@ -1289,9 +1200,8 @@ export class DiagsIhealthRequest extends $kinds.KindObject<
  *
  * Kind `sys/diags/ihealth-result`. Access: read.
  */
-export class DiagsIhealthResult extends $kinds.KindObject<
-  "sys/diags/ihealth-result"
-> {
+export class DiagsIhealthResult
+  extends $kinds.KindObject<"sys/diags/ihealth-result"> {
   static readonly KIND: "sys/diags/ihealth-result";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1323,9 +1233,8 @@ export class DiagsIhealthResult extends $kinds.KindObject<
  *
  * Kind `sys/disk/application-volume`. Access: read.
  */
-export class DiskApplicationVolume extends $kinds.KindObject<
-  "sys/disk/application-volume"
-> {
+export class DiskApplicationVolume
+  extends $kinds.KindObject<"sys/disk/application-volume"> {
   static readonly KIND: "sys/disk/application-volume";
   static readonly ACCESS: "read";
   /** logical-disk. */
@@ -1347,9 +1256,7 @@ export class DiskApplicationVolume extends $kinds.KindObject<
  *
  * Kind `sys/disk/directory`. Access: read.
  */
-export class DiskDirectory extends $kinds.KindObject<
-  "sys/disk/directory"
-> {
+export class DiskDirectory extends $kinds.KindObject<"sys/disk/directory"> {
   static readonly KIND: "sys/disk/directory";
   static readonly ACCESS: "read";
   /** new-size. */
@@ -1361,9 +1268,8 @@ export class DiskDirectory extends $kinds.KindObject<
  *
  * Kind `sys/disk/logical-disk`. Access: read.
  */
-export class DiskLogicalDisk extends $kinds.KindObject<
-  "sys/disk/logical-disk"
-> {
+export class DiskLogicalDisk
+  extends $kinds.KindObject<"sys/disk/logical-disk"> {
   static readonly KIND: "sys/disk/logical-disk";
   static readonly ACCESS: "read";
   /** mode. Default: `none`. */
@@ -1383,9 +1289,7 @@ export class DiskLogicalDisk extends $kinds.KindObject<
  *
  * Kind `sys/dns`. Access: read.
  */
-export class Dns extends $kinds.KindObject<
-  "sys/dns"
-> {
+export class Dns extends $kinds.KindObject<"sys/dns"> {
   static readonly KIND: "sys/dns";
   static readonly ACCESS: "read";
   /** description. */
@@ -1405,9 +1309,8 @@ export class Dns extends $kinds.KindObject<
  *
  * Kind `sys/dynad/instrumentation`. Access: refer.
  */
-export class DynadInstrumentation extends $kinds.KindObject<
-  "sys/dynad/instrumentation"
-> {
+export class DynadInstrumentation
+  extends $kinds.KindObject<"sys/dynad/instrumentation"> {
   static readonly KIND: "sys/dynad/instrumentation";
   static readonly ACCESS: "refer";
 }
@@ -1417,9 +1320,7 @@ export class DynadInstrumentation extends $kinds.KindObject<
  *
  * Kind `sys/dynad/key`. Access: refer.
  */
-export class DynadKey extends $kinds.KindObject<
-  "sys/dynad/key"
-> {
+export class DynadKey extends $kinds.KindObject<"sys/dynad/key"> {
   static readonly KIND: "sys/dynad/key";
   static readonly ACCESS: "refer";
 }
@@ -1429,9 +1330,7 @@ export class DynadKey extends $kinds.KindObject<
  *
  * Kind `sys/dynad/rpm`. Access: refer.
  */
-export class DynadRpm extends $kinds.KindObject<
-  "sys/dynad/rpm"
-> {
+export class DynadRpm extends $kinds.KindObject<"sys/dynad/rpm"> {
   static readonly KIND: "sys/dynad/rpm";
   static readonly ACCESS: "refer";
 }
@@ -1441,9 +1340,7 @@ export class DynadRpm extends $kinds.KindObject<
  *
  * Kind `sys/dynad/settings`. Access: refer.
  */
-export class DynadSettings extends $kinds.KindObject<
-  "sys/dynad/settings"
-> {
+export class DynadSettings extends $kinds.KindObject<"sys/dynad/settings"> {
   static readonly KIND: "sys/dynad/settings";
   static readonly ACCESS: "refer";
 }
@@ -1453,9 +1350,7 @@ export class DynadSettings extends $kinds.KindObject<
  *
  * Kind `sys/dynad/status`. Access: refer.
  */
-export class DynadStatus extends $kinds.KindObject<
-  "sys/dynad/status"
-> {
+export class DynadStatus extends $kinds.KindObject<"sys/dynad/status"> {
   static readonly KIND: "sys/dynad/status";
   static readonly ACCESS: "refer";
 }
@@ -1465,9 +1360,8 @@ export class DynadStatus extends $kinds.KindObject<
  *
  * Kind `sys/ecm/cloud-provider`. Access: read.
  */
-export class EcmCloudProvider extends $kinds.KindObject<
-  "sys/ecm/cloud-provider"
-> {
+export class EcmCloudProvider
+  extends $kinds.KindObject<"sys/ecm/cloud-provider"> {
   static readonly KIND: "sys/ecm/cloud-provider";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1483,9 +1377,7 @@ export class EcmCloudProvider extends $kinds.KindObject<
  *
  * Kind `sys/ecm/config`. Access: read.
  */
-export class EcmConfig extends $kinds.KindObject<
-  "sys/ecm/config"
-> {
+export class EcmConfig extends $kinds.KindObject<"sys/ecm/config"> {
   static readonly KIND: "sys/ecm/config";
   static readonly ACCESS: "read";
   /** auth. */
@@ -1537,9 +1429,7 @@ export class EcmConfig extends $kinds.KindObject<
  *
  * Kind `sys/ecm/register`. Access: refer.
  */
-export class EcmRegister extends $kinds.KindObject<
-  "sys/ecm/register"
-> {
+export class EcmRegister extends $kinds.KindObject<"sys/ecm/register"> {
   static readonly KIND: "sys/ecm/register";
   static readonly ACCESS: "refer";
 }
@@ -1549,9 +1439,7 @@ export class EcmRegister extends $kinds.KindObject<
  *
  * Kind `sys/failover`. Access: read.
  */
-export class Failover extends $kinds.KindObject<
-  "sys/failover"
-> {
+export class Failover extends $kinds.KindObject<"sys/failover"> {
   static readonly KIND: "sys/failover";
   static readonly ACCESS: "read";
   /** device. */
@@ -1575,9 +1463,7 @@ export class Failover extends $kinds.KindObject<
  *
  * Kind `sys/feature-module`. Access: read.
  */
-export class FeatureModule extends $kinds.KindObject<
-  "sys/feature-module"
-> {
+export class FeatureModule extends $kinds.KindObject<"sys/feature-module"> {
   static readonly KIND: "sys/feature-module";
   static readonly ACCESS: "read";
   /** description. */
@@ -1593,9 +1479,8 @@ export class FeatureModule extends $kinds.KindObject<
  *
  * Kind `sys/file/apache-ssl-cert`. Access: read.
  */
-export class FileApacheSslCert extends $kinds.KindObject<
-  "sys/file/apache-ssl-cert"
-> {
+export class FileApacheSslCert
+  extends $kinds.KindObject<"sys/file/apache-ssl-cert"> {
   static readonly KIND: "sys/file/apache-ssl-cert";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1661,9 +1546,8 @@ export class FileApacheSslCert extends $kinds.KindObject<
  *
  * Kind `sys/file/apache-ssl-cert/bundle-certificates`. Access: refer.
  */
-export class FileApacheSslCertBundleCertificates extends $kinds.KindObject<
-  "sys/file/apache-ssl-cert/bundle-certificates"
-> {
+export class FileApacheSslCertBundleCertificate
+  extends $kinds.KindObject<"sys/file/apache-ssl-cert/bundle-certificates"> {
   static readonly KIND: "sys/file/apache-ssl-cert/bundle-certificates";
   static readonly ACCESS: "refer";
 }
@@ -1673,9 +1557,8 @@ export class FileApacheSslCertBundleCertificates extends $kinds.KindObject<
  *
  * Kind `sys/file/browser-capabilities-db`. Access: read.
  */
-export class FileBrowserCapabilitiesDb extends $kinds.KindObject<
-  "sys/file/browser-capabilities-db"
-> {
+export class FileBrowserCapabilitiesDb
+  extends $kinds.KindObject<"sys/file/browser-capabilities-db"> {
   static readonly KIND: "sys/file/browser-capabilities-db";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1713,9 +1596,8 @@ export class FileBrowserCapabilitiesDb extends $kinds.KindObject<
  *
  * Kind `sys/file/dashboard-viewset`. Access: read.
  */
-export class FileDashboardViewset extends $kinds.KindObject<
-  "sys/file/dashboard-viewset"
-> {
+export class FileDashboardViewset
+  extends $kinds.KindObject<"sys/file/dashboard-viewset"> {
   static readonly KIND: "sys/file/dashboard-viewset";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1753,9 +1635,7 @@ export class FileDashboardViewset extends $kinds.KindObject<
  *
  * Kind `sys/file/data-group`. Access: read.
  */
-export class FileDataGroup extends $kinds.KindObject<
-  "sys/file/data-group"
-> {
+export class FileDataGroup extends $kinds.KindObject<"sys/file/data-group"> {
   static readonly KIND: "sys/file/data-group";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1797,9 +1677,8 @@ export class FileDataGroup extends $kinds.KindObject<
  *
  * Kind `sys/file/device-capabilities-db`. Access: read.
  */
-export class FileDeviceCapabilitiesDb extends $kinds.KindObject<
-  "sys/file/device-capabilities-db"
-> {
+export class FileDeviceCapabilitiesDb
+  extends $kinds.KindObject<"sys/file/device-capabilities-db"> {
   static readonly KIND: "sys/file/device-capabilities-db";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1837,9 +1716,8 @@ export class FileDeviceCapabilitiesDb extends $kinds.KindObject<
  *
  * Kind `sys/file/external-monitor`. Access: read.
  */
-export class FileExternalMonitor extends $kinds.KindObject<
-  "sys/file/external-monitor"
-> {
+export class FileExternalMonitor
+  extends $kinds.KindObject<"sys/file/external-monitor"> {
   static readonly KIND: "sys/file/external-monitor";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1877,9 +1755,7 @@ export class FileExternalMonitor extends $kinds.KindObject<
  *
  * Kind `sys/file/ifile`. Access: read.
  */
-export class FileIfile extends $kinds.KindObject<
-  "sys/file/ifile"
-> {
+export class FileIfile extends $kinds.KindObject<"sys/file/ifile"> {
   static readonly KIND: "sys/file/ifile";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1917,9 +1793,7 @@ export class FileIfile extends $kinds.KindObject<
  *
  * Kind `sys/file/lwtunneltbl`. Access: read.
  */
-export class FileLwtunneltbl extends $kinds.KindObject<
-  "sys/file/lwtunneltbl"
-> {
+export class FileLwtunneltbl extends $kinds.KindObject<"sys/file/lwtunneltbl"> {
   static readonly KIND: "sys/file/lwtunneltbl";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1957,9 +1831,8 @@ export class FileLwtunneltbl extends $kinds.KindObject<
  *
  * Kind `sys/file/rewrite-rule`. Access: refer.
  */
-export class FileRewriteRule extends $kinds.KindObject<
-  "sys/file/rewrite-rule"
-> {
+export class FileRewriteRule
+  extends $kinds.KindObject<"sys/file/rewrite-rule"> {
   static readonly KIND: "sys/file/rewrite-rule";
   static readonly ACCESS: "refer";
 }
@@ -1969,9 +1842,7 @@ export class FileRewriteRule extends $kinds.KindObject<
  *
  * Kind `sys/file/ssl-cert`. Access: manage.
  */
-export class FileSslCert extends $kinds.KindObject<
-  "sys/file/ssl-cert"
-> {
+export class FileSslCert extends $kinds.KindObject<"sys/file/ssl-cert"> {
   static readonly KIND: "sys/file/ssl-cert";
   static readonly ACCESS: "manage";
   /** Subject. The device sets it. */
@@ -1993,7 +1864,7 @@ export class FileSslCert extends $kinds.KindObject<
   /** System path. The device sets it. */
   get systemPath(): string | null;
   /** Certificates in the bundle. The device sets it. */
-  get bundleCertificates(): $kinds.Parts<FileSslCertBundleCertificates>;
+  get bundleCertificates(): $kinds.Parts<FileSslCertBundleCertificate>;
   /** Serial number. The device sets it. */
   get serialNumber(): string | null;
   /** Subject alternative names. The device sets it. */
@@ -2111,9 +1982,8 @@ export class FileSslCertEdit extends $kinds.KindEdit<
  *
  * Kind `sys/file/ssl-cert/bundle-certificates`. Access: manage.
  */
-export class FileSslCertBundleCertificates extends $kinds.KindObject<
-  "sys/file/ssl-cert/bundle-certificates"
-> {
+export class FileSslCertBundleCertificate
+  extends $kinds.KindObject<"sys/file/ssl-cert/bundle-certificates"> {
   static readonly KIND: "sys/file/ssl-cert/bundle-certificates";
   static readonly ACCESS: "manage";
   /** The object that has this part. */
@@ -2143,7 +2013,7 @@ export class FileSslCertBundleCertificates extends $kinds.KindObject<
 }
 
 /** The changes to one `sys/file/ssl-cert/bundle-certificates` in a transaction. */
-export class FileSslCertBundleCertificatesEdit extends $kinds.KindEdit<
+export class FileSslCertBundleCertificateEdit extends $kinds.KindEdit<
   "sys/file/ssl-cert/bundle-certificates",
   Record<string, never>,
   never
@@ -2156,9 +2026,8 @@ export class FileSslCertBundleCertificatesEdit extends $kinds.KindEdit<
  *
  * Kind `sys/file/ssl-cert/cert-validators`. Access: refer.
  */
-export class FileSslCertCertValidators extends $kinds.KindObject<
-  "sys/file/ssl-cert/cert-validators"
-> {
+export class FileSslCertCertValidator
+  extends $kinds.KindObject<"sys/file/ssl-cert/cert-validators"> {
   static readonly KIND: "sys/file/ssl-cert/cert-validators";
   static readonly ACCESS: "refer";
 }
@@ -2168,9 +2037,7 @@ export class FileSslCertCertValidators extends $kinds.KindObject<
  *
  * Kind `sys/file/ssl-crl`. Access: read.
  */
-export class FileSslCrl extends $kinds.KindObject<
-  "sys/file/ssl-crl"
-> {
+export class FileSslCrl extends $kinds.KindObject<"sys/file/ssl-crl"> {
   static readonly KIND: "sys/file/ssl-crl";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2208,9 +2075,7 @@ export class FileSslCrl extends $kinds.KindObject<
  *
  * Kind `sys/file/ssl-csr`. Access: read.
  */
-export class FileSslCsr extends $kinds.KindObject<
-  "sys/file/ssl-csr"
-> {
+export class FileSslCsr extends $kinds.KindObject<"sys/file/ssl-csr"> {
   static readonly KIND: "sys/file/ssl-csr";
   static readonly ACCESS: "read";
   /** admin-email. */
@@ -2270,9 +2135,7 @@ export class FileSslCsr extends $kinds.KindObject<
  *
  * Kind `sys/file/ssl-key`. Access: read.
  */
-export class FileSslKey extends $kinds.KindObject<
-  "sys/file/ssl-key"
-> {
+export class FileSslKey extends $kinds.KindObject<"sys/file/ssl-key"> {
   static readonly KIND: "sys/file/ssl-key";
   static readonly ACCESS: "read";
   /** Key type. Default: `rsa-private`. The device sets it. */
@@ -2326,9 +2189,8 @@ export class FileSslKey extends $kinds.KindObject<
  *
  * Kind `sys/file/ssl-key/acme-provider`. Access: refer.
  */
-export class FileSslKeyAcmeProvider extends $kinds.KindObject<
-  "sys/file/ssl-key/acme-provider"
-> {
+export class FileSslKeyAcmeProvider
+  extends $kinds.KindObject<"sys/file/ssl-key/acme-provider"> {
   static readonly KIND: "sys/file/ssl-key/acme-provider";
   static readonly ACCESS: "refer";
 }
@@ -2338,9 +2200,8 @@ export class FileSslKeyAcmeProvider extends $kinds.KindObject<
  *
  * Kind `sys/file/ssl-key/cert-order-manager`. Access: refer.
  */
-export class FileSslKeyCertOrderManager extends $kinds.KindObject<
-  "sys/file/ssl-key/cert-order-manager"
-> {
+export class FileSslKeyCertOrderManager
+  extends $kinds.KindObject<"sys/file/ssl-key/cert-order-manager"> {
   static readonly KIND: "sys/file/ssl-key/cert-order-manager";
   static readonly ACCESS: "refer";
 }
@@ -2350,9 +2211,8 @@ export class FileSslKeyCertOrderManager extends $kinds.KindObject<
  *
  * Kind `sys/file/system-ssl-cert`. Access: read.
  */
-export class FileSystemSslCert extends $kinds.KindObject<
-  "sys/file/system-ssl-cert"
-> {
+export class FileSystemSslCert
+  extends $kinds.KindObject<"sys/file/system-ssl-cert"> {
   static readonly KIND: "sys/file/system-ssl-cert";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2418,9 +2278,8 @@ export class FileSystemSslCert extends $kinds.KindObject<
  *
  * Kind `sys/file/system-ssl-cert/bundle-certificates`. Access: refer.
  */
-export class FileSystemSslCertBundleCertificates extends $kinds.KindObject<
-  "sys/file/system-ssl-cert/bundle-certificates"
-> {
+export class FileSystemSslCertBundleCertificate
+  extends $kinds.KindObject<"sys/file/system-ssl-cert/bundle-certificates"> {
   static readonly KIND: "sys/file/system-ssl-cert/bundle-certificates";
   static readonly ACCESS: "refer";
 }
@@ -2430,9 +2289,8 @@ export class FileSystemSslCertBundleCertificates extends $kinds.KindObject<
  *
  * Kind `sys/file/system-ssl-key`. Access: read.
  */
-export class FileSystemSslKey extends $kinds.KindObject<
-  "sys/file/system-ssl-key"
-> {
+export class FileSystemSslKey
+  extends $kinds.KindObject<"sys/file/system-ssl-key"> {
   static readonly KIND: "sys/file/system-ssl-key";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2484,9 +2342,7 @@ export class FileSystemSslKey extends $kinds.KindObject<
  *
  * Kind `sys/fix-connection`. Access: read.
  */
-export class FixConnection extends $kinds.KindObject<
-  "sys/fix-connection"
-> {
+export class FixConnection extends $kinds.KindObject<"sys/fix-connection"> {
   static readonly KIND: "sys/fix-connection";
   static readonly ACCESS: "read";
   /** cs-client-addr. */
@@ -2516,9 +2372,7 @@ export class FixConnection extends $kinds.KindObject<
  *
  * Kind `sys/folder`. Access: read.
  */
-export class Folder extends $kinds.KindObject<
-  "sys/folder"
-> {
+export class Folder extends $kinds.KindObject<"sys/folder"> {
   static readonly KIND: "sys/folder";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2544,9 +2398,8 @@ export class Folder extends $kinds.KindObject<
  *
  * Kind `sys/fpga/firmware-config`. Access: read.
  */
-export class FpgaFirmwareConfig extends $kinds.KindObject<
-  "sys/fpga/firmware-config"
-> {
+export class FpgaFirmwareConfig
+  extends $kinds.KindObject<"sys/fpga/firmware-config"> {
   static readonly KIND: "sys/fpga/firmware-config";
   static readonly ACCESS: "read";
   /** type. Default: `standard-balanced-fpga`. */
@@ -2558,9 +2411,7 @@ export class FpgaFirmwareConfig extends $kinds.KindObject<
  *
  * Kind `sys/fpga/info`. Access: read.
  */
-export class FpgaInfo extends $kinds.KindObject<
-  "sys/fpga/info"
-> {
+export class FpgaInfo extends $kinds.KindObject<"sys/fpga/info"> {
   static readonly KIND: "sys/fpga/info";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2572,9 +2423,8 @@ export class FpgaInfo extends $kinds.KindObject<
  *
  * Kind `sys/fpga/turboflex-profile`. Access: refer.
  */
-export class FpgaTurboflexProfile extends $kinds.KindObject<
-  "sys/fpga/turboflex-profile"
-> {
+export class FpgaTurboflexProfile
+  extends $kinds.KindObject<"sys/fpga/turboflex-profile"> {
   static readonly KIND: "sys/fpga/turboflex-profile";
   static readonly ACCESS: "refer";
 }
@@ -2584,9 +2434,7 @@ export class FpgaTurboflexProfile extends $kinds.KindObject<
  *
  * Kind `sys/geoip`. Access: refer.
  */
-export class Geoip extends $kinds.KindObject<
-  "sys/geoip"
-> {
+export class Geoip extends $kinds.KindObject<"sys/geoip"> {
   static readonly KIND: "sys/geoip";
   static readonly ACCESS: "refer";
 }
@@ -2596,9 +2444,7 @@ export class Geoip extends $kinds.KindObject<
  *
  * Kind `sys/global-settings`. Access: read.
  */
-export class GlobalSettings extends $kinds.KindObject<
-  "sys/global-settings"
-> {
+export class GlobalSettings extends $kinds.KindObject<"sys/global-settings"> {
   static readonly KIND: "sys/global-settings";
   static readonly ACCESS: "read";
   /** aws-access-key. */
@@ -2656,9 +2502,7 @@ export class GlobalSettings extends $kinds.KindObject<
  *
  * Kind `sys/ha-group`. Access: read.
  */
-export class HaGroup extends $kinds.KindObject<
-  "sys/ha-group"
-> {
+export class HaGroup extends $kinds.KindObject<"sys/ha-group"> {
   static readonly KIND: "sys/ha-group";
   static readonly ACCESS: "read";
   /** active-bonus. Default: `10`. */
@@ -2678,9 +2522,7 @@ export class HaGroup extends $kinds.KindObject<
  *
  * Kind `sys/ha-status`. Access: refer.
  */
-export class HaStatus extends $kinds.KindObject<
-  "sys/ha-status"
-> {
+export class HaStatus extends $kinds.KindObject<"sys/ha-status"> {
   static readonly KIND: "sys/ha-status";
   static readonly ACCESS: "refer";
 }
@@ -2690,9 +2532,7 @@ export class HaStatus extends $kinds.KindObject<
  *
  * Kind `sys/hardware`. Access: refer.
  */
-export class Hardware extends $kinds.KindObject<
-  "sys/hardware"
-> {
+export class Hardware extends $kinds.KindObject<"sys/hardware"> {
   static readonly KIND: "sys/hardware";
   static readonly ACCESS: "refer";
 }
@@ -2702,9 +2542,7 @@ export class Hardware extends $kinds.KindObject<
  *
  * Kind `sys/host-info`. Access: refer.
  */
-export class HostInfo extends $kinds.KindObject<
-  "sys/host-info"
-> {
+export class HostInfo extends $kinds.KindObject<"sys/host-info"> {
   static readonly KIND: "sys/host-info";
   static readonly ACCESS: "refer";
 }
@@ -2714,9 +2552,7 @@ export class HostInfo extends $kinds.KindObject<
  *
  * Kind `sys/httpd`. Access: read.
  */
-export class Httpd extends $kinds.KindObject<
-  "sys/httpd"
-> {
+export class Httpd extends $kinds.KindObject<"sys/httpd"> {
   static readonly KIND: "sys/httpd";
   static readonly ACCESS: "read";
   /** allow. */
@@ -2796,9 +2632,7 @@ export class Httpd extends $kinds.KindObject<
  *
  * Kind `sys/hypervisor-info`. Access: refer.
  */
-export class HypervisorInfo extends $kinds.KindObject<
-  "sys/hypervisor-info"
-> {
+export class HypervisorInfo extends $kinds.KindObject<"sys/hypervisor-info"> {
   static readonly KIND: "sys/hypervisor-info";
   static readonly ACCESS: "refer";
 }
@@ -2808,9 +2642,8 @@ export class HypervisorInfo extends $kinds.KindObject<
  *
  * Kind `sys/iapp-restricted-key`. Access: refer.
  */
-export class IappRestrictedKey extends $kinds.KindObject<
-  "sys/iapp-restricted-key"
-> {
+export class IappRestrictedKey
+  extends $kinds.KindObject<"sys/iapp-restricted-key"> {
   static readonly KIND: "sys/iapp-restricted-key";
   static readonly ACCESS: "refer";
 }
@@ -2820,9 +2653,7 @@ export class IappRestrictedKey extends $kinds.KindObject<
  *
  * Kind `sys/icall/event`. Access: read.
  */
-export class IcallEvent extends $kinds.KindObject<
-  "sys/icall/event"
-> {
+export class IcallEvent extends $kinds.KindObject<"sys/icall/event"> {
   static readonly KIND: "sys/icall/event";
   static readonly ACCESS: "read";
   /** context. */
@@ -2834,9 +2665,8 @@ export class IcallEvent extends $kinds.KindObject<
  *
  * Kind `sys/icall/handler/periodic`. Access: read.
  */
-export class IcallHandlerPeriodic extends $kinds.KindObject<
-  "sys/icall/handler/periodic"
-> {
+export class IcallHandlerPeriodic
+  extends $kinds.KindObject<"sys/icall/handler/periodic"> {
   static readonly KIND: "sys/icall/handler/periodic";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2862,9 +2692,8 @@ export class IcallHandlerPeriodic extends $kinds.KindObject<
  *
  * Kind `sys/icall/handler/perpetual`. Access: read.
  */
-export class IcallHandlerPerpetual extends $kinds.KindObject<
-  "sys/icall/handler/perpetual"
-> {
+export class IcallHandlerPerpetual
+  extends $kinds.KindObject<"sys/icall/handler/perpetual"> {
   static readonly KIND: "sys/icall/handler/perpetual";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2884,9 +2713,8 @@ export class IcallHandlerPerpetual extends $kinds.KindObject<
  *
  * Kind `sys/icall/handler/perpetual/subscriptions`. Access: refer.
  */
-export class IcallHandlerPerpetualSubscriptions extends $kinds.KindObject<
-  "sys/icall/handler/perpetual/subscriptions"
-> {
+export class IcallHandlerPerpetualSubscription
+  extends $kinds.KindObject<"sys/icall/handler/perpetual/subscriptions"> {
   static readonly KIND: "sys/icall/handler/perpetual/subscriptions";
   static readonly ACCESS: "refer";
 }
@@ -2896,9 +2724,8 @@ export class IcallHandlerPerpetualSubscriptions extends $kinds.KindObject<
  *
  * Kind `sys/icall/handler/triggered`. Access: read.
  */
-export class IcallHandlerTriggered extends $kinds.KindObject<
-  "sys/icall/handler/triggered"
-> {
+export class IcallHandlerTriggered
+  extends $kinds.KindObject<"sys/icall/handler/triggered"> {
   static readonly KIND: "sys/icall/handler/triggered";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2918,9 +2745,8 @@ export class IcallHandlerTriggered extends $kinds.KindObject<
  *
  * Kind `sys/icall/handler/triggered/subscriptions`. Access: refer.
  */
-export class IcallHandlerTriggeredSubscriptions extends $kinds.KindObject<
-  "sys/icall/handler/triggered/subscriptions"
-> {
+export class IcallHandlerTriggeredSubscription
+  extends $kinds.KindObject<"sys/icall/handler/triggered/subscriptions"> {
   static readonly KIND: "sys/icall/handler/triggered/subscriptions";
   static readonly ACCESS: "refer";
 }
@@ -2930,9 +2756,8 @@ export class IcallHandlerTriggeredSubscriptions extends $kinds.KindObject<
  *
  * Kind `sys/icall/istats-trigger`. Access: read.
  */
-export class IcallIstatsTrigger extends $kinds.KindObject<
-  "sys/icall/istats-trigger"
-> {
+export class IcallIstatsTrigger
+  extends $kinds.KindObject<"sys/icall/istats-trigger"> {
   static readonly KIND: "sys/icall/istats-trigger";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2958,9 +2783,7 @@ export class IcallIstatsTrigger extends $kinds.KindObject<
  *
  * Kind `sys/icall/publisher`. Access: read.
  */
-export class IcallPublisher extends $kinds.KindObject<
-  "sys/icall/publisher"
-> {
+export class IcallPublisher extends $kinds.KindObject<"sys/icall/publisher"> {
   static readonly KIND: "sys/icall/publisher";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2974,9 +2797,7 @@ export class IcallPublisher extends $kinds.KindObject<
  *
  * Kind `sys/icall/script`. Access: read.
  */
-export class IcallScript extends $kinds.KindObject<
-  "sys/icall/script"
-> {
+export class IcallScript extends $kinds.KindObject<"sys/icall/script"> {
   static readonly KIND: "sys/icall/script";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2992,9 +2813,7 @@ export class IcallScript extends $kinds.KindObject<
  *
  * Kind `sys/icmp-stat`. Access: refer.
  */
-export class IcmpStat extends $kinds.KindObject<
-  "sys/icmp-stat"
-> {
+export class IcmpStat extends $kinds.KindObject<"sys/icmp-stat"> {
   static readonly KIND: "sys/icmp-stat";
   static readonly ACCESS: "refer";
 }
@@ -3004,9 +2823,7 @@ export class IcmpStat extends $kinds.KindObject<
  *
  * Kind `sys/icontrol-soap`. Access: read.
  */
-export class IcontrolSoap extends $kinds.KindObject<
-  "sys/icontrol-soap"
-> {
+export class IcontrolSoap extends $kinds.KindObject<"sys/icontrol-soap"> {
   static readonly KIND: "sys/icontrol-soap";
   static readonly ACCESS: "read";
   /** allow. */
@@ -3018,9 +2835,8 @@ export class IcontrolSoap extends $kinds.KindObject<
  *
  * Kind `sys/integrity/status-check`. Access: refer.
  */
-export class IntegrityStatusCheck extends $kinds.KindObject<
-  "sys/integrity/status-check"
-> {
+export class IntegrityStatusCheck
+  extends $kinds.KindObject<"sys/integrity/status-check"> {
   static readonly KIND: "sys/integrity/status-check";
   static readonly ACCESS: "refer";
 }
@@ -3030,9 +2846,7 @@ export class IntegrityStatusCheck extends $kinds.KindObject<
  *
  * Kind `sys/internal-proxy`. Access: refer.
  */
-export class InternalProxy extends $kinds.KindObject<
-  "sys/internal-proxy"
-> {
+export class InternalProxy extends $kinds.KindObject<"sys/internal-proxy"> {
   static readonly KIND: "sys/internal-proxy";
   static readonly ACCESS: "refer";
 }
@@ -3042,9 +2856,7 @@ export class InternalProxy extends $kinds.KindObject<
  *
  * Kind `sys/ip-address`. Access: refer.
  */
-export class IpAddress extends $kinds.KindObject<
-  "sys/ip-address"
-> {
+export class IpAddress extends $kinds.KindObject<"sys/ip-address"> {
   static readonly KIND: "sys/ip-address";
   static readonly ACCESS: "refer";
 }
@@ -3054,9 +2866,7 @@ export class IpAddress extends $kinds.KindObject<
  *
  * Kind `sys/ip-stat`. Access: refer.
  */
-export class IpStat extends $kinds.KindObject<
-  "sys/ip-stat"
-> {
+export class IpStat extends $kinds.KindObject<"sys/ip-stat"> {
   static readonly KIND: "sys/ip-stat";
   static readonly ACCESS: "refer";
 }
@@ -3066,9 +2876,8 @@ export class IpStat extends $kinds.KindObject<
  *
  * Kind `sys/ipfix/destination`. Access: refer.
  */
-export class IpfixDestination extends $kinds.KindObject<
-  "sys/ipfix/destination"
-> {
+export class IpfixDestination
+  extends $kinds.KindObject<"sys/ipfix/destination"> {
   static readonly KIND: "sys/ipfix/destination";
   static readonly ACCESS: "refer";
 }
@@ -3078,9 +2887,7 @@ export class IpfixDestination extends $kinds.KindObject<
  *
  * Kind `sys/ipfix/element`. Access: read.
  */
-export class IpfixElement extends $kinds.KindObject<
-  "sys/ipfix/element"
-> {
+export class IpfixElement extends $kinds.KindObject<"sys/ipfix/element"> {
   static readonly KIND: "sys/ipfix/element";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3102,9 +2909,7 @@ export class IpfixElement extends $kinds.KindObject<
  *
  * Kind `sys/ipfix/irules`. Access: refer.
  */
-export class IpfixIrules extends $kinds.KindObject<
-  "sys/ipfix/irules"
-> {
+export class IpfixIrules extends $kinds.KindObject<"sys/ipfix/irules"> {
   static readonly KIND: "sys/ipfix/irules";
   static readonly ACCESS: "refer";
 }
@@ -3114,9 +2919,7 @@ export class IpfixIrules extends $kinds.KindObject<
  *
  * Kind `sys/iprep-status`. Access: refer.
  */
-export class IprepStatus extends $kinds.KindObject<
-  "sys/iprep-status"
-> {
+export class IprepStatus extends $kinds.KindObject<"sys/iprep-status"> {
   static readonly KIND: "sys/iprep-status";
   static readonly ACCESS: "refer";
 }
@@ -3126,9 +2929,7 @@ export class IprepStatus extends $kinds.KindObject<
  *
  * Kind `sys/license`. Access: read.
  */
-export class License extends $kinds.KindObject<
-  "sys/license"
-> {
+export class License extends $kinds.KindObject<"sys/license"> {
   static readonly KIND: "sys/license";
   static readonly ACCESS: "read";
   /** command. Default: `install`. */
@@ -3150,9 +2951,7 @@ export class License extends $kinds.KindObject<
  *
  * Kind `sys/log`. Access: read.
  */
-export class Log extends $kinds.KindObject<
-  "sys/log"
-> {
+export class Log extends $kinds.KindObject<"sys/log"> {
   static readonly KIND: "sys/log";
   static readonly ACCESS: "read";
   /** lines. */
@@ -3166,9 +2965,8 @@ export class Log extends $kinds.KindObject<
  *
  * Kind `sys/log-config/destination/alertd`. Access: read.
  */
-export class LogConfigDestinationAlertd extends $kinds.KindObject<
-  "sys/log-config/destination/alertd"
-> {
+export class LogConfigDestinationAlertd
+  extends $kinds.KindObject<"sys/log-config/destination/alertd"> {
   static readonly KIND: "sys/log-config/destination/alertd";
   static readonly ACCESS: "read";
   /** description. */
@@ -3180,9 +2978,8 @@ export class LogConfigDestinationAlertd extends $kinds.KindObject<
  *
  * Kind `sys/log-config/destination/arcsight`. Access: read.
  */
-export class LogConfigDestinationArcsight extends $kinds.KindObject<
-  "sys/log-config/destination/arcsight"
-> {
+export class LogConfigDestinationArcsight
+  extends $kinds.KindObject<"sys/log-config/destination/arcsight"> {
   static readonly KIND: "sys/log-config/destination/arcsight";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3198,9 +2995,8 @@ export class LogConfigDestinationArcsight extends $kinds.KindObject<
  *
  * Kind `sys/log-config/destination/ipfix`. Access: read.
  */
-export class LogConfigDestinationIpfix extends $kinds.KindObject<
-  "sys/log-config/destination/ipfix"
-> {
+export class LogConfigDestinationIpfix
+  extends $kinds.KindObject<"sys/log-config/destination/ipfix"> {
   static readonly KIND: "sys/log-config/destination/ipfix";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3226,9 +3022,8 @@ export class LogConfigDestinationIpfix extends $kinds.KindObject<
  *
  * Kind `sys/log-config/destination/local-database`. Access: read.
  */
-export class LogConfigDestinationLocalDatabase extends $kinds.KindObject<
-  "sys/log-config/destination/local-database"
-> {
+export class LogConfigDestinationLocalDatabase
+  extends $kinds.KindObject<"sys/log-config/destination/local-database"> {
   static readonly KIND: "sys/log-config/destination/local-database";
   static readonly ACCESS: "read";
   /** description. */
@@ -3240,9 +3035,8 @@ export class LogConfigDestinationLocalDatabase extends $kinds.KindObject<
  *
  * Kind `sys/log-config/destination/local-syslog`. Access: read.
  */
-export class LogConfigDestinationLocalSyslog extends $kinds.KindObject<
-  "sys/log-config/destination/local-syslog"
-> {
+export class LogConfigDestinationLocalSyslog
+  extends $kinds.KindObject<"sys/log-config/destination/local-syslog"> {
   static readonly KIND: "sys/log-config/destination/local-syslog";
   static readonly ACCESS: "read";
   /** default-facility. Default: `local0`. */
@@ -3258,9 +3052,8 @@ export class LogConfigDestinationLocalSyslog extends $kinds.KindObject<
  *
  * Kind `sys/log-config/destination/management-port`. Access: read.
  */
-export class LogConfigDestinationManagementPort extends $kinds.KindObject<
-  "sys/log-config/destination/management-port"
-> {
+export class LogConfigDestinationManagementPort
+  extends $kinds.KindObject<"sys/log-config/destination/management-port"> {
   static readonly KIND: "sys/log-config/destination/management-port";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3302,9 +3095,8 @@ export class LogConfigDestinationRemoteHighSpeedLog extends $kinds.KindObject<
  *
  * Kind `sys/log-config/destination/remote-syslog`. Access: read.
  */
-export class LogConfigDestinationRemoteSyslog extends $kinds.KindObject<
-  "sys/log-config/destination/remote-syslog"
-> {
+export class LogConfigDestinationRemoteSyslog
+  extends $kinds.KindObject<"sys/log-config/destination/remote-syslog"> {
   static readonly KIND: "sys/log-config/destination/remote-syslog";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3326,9 +3118,8 @@ export class LogConfigDestinationRemoteSyslog extends $kinds.KindObject<
  *
  * Kind `sys/log-config/destination/splunk`. Access: read.
  */
-export class LogConfigDestinationSplunk extends $kinds.KindObject<
-  "sys/log-config/destination/splunk"
-> {
+export class LogConfigDestinationSplunk
+  extends $kinds.KindObject<"sys/log-config/destination/splunk"> {
   static readonly KIND: "sys/log-config/destination/splunk";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3344,9 +3135,8 @@ export class LogConfigDestinationSplunk extends $kinds.KindObject<
  *
  * Kind `sys/log-config/filter`. Access: read.
  */
-export class LogConfigFilter extends $kinds.KindObject<
-  "sys/log-config/filter"
-> {
+export class LogConfigFilter
+  extends $kinds.KindObject<"sys/log-config/filter"> {
   static readonly KIND: "sys/log-config/filter";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3368,9 +3158,8 @@ export class LogConfigFilter extends $kinds.KindObject<
  *
  * Kind `sys/log-config/publisher`. Access: read.
  */
-export class LogConfigPublisher extends $kinds.KindObject<
-  "sys/log-config/publisher"
-> {
+export class LogConfigPublisher
+  extends $kinds.KindObject<"sys/log-config/publisher"> {
   static readonly KIND: "sys/log-config/publisher";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3384,9 +3173,7 @@ export class LogConfigPublisher extends $kinds.KindObject<
  *
  * Kind `sys/log-rotate`. Access: read.
  */
-export class LogRotate extends $kinds.KindObject<
-  "sys/log-rotate"
-> {
+export class LogRotate extends $kinds.KindObject<"sys/log-rotate"> {
   static readonly KIND: "sys/log-rotate";
   static readonly ACCESS: "read";
   /** common-backlogs. */
@@ -3422,9 +3209,7 @@ export class LogRotate extends $kinds.KindObject<
  *
  * Kind `sys/ltcfg-class`. Access: refer.
  */
-export class LtcfgClass extends $kinds.KindObject<
-  "sys/ltcfg-class"
-> {
+export class LtcfgClass extends $kinds.KindObject<"sys/ltcfg-class"> {
   static readonly KIND: "sys/ltcfg-class";
   static readonly ACCESS: "refer";
 }
@@ -3434,9 +3219,8 @@ export class LtcfgClass extends $kinds.KindObject<
  *
  * Kind `sys/ltcfg-class/fields`. Access: read.
  */
-export class LtcfgClassFields extends $kinds.KindObject<
-  "sys/ltcfg-class/fields"
-> {
+export class LtcfgClassField
+  extends $kinds.KindObject<"sys/ltcfg-class/fields"> {
   static readonly KIND: "sys/ltcfg-class/fields";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3480,9 +3264,7 @@ export class LtcfgClassFields extends $kinds.KindObject<
  *
  * Kind `sys/ltcfg-instance`. Access: refer.
  */
-export class LtcfgInstance extends $kinds.KindObject<
-  "sys/ltcfg-instance"
-> {
+export class LtcfgInstance extends $kinds.KindObject<"sys/ltcfg-instance"> {
   static readonly KIND: "sys/ltcfg-instance";
   static readonly ACCESS: "refer";
 }
@@ -3492,9 +3274,8 @@ export class LtcfgInstance extends $kinds.KindObject<
  *
  * Kind `sys/ltcfg-instance/fields`. Access: read.
  */
-export class LtcfgInstanceFields extends $kinds.KindObject<
-  "sys/ltcfg-instance/fields"
-> {
+export class LtcfgInstanceField
+  extends $kinds.KindObject<"sys/ltcfg-instance/fields"> {
   static readonly KIND: "sys/ltcfg-instance/fields";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3516,9 +3297,7 @@ export class LtcfgInstanceFields extends $kinds.KindObject<
  *
  * Kind `sys/mac-address`. Access: refer.
  */
-export class MacAddress extends $kinds.KindObject<
-  "sys/mac-address"
-> {
+export class MacAddress extends $kinds.KindObject<"sys/mac-address"> {
   static readonly KIND: "sys/mac-address";
   static readonly ACCESS: "refer";
 }
@@ -3528,9 +3307,7 @@ export class MacAddress extends $kinds.KindObject<
  *
  * Kind `sys/management-dhcp`. Access: read.
  */
-export class ManagementDhcp extends $kinds.KindObject<
-  "sys/management-dhcp"
-> {
+export class ManagementDhcp extends $kinds.KindObject<"sys/management-dhcp"> {
   static readonly KIND: "sys/management-dhcp";
   static readonly ACCESS: "read";
   /** client-id. */
@@ -3550,9 +3327,7 @@ export class ManagementDhcp extends $kinds.KindObject<
  *
  * Kind `sys/management-ip`. Access: read.
  */
-export class ManagementIp extends $kinds.KindObject<
-  "sys/management-ip"
-> {
+export class ManagementIp extends $kinds.KindObject<"sys/management-ip"> {
   static readonly KIND: "sys/management-ip";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3568,9 +3343,7 @@ export class ManagementIp extends $kinds.KindObject<
  *
  * Kind `sys/management-ovsdb`. Access: read.
  */
-export class ManagementOvsdb extends $kinds.KindObject<
-  "sys/management-ovsdb"
-> {
+export class ManagementOvsdb extends $kinds.KindObject<"sys/management-ovsdb"> {
   static readonly KIND: "sys/management-ovsdb";
   static readonly ACCESS: "read";
   /** ca-cert-file. */
@@ -3608,9 +3381,8 @@ export class ManagementOvsdb extends $kinds.KindObject<
  *
  * Kind `sys/management-proxy-config`. Access: read.
  */
-export class ManagementProxyConfig extends $kinds.KindObject<
-  "sys/management-proxy-config"
-> {
+export class ManagementProxyConfig
+  extends $kinds.KindObject<"sys/management-proxy-config"> {
   static readonly KIND: "sys/management-proxy-config";
   static readonly ACCESS: "read";
   /** description. */
@@ -3634,9 +3406,7 @@ export class ManagementProxyConfig extends $kinds.KindObject<
  *
  * Kind `sys/management-route`. Access: read.
  */
-export class ManagementRoute extends $kinds.KindObject<
-  "sys/management-route"
-> {
+export class ManagementRoute extends $kinds.KindObject<"sys/management-route"> {
   static readonly KIND: "sys/management-route";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3658,9 +3428,7 @@ export class ManagementRoute extends $kinds.KindObject<
  *
  * Kind `sys/mcp-state`. Access: refer.
  */
-export class McpState extends $kinds.KindObject<
-  "sys/mcp-state"
-> {
+export class McpState extends $kinds.KindObject<"sys/mcp-state"> {
   static readonly KIND: "sys/mcp-state";
   static readonly ACCESS: "refer";
 }
@@ -3670,9 +3438,7 @@ export class McpState extends $kinds.KindObject<
  *
  * Kind `sys/memory`. Access: refer.
  */
-export class Memory extends $kinds.KindObject<
-  "sys/memory"
-> {
+export class Memory extends $kinds.KindObject<"sys/memory"> {
   static readonly KIND: "sys/memory";
   static readonly ACCESS: "refer";
 }
@@ -3682,9 +3448,8 @@ export class Memory extends $kinds.KindObject<
  *
  * Kind `sys/nethsm/async-queue-stat`. Access: refer.
  */
-export class NethsmAsyncQueueStat extends $kinds.KindObject<
-  "sys/nethsm/async-queue-stat"
-> {
+export class NethsmAsyncQueueStat
+  extends $kinds.KindObject<"sys/nethsm/async-queue-stat"> {
   static readonly KIND: "sys/nethsm/async-queue-stat";
   static readonly ACCESS: "refer";
 }
@@ -3694,9 +3459,8 @@ export class NethsmAsyncQueueStat extends $kinds.KindObject<
  *
  * Kind `sys/nethsm/pkcs11d-stat`. Access: refer.
  */
-export class NethsmPkcs11dStat extends $kinds.KindObject<
-  "sys/nethsm/pkcs11d-stat"
-> {
+export class NethsmPkcs11dStat
+  extends $kinds.KindObject<"sys/nethsm/pkcs11d-stat"> {
   static readonly KIND: "sys/nethsm/pkcs11d-stat";
   static readonly ACCESS: "refer";
 }
@@ -3706,9 +3470,8 @@ export class NethsmPkcs11dStat extends $kinds.KindObject<
  *
  * Kind `sys/nethsm/sync-queue-stat`. Access: refer.
  */
-export class NethsmSyncQueueStat extends $kinds.KindObject<
-  "sys/nethsm/sync-queue-stat"
-> {
+export class NethsmSyncQueueStat
+  extends $kinds.KindObject<"sys/nethsm/sync-queue-stat"> {
   static readonly KIND: "sys/nethsm/sync-queue-stat";
   static readonly ACCESS: "refer";
 }
@@ -3718,9 +3481,7 @@ export class NethsmSyncQueueStat extends $kinds.KindObject<
  *
  * Kind `sys/ntp`. Access: read.
  */
-export class Ntp extends $kinds.KindObject<
-  "sys/ntp"
-> {
+export class Ntp extends $kinds.KindObject<"sys/ntp"> {
   static readonly KIND: "sys/ntp";
   static readonly ACCESS: "read";
   /** description. */
@@ -3740,9 +3501,7 @@ export class Ntp extends $kinds.KindObject<
  *
  * Kind `sys/ntp/restrict`. Access: read.
  */
-export class NtpRestrict extends $kinds.KindObject<
-  "sys/ntp/restrict"
-> {
+export class NtpRestrict extends $kinds.KindObject<"sys/ntp/restrict"> {
   static readonly KIND: "sys/ntp/restrict";
   static readonly ACCESS: "read";
   /** address. */
@@ -3786,9 +3545,7 @@ export class NtpRestrict extends $kinds.KindObject<
  *
  * Kind `sys/outbound-smtp`. Access: read.
  */
-export class OutboundSmtp extends $kinds.KindObject<
-  "sys/outbound-smtp"
-> {
+export class OutboundSmtp extends $kinds.KindObject<"sys/outbound-smtp"> {
   static readonly KIND: "sys/outbound-smtp";
   static readonly ACCESS: "read";
   /** description. */
@@ -3806,9 +3563,8 @@ export class OutboundSmtp extends $kinds.KindObject<
  *
  * Kind `sys/performance/all-stats`. Access: refer.
  */
-export class PerformanceAllStats extends $kinds.KindObject<
-  "sys/performance/all-stats"
-> {
+export class PerformanceAllStats
+  extends $kinds.KindObject<"sys/performance/all-stats"> {
   static readonly KIND: "sys/performance/all-stats";
   static readonly ACCESS: "refer";
 }
@@ -3818,9 +3574,8 @@ export class PerformanceAllStats extends $kinds.KindObject<
  *
  * Kind `sys/performance/connections`. Access: refer.
  */
-export class PerformanceConnections extends $kinds.KindObject<
-  "sys/performance/connections"
-> {
+export class PerformanceConnections
+  extends $kinds.KindObject<"sys/performance/connections"> {
   static readonly KIND: "sys/performance/connections";
   static readonly ACCESS: "refer";
 }
@@ -3830,9 +3585,8 @@ export class PerformanceConnections extends $kinds.KindObject<
  *
  * Kind `sys/performance/dnsexpress`. Access: refer.
  */
-export class PerformanceDnsexpress extends $kinds.KindObject<
-  "sys/performance/dnsexpress"
-> {
+export class PerformanceDnsexpress
+  extends $kinds.KindObject<"sys/performance/dnsexpress"> {
   static readonly KIND: "sys/performance/dnsexpress";
   static readonly ACCESS: "refer";
 }
@@ -3842,9 +3596,8 @@ export class PerformanceDnsexpress extends $kinds.KindObject<
  *
  * Kind `sys/performance/dnssec`. Access: refer.
  */
-export class PerformanceDnssec extends $kinds.KindObject<
-  "sys/performance/dnssec"
-> {
+export class PerformanceDnssec
+  extends $kinds.KindObject<"sys/performance/dnssec"> {
   static readonly KIND: "sys/performance/dnssec";
   static readonly ACCESS: "refer";
 }
@@ -3854,9 +3607,7 @@ export class PerformanceDnssec extends $kinds.KindObject<
  *
  * Kind `sys/performance/gtm`. Access: refer.
  */
-export class PerformanceGtm extends $kinds.KindObject<
-  "sys/performance/gtm"
-> {
+export class PerformanceGtm extends $kinds.KindObject<"sys/performance/gtm"> {
   static readonly KIND: "sys/performance/gtm";
   static readonly ACCESS: "refer";
 }
@@ -3866,9 +3617,8 @@ export class PerformanceGtm extends $kinds.KindObject<
  *
  * Kind `sys/performance/ramcache`. Access: refer.
  */
-export class PerformanceRamcache extends $kinds.KindObject<
-  "sys/performance/ramcache"
-> {
+export class PerformanceRamcache
+  extends $kinds.KindObject<"sys/performance/ramcache"> {
   static readonly KIND: "sys/performance/ramcache";
   static readonly ACCESS: "refer";
 }
@@ -3878,9 +3628,8 @@ export class PerformanceRamcache extends $kinds.KindObject<
  *
  * Kind `sys/performance/system`. Access: refer.
  */
-export class PerformanceSystem extends $kinds.KindObject<
-  "sys/performance/system"
-> {
+export class PerformanceSystem
+  extends $kinds.KindObject<"sys/performance/system"> {
   static readonly KIND: "sys/performance/system";
   static readonly ACCESS: "refer";
 }
@@ -3890,9 +3639,8 @@ export class PerformanceSystem extends $kinds.KindObject<
  *
  * Kind `sys/performance/throughput`. Access: refer.
  */
-export class PerformanceThroughput extends $kinds.KindObject<
-  "sys/performance/throughput"
-> {
+export class PerformanceThroughput
+  extends $kinds.KindObject<"sys/performance/throughput"> {
   static readonly KIND: "sys/performance/throughput";
   static readonly ACCESS: "refer";
 }
@@ -3902,9 +3650,7 @@ export class PerformanceThroughput extends $kinds.KindObject<
  *
  * Kind `sys/pfman/consumer`. Access: read.
  */
-export class PfmanConsumer extends $kinds.KindObject<
-  "sys/pfman/consumer"
-> {
+export class PfmanConsumer extends $kinds.KindObject<"sys/pfman/consumer"> {
   static readonly KIND: "sys/pfman/consumer";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3922,9 +3668,7 @@ export class PfmanConsumer extends $kinds.KindObject<
  *
  * Kind `sys/pfman/device`. Access: read.
  */
-export class PfmanDevice extends $kinds.KindObject<
-  "sys/pfman/device"
-> {
+export class PfmanDevice extends $kinds.KindObject<"sys/pfman/device"> {
   static readonly KIND: "sys/pfman/device";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3940,9 +3684,7 @@ export class PfmanDevice extends $kinds.KindObject<
  *
  * Kind `sys/pptp-call-info`. Access: read.
  */
-export class PptpCallInfo extends $kinds.KindObject<
-  "sys/pptp-call-info"
-> {
+export class PptpCallInfo extends $kinds.KindObject<"sys/pptp-call-info"> {
   static readonly KIND: "sys/pptp-call-info";
   static readonly ACCESS: "read";
   /** client-call-id. */
@@ -3964,9 +3706,7 @@ export class PptpCallInfo extends $kinds.KindObject<
  *
  * Kind `sys/proc-info`. Access: refer.
  */
-export class ProcInfo extends $kinds.KindObject<
-  "sys/proc-info"
-> {
+export class ProcInfo extends $kinds.KindObject<"sys/proc-info"> {
   static readonly KIND: "sys/proc-info";
   static readonly ACCESS: "refer";
 }
@@ -3976,9 +3716,7 @@ export class ProcInfo extends $kinds.KindObject<
  *
  * Kind `sys/provision`. Access: read.
  */
-export class Provision extends $kinds.KindObject<
-  "sys/provision"
-> {
+export class Provision extends $kinds.KindObject<"sys/provision"> {
   static readonly KIND: "sys/provision";
   static readonly ACCESS: "read";
   /** cpu-ratio. Default: `0`. */
@@ -3998,9 +3736,7 @@ export class Provision extends $kinds.KindObject<
  *
  * Kind `sys/pva-traffic`. Access: refer.
  */
-export class PvaTraffic extends $kinds.KindObject<
-  "sys/pva-traffic"
-> {
+export class PvaTraffic extends $kinds.KindObject<"sys/pva-traffic"> {
   static readonly KIND: "sys/pva-traffic";
   static readonly ACCESS: "refer";
 }
@@ -4010,9 +3746,7 @@ export class PvaTraffic extends $kinds.KindObject<
  *
  * Kind `sys/raid/array`. Access: refer.
  */
-export class RaidArray extends $kinds.KindObject<
-  "sys/raid/array"
-> {
+export class RaidArray extends $kinds.KindObject<"sys/raid/array"> {
   static readonly KIND: "sys/raid/array";
   static readonly ACCESS: "refer";
 }
@@ -4022,9 +3756,7 @@ export class RaidArray extends $kinds.KindObject<
  *
  * Kind `sys/raid/bay`. Access: refer.
  */
-export class RaidBay extends $kinds.KindObject<
-  "sys/raid/bay"
-> {
+export class RaidBay extends $kinds.KindObject<"sys/raid/bay"> {
   static readonly KIND: "sys/raid/bay";
   static readonly ACCESS: "refer";
 }
@@ -4034,9 +3766,7 @@ export class RaidBay extends $kinds.KindObject<
  *
  * Kind `sys/raid/disk`. Access: refer.
  */
-export class RaidDisk extends $kinds.KindObject<
-  "sys/raid/disk"
-> {
+export class RaidDisk extends $kinds.KindObject<"sys/raid/disk"> {
   static readonly KIND: "sys/raid/disk";
   static readonly ACCESS: "refer";
 }
@@ -4046,9 +3776,7 @@ export class RaidDisk extends $kinds.KindObject<
  *
  * Kind `sys/ready`. Access: refer.
  */
-export class Ready extends $kinds.KindObject<
-  "sys/ready"
-> {
+export class Ready extends $kinds.KindObject<"sys/ready"> {
   static readonly KIND: "sys/ready";
   static readonly ACCESS: "refer";
 }
@@ -4058,9 +3786,8 @@ export class Ready extends $kinds.KindObject<
  *
  * Kind `sys/restricted-module`. Access: read.
  */
-export class RestrictedModule extends $kinds.KindObject<
-  "sys/restricted-module"
-> {
+export class RestrictedModule
+  extends $kinds.KindObject<"sys/restricted-module"> {
   static readonly KIND: "sys/restricted-module";
   static readonly ACCESS: "read";
   /** modules. */
@@ -4074,9 +3801,7 @@ export class RestrictedModule extends $kinds.KindObject<
  *
  * Kind `sys/scriptd`. Access: read.
  */
-export class Scriptd extends $kinds.KindObject<
-  "sys/scriptd"
-> {
+export class Scriptd extends $kinds.KindObject<"sys/scriptd"> {
   static readonly KIND: "sys/scriptd";
   static readonly ACCESS: "read";
   /** log-level. Default: `notice`. */
@@ -4090,9 +3815,7 @@ export class Scriptd extends $kinds.KindObject<
  *
  * Kind `sys/service`. Access: read.
  */
-export class Service extends $kinds.KindObject<
-  "sys/service"
-> {
+export class Service extends $kinds.KindObject<"sys/service"> {
   static readonly KIND: "sys/service";
   static readonly ACCESS: "read";
   /** add. */
@@ -4118,9 +3841,8 @@ export class Service extends $kinds.KindObject<
  *
  * Kind `sys/sflow/data-source/http`. Access: read.
  */
-export class SflowDataSourceHttp extends $kinds.KindObject<
-  "sys/sflow/data-source/http"
-> {
+export class SflowDataSourceHttp
+  extends $kinds.KindObject<"sys/sflow/data-source/http"> {
   static readonly KIND: "sys/sflow/data-source/http";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4134,9 +3856,8 @@ export class SflowDataSourceHttp extends $kinds.KindObject<
  *
  * Kind `sys/sflow/data-source/interface`. Access: read.
  */
-export class SflowDataSourceInterface extends $kinds.KindObject<
-  "sys/sflow/data-source/interface"
-> {
+export class SflowDataSourceInterface
+  extends $kinds.KindObject<"sys/sflow/data-source/interface"> {
   static readonly KIND: "sys/sflow/data-source/interface";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4150,9 +3871,8 @@ export class SflowDataSourceInterface extends $kinds.KindObject<
  *
  * Kind `sys/sflow/data-source/system`. Access: refer.
  */
-export class SflowDataSourceSystem extends $kinds.KindObject<
-  "sys/sflow/data-source/system"
-> {
+export class SflowDataSourceSystem
+  extends $kinds.KindObject<"sys/sflow/data-source/system"> {
   static readonly KIND: "sys/sflow/data-source/system";
   static readonly ACCESS: "refer";
 }
@@ -4162,9 +3882,8 @@ export class SflowDataSourceSystem extends $kinds.KindObject<
  *
  * Kind `sys/sflow/data-source/vlan`. Access: read.
  */
-export class SflowDataSourceVlan extends $kinds.KindObject<
-  "sys/sflow/data-source/vlan"
-> {
+export class SflowDataSourceVlan
+  extends $kinds.KindObject<"sys/sflow/data-source/vlan"> {
   static readonly KIND: "sys/sflow/data-source/vlan";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4178,9 +3897,8 @@ export class SflowDataSourceVlan extends $kinds.KindObject<
  *
  * Kind `sys/sflow/global-settings/http`. Access: read.
  */
-export class SflowGlobalSettingsHttp extends $kinds.KindObject<
-  "sys/sflow/global-settings/http"
-> {
+export class SflowGlobalSettingsHttp
+  extends $kinds.KindObject<"sys/sflow/global-settings/http"> {
   static readonly KIND: "sys/sflow/global-settings/http";
   static readonly ACCESS: "read";
   /** description. */
@@ -4196,9 +3914,8 @@ export class SflowGlobalSettingsHttp extends $kinds.KindObject<
  *
  * Kind `sys/sflow/global-settings/interface`. Access: read.
  */
-export class SflowGlobalSettingsInterface extends $kinds.KindObject<
-  "sys/sflow/global-settings/interface"
-> {
+export class SflowGlobalSettingsInterface
+  extends $kinds.KindObject<"sys/sflow/global-settings/interface"> {
   static readonly KIND: "sys/sflow/global-settings/interface";
   static readonly ACCESS: "read";
   /** description. */
@@ -4212,9 +3929,8 @@ export class SflowGlobalSettingsInterface extends $kinds.KindObject<
  *
  * Kind `sys/sflow/global-settings/system`. Access: read.
  */
-export class SflowGlobalSettingsSystem extends $kinds.KindObject<
-  "sys/sflow/global-settings/system"
-> {
+export class SflowGlobalSettingsSystem
+  extends $kinds.KindObject<"sys/sflow/global-settings/system"> {
   static readonly KIND: "sys/sflow/global-settings/system";
   static readonly ACCESS: "read";
   /** description. */
@@ -4228,9 +3944,8 @@ export class SflowGlobalSettingsSystem extends $kinds.KindObject<
  *
  * Kind `sys/sflow/global-settings/vlan`. Access: read.
  */
-export class SflowGlobalSettingsVlan extends $kinds.KindObject<
-  "sys/sflow/global-settings/vlan"
-> {
+export class SflowGlobalSettingsVlan
+  extends $kinds.KindObject<"sys/sflow/global-settings/vlan"> {
   static readonly KIND: "sys/sflow/global-settings/vlan";
   static readonly ACCESS: "read";
   /** description. */
@@ -4246,9 +3961,7 @@ export class SflowGlobalSettingsVlan extends $kinds.KindObject<
  *
  * Kind `sys/sflow/receiver`. Access: read.
  */
-export class SflowReceiver extends $kinds.KindObject<
-  "sys/sflow/receiver"
-> {
+export class SflowReceiver extends $kinds.KindObject<"sys/sflow/receiver"> {
   static readonly KIND: "sys/sflow/receiver";
   static readonly ACCESS: "read";
   /** address. */
@@ -4272,9 +3985,7 @@ export class SflowReceiver extends $kinds.KindObject<
  *
  * Kind `sys/smtp-server`. Access: read.
  */
-export class SmtpServer extends $kinds.KindObject<
-  "sys/smtp-server"
-> {
+export class SmtpServer extends $kinds.KindObject<"sys/smtp-server"> {
   static readonly KIND: "sys/smtp-server";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4312,9 +4023,7 @@ export class SmtpServer extends $kinds.KindObject<
  *
  * Kind `sys/snmp`. Access: read.
  */
-export class Snmp extends $kinds.KindObject<
-  "sys/snmp"
-> {
+export class Snmp extends $kinds.KindObject<"sys/snmp"> {
   static readonly KIND: "sys/snmp";
   static readonly ACCESS: "read";
   /** agent-addresses. */
@@ -4366,9 +4075,7 @@ export class Snmp extends $kinds.KindObject<
  *
  * Kind `sys/snmp/communities`. Access: read.
  */
-export class SnmpCommunities extends $kinds.KindObject<
-  "sys/snmp/communities"
-> {
+export class SnmpCommunities extends $kinds.KindObject<"sys/snmp/communities"> {
   static readonly KIND: "sys/snmp/communities";
   static readonly ACCESS: "read";
   /** access. */
@@ -4390,9 +4097,7 @@ export class SnmpCommunities extends $kinds.KindObject<
  *
  * Kind `sys/snmp/traps`. Access: read.
  */
-export class SnmpTraps extends $kinds.KindObject<
-  "sys/snmp/traps"
-> {
+export class SnmpTraps extends $kinds.KindObject<"sys/snmp/traps"> {
   static readonly KIND: "sys/snmp/traps";
   static readonly ACCESS: "read";
   /**
@@ -4440,9 +4145,7 @@ export class SnmpTraps extends $kinds.KindObject<
  *
  * Kind `sys/snmp/users`. Access: read.
  */
-export class SnmpUsers extends $kinds.KindObject<
-  "sys/snmp/users"
-> {
+export class SnmpUsers extends $kinds.KindObject<"sys/snmp/users"> {
   static readonly KIND: "sys/snmp/users";
   static readonly ACCESS: "read";
   /** access. */
@@ -4482,9 +4185,8 @@ export class SnmpUsers extends $kinds.KindObject<
  *
  * Kind `sys/software/block-device-hotfix`. Access: read.
  */
-export class SoftwareBlockDeviceHotfix extends $kinds.KindObject<
-  "sys/software/block-device-hotfix"
-> {
+export class SoftwareBlockDeviceHotfix
+  extends $kinds.KindObject<"sys/software/block-device-hotfix"> {
   static readonly KIND: "sys/software/block-device-hotfix";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4516,9 +4218,8 @@ export class SoftwareBlockDeviceHotfix extends $kinds.KindObject<
  *
  * Kind `sys/software/block-device-image`. Access: read.
  */
-export class SoftwareBlockDeviceImage extends $kinds.KindObject<
-  "sys/software/block-device-image"
-> {
+export class SoftwareBlockDeviceImage
+  extends $kinds.KindObject<"sys/software/block-device-image"> {
   static readonly KIND: "sys/software/block-device-image";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4552,9 +4253,8 @@ export class SoftwareBlockDeviceImage extends $kinds.KindObject<
  *
  * Kind `sys/software/dry-run/hotfix`. Access: refer.
  */
-export class SoftwareDryRunHotfix extends $kinds.KindObject<
-  "sys/software/dry-run/hotfix"
-> {
+export class SoftwareDryRunHotfix
+  extends $kinds.KindObject<"sys/software/dry-run/hotfix"> {
   static readonly KIND: "sys/software/dry-run/hotfix";
   static readonly ACCESS: "refer";
 }
@@ -4564,9 +4264,8 @@ export class SoftwareDryRunHotfix extends $kinds.KindObject<
  *
  * Kind `sys/software/dry-run/image`. Access: refer.
  */
-export class SoftwareDryRunImage extends $kinds.KindObject<
-  "sys/software/dry-run/image"
-> {
+export class SoftwareDryRunImage
+  extends $kinds.KindObject<"sys/software/dry-run/image"> {
   static readonly KIND: "sys/software/dry-run/image";
   static readonly ACCESS: "refer";
 }
@@ -4576,9 +4275,7 @@ export class SoftwareDryRunImage extends $kinds.KindObject<
  *
  * Kind `sys/software/hotfix`. Access: read.
  */
-export class SoftwareHotfix extends $kinds.KindObject<
-  "sys/software/hotfix"
-> {
+export class SoftwareHotfix extends $kinds.KindObject<"sys/software/hotfix"> {
   static readonly KIND: "sys/software/hotfix";
   static readonly ACCESS: "read";
   /** build. */
@@ -4604,9 +4301,7 @@ export class SoftwareHotfix extends $kinds.KindObject<
  *
  * Kind `sys/software/image`. Access: read.
  */
-export class SoftwareImage extends $kinds.KindObject<
-  "sys/software/image"
-> {
+export class SoftwareImage extends $kinds.KindObject<"sys/software/image"> {
   static readonly KIND: "sys/software/image";
   static readonly ACCESS: "read";
   /** build. */
@@ -4634,9 +4329,8 @@ export class SoftwareImage extends $kinds.KindObject<
  *
  * Kind `sys/software/signature`. Access: refer.
  */
-export class SoftwareSignature extends $kinds.KindObject<
-  "sys/software/signature"
-> {
+export class SoftwareSignature
+  extends $kinds.KindObject<"sys/software/signature"> {
   static readonly KIND: "sys/software/signature";
   static readonly ACCESS: "refer";
 }
@@ -4646,9 +4340,7 @@ export class SoftwareSignature extends $kinds.KindObject<
  *
  * Kind `sys/software/status`. Access: refer.
  */
-export class SoftwareStatus extends $kinds.KindObject<
-  "sys/software/status"
-> {
+export class SoftwareStatus extends $kinds.KindObject<"sys/software/status"> {
   static readonly KIND: "sys/software/status";
   static readonly ACCESS: "refer";
 }
@@ -4658,9 +4350,7 @@ export class SoftwareStatus extends $kinds.KindObject<
  *
  * Kind `sys/software/update`. Access: read.
  */
-export class SoftwareUpdate extends $kinds.KindObject<
-  "sys/software/update"
-> {
+export class SoftwareUpdate extends $kinds.KindObject<"sys/software/update"> {
   static readonly KIND: "sys/software/update";
   static readonly ACCESS: "read";
   /** auto-check. Default: `enabled`. */
@@ -4680,9 +4370,8 @@ export class SoftwareUpdate extends $kinds.KindObject<
  *
  * Kind `sys/software/update-status`. Access: read.
  */
-export class SoftwareUpdateStatus extends $kinds.KindObject<
-  "sys/software/update-status"
-> {
+export class SoftwareUpdateStatus
+  extends $kinds.KindObject<"sys/software/update-status"> {
   static readonly KIND: "sys/software/update-status";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4716,9 +4405,7 @@ export class SoftwareUpdateStatus extends $kinds.KindObject<
  *
  * Kind `sys/software/volume`. Access: read.
  */
-export class SoftwareVolume extends $kinds.KindObject<
-  "sys/software/volume"
-> {
+export class SoftwareVolume extends $kinds.KindObject<"sys/software/volume"> {
   static readonly KIND: "sys/software/volume";
   static readonly ACCESS: "read";
   /** active. */
@@ -4742,9 +4429,7 @@ export class SoftwareVolume extends $kinds.KindObject<
  *
  * Kind `sys/sshd`. Access: read.
  */
-export class Sshd extends $kinds.KindObject<
-  "sys/sshd"
-> {
+export class Sshd extends $kinds.KindObject<"sys/sshd"> {
   static readonly KIND: "sys/sshd";
   static readonly ACCESS: "read";
   /** allow. */
@@ -4774,9 +4459,7 @@ export class Sshd extends $kinds.KindObject<
  *
  * Kind `sys/state-mirroring`. Access: read.
  */
-export class StateMirroring extends $kinds.KindObject<
-  "sys/state-mirroring"
-> {
+export class StateMirroring extends $kinds.KindObject<"sys/state-mirroring"> {
   static readonly KIND: "sys/state-mirroring";
   static readonly ACCESS: "read";
   /** addr. */
@@ -4796,9 +4479,7 @@ export class StateMirroring extends $kinds.KindObject<
  *
  * Kind `sys/sync-sys-files`. Access: read.
  */
-export class SyncSysFiles extends $kinds.KindObject<
-  "sys/sync-sys-files"
-> {
+export class SyncSysFiles extends $kinds.KindObject<"sys/sync-sys-files"> {
   static readonly KIND: "sys/sync-sys-files";
   static readonly ACCESS: "read";
   /** from. */
@@ -4810,9 +4491,7 @@ export class SyncSysFiles extends $kinds.KindObject<
  *
  * Kind `sys/syslog`. Access: read.
  */
-export class Syslog extends $kinds.KindObject<
-  "sys/syslog"
-> {
+export class Syslog extends $kinds.KindObject<"sys/syslog"> {
   static readonly KIND: "sys/syslog";
   static readonly ACCESS: "read";
   /** auth-priv-from. */
@@ -4866,9 +4545,7 @@ export class Syslog extends $kinds.KindObject<
  *
  * Kind `sys/tmm-info`. Access: refer.
  */
-export class TmmInfo extends $kinds.KindObject<
-  "sys/tmm-info"
-> {
+export class TmmInfo extends $kinds.KindObject<"sys/tmm-info"> {
   static readonly KIND: "sys/tmm-info";
   static readonly ACCESS: "refer";
 }
@@ -4878,9 +4555,7 @@ export class TmmInfo extends $kinds.KindObject<
  *
  * Kind `sys/tmm-traffic`. Access: refer.
  */
-export class TmmTraffic extends $kinds.KindObject<
-  "sys/tmm-traffic"
-> {
+export class TmmTraffic extends $kinds.KindObject<"sys/tmm-traffic"> {
   static readonly KIND: "sys/tmm-traffic";
   static readonly ACCESS: "refer";
 }
@@ -4890,9 +4565,7 @@ export class TmmTraffic extends $kinds.KindObject<
  *
  * Kind `sys/traffic`. Access: refer.
  */
-export class Traffic extends $kinds.KindObject<
-  "sys/traffic"
-> {
+export class Traffic extends $kinds.KindObject<"sys/traffic"> {
   static readonly KIND: "sys/traffic";
   static readonly ACCESS: "refer";
 }
@@ -4902,9 +4575,8 @@ export class Traffic extends $kinds.KindObject<
  *
  * Kind `sys/turboflex/features`. Access: refer.
  */
-export class TurboflexFeatures extends $kinds.KindObject<
-  "sys/turboflex/features"
-> {
+export class TurboflexFeatures
+  extends $kinds.KindObject<"sys/turboflex/features"> {
   static readonly KIND: "sys/turboflex/features";
   static readonly ACCESS: "refer";
 }
@@ -4914,9 +4586,8 @@ export class TurboflexFeatures extends $kinds.KindObject<
  *
  * Kind `sys/turboflex/profile-config`. Access: refer.
  */
-export class TurboflexProfileConfig extends $kinds.KindObject<
-  "sys/turboflex/profile-config"
-> {
+export class TurboflexProfileConfig
+  extends $kinds.KindObject<"sys/turboflex/profile-config"> {
   static readonly KIND: "sys/turboflex/profile-config";
   static readonly ACCESS: "refer";
 }
@@ -4926,9 +4597,8 @@ export class TurboflexProfileConfig extends $kinds.KindObject<
  *
  * Kind `sys/turboflex/profile/all`. Access: refer.
  */
-export class TurboflexProfileAll extends $kinds.KindObject<
-  "sys/turboflex/profile/all"
-> {
+export class TurboflexProfileAll
+  extends $kinds.KindObject<"sys/turboflex/profile/all"> {
   static readonly KIND: "sys/turboflex/profile/all";
   static readonly ACCESS: "refer";
 }
@@ -4938,9 +4608,8 @@ export class TurboflexProfileAll extends $kinds.KindObject<
  *
  * Kind `sys/turboflex/profile/feature`. Access: refer.
  */
-export class TurboflexProfileFeature extends $kinds.KindObject<
-  "sys/turboflex/profile/feature"
-> {
+export class TurboflexProfileFeature
+  extends $kinds.KindObject<"sys/turboflex/profile/feature"> {
   static readonly KIND: "sys/turboflex/profile/feature";
   static readonly ACCESS: "refer";
 }
@@ -4950,9 +4619,8 @@ export class TurboflexProfileFeature extends $kinds.KindObject<
  *
  * Kind `sys/turboflex/warning`. Access: refer.
  */
-export class TurboflexWarning extends $kinds.KindObject<
-  "sys/turboflex/warning"
-> {
+export class TurboflexWarning
+  extends $kinds.KindObject<"sys/turboflex/warning"> {
   static readonly KIND: "sys/turboflex/warning";
   static readonly ACCESS: "refer";
 }
@@ -4962,9 +4630,7 @@ export class TurboflexWarning extends $kinds.KindObject<
  *
  * Kind `sys/ucs`. Access: refer.
  */
-export class Ucs extends $kinds.KindObject<
-  "sys/ucs"
-> {
+export class Ucs extends $kinds.KindObject<"sys/ucs"> {
   static readonly KIND: "sys/ucs";
   static readonly ACCESS: "refer";
 }
@@ -4974,9 +4640,8 @@ export class Ucs extends $kinds.KindObject<
  *
  * Kind `sys/url-db/download-result`. Access: read.
  */
-export class UrlDbDownloadResult extends $kinds.KindObject<
-  "sys/url-db/download-result"
-> {
+export class UrlDbDownloadResult
+  extends $kinds.KindObject<"sys/url-db/download-result"> {
   static readonly KIND: "sys/url-db/download-result";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -4996,9 +4661,8 @@ export class UrlDbDownloadResult extends $kinds.KindObject<
  *
  * Kind `sys/url-db/download-schedule`. Access: read.
  */
-export class UrlDbDownloadSchedule extends $kinds.KindObject<
-  "sys/url-db/download-schedule"
-> {
+export class UrlDbDownloadSchedule
+  extends $kinds.KindObject<"sys/url-db/download-schedule"> {
   static readonly KIND: "sys/url-db/download-schedule";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5024,9 +4688,8 @@ export class UrlDbDownloadSchedule extends $kinds.KindObject<
  *
  * Kind `sys/url-db/url-category`. Access: read.
  */
-export class UrlDbUrlCategory extends $kinds.KindObject<
-  "sys/url-db/url-category"
-> {
+export class UrlDbUrlCategory
+  extends $kinds.KindObject<"sys/url-db/url-category"> {
   static readonly KIND: "sys/url-db/url-category";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -5064,9 +4727,7 @@ export class UrlDbUrlCategory extends $kinds.KindObject<
  *
  * Kind `sys/version`. Access: refer.
  */
-export class Version extends $kinds.KindObject<
-  "sys/version"
-> {
+export class Version extends $kinds.KindObject<"sys/version"> {
   static readonly KIND: "sys/version";
   static readonly ACCESS: "refer";
 }

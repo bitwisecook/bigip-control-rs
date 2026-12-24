@@ -45,8 +45,8 @@ public final class FirewallPolicyEdit extends Edit {
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<FirewallPolicyRulesEdit> rules() {
-        return parts("rules", FirewallPolicyRulesEdit::new);
+    public PartsEdit<FirewallPolicyRuleEdit> rules() {
+        return parts("rules", FirewallPolicyRuleEdit::new);
     }
 
     /**

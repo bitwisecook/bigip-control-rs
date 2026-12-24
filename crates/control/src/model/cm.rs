@@ -744,10 +744,10 @@ read_kind! {
     /// cm/device-group/devices.
     ///
     /// Kind `cm/device-group/devices`. Access: read.
-    DeviceGroupDevices, "cm/device-group/devices", Read
+    DeviceGroupDevice, "cm/device-group/devices", Read
 }
 
-impl DeviceGroupDevices<'_> {
+impl DeviceGroupDevice<'_> {
     /// set-sync-leader. Default: `false`.
     ///
     /// # Errors

@@ -1180,13 +1180,13 @@ module BigIP
         def `type`: () -> String?
 
         # records.
-        def records: () -> Hash[String, ::BigIP::Model::Ltm::DataGroupInternalRecords]
+        def records: () -> Hash[String, ::BigIP::Model::Ltm::DataGroupInternalRecord]
       end
 
       # ltm/data-group/internal/records.
       #
       # Kind <tt>ltm/data-group/internal/records</tt>. Access: read.
-      class DataGroupInternalRecords < ::BigIP::Model::KindObject
+      class DataGroupInternalRecord < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -1663,7 +1663,7 @@ module BigIP
       # ltm/dns/dnssec/zone/external-delegations.
       #
       # Kind <tt>ltm/dns/dnssec/zone/external-delegations</tt>. Access: refer.
-      class DnsDnssecZoneExternalDelegations < ::BigIP::Model::KindObject
+      class DnsDnssecZoneExternalDelegation < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2219,7 +2219,7 @@ module BigIP
       # ltm/message-routing/diameter/transport-config/profiles.
       #
       # Kind <tt>ltm/message-routing/diameter/transport-config/profiles</tt>. Access: refer.
-      class MessageRoutingDiameterTransportConfigProfiles < ::BigIP::Model::KindObject
+      class MessageRoutingDiameterTransportConfigProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2283,7 +2283,7 @@ module BigIP
       # ltm/message-routing/generic/transport-config/profiles.
       #
       # Kind <tt>ltm/message-routing/generic/transport-config/profiles</tt>. Access: refer.
-      class MessageRoutingGenericTransportConfigProfiles < ::BigIP::Model::KindObject
+      class MessageRoutingGenericTransportConfigProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2347,7 +2347,7 @@ module BigIP
       # ltm/message-routing/mqtt/transport-config/profiles.
       #
       # Kind <tt>ltm/message-routing/mqtt/transport-config/profiles</tt>. Access: refer.
-      class MessageRoutingMqttTransportConfigProfiles < ::BigIP::Model::KindObject
+      class MessageRoutingMqttTransportConfigProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -2411,7 +2411,7 @@ module BigIP
       # ltm/message-routing/sip/transport-config/profiles.
       #
       # Kind <tt>ltm/message-routing/sip/transport-config/profiles</tt>. Access: refer.
-      class MessageRoutingSipTransportConfigProfiles < ::BigIP::Model::KindObject
+      class MessageRoutingSipTransportConfigProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -5440,7 +5440,7 @@ module BigIP
         def strategy: () -> String?
 
         # rules.
-        def rules: () -> Hash[String, ::BigIP::Model::Ltm::PolicyRules]
+        def rules: () -> Hash[String, ::BigIP::Model::Ltm::PolicyRule]
       end
 
       # ltm/policy-strategy.
@@ -5466,7 +5466,7 @@ module BigIP
       # ltm/policy-strategy/operands.
       #
       # Kind <tt>ltm/policy-strategy/operands</tt>. Access: read.
-      class PolicyStrategyOperands < ::BigIP::Model::KindObject
+      class PolicyStrategyOperand < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -5696,7 +5696,7 @@ module BigIP
       # ltm/policy/rules.
       #
       # Kind <tt>ltm/policy/rules</tt>. Access: read.
-      class PolicyRules < ::BigIP::Model::KindObject
+      class PolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -5719,7 +5719,7 @@ module BigIP
       # ltm/policy/rules/actions.
       #
       # Kind <tt>ltm/policy/rules/actions</tt>. Access: read.
-      class PolicyRulesActions < ::BigIP::Model::KindObject
+      class PolicyRuleAction < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -6057,7 +6057,7 @@ module BigIP
       # ltm/policy/rules/conditions.
       #
       # Kind <tt>ltm/policy/rules/conditions</tt>. Access: read.
-      class PolicyRulesConditions < ::BigIP::Model::KindObject
+      class PolicyRuleCondition < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -6412,7 +6412,7 @@ module BigIP
         def autoscale_group_id: () -> String?
 
         # Members.
-        def members: () -> Hash[String, ::BigIP::Model::Ltm::PoolMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Ltm::PoolMember]
 
         # Gateway failsafe device.
         def gateway_failsafe_device: () -> String?
@@ -6513,7 +6513,7 @@ module BigIP
         def clear_autoscale_group_id: () -> self
 
         # Members.
-        def members: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::PoolMembersEdit]
+        def members: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::PoolMemberEdit]
 
         # Gateway failsafe device.
         def gateway_failsafe_device=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
@@ -6614,7 +6614,7 @@ module BigIP
       # Pool member.
       #
       # Kind <tt>ltm/pool/members</tt>. Access: manage.
-      class PoolMembers < ::BigIP::Model::KindObject
+      class PoolMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -6678,7 +6678,7 @@ module BigIP
 
       # The changes to one <tt>ltm/pool/members</tt> in a transaction. Assign a field to set it, and call its
       # <tt>clear_</tt> method to clear it.
-      class PoolMembersEdit < ::BigIP::Model::KindEdit
+      class PoolMemberEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Node.
@@ -6896,7 +6896,7 @@ module BigIP
       # ltm/profile/analytics/alerts.
       #
       # Kind <tt>ltm/profile/analytics/alerts</tt>. Access: refer.
-      class ProfileAnalyticsAlerts < ::BigIP::Model::KindObject
+      class ProfileAnalyticsAlert < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -10127,7 +10127,7 @@ module BigIP
       # ltm/profile/rewrite/uri-rules.
       #
       # Kind <tt>ltm/profile/rewrite/uri-rules</tt>. Access: refer.
-      class ProfileRewriteUriRules < ::BigIP::Model::KindObject
+      class ProfileRewriteUriRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -11876,7 +11876,7 @@ module BigIP
       # ltm/profile/tdr/filters.
       #
       # Kind <tt>ltm/profile/tdr/filters</tt>. Access: refer.
-      class ProfileTdrFilters < ::BigIP::Model::KindObject
+      class ProfileTdrFilter < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -12990,10 +12990,10 @@ module BigIP
         def fw_staged_policy_rules: () -> String?
 
         # policies.
-        def policies: () -> Hash[String, ::BigIP::Model::Ltm::VirtualPolicies]
+        def policies: () -> Hash[String, ::BigIP::Model::Ltm::VirtualPolicy]
 
         # profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-        def profiles: () -> Hash[String, ::BigIP::Model::Ltm::VirtualProfiles]
+        def profiles: () -> Hash[String, ::BigIP::Model::Ltm::VirtualProfile]
 
         # security-nat-rules.
         def security_nat_rules: () -> String?
@@ -13317,10 +13317,10 @@ module BigIP
         def clear_fw_staged_policy_rules: () -> self
 
         # policies.
-        def policies: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::VirtualPoliciesEdit]
+        def policies: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::VirtualPolicyEdit]
 
         # profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-        def profiles: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::VirtualProfilesEdit]
+        def profiles: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::VirtualProfileEdit]
 
         # security-nat-rules.
         def security_nat_rules=: (String value) -> String
@@ -13460,7 +13460,7 @@ module BigIP
       # ltm/virtual/fw-enforced-policy-rules.
       #
       # Kind <tt>ltm/virtual/fw-enforced-policy-rules</tt>. Access: read.
-      class VirtualFwEnforcedPolicyRules < ::BigIP::Model::KindObject
+      class VirtualFwEnforcedPolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -13510,7 +13510,7 @@ module BigIP
       # ltm/virtual/fw-staged-policy-rules.
       #
       # Kind <tt>ltm/virtual/fw-staged-policy-rules</tt>. Access: read.
-      class VirtualFwStagedPolicyRules < ::BigIP::Model::KindObject
+      class VirtualFwStagedPolicyRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -13560,21 +13560,21 @@ module BigIP
       # ltm/virtual/policies.
       #
       # Kind <tt>ltm/virtual/policies</tt>. Access: manage.
-      class VirtualPolicies < ::BigIP::Model::KindObject
+      class VirtualPolicy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
 
       # The changes to one <tt>ltm/virtual/policies</tt> in a transaction. Assign a field to set it, and call its
       # <tt>clear_</tt> method to clear it.
-      class VirtualPoliciesEdit < ::BigIP::Model::KindEdit
+      class VirtualPolicyEdit < ::BigIP::Model::KindEdit
         KIND: String
       end
 
       # ltm/virtual/profiles.
       #
       # Kind <tt>ltm/virtual/profiles</tt>. Access: manage.
-      class VirtualProfiles < ::BigIP::Model::KindObject
+      class VirtualProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -13587,7 +13587,7 @@ module BigIP
 
       # The changes to one <tt>ltm/virtual/profiles</tt> in a transaction. Assign a field to set it, and call its
       # <tt>clear_</tt> method to clear it.
-      class VirtualProfilesEdit < ::BigIP::Model::KindEdit
+      class VirtualProfileEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Profile.
@@ -13604,7 +13604,7 @@ module BigIP
       # ltm/virtual/security-nat-rules.
       #
       # Kind <tt>ltm/virtual/security-nat-rules</tt>. Access: read.
-      class VirtualSecurityNatRules < ::BigIP::Model::KindObject
+      class VirtualSecurityNatRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 

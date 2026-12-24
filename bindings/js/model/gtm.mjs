@@ -26,10 +26,10 @@ export const {
   LinkObject,
   Listener,
   ListenerDohProxy,
-  ListenerDohProxyProfiles,
+  ListenerDohProxyProfile,
   ListenerDohServer,
-  ListenerDohServerProfiles,
-  ListenerProfiles,
+  ListenerDohServerProfile,
+  ListenerProfile,
   MonitorBigip,
   MonitorBigipLink,
   MonitorExternal,
@@ -65,47 +65,47 @@ export const {
   Path,
   Persist,
   PoolA,
-  PoolAMembers,
+  PoolAMember,
   PoolAaaa,
-  PoolAaaaMembers,
+  PoolAaaaMember,
   PoolCname,
-  PoolCnameMembers,
+  PoolCnameMember,
   PoolHttps,
-  PoolHttpsMembers,
+  PoolHttpsMember,
   PoolMx,
-  PoolMxMembers,
+  PoolMxMember,
   PoolNaptr,
-  PoolNaptrMembers,
+  PoolNaptrMember,
   PoolSrv,
-  PoolSrvMembers,
+  PoolSrvMember,
   PoolSvcb,
-  PoolSvcbMembers,
+  PoolSvcbMember,
   ProberPool,
-  ProberPoolMembers,
+  ProberPoolMember,
   Region,
   Rule,
   RuleEdit,
   Server,
-  ServerDevices,
-  ServerVirtualServers,
+  ServerDevice,
+  ServerVirtualServer,
   Topology,
   Traffic,
   WideipA,
-  WideipAPools,
+  WideipAPool,
   WideipAaaa,
-  WideipAaaaPools,
+  WideipAaaaPool,
   WideipCname,
-  WideipCnamePools,
+  WideipCnamePool,
   WideipHttps,
-  WideipHttpsPools,
+  WideipHttpsPool,
   WideipMx,
-  WideipMxPools,
+  WideipMxPool,
   WideipNaptr,
-  WideipNaptrPools,
+  WideipNaptrPool,
   WideipSrv,
-  WideipSrvPools,
+  WideipSrvPool,
   WideipSvcb,
-  WideipSvcbPools,
+  WideipSvcbPool,
 } = define([
   ["Gtm", "gtm", "refer", []],
   ["Datacenter", "gtm/datacenter", "read", [
@@ -238,10 +238,10 @@ export const {
     ["vlans", "vlans", "links", { to: ["net/tunnels/tunnel"] }],
   ]],
   ["ListenerDohProxy", "gtm/listener-doh-proxy", "refer", []],
-  ["ListenerDohProxyProfiles", "gtm/listener-doh-proxy/profiles", "refer", []],
+  ["ListenerDohProxyProfile", "gtm/listener-doh-proxy/profiles", "refer", []],
   ["ListenerDohServer", "gtm/listener-doh-server", "refer", []],
-  ["ListenerDohServerProfiles", "gtm/listener-doh-server/profiles", "refer", []],
-  ["ListenerProfiles", "gtm/listener/profiles", "read", [
+  ["ListenerDohServerProfile", "gtm/listener-doh-server/profiles", "refer", []],
+  ["ListenerProfile", "gtm/listener/profiles", "read", [
     ["context", "context", "text"],
   ]],
   ["MonitorBigip", "gtm/monitor/bigip", "read", [
@@ -811,7 +811,7 @@ export const {
     ["verifyMemberAvailability", "verify-member-availability", "text"],
     ["members", "members", "parts", { to: ["gtm/pool/a/members"], fixed: true }],
   ]],
-  ["PoolAMembers", "gtm/pool/a/members", "read", [
+  ["PoolAMember", "gtm/pool/a/members", "read", [
     ["memberOrder", "member-order", "integer"],
     ["ratio", "ratio", "integer"],
     ["enabled", "enabled", "flag"],
@@ -852,7 +852,7 @@ export const {
     ["verifyMemberAvailability", "verify-member-availability", "text"],
     ["members", "members", "parts", { to: ["gtm/pool/aaaa/members"], fixed: true }],
   ]],
-  ["PoolAaaaMembers", "gtm/pool/aaaa/members", "read", [
+  ["PoolAaaaMember", "gtm/pool/aaaa/members", "read", [
     ["memberOrder", "member-order", "integer"],
     ["ratio", "ratio", "integer"],
     ["enabled", "enabled", "flag"],
@@ -884,7 +884,7 @@ export const {
     ["verifyMemberAvailability", "verify-member-availability", "text"],
     ["members", "members", "parts", { to: ["gtm/pool/cname/members"], fixed: true }],
   ]],
-  ["PoolCnameMembers", "gtm/pool/cname/members", "read", [
+  ["PoolCnameMember", "gtm/pool/cname/members", "read", [
     ["memberOrder", "member-order", "integer"],
     ["ratio", "ratio", "integer"],
     ["enabled", "enabled", "flag"],
@@ -893,7 +893,7 @@ export const {
   ["PoolHttps", "gtm/pool/https", "read", [
     ["members", "members", "parts", { to: ["gtm/pool/https/members"], fixed: true }],
   ]],
-  ["PoolHttpsMembers", "gtm/pool/https/members", "read", [
+  ["PoolHttpsMember", "gtm/pool/https/members", "read", [
     ["memberOrder", "member-order", "integer"],
     ["ratio", "ratio", "integer"],
     ["enabled", "enabled", "flag"],
@@ -925,7 +925,7 @@ export const {
     ["verifyMemberAvailability", "verify-member-availability", "text"],
     ["members", "members", "parts", { to: ["gtm/pool/mx/members"], fixed: true }],
   ]],
-  ["PoolMxMembers", "gtm/pool/mx/members", "read", [
+  ["PoolMxMember", "gtm/pool/mx/members", "read", [
     ["memberOrder", "member-order", "integer"],
     ["ratio", "ratio", "integer"],
     ["enabled", "enabled", "flag"],
@@ -957,7 +957,7 @@ export const {
     ["verifyMemberAvailability", "verify-member-availability", "text"],
     ["members", "members", "parts", { to: ["gtm/pool/naptr/members"], fixed: true }],
   ]],
-  ["PoolNaptrMembers", "gtm/pool/naptr/members", "read", [
+  ["PoolNaptrMember", "gtm/pool/naptr/members", "read", [
     ["memberOrder", "member-order", "integer"],
     ["ratio", "ratio", "integer"],
     ["enabled", "enabled", "flag"],
@@ -989,7 +989,7 @@ export const {
     ["verifyMemberAvailability", "verify-member-availability", "text"],
     ["members", "members", "parts", { to: ["gtm/pool/srv/members"], fixed: true }],
   ]],
-  ["PoolSrvMembers", "gtm/pool/srv/members", "read", [
+  ["PoolSrvMember", "gtm/pool/srv/members", "read", [
     ["memberOrder", "member-order", "integer"],
     ["ratio", "ratio", "integer"],
     ["enabled", "enabled", "flag"],
@@ -998,7 +998,7 @@ export const {
   ["PoolSvcb", "gtm/pool/svcb", "read", [
     ["members", "members", "parts", { to: ["gtm/pool/svcb/members"], fixed: true }],
   ]],
-  ["PoolSvcbMembers", "gtm/pool/svcb/members", "read", [
+  ["PoolSvcbMember", "gtm/pool/svcb/members", "read", [
     ["memberOrder", "member-order", "integer"],
     ["ratio", "ratio", "integer"],
     ["enabled", "enabled", "flag"],
@@ -1012,7 +1012,7 @@ export const {
     ["loadBalancingMode", "load-balancing-mode", "text"],
     ["members", "members", "structure"],
   ]],
-  ["ProberPoolMembers", "gtm/prober-pool/members", "read", [
+  ["ProberPoolMember", "gtm/prober-pool/members", "read", [
     ["appService", "app-service", "text"],
     ["description", "description", "text"],
     ["disabled", "disabled", "flag"],
@@ -1061,11 +1061,11 @@ export const {
     ["devices", "devices", "parts", { to: ["gtm/server/devices"], fixed: true }],
     ["virtualServers", "virtual-servers", "parts", { to: ["gtm/server/virtual-servers"], fixed: true }],
   ]],
-  ["ServerDevices", "gtm/server/devices", "read", [
+  ["ServerDevice", "gtm/server/devices", "read", [
     ["addresses", "addresses", "text"],
     ["description", "description", "text"],
   ]],
-  ["ServerVirtualServers", "gtm/server/virtual-servers", "read", [
+  ["ServerVirtualServer", "gtm/server/virtual-servers", "read", [
     ["appService", "app-service", "text"],
     ["description", "description", "text"],
     ["destination", "destination", "text"],
@@ -1112,7 +1112,7 @@ export const {
     ["rules", "rules", "links", { to: ["gtm/rule"] }],
     ["pools", "pools", "parts", { to: ["gtm/wideip/a/pools"], fixed: true }],
   ]],
-  ["WideipAPools", "gtm/wideip/a/pools", "read", [
+  ["WideipAPool", "gtm/wideip/a/pools", "read", [
     ["order", "order", "integer"],
     ["ratio", "ratio", "integer"],
   ]],
@@ -1138,7 +1138,7 @@ export const {
     ["rules", "rules", "links", { to: ["gtm/rule"] }],
     ["pools", "pools", "parts", { to: ["gtm/wideip/aaaa/pools"], fixed: true }],
   ]],
-  ["WideipAaaaPools", "gtm/wideip/aaaa/pools", "read", [
+  ["WideipAaaaPool", "gtm/wideip/aaaa/pools", "read", [
     ["order", "order", "integer"],
     ["ratio", "ratio", "integer"],
   ]],
@@ -1164,14 +1164,14 @@ export const {
     ["rules", "rules", "links", { to: ["gtm/rule"] }],
     ["pools", "pools", "parts", { to: ["gtm/wideip/cname/pools"], fixed: true }],
   ]],
-  ["WideipCnamePools", "gtm/wideip/cname/pools", "read", [
+  ["WideipCnamePool", "gtm/wideip/cname/pools", "read", [
     ["order", "order", "integer"],
     ["ratio", "ratio", "integer"],
   ]],
   ["WideipHttps", "gtm/wideip/https", "read", [
     ["pools", "pools", "parts", { to: ["gtm/wideip/https/pools"], fixed: true }],
   ]],
-  ["WideipHttpsPools", "gtm/wideip/https/pools", "read", [
+  ["WideipHttpsPool", "gtm/wideip/https/pools", "read", [
     ["order", "order", "integer"],
     ["ratio", "ratio", "integer"],
   ]],
@@ -1197,7 +1197,7 @@ export const {
     ["rules", "rules", "links", { to: ["gtm/rule"] }],
     ["pools", "pools", "parts", { to: ["gtm/wideip/mx/pools"], fixed: true }],
   ]],
-  ["WideipMxPools", "gtm/wideip/mx/pools", "read", [
+  ["WideipMxPool", "gtm/wideip/mx/pools", "read", [
     ["order", "order", "integer"],
     ["ratio", "ratio", "integer"],
   ]],
@@ -1223,7 +1223,7 @@ export const {
     ["rules", "rules", "links", { to: ["gtm/rule"] }],
     ["pools", "pools", "parts", { to: ["gtm/wideip/naptr/pools"], fixed: true }],
   ]],
-  ["WideipNaptrPools", "gtm/wideip/naptr/pools", "read", [
+  ["WideipNaptrPool", "gtm/wideip/naptr/pools", "read", [
     ["order", "order", "integer"],
     ["ratio", "ratio", "integer"],
   ]],
@@ -1249,14 +1249,14 @@ export const {
     ["rules", "rules", "links", { to: ["gtm/rule"] }],
     ["pools", "pools", "parts", { to: ["gtm/wideip/srv/pools"], fixed: true }],
   ]],
-  ["WideipSrvPools", "gtm/wideip/srv/pools", "read", [
+  ["WideipSrvPool", "gtm/wideip/srv/pools", "read", [
     ["order", "order", "integer"],
     ["ratio", "ratio", "integer"],
   ]],
   ["WideipSvcb", "gtm/wideip/svcb", "read", [
     ["pools", "pools", "parts", { to: ["gtm/wideip/svcb/pools"], fixed: true }],
   ]],
-  ["WideipSvcbPools", "gtm/wideip/svcb/pools", "read", [
+  ["WideipSvcbPool", "gtm/wideip/svcb/pools", "read", [
     ["order", "order", "integer"],
     ["ratio", "ratio", "integer"],
   ]],

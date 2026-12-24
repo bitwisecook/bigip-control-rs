@@ -17,8 +17,8 @@ import io.github.bitwisecook.bigip.model.PartsEdit
 import io.github.bitwisecook.bigip.model.security.AnalyticsSettings
 import io.github.bitwisecook.bigip.model.security.AntiFraudEngineUpdate
 import io.github.bitwisecook.bigip.model.security.AntiFraudProfile
-import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUsers
-import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUsersModes
+import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUser
+import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUserMode
 import io.github.bitwisecook.bigip.model.security.AntiFraudSignaturesUpdate
 import io.github.bitwisecook.bigip.model.security.BlacklistPublisherBlacklistPublisherStats
 import io.github.bitwisecook.bigip.model.security.BlacklistPublisherCategory
@@ -57,12 +57,12 @@ import io.github.bitwisecook.bigip.model.security.FirewallOnDemandCompilation
 import io.github.bitwisecook.bigip.model.security.FirewallOnDemandRuleDeploy
 import io.github.bitwisecook.bigip.model.security.FirewallPolicy
 import io.github.bitwisecook.bigip.model.security.FirewallPolicyEdit
-import io.github.bitwisecook.bigip.model.security.FirewallPolicyRules
-import io.github.bitwisecook.bigip.model.security.FirewallPolicyRulesEdit
+import io.github.bitwisecook.bigip.model.security.FirewallPolicyRule
+import io.github.bitwisecook.bigip.model.security.FirewallPolicyRuleEdit
 import io.github.bitwisecook.bigip.model.security.FirewallPortList
 import io.github.bitwisecook.bigip.model.security.FirewallPortMisusePolicy
 import io.github.bitwisecook.bigip.model.security.FirewallRuleList
-import io.github.bitwisecook.bigip.model.security.FirewallRuleListRules
+import io.github.bitwisecook.bigip.model.security.FirewallRuleListRule
 import io.github.bitwisecook.bigip.model.security.FirewallSchedule
 import io.github.bitwisecook.bigip.model.security.FirewallUserDomain
 import io.github.bitwisecook.bigip.model.security.FirewallUserGroupEntity
@@ -88,11 +88,11 @@ import io.github.bitwisecook.bigip.model.security.LogRemoteFormat
 import io.github.bitwisecook.bigip.model.security.LogStorageField
 import io.github.bitwisecook.bigip.model.security.NatDestinationTranslation
 import io.github.bitwisecook.bigip.model.security.NatPolicy
-import io.github.bitwisecook.bigip.model.security.NatPolicyRules
+import io.github.bitwisecook.bigip.model.security.NatPolicyRule
 import io.github.bitwisecook.bigip.model.security.NatSourceTranslation
 import io.github.bitwisecook.bigip.model.security.SshProfile
 import io.github.bitwisecook.bigip.model.security.SshProfileAuthInfo
-import io.github.bitwisecook.bigip.model.security.SshProfileRules
+import io.github.bitwisecook.bigip.model.security.SshProfileRule
 import io.github.bitwisecook.bigip.model.security.SshSshpluginStats
 
 /** collect-all-dos-statistic. Default: `disabled`. */
@@ -268,19 +268,19 @@ val AntiFraudProfile.users: String?
     get() = users().orElse(null)
 
 /** modes. */
-val AntiFraudProfileUsers.modes: String?
+val AntiFraudProfileUser.modes: String?
     get() = modes().orElse(null)
 
 /** duration. */
-val AntiFraudProfileUsersModes.duration: Long?
+val AntiFraudProfileUserMode.duration: Long?
     get() = duration().orNull()
 
 /** enforce-policy. */
-val AntiFraudProfileUsersModes.enforcePolicy: String?
+val AntiFraudProfileUserMode.enforcePolicy: String?
     get() = enforcePolicy().orElse(null)
 
 /** first-login-time. */
-val AntiFraudProfileUsersModes.firstLoginTime: String?
+val AntiFraudProfileUserMode.firstLoginTime: String?
     get() = firstLoginTime().orElse(null)
 
 /** current-version-create-datetime. */
@@ -1020,7 +1020,7 @@ val FirewallOnDemandRuleDeploy.mode: String?
     get() = mode().orElse(null)
 
 /** Rules. */
-val FirewallPolicy.rules: Map<String, FirewallPolicyRules>
+val FirewallPolicy.rules: Map<String, FirewallPolicyRule>
     get() = rules()
 
 /** app-service. */
@@ -1044,7 +1044,7 @@ fun Transaction.edit(target: FirewallPolicy): FirewallPolicyEdit =
     edit(target.key(), ::FirewallPolicyEdit)
 
 /** Rules. */
-val FirewallPolicyEdit.rules: PartsEdit<FirewallPolicyRulesEdit>
+val FirewallPolicyEdit.rules: PartsEdit<FirewallPolicyRuleEdit>
     get() = rules()
 
 /** app-service. */
@@ -1068,137 +1068,137 @@ var FirewallPolicyEdit.tmPartition: String
     set(value) = setTmPartition(value)
 
 /** Source address lists. */
-val FirewallPolicyRules.sourceAddressLists: List<String>?
+val FirewallPolicyRule.sourceAddressLists: List<String>?
     get() = sourceAddressLists().orElse(null)
 
 /** action. Default: `none`. */
-val FirewallPolicyRules.action: String?
+val FirewallPolicyRule.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val FirewallPolicyRules.appService: String?
+val FirewallPolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val FirewallPolicyRules.description: String?
+val FirewallPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val FirewallPolicyRules.ipProtocol: String?
+val FirewallPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val FirewallPolicyRules.irule: String?
+val FirewallPolicyRule.irule: String?
     get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val FirewallPolicyRules.iruleSampleRate: Long?
+val FirewallPolicyRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val FirewallPolicyRules.log: String?
+val FirewallPolicyRule.log: String?
     get() = log().orElse(null)
 
 /** place-after. */
-val FirewallPolicyRules.placeAfter: String?
+val FirewallPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val FirewallPolicyRules.placeBefore: String?
+val FirewallPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val FirewallPolicyRules.ruleList: String?
+val FirewallPolicyRule.ruleList: String?
     get() = ruleList().orElse(null)
 
 /** schedule. */
-val FirewallPolicyRules.schedule: String?
+val FirewallPolicyRule.schedule: String?
     get() = schedule().orElse(null)
 
 /** service-policy. */
-val FirewallPolicyRules.servicePolicy: String?
+val FirewallPolicyRule.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val FirewallPolicyRules.status: String?
+val FirewallPolicyRule.status: String?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val FirewallPolicyRules.virtualServer: String?
+val FirewallPolicyRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** Source address lists. */
-var FirewallPolicyRulesEdit.sourceAddressLists: List<String>
+var FirewallPolicyRuleEdit.sourceAddressLists: List<String>
     get() = writeOnly("source-address-lists")
     set(value) = setSourceAddressLists(value)
 
 /** action. Default: `none`. */
-var FirewallPolicyRulesEdit.action: String
+var FirewallPolicyRuleEdit.action: String
     get() = writeOnly("action")
     set(value) = setAction(value)
 
 /** app-service. */
-var FirewallPolicyRulesEdit.appService: String
+var FirewallPolicyRuleEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
 /** description. */
-var FirewallPolicyRulesEdit.description: String
+var FirewallPolicyRuleEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
 /** ip-protocol. */
-var FirewallPolicyRulesEdit.ipProtocol: String
+var FirewallPolicyRuleEdit.ipProtocol: String
     get() = writeOnly("ip-protocol")
     set(value) = setIpProtocol(value)
 
 /** irule. */
-var FirewallPolicyRulesEdit.irule: String
+var FirewallPolicyRuleEdit.irule: String
     get() = writeOnly("irule")
     set(value) = setIrule(value)
 
 /** irule-sample-rate. Default: `1`. */
-var FirewallPolicyRulesEdit.iruleSampleRate: Long
+var FirewallPolicyRuleEdit.iruleSampleRate: Long
     get() = writeOnly("irule-sample-rate")
     set(value) = setIruleSampleRate(value)
 
 /** log. Default: `no`. */
-var FirewallPolicyRulesEdit.log: String
+var FirewallPolicyRuleEdit.log: String
     get() = writeOnly("log")
     set(value) = setLog(value)
 
 /** place-after. */
-var FirewallPolicyRulesEdit.placeAfter: String
+var FirewallPolicyRuleEdit.placeAfter: String
     get() = writeOnly("place-after")
     set(value) = setPlaceAfter(value)
 
 /** place-before. */
-var FirewallPolicyRulesEdit.placeBefore: String
+var FirewallPolicyRuleEdit.placeBefore: String
     get() = writeOnly("place-before")
     set(value) = setPlaceBefore(value)
 
 /** rule-list. */
-var FirewallPolicyRulesEdit.ruleList: String
+var FirewallPolicyRuleEdit.ruleList: String
     get() = writeOnly("rule-list")
     set(value) = setRuleList(value)
 
 /** schedule. */
-var FirewallPolicyRulesEdit.schedule: String
+var FirewallPolicyRuleEdit.schedule: String
     get() = writeOnly("schedule")
     set(value) = setSchedule(value)
 
 /** service-policy. */
-var FirewallPolicyRulesEdit.servicePolicy: String
+var FirewallPolicyRuleEdit.servicePolicy: String
     get() = writeOnly("service-policy")
     set(value) = setServicePolicy(value)
 
 /** status. Default: `enabled`. */
-var FirewallPolicyRulesEdit.status: String
+var FirewallPolicyRuleEdit.status: String
     get() = writeOnly("status")
     set(value) = setStatus(value)
 
 /** virtual-server. */
-var FirewallPolicyRulesEdit.virtualServer: String
+var FirewallPolicyRuleEdit.virtualServer: String
     get() = writeOnly("virtual-server")
     set(value) = setVirtualServer(value)
 
@@ -1251,55 +1251,55 @@ val FirewallRuleList.rules: String?
     get() = rules().orElse(null)
 
 /** action. Default: `none`. */
-val FirewallRuleListRules.action: String?
+val FirewallRuleListRule.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val FirewallRuleListRules.appService: String?
+val FirewallRuleListRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val FirewallRuleListRules.description: String?
+val FirewallRuleListRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val FirewallRuleListRules.ipProtocol: String?
+val FirewallRuleListRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val FirewallRuleListRules.irule: String?
+val FirewallRuleListRule.irule: String?
     get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val FirewallRuleListRules.iruleSampleRate: Long?
+val FirewallRuleListRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val FirewallRuleListRules.log: String?
+val FirewallRuleListRule.log: String?
     get() = log().orElse(null)
 
 /** place-after. */
-val FirewallRuleListRules.placeAfter: String?
+val FirewallRuleListRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val FirewallRuleListRules.placeBefore: String?
+val FirewallRuleListRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** schedule. */
-val FirewallRuleListRules.schedule: String?
+val FirewallRuleListRule.schedule: String?
     get() = schedule().orElse(null)
 
 /** service-policy. */
-val FirewallRuleListRules.servicePolicy: String?
+val FirewallRuleListRule.servicePolicy: String?
     get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val FirewallRuleListRules.status: String?
+val FirewallRuleListRule.status: String?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val FirewallRuleListRules.virtualServer: String?
+val FirewallRuleListRule.virtualServer: String?
     get() = virtualServer().orElse(null)
 
 /** app-service. */
@@ -1691,31 +1691,31 @@ val NatPolicy.rules: String?
     get() = rules().orElse(null)
 
 /** app-service. */
-val NatPolicyRules.appService: String?
+val NatPolicyRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val NatPolicyRules.description: String?
+val NatPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val NatPolicyRules.ipProtocol: String?
+val NatPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** log-profile. */
-val NatPolicyRules.logProfile: String?
+val NatPolicyRule.logProfile: String?
     get() = logProfile().orElse(null)
 
 /** place-after. */
-val NatPolicyRules.placeAfter: String?
+val NatPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val NatPolicyRules.placeBefore: String?
+val NatPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** status. Default: `enabled`. */
-val NatPolicyRules.status: String?
+val NatPolicyRule.status: String?
     get() = status().orElse(null)
 
 /** app-service. */
@@ -1799,23 +1799,23 @@ val SshProfileAuthInfo.appService: String?
     get() = appService().orElse(null)
 
 /** app-service. */
-val SshProfileRules.appService: String?
+val SshProfileRule.appService: String?
     get() = appService().orElse(null)
 
 /** description. */
-val SshProfileRules.description: String?
+val SshProfileRule.description: String?
     get() = description().orElse(null)
 
 /** identity-groups. */
-val SshProfileRules.identityGroups: String?
+val SshProfileRule.identityGroups: String?
     get() = identityGroups().orElse(null)
 
 /** identity-users. */
-val SshProfileRules.identityUsers: String?
+val SshProfileRule.identityUsers: String?
     get() = identityUsers().orElse(null)
 
 /** log. Default: `no`. */
-val SshProfileRules.log: String?
+val SshProfileRule.log: String?
     get() = log().orElse(null)
 
 /** profile-name. */

@@ -271,7 +271,7 @@ ltm virtual /T/web {
 	}
 	driver := native.ArchiveDriver{Connection: connection(t)(native.File(source))}
 	_, device := open(t, native.Drivers{"east-a": {driver}}, native.Providers{})
-	view, err := device.Load(context.Background(), native.LoadOptions{Kind: "ltm/virtual", Follow: []string{"default-pool.members.node"}, Whole: true})
+	view, err := device.Load(context.Background(), native.LoadOptions{Kinds: []string{"ltm/virtual"}, Follow: []string{"default-pool.members.node"}, Whole: true})
 	if err != nil {
 		t.Fatal(err)
 	}

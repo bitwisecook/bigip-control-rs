@@ -49,7 +49,7 @@ public final class PoolSvcb extends TypedObject {
      *
      * @return each part by its name, in order
      */
-    public Map<String, PoolSvcbMembers> members() {
-        return readParts(PoolSvcbMembers.KIND, PoolSvcbMembers::new);
+    public Map<String, PoolSvcbMember> members() {
+        return readParts(PoolSvcbMember.KIND, PoolSvcbMember::new);
     }
 }
