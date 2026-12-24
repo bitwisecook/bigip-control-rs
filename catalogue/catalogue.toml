@@ -61,6 +61,10 @@ path = "statistics.toml"
 form = "pack"
 
 [[input]]
+path = "statistics-lab.toml"
+form = "pack"
+
+[[input]]
 path = "roles.toml"
 form = "pack"
 
