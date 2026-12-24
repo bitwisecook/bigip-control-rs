@@ -403,7 +403,10 @@ def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dic
             facts["keywords"] = sorted({*facts.get("keywords", []), "any6"})
     if facts.get("closed") and not words <= set(facts["keywords"]):
         del facts["closed"]
-        facts["keywords"] = facts["keywords"] + sorted(words - {*facts["keywords"]})
+        # The device decides the case of a word.
+        same = {word.lower() for word in words - {*facts["keywords"]}}
+        kept = [word for word in facts["keywords"] if word.lower() not in same]
+        facts["keywords"] = kept + sorted(words - {*kept})
     return facts
 
 

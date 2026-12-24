@@ -68,6 +68,7 @@ def test_a_word_of_the_lab_opens_a_set() -> None:
     lab = {"form": "text"}
     assert tool.joined(lab, page, {"fast"}, set())["closed"]
     assert "closed" not in tool.joined(lab, page, {"medium"}, set())
+    assert tool.joined(lab, page, {"FAST"}, set())["keywords"] == ["slow", "FAST"]
 
 
 def test_the_lab_decides_the_structure_and_the_shape() -> None:
