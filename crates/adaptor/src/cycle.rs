@@ -22,7 +22,7 @@
 //! - **Load.** [`rest_activation`] and [`tmsh_activation`] read the markers
 //!   that the catalogue names, so `load` gives the activation of each owner.
 
-mod draft;
+pub(crate) mod draft;
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;

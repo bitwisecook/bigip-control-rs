@@ -273,6 +273,18 @@ pub trait Source: Send + Sync {
         Ok(None)
     }
 
+    /// The device groups that synchronise WAF policies, with `asm-sync` enabled.
+    /// `None` if the source does not show that.
+    ///
+    /// # Errors
+    /// The problem of the driver, or a list without the setting of each group.
+    fn waf_sync_groups(
+        &self,
+        _call: &Call,
+    ) -> Result<Option<std::collections::BTreeSet<String>>, Problem> {
+        Ok(None)
+    }
+
     /// Reads the traffic group's failover state through a protected session.
     ///
     /// # Errors

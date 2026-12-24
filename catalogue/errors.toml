@@ -711,6 +711,12 @@ facts = { class = "unsupported", advice = "never", template = "a copy of an acce
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.copy.kept"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.copy.shared"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -719,6 +725,18 @@ part = "errors"
 record = "code"
 id = "bigip.copy.superseded"
 facts = { class = "invalid", advice = "never", template = "traffic uses {copy} and not the original, so a change of {owner} has no effect on traffic: change the copy" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.sync-unread"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.synchronised"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

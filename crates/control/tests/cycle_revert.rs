@@ -9,7 +9,7 @@ use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Error, ObjectRef, Value};
-use bigip_transport_fixture::Device;
+use bigip_transport_fixture::{Device, Point};
 use serde_json::json;
 
 const PROFILE: &str = "/P/portal";
@@ -926,5 +926,245 @@ fn two_waf_policies_of_one_ltm_policy_go_into_one_draft() -> Result<(), Error> {
     assert!(one != WAF && other != OTHER, "{one} {other}");
     assert!(outcome.revert(&Call::new())?.is_committed());
     assert_eq!(used(), [WAF, OTHER]);
+    Ok(())
+}
+
+#[test]
+fn a_transaction_that_names_the_original_again_keeps_the_copy() -> Result<(), Error> {
+    let call = Call::new();
+    let rule = ObjectRef::new("ltm/policy", "/P/lp").part("ltm/policy/rules", "r1");
+    let actions = |name: &str, value: &str| {
+        format!("http-header insert name X-A value {value}\nasm enable policy {name}")
+    };
+    for (device, adaptor) in each_carrier()? {
+        let used = || device.ltm_policy_waf("/P/lp", "r1", "1").unwrap();
+        let start = |name: &str, value: &str, with_waf: bool| {
+            let mut tx = adaptor.device("east-a")?.transaction(None);
+            if with_waf {
+                tx.set(
+                    &ObjectRef::new("asm/policy", WAF),
+                    &["enforcement-mode"],
+                    Value::Text("transparent".into()),
+                );
+            }
+            tx.set(&rule, &["actions"], actions(name, value).as_str().into());
+            tx.push(bigip_control::Edit::RequireLink {
+                key: rule.clone(),
+                field: "policy".into(),
+                name: WAF.into(),
+            });
+            Ok::<_, Error>(tx)
+        };
+        assert!(start(WAF, "a", true)?.commit(&call)?.is_committed());
+        let copy = used();
+        assert_ne!(copy, WAF);
+
+        // The same transaction again, and the rule alone, write nothing.
+        for with_waf in [true, false] {
+            let commits = device.state().commits;
+            let preview = start(WAF, "a", with_waf)?.qualify(&call)?;
+            assert_eq!(preview.blockers, []);
+            let warnings: Vec<_> = preview.warnings.iter().map(|one| &*one.code).collect();
+            assert_eq!(warnings, ["bigip.copy.kept"]);
+            assert!(preview.warnings[0].message.contains(&copy));
+            assert_eq!(preview.units, []);
+            start(WAF, "a", with_waf)?.commit(&call)?;
+            assert_eq!((used(), device.state().commits), (copy.clone(), commits));
+        }
+
+        // Another change of the rule keeps the copy, and so does its revert.
+        let changed = start(WAF, "b", false)?.commit(&call)?;
+        assert_eq!(used(), copy);
+        assert!(changed.revert(&call)?.is_committed());
+        assert_eq!(used(), copy);
+    }
+    Ok(())
+}
+
+#[test]
+fn a_revert_gives_a_rule_the_original_again() -> Result<(), Error> {
+    const COPY: &str = "/P/wp_g0123456789ab";
+    let call = Call::new();
+    let device = Device::default();
+    for (id, name) in [("wpid", WAF), ("wcid", COPY)] {
+        device.add_waf_policy_at(id, name, &json!({"enforcementMode": "blocking"}));
+    }
+    device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+    let rule = ObjectRef::new("ltm/policy", "/P/lp").part("ltm/policy/rules", "r1");
+    let mut tx = open(&device)?.device("east-a")?.transaction(None);
+    let actions = format!("asm enable policy {COPY}");
+    tx.set(&rule, &["actions"], actions.as_str().into());
+    let outcome = tx.commit(&call)?;
+    let used = || device.ltm_policy_waf("/P/lp", "r1", "0");
+    assert_eq!(used().as_deref(), Some(COPY));
+    assert!(outcome.revert(&call)?.is_committed());
+    assert_eq!(used().as_deref(), Some(WAF));
+    Ok(())
+}
+
+#[test]
+fn a_transaction_that_names_the_original_profile_again_keeps_the_copy() -> Result<(), Error> {
+    let call = Call::new();
+    let device = Device::default();
+    device.add_access_profile(PROFILE, 4);
+    device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
+    device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+    let rest = open(&device)?;
+    let tmsh = blocking::Adaptor::open(
+        [("east-a", TmshDriver::new(Connection::tmsh(device.clone())))],
+        Providers::in_memory(),
+    )?;
+    let server = ObjectRef::new("ltm/virtual", "/P/vs");
+    let attached = server.clone().part("ltm/virtual/profiles", PROFILE);
+    let ensure = || bigip_control::Edit::Ensure {
+        key: attached.clone(),
+        fields: [].into(),
+    };
+    let start = |adaptor: &blocking::Adaptor, with_item: bool| {
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        if with_item {
+            let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+            tx.set(&item, &["caption"], Value::Text("Begin".into()));
+            let profile = ObjectRef::new("apm/profile/access", PROFILE);
+            tx.activation(&profile, bigip_control::Activation::Copy);
+        }
+        tx.push(ensure());
+        tx.push(bigip_control::Edit::RequireLink {
+            key: server.clone(),
+            field: "profiles".into(),
+            name: PROFILE.into(),
+        });
+        Ok::<_, Error>(tx)
+    };
+    let first = start(&rest, true)?.commit(&call)?;
+    let (copy, _) = access_in_effect(&device);
+    assert_ne!(copy, PROFILE);
+    let after = device.virtual_profiles("/P/vs");
+    for (adaptor, with_item) in [(&rest, true), (&rest, false), (&tmsh, false)] {
+        let preview = start(adaptor, with_item)?.qualify(&call)?;
+        assert_eq!(preview.blockers, []);
+        assert_eq!(preview.units, []);
+        let warnings: Vec<_> = preview.warnings.iter().map(|one| &*one.code).collect();
+        assert_eq!(warnings, ["bigip.copy.kept"]);
+        assert!(preview.warnings[0].message.contains(&copy));
+        start(adaptor, with_item)?.commit(&call)?;
+        assert_eq!(device.virtual_profiles("/P/vs"), after);
+    }
+    assert!(first.revert(&call)?.is_committed());
+    assert_eq!(access_in_effect(&device).0, PROFILE);
+    Ok(())
+}
+
+/// A change of the WAF policy that traffic uses.
+fn change_waf(adaptor: &blocking::Adaptor) -> Result<blocking::Transaction, Error> {
+    let mut tx = adaptor.device("east-a")?.transaction(None);
+    tx.set(
+        &ObjectRef::new("asm/policy", WAF),
+        &["enforcement-mode"],
+        Value::Text("transparent".into()),
+    );
+    Ok(tx)
+}
+
+/// The plan finds the LTM policy, because the transaction does not name it.
+#[test]
+fn a_change_of_the_waf_policy_alone_commits_and_goes_back() -> Result<(), Error> {
+    let call = Call::new();
+    for (device, adaptor) in each_carrier()? {
+        let used = || device.ltm_policy_waf("/P/lp", "r1", "0").unwrap();
+        let outcome = change_waf(&adaptor)?.commit(&call)?;
+        assert!(outcome.is_committed());
+        assert_ne!(used(), WAF);
+        assert!(outcome.revert(&call)?.is_committed());
+        assert_eq!(used(), WAF);
+    }
+    Ok(())
+}
+
+fn writes_of(device: &Device) -> Vec<(String, String)> {
+    let state = device.state();
+    let log = state.log.iter().filter(|(method, text)| match &**method {
+        "GET" => false,
+        "TMSH" => !text.contains("list ") && !text.contains("show "),
+        _ => true,
+    });
+    log.cloned().collect()
+}
+
+#[test]
+fn a_waf_copy_is_refused_where_a_device_group_synchronises_waf_policies() -> Result<(), Error> {
+    let call = Call::new();
+    for (device, adaptor) in each_carrier()? {
+        device.state().asm_sync = Some("enabled");
+        let mut tx = change_waf(&adaptor)?;
+        tx.load(&call)?;
+        let blockers = tx.preview().blockers;
+        let codes: Vec<_> = blockers.iter().map(|one| &*one.code).collect();
+        assert_eq!(codes, ["bigip.copy.synchronised"]);
+        for part in ["asm-sync", "/Common/pair", WAF] {
+            assert!(blockers[0].message.contains(part), "{}", blockers[0]);
+        }
+        for error in [
+            tx.commit(&call).unwrap_err(),
+            change_waf(&adaptor)?.prepare(&call).unwrap_err(),
+        ] {
+            assert_eq!(error.problem().code, "bigip.copy.synchronised");
+        }
+        assert_eq!(writes_of(&device), []);
+
+        // A group without the setting does not stop the change.
+        device.state().asm_sync = Some("disabled");
+        let outcome = change_waf(&adaptor)?.commit(&call)?;
+        assert!(outcome.is_committed());
+        // The revert makes no copy, so it goes on after the setting changed.
+        device.state().asm_sync = Some("enabled");
+        assert!(outcome.revert(&call)?.is_committed());
+        let used = device.ltm_policy_waf("/P/lp", "r1", "0");
+        assert_eq!(used.as_deref(), Some(WAF));
+    }
+    Ok(())
+}
+
+#[test]
+fn a_waf_copy_is_refused_when_the_synchronisation_is_not_known() -> Result<(), Error> {
+    let call = Call::new();
+    for (device, adaptor) in each_carrier()? {
+        let refused = |tx: Result<blocking::Transaction, Error>| {
+            let error = tx?.commit(&call).unwrap_err();
+            assert_eq!(error.problem().code, "bigip.copy.sync-unread");
+            assert!(error.problem().message.contains("cannot be read"));
+            assert_eq!(writes_of(&device), []);
+            Ok::<_, Error>(())
+        };
+        // A group that does not show the setting.
+        device.state().asm_sync = Some("");
+        refused(change_waf(&adaptor))?;
+        device.state().asm_sync = None;
+        for (method, text) in [
+            ("GET", "/mgmt/tm/cm/device-group"),
+            ("TMSH", "list /cm device-group"),
+        ] {
+            for _ in 0..4 {
+                device.fault_at(method, text, Point::Reply(403, "not permitted"));
+            }
+        }
+        refused(change_waf(&adaptor))?;
+    }
+    Ok(())
+}
+
+/// The setting changes between the preview and the commit.
+#[test]
+fn a_waf_synchronisation_that_starts_after_the_preview_stops_the_commit() -> Result<(), Error> {
+    let call = Call::new();
+    for (device, adaptor) in each_carrier()? {
+        let mut tx = change_waf(&adaptor)?;
+        tx.load(&call)?;
+        assert_eq!(tx.preview().blockers, []);
+        device.state().asm_sync = Some("enabled");
+        let error = tx.commit(&call).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.copy.synchronised");
+        assert_eq!(writes_of(&device), []);
+    }
     Ok(())
 }

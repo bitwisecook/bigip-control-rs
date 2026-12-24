@@ -5,13 +5,16 @@
 //! the copy, so the plan compares the change with the copy: an equal state
 //! needs no write, and another change is refused.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{Change, Classification, Difference, Edit, Operation, Plan, root};
+use bigip_planner::policy_text::{self, ACTIONS, RULE};
+use bigip_planner::{Change, Classification, Desired, Difference, Edit, Operation, Plan, root};
 
 use super::{access, logical_name, user_kinds, waf_actions};
+use crate::cycle::draft;
 
 type Baselines = BTreeMap<ObjectRef, Observation>;
 /// The copy that traffic uses, for each object that gets traffic back.
@@ -96,6 +99,206 @@ pub fn to_read(baselines: &Baselines, names: &[ObjectRef]) -> Vec<ObjectRef> {
     }
     out.retain(|key| !baselines.contains_key(key));
     out.into_iter().collect()
+}
+
+/// The rule whose actions the edit gives, and the text of them.
+fn given_actions(edit: &mut Edit) -> Option<(ObjectRef, &mut Value)> {
+    let is_rule = |key: &ObjectRef| key.kind.path() == RULE;
+    match edit {
+        Edit::Set { key, path, value } => match &*path.0 {
+            [field] if is_rule(key) && **field == *ACTIONS => Some((key.clone(), value)),
+            [rules, rule, field]
+                if key.kind.path() == "ltm/policy"
+                    && **rules == *"rules"
+                    && **field == *ACTIONS =>
+            {
+                Some((key.clone().part(RULE, rule), value))
+            }
+            _ => None,
+        },
+        Edit::Add { key, fields } | Edit::Ensure { key, fields } if is_rule(key) => {
+            Some((key.clone(), fields.get_mut(ACTIONS)?))
+        }
+        Edit::Converge { key, desired, .. } if is_rule(key) => match desired.get_mut(ACTIONS)? {
+            Desired::Value(value) => Some((key.clone(), value)),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// The copies of the WAF policy `original` in the place of it: those that the
+/// rule names, or else those that its LTM policy names. Empty when the original
+/// is in use.
+fn copies_in_place(baselines: &Baselines, rule: &ObjectRef, original: &str) -> BTreeSet<Box<str>> {
+    let generations = |of_rule: bool| -> BTreeSet<Box<str>> {
+        waf_actions(baselines)
+            .filter(|(policy, one, ..)| *policy == root(rule) && (!of_rule || *one == rule))
+            .map(|(.., named)| named)
+            .filter(|named| logical_name(named) == original)
+            .collect()
+    };
+    let mut found = generations(true);
+    if found.is_empty() {
+        found = generations(false);
+    }
+    if found.contains(original) {
+        found.clear();
+    }
+    found
+}
+
+/// The virtual server and the name of a profile that the edit writes on it, or
+/// that it needs there. A delete names the profile that it means.
+fn given_profile(edit: &mut Edit) -> Option<(ObjectRef, &mut Box<str>)> {
+    const PROFILES: &str = "profiles";
+    let is_server = |key: &ObjectRef| key.kind.path() == "ltm/virtual";
+    match edit {
+        Edit::RequireLink { key, field, name } if is_server(key) && **field == *PROFILES => {
+            Some((key.clone(), name))
+        }
+        Edit::Set { key, path, .. } if is_server(key) => match &mut *path.0 {
+            [field, name, ..] if **field == *PROFILES => Some((key.clone(), name)),
+            _ => None,
+        },
+        Edit::Set { key, .. }
+        | Edit::Add { key, .. }
+        | Edit::Ensure { key, .. }
+        | Edit::Converge { key, .. }
+            if key.kind.path() == "ltm/virtual/profiles" =>
+        {
+            Some((root(key).clone(), key.name.as_mut()?))
+        }
+        _ => None,
+    }
+}
+
+/// The copies of the access profile `original` on the virtual server. Empty when
+/// the original is there.
+fn profiles_in_place(
+    baselines: &Baselines,
+    server: &ObjectRef,
+    original: &str,
+) -> BTreeSet<Box<str>> {
+    let parts = baselines.get(server).map(|seen| seen.parts.values());
+    let found: BTreeSet<Box<str>> = parts
+        .into_iter()
+        .flatten()
+        .filter(|part| part.key.kind.path() == "ltm/virtual/profiles")
+        .filter_map(|part| part.key.name.clone())
+        .filter(|name| logical_name(name) == original)
+        .collect();
+    if found.contains(original) {
+        return BTreeSet::new();
+    }
+    found
+}
+
+/// What a plan says about the names that the edits do not get.
+#[derive(Debug, Default)]
+pub struct Kept {
+    /// One for each name that stays that of a copy.
+    pub warnings: Vec<Problem>,
+    /// One for each name that no single copy has.
+    pub blockers: Vec<Problem>,
+}
+
+impl Kept {
+    /// The one copy that stays in the place of the original.
+    fn one<'a>(
+        &mut self,
+        user: &ObjectRef,
+        original: &str,
+        copies: &'a BTreeSet<Box<str>>,
+    ) -> Option<&'a str> {
+        if copies.len() > 1 {
+            let copies: Vec<&str> = copies.iter().map(AsRef::as_ref).collect();
+            let text = format!(
+                "{user} names {original}, and traffic uses more than one copy of it: name one of {}",
+                copies.join(", ")
+            );
+            let unclear = Problem::new(Class::Invalid, "bigip.copy.superseded", text);
+            self.blockers.push(unclear.target(user.to_string()));
+            return None;
+        }
+        copies.first().map(AsRef::as_ref)
+    }
+
+    fn warn(&mut self, user: &ObjectRef, original: &str, copy: &str) {
+        let text = format!(
+            "{user} keeps {copy}, the copy of {original} that traffic uses: only a revert gives the original its traffic again"
+        );
+        let one = Problem::new(Class::Invalid, "bigip.copy.kept", text);
+        self.warnings
+            .push(one.target(user.to_string()).operation("adaptor.preview"));
+    }
+}
+
+/// The edits, where the actions of a rule and the profiles of a virtual server that
+/// name an original keep the copy that a switch put in its place. So a program can
+/// apply the same edits again.
+#[must_use]
+pub fn keep_copies<'a>(edits: &'a [Edit], baselines: &Baselines) -> (Cow<'a, [Edit]>, Kept) {
+    let exact: BTreeSet<&ObjectRef> = edits
+        .iter()
+        .filter_map(|edit| match edit {
+            Edit::AsNamed { key } => Some(root(key)),
+            _ => None,
+        })
+        .collect();
+    let mut out = Cow::Borrowed(edits);
+    let mut kept = Kept::default();
+    for (at, edit) in edits.iter().enumerate() {
+        if exact.contains(root(edit.key())) {
+            continue;
+        }
+        let mut edit = edit.clone();
+        if let Edit::RequireLink { key, field, name } = &mut edit
+            && key.kind.path() == RULE
+            && **field == *"policy"
+        {
+            let copies = copies_in_place(baselines, key, name);
+            if let Some(copy) = kept.one(key, name, &copies) {
+                *name = copy.into();
+                out.to_mut()[at] = edit;
+            }
+            continue;
+        }
+        let required = edit.is_requirement();
+        if let Some((server, name)) = given_profile(&mut edit) {
+            let copies = profiles_in_place(baselines, &server, name);
+            if let Some(copy) = kept.one(&server, name, &copies) {
+                if !required {
+                    kept.warn(&server, name, copy);
+                }
+                *name = copy.into();
+                out.to_mut()[at] = edit;
+            }
+            continue;
+        }
+        let Some((rule, value)) = given_actions(&mut edit) else {
+            continue;
+        };
+        let Value::Text(text) = &*value else { continue };
+        let Ok(terms) = policy_text::parse(ACTIONS, text) else {
+            continue;
+        };
+        let named: BTreeSet<String> = terms
+            .iter()
+            .filter_map(|term| term.settings().get("policy")?.first().cloned())
+            .collect();
+        for original in named {
+            let copies = copies_in_place(baselines, &rule, &original);
+            let Some(copy) = kept.one(&rule, &original, &copies) else {
+                continue;
+            };
+            if draft::rename(value, &original, copy) {
+                kept.warn(&rule, &original, copy);
+            }
+        }
+        out.to_mut()[at] = edit;
+    }
+    (out, kept)
 }
 
 /// The switches back of the edits. One whose copy is no longer in effect is a

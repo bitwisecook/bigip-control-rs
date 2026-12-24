@@ -3233,6 +3233,18 @@ impl CommitOutcome {
                 }
             }
         }
+        // The earlier actions of a rule and the earlier profiles of a virtual
+        // server can name an original.
+        let users: std::collections::BTreeSet<_> = tx
+            .edits
+            .iter()
+            .map(|edit| bigip_planner::root(edit.key()))
+            .filter(|key| ["ltm/policy", "ltm/virtual"].contains(&&*key.kind.path()))
+            .cloned()
+            .collect();
+        for key in users {
+            tx.push(Edit::AsNamed { key });
+        }
         for (key, copy) in copies {
             tx.push(Edit::SwitchBack { key, copy });
         }

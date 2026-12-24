@@ -94,7 +94,8 @@ fn writes_actions(op: &Operation) -> bool {
     op.target.kind.path() == RULE && op.field.as_deref().is_none_or(|field| field == ACTIONS)
 }
 
-fn rename(value: &mut Value, source: &str, copy: &str) -> bool {
+/// Names `copy` in each action that names the WAF policy `source`.
+pub(crate) fn rename(value: &mut Value, source: &str, copy: &str) -> bool {
     let Value::Text(text) = value else {
         return false;
     };

@@ -14,7 +14,7 @@
 //!   the logical key keeps other cooperating writers off it, so the codec
 //!   reads it just before the switch and picks a create or a change.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
@@ -279,6 +279,90 @@ fn waf_actions(
             } => Some((key, &rule.key, &action.key, text)),
             _ => None,
         })
+}
+
+/// The device groups with `asm-sync` enabled, from the name and the setting of
+/// each group. The trust group is on every device, so a list without it is not
+/// complete.
+///
+/// # Errors
+/// A list that is not complete, or a group without the setting.
+pub(crate) fn waf_sync_groups<'a>(
+    groups: impl Iterator<Item = (String, Option<&'a str>)>,
+) -> Result<BTreeSet<String>, Problem> {
+    let incomplete = |what: String| {
+        Err(Problem::new(
+            Class::Stale,
+            "bigip.preview.incomplete-baseline",
+            what,
+        ))
+    };
+    let mut on = BTreeSet::new();
+    let mut complete = false;
+    for (name, setting) in groups {
+        complete |= name == "/Common/device_trust_group";
+        match setting {
+            Some("enabled") => {
+                on.insert(name);
+            }
+            Some("disabled") => {}
+            _ => return incomplete(format!("the device group {name} shows no asm-sync")),
+        }
+    }
+    if !complete {
+        return incomplete("the list of the device groups is not complete".into());
+    }
+    Ok(on)
+}
+
+/// Why a change must not stage a copy of a WAF policy on this device. The WAF
+/// synchronisation of BIG-IP replaces the WAF configuration of a unit with that of
+/// another one, where the copy has another name. BIG-IP then makes the copy again
+/// with default values, because traffic uses it.
+///
+/// # Errors
+/// The problem of a call that ended.
+pub(crate) fn waf_sync_problem(
+    call: &Call,
+    source: &dyn crate::Source,
+    units: &[Unit],
+) -> Result<Option<Problem>, Problem> {
+    let mut copies = units
+        .iter()
+        .flat_map(Unit::each)
+        .filter(|unit| unit.route == WAF_COPY_ROUTE);
+    let Some(copy) = copies.next() else {
+        return Ok(None);
+    };
+    let original = logical(&copy.key);
+    let refuse = |code: &str, text: String| {
+        let problem = Problem::new(Class::Unsupported, code, text);
+        Ok(Some(problem.target(original.to_string())))
+    };
+    let unread = |why: &str| {
+        refuse(
+            "bigip.copy.sync-unread",
+            format!(
+                "{original} changes through a copy, which is not safe where a device group has asm-sync enabled, and this setting cannot be read: {why}"
+            ),
+        )
+    };
+    match source.waf_sync_groups(call) {
+        Ok(Some(groups)) if groups.is_empty() => Ok(None),
+        Ok(Some(groups)) => {
+            let groups: Vec<_> = groups.into_iter().collect();
+            refuse(
+                "bigip.copy.synchronised",
+                format!(
+                    "{original} changes through a copy, and asm-sync is enabled in the device group {}: the WAF synchronisation of BIG-IP can replace the copy on the other unit with a policy that has default values, so disable asm-sync there first",
+                    groups.join(", ")
+                ),
+            )
+        }
+        Ok(None) => unread("the source does not show the device groups"),
+        Err(problem) if matches!(problem.class, Class::Cancelled | Class::Deadline) => Err(problem),
+        Err(problem) => unread(&problem.message),
+    }
 }
 
 /// The WAF policy that a step of [`retarget_step`] attaches, if it is one.

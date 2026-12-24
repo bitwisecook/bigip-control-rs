@@ -123,6 +123,9 @@ pub struct Facts {
     /// The fields of each deleted profile that have the value of its parent and
     /// no own one, if the device shows them.
     pub following: Following,
+    /// Why the device must not have a copy of a WAF policy, if the change makes
+    /// one.
+    pub waf_sync: Option<Problem>,
 }
 
 impl Appliance {
@@ -722,6 +725,12 @@ impl Appliance {
             software: self.software_of(call, preview),
             following: self.following(call, baseline, &parents, preview),
             parents,
+            waf_sync: self.writes.as_ref().and_then(|writes| {
+                let units = preview.units_for_execution();
+                crate::copy::waf_sync_problem(call, writes.source.as_ref(), units)
+                    .ok()
+                    .flatten()
+            }),
         }
     }
 
@@ -809,6 +818,7 @@ impl Appliance {
         if self.writes.is_some() {
             let unproven = self.unproven(&preview, facts.software.as_ref());
             preview.blockers.extend(unproven);
+            preview.blockers.extend(facts.waf_sync.clone());
             let one_way = self.unproven_reverts(&preview);
             preview.warnings.extend(one_way);
             preview.warnings.extend(sealed_creates(&preview));
@@ -1062,7 +1072,10 @@ impl Appliance {
             }
         }
         let fresh = self.read_again(call, preview, edits)?;
-        if unfenced(fresh.units_for_execution()) != unfenced(preview.units_for_execution())
+        if let Some(problem) = waf_sync(&fresh) {
+            return Err(problem.clone().operation("adaptor.qualify"));
+        }
+        if !same_units(fresh.units_for_execution(), preview.units_for_execution())
             || !fresh.is_ready()
         {
             return Err(Problem::new(
@@ -1212,6 +1225,9 @@ impl Appliance {
             let following = self.following(call, &fresh, &parents, &preview);
             leave_followed(&mut preview.raw, &following);
         }
+        let units = preview.units_for_execution();
+        let refused = crate::copy::waf_sync_problem(call, writes.source.as_ref(), units)?;
+        preview.blockers.extend(refused);
         // Each fence from the facts of its scope and the epoch of its key, so
         // that every driver with the same baseline makes the same fence.
         let mut seen: Vec<ObjectRef> = Vec::new();
@@ -1236,6 +1252,13 @@ impl Appliance {
     }
 }
 
+/// The blocker of a copy of a WAF policy on a device that synchronises them.
+fn waf_sync(preview: &Preview) -> Option<&Problem> {
+    let codes = ["bigip.copy.synchronised", "bigip.copy.sync-unread"];
+    let mut blockers = preview.blockers.iter();
+    blockers.find(|one| codes.contains(&&*one.code))
+}
+
 fn missing_engine_evidence(key: &ObjectRef) -> Problem {
     Problem::new(
         Class::Stale,
@@ -1257,18 +1280,23 @@ fn engine_evidence<T: serde::de::DeserializeOwned>(
     Err(missing_engine_evidence(&observation.key))
 }
 
-/// The units without the names of their fences: the pure preview cannot
-/// read the epoch of a fence, so the names do not count when `qualify`
-/// compares it with a fresh read.
-fn unfenced(units: &[Unit]) -> Vec<Unit> {
-    units
-        .iter()
-        .cloned()
-        .map(|mut unit| {
+/// Whether a fresh read gives the units of the preview. The names of the fences do
+/// not count, because the pure preview cannot read the epoch of a fence. A read of
+/// a whole kind over tmsh gives no revision, so that a fresh read by name has one
+/// is no change.
+fn same_units(fresh: &[Unit], old: &[Unit]) -> bool {
+    let plain = |units: &[Unit], other: &[Unit]| -> Vec<Unit> {
+        let each = units.iter().cloned().enumerate();
+        each.map(|(at, mut unit)| {
             unit.fence.clear();
+            if other.get(at).is_some_and(|other| other.baseline.is_none()) {
+                unit.baseline = None;
+            }
             unit
         })
         .collect()
+    };
+    plain(fresh, old) == plain(old, &[])
 }
 
 /// The pure preview: the planner, then the units of the codec.
@@ -1478,6 +1506,7 @@ fn planned(
     let edits = crate::codec::listener::one_translation(&edits, baselines);
     let edits = crate::codec::node::with_parts(&edits, baselines);
     let edits = crate::codec::node::without_made(&edits, baselines);
+    let (edits, kept) = crate::copy::successor::keep_copies(&edits, baselines);
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
     let kinds: BTreeSet<&Kind> = edits.iter().map(|edit| &edit.key().kind).collect();
     let runtime = kinds
@@ -1504,7 +1533,9 @@ fn planned(
         crate::codec::ssl::repeat_tokens(&edits, &mut plan);
     }
     crate::new_secrets::refuse_missing(&mut plan, baselines);
-    let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
+    let mut warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
+    warnings.extend(kept.warnings);
+    plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
 }
 
