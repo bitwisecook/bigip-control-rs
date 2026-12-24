@@ -14,6 +14,8 @@ This matrix started with the Rust coordinator and checked execution paths at `9f
 | Independent participant satisfied an empty admitted plan before a later refusal | Verify that it owned no effects, record the completed compensation check without creating an inverse, and freshly recheck it before any earlier inverse | `grouped_revert_rechecks_a_satisfied_independent_participant_before_restoring_the_group` exercises the fixture acceptance below. |
 | Multiple independent switches before a later refusal | Recover their inverses in reverse switch order. Recheck each restored successor before an earlier inverse, hold if it drifts, and leave group and DNS unchanged until the prerequisites are verified | `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` in [traffic.rs](../../crates/control/tests/traffic.rs). Covers two independent switches and one later refusal. Reopen after a lost inverse reply and verify one dispatch per inverse. Compare the reverse revision on both peers, wait for the serving peer's configuration readiness, and keep DNS on the original cohort. |
 | Separate participants without a group, and a later refusal | Stop the unstarted tail, then switch back in reverse switch order. Recheck each restored participant before an earlier inverse. Stop at the first one that does not go back or that another writer changed: the ones before it keep their new state, the stage ends as `partial`, and the outcome of each says why. The message of the error names each device that keeps its new state. After an inverse in doubt, the stage stays `decided`, and recovery goes on from that inverse without a second send | [estate_revert.rs](../../crates/control/tests/estate_revert.rs). LAB-05 showed the old order, first to last, on three devices |
+| Separate participants with a change in place before the switch, and a later refusal | Undo the change of each participant that did not switch, the one that refused too, before the first switch back. The order is the last participant first. The rules for another writer, for a failure and for an inverse in doubt are those of the row above. The message names each device that keeps a change from before its switch, with the objects | [estate_in_place.rs](../../crates/control/tests/estate_in_place.rs), and two tests of a stage in [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) |
+| Separate participants with a change in place, and an abort before the decision: a prepare that fails, or a `stop` | Stop every participant first. With the policy `revert`, undo each change, the last participant first, with the rules of the row above. With `hold` or `retry`, send no undo. The stage ends as `aborted`, and the error and `first_failure` of the status name each device that keeps a change, with the objects. A step without a way back stays, and the other devices still undo theirs. After an undo in doubt, the stage is not final, and recovery goes on from that undo without a second send | [estate_in_place.rs](../../crates/control/tests/estate_in_place.rs) |
 | One independent inverse with multiple native units, joined units, or a staged apply cycle | Require reviewed intermediate effects, restart boundaries and exact readback for the whole inverse before releasing group compensation | **Outside the qualified shape.** The independent direct admission and readback checks require the single-unit fenced form. |
 
 ## A stage that no recovery can finish
@@ -30,6 +32,22 @@ A person ends it:
 
 `a_person_ends_a_stage_whose_revert_stopped_for_another_writer` in [traffic.rs](../../crates/control/tests/traffic.rs) covers this. LAB-92 showed the state on a pair.
 
+### A stage without a decision whose device does not answer
+
+An abort before the decision stays in doubt while a device has a change without a known result: a change in place of its prepare, or the undo of one. If that device never answers again, no recovery finishes the stage. A person ends it with the same call, `close(id, actor, reason)`, after `recover()`:
+
+- The stage becomes `partial`, with `decided` false. The journal keeps the actor and the reason.
+- It sends no change and no undo. As for a decided stage, it only stops the runs that are not in doubt, which removes their locks and copies.
+- The message of `first_failure` names each device whose result is not known and each device that keeps a change in place, with the objects:
+
+```text
+lab1 keeps the changes from before its switch: apm policy policy-item /P/portal_ent; the result on lab2 is not known: apm policy policy-item /P/portal_ent
+```
+
+- The run in doubt still holds its own device, because a late change can arrive there. When the device answers again, the `recover()` of the adaptor settles the run. The run then gives up its locks and copies, and sends no more changes, also when its plan has more steps. The status of the stage does not change.
+
+`close` does not know whether a later `recover()` could finish the stage, so call `recover()` first. The tests are `a_person_closes_a_stage_whose_undo_has_no_result` and `a_prepare_without_a_result_does_not_go_on_after_a_person_closed_its_stage` in [estate_in_place.rs](../../crates/control/tests/estate_in_place.rs).
+
 ## A stage that ended with devices not switched back
 
 A stage of separate devices ends as `partial` when one device refuses and the policy leaves the others, or when a switch back fails. The stage is final: it holds no device, and `recover()` does nothing more with it. The error of `commit()` names the devices, for example:
@@ -38,7 +56,13 @@ A stage of separate devices ends as `partial` when one device refuses and the po
 lab3 refused after the decision; policy revert; not switched back: lab1, lab2; lab2 did not go back: <code>: <reason>
 ```
 
-After a restart, `status(id)` gives the same devices: a participant with the phase `switched` in a stage that is `partial` was not switched back. A device that was already in the desired state has that phase too, but the stage changed nothing on it.
+A device that did not switch can also keep a change. An access profile changes in place, before the switch, so with the policy `hold` or `retry`, or after an undo that failed, the error names the device and its objects:
+
+```text
+lab3 refused after the decision; policy hold; not switched back: lab1; lab3 keeps the changes from before its switch: apm policy policy-item /P/portal_ent
+```
+
+After a restart, `status(id)` gives the same devices: a participant with the phase `switched` in a stage that is `partial` was not switched back. A device that was already in the desired state has that phase too, but the stage changed nothing on it. A participant with the phase `refused` or `aborted` can keep a change in place from before its switch: the message of `first_failure` in the status names it, with its objects.
 
 To finish:
 

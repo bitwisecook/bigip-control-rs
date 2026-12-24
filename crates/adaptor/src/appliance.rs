@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{Kind, ObjectRef, Observation};
-use bigip_planner::{Edit, plan_with};
+use bigip_object::{Kind, ObjectRef, Observation, Value};
+use bigip_planner::{Edit, parents, plan_with};
 
 use crate::access::Access;
 use crate::files::{
@@ -16,7 +16,7 @@ use crate::files::{
     artefact::{Artefact, ArtefactRef},
 };
 use crate::port::{ChangeSet, Need, Transactions, Unit};
-use crate::{Bound, Preview, Read, Source, View, load};
+use crate::{Bound, DeviceIdentity, Preview, Read, Source, View, load};
 
 /// Evidence that a route can carry an operation on a build.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -37,6 +37,16 @@ impl Capability {
     /// True when the record is for the need, on some version of the device.
     pub(crate) fn covers(&self, need: &Need) -> bool {
         self.route == need.route && self.operation == need.operation && self.kind == need.kind
+    }
+
+    /// True when the record is for this software. A record without a build is for
+    /// each build of its version.
+    fn is_for(&self, identity: &DeviceIdentity) -> bool {
+        self.version == identity.version
+            && self
+                .build
+                .as_ref()
+                .is_none_or(|build| *build == identity.build)
     }
 }
 
@@ -96,6 +106,16 @@ impl std::fmt::Debug for Appliance {
             .field("authority", &self.authority)
             .finish_non_exhaustive()
     }
+}
+
+/// What a load reads for a preview besides the baseline.
+#[derive(Clone, Debug, Default)]
+pub struct Facts {
+    /// The software of the device, if a record that the change needs is for one
+    /// build.
+    pub software: Option<DeviceIdentity>,
+    /// The parents of the profiles and monitors that the change deletes.
+    pub parents: Vec<Observation>,
 }
 
 impl Appliance {
@@ -679,34 +699,104 @@ impl Appliance {
     ///
     /// An operation without a capability record for any software version is a
     /// blocker. A view does not have the version of the device, so only
-    /// [`Self::qualify`] finds a record that is for another version.
+    /// [`Self::qualify`] and [`Self::preview_on`] find a record that is for
+    /// another version.
     #[must_use]
     pub fn preview(&self, baseline: &View, edits: &[Edit]) -> Preview {
+        self.preview_on(baseline, edits, &Facts::default())
+    }
+
+    /// Reads what [`Self::preview_on`] needs and the baseline does not have. No
+    /// failure is an error here: the preview then says less.
+    #[must_use]
+    pub fn facts(&self, call: &Call, baseline: &View, preview: &Preview) -> Facts {
+        Facts {
+            software: self.software_of(call, preview),
+            parents: self.parents_of(call, baseline, preview),
+        }
+    }
+
+    /// The parent of each object that has other values from it, or no longer
+    /// follows it, after a revert.
+    fn parents_of(&self, call: &Call, baseline: &View, preview: &Preview) -> Vec<Observation> {
+        let deleted = given_back(baseline, preview).into_iter();
+        let written = written_back(baseline, preview);
+        let followers = written.values().filter(|(object, _, fields)| {
+            !parents::followed(object, None, fields.iter().copied()).is_empty()
+        });
+        let keys: BTreeSet<_> = deleted
+            .map(|(object, _)| object)
+            .chain(followers.map(|(object, ..)| *object))
+            .filter_map(parents::parent)
+            .filter(|key| baseline.observation(key).is_none())
+            .collect();
+        if keys.is_empty() {
+            return Vec::new();
+        }
+        let keys: Vec<_> = keys.into_iter().collect();
+        let view = self.load(call, &keys);
+        view.map_or_else(
+            |_| Vec::new(),
+            |view| view.observations().values().cloned().collect(),
+        )
+    }
+
+    /// The software of the device, if the preview needs a record that is for one
+    /// build. `None` if it does not, or if the device does not tell: then the
+    /// commit checks it.
+    fn software_of(&self, call: &Call, preview: &Preview) -> Option<DeviceIdentity> {
+        let mut needs = preview
+            .units_for_execution()
+            .iter()
+            .flat_map(|unit| &unit.needs);
+        let bound = |need: &Need| {
+            let mut records = self.capabilities.iter().filter(|one| one.covers(need));
+            records.any(|one| one.build.is_some())
+        };
+        let writes = self.writes.as_ref().filter(|_| needs.any(bound))?;
+        let identity = writes.source.identity(call).ok()?;
+        (!identity.version.is_empty() && !identity.build.is_empty()).then_some(identity)
+    }
+
+    /// As [`Self::preview`], with facts that a load read: a record for another
+    /// version or build is then no record.
+    #[must_use]
+    pub fn preview_on(&self, baseline: &View, edits: &[Edit], facts: &Facts) -> Preview {
         let mut preview = preview(
             baseline.observations(),
             edits,
             self.writes.as_ref().map(|w| w.transactions.as_ref()),
         );
         if self.writes.is_some() {
-            let unproven = self.unproven(&preview);
+            let unproven = self.unproven(&preview, facts.software.as_ref());
             preview.blockers.extend(unproven);
             let one_way = self.unproven_reverts(&preview);
             preview.warnings.extend(one_way);
             let lost = self.lost_objects(baseline, &preview);
             preview.irreversible.extend(lost);
+            let inherited = inherited(baseline, &facts.parents, &preview);
+            preview.warnings.extend(inherited);
+            let unfollowed = unfollowed(baseline, &facts.parents, &preview);
+            preview.warnings.extend(unfollowed);
         }
         preview
     }
 
     /// One problem for each operation, kind and route without a record.
-    fn unproven(&self, preview: &Preview) -> Vec<Problem> {
+    fn unproven(&self, preview: &Preview, software: Option<&DeviceIdentity>) -> Vec<Problem> {
+        let on = software.map_or_else(String::new, |one| {
+            format!(" on {} {}", one.version, one.build)
+        });
         let needs: BTreeSet<_> = preview
             .units_for_execution()
             .iter()
             // The build of a factory device proves this route.
             .filter(|unit| unit.route != bigip_planner::baseline::first_contact::ROUTE)
             .flat_map(|unit| &unit.needs)
-            .filter(|need| !self.capabilities.iter().any(|record| record.covers(need)))
+            .filter(|need| {
+                let mut records = self.capabilities.iter().filter(|one| one.covers(need));
+                !records.any(|one| software.is_none_or(|software| one.is_for(software)))
+            })
             .collect();
         needs
             .into_iter()
@@ -715,7 +805,7 @@ impl Appliance {
                     Class::Unsupported,
                     "bigip.qualify.capability",
                     format!(
-                        "no capability record for {} of {} through {}, so a commit would be refused",
+                        "no capability record for {} of {} through {}{on}, so a commit would be refused",
                         need.operation, need.kind, need.route
                     ),
                 )
@@ -725,7 +815,8 @@ impl Appliance {
     }
 
     /// One problem for each deleted object that a revert would give back through
-    /// an operation without a record, such as a virtual server with a policy.
+    /// an operation without a record, such as a virtual server with a policy, or
+    /// with a value that a commit refuses.
     fn lost_objects(&self, baseline: &View, preview: &Preview) -> Vec<Problem> {
         use bigip_planner::{Change, Operation};
         let Some(writes) = &self.writes else {
@@ -747,11 +838,14 @@ impl Appliance {
             absent.presence = bigip_object::Presence::Absent;
             absent.fields.clear();
             absent.parts.clear();
+            let content = crate::content::content();
+            let refused = back.iter().find_map(|op| content.check_operation(op).err());
             let change = ChangeSet {
                 operations: back,
                 baselines: vec![absent],
             };
-            let why = match writes.transactions.units(&change) {
+            let units = refused.map_or_else(|| writes.transactions.units(&change), Err);
+            let why = match units {
                 Err(problem) => problem.message,
                 Ok(units) => {
                     let mut needs = units.iter().flat_map(|unit| &unit.needs);
@@ -910,11 +1004,10 @@ impl Appliance {
         let identity = writes.source.identity(call)?;
         for unit in preview.units_for_execution() {
             for need in &unit.needs {
-                let known = self.capabilities.iter().any(|c| {
-                    c.covers(need)
-                        && c.version == identity.version
-                        && c.build.as_ref().is_none_or(|b| *b == identity.build)
-                });
+                let known = self
+                    .capabilities
+                    .iter()
+                    .any(|c| c.covers(need) && c.is_for(&identity));
                 if !known {
                     return Err(Problem::new(
                         Class::Unsupported,
@@ -1162,6 +1255,129 @@ pub fn preview(
         preview.warnings.extend(warnings);
         preview
     }
+}
+
+/// Each deleted object that a revert would give back without some of its fields,
+/// with the fields of that create.
+fn given_back<'v>(
+    baseline: &'v View,
+    preview: &'v Preview,
+) -> Vec<(&'v Observation, &'v BTreeMap<Box<str>, Value>)> {
+    use bigip_planner::Change;
+    let units = preview.units_for_execution().iter().flat_map(Unit::each);
+    let deleted = units.flat_map(|unit| &unit.operations).filter_map(|op| {
+        let (Change::Delete, Change::Create(fields)) = (&op.change, &op.inverse) else {
+            return None;
+        };
+        let object = baseline.observation(&op.target)?;
+        parents::can_inherit(object, fields).then_some((object, fields))
+    });
+    deleted.collect()
+}
+
+/// Each object that exists now and that a revert writes: whether the change
+/// deletes it, and the fields that get their old values.
+fn written_back<'v>(
+    baseline: &'v View,
+    preview: &'v Preview,
+) -> BTreeMap<&'v ObjectRef, (&'v Observation, bool, Vec<&'v str>)> {
+    use bigip_planner::Change;
+    let mut out = BTreeMap::new();
+    let units = preview.units_for_execution().iter().flat_map(Unit::each);
+    for op in units.flat_map(|unit| &unit.operations) {
+        let Some(object) = baseline.observation(&op.target) else {
+            continue;
+        };
+        let fields: Vec<&str> = match (&op.inverse, op.field.as_deref()) {
+            (Change::Irreversible, _) => continue,
+            (Change::Create(fields), None) => fields.keys().map(AsRef::as_ref).collect(),
+            (_, Some(field)) => vec![field],
+            _ => continue,
+        };
+        let one = out.entry(&op.target).or_insert((object, false, vec![]));
+        one.1 |= op.change == Change::Delete;
+        one.2.extend(fields);
+    }
+    out
+}
+
+/// One warning for each profile that no longer follows its parent after a revert.
+fn unfollowed(baseline: &View, read: &[Observation], preview: &Preview) -> Vec<Problem> {
+    let mut out = Vec::new();
+    for (key, (object, is_deleted, fields)) in written_back(baseline, preview) {
+        let lost = Some(key.to_string().into_boxed_str());
+        if is_deleted && preview.irreversible.iter().any(|one| one.target == lost) {
+            continue;
+        }
+        let name = parents::parent(object);
+        let parent = known_parent(baseline, read, name.as_ref());
+        let fields = parents::followed(object, parent, fields);
+        if fields.is_empty() {
+            continue;
+        }
+        let what = if is_deleted {
+            format!("a revert of the delete of {key} makes each value an own one")
+        } else {
+            format!(
+                "a revert of the change of {key} makes the old value of {} an own one",
+                fields.join(", ")
+            )
+        };
+        let text =
+            format!("{what}, so the profile does not get a later change of its parent there");
+        let problem = Problem::new(Class::Unsupported, "bigip.preview.inherited", text);
+        out.push(problem.target(key.to_string()).operation("adaptor.preview"));
+    }
+    out
+}
+
+/// The parent with this name, if a read found it.
+fn known_parent<'v>(
+    baseline: &'v View,
+    read: &'v [Observation],
+    name: Option<&ObjectRef>,
+) -> Option<&'v Observation> {
+    let name = name?;
+    let own = baseline.observation(name);
+    own.or_else(|| read.iter().find(|one| one.key == *name))
+        .filter(|one| one.presence == bigip_object::Presence::Present)
+}
+
+/// One warning for each field that has the value of the parent after a revert, and
+/// one for each object whose parent is not known.
+fn inherited(baseline: &View, read: &[Observation], preview: &Preview) -> Vec<Problem> {
+    let mut out = Vec::new();
+    for (object, fields) in given_back(baseline, preview) {
+        let key = &object.key;
+        // This object does not come back, and the preview says so.
+        let lost = Some(key.to_string().into_boxed_str());
+        if preview.irreversible.iter().any(|one| one.target == lost) {
+            continue;
+        }
+        let mut warn = |text: String| {
+            let what = format!("a revert of the delete of {key} {text}");
+            let problem = Problem::new(Class::Unsupported, "bigip.preview.inherited", what);
+            out.push(problem.target(key.to_string()).operation("adaptor.preview"));
+        };
+        let name = parents::parent(object);
+        match known_parent(baseline, read, name.as_ref()) {
+            Some(parent) => {
+                for (field, value) in
+                    parents::inherited(object, parent, fields, Some(crate::schema()))
+                {
+                    let value = value.map_or_else(String::new, |value| format!(": {value}"));
+                    warn(format!(
+                        "leaves {field} out, so it gets the value of the parent {}{value}",
+                        parent.key
+                    ));
+                }
+            }
+            None => warn(
+                "leaves out each field without a value, and its parent is not known, so such a field can get the value of the parent".into(),
+            ),
+        }
+    }
+    out
 }
 
 /// The plan with the rules of BIG-IP on top of those of the planner, its

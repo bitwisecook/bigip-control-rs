@@ -263,6 +263,103 @@ pub(crate) fn check_waf_rules(baselines: &BTreeMap<ObjectRef, Observation>, plan
     plan.blockers.extend(blockers);
 }
 
+/// The profiles of BIG-IP that a virtual server often has and that are not an HTTP
+/// profile.
+const NOT_HTTP: [&str; 17] = [
+    "clientssl",
+    "f5-tcp-lan",
+    "f5-tcp-mobile",
+    "f5-tcp-progressive",
+    "f5-tcp-wan",
+    "fastL4",
+    "http2",
+    "httpcompression",
+    "oneconnect",
+    "serverssl",
+    "stream",
+    "tcp",
+    "tcp-lan-optimized",
+    "tcp-mobile-optimized",
+    "tcp-wan-optimized",
+    "udp",
+    "webacceleration",
+];
+
+/// A blocker for each virtual server that gets the web security profile without an
+/// HTTP profile, which BIG-IP refuses (LAB-123). The name of a profile does not say
+/// its type, so a profile that nothing here knows counts as an HTTP profile.
+pub(crate) fn check_web_security(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
+    const PROFILES: &str = "ltm/virtual/profiles";
+    const HTTP: &str = "ltm/profile/http";
+    let is_profile = |key: &ObjectRef| key.kind.path() == PROFILES;
+    let changed: BTreeSet<&ObjectRef> = plan
+        .operations
+        .iter()
+        .filter(|op| is_profile(&op.target))
+        .filter_map(|op| op.target.parent.as_deref())
+        .collect();
+    let written = plan.operations.iter().map(|op| &op.target);
+    let known: BTreeSet<&ObjectRef> = baselines
+        .iter()
+        .filter(|(_, seen)| seen.presence == Presence::Present)
+        .map(|(key, _)| key)
+        .chain(written)
+        .filter(|key| key.parent.is_none() && key.kind.path().starts_with("ltm/profile/"))
+        .collect();
+    let can_be_http = |name: &str| {
+        let mut kinds = known
+            .iter()
+            .filter(|key| key.name.as_deref() == Some(name))
+            .map(|key| key.kind.path())
+            .peekable();
+        if kinds.peek().is_some() {
+            return kinds.any(|kind| kind == HTTP);
+        }
+        let supplied = name.strip_prefix("/Common/");
+        !supplied.is_some_and(|name| NOT_HTTP.contains(&name))
+    };
+    let mut blockers = Vec::new();
+    for server in changed {
+        let mut names: BTreeSet<&str> = baselines
+            .get(server)
+            .filter(|seen| seen.presence == Presence::Present)
+            .into_iter()
+            .flat_map(|seen| seen.parts.values())
+            .filter(|part| is_profile(&part.key) && !is_made(part))
+            .filter_map(|part| part.key.name.as_deref())
+            .collect();
+        for op in &plan.operations {
+            if !is_profile(&op.target) || op.target.parent.as_deref() != Some(server) {
+                continue;
+            }
+            let name = op.target.name.as_deref().unwrap_or_default();
+            match op.change {
+                Change::Create(_) => names.insert(name),
+                Change::Delete => names.remove(name),
+                _ => continue,
+            };
+        }
+        let secured = names.remove("/Common/websecurity");
+        // `ASM_<policy>` comes with the WAF policy.
+        let of_waf = |name: &str| {
+            name.rsplit('/')
+                .next()
+                .is_some_and(|n| n.starts_with("ASM_"))
+        };
+        if secured && !names.iter().any(|name| !of_waf(name) && can_be_http(name)) {
+            blockers.push(blocker(
+                Class::Invalid,
+                "bigip.preview.path",
+                format!(
+                    "{server} gets the profile /Common/websecurity, which needs an HTTP profile: add one, such as /Common/http"
+                ),
+                server,
+            ));
+        }
+    }
+    plan.blockers.extend(blockers);
+}
+
 /// One text field of each rule of a policy after the operations, or `None` if the
 /// read did not show one of them.
 fn texts(
@@ -441,7 +538,7 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
         _ => return false,
     };
     match name {
-        crate::iapps::OWNER => text == "none",
+        crate::iapps::OWNER | "appService" => text == "none",
         // tmsh lists this word and refuses it in a create.
         "compatibility" => kind.path() == "ltm/monitor/https" && text == "none",
         "hints" => kind.path() == "ltm/policy" && text == "none",
@@ -454,28 +551,112 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     }
 }
 
+/// The names in a list, from tmsh, or from REST as JSON or one on each line.
+fn names(text: &str) -> Vec<Value> {
+    if let Ok(names) = serde_json::from_str::<Vec<String>>(text) {
+        return names.iter().map(|name| Value::from(&**name)).collect();
+    }
+    let words = text.split_whitespace();
+    let names = words.filter(|word| !matches!(*word, "{" | "}"));
+    names.map(Value::from).collect()
+}
+
+/// Whether the field of a profile is a list of names, which a read gives as one
+/// text or which the catalogue does not understand.
+fn is_list(kind: &Kind, name: &str) -> bool {
+    match kind.path().as_str() {
+        "ltm/profile/client-ssl" | "ltm/profile/server-ssl" => name == "options",
+        "ltm/profile/http" => matches!(
+            name,
+            "encrypt-cookies"
+                | "fallback-status-codes"
+                | "response-headers-permitted"
+                | "xff-alternative-names"
+        ),
+        _ => false,
+    }
+}
+
+/// Whether the state of such a list has the same names as the value. BIG-IP sorts
+/// them. `None` for another field, and for a list that the read did not give.
+pub(crate) fn same_list(kind: &Kind, name: &str, state: &FieldState, want: &Value) -> Option<bool> {
+    let set = |value: &Value| -> BTreeSet<String> {
+        let all = match value {
+            Value::List(all) => all.clone(),
+            other => names(&other.to_string()),
+        };
+        let all = all.iter().map(ToString::to_string);
+        all.filter(|name| name != "none").collect()
+    };
+    let now = match state {
+        FieldState::Known { value, .. } => set(value),
+        FieldState::Opaque(text) => set(&Value::Text(text.clone())),
+        _ => return None,
+    };
+    is_list(kind, name).then(|| now == set(want))
+}
+
+/// The value in the form that a write takes: BIG-IP refuses the text that it
+/// gives for the options of an SSL profile.
+pub(crate) fn writable(kind: &Kind, name: &str, value: Value) -> Value {
+    match &value {
+        Value::Text(text) if is_list(kind, name) && text.starts_with('{') => {
+            Value::List(names(text))
+        }
+        _ => value,
+    }
+}
+
 /// The value of a list or of a block that the catalogue does not describe, if a
 /// create takes it back. The lab has tested each one.
 pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
-    let words = || text.split_whitespace();
+    let one_line = || {
+        let words: Vec<_> = text.split_whitespace().collect();
+        Some(Value::Text(words.join(" ").into()))
+    };
+    let is_json = || serde_json::from_str::<serde_json::Value>(text).is_ok();
     match (kind.path().as_str(), name) {
         _ if text == "none" => None,
-        ("ltm/profile/client-ssl", "cert-extension-includes" | "certExtensionIncludes")
-        | ("ltm/profile/http", "encrypt-cookies" | "encryptCookies") => {
-            let names = words().filter(|word| !matches!(*word, "{" | "}"));
-            Some(Value::List(names.map(Value::from).collect()))
+        // An empty list is not the list of the parent.
+        (path, _) if text == "[]" && path.starts_with("ltm/profile/") => {
+            Some(Value::List(Vec::new()))
         }
-        ("ltm/profile/http", "enforcement") => {
-            Some(Value::Text(words().collect::<Vec<_>>().join(" ").into()))
+        ("ltm/profile/client-ssl", "cert-extension-includes" | "certExtensionIncludes")
+        | (
+            "ltm/profile/client-ssl" | "ltm/profile/server-ssl",
+            "options" | "c3d-cert-extension-includes" | "c3dCertExtensionIncludes",
+        )
+        | (
+            "ltm/profile/http",
+            "encrypt-cookies" | "fallback-status-codes" | "response-headers-permitted",
+        ) => Some(Value::List(names(text))),
+        // Status codes with spaces between them, which tmsh shows in quotes.
+        ("ltm/profile/http", "oneconnect-status-reuse" | "oneconnectStatusReuse") => {
+            Some(Value::Text(text.trim_matches('"').into()))
+        }
+        ("ltm/profile/http", "explicitProxy" | "hsts" | "sflow" | "enforcement")
+        | ("ltm/virtual", "persist")
+            if is_json() =>
+        {
+            Some(Value::Text(text.into()))
+        }
+        ("ltm/profile/http", "explicit-proxy" | "hsts" | "sflow" | "enforcement")
+        | ("ltm/virtual", "persist")
+            if text.starts_with('{') && !text.contains('"') =>
+        {
+            one_line()
         }
         _ => None,
     }
 }
 
-/// Whether tmsh gave a list or a block for an option of a profile. A create could
-/// need another form.
-pub(crate) fn is_unknown_list(kind: &Kind, text: &str) -> bool {
-    kind.path().starts_with("ltm/profile/") && text.starts_with("{ ") && text.ends_with('}')
+/// Whether the option of a profile has a list or a block. A create could need
+/// another form.
+pub(crate) fn is_unknown_list(kind: &Kind, name: &str, text: &str) -> bool {
+    kind.path().starts_with("ltm/profile/")
+        && (text.starts_with("{ ") && text.ends_with('}')
+            // REST gives a list with one name as that name.
+            || name == "helloExtensionIncludes" && text != "none")
 }
 
 /// Whether tmsh refuses the property in a create of this kind as read only, or
@@ -569,7 +750,12 @@ pub(crate) fn needed_by_rules(
         .all(|word| match (name, word) {
             ("controls", "asm") => has(&actions, &|word| word == "asm"),
             ("controls", "forwarding") => has(&actions, &|word| word == "forward"),
-            ("requires", "http") => has(&conditions, &http) || has(&actions, &http),
+            // A `tcp` condition gives both words.
+            ("requires", "http") => {
+                has(&conditions, &|word| http(word) || word == "tcp")
+                    || has(&actions, &|word| http(word) || word == "forward")
+            }
+            ("requires", "tcp") => has(&conditions, &|word| word == "tcp"),
             _ => false,
         });
     Some(known)

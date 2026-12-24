@@ -2114,7 +2114,10 @@ fn an_absent_bridge_stops_the_stage_before_either_authority_writes() {
 fn assert_only_reads(devices: &[&Fixture]) {
     for device in devices {
         let state = device.state();
-        let writes: Vec<_> = state.log.iter().filter(|(m, _)| m != "GET").collect();
+        let reads = |(method, text): &&(String, String)| {
+            method == "GET" || method == "TMSH" && text.starts_with("cd / ; list ")
+        };
+        let writes: Vec<_> = state.log.iter().filter(|entry| !reads(entry)).collect();
         assert_eq!(writes, [] as [&(String, String); 0]);
     }
 }
@@ -2485,8 +2488,6 @@ fn a_table_edits_only_the_records_that_it_lists() {
         assert!(native.contains(text), "{native}");
     }
     assert!(!native.contains("v0"), "{native}");
-    let refused = tx.commit(&Call::new()).unwrap_err();
-    assert_eq!(refused.problem().code, "bigip.qualify.capability");
     assert_only_reads(&[&fixture]);
 
     let same = TABLE.replace(
@@ -2500,6 +2501,48 @@ fn a_table_edits_only_the_records_that_it_lists() {
     assert_eq!(tx.preview().units, []);
 }
 
+/// The document does not state the type of the group, so only the read shows that
+/// the device adds a prefix to an address (LAB-124).
+#[test]
+fn a_record_of_an_address_group_needs_the_form_that_the_device_keeps() {
+    let call = Call::new();
+    let records = "{api.example.net: v2, www.example.net: v1, plain.example.net: null}";
+    for (tmsh, name, form) in [
+        (false, "203.0.113.7", Some("such as 203.0.113.7/32")),
+        (true, "2001:db8::7", Some("such as 2001:db8::7/128")),
+        (true, "2001:0DB8:0::9/128", Some("form 2001:db8::9/128")),
+        (false, "2001:db8::9/128", None),
+        (true, "203.0.113.7/32", None),
+    ] {
+        let (_, fixture) = fixture();
+        let group = ("/P/hosts".to_owned(), ([].into(), 100));
+        fixture.state().data_groups.extend([group]);
+        fixture.state().address_groups.insert("/P/hosts".into());
+        let plan = workload(&TABLE.replace(records, &format!("{{'{name}': v1}}")));
+        let driver: bigip_control::blocking::Driver = if tmsh {
+            TmshDriver::new(Connection::tmsh(fixture.clone())).into()
+        } else {
+            RestDriver::new(Connection::exchange(fixture.clone())).into()
+        };
+        let authority = plan.authority().to_owned();
+        let adaptor =
+            Adaptor::open([(authority.as_str(), driver)], Providers::in_memory()).unwrap();
+        let device = adaptor.device(&authority).unwrap();
+        let mut tx = device.workload(&plan, Some("addresses")).unwrap();
+        tx.load(&call).unwrap();
+        let preview = tx.preview();
+        let blocker = preview
+            .blockers
+            .iter()
+            .find(|blocker| blocker.code == "bigip.preview.path");
+        assert_eq!(blocker.is_some(), form.is_some(), "{name}");
+        if let (Some(blocker), Some(form)) = (blocker, form) {
+            assert!(blocker.message.contains(form), "{blocker}");
+            tx.commit(&call).unwrap_err();
+        }
+    }
+}
+
 #[test]
 fn a_table_refuses_records_that_it_cannot_keep_exactly() {
     for (before, after, expected) in [
@@ -2509,7 +2552,12 @@ fn a_table_refuses_records_that_it_cannot_keep_exactly() {
             "plain.example.net: [a]",
             "one line of text",
         ),
-        ("unlisted: preserve", "type: ip", "needs its prefix length"),
+        ("unlisted: preserve", "type: ip", "needs an IP address"),
+        (
+            "unlisted: preserve",
+            "type: integer",
+            "needs a whole number",
+        ),
         (
             "records: {api.example.net: v2, www.example.net: v1, plain.example.net: null}",
             "",
@@ -2715,13 +2763,63 @@ fn a_managed_waf_bridge_gives_the_rule_the_profile_and_the_policy() {
     assert_eq!(preview.to_json()["entries"].as_array().unwrap().len(), 3);
 }
 
+/// The web security profile that the bridge adds needs an HTTP profile.
+#[test]
+fn a_managed_waf_bridge_says_that_an_http_profile_is_missing() {
+    let shown = |exists: bool, profiles: &str| {
+        let text = WAF_BRIDGE
+            .replace(
+                "entry: waf}",
+                "entry: shop, management: managed, spec: {ordinal: 1}}",
+            )
+            .replace(
+                "{description: protected}",
+                &format!("{{destination: '192.0.2.10:443'{profiles}}}"),
+            );
+        let (device, fixture) = fixture();
+        fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
+        fixture.add_ltm_policy("/P/routing", &[("rest", "5", "/P/protection")]);
+        if exists {
+            fixture.add_listener("/P/listener", "192.0.2.10:443");
+            let before = vec!["/Common/tcp".to_owned(), "/Common/http".to_owned()];
+            let mut state = fixture.state();
+            state.virtuals.insert("/P/listener".into(), before);
+        }
+        let mut tx = device.workload(&workload(&text), Some("waf")).unwrap();
+        tx.load(&Call::new()).unwrap();
+        let blockers = tx.preview().blockers;
+        blockers
+            .iter()
+            .any(|one| one.message.contains("needs an HTTP profile"))
+    };
+    assert!(shown(false, ""));
+    assert!(shown(
+        false,
+        ", profiles: {/Common/tcp: {}, /Common/clientssl: {}}"
+    ));
+    assert!(!shown(
+        false,
+        ", profiles: {/Common/tcp: {}, /Common/http: {}}"
+    ));
+    // The name does not say what type it is.
+    assert!(!shown(false, ", profiles: {/P/shop: {}}"));
+    // An existing virtual server has it already.
+    assert!(!shown(true, ""));
+}
+
 /// The policy goes before the rule that the bridge puts in it.
 #[test]
 fn a_managed_waf_bridge_takes_a_policy_of_the_document() {
-    let text = WAF_BRIDGE.replace(
-        "entry: waf}",
-        "entry: shop, management: managed, spec: {ordinal: 1}}",
-    ) + "  z-routing: {kind: ltm/policy, role: edge, name: /P/routing, spec: {strategy: /Common/first-match}}\n";
+    let text = WAF_BRIDGE
+        .replace(
+            "entry: waf}",
+            "entry: shop, management: managed, spec: {ordinal: 1}}",
+        )
+        .replace(
+            "{description: protected}",
+            "{description: protected, profiles: {/Common/http: {}}}",
+        )
+        + "  z-routing: {kind: ltm/policy, role: edge, name: /P/routing, spec: {strategy: /Common/first-match}}\n";
     let (device, fixture) = fixture();
     fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
     let mut tx = device.workload(&workload(&text), Some("waf")).unwrap();
@@ -2734,7 +2832,6 @@ fn a_managed_waf_bridge_takes_a_policy_of_the_document() {
 }
 
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules and ltm/virtual/policies on route:rest-part:1"]
 fn a_managed_waf_bridge_is_made_one_time_and_reverted() {
     let call = Call::new();
     let (device, fixture) = fixture();
@@ -2796,7 +2893,6 @@ fn a_managed_waf_bridge_is_made_one_time_and_reverted() {
 /// BIG-IP keeps the web security profile after a detach, so the revert removes it,
 /// and only if the run added it. The profile of the WAF policy goes by itself.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules and ltm/virtual/policies on route:rest-part:1"]
 fn a_managed_waf_bridge_gives_an_existing_virtual_server_back() {
     let call = Call::new();
     let web = "/Common/websecurity";
@@ -3052,6 +3148,80 @@ fn a_pool_edits_only_the_members_that_it_lists_and_shows_the_others() {
     let refused = tx.commit(&Call::new()).unwrap_err();
     assert_eq!(refused.problem().code, "bigip.qualify.capability");
     assert_only_reads(&[&fixture]);
+}
+
+/// The device writes the port of a member as a number, and reads `0443` as port
+/// 291, so the entry would never be found again (LAB-124).
+#[test]
+fn a_name_and_a_value_need_the_form_of_the_device_and_nothing_is_sent() {
+    let call = Call::new();
+    let fixture = Fixture::with_pool("/P/pool", &[("/P/2001:0DB8::1.443", 1)]);
+    fixture.add_listener("/P/listener", "192.0.2.10:443");
+    let rest = RestDriver::new(Connection::exchange(fixture.clone()));
+    let tmsh = TmshDriver::new(Connection::tmsh(fixture.clone()));
+    let adaptor = Adaptor::open(
+        [
+            ("rest", bigip_control::blocking::Driver::from(rest)),
+            ("tmsh", tmsh.into()),
+        ],
+        Providers::in_memory(),
+    )
+    .unwrap();
+    let pool = ObjectRef::new("ltm/pool", "/P/pool");
+    let add = |name: &str| Edit::Add {
+        key: pool.clone().part("ltm/pool/members", name),
+        fields: [("address".into(), "192.0.2.61".into())].into(),
+    };
+    let listener = |field: &str, value: &str| Edit::Set {
+        key: ObjectRef::new("ltm/virtual", "/P/listener"),
+        path: bigip_control::FieldPath(vec![field.into()]),
+        value: value.into(),
+    };
+    for authority in ["rest", "tmsh"] {
+        let device = adaptor.device(authority).unwrap();
+        for (edit, form) in [
+            (add("/P/web1:https"), "the form /P/web1:443"),
+            (add("/P/web1:0443"), "the form /P/web1:443"),
+            (add("/P/web1:any"), "the form /P/web1:0"),
+            (add("/P/2001:db8::1.443"), "/P/2001:0DB8::1.443"),
+            (
+                listener("destination", "192.0.2.11:0443"),
+                "the form 192.0.2.11:443",
+            ),
+            (listener("source", "192.0.2.1"), "the form 192.0.2.1/32"),
+            (
+                listener("source", "2001:0DB8::1"),
+                "the form 2001:db8::1/128",
+            ),
+        ] {
+            let mut tx = device.transaction(None);
+            tx.push(edit);
+            tx.load(&call).unwrap();
+            let preview = tx.preview();
+            let found = preview
+                .blockers
+                .iter()
+                .any(|b| b.code == "bigip.preview.path" && b.message.contains(form));
+            assert!(found, "{authority} {form}: {:?}", preview.blockers);
+            tx.commit(&call).unwrap_err();
+        }
+        let mut tx = device.transaction(None);
+        tx.push(add("/P/2001:0DB8::2.443"));
+        tx.load(&call).unwrap();
+        assert_eq!(tx.preview().blockers, [], "{authority}");
+    }
+    assert_only_reads(&[&fixture]);
+}
+
+#[test]
+fn a_document_can_give_the_port_of_a_destination_as_a_service() {
+    let edits = |port: &str| {
+        let spec = format!("{{destination: '192.0.2.10:{port}'}}");
+        let text = WAF_BRIDGE.replace("{description: protected}", &spec);
+        format!("{:?}", workload(&text).edits())
+    };
+    assert_eq!(edits("https"), edits("443"));
+    assert_ne!(edits("https"), edits("80"));
 }
 
 const DNS_ENTRIES: &str = r"
@@ -3432,7 +3602,7 @@ fn a_document_describes_a_whole_https_application() {
 
 /// The LTM policies of a virtual server are entries, from `uses` and from `spec`.
 #[test]
-fn a_document_attaches_ltm_policies_and_waits_for_a_record() {
+fn a_document_attaches_ltm_policies() {
     let (device, fixture) = fixture();
     for name in ["/P/routing", "/P/headers"] {
         fixture.add_ltm_policy(name, &[]);
@@ -3458,10 +3628,7 @@ fn a_document_attaches_ltm_policies_and_waits_for_a_record() {
         listener.contains(r#""policies":[{"name":"/P/routing"},{"name":"/P/headers"}]"#),
         "{listener}"
     );
-    let [problem] = &preview.blockers[..] else {
-        panic!("{:?}", preview.blockers);
-    };
-    assert!(problem.message.contains("add-part of ltm/virtual/policies"));
+    assert_eq!(preview.blockers, []);
 }
 
 const ROUTING: &str = r"
@@ -3520,10 +3687,7 @@ fn a_document_gives_the_rules_of_an_ltm_policy() {
     }
     let publish = r#"{"command":"publish","name":"/P/Drafts/a-routing"}"#;
     assert!(preview.units[3].native.contains(publish));
-    let [problem] = &preview.blockers[..] else {
-        panic!("{:?}", preview.blockers);
-    };
-    assert!(problem.message.contains("add-part of ltm/policy/rules"));
+    assert_eq!(preview.blockers, []);
 }
 
 #[test]
@@ -3916,4 +4080,71 @@ fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
     }
     let refused = made.revert(&call).unwrap_err();
     assert_eq!(refused.problem().code, "bigip.preview.changed");
+}
+
+/// The records of a data group, the DNS entry of a managed bridge and a WAF policy of a
+/// virtual server: each from the document to the revert, over each driver.
+#[test]
+fn a_document_of_entries_is_made_one_time_and_reverted_over_each_driver() {
+    let call = Call::new();
+    let waf = WAF_BRIDGE
+        .replace(
+            "entry: waf}",
+            "entry: shop, management: managed, spec: {ordinal: 1}}",
+        )
+        .replace(
+            "{description: protected}",
+            "{destination: '192.0.2.10:443'}",
+        );
+    let records = [
+        ("blocked.example.net", "operator"),
+        ("www.example.net", "v0"),
+    ];
+    let records = records.map(|(name, data)| (name.to_owned(), data.to_owned()));
+    for tmsh in [false, true] {
+        for (case, plan) in [
+            ("records", workload(TABLE)),
+            ("dns", managed_bridge()),
+            ("waf", workload(&waf)),
+        ] {
+            let fixture = dns_fixture();
+            fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
+            fixture.add_ltm_policy("/P/routing", &[("rest", "5", "/P/protection")]);
+            fixture.add_listener("/P/listener", "192.0.2.10:443");
+            fixture.add_virtual("/P/listener", &["/Common/tcp", "/Common/http"]);
+            let group = ("/P/hosts".to_owned(), (records.clone().into(), 100));
+            fixture.state().data_groups.extend([group]);
+            let driver: bigip_control::blocking::Driver = if tmsh {
+                TmshDriver::new(Connection::tmsh(fixture.clone())).into()
+            } else {
+                RestDriver::new(Connection::exchange(fixture.clone())).into()
+            };
+            let authority = plan.authority().to_owned();
+            let adaptor =
+                Adaptor::open([(authority.as_str(), driver)], Providers::in_memory()).unwrap();
+            let device = adaptor.device(&authority).unwrap();
+            let seen = || {
+                let state = fixture.state();
+                let rules = &state.ltm_policies["/P/routing"]["rulesReference"]["items"];
+                let mut rules: Vec<_> = rules.as_array().unwrap().iter().collect();
+                rules.sort_by_key(|rule| rule["name"].to_string());
+                let rules: Vec<_> = rules.iter().map(|rule| rule["name"].clone()).collect();
+                let group = state.data_groups["/P/hosts"].0.clone();
+                (group, rules, state.virtuals["/P/listener"].clone())
+            };
+            let before = (seen(), dns_names(&fixture));
+            let commit = |id: &str| {
+                let mut tx = device.workload(&plan, Some(id)).unwrap();
+                tx.commit(&call)
+                    .unwrap_or_else(|error| panic!("{case} tmsh {tmsh}: {error}"))
+            };
+            let made = commit("made");
+            assert!(made.is_committed(), "{case} tmsh {tmsh}");
+            assert_ne!((seen(), dns_names(&fixture)), before, "{case} tmsh {tmsh}");
+            assert_eq!(seen().0["blocked.example.net"], "operator");
+            assert!(!commit("again").is_committed(), "{case} tmsh {tmsh}");
+            assert!(made.revert(&call).unwrap().is_committed());
+            assert_eq!((seen(), dns_names(&fixture)), before, "{case} tmsh {tmsh}");
+        }
+    }
 }

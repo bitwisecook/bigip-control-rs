@@ -702,8 +702,8 @@ public class AdaptorTest {
                 tx.set(item, List.of("caption"), "Again");
                 tx.set(pool, ratioPath(WEB1), 3);
                 try (var prepared = tx.prepare()) {
-                    var state = prepared.stop().state();
-                    assert state.equals("stopped") : state;
+                    var status = prepared.stop();
+                    assert status.state().equals("stopped") && status.cause().isPresent() : status;
                     assert ratio(lab, WEB1) == 7 && lab.locks() == 0 : lab.locks();
                 }
             }

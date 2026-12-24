@@ -18,6 +18,7 @@ use std::collections::BTreeMap;
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
+use bigip_planner::{Change, Operation};
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value as Json, json};
 
@@ -359,6 +360,97 @@ pub fn made_draft(unit: &Unit) -> Option<ObjectRef> {
     crate::cycle::cycle_of(&unit.key.kind)?.draft_of(&unit.key)
 }
 
+/// Whether the draft of `made` still has what the run put there, so that no other
+/// writer changed it, or `None` for a draft that is gone. `publish` is the unit that
+/// did not put it into effect.
+///
+/// # Errors
+/// The problem of the read.
+pub fn own_draft(
+    source: &dyn crate::Source,
+    call: &Call,
+    made: &Unit,
+    publish: &Unit,
+) -> Result<Option<bool>, Problem> {
+    let Some(draft) = made_draft(made) else {
+        return Ok(None);
+    };
+    let owner = &made.key;
+    let keys = crate::Read::keys([draft.clone(), owner.clone()]);
+    let view = crate::read_once(call, "draft", source, &keys)?;
+    let found = view.observation(&draft);
+    match found.map(|found| &found.presence) {
+        Some(Presence::Present) => {}
+        Some(Presence::Absent) => return Ok(None),
+        _ => return Ok(Some(false)),
+    }
+    let creates = |op: &Operation| op.target == *owner && matches!(op.change, Change::Create(_));
+    if !publish.operations.iter().any(creates) {
+        let published = view.observation(owner);
+        let same = found
+            .zip(published)
+            .is_some_and(|(a, b)| same_content(a, b));
+        return Ok(Some(same));
+    }
+    let mut written = Unit {
+        key: draft.clone(),
+        joined: vec![],
+        ..publish.clone()
+    };
+    for op in &mut written.operations {
+        op.target = moved(&op.target, owner, &draft);
+    }
+    let removal = Unit {
+        operations: vec![Operation {
+            target: draft,
+            field: None,
+            change: Change::Delete,
+            inverse: Change::Irreversible,
+        }],
+        ..written.clone()
+    };
+    let changed = crate::port::overtaken(source, call, &[written], &[], &[removal])?;
+    Ok(Some(changed.is_empty()))
+}
+
+fn moved(key: &ObjectRef, from: &ObjectRef, to: &ObjectRef) -> ObjectRef {
+    if key == from {
+        return to.clone();
+    }
+    let parent = key.parent.as_deref();
+    ObjectRef {
+        parent: parent.map(|parent| Box::new(moved(parent, from, to))),
+        ..key.clone()
+    }
+}
+
+/// Whether two objects of one kind have equal settings and entries, apart from what
+/// only the device sets.
+fn same_content(a: &Observation, b: &Observation) -> bool {
+    let set = |of: &Observation| -> BTreeMap<Box<str>, FieldState> {
+        let fields = of.fields.iter();
+        fields
+            .filter(|(name, state)| !bigip_planner::parts::is_reported(&of.key.kind, name, state))
+            .map(|(name, state)| (name.clone(), state.clone()))
+            .collect()
+    };
+    let parts = |of: &Observation| -> Vec<Box<str>> { of.parts.keys().cloned().collect() };
+    let alike = |a: &FieldState, b: &FieldState| match (a.value(), b.value()) {
+        (Some(a), Some(b)) => a == b,
+        _ => a == b,
+    };
+    let (left, right) = (set(a), set(b));
+    left.len() == right.len()
+        && left
+            .iter()
+            .all(|(name, state)| right.get(name).is_some_and(|other| alike(state, other)))
+        && parts(a) == parts(b)
+        && a.parts
+            .values()
+            .zip(b.parts.values())
+            .all(|(a, b)| same_content(a, b))
+}
+
 /// The step that points one action of an LTM policy at a WAF policy.
 #[must_use]
 pub fn retarget_step(policy: &ObjectRef, rule: &str, action: &str, waf: &str, tmsh: bool) -> Step {
@@ -487,7 +579,7 @@ impl<X: HttpExchange> AsmCodec<X> {
                 Ok(tasks) => tasks["items"].as_array().into_iter().flatten().any(|t| {
                     t["fullPath"].as_str() == Some(copy) && !crate::codec::asm::is_final(t)
                 }),
-                Err(cause) if cause.class == Class::NotFound => false,
+                Err(cause) if bigip_driver_rest::is_absent(cause) => false,
                 Err(cause) => return in_doubt(cause.clone()),
             };
         if running {
@@ -567,7 +659,7 @@ impl<X: HttpExchange> AsmCodec<X> {
             .driver()
             .send(call, &request, crate::steps::WAF_COPY_DELETE.class)
         {
-            Err(problem) if problem.class != Class::NotFound => Err(problem),
+            Err(problem) if !bigip_driver_rest::is_absent(&problem) => Err(problem),
             _ => Ok(()),
         }
     }

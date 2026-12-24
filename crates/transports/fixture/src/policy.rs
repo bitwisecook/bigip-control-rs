@@ -49,6 +49,29 @@ pub(crate) fn controls(rules: &Value) -> Vec<&'static str> {
         .collect()
 }
 
+/// The profiles that the device derives from the rules: a forward action needs the
+/// HTTP profile too, and a `tcp` condition needs both.
+pub(crate) fn requires(rules: &Value) -> Vec<&'static str> {
+    let rules = rules["items"].as_array().into_iter().flatten();
+    let words: Vec<&String> = rules
+        .flat_map(|rule| ["actionsReference", "conditionsReference"].map(|list| &rule[list]))
+        .filter_map(|list| list["items"].as_array())
+        .flatten()
+        .filter_map(Value::as_object)
+        .flat_map(|item| item.iter().filter(|(_, value)| **value == true))
+        .map(|(word, _)| word)
+        .collect();
+    let tcp = words.iter().any(|word| *word == "tcp");
+    let http = tcp
+        || words
+            .iter()
+            .any(|word| *word == "forward" || word.starts_with("http"));
+    [(http, "http"), (tcp, "tcp")]
+        .into_iter()
+        .filter_map(|(needed, word)| needed.then_some(word))
+        .collect()
+}
+
 /// What the device does at the commit for each virtual server with an LTM policy
 /// that enables a WAF policy: it needs the web security profile, and the profile
 /// `ASM_<policy>` comes and goes with the WAF policy.
@@ -251,12 +274,28 @@ pub(crate) fn listing(name: &str, policy: &Value) -> String {
     let mut text = format!("ltm policy {name} {{\n");
     for field in ["description", "status", "strategy"] {
         if let Some(value) = policy[field].as_str() {
+            // tmsh leaves out the folder that it is in.
+            let value = value.strip_prefix("/Common/").unwrap_or(value);
             let _ = writeln!(text, "    {field} {}", quote(value));
         }
     }
-    text.push_str("    rules {\n");
+    for field in ["controls", "requires"] {
+        let words = policy[field].as_array().into_iter().flatten();
+        let words: Vec<_> = words.filter_map(Value::as_str).collect();
+        if !words.is_empty() {
+            let _ = writeln!(text, "    {field} {{ {} }}", words.join(" "));
+        }
+    }
+    text.push_str("    draft-copy none\n    published-copy none\n");
+    text.push_str("    references {\n        acl-rules none\n        ce-profiles none\n        virtual-servers none\n    }\n");
     let items = |value: &Value| value["items"].as_array().cloned().unwrap_or_default();
-    for rule in items(&policy["rulesReference"]) {
+    let rules = items(&policy["rulesReference"]);
+    if rules.is_empty() {
+        text.push_str("    rules none\n}\n");
+        return text;
+    }
+    text.push_str("    rules {\n");
+    for rule in rules {
         let _ = writeln!(
             text,
             "        {} {{",

@@ -8,7 +8,8 @@ oo::class create ::bigip::adaptor::Run {
     superclass ::bigip::adaptor::Handle
 
     method id {} {return [my Native run_id]}
-    # The status, from the journal: a dictionary with the id, the state and the attempts.
+    # The status, from the journal: a dictionary with the id, the state, the attempts and, if
+    # the run did not commit or is in doubt, the cause.
     method status {} {return [my Native run_status]}
     # Continues the run until it has an outcome or is in doubt.
     method outcome {args} {

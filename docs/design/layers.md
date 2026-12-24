@@ -872,11 +872,11 @@ pub struct Unit {
 }
 
 pub enum Receipt {
-    Rest { transaction: u64, queue: Vec<QueueReceipt>, commit_sent: bool },
+    Rest { transaction: u64, queue: Vec<QueueReceipt>, commit_sent: bool, at: Option<u64> },
     Tmsh { submit_sent: bool },
     Declaration { task: String },
     WafBulk { task: String, sent: bool },
-    Apply { owner: ObjectRef, task: Option<String>, active_before: Option<Revision>, sent: bool },
+    Apply { owner: ObjectRef, task: Option<String>, active_before: Option<Revision>, sent: bool, at: Option<u64> },
     Merge { objects: Vec<ObjectRef>, sent: bool },
     Single { step: usize, sent: bool },
 }
@@ -905,11 +905,30 @@ pub trait Transactions {                  // in the adaptor; execution calls it 
 
 - **A unit** is the atomic group of one device, one path and one principal. The planner makes a change set. `units` divides it into units in the order of the links, as [one object across drivers](#one-object-across-drivers) says, and gives each unit its guarantee. The preview shows each unit, its guarantee and its fence.
 - **An attempt** is one try to commit one unit. The [execution journal](execution-contracts.md#delivery-and-recovery) records the attempt before the driver sends anything, and records each receipt immediately.
-- **A receipt** is what the driver knows. For REST, it is the transaction ID and the receipt of each queued step. For tmsh, it is only if the `submit` line was sent.
+- **A receipt** is what the driver knows. For REST, it is the transaction ID, the receipt of each queued step and the time of the commit. For tmsh, it is only if the `submit` line was sent.
 - **One port.** `Transactions` is the one port between execution and the adaptor. Each native step of a lock, a stage, a validation, a commit, a revocation and a release is in a codec, so execution never names a driver. Its wire form, for a remote worker, is the [authority backend](execution-contracts.md#public-ports).
 - **Private.** `Unit`, `CommitPath` and `Receipt` are private to the adaptor, execution and the journal. The public `Outcome` has the same variants, but its `InDoubt` carries the run and an opaque attempt reference, not the receipt.
 - **An outcome** is the result of a submission or of a resolution. `InDoubt` is a normal outcome, not an error. This is the one outcome model: each result of a worker and each wire form maps to it, as the [execution contract](execution-contracts.md#one-outcome) says.
 - **The winner of the same run.** Two attempts of one run with the same fence can both be in the store, as the [execution contract](execution-contracts.md#delivery-and-recovery) permits. When the fence names an earlier attempt of the same run, the outcome is `Committed` with that attempt, and the later attempt is revoked. `LostRace` is only for a winner of a different run.
+
+#### A REST commit without a reply
+
+`recover` reads the transaction by the ID in the journal, and never sends the commit again.
+
+| The transaction | What `recover` does | Outcome |
+|---|---|---|
+| `COMPLETED` | Reads the fence and the objects | `Committed` |
+| `FAILED` | Reads the fence | `Refused`, or `LostRace` |
+| `STARTED` or `UPDATING`, and its queue has the fence of this attempt | Deletes the transaction, then reads the fence | `NotCommitted` with the proof `revoked`. With the fence, `Committed`. |
+| `STARTED` or `UPDATING`, with another queue | Deletes nothing | `InDoubt` |
+| `VALIDATING`, `COMMITTING` or another state, or no answer | Waits | `InDoubt` |
+| A refusal, because another account made it | Waits | `InDoubt` |
+| Not found, and the service has the path | Reads the fence | With the fence, `Committed`. Without it, `InDoubt` until 420 s after the commit was sent, then `NotCommitted` with the proof `revoked`. |
+
+- **The fence is read last.** A commit can end just before the transaction goes. An absent fence is proof only in a partition that the account sees.
+- **Not found needs time.** A restart of the REST service can hide a commit that still runs. The idle limit of 120 s and the execution limit of 300 s together exclude this. While the service starts, a 404 with the text `URI path … not registered` says nothing about the transaction, the fence or an object, so it is not `Not found`. The text `Public URI path not registered` means the same for a path that every device has, such as `/tm/sys` and `/tm/transaction`. For the path of a module it can also mean that the module is not provisioned. Then the object is not known, and never absent. To a request without a `Content-Type`, the service gives a 404 with an empty body in place of this text, and the path of the request decides in the same way. An empty 404 thus never says that something is absent. A journal without the time of the commit stays in doubt.
+- **The run ends.** After this proof, the run is `not-committed` and removes what its earlier units made before the switch, such as the draft of a policy. It does not make a new attempt. The program can run the change again.
+- **A unit without a fence stays in doubt.** Nothing shows that the open transaction is its own, or that a commit did not end first.
 
 #### Fences
 
@@ -1166,7 +1185,7 @@ The catalogue gives, for each kind, how the adaptor changes it. A kind is in the
   - A revert of a switch to a copy gives traffic back to the object that it used before, and `current` names that object again. The copy stays, without traffic. The fields that the run changed have their earlier values in the original, or get them again before the switch. When a later change has replaced the copy, the revert stops with `bigip.revert.copy`: revert the later run first.
   - For a WAF policy, a copy is the default, so this applies after the first change of an attached policy. A program that repeats a change by the old name gets an empty plan while the values are equal, and the blocker when it asks for a new value. It then uses the name that the blocker gives, which is also the record `current` of the generations.
   - The store and the apply run after admission, in the phase `in place` before the switch, and they have an effect on traffic.
-  - An abort or a `stop` after the store started cannot remove the change. The run records what took effect. Only the inverse, a new store and apply of the old values, undoes it, and that inverse is a candidate until the lab proves it.
+  - An abort or a `stop` after the store started cannot remove the change. The run records what took effect. Only the inverse, a new store and apply of the old values, undoes it, and that inverse is a candidate until the lab proves it. A stage of an estate with the policy `revert` runs that inverse when a participant refuses after the decision, and also when the stage is aborted before the decision. With the policies `hold` and `retry`, the stage names each device that keeps the change, with its objects.
 
 Neither is always right, so the choice is a qualified strategy, with its costs in the preview. A copy changes the native name that the users see. Thus a copy needs:
 
@@ -1296,13 +1315,14 @@ on the caller. The draft closure runs synchronously.
 #### Two phases with a durable decision
 
 1. **Prepare.** Admission records each run ID in the estate journal before preparation sends a change. Participants stage, apply copies, lock and validate the switch in parallel when their sources permit worker threads. The lease of each lock is longer than the expected commit. At most ten devices of a stage prepare at the same time. `Estate::parallel` changes this limit.
-2. **Decision.** When every participant is prepared, the execution journal records the decision `commit`. This record is the commit point of the estate. Before it, any failure aborts every participant, with no effect on traffic.
+2. **Decision.** When every participant is prepared, the execution journal records the decision `commit`. This record is the commit point of the estate. Before it, any failure aborts every participant. This has no effect on traffic, except for a change [in place](#each-kind-in-the-switch). With the policy `revert`, the stage undoes that change after every participant stopped. The stage is not final until each undo has a known result, so `recover()` goes on with an undo in doubt.
 3. **Switch.** After the decision, the coordinator switches each participant in the order of the release. Each switch has a fence, so the coordinator can try it again after `resolve`. A participant in doubt is resolved, never switched again without proof.
 4. **Finish.** Readback, then save and sync on each device, then the release of old copies after the window.
 
 **A participant that refuses after the decision.** Its lock was stolen, or the device changed. The estate is then partly switched. The release policy decides:
 
 - `revert`, the default: the coordinator switches back each participant that committed, the last switch first. The first one that does not go back stops the rest, because a participant can need what an earlier one gives. A switch back is cheap, because the old objects are still on each device.
+  - A participant that did not switch can have a change [in place](#each-kind-in-the-switch) from before its switch. The coordinator undoes it first, with the same inverse as for a run that committed: the last participant first, and the last unit first. This includes the participants after the one that refused.
 - `hold`: the coordinator keeps the switched participants and reports the others for a decision.
 - `retry`: the coordinator prepares the refused participant again and switches it.
 

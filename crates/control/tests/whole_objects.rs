@@ -12,7 +12,7 @@ use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, ObjectRef, Read};
 use bigip_object::{FieldState, Presence, Value};
-use bigip_transport_fixture::{Device as Fixture, gtm};
+use bigip_transport_fixture::Device as Fixture;
 use serde_json::json;
 
 fn device(fixture: &Fixture, driver: &str) -> Device {
@@ -46,10 +46,27 @@ fn seen(device: &Device, key: &ObjectRef) -> Option<BTreeMap<String, Fields>> {
     }
     let all = [object].into_iter().chain(object.parts.values());
     let fields = all.map(|one| {
-        let fields = one.fields.iter().map(|(n, s)| (n.to_string(), known(s)));
+        // The parts have what is in a subcollection, in no order.
+        let own = one.fields.iter();
+        let own = own.filter(|(n, _)| !n.ends_with("Reference") && &***n != "profiles");
+        let fields = own.map(|(n, s)| (n.to_string(), known(s)));
         (one.key.to_string(), fields.collect())
     });
     Some(fields.collect())
+}
+
+/// Checks that each value from before is there again.
+fn same(before: &BTreeMap<String, Fields>, after: &BTreeMap<String, Fields>, what: &str) {
+    for (part, fields) in before {
+        for (field, state) in fields {
+            assert_eq!(
+                after[part].get(field),
+                Some(state),
+                "{what}: {part} {field}"
+            );
+        }
+    }
+    assert_eq!(after.len(), before.len(), "{what}");
 }
 
 fn goes_and_comes_back(fixture: &Fixture, driver: &str, kind: &str, name: &str, parts: usize) {
@@ -69,17 +86,7 @@ fn goes_and_comes_back(fixture: &Fixture, driver: &str, kind: &str, name: &str, 
     let removed = tx.commit(&call).unwrap();
     assert_eq!(seen(&device, &key), None, "{what}");
     assert!(removed.revert(&call).unwrap().is_committed(), "{what}");
-    let after = seen(&device, &key).unwrap();
-    for (part, fields) in &before {
-        for (field, state) in fields {
-            assert_eq!(
-                after[part].get(field),
-                Some(state),
-                "{what}: {part} {field}"
-            );
-        }
-    }
-    assert_eq!(after.len(), before.len(), "{what}");
+    same(&before, &seen(&device, &key).unwrap(), &what);
 }
 
 #[test]
@@ -98,22 +105,10 @@ fn a_virtual_server_comes_back_with_its_profiles() {
         fixture.add_listener("/P/plain", "192.0.2.9:80");
         goes_and_comes_back(&fixture, driver, "ltm/virtual", "/P/plain", 1);
 
-        // The lab has not tested the create with a policy, so no revert is
-        // promised.
         fixture.add_listener("/P/web", "192.0.2.10:80");
+        fixture.add_ltm_policy("/P/routes", &[]);
         fixture.protect_virtual("/P/web", "/P/routes");
-        let mut tx = device(&fixture, driver).transaction(None);
-        tx.delete(&ObjectRef::new("ltm/virtual", "/P/web"));
-        tx.load(&Call::new()).unwrap();
-        let preview = tx.preview();
-        assert_eq!(preview.blockers, [], "{driver}");
-        let [why] = &preview.irreversible[..] else {
-            panic!("{driver}: {:?}", preview.irreversible)
-        };
-        assert!(
-            why.message.contains("add-part of ltm/virtual/policies"),
-            "{why:?}"
-        );
+        goes_and_comes_back(&fixture, driver, "ltm/virtual", "/P/web", 4);
     }
 }
 
@@ -166,6 +161,61 @@ fn the_revert_of_a_create_stops_for_a_part_of_another_writer() {
     }
 }
 
+/// A profile of the lab as a GET gives it, and the persistence of a virtual server.
+#[test]
+fn the_lists_and_blocks_of_rest_come_back() {
+    let mut http: serde_json::Value =
+        serde_json::from_str(include_str!("data/http-profile.json")).unwrap();
+    let plain = http.clone();
+    http["fallbackHost"] = json!("http://fallback.example.test");
+    http["fallbackStatusCodes"] = json!(["500", "503-504"]);
+    http["responseHeadersPermitted"] = json!(["Server"]);
+    http["encryptCookies"] = json!(["one", "two"]);
+    http["explicitProxy"]["dnsResolver"] = json!("/P/res");
+    http["explicitProxy"]["hostNames"] = json!(["a.example.test", "b.example.test"]);
+    let call = Call::new();
+    for (name, fields) in [("/P/plain", &plain), ("/P/full", &http)] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let kind = "ltm/profile/http";
+        fixture.add_object(kind, name, fields);
+        goes_and_comes_back(&fixture, "rest", kind, name, 0);
+        let state = fixture.state();
+        let back = &state.gtm[kind][name];
+        for (field, value) in fields.as_object().unwrap() {
+            if field.ends_with("Reference") || field == "appService" {
+                continue;
+            }
+            // REST leaves out a text without a value.
+            if value != "none" || back.get(field).is_some() {
+                assert_eq!(back.get(field), Some(value), "{name}: {field}");
+            }
+        }
+    }
+
+    let fixture = Fixture::with_pool("/P/shop", &[]);
+    fixture.add_listener("/P/web", "192.0.2.10:80");
+    let persist = json!([{"name": "cookie", "partition": "Common", "tmDefault": "yes",
+        "nameReference": {"link": "https://device/x"}}]);
+    let mut state = fixture.state();
+    let fields = state.virtual_fields.entry("/P/web".into()).or_default();
+    fields.insert("persist".into(), persist);
+    drop(state);
+    let device = device(&fixture, "rest");
+    let mut tx = device.transaction(None);
+    tx.delete(&ObjectRef::new("ltm/virtual", "/P/web"));
+    assert!(
+        tx.commit(&call)
+            .unwrap()
+            .revert(&call)
+            .unwrap()
+            .is_committed()
+    );
+    assert_eq!(
+        fixture.state().virtual_fields["/P/web"]["persist"],
+        json!([{"name": "cookie", "partition": "Common", "tmDefault": "yes"}])
+    );
+}
+
 /// What the preview says of the delete of an object. If it promises a way back,
 /// the object goes and comes back.
 fn promise(device: &Device, key: &ObjectRef) -> String {
@@ -180,11 +230,11 @@ fn promise(device: &Device, key: &ObjectRef) -> String {
     if let Some(why) = preview.irreversible.first() {
         return why.message.clone();
     }
-    let before = seen(device, key).unwrap().len();
+    let before = seen(device, key).unwrap();
     let removed = tx.commit(&call).unwrap();
     assert_eq!(seen(device, key), None);
     assert!(removed.revert(&call).unwrap().is_committed());
-    assert_eq!(seen(device, key).unwrap().len(), before);
+    same(&before, &seen(device, key).unwrap(), &key.to_string());
     "comes back".into()
 }
 
@@ -193,7 +243,41 @@ fn promise(device: &Device, key: &ObjectRef) -> String {
 #[test]
 fn a_delete_promises_only_what_the_public_records_allow() {
     let entry = json!([{"name": "rsa", "cert": "/P/a.crt", "key": "/P/a.key"}]);
+    let client = |more: serde_json::Value| {
+        let mut fields = json!({"appService": "none", "inheritCertkeychain": "true",
+            "inheritCaCertkeychain": "true", "proxyCaCert": "none", "proxyCaKey": "none",
+            "tmOptions": "{ dont-insert-empty-fragments no-tlsv1.3 }",
+            "certExtensionIncludes": ["basic-constraints", "subject-alternative-name"],
+            "helloExtensionIncludes": []});
+        let more = more.as_object().unwrap().clone();
+        fields.as_object_mut().unwrap().extend(more);
+        fields
+    };
+    let ssl = "ltm/profile/client-ssl";
     let objects = [
+        (ssl, "/P/default", client(json!({}))),
+        (ssl, "/P/none", client(json!({"tmOptions": "none"}))),
+        (
+            ssl,
+            "/P/empty",
+            client(json!({"certExtensionIncludes": []})),
+        ),
+        (
+            ssl,
+            "/P/hello",
+            client(json!({"helloExtensionIncludes": ["one"]})),
+        ),
+        (
+            ssl,
+            "/P/owned",
+            client(json!({"appService": "/P/app.app/app"})),
+        ),
+        (
+            "ltm/profile/server-ssl",
+            "/P/own",
+            json!({"appService": "none", "tmOptions": "none",
+                "c3dCertExtensionIncludes": ["basic-constraints", "key-usage"]}),
+        ),
         ("ltm/node", "/P/own", json!({"address": "192.0.2.7"})),
         (
             "ltm/profile/client-ssl",
@@ -206,10 +290,17 @@ fn a_delete_promises_only_what_the_public_records_allow() {
             json!({"inheritCertkeychain": "false", "certKeyChain": entry}),
         ),
         ("ltm/profile/http", "/P/own", json!({})),
+        (
+            "ltm/profile/http",
+            "/P/quote",
+            json!({"explicitProxy": {"badRequestMessage": "say \"no\""}}),
+        ),
         ("gtm/pool/a", "/P/own", json!({})),
         ("gtm/wideip/a", "/P/own", json!({})),
     ];
     let (back, none) = ("comes back", "no capability record for delete");
+    let owned = "belongs to application service /P/app.app/app";
+    let quote = "BIG-IP does not keep a double quote";
     let part = "no capability record for add-part of ltm/profile/client-ssl";
     for (kind, name, rest, tmsh) in [
         ("ltm/pool", "/P/shop", back, Some(back)),
@@ -217,6 +308,14 @@ fn a_delete_promises_only_what_the_public_records_allow() {
         ("ltm/node", "/P/own", back, Some(back)),
         ("ltm/profile/client-ssl", "/P/own", back, Some(back)),
         ("ltm/profile/client-ssl", "/P/entry", part, Some(part)),
+        (ssl, "/P/default", back, Some(back)),
+        (ssl, "/P/none", back, Some(back)),
+        (ssl, "/P/empty", back, Some(back)),
+        (ssl, "/P/hello", "a create cannot give back", None),
+        (ssl, "/P/owned", owned, Some(owned)),
+        ("ltm/profile/server-ssl", "/P/own", back, None),
+        // The commit of the revert would refuse the quote.
+        ("ltm/profile/http", "/P/quote", quote, None),
         // The fixture has no tmsh for these.
         ("ltm/profile/http", "/P/own", back, None),
         ("gtm/pool/a", "/P/own", none, None),
@@ -232,14 +331,135 @@ fn a_delete_promises_only_what_the_public_records_allow() {
             let mut state = fixture.state();
             let groups = [("/P/own".to_owned(), ([].into(), 5))];
             state.data_groups = groups.into();
-            for (kind, name, fields) in &objects {
-                let object = gtm::object(kind, name, 100, fields);
-                let all = state.gtm.entry((*kind).into()).or_default();
-                all.insert((*name).into(), object);
-            }
             drop(state);
+            for (kind, name, fields) in &objects {
+                fixture.add_object(kind, name, fields);
+            }
             let found = promise(&device(&fixture, driver), &ObjectRef::new(kind, name));
             assert!(found.contains(expected), "{kind} over {driver}: {found}");
         }
+    }
+}
+
+/// REST writes `/Common/none` for a node or a member without a monitor. A create
+/// without the field takes `default`, which is another setting.
+#[test]
+fn no_monitor_on_a_node_or_a_member_comes_back() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[("/P/a:80", 1), ("/P/b:80", 1)]);
+        fixture.add_object(
+            "ltm/node",
+            "/P/none",
+            &json!({"address": "192.0.2.7", "monitor": "none"}),
+        );
+        fixture.add_object("ltm/node", "/P/own", &json!({"address": "192.0.2.8"}));
+        {
+            let mut state = fixture.state();
+            let members = &mut state.pools.get_mut("/P/shop").unwrap().members;
+            for (name, monitor) in [("/P/a:80", "/Common/none"), ("/P/b:80", "default")] {
+                let other = &mut members.get_mut(name).unwrap().other;
+                other.insert("monitor".into(), json!(monitor));
+            }
+        }
+        let device = device(&fixture, driver);
+        let pool = ObjectRef::new("ltm/pool", "/P/shop");
+        let node = |name| ObjectRef::new("ltm/node", name);
+        let member = |name| pool.clone().part("ltm/pool/members", name);
+        let shown = |key: &ObjectRef| {
+            let state = fixture.state();
+            let name = key.name.as_deref().unwrap();
+            let object = match &key.parent {
+                Some(_) => json!(state.pools["/P/shop"].members[name].other),
+                None => state.gtm["ltm/node"][name].clone(),
+            };
+            object["monitor"].as_str().unwrap_or("absent").to_owned()
+        };
+        for key in [node("/P/none"), member("/P/a:80")] {
+            let mut tx = device.transaction(None);
+            tx.delete(&key);
+            let removed = tx.commit(&call).unwrap();
+            assert!(removed.revert(&call).unwrap().is_committed());
+            assert_eq!(shown(&key), "/Common/none", "{driver}: {key}");
+        }
+        for key in [node("/P/new"), member("/P/c:80")] {
+            let mut tx = device.transaction(None);
+            let fields = [("address", "192.0.2.9"), ("monitor", "none")];
+            tx.add(&key, fields.map(|(n, v)| (n.to_owned(), v.into())));
+            let created = tx.commit(&call).unwrap();
+            assert_eq!(shown(&key), "/Common/none", "{driver}: {key}");
+            assert!(created.revert(&call).unwrap().is_committed());
+            assert_eq!(seen(&device, &key), None, "{driver}: {key}");
+        }
+        // No public record has a change of a node over tmsh.
+        let changed = [member("/P/b:80"), node("/P/own")];
+        for key in changed
+            .into_iter()
+            .take(if driver == "rest" { 2 } else { 1 })
+        {
+            let set = |monitor: &str| {
+                let mut tx = device.transaction(None);
+                tx.set(&key, &["monitor"], monitor.into());
+                tx.load(&call).unwrap();
+                tx
+            };
+            assert!(set("default").preview().units.is_empty(), "{driver}: {key}");
+            let cleared = set("none").commit(&call).unwrap();
+            assert_eq!(shown(&key), "/Common/none", "{driver}: {key}");
+            assert!(set("none").preview().units.is_empty(), "{driver}: {key}");
+            assert!(cleared.revert(&call).unwrap().is_committed());
+            assert_eq!(shown(&key), "default", "{driver}: {key}");
+        }
+    }
+}
+
+/// BIG-IP takes the options of an SSL profile as a list, gives them as one text,
+/// and sorts them.
+#[test]
+fn a_list_of_a_profile_is_the_same_in_another_order_and_goes_back() {
+    let call = Call::new();
+    for (kind, field, rest, listed) in [
+        (
+            "ltm/profile/client-ssl",
+            "options",
+            "tmOptions",
+            "{ no-ssl no-tlsv1 }",
+        ),
+        (
+            "ltm/profile/server-ssl",
+            "options",
+            "tmOptions",
+            "{ no-ssl no-tlsv1 }",
+        ),
+        ("ltm/profile/http", "encrypt-cookies", "encryptCookies", ""),
+    ] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let device = device(&fixture, "rest");
+        let key = ObjectRef::new(kind, "/P/one");
+        let list = |names: &[&str]| Value::List(names.iter().map(|n| Value::from(*n)).collect());
+        let mut tx = device.transaction(None);
+        tx.add(&key, [(field.to_owned(), list(&["no-tlsv1", "no-ssl"]))]);
+        let made = tx.commit(&call).unwrap();
+        assert!(made.is_committed(), "{kind}");
+
+        let set = |value: Value| {
+            let mut tx = device.transaction(None);
+            tx.set(&key, &[field], value);
+            tx.load(&call).unwrap();
+            tx
+        };
+        let again = set(list(&["no-ssl", "no-tlsv1"])).preview();
+        assert_eq!(again.blockers, [], "{kind}");
+        assert_eq!(again.units.len(), 0, "{kind}");
+        if !listed.is_empty() {
+            assert_eq!(set(listed.into()).preview().units.len(), 0, "{kind}");
+            let changed = set(list(&["no-tlsv1.3"])).commit(&call).unwrap();
+            let stored = || fixture.state().gtm[kind]["/P/one"][rest].clone();
+            assert_eq!(stored(), "{ no-tlsv1.3 }", "{kind}");
+            assert!(changed.revert(&call).unwrap().is_committed(), "{kind}");
+            assert_eq!(stored(), listed, "{kind}");
+        }
+        assert!(made.revert(&call).unwrap().is_committed(), "{kind}");
+        assert!(fixture.state().gtm[kind].is_empty(), "{kind}");
     }
 }

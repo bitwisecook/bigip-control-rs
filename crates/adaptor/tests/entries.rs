@@ -432,6 +432,19 @@ gtm wideip a P/www.example.net {
     let again = plan(&seen, &edits);
     assert_eq!((again.blockers, again.operations), (vec![], vec![]));
 
+    // A wide IP without that pool lists an empty text, which no create takes.
+    let without = LISTED.replace("last-resort-pool a P/last", "last-resort-pool \"\"");
+    let delete = [Edit::Delete { key: name.clone() }];
+    let plan_of = |text: &str| plan(&baselines_of(text, &delete), &delete);
+    for (text, pool) in [(LISTED, Some(Value::from("a /P/last"))), (&without, None)] {
+        let gone = plan_of(text);
+        assert_eq!((gone.blockers, gone.irreversible), (vec![], vec![]));
+        let Change::Create(back) = &gone.operations[0].inverse else {
+            panic!("{:?}", gone.operations)
+        };
+        assert_eq!(back.get("last-resort-pool"), pool.as_ref());
+    }
+
     // The inverse of the creates, the last one first.
     let undo: Vec<_> = edits
         .iter()

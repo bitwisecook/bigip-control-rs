@@ -609,6 +609,12 @@ facts = { class = "refused", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.commit.lost"
+facts = { class = "unavailable", advice = "after-delay", template = "the commit did not take effect, and its transaction is gone" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.commit.pending"
 facts = { class = "unavailable", advice = "after-delay", template = "" }
 
@@ -1139,6 +1145,12 @@ part = "errors"
 record = "code"
 id = "bigip.preview.incomplete-baseline"
 facts = { class = "stale", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.inherited"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

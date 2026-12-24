@@ -724,6 +724,7 @@ impl Device {
             typed_intent,
             creation_claims,
             claimed: vec![],
+            facts: bigip_adaptor::Facts::default(),
             audit: stored["audit"]
                 .as_str()
                 .and_then(AuditPolicy::parse)
@@ -1770,6 +1771,7 @@ impl Device {
             creation_claims: None,
             owner: None,
             claimed: vec![],
+            facts: bigip_adaptor::Facts::default(),
             audit: AuditPolicy::OnRecovery,
         }
     }
@@ -2210,6 +2212,8 @@ pub struct Transaction {
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
     claimed: Vec<Problem>,
+    /// What the last load read for the preview besides the baseline.
+    facts: bigip_adaptor::Facts,
 }
 
 /// The hold limit of a prepared transaction when the program sets none.
@@ -2491,6 +2495,11 @@ impl Transaction {
                 .map(|record| record.token);
             }
         }
+        let appliance = self.device.adaptor.appliance(&self.device.authority)?;
+        self.facts = bigip_adaptor::Facts::default();
+        if let Some(baseline) = &self.baseline {
+            self.facts = appliance.facts(call, baseline, &self.preview());
+        }
         self.read_claims()
     }
 
@@ -2513,7 +2522,7 @@ impl Transaction {
         let preview = match self.device.adaptor.appliance(&self.device.authority) {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
                 Ok(baseline) => {
-                    let mut preview = appliance.preview(&baseline, &self.edits);
+                    let mut preview = appliance.preview_on(&baseline, &self.edits, &self.facts);
                     preview.blockers.extend(self.claimed.iter().cloned());
                     if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
                         let units = preview.units_for_execution();
@@ -2866,10 +2875,17 @@ pub struct RunStatus {
     pub state: String,
     /// The number of attempts.
     pub attempts: usize,
+    /// Why the run did not commit or is in doubt. `None` for a commit and for
+    /// a run that has not ended.
+    pub cause: Option<Problem>,
 }
 
 impl From<RunRecord> for RunStatus {
     fn from(record: RunRecord) -> Self {
+        let cause = match record.state {
+            RunState::Admitted | RunState::Prepared => None,
+            _ => problem_of(&record),
+        };
         let state = serde_json::to_value(record.state)
             .ok()
             .and_then(|v| v.as_str().map(str::to_owned))
@@ -2878,6 +2894,7 @@ impl From<RunRecord> for RunStatus {
             id: record.id,
             state,
             attempts: record.attempts.len(),
+            cause,
         }
     }
 }
@@ -3093,6 +3110,19 @@ impl CommitOutcome {
         self.inverse_draft()?.commit(call)
     }
 
+    /// The owner of the units that a run committed before it ended without its
+    /// switch, so that the coordinator of a stage can revert them.
+    fn before_switch(run: Run) -> Self {
+        Self {
+            run,
+            committed: true,
+            attempt: None,
+            irreversible: Irreversible::Refuse,
+            ordered: false,
+            audit: None,
+        }
+    }
+
     /// Builds the inverse without qualifying, admitting, or driving a run.
     ///
     /// The request ID is stable for the source run. A coordinator must review
@@ -3104,7 +3134,8 @@ impl CommitOutcome {
             .run
             .adaptor
             .with_executor(&self.run.authority, |e| Ok(e.status(&self.run.id)?))?;
-        if record.state != RunState::Committed {
+        let switched = record.state == RunState::Committed;
+        if !switched && (!record.state.is_final() || record.done == 0) {
             return Err(Problem::new(
                 Class::Invalid,
                 "bigip.revert.not-owned",
@@ -3115,8 +3146,8 @@ impl CommitOutcome {
         // Every unit up to the last committed one, the last first. A unit
         // of an apply cycle that only applies has no operations: the plan of
         // the inverse edits makes its own apply.
-        let committed = record.units.get(..=record.done).unwrap_or_default();
-        if committed.is_empty() {
+        let units = record.in_effect()?;
+        if units.is_empty() {
             return Err(Problem::new(
                 Class::Integrity,
                 "bigip.revert.unit",
@@ -3129,10 +3160,6 @@ impl CommitOutcome {
         tx.irreversible = self.irreversible;
         tx.ordered = self.ordered;
         tx.owner = record.owner;
-        let units = committed
-            .iter()
-            .map(Unit::from_json)
-            .collect::<Result<Vec<_>, _>>()?;
         let stages = units.iter().flat_map(Unit::each);
         let copies: Vec<_> = stages.filter_map(bigip_adaptor::copy::staged).collect();
         for unit in units.iter().rev() {
@@ -3166,7 +3193,8 @@ impl CommitOutcome {
             tx.push(Edit::SwitchBack { key, copy });
         }
         // The revert of a switch back gives traffic to the copy again.
-        for edit in record.edits.iter().filter_map(bigip_execution::json_edit) {
+        let edits = record.edits.iter().filter(|_| switched);
+        for edit in edits.filter_map(bigip_execution::json_edit) {
             if let Edit::SwitchBack { key, copy } = edit {
                 tx.push(Edit::SwitchBack {
                     key: copy,

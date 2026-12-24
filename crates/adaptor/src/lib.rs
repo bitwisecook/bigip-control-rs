@@ -96,7 +96,7 @@ pub(crate) const EXISTS_ID: &str = "01020066";
 /// The native message ID of a refusal because an object is missing.
 pub(crate) const MISSING_ID: &str = "01020036";
 
-pub use appliance::{Appliance, Capability, Writes};
+pub use appliance::{Appliance, Capability, Facts, Writes};
 pub use codec::dns::corrected_default;
 pub use codec::listener::has_no_fixed_default;
 pub use preview::{CreationClaims, NewEntry, Preview, UnitPreview, stored_digest};
@@ -723,6 +723,9 @@ fn observe(
             }
             Form::Links(_) if input.lists.contains_key(name) => links(field, &input.lists[name]),
             _ => match input.words.get(name) {
+                Some(text) if codec::blocks::keeps_none(&input.kind, name, text) => {
+                    FieldState::explicit(Value::from(&**text))
+                }
                 Some(text) => state_of(field, text),
                 // A part such as a pool member is named after its node.
                 None if known.named_after.as_deref() == Some(name) => named(field, input),

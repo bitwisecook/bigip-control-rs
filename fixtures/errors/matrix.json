@@ -47,14 +47,14 @@
       "recovered": {
         "result": {
           "class": "unavailable",
-          "code": "bigip.commit.unknown",
-          "delivery": "maybe-delivered",
-          "kind": "in-doubt",
-          "retry": "inspect-attempt",
+          "code": "bigip.commit.lost",
+          "delivery": "not-sent",
+          "kind": "error",
+          "retry": "after-delay",
           "retry_class": null,
-          "retryable": false
+          "retryable": true
         },
-        "state": "in-doubt"
+        "state": "not-committed"
       },
       "result": {
         "class": "unavailable",
@@ -171,14 +171,14 @@
       "recovered": {
         "result": {
           "class": "unavailable",
-          "code": "bigip.commit.unknown",
-          "delivery": "maybe-delivered",
-          "kind": "in-doubt",
-          "retry": "inspect-attempt",
+          "code": "bigip.commit.lost",
+          "delivery": "not-sent",
+          "kind": "error",
+          "retry": "after-delay",
           "retry_class": null,
-          "retryable": false
+          "retryable": true
         },
-        "state": "in-doubt"
+        "state": "not-committed"
       },
       "result": {
         "class": "unavailable",
@@ -237,14 +237,14 @@
       "recovered": {
         "result": {
           "class": "unavailable",
-          "code": "bigip.commit.unknown",
-          "delivery": "maybe-delivered",
-          "kind": "in-doubt",
-          "retry": "inspect-attempt",
+          "code": "bigip.commit.lost",
+          "delivery": "not-sent",
+          "kind": "error",
+          "retry": "after-delay",
           "retry_class": null,
-          "retryable": false
+          "retryable": true
         },
-        "state": "in-doubt"
+        "state": "not-committed"
       },
       "result": {
         "class": "unavailable",
@@ -505,14 +505,14 @@
       "recovered": {
         "result": {
           "class": "unavailable",
-          "code": "bigip.commit.unknown",
-          "delivery": "maybe-delivered",
-          "kind": "in-doubt",
-          "retry": "inspect-attempt",
+          "code": "bigip.commit.lost",
+          "delivery": "not-sent",
+          "kind": "error",
+          "retry": "after-delay",
           "retry_class": null,
-          "retryable": false
+          "retryable": true
         },
-        "state": "in-doubt"
+        "state": "not-committed"
       },
       "result": {
         "class": "unavailable",
@@ -629,14 +629,14 @@
       "recovered": {
         "result": {
           "class": "unavailable",
-          "code": "bigip.commit.unknown",
-          "delivery": "maybe-delivered",
-          "kind": "in-doubt",
-          "retry": "inspect-attempt",
+          "code": "bigip.commit.lost",
+          "delivery": "not-sent",
+          "kind": "error",
+          "retry": "after-delay",
           "retry_class": null,
-          "retryable": false
+          "retryable": true
         },
-        "state": "in-doubt"
+        "state": "not-committed"
       },
       "result": {
         "class": "unavailable",
@@ -695,14 +695,14 @@
       "recovered": {
         "result": {
           "class": "unavailable",
-          "code": "bigip.commit.unknown",
-          "delivery": "maybe-delivered",
-          "kind": "in-doubt",
-          "retry": "inspect-attempt",
+          "code": "bigip.commit.lost",
+          "delivery": "not-sent",
+          "kind": "error",
+          "retry": "after-delay",
           "retry_class": null,
-          "retryable": false
+          "retryable": true
         },
-        "state": "in-doubt"
+        "state": "not-committed"
       },
       "result": {
         "class": "unavailable",

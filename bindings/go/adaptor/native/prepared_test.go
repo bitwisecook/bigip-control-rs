@@ -87,7 +87,7 @@ func TestAPreparedTransactionSwitchesOnCommitOrStops(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if stopped.State != "stopped" || ratio(t, lab, web1) != 7 || lab.Locks() != 0 {
+	if stopped.State != "stopped" || stopped.Cause == nil || ratio(t, lab, web1) != 7 || lab.Locks() != 0 {
 		t.Fatalf("after stop: status %+v, ratio %d, locks %d", stopped, ratio(t, lab, web1), lab.Locks())
 	}
 	if prepared.Close() != nil || prepared.Run() != nil || prepared.Preview() != nil {

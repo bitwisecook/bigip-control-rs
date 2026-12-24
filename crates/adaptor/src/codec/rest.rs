@@ -11,6 +11,7 @@
 //! change.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -49,7 +50,7 @@ use crate::port::{
     Transactions, Unit, commit_error, expect, fence_name, next_check, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
-use bigip_driver_rest::{is_no_kind, proves_absence};
+use bigip_driver_rest::{is_absent, is_no_kind, proves_absence};
 use bigip_planner::baseline::first_contact as bootstrap;
 use bigip_planner::baseline::onboarding as onboarding_plan;
 
@@ -65,6 +66,19 @@ pub const OBJECT_ROUTE: &str = "route:rest-object:1";
 pub const MEMBER_ROUTE: &str = "route:ltm-pool-member:1";
 /// The message ID of "already exists".
 const EXISTS: &str = crate::EXISTS_ID;
+
+/// The time after the send of a commit when no transaction can still take
+/// effect: the idle limit of 120 s and then the execution limit of 300 s.
+const TRANSACTION_LIFE: Duration = Duration::from_secs(420);
+
+fn possibly_delivered() -> Problem {
+    Problem::new(
+        Class::Unavailable,
+        "bigip.commit.unknown",
+        "the commit was possibly delivered",
+    )
+    .delivered(Delivery::MaybeDelivered)
+}
 
 /// The REST codec over one exchange.
 #[derive(Debug)]
@@ -223,7 +237,9 @@ impl<E: HttpExchange> RestCodec<E> {
         }
         let reply = match self.driver.get(call, &Self::fence_path(unit)) {
             Ok(reply) => reply,
-            Err(problem) if problem.class == Class::NotFound => return Ok(None),
+            Err(problem) if is_absent(&problem) => {
+                return Ok(None);
+            }
             Err(problem) => return Err(problem),
         };
         let records = reply["records"].as_array().into_iter().flatten();
@@ -262,6 +278,7 @@ impl<E: HttpExchange> RestCodec<E> {
     }
 
     /// The outcome from the fence, after a commit whose result is not known.
+    /// Without a fence it is `absent`.
     fn by_fence(
         &self,
         call: &Call,
@@ -269,7 +286,7 @@ impl<E: HttpExchange> RestCodec<E> {
         run: &str,
         attempt: &str,
         receipt: Option<Receipt>,
-        cause: Problem,
+        absent: Outcome,
     ) -> Outcome {
         match self.read_fence_generation(call, unit) {
             Ok(Some((winner, winner_run, generation)))
@@ -284,11 +301,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 )
             }
             Ok(Some((winner, ..))) => Outcome::LostRace { winner },
-            Ok(None) => Outcome::InDoubt {
-                receipt,
-                next_check: next_check(),
-                cause,
-            },
+            Ok(None) => absent,
             Err(problem) => Outcome::InDoubt {
                 next_check: next_check(),
                 receipt,
@@ -438,7 +451,7 @@ pub(super) fn sees_partition<E: HttpExchange>(
     );
     match driver.get(call, &path) {
         Ok(_) => Ok(true),
-        Err(problem) if matches!(problem.class, Class::NotFound | Class::Denied) => Ok(false),
+        Err(problem) if is_absent(&problem) || problem.class == Class::Denied => Ok(false),
         Err(problem) => Err(problem),
     }
 }
@@ -455,7 +468,7 @@ pub(super) fn folder_owner<E: HttpExchange>(
             .as_str()
             .filter(|owner| !matches!(*owner, "" | "none"))
             .map(Into::into)),
-        Err(problem) if problem.class == Class::NotFound => Ok(None),
+        Err(problem) if is_absent(&problem) => Ok(None),
         Err(problem) => Err(problem),
     }
 }
@@ -1451,7 +1464,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 .flatten()
                 .filter_map(|r| r["data"].as_str().map(str::to_owned))
                 .collect()),
-            Err(problem) if problem.class == Class::NotFound => Ok(vec![]),
+            Err(problem) if is_absent(&problem) => Ok(vec![]),
             Err(problem) => Err(problem),
         }
     }
@@ -1487,7 +1500,7 @@ impl<E: HttpExchange> RestCodec<E> {
             ),
         ) {
             Ok(_) => Ok(true),
-            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) if is_absent(&problem) => Ok(false),
             Err(problem) => Err(problem),
         }
     }
@@ -1539,6 +1552,7 @@ impl<E: HttpExchange> RestCodec<E> {
             transaction,
             queue: Vec::new(),
             commit_sent: false,
+            at: None,
         };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             let _ = self.driver.discard(call, transaction);
@@ -1575,6 +1589,7 @@ impl<E: HttpExchange> RestCodec<E> {
             transaction,
             queue,
             commit_sent: true,
+            at: Some(crate::port::epoch_now()),
         };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             let _ = self.driver.discard(call, transaction);
@@ -1601,7 +1616,12 @@ impl<E: HttpExchange> RestCodec<E> {
                         unit.fence_form() != Fence::None && t.contains(unit.fence_form().id())
                     }) =>
             {
-                self.by_fence(call, unit, run, attempt, Some(receipt), cause)
+                let absent = Outcome::InDoubt {
+                    next_check: next_check(),
+                    receipt: Some(receipt.clone()),
+                    cause,
+                };
+                self.by_fence(call, unit, run, attempt, Some(receipt), absent)
             }
             Err(cause) if cause.delivery == Delivery::MaybeDelivered => Outcome::InDoubt {
                 next_check: next_check(),
@@ -1643,6 +1663,94 @@ impl<E: HttpExchange> RestCodec<E> {
             .delivered(Delivery::MaybeDelivered)),
             Err(cause) => Err(cause),
         }
+    }
+
+    /// Whether the queue of a transaction holds the fence of this attempt.
+    fn queued_here(
+        &self,
+        call: &Call,
+        transaction: u64,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+    ) -> Result<bool, Problem> {
+        let form = unit.fence_form();
+        let ours = |command: &Json| match form {
+            Fence::None => false,
+            Fence::Group(name) => {
+                let body = &command["body"];
+                body["name"] == name && body["records"][0]["name"] == attempt
+            }
+            Fence::Record { .. } => command["uri"]
+                .as_str()
+                .is_some_and(|uri| uri.contains(&crate::port::fence_record_data(attempt, run))),
+        };
+        Ok(self.driver.commands(call, transaction)?.iter().any(ours))
+    }
+
+    /// Settles a commit that the device possibly never received. It never
+    /// sends the commit again.
+    ///
+    /// An open transaction of this attempt is deleted, so it cannot commit any
+    /// more. One that is not found settles only after [`TRANSACTION_LIFE`]:
+    /// before that, a restart of the service can hide a commit that still
+    /// runs. In both cases the fence is read last, because a
+    /// commit can end just before the transaction goes.
+    fn settle_unreceived(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+        open: Option<u64>,
+    ) -> Outcome {
+        let doubt = |cause| Outcome::InDoubt {
+            next_check: next_check(),
+            receipt: receipt.cloned(),
+            cause,
+        };
+        let mut deleted = false;
+        if let Some(transaction) = open {
+            let ours = self.queued_here(call, transaction, unit, run, attempt);
+            match ours.and_then(|ours| {
+                if ours {
+                    self.driver.discard(call, transaction)?;
+                }
+                Ok(ours)
+            }) {
+                Ok(true) => deleted = true,
+                Ok(false) => return doubt(possibly_delivered()),
+                Err(cause) if is_absent(&cause) => {}
+                Err(cause) => return doubt(cause),
+            }
+        }
+        let expired = match receipt {
+            Some(Receipt::Rest { at: Some(at), .. }) => {
+                crate::port::epoch_now() >= at.saturating_add(TRANSACTION_LIFE.as_secs())
+            }
+            _ => false,
+        };
+        // In a partition that the account does not see, a fence reads as absent.
+        let settles = unit.fence_form() != Fence::None
+            && (deleted || expired)
+            && match sees_partition(&self.driver, call, unit.partition()) {
+                Ok(seen) => seen,
+                Err(cause) => return doubt(cause),
+            };
+        let absent = if settles {
+            Outcome::NotCommitted {
+                proof: Proof::Revoked,
+                cause: Problem::new(
+                    Class::Unavailable,
+                    "bigip.commit.lost",
+                    "the commit did not take effect, and its transaction is gone",
+                ),
+            }
+        } else {
+            doubt(possibly_delivered())
+        };
+        self.by_fence(call, unit, run, attempt, receipt.cloned(), absent)
     }
 
     /// Resolves a REST transaction by its state, then by the fence.
@@ -1692,12 +1800,6 @@ impl<E: HttpExchange> RestCodec<E> {
                 ),
             );
         }
-        let lost = Problem::new(
-            Class::Unavailable,
-            "bigip.commit.unknown",
-            "the commit was possibly delivered",
-        )
-        .delivered(Delivery::MaybeDelivered);
         match self.driver.transaction(call, transaction) {
             Ok(state) if state.state == "COMPLETED" => self.audit_fenced(call, unit, attempt),
             Ok(state) if state.state == "FAILED" => match self.read_fence(call, unit) {
@@ -1711,13 +1813,17 @@ impl<E: HttpExchange> RestCodec<E> {
                     ),
                 },
             },
+            // `STARTED` without a command, and `UPDATING` with one.
+            Ok(state) if matches!(state.state.as_str(), "STARTED" | "UPDATING") => {
+                self.settle_unreceived(call, unit, run, attempt, receipt, Some(transaction))
+            }
             Ok(_) => Outcome::InDoubt {
                 next_check: next_check(),
                 receipt: receipt.cloned(),
-                cause: lost,
+                cause: possibly_delivered(),
             },
-            Err(problem) if problem.class == Class::NotFound => {
-                self.by_fence(call, unit, run, attempt, receipt.cloned(), lost)
+            Err(problem) if is_absent(&problem) => {
+                self.settle_unreceived(call, unit, run, attempt, receipt, None)
             }
             Err(cause) => Outcome::InDoubt {
                 next_check: next_check(),
@@ -1968,7 +2074,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         };
         match transaction {
             Some(transaction) => match self.driver.discard(call, transaction) {
-                Err(problem) if problem.class != Class::NotFound => Err(problem),
+                Err(problem) if !is_absent(&problem) => Err(problem),
                 _ => Ok(()),
             },
             // Every other path is never sent again, so nothing stays to revoke.
@@ -2001,7 +2107,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         );
         match self.driver.get(call, &path) {
             Ok(_) => Ok(true),
-            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) if is_absent(&problem) => Ok(false),
             Err(problem) => Err(problem),
         }
     }
@@ -2035,7 +2141,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             ),
         ) {
             Ok(reply) => reply,
-            Err(problem) if problem.class == Class::NotFound => Json::Null,
+            Err(problem) if is_absent(&problem) => Json::Null,
             Err(problem) => return Err(problem.operation("adaptor.qualify")),
         };
         // The records of the fences of roles that cannot make data groups.
@@ -2047,7 +2153,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             ),
         ) {
             Ok(reply) => reply,
-            Err(problem) if problem.class == Class::NotFound => Json::Null,
+            Err(problem) if is_absent(&problem) => Json::Null,
             Err(problem) => return Err(problem.operation("adaptor.qualify")),
         };
         let names = |reply: &Json, list: &str| {
@@ -2085,7 +2191,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                         .driver
                         .send(call, &request, crate::steps::DRAFT_DELETE.class)
                     {
-                        Err(problem) if problem.class != Class::NotFound => Err(problem),
+                        Err(problem) if !is_absent(&problem) => Err(problem),
                         _ => Ok(()),
                     }
                 }
@@ -2136,7 +2242,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             .driver
             .send(call, &request, crate::steps::FENCE_RELEASE.class)
         {
-            Err(problem) if problem.class != Class::NotFound => Err(problem),
+            Err(problem) if !is_absent(&problem) => Err(problem),
             _ => Ok(()),
         }
     }

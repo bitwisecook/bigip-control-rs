@@ -172,7 +172,7 @@ pub struct RestDriver<E> {
 pub struct Transaction {
     /// Its ID.
     pub id: u64,
-    /// Its state, such as `STARTED`, `COMPLETED` or `FAILED`.
+    /// Its state, such as `UPDATING`, `COMPLETED` or `FAILED`.
     pub state: String,
     /// The failure text of the device, if any.
     pub failure: Option<String>,
@@ -696,7 +696,7 @@ impl<E: HttpExchange> RestDriver<E> {
                     return Ok(reply);
                 }
                 Ok(reply) => {
-                    let mut problem = native_error(reply.status, &reply.body, class);
+                    let mut problem = reply_error(&request.path, &reply, class);
                     (self.classify)(&mut problem);
                     self.breaker.record(problem.class == Class::Unavailable);
                     // A limit of requests: the device did not act on it, and
@@ -900,7 +900,11 @@ impl<E: HttpExchange> RestDriver<E> {
             match self.exchange.batch(call, &requests) {
                 Ok(replies) => {
                     self.breaker.record(false);
-                    return replies.iter().map(|reply| self.body(reply)).collect();
+                    return paths
+                        .iter()
+                        .zip(&replies)
+                        .map(|(path, reply)| self.body(path, reply))
+                        .collect();
                 }
                 Err(problem) => {
                     self.breaker.record(problem.class == Class::Unavailable);
@@ -913,9 +917,9 @@ impl<E: HttpExchange> RestDriver<E> {
     }
 
     /// The JSON body of one reply of a batch, or its native error.
-    fn body(&self, reply: &HttpReply) -> Result<Value, Problem> {
+    fn body(&self, path: &str, reply: &HttpReply) -> Result<Value, Problem> {
         if !(200..300).contains(&reply.status) {
-            let mut problem = native_error(reply.status, &reply.body, steps::READ.class);
+            let mut problem = reply_error(path, reply, steps::READ.class);
             (self.classify)(&mut problem);
             return Err(problem);
         }
@@ -1334,13 +1338,21 @@ fn object_absence(reply: &HttpReply, path: &str, name: &str) -> bool {
 }
 
 /// Whether a failed read shows that the device has no such kind over REST: no
-/// service has the path. A module that is not provisioned gives the same reply.
+/// service has the path. A module that is not provisioned gives the same reply. For
+/// a path that every device has, the service only starts, and this gives false.
 #[must_use]
 pub fn is_no_kind(problem: &Problem) -> bool {
-    let unregistered = |text: &str| text.starts_with("Public URI path not registered");
+    let unregistered = |text: &str| text.starts_with(UNREGISTERED) && !is_starting(text);
     problem.code == "bigip.rest.no-kind"
         || (problem.native.status == Some(404)
             && problem.native.text.as_deref().is_some_and(unregistered))
+}
+
+/// Whether the device says that the object is not there. A reply that no service
+/// has the path says nothing about the object.
+#[must_use]
+pub fn is_absent(problem: &Problem) -> bool {
+    problem.class == Class::NotFound && !is_no_kind(problem)
 }
 
 /// Whether a failed read of one object proves that it is absent. The device names
@@ -1348,9 +1360,7 @@ pub fn is_no_kind(problem: &Problem) -> bool {
 /// `collection` that iControl REST has.
 #[must_use]
 pub fn proves_absence(problem: &Problem, collection: &str) -> bool {
-    problem.class == Class::NotFound
-        && !is_no_kind(problem)
-        && (problem.native.message_id.is_some() || is_collection(collection))
+    is_absent(problem) && (problem.native.message_id.is_some() || is_collection(collection))
 }
 
 #[cfg(not(target_family = "wasm"))]
@@ -1362,6 +1372,18 @@ fn is_collection(path: &str) -> bool {
 #[cfg(target_family = "wasm")]
 fn is_collection(_: &str) -> bool {
     false
+}
+
+/// The native error of a reply to a request for this path. A 404 without a body
+/// says that the REST service does not have the path. To a request with a
+/// `Content-Type`, 21.1.0.4 says the same in a text, so the problem has that text.
+fn reply_error(path: &str, reply: &HttpReply, step: RetryClass) -> Problem {
+    if reply.status != 404 || !reply.body.trim_ascii().is_empty() {
+        return native_error(reply.status, &reply.body, step);
+    }
+    let path = path.split('?').next().unwrap_or_default();
+    let path = path.strip_prefix("/mgmt").unwrap_or(path);
+    native_error(404, format!("{UNREGISTERED}: {path}").as_bytes(), step)
 }
 
 /// The native error of a reply with a failure status. A known role refusal
@@ -1389,6 +1411,14 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         500..=599 => Class::Unavailable,
         _ => Class::Refused,
     };
+    // While the REST service starts, a path gives this reply for each object.
+    let starting = match status {
+        // Without the path, this can be a service that starts or a missing module.
+        404 if body.trim_ascii().is_empty() => true,
+        400 | 404 => is_starting(&text),
+        _ => false,
+    };
+    let class = if starting { Class::Unavailable } else { class };
     let absent = status == 400 && is_absent_kind(&text);
     // A gateway error comes from the web front of the device, not from the
     // configuration: the request may have reached the service behind it.
@@ -1421,6 +1451,37 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
             text: Some(text),
             ..Native::default()
         })
+}
+
+/// The start of the text about a path that the REST service does not have.
+const UNREGISTERED: &str = "Public URI path not registered";
+
+/// The paths that each device has. 21.1.0.4 has each known collection below them
+/// with any set of modules that was seen, all with LTM.
+const ALWAYS: [&str; 7] = [
+    "/tm/sys",
+    "/tm/transaction",
+    "/tm/ltm",
+    "/tm/net",
+    "/tm/auth",
+    "/tm/cm",
+    "/tm/util",
+];
+
+/// Whether the text of a 400 or a 404 says that the REST service does not have
+/// the path yet. Up to 14 s after a restart, 21.1.0.4 gives two texts. It gives
+/// the second one also for a module that is not provisioned, so there the path
+/// decides.
+fn is_starting(text: &str) -> bool {
+    let path = text.strip_prefix(UNREGISTERED);
+    if let Some(path) = path.and_then(|rest| rest.strip_prefix(": ")) {
+        let path = path.strip_prefix("/mgmt").unwrap_or(path);
+        return ALWAYS.iter().any(|always| {
+            path.strip_prefix(always)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', '?']))
+        });
+    }
+    text.starts_with("URI path ") && text.contains(" not registered")
 }
 
 /// Whether the text of a 400 says that no version or no module of this device
@@ -1579,6 +1640,62 @@ mod tests {
         let problem = driver.get_all(&Call::new(), &["/z".into()]).unwrap_err();
         assert_eq!(problem.class, Class::NotFound);
         assert_eq!(problem.native.status, Some(404));
+    }
+
+    #[test]
+    fn a_service_that_starts_does_not_prove_that_an_object_is_absent() {
+        let text = "URI path /tm/ltm/data-group/internal/~P~f not registered.";
+        let body = json!({"code": 404, "message": text}).to_string();
+        let problem = native_error(404, body.as_bytes(), steps::READ.class);
+        assert_eq!(problem.class, Class::Unavailable);
+        assert!(!proves_absence(
+            &problem,
+            "/mgmt/tm/ltm/data-group/internal"
+        ));
+        for (path, starts) in [
+            ("/tm/sys/version", true),
+            ("/tm/sys?$top=1", true),
+            ("/tm/transaction/17", true),
+            ("/tm/ltm/data-group/internal", true),
+            ("/tm/util/bash", true),
+            ("/tm/apm/policy/access-policy", false),
+            ("/tm/ltm/pool/~P~x", true),
+            ("/tm/ltm-other", false),
+            ("/tm/gtm/pool/a/~P~x", false),
+            ("/tm/system", false),
+            ("/shared/appsvcs/info", false),
+        ] {
+            let text = format!("Public URI path not registered: {path}");
+            let body = json!({"code": 404, "message": text}).to_string();
+            let problem = native_error(404, body.as_bytes(), steps::READ.class);
+            assert_eq!(problem.class == Class::Unavailable, starts, "{path}");
+            assert_eq!(is_no_kind(&problem), !starts, "{path}");
+            assert!(!is_absent(&problem), "{path}");
+
+            // Without the text, the path of the request decides.
+            let reply = HttpReply {
+                status: 404,
+                headers: vec![],
+                body: vec![],
+            };
+            let problem = reply_error(&format!("/mgmt{path}"), &reply, steps::READ.class);
+            assert_eq!(problem.class == Class::Unavailable, starts, "{path}");
+            assert_eq!(is_no_kind(&problem), !starts, "{path}");
+            assert!(!is_absent(&problem), "{path}");
+        }
+        for (body, class) in [
+            ("", Class::Unavailable),
+            ("\r\n", Class::Unavailable),
+            ("{}", Class::NotFound),
+        ] {
+            let problem = native_error(404, body.as_bytes(), steps::READ.class);
+            assert_eq!(problem.class, class, "{body:?}");
+            assert!(!is_no_kind(&problem));
+            assert_eq!(proves_absence(&problem, "/mgmt/tm/ltm/pool"), body == "{}");
+        }
+        let gone = json!({"code": 404, "message": "Task not found"}).to_string();
+        let problem = native_error(404, gone.as_bytes(), steps::READ.class);
+        assert_eq!(problem.class, Class::NotFound);
     }
 
     #[test]

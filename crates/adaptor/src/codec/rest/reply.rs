@@ -17,10 +17,6 @@ const ENVELOPE: [&str; 7] = [
     "fullPath",
 ];
 
-/// REST returns `monitor none` of a node as this name. There is no monitor with
-/// this name.
-const NO_MONITOR: &str = "/Common/none";
-
 /// REST returns this address for a node or member that has a host name.
 const NO_ADDRESS: &str = "any6";
 
@@ -84,7 +80,10 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
     for (key, value) in fields {
         if !ENVELOPE.contains(&key.as_str()) && !used.contains(key) {
             let mut texts = vec![];
-            if has_keys(value) {
+            // A profile without a value here shows the list of its parent.
+            if kind.path().starts_with("ltm/profile/") && *value == Value::Array(vec![]) {
+                texts.push("[]".into());
+            } else if has_keys(value) {
                 // The keys give the values their meaning, such as those of the
                 // `fqdn` of a node.
                 texts.push(plain_reply(value).to_string().into());
@@ -157,7 +156,7 @@ fn read_field(
             };
             let text = match &field.form {
                 Form::Address if text == NO_ADDRESS => return Ok(()),
-                Form::Monitors(_) if text.trim() == NO_MONITOR => "none".into(),
+                Form::Monitors(_) if text.trim() == crate::codec::NO_MONITOR => "none".into(),
                 _ => text,
             };
             input.words.insert(name.into(), text.into());

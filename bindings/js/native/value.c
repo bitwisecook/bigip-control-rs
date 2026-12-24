@@ -264,12 +264,16 @@ static napi_value preview_value(napi_env env, const bigip_preview *preview) {
 }
 
 static napi_value status_value(napi_env env, const bigip_run_status *status) {
-    napi_value object, attempts;
+    napi_value object, attempts, cause;
     napi_create_object(env, &object);
     set_text(env, object, "id", bigip_run_status_id(status));
     set_text(env, object, "state", bigip_run_status_state(status));
     napi_create_uint32(env, bigip_run_status_attempts(status), &attempts);
     napi_set_named_property(env, object, "attempts", attempts);
+    const bigip_error *problem = bigip_run_status_cause(status);
+    if (problem != NULL) cause = error_value(env, problem);
+    else napi_get_null(env, &cause);
+    napi_set_named_property(env, object, "cause", cause);
     return object;
 }
 

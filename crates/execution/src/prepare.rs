@@ -27,6 +27,27 @@ use crate::{Executor, RunRecord, now, store_problem};
 /// half of it is left.
 pub const LOCK_SECONDS: u64 = 60;
 
+/// Why the draft of a run stays on the device.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "kebab-case")]
+pub enum DraftLeft {
+    /// It does not show what the run left there, so it can be of another writer.
+    Changed,
+    /// The read or the removal failed. A recovery tries again.
+    NotRemoved,
+}
+
+impl DraftLeft {
+    pub(crate) const fn explained(self) -> &'static str {
+        match self {
+            Self::Changed => {
+                "the draft of this run stays, because it no longer shows what the run wrote"
+            }
+            Self::NotRemoved => "the draft of this run stays until a recovery removes it",
+        }
+    }
+}
+
 /// The state of one lock of a run.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
@@ -251,7 +272,7 @@ impl Executor<'_> {
         shared: &Mutex<RunRecord>,
         tx: &dyn Transactions,
     ) -> Result<(), Problem> {
-        Self::unstage(call, shared, tx)?;
+        self.unstage(call, shared, tx)?;
         let held: Vec<(usize, LockRecord)> = {
             let record = shared.lock().map_err(store_problem)?;
             record
@@ -280,32 +301,113 @@ impl Executor<'_> {
     /// Removes what each committed unit of the prepare staged, the last
     /// first, when the switch has not committed. A run of one apply cycle has no
     /// switch, and only its drafts go. A removal that fails leaves a copy that no
-    /// traffic uses: the abort goes on.
+    /// traffic uses: the abort goes on, and the run records a draft that stays, so
+    /// that a recovery removes it.
     fn unstage(
+        &self,
         call: &Call,
         shared: &Mutex<RunRecord>,
         tx: &dyn Transactions,
     ) -> Result<(), Problem> {
-        let units: Vec<Unit> = {
-            let record = shared.lock().map_err(store_problem)?;
-            if record.switch.is_some_and(|switch| record.done > switch) {
-                return Ok(());
-            }
-            let mut units = record.units[..record.done]
-                .iter()
-                .map(Unit::from_json)
-                .collect::<Result<Vec<_>, Problem>>()?;
-            if record.switch.is_none() {
-                units.retain(|unit| bigip_adaptor::copy::made_draft(unit).is_some());
-            }
-            units
-        };
-        for unit in units.iter().rev() {
-            for one in unit.each() {
-                let _ = tx.unstage(call, one);
+        let record = shared.lock().map_err(store_problem)?.clone();
+        if record.switch.is_some_and(|switch| record.done > switch) {
+            return Ok(());
+        }
+        let left = self.remove_drafts(call, &record, tx)?;
+        if left.is_some() {
+            shared.lock().map_err(store_problem)?.draft_left = left;
+        }
+        if record.switch.is_some() {
+            let staged = Self::done_units(&record)?;
+            for one in staged.iter().rev().flat_map(Unit::each) {
+                if bigip_adaptor::copy::made_draft(one).is_none() {
+                    let _ = tx.unstage(call, one);
+                }
             }
         }
         Ok(())
+    }
+
+    fn done_units(record: &RunRecord) -> Result<Vec<Unit>, Problem> {
+        let done = record.units[..record.done].iter();
+        done.map(Unit::from_json).collect()
+    }
+
+    /// Removes each draft of the run, and gives why one stays.
+    fn remove_drafts(
+        &self,
+        call: &Call,
+        record: &RunRecord,
+        tx: &dyn Transactions,
+    ) -> Result<Option<DraftLeft>, Problem> {
+        let done = Self::done_units(record)?;
+        let drafts = done.iter().flat_map(Unit::each);
+        Ok(drafts
+            .filter(|one| bigip_adaptor::copy::made_draft(one).is_some())
+            .filter_map(|made| self.remove_draft(call, record, made, tx))
+            .max())
+    }
+
+    /// Removes the draft that a stopped run could not remove.
+    pub(crate) fn remove_left_draft(
+        &self,
+        call: &Call,
+        run: &bigip_call::RunRef,
+    ) -> Result<Option<RunRecord>, Problem> {
+        let record = self.status(run)?;
+        let guard = self.execution_guard(call, &record)?;
+        let mut record = self.status(run)?;
+        let (Some(DraftLeft::NotRemoved), Some(writes)) =
+            (record.draft_left, self.appliance.writes())
+        else {
+            return Ok(None);
+        };
+        self.check_unsettled(call, &record, &guard)?;
+        let left = self.remove_drafts(call, &record, writes.transactions.as_ref())?;
+        if left == record.draft_left {
+            return Ok(None);
+        }
+        let end = left.map_or("a recovery removed the draft of this run", |left| {
+            left.explained()
+        });
+        if let Some((_, message)) = &mut record.cause {
+            let before = message.strip_suffix(DraftLeft::NotRemoved.explained());
+            let before = before.unwrap_or(message).trim_end_matches("; ");
+            *message = format!("{before}; {end}");
+        }
+        record.draft_left = left;
+        self.store.put(&record)?;
+        Ok(Some(record))
+    }
+
+    /// Removes the draft that `made` put on the device, and gives why it stays if it
+    /// does. A recovery can come long after the run, so the draft must still show what
+    /// the run left there.
+    fn remove_draft(
+        &self,
+        call: &Call,
+        record: &RunRecord,
+        made: &Unit,
+        tx: &dyn Transactions,
+    ) -> Option<DraftLeft> {
+        let later = record.units.get(record.done..).unwrap_or_default();
+        let later: Vec<Unit> = later
+            .iter()
+            .filter_map(|unit| Unit::from_json(unit).ok())
+            .collect();
+        let publish = later.iter().flat_map(Unit::each).find(|unit| {
+            unit.key == made.key && unit.needs.iter().any(|need| need.operation == "publish")
+        });
+        let (Some(publish), Some(writes)) = (publish, self.appliance.writes()) else {
+            return Some(DraftLeft::Changed);
+        };
+        let own = bigip_adaptor::copy::own_draft(writes.source.as_ref(), call, made, publish);
+        match own {
+            Ok(None) => None,
+            Ok(Some(true)) if tx.unstage(call, made).is_ok() => None,
+            Ok(Some(false)) => Some(DraftLeft::Changed),
+            _ => Some(DraftLeft::NotRemoved),
+        }
     }
 
     /// Rechecks cleanup for a stopped preparation that never applied a unit.

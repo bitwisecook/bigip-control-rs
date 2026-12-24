@@ -85,7 +85,7 @@ pub(crate) fn update(object: &mut Map<String, Value>, field: &str, new: &Value) 
             old.extend(new.clone());
         }
         _ => {
-            if field == ENTRIES {
+            if matches!(field, ENTRIES | "cert" | "key" | "chain") {
                 object.insert("inheritCertkeychain".into(), json!("false"));
             }
             object.insert(field.into(), new.clone());
@@ -133,6 +133,36 @@ fn complete_entries(profile: &mut Map<String, Value>) {
             .map_or_else(|| json!("none"), |rsa| rsa[field].clone());
         profile.insert(field.into(), value);
     }
+}
+
+/// Shows the list of options as a sorted text, and ends the inheritance of the CA for a
+/// new profile with a CA of its own, also with the value `none`.
+fn complete_options(profile: &mut Map<String, Value>) {
+    let text = match profile.get("tmOptions") {
+        None => "{ dont-insert-empty-fragments no-tlsv1.3 }".to_owned(),
+        Some(Value::Array(names)) => {
+            let mut names: Vec<_> = names.iter().filter_map(Value::as_str).collect();
+            names.sort_unstable();
+            format!("{{ {} }}", names.join(" "))
+        }
+        Some(_) => return,
+    };
+    profile.insert("tmOptions".into(), json!(text));
+    if profile.contains_key("proxyCaCert") {
+        let inherits = profile.entry("inheritCaCertkeychain");
+        inherits.or_insert_with(|| json!("false"));
+    }
+}
+
+/// The text that a GET gives for the options of an SSL profile. A write takes
+/// only a list.
+pub(crate) fn refused_options<'b>(kind: &str, body: &'b Value) -> Option<&'b str> {
+    let text = body["tmOptions"].as_str()?;
+    (is_ssl(kind) && text != "none").then_some(text)
+}
+
+fn is_ssl(kind: &str) -> bool {
+    matches!(kind, "ltm/profile/client-ssl" | "ltm/profile/server-ssl")
 }
 
 /// Changes the entries of a profile as `cert-key-chain VERB { NAME { … } }`.
@@ -230,6 +260,16 @@ fn rest_value(choice: &Choice, text: &str) -> Value {
     }
 }
 
+/// The name that REST has for no monitor on a node or a pool member. tmsh has
+/// it without the first `/` in the folder `/`, and `none` in `/Common`.
+pub(crate) const NO_MONITOR: &str = "/Common/none";
+
+pub(crate) fn name_no_monitor(object: &mut Map<String, Value>) {
+    if let Some(monitor) = object.get_mut("monitor").filter(|text| **text == "none") {
+        *monitor = json!(NO_MONITOR);
+    }
+}
+
 /// Gives each option that has no value the value of a new object.
 pub(crate) fn defaults(kind: &str, object: &mut Value) {
     let Some(object) = object.as_object_mut() else {
@@ -237,6 +277,12 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
     };
     if kind == "ltm/profile/client-ssl" {
         complete_entries(object);
+    }
+    if is_ssl(kind) {
+        complete_options(object);
+    }
+    if kind.starts_with("ltm/profile/") {
+        object.entry("appService").or_insert_with(|| json!("none"));
     }
     for choice in options(kind) {
         let (object, name) = place(object, choice.rest);
@@ -250,6 +296,9 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
         } else if choice.default == "-" && is_none {
             object.remove(&name);
         }
+    }
+    if kind == "ltm/node" {
+        name_no_monitor(object);
     }
     for secret in ["secret", "passphrase", "proxyCaPassphrase"] {
         if object.contains_key(secret) {
@@ -420,6 +469,7 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
         let text = match value(object, choice.rest) {
             None if kind == "ltm/rule" => continue,
             None => "none".to_owned(),
+            Some(Value::Array(items)) if items.is_empty() => "none".to_owned(),
             Some(Value::Array(items)) => {
                 let items: Vec<_> = items.iter().filter_map(Value::as_str).collect();
                 format!("{{ {} }}", items.join(" "))
@@ -433,6 +483,7 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
                 format!("{text}{unit}")
             }
             Some(Value::String(text)) if choice.tmsh == "options" => text.clone(),
+            Some(Value::String(text)) if text == NO_MONITOR => text[1..].to_owned(),
             Some(Value::String(text)) => quote(text).into_owned(),
             Some(value) => value.to_string(),
         };

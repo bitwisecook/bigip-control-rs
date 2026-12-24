@@ -3,7 +3,8 @@
 
 //! The certificate entries of a client SSL profile, `cert-key-chain`. A new
 //! profile shows the entry of its parent. The first entry of its own takes that
-//! place, and the device has no way back (WB-078).
+//! place, and the device has no way back (WB-078). A write of the certificate
+//! of the profile does the same.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -20,6 +21,16 @@ pub(crate) const PROPERTY: &str = "certKeyChain";
 const INHERITS: &str = "inherit-certkeychain";
 /// The fields of a profile that show its RSA entry, and change it.
 const SAME: [&str; 4] = ["cert", "chain", "key", "passphrase"];
+const INHERITS_CA: &str = "inherit-ca-certkeychain";
+/// The fields that end the inheritance of the CA, also with the value `none`.
+const CA: [&str; 6] = [
+    "proxy-ca-cert",
+    "proxy-ca-key",
+    "proxy-ca-passphrase",
+    "proxyCaCert",
+    "proxyCaKey",
+    "proxyCaPassphrase",
+];
 
 pub(crate) fn kind() -> KindSchema {
     let file = |kind: &str| Form::Link(vec![Kind::new(kind)]);
@@ -82,9 +93,21 @@ pub(crate) fn settle(input: &mut Input, folder: &str) {
 
 /// Whether the profile has only the entry of its parent.
 pub(crate) fn inherits(object: &Observation) -> bool {
-    object.key.kind.path() == PROFILE
-        && object.presence == Presence::Present
-        && matches!(object.field(INHERITS).value(), Some(Value::Text(text)) if &**text == "true")
+    is_on(object, INHERITS)
+}
+
+/// Whether the profile has this mark of the device.
+fn is_on(profile: &Observation, mark: &str) -> bool {
+    profile.key.kind.path() == PROFILE
+        && profile.presence == Presence::Present
+        && matches!(profile.field(mark).value(), Some(Value::Text(text)) if &**text == "true")
+}
+
+/// Whether a write of the field ends what the profile has from its parent. The
+/// mark is read-only, so the older values in a revert do not bring it back.
+fn ends_inheritance(profile: &Observation, field: &str) -> bool {
+    SAME.contains(&field) && is_on(profile, INHERITS)
+        || CA.contains(&field) && is_on(profile, INHERITS_CA)
 }
 
 /// Whether an entry gets this value also without it. No lab run sent it.
@@ -115,6 +138,27 @@ pub(crate) fn check(edits: &[Edit], baselines: &BTreeMap<ObjectRef, Observation>
                 )
                 .target(op.target.to_string()),
             );
+        }
+        if let Some(field) = &op.field
+            && op.target.kind.path() == PROFILE
+            && ends_inheritance(before, field)
+        {
+            op.inverse = Change::Irreversible;
+            plan.irreversible.push(
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.preview.irreversible",
+                    format!("the change of {owner} {field} cannot be undone: the profile has the certificates of its parent, and BIG-IP does not give them back after the first own value"),
+                )
+                .target(op.target.to_string()),
+            );
+        }
+        if op.target.kind.path() == PROFILE
+            && op.change == Change::Delete
+            && is_on(before, INHERITS_CA)
+            && let Change::Create(fields) = &mut op.inverse
+        {
+            fields.retain(|name, _| !CA.contains(&&**name));
         }
         // The entries, or the parent, give these fields again.
         let own = before.parts.values().any(|part| is_entry(&part.key.kind));
