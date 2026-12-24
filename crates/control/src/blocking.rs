@@ -724,6 +724,7 @@ impl Device {
             typed_intent,
             creation_claims,
             claimed: vec![],
+            software: None,
             audit: stored["audit"]
                 .as_str()
                 .and_then(AuditPolicy::parse)
@@ -1770,6 +1771,7 @@ impl Device {
             creation_claims: None,
             owner: None,
             claimed: vec![],
+            software: None,
             audit: AuditPolicy::OnRecovery,
         }
     }
@@ -2210,6 +2212,9 @@ pub struct Transaction {
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
     claimed: Vec<Problem>,
+    /// The software of the device, as the last load read it for a change that
+    /// needs it.
+    software: Option<bigip_adaptor::DeviceIdentity>,
 }
 
 /// The hold limit of a prepared transaction when the program sets none.
@@ -2491,6 +2496,9 @@ impl Transaction {
                 .map(|record| record.token);
             }
         }
+        let appliance = self.device.adaptor.appliance(&self.device.authority)?;
+        self.software = None;
+        self.software = appliance.software_of(call, &self.preview());
         self.read_claims()
     }
 
@@ -2513,7 +2521,8 @@ impl Transaction {
         let preview = match self.device.adaptor.appliance(&self.device.authority) {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
                 Ok(baseline) => {
-                    let mut preview = appliance.preview(&baseline, &self.edits);
+                    let mut preview =
+                        appliance.preview_on(&baseline, &self.edits, self.software.as_ref());
                     preview.blockers.extend(self.claimed.iter().cloned());
                     if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
                         let units = preview.units_for_execution();

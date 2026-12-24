@@ -16,7 +16,7 @@ use crate::files::{
     artefact::{Artefact, ArtefactRef},
 };
 use crate::port::{ChangeSet, Need, Transactions, Unit};
-use crate::{Bound, Preview, Read, Source, View, load};
+use crate::{Bound, DeviceIdentity, Preview, Read, Source, View, load};
 
 /// Evidence that a route can carry an operation on a build.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -37,6 +37,16 @@ impl Capability {
     /// True when the record is for the need, on some version of the device.
     pub(crate) fn covers(&self, need: &Need) -> bool {
         self.route == need.route && self.operation == need.operation && self.kind == need.kind
+    }
+
+    /// True when the record is for this software. A record without a build is for
+    /// each build of its version.
+    fn is_for(&self, identity: &DeviceIdentity) -> bool {
+        self.version == identity.version
+            && self
+                .build
+                .as_ref()
+                .is_none_or(|build| *build == identity.build)
     }
 }
 
@@ -679,16 +689,46 @@ impl Appliance {
     ///
     /// An operation without a capability record for any software version is a
     /// blocker. A view does not have the version of the device, so only
-    /// [`Self::qualify`] finds a record that is for another version.
+    /// [`Self::qualify`] and [`Self::preview_on`] find a record that is for
+    /// another version.
     #[must_use]
     pub fn preview(&self, baseline: &View, edits: &[Edit]) -> Preview {
+        self.preview_on(baseline, edits, None)
+    }
+
+    /// The software of the device, if the preview needs a record that is for one
+    /// build. `None` if it does not, or if the device does not tell: then the
+    /// commit checks it.
+    #[must_use]
+    pub fn software_of(&self, call: &Call, preview: &Preview) -> Option<DeviceIdentity> {
+        let mut needs = preview
+            .units_for_execution()
+            .iter()
+            .flat_map(|unit| &unit.needs);
+        let bound = |need: &Need| {
+            let mut records = self.capabilities.iter().filter(|one| one.covers(need));
+            records.any(|one| one.build.is_some())
+        };
+        let writes = self.writes.as_ref().filter(|_| needs.any(bound))?;
+        writes.source.identity(call).ok()
+    }
+
+    /// As [`Self::preview`], for a device whose software is known: a record for
+    /// another version or build is then no record.
+    #[must_use]
+    pub fn preview_on(
+        &self,
+        baseline: &View,
+        edits: &[Edit],
+        software: Option<&DeviceIdentity>,
+    ) -> Preview {
         let mut preview = preview(
             baseline.observations(),
             edits,
             self.writes.as_ref().map(|w| w.transactions.as_ref()),
         );
         if self.writes.is_some() {
-            let unproven = self.unproven(&preview);
+            let unproven = self.unproven(&preview, software);
             preview.blockers.extend(unproven);
             let one_way = self.unproven_reverts(&preview);
             preview.warnings.extend(one_way);
@@ -699,14 +739,20 @@ impl Appliance {
     }
 
     /// One problem for each operation, kind and route without a record.
-    fn unproven(&self, preview: &Preview) -> Vec<Problem> {
+    fn unproven(&self, preview: &Preview, software: Option<&DeviceIdentity>) -> Vec<Problem> {
+        let on = software.map_or_else(String::new, |one| {
+            format!(" on {} {}", one.version, one.build)
+        });
         let needs: BTreeSet<_> = preview
             .units_for_execution()
             .iter()
             // The build of a factory device proves this route.
             .filter(|unit| unit.route != bigip_planner::baseline::first_contact::ROUTE)
             .flat_map(|unit| &unit.needs)
-            .filter(|need| !self.capabilities.iter().any(|record| record.covers(need)))
+            .filter(|need| {
+                let mut records = self.capabilities.iter().filter(|one| one.covers(need));
+                !records.any(|one| software.is_none_or(|software| one.is_for(software)))
+            })
             .collect();
         needs
             .into_iter()
@@ -715,7 +761,7 @@ impl Appliance {
                     Class::Unsupported,
                     "bigip.qualify.capability",
                     format!(
-                        "no capability record for {} of {} through {}, so a commit would be refused",
+                        "no capability record for {} of {} through {}{on}, so a commit would be refused",
                         need.operation, need.kind, need.route
                     ),
                 )
@@ -910,11 +956,10 @@ impl Appliance {
         let identity = writes.source.identity(call)?;
         for unit in preview.units_for_execution() {
             for need in &unit.needs {
-                let known = self.capabilities.iter().any(|c| {
-                    c.covers(need)
-                        && c.version == identity.version
-                        && c.build.as_ref().is_none_or(|b| *b == identity.build)
-                });
+                let known = self
+                    .capabilities
+                    .iter()
+                    .any(|c| c.covers(need) && c.is_for(&identity));
                 if !known {
                     return Err(Problem::new(
                         Class::Unsupported,
