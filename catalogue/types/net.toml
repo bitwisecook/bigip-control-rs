@@ -1,0 +1,1006 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-lab-types.py. Types and links for reading.
+
+[source]
+name = "types-net"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/dag-globals#icmp-monitor-priority"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/dag-globals#icmp-monitor-priority"
+facts = { name = "icmpMonitorPriority" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/dns-resolver#nameserver-min-rtt"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/dns-resolver#nameserver-min-rtt"
+facts = { name = "nameserverMinRtt" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/dns-resolver#nameserver-ttl"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/dns-resolver#nameserver-ttl"
+facts = { name = "nameserverTtl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/dns-resolver#outbound-msg-retry"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/dns-resolver#outbound-msg-retry"
+facts = { name = "outboundMsgRetry" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/dns-resolver#prefetch"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/dns-resolver#prefetch"
+facts = { name = "prefetch" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/dns-resolver#qname-minimisation"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/dns-resolver#qname-minimisation"
+facts = { name = "qnameMinimisation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/dns-resolver#route-domain"
+
+[record.facts]
+form = "link"
+to = ["net/route-domain"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/interface#lacp-port-priority"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/interface#lacp-port-priority"
+facts = { name = "lacpPortPriority" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/interface#link-traps-enabled"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/interface#link-traps-enabled"
+facts = { name = "linkTrapsEnabled" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-daemon#log-publisher"
+
+[record.facts]
+form = "link"
+to = ["sys/log-config/publisher"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#ip4-dhcp"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#ip4-dhcp"
+facts = { name = "ip4Dhcp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#ip4-dns"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#ip4-dns"
+facts = { name = "ip4Dns" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#ip6-dhcp"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#ip6-dhcp"
+facts = { name = "ip6Dhcp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#ip6-dns"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#ip6-dns"
+facts = { name = "ip6Dns" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#is-access-ipsec"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#is-access-ipsec"
+facts = { name = "isAccessIpsec" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#local-port"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#local-port"
+facts = { name = "localPort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#my-cert-file"
+
+[record.facts]
+form = "link"
+to = ["sys/file/ssl-cert"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#my-cert-key-file"
+
+[record.facts]
+form = "link"
+to = ["sys/file/ssl-key"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#ocsp-ha-reauth"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#ocsp-ha-reauth"
+facts = { name = "ocspHaReauth" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#ocsp-jitter-percent"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#ocsp-jitter-percent"
+facts = { name = "ocspJitterPercent" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#ocsp-lifetime"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#ocsp-lifetime"
+facts = { name = "ocspLifetime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#ocsp-reauth-fail-open"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#ocsp-reauth-fail-open"
+facts = { name = "ocspReauthFailOpen" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#peer-dynamic-ip"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#peer-dynamic-ip"
+facts = { name = "peerDynamicIp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#remote-port"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#remote-port"
+facts = { name = "remotePort" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ipsec-policy#is-access-ipsec"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ipsec-policy#is-access-ipsec"
+facts = { name = "isAccessIpsec" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/traffic-selector#ipsec-policy"
+
+[record.facts]
+form = "link"
+to = ["net/ipsec/ipsec-policy"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/traffic-selector#is-access-ipsec"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/traffic-selector#is-access-ipsec"
+facts = { name = "isAccessIpsec" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/routing/profile/bgp#adj-out"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/routing/profile/bgp#adj-out"
+facts = { name = "adjOut" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/routing/profile/bgp#aggregate-nexthop-check"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/routing/profile/bgp#aggregate-nexthop-check"
+facts = { name = "aggregateNexthopCheck" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/routing/profile/bgp#as-local-count"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/routing/profile/bgp#as-local-count"
+facts = { name = "asLocalCount" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/routing/profile/bgp#bgp-multiple-instance"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/routing/profile/bgp#bgp-multiple-instance"
+facts = { name = "bgpMultipleInstance" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/routing/profile/bgp#extended-asn-cap"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/routing/profile/bgp#extended-asn-cap"
+facts = { name = "extendedAsnCap" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/routing/profile/bgp#router-id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/routing/profile/bgp#router-id"
+facts = { name = "routerId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/self#traffic-group"
+
+[record.facts]
+form = "link"
+to = ["cm/traffic-group"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/self#vlan"
+
+[record.facts]
+form = "link"
+to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/tunnels/gre#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["net/tunnels/gre"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/tunnels/ipip#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["net/tunnels/ipip"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/tunnels/ipsec#traffic-selector"
+
+[record.facts]
+form = "link"
+to = ["net/ipsec/traffic-selector"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/tunnels/tunnel#profile"
+
+[record.facts]
+form = "link"
+to = ["net/tunnels/*"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/tunnels/vxlan#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["net/tunnels/vxlan"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/vlan#dag-adjustment"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/vlan#dag-adjustment"
+facts = { name = "dagAdjustment" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/vlan#fwd-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/vlan#fwd-mode"
+facts = { name = "fwdMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/vlan#ipv6-prefix-len"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/vlan#ipv6-prefix-len"
+facts = { name = "ipv6PrefixLen" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/vlan#nti"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/vlan#nti"
+facts = { name = "nti" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/cmetrics#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/cmetrics#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/cmetrics#api-raw-values/api-anonymous"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/cmetrics#api-raw-values/api-anonymous"
+facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/dns-resolver#forward-zones"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/dns-resolver#forward-zones"
+facts = { name = "forwardZones" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/dns-resolver#forward-zones/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/dns-resolver#forward-zones/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/dns-resolver#forward-zones/nameservers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/dns-resolver#forward-zones/nameservers"
+facts = { name = "nameservers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/dns-resolver#forward-zones/nameservers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/dns-resolver#forward-zones/nameservers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/interface#sflow"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/interface#sflow"
+facts = { name = "sflow" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/interface#sflow/poll-interval"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/interface#sflow/poll-interval"
+facts = { name = "pollInterval" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/interface#sflow/poll-interval-global"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/interface#sflow/poll-interval-global"
+facts = { name = "pollIntervalGlobal" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/ipsec/ike-sa#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/ipsec/ike-sa#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/ipsec/ike-sa#api-raw-values/api-anonymous"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/ipsec/ike-sa#api-raw-values/api-anonymous"
+facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/ipsec/ipsec-sa#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/ipsec/ipsec-sa#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/ipsec/ipsec-sa#api-raw-values/api-anonymous"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/ipsec/ipsec-sa#api-raw-values/api-anonymous"
+facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/port-list#ports"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/port-list#ports"
+facts = { name = "ports" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/port-list#ports/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/port-list#ports/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/profile/bgp#max-paths"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/profile/bgp#max-paths"
+facts = { name = "maxPaths" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/profile/bgp#max-paths/ebgp"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/profile/bgp#max-paths/ebgp"
+facts = { name = "ebgp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/profile/bgp#max-paths/ibgp"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/profile/bgp#max-paths/ibgp"
+facts = { name = "ibgp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/profile/bgp#nexthop-trigger"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/profile/bgp#nexthop-trigger"
+facts = { name = "nexthopTrigger" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/profile/bgp#nexthop-trigger/delay"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/profile/bgp#nexthop-trigger/delay"
+facts = { name = "delay" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/profile/bgp#nexthop-trigger/state"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/profile/bgp#nexthop-trigger/state"
+facts = { name = "state" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/profile/bgp#rfc1771"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/profile/bgp#rfc1771"
+facts = { name = "rfc1771" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/profile/bgp#rfc1771/path-select"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/profile/bgp#rfc1771/path-select"
+facts = { name = "pathSelect" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/profile/bgp#rfc1771/strict"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/profile/bgp#rfc1771/strict"
+facts = { name = "strict" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/stp#interfaces"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/stp#interfaces"
+facts = { name = "interfaces" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/stp#interfaces/external-path-cost"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/stp#interfaces/external-path-cost"
+facts = { name = "externalPathCost" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/stp#interfaces/internal-path-cost"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/stp#interfaces/internal-path-cost"
+facts = { name = "internalPathCost" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/stp#interfaces/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/stp#interfaces/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/stp#interfaces/priority"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/stp#interfaces/priority"
+facts = { name = "priority" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/vlan#sflow"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/vlan#sflow"
+facts = { name = "sflow" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/vlan#sflow/poll-interval"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/vlan#sflow/poll-interval"
+facts = { name = "pollInterval" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/vlan#sflow/poll-interval-global"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/vlan#sflow/poll-interval-global"
+facts = { name = "pollIntervalGlobal" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/vlan#sflow/sampling-rate"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/vlan#sflow/sampling-rate"
+facts = { name = "samplingRate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/vlan#sflow/sampling-rate-global"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/vlan#sflow/sampling-rate-global"
+facts = { name = "samplingRateGlobal" }

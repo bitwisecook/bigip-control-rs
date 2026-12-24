@@ -120,7 +120,8 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
         inputs.extend(read.inputs);
     }
-    let inputs = tmsh::merge_definitions(inputs, crate::schema());
+    let mut inputs = tmsh::merge_definitions(inputs, crate::schema());
+    inputs.iter_mut().for_each(crate::codec::leave_unstated);
     let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
     let mut batch = Batch {
         inputs: vec![],
@@ -193,6 +194,27 @@ fn full_objects(input: &mut Input, folder: &str) {
     for (field, text) in words.iter_mut().chain(lists) {
         if !matches!(&**text, "" | "none") && !text.starts_with('{') && is_name(kind, field) {
             *text = full_name(text, folder).into();
+        }
+    }
+    if folder.trim_end_matches('/').is_empty() {
+        in_common(input);
+    }
+}
+
+/// The text reader puts the root folder before the name of a link. No object is
+/// directly there, so the name is one of `/Common`.
+fn in_common(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let (Form::Link(kinds), Some(text)) = (&field.form, input.words.get_mut(&field.name[..]))
+        else {
+            continue;
+        };
+        let leaf = text.strip_prefix('/').filter(|leaf| !leaf.contains('/'));
+        if let Some(leaf) = leaf
+            && !crate::codec::in_no_folder(kinds)
+        {
+            *text = format!("/Common/{leaf}").into();
         }
     }
 }

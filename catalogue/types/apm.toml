@@ -1,0 +1,2769 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-lab-types.py. Types and links for reading.
+
+[source]
+name = "types-apm"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#allow-self-signed-jwk-cert"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#allow-self-signed-jwk-cert"
+facts = { name = "allowSelfSignedJwkCert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#discovery-interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#discovery-interval"
+facts = { name = "discoveryInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#ignore-expired-cert"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#ignore-expired-cert"
+facts = { name = "ignoreExpiredCert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#introspect"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#introspect"
+facts = { name = "introspect" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#last-discovery-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#last-discovery-time"
+facts = { name = "lastDiscoveryTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#max-json-nesting-layers"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#max-json-nesting-layers"
+facts = { name = "maxJsonNestingLayers" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#max-response-size"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#max-response-size"
+facts = { name = "maxResponseSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#openid-cfg-uri"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#openid-cfg-uri"
+facts = { name = "openidCfgUri" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#save-json-payload"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#save-json-payload"
+facts = { name = "saveJsonPayload" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#use-auto-jwt-config"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#use-auto-jwt-config"
+facts = { name = "useAutoJwtConfig" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/oauth-provider#userinfo-request-uri"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/oauth-provider#userinfo-request-uri"
+facts = { name = "userinfoRequestUri" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/application#app-family"
+
+[record.facts]
+form = "link"
+to = ["apm/application-family"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/client/image#checksum"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/client/image#checksum"
+facts = { name = "checksum" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/client/image#config-source"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/client/image#config-source"
+facts = { name = "configSource" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/client/image#file-size"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/client/image#file-size"
+facts = { name = "fileSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/client/image#last-modified"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/client/image#last-modified"
+facts = { name = "lastModified" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/ephemeral-auth/radius-auth/profile#clients"
+
+[record.facts]
+form = "parts"
+to = ["apm/ephemeral-auth/radius-auth/profile/clients"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/ephemeral-auth/radius-auth/profile#clients"
+facts = { name = "clients" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/ephemeral-auth/radius-auth/profile#enable-radius-attributes"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/ephemeral-auth/radius-auth/profile#enable-radius-attributes"
+facts = { name = "enableRadiusAttributes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/ephemeral-auth/radius-auth/profile#radius-user-groups-sess-var"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/ephemeral-auth/radius-auth/profile#radius-user-groups-sess-var"
+facts = { name = "radiusUserGroupsSessVar" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/agent/ending-deny#customization-group"
+
+[record.facts]
+form = "link"
+to = ["apm/policy/customization-group"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/agent/kerberos#extract-group-sids"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/policy/agent/kerberos#extract-group-sids"
+facts = { name = "extractGroupSids" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/agent/kerberos#group-sids-sess-var"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/policy/agent/kerberos#group-sids-sess-var"
+facts = { name = "groupSidsSessVar" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/customization-group#source"
+
+[record.facts]
+form = "link"
+to = ["apm/policy/customization-source"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/policy/customization-group#source"
+facts = { name = "source" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#customization-group"
+
+[record.facts]
+form = "link"
+to = ["apm/policy/customization-group"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#defaults-from"
+
+[record.facts]
+form = "link"
+to = ["apm/profile/access"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#eps-group"
+
+[record.facts]
+form = "link"
+to = ["apm/policy/customization-group"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#errormap-group"
+
+[record.facts]
+form = "link"
+to = ["apm/policy/customization-group"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#framework-installation-group"
+
+[record.facts]
+form = "link"
+to = ["apm/policy/customization-group"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/access#general-ui-group"
+
+[record.facts]
+form = "link"
+to = ["apm/policy/customization-group"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/connectivity#allow-tls-fallback"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/connectivity#allow-tls-fallback"
+facts = { name = "allowTlsFallback" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/connectivity#apm-clients-log-level"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/connectivity#apm-clients-log-level"
+facts = { name = "apmClientsLogLevel" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/connectivity#citrix-client-bundle"
+
+[record.facts]
+form = "link"
+to = ["apm/resource/remote-desktop/citrix-client-bundle"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/connectivity#vpn-profile-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/connectivity#vpn-profile-type"
+facts = { name = "vpnProfileType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/connectivity/client-policy#location-specific"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/connectivity/client-policy#location-specific"
+facts = { name = "locationSpecific" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#allow-plain-code-challenge"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#allow-plain-code-challenge"
+facts = { name = "allowPlainCodeChallenge" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#client-registration-url"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#client-registration-url"
+facts = { name = "clientRegistrationUrl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#db-instance"
+
+[record.facts]
+form = "link"
+to = ["apm/oauth/db-instance"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-auth-type-cert"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-auth-type-cert"
+facts = { name = "dynamicClientAuthTypeCert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-auth-type-none"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-auth-type-none"
+facts = { name = "dynamicClientAuthTypeNone" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-grant-code"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-grant-code"
+facts = { name = "dynamicClientGrantCode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-openid-connect"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-openid-connect"
+facts = { name = "dynamicClientOpenidConnect" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-registration"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-registration"
+facts = { name = "dynamicClientRegistration" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-scopes"
+
+[record.facts]
+form = "parts"
+to = ["apm/profile/oauth/dynamic-client-scopes"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-scopes"
+facts = { name = "dynamicClientScopes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-secret-expires-in"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#dynamic-client-secret-expires-in"
+facts = { name = "dynamicClientSecretExpiresIn" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#iat-client-apps"
+
+[record.facts]
+form = "parts"
+to = ["apm/profile/oauth/iat-client-apps"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#iat-client-apps"
+facts = { name = "iatClientApps" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#id-token-claims"
+
+[record.facts]
+form = "parts"
+to = ["apm/profile/oauth/id-token-claims"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#id-token-claims"
+facts = { name = "idTokenClaims" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#id-token-lifetime"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#id-token-lifetime"
+facts = { name = "idTokenLifetime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#ignore-expired-cert"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#ignore-expired-cert"
+facts = { name = "ignoreExpiredCert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#jwks-url"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#jwks-url"
+facts = { name = "jwksUrl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#jwt-access-token-claims"
+
+[record.facts]
+form = "parts"
+to = ["apm/profile/oauth/jwt-access-token-claims"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#jwt-access-token-claims"
+facts = { name = "jwtAccessTokenClaims" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#jwt-access-token-lifetime"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#jwt-access-token-lifetime"
+facts = { name = "jwtAccessTokenLifetime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#jwt-ec-signature-format"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#jwt-ec-signature-format"
+facts = { name = "jwtEcSignatureFormat" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#jwt-refresh-token-lifetime"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#jwt-refresh-token-lifetime"
+facts = { name = "jwtRefreshTokenLifetime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#jwt-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#jwt-type"
+facts = { name = "jwtType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#openid-cfg-url"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#openid-cfg-url"
+facts = { name = "openidCfgUrl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#openid-connect"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#openid-connect"
+facts = { name = "openidConnect" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#require-pkce"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#require-pkce"
+facts = { name = "requirePkce" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#rotation-keys"
+
+[record.facts]
+form = "parts"
+to = ["apm/profile/oauth/rotation-keys"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#rotation-keys"
+facts = { name = "rotationKeys" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#subject"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#subject"
+facts = { name = "subject" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#userinfo-claims"
+
+[record.facts]
+form = "parts"
+to = ["apm/profile/oauth/userinfo-claims"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#userinfo-claims"
+facts = { name = "userinfoClaims" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#userinfo-url"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#userinfo-url"
+facts = { name = "userinfoUrl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/vdi#vmware-view-udp-transport"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/vdi#vmware-view-udp-transport"
+facts = { name = "vmwareViewUdpTransport" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/address-space#description"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/resource/address-space#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/address-space#discovery-interval"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/resource/address-space#discovery-interval"
+facts = { name = "discoveryInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/address-space#last-discovery-time"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/resource/address-space#last-discovery-time"
+facts = { name = "lastDiscoveryTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/address-space#max-response-size"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/resource/address-space#max-response-size"
+facts = { name = "maxResponseSize" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/address-space#type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/resource/address-space#type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/sso/saml-sp-connector#single-logout-uri-path"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/sso/saml-sp-connector#single-logout-uri-path"
+facts = { name = "singleLogoutUriPath" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/sso/saml-sp-connector#sp-location"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/sso/saml-sp-connector#sp-location"
+facts = { name = "spLocation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/oauth-request#headers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/oauth-request#headers"
+facts = { name = "headers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/oauth-request#headers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/oauth-request#headers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/oauth-request#headers/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/oauth-request#headers/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/oauth-request#parameters"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/oauth-request#parameters"
+facts = { name = "parameters" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/oauth-request#parameters/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/oauth-request#parameters/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/oauth-request#parameters/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/oauth-request#parameters/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/aaa/oauth-request#parameters/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/aaa/oauth-request#parameters/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#mac-ec"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#mac-ec"
+facts = { name = "macEc" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#mac-ec/auto-launch"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#mac-ec/auto-launch"
+facts = { name = "autoLaunch" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-dialup"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-dialup"
+facts = { name = "winDialup" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-dialup/enforce-access-policy"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-dialup/enforce-access-policy"
+facts = { name = "enforceAccessPolicy" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-dialup/include-logon-domain"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-dialup/include-logon-domain"
+facts = { name = "includeLogonDomain" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-dialup/promote-alternate-server"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-dialup/promote-alternate-server"
+facts = { name = "promoteAlternateServer" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-dialup/prompt-address"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-dialup/prompt-address"
+facts = { name = "promptAddress" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-dialup/reconnect-attempt"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-dialup/reconnect-attempt"
+facts = { name = "reconnectAttempt" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-dialup/reconnect-delay"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-dialup/reconnect-delay"
+facts = { name = "reconnectDelay" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-dialup/show-dialing-progress"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-dialup/show-dialing-progress"
+facts = { name = "showDialingProgress" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-dialup/show-taskbar-monitor"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-dialup/show-taskbar-monitor"
+facts = { name = "showTaskbarMonitor" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-dialup/use-alternate-server"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-dialup/use-alternate-server"
+facts = { name = "useAlternateServer" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-ec"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-ec"
+facts = { name = "winEc" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-ec/add-virtuals-to-trusted"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-ec/add-virtuals-to-trusted"
+facts = { name = "addVirtualsToTrusted" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-ec/auto-launch"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-ec/auto-launch"
+facts = { name = "autoLaunch" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-ec/disconnected-vpn-traffic-option"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-ec/disconnected-vpn-traffic-option"
+facts = { name = "disconnectedVpnTrafficOption" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-ec/enable-always-connected-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-ec/enable-always-connected-mode"
+facts = { name = "enableAlwaysConnectedMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature"
+facts = { name = "winFeature" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/client-api"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/client-api"
+facts = { name = "clientApi" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/dialup-entry"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/dialup-entry"
+facts = { name = "dialupEntry" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/dns-relay-service"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/dns-relay-service"
+facts = { name = "dnsRelayService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/endpoint-security"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/endpoint-security"
+facts = { name = "endpointSecurity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/inspection-host-service"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/inspection-host-service"
+facts = { name = "inspectionHostService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/installer-service"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/installer-service"
+facts = { name = "installerService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/machine-cert-service"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/machine-cert-service"
+facts = { name = "machineCertService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/machine-tunnel-service"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/machine-tunnel-service"
+facts = { name = "machineTunnelService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/standalone-client"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/standalone-client"
+facts = { name = "standaloneClient" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/traffic-control-service"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/traffic-control-service"
+facts = { name = "trafficControlService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/client-packaging#win-feature/web-client-controls"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/client-packaging#win-feature/web-client-controls"
+facts = { name = "webClientControls" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#ciphers"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#ciphers"
+facts = { name = "ciphers" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#ciphers/cipher-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#ciphers/cipher-name"
+facts = { name = "cipherName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#ciphers/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#ciphers/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#compressions"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#compressions"
+facts = { name = "compressions" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#compressions/compression-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#compressions/compression-name"
+facts = { name = "compressionName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#compressions/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#compressions/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#hmacs"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#hmacs"
+facts = { name = "hmacs" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#hmacs/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#hmacs/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#kex-methods"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#kex-methods"
+facts = { name = "kexMethods" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#kex-methods/kex-method-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#kex-methods/kex-method-name"
+facts = { name = "kexMethodName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#kex-methods/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/ephemeral-auth/ssh-security-config#kex-methods/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access"
+facts = { name = "access" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level"
+facts = { name = "logLevel" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/access-control"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/access-control"
+facts = { name = "accessControl" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/access-per-request"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/access-per-request"
+facts = { name = "accessPerRequest" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/adfs-proxy"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/adfs-proxy"
+facts = { name = "adfsProxy" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/api-protection"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/api-protection"
+facts = { name = "apiProtection" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/apm-acl"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/apm-acl"
+facts = { name = "apmAcl" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/eca"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/eca"
+facts = { name = "eca" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/endpoint-management-system"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/endpoint-management-system"
+facts = { name = "endpointManagementSystem" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/ftp"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/ftp"
+facts = { name = "ftp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/htconnector"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/htconnector"
+facts = { name = "htconnector" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/imap"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/imap"
+facts = { name = "imap" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/oauth"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/oauth"
+facts = { name = "oauth" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/paa"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/paa"
+facts = { name = "paa" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/pop3"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/pop3"
+facts = { name = "pop3" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/smtps"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/smtps"
+facts = { name = "smtps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/ssl-orchestrator"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/ssl-orchestrator"
+facts = { name = "sslOrchestrator" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/sso"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/sso"
+facts = { name = "sso" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/swg"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/swg"
+facts = { name = "swg" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/vdi"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/vdi"
+facts = { name = "vdi" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/log-level/webssh"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/log-level/webssh"
+facts = { name = "webssh" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/publisher"
+facts = { form = "link", to = ["sys/log-config/publisher"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/publisher"
+facts = { name = "publisher" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#access/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#access/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#url-filters"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#url-filters"
+facts = { name = "urlFilters" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#url-filters/enabled"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#url-filters/enabled"
+facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#url-filters/filter"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#url-filters/filter"
+facts = { name = "filter" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#url-filters/filter/log-allowed-url"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#url-filters/filter/log-allowed-url"
+facts = { name = "logAllowedUrl" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#url-filters/filter/log-blocked-url"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#url-filters/filter/log-blocked-url"
+facts = { name = "logBlockedUrl" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#url-filters/filter/log-confimed-url"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#url-filters/filter/log-confimed-url"
+facts = { name = "logConfimedUrl" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#url-filters/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#url-filters/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/log-setting#url-filters/publisher"
+facts = { form = "link", to = ["sys/log-config/publisher"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/log-setting#url-filters/publisher"
+facts = { name = "publisher" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/policy-item#agents"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/policy-item#agents"
+facts = { name = "agents" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/policy-item#agents/name"
+facts = { form = "link", to = ["apm/policy/agent/*"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/policy-item#agents/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/policy-item#agents/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/policy-item#agents/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/policy-item#rules"
+facts = { form = "blocks" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/policy-item#rules"
+facts = { name = "rules" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/policy-item#rules/caption"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/policy-item#rules/caption"
+facts = { name = "caption" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/policy-item#rules/expression"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/policy-item#rules/expression"
+facts = { name = "expression" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/policy-item#rules/next-item"
+facts = { form = "link", to = ["apm/policy/policy-item"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/policy-item#rules/next-item"
+facts = { name = "nextItem" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec"
+facts = { name = "androidEc" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/device-lock-complexity"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/device-lock-complexity"
+facts = { name = "deviceLockComplexity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/device-lock-method"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/device-lock-method"
+facts = { name = "deviceLockMethod" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/enable-mobilesafe"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/enable-mobilesafe"
+facts = { name = "enableMobilesafe" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/enforce-device-lock"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/enforce-device-lock"
+facts = { name = "enforceDeviceLock" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/enforce-logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/enforce-logon-mode"
+facts = { name = "enforceLogonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/logon-mode"
+facts = { name = "logonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/max-inactivity-time"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/max-inactivity-time"
+facts = { name = "maxInactivityTime" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/min-passcode-length"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/min-passcode-length"
+facts = { name = "minPasscodeLength" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/require-device-auth"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/require-device-auth"
+facts = { name = "requireDeviceAuth" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/save-password-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/save-password-timeout"
+facts = { name = "savePasswordTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep"
+facts = { name = "androidEp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/device-lock-method"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/device-lock-method"
+facts = { name = "deviceLockMethod" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/enable-mobilesafe"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/enable-mobilesafe"
+facts = { name = "enableMobilesafe" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/enforce-device-lock"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/enforce-device-lock"
+facts = { name = "enforceDeviceLock" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/enforce-logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/enforce-logon-mode"
+facts = { name = "enforceLogonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/logon-mode"
+facts = { name = "logonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/max-inactivity-time"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/max-inactivity-time"
+facts = { name = "maxInactivityTime" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/min-passcode-length"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/min-passcode-length"
+facts = { name = "minPasscodeLength" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/save-password-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/save-password-timeout"
+facts = { name = "savePasswordTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec"
+facts = { name = "chromeosEc" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec/enforce-logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec/enforce-logon-mode"
+facts = { name = "enforceLogonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec/logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec/logon-mode"
+facts = { name = "logonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec/save-password-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec/save-password-timeout"
+facts = { name = "savePasswordTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec"
+facts = { name = "ec" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/component-update"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/component-update"
+facts = { name = "componentUpdate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/enable-system-browser"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/enable-system-browser"
+facts = { name = "enableSystemBrowser" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/reuse-winlogon-creds"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/reuse-winlogon-creds"
+facts = { name = "reuseWinlogonCreds" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/reuse-winlogon-session"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/reuse-winlogon-session"
+facts = { name = "reuseWinlogonSession" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/run-logoff-script"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/run-logoff-script"
+facts = { name = "runLogoffScript" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/save-password-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/save-password-timeout"
+facts = { name = "savePasswordTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/save-servers-on-exit"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/save-servers-on-exit"
+facts = { name = "saveServersOnExit" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/warn-before-script-launch"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/warn-before-script-launch"
+facts = { name = "warnBeforeScriptLaunch" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec"
+facts = { name = "iosEc" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/enable-mobilesafe"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/enable-mobilesafe"
+facts = { name = "enableMobilesafe" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/enforce-logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/enforce-logon-mode"
+facts = { name = "enforceLogonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/logon-mode"
+facts = { name = "logonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/require-device-auth"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/require-device-auth"
+facts = { name = "requireDeviceAuth" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/save-password-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/save-password-timeout"
+facts = { name = "savePasswordTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/vod-disconnect-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/vod-disconnect-timeout"
+facts = { name = "vodDisconnectTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep"
+facts = { name = "iosEp" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/enable-mobilesafe"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/enable-mobilesafe"
+facts = { name = "enableMobilesafe" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/enforce-logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/enforce-logon-mode"
+facts = { name = "enforceLogonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/enforce-pin-lock"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/enforce-pin-lock"
+facts = { name = "enforcePinLock" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/logon-mode"
+facts = { name = "logonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/max-grace-period"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/max-grace-period"
+facts = { name = "maxGracePeriod" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/save-password-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/save-password-timeout"
+facts = { name = "savePasswordTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec"
+facts = { name = "macosEc" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/component-update"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/component-update"
+facts = { name = "componentUpdate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/enforce-logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/enforce-logon-mode"
+facts = { name = "enforceLogonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/logon-mode"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/logon-mode"
+facts = { name = "logonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/save-password-timeout"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/save-password-timeout"
+facts = { name = "savePasswordTimeout" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/saml/auth-context-class-list#classes"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/saml/auth-context-class-list#classes"
+facts = { name = "classes" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/saml/auth-context-class-list#classes/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/saml/auth-context-class-list#classes/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/saml/auth-context-class-list#classes/order"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/saml/auth-context-class-list#classes/order"
+facts = { name = "order" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/saml/auth-context-class-list#classes/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/saml/auth-context-class-list#classes/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/sso/saml-sp-connector#assertion-consumer-services"
+facts = { form = "blocks" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/saml-sp-connector#assertion-consumer-services"
+facts = { name = "assertionConsumerServices" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/sso/saml-sp-connector#assertion-consumer-services/binding"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/saml-sp-connector#assertion-consumer-services/binding"
+facts = { name = "binding" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/sso/saml-sp-connector#assertion-consumer-services/index"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/saml-sp-connector#assertion-consumer-services/index"
+facts = { name = "index" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/sso/saml-sp-connector#assertion-consumer-services/is-default"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/saml-sp-connector#assertion-consumer-services/is-default"
+facts = { name = "isDefault" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/sso/saml-sp-connector#assertion-consumer-services/uri"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/sso/saml-sp-connector#assertion-consumer-services/uri"
+facts = { name = "uri" }
