@@ -180,7 +180,8 @@ fn change(view: &View, remove: bool) -> Outcome<Plan> {
     draft.reviewed(find(view, "ltm rule", "/Shop/route")?)?;
     if remove {
         draft.delete(find(view, "ltm pool", "/Shop/images")?)?;
-        // A person must first make sure that the policy does not use this pool.
+        // The policy has the path /Shop/images in a condition, which is also the name of the pool.
+        // A person must first make sure that the policy does not use the pool.
         draft.reviewed(find(view, "ltm policy", "/Shop/paths")?)?;
     }
     Ok(draft.preview_with(&rules)?)
