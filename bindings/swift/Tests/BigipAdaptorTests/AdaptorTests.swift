@@ -526,8 +526,10 @@ final class Counter: Sendable {
         do {
             try tx.activation(profile, "maybe")
             Issue.record("an activation of no mode was accepted")
-        } catch BigipError.invalid(let detail) {
+        } catch .invalid(let detail) {
             #expect(detail.message.contains("maybe"))
+        } catch {
+            Issue.record("\(error)")
         }
         try tx.activation(profile, "in-place")
         try await tx.load()
