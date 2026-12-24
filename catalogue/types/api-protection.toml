@@ -1,23 +1,55 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 #
-# Written by tools/collect-lab-types.py. Types and links for reading.
+# Written by tools/collect-types.py. Types and links for reading.
 
 [source]
 name = "types-api-protection"
-origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab; F5's public tmsh reference of 21.1.0, https://docs.f5.com/cli/tmsh-reference/21.1.0/"
 scope = "public"
 layer = "reviewed"
 
 [[record]]
 part = "model"
 record = "field"
-id = "api-protection/profile/apiprotection#black-white-lists"
+id = "api-protection/profile/apiprotection#access-profile"
+facts = { form = "link", to = ["apm/profile/access"], unstated = "unread" }
 
-[record.facts]
-form = "parts"
-to = ["api-protection/profile/apiprotection/black-white-lists"]
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#access-profile"
+facts = { name = "accessProfile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#base-path"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#base-path"
+facts = { name = "basePath" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#black-white-lists"
+facts = { form = "parts", to = ["api-protection/profile/apiprotection/black-white-lists"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -29,10 +61,7 @@ facts = { name = "blackWhiteLists" }
 part = "model"
 record = "field"
 id = "api-protection/profile/apiprotection#create-security-policy"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -43,11 +72,56 @@ facts = { name = "createSecurityPolicy" }
 [[record]]
 part = "model"
 record = "field"
-id = "api-protection/profile/apiprotection#dns-mode"
+id = "api-protection/profile/apiprotection#default-response"
+facts = { form = "link", to = ["api-protection/response"], unstated = "unread" }
 
-[record.facts]
-form = "text"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#default-response"
+facts = { name = "defaultResponse" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#default-server"
+facts = { form = "link", to = ["api-protection/server"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#default-server"
+facts = { name = "defaultServer" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#defaults-from"
+facts = { form = "link", to = ["api-protection/profile/apiprotection"], keywords = ["apiprotection"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#defaults-from"
+facts = { name = "defaultsFrom" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#dns-mode"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -58,11 +132,20 @@ facts = { name = "dnsMode" }
 [[record]]
 part = "model"
 record = "field"
-id = "api-protection/profile/apiprotection#last-generated-path-id"
+id = "api-protection/profile/apiprotection#dns-resolver"
+facts = { form = "link", to = ["net/dns-resolver"], unstated = "unread" }
 
-[record.facts]
-form = "integer"
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#dns-resolver"
+facts = { name = "dnsResolver" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#last-generated-path-id"
+facts = { form = "integer", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -74,10 +157,7 @@ facts = { name = "lastGeneratedPathId" }
 part = "model"
 record = "field"
 id = "api-protection/profile/apiprotection#max-concurrent-subsessions"
-
-[record.facts]
-form = "integer"
-unstated = "unread"
+facts = { form = "integer", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -88,12 +168,20 @@ facts = { name = "maxConcurrentSubsessions" }
 [[record]]
 part = "model"
 record = "field"
-id = "api-protection/profile/apiprotection#paths"
+id = "api-protection/profile/apiprotection#openapi-version"
+facts = { form = "text", unstated = "unread" }
 
-[record.facts]
-form = "parts"
-to = ["api-protection/profile/apiprotection/paths"]
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#openapi-version"
+facts = { name = "openapiVersion" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#paths"
+facts = { form = "parts", to = ["api-protection/profile/apiprotection/paths"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -104,12 +192,20 @@ facts = { name = "paths" }
 [[record]]
 part = "model"
 record = "field"
-id = "api-protection/profile/apiprotection#rate-limiting-configs"
+id = "api-protection/profile/apiprotection#per-request-policy"
+facts = { form = "link", to = ["apm/policy/access-policy"], unstated = "unread" }
 
-[record.facts]
-form = "parts"
-to = ["api-protection/profile/apiprotection/rate-limiting-configs"]
-unstated = "unread"
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#per-request-policy"
+facts = { name = "perRequestPolicy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#rate-limiting-configs"
+facts = { form = "parts", to = ["api-protection/profile/apiprotection/rate-limiting-configs"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -121,11 +217,7 @@ facts = { name = "rateLimitingConfigs" }
 part = "model"
 record = "field"
 id = "api-protection/profile/apiprotection#rate-limiting-keys"
-
-[record.facts]
-form = "parts"
-to = ["api-protection/profile/apiprotection/rate-limiting-keys"]
-unstated = "unread"
+facts = { form = "parts", to = ["api-protection/profile/apiprotection/rate-limiting-keys"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -137,11 +229,7 @@ facts = { name = "rateLimitingKeys" }
 part = "model"
 record = "field"
 id = "api-protection/profile/apiprotection#responses"
-
-[record.facts]
-form = "parts"
-to = ["api-protection/profile/apiprotection/responses"]
-unstated = "unread"
+facts = { form = "parts", to = ["api-protection/profile/apiprotection/responses"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -153,10 +241,7 @@ facts = { name = "responses" }
 part = "model"
 record = "field"
 id = "api-protection/profile/apiprotection#security-policy-created"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -168,11 +253,7 @@ facts = { name = "securityPolicyCreated" }
 part = "model"
 record = "field"
 id = "api-protection/profile/apiprotection#servers"
-
-[record.facts]
-form = "parts"
-to = ["api-protection/profile/apiprotection/servers"]
-unstated = "unread"
+facts = { form = "parts", to = ["api-protection/profile/apiprotection/servers"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -184,13 +265,406 @@ facts = { name = "servers" }
 part = "model"
 record = "field"
 id = "api-protection/profile/apiprotection#use-pool"
-
-[record.facts]
-form = "text"
-unstated = "unread"
+facts = { form = "text", keywords = ["false", "true"], closed = true, unstated = "unread" }
 
 [[record]]
 part = "rest"
 record = "field"
 id = "api-protection/profile/apiprotection#use-pool"
 facts = { name = "usePool" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#active"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#active"
+facts = { name = "active" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#description"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#method"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#method"
+facts = { name = "method" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#path-id"
+facts = { form = "integer", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#path-id"
+facts = { name = "pathId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#server"
+facts = { form = "link", to = ["api-protection/server"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#server"
+facts = { name = "server" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#uri"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection/paths#uri"
+facts = { name = "uri" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-config#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-config#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-config#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-config#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-config#enable-quota"
+facts = { form = "text", default = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-config#enable-quota"
+facts = { name = "enableQuota" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-config#enable-spike-limit"
+facts = { form = "text", default = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-config#enable-spike-limit"
+facts = { name = "enableSpikeLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-config#keys"
+facts = { form = "parts", to = ["api-protection/rate-limiting-config/keys"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-config#keys"
+facts = { name = "keys" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-config#max-quota-requests"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-config#max-quota-requests"
+facts = { name = "maxQuotaRequests" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-config#max-spike-requests"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-config#max-spike-requests"
+facts = { name = "maxSpikeRequests" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-config#quota-interval"
+facts = { form = "integer", default = "1" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-config#quota-interval"
+facts = { name = "quotaInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-config#spike-interval"
+facts = { form = "integer", default = "10" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-config#spike-interval"
+facts = { name = "spikeInterval" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-key#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-key#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-key#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-key#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-key#key-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-key#key-name"
+facts = { name = "keyName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/rate-limiting-key#key-value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/rate-limiting-key#key-value"
+facts = { name = "keyValue" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/response#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/response#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/response#body"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/response#body"
+facts = { name = "body" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/response#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/response#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/response#headers"
+facts = { form = "parts", to = ["api-protection/response/headers"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/response#headers"
+facts = { name = "headers" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/response#status-code"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/response#status-code"
+facts = { name = "statusCode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/response#status-string"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/response#status-string"
+facts = { name = "statusString" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/response/headers#app-service"
+facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/response/headers#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/response/headers#header-name"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/response/headers#header-name"
+facts = { name = "headerName" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/response/headers#header-value"
+facts = { form = "text", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/response/headers#header-value"
+facts = { name = "headerValue" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/server#app-service"
+facts = { form = "link", to = ["sys/application/service"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/server#app-service"
+facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/server#description"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/server#description"
+facts = { name = "description" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/server#serverssl-profile"
+facts = { form = "link", to = ["ltm/profile/server-ssl"] }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/server#serverssl-profile"
+facts = { name = "serversslProfile" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/server#url"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/server#url"
+facts = { name = "url" }

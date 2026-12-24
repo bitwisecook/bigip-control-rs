@@ -211,26 +211,3 @@ fn a_failed_compile_is_an_error_of_the_run() {
     assert!(message.contains("failed-compilation"), "{message}");
     assert_eq!(bench.enforced(), [OLD, OLD]);
 }
-
-#[test]
-fn a_new_schedule_is_refused_only_while_the_compile_waits_for_a_run() {
-    let key = ObjectRef::new("security/firewall/schedule", "/P/office-hours");
-    let fields = BTreeMap::from([("daily-hour-start".into(), Value::Text("9:00".into()))]);
-    let edits = [Edit::Add {
-        key: key.clone(),
-        fields,
-    }];
-    for tmsh in [false, true] {
-        for on_demand in [[false; 2], [false, true], [true; 2]] {
-            let bench = Bench::new(tmsh, on_demand);
-            let view = (bench.appliance)
-                .load(&Call::new(), std::slice::from_ref(&key))
-                .unwrap();
-            let blockers = bench.appliance.preview(&view, &edits).blockers;
-            let refused = blockers
-                .first()
-                .is_some_and(|b| b.code == "bigip.firewall.schedule");
-            assert_eq!(refused, on_demand[0], "tmsh {tmsh}, {blockers:?}");
-        }
-    }
-}

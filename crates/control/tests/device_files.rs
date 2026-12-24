@@ -5,9 +5,10 @@ use std::sync::{
     Arc, Mutex,
     atomic::{AtomicUsize, Ordering},
 };
+use std::time::Duration;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, CacheOptions, Device, Driver, Providers};
 use bigip_control::driver::archive::{Format, Open};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::files::{
@@ -15,7 +16,7 @@ use bigip_control::files::{
 };
 use bigip_control::secret::{SecretLookup, SecretResolver, SecretToken, SecretValue};
 use bigip_control::transport::Connection;
-use bigip_control::{Call, Class, Delivery, Problem};
+use bigip_control::{Call, Class, Delivery, Problem, Read};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value as Json, json};
 
@@ -103,6 +104,7 @@ impl HttpExchange for Exchange {
                 };
                 json!({"items": [{"selfDevice": true, "machineId": peer}]})
             }
+            ("GET", path) if path.starts_with("/mgmt/tm/ltm/pool?") => json!({"items": []}),
             ("POST", "/mgmt/tm/sys/ucs") => {
                 assert_eq!(
                     serde_json::from_slice::<Json>(&request.body).unwrap(),
@@ -284,8 +286,9 @@ fn fixture_with(
         verified,
     })));
     let connection = Connection::exchange(Arc::clone(&disk)).with_account("fixture-user");
-    let driver = RestDriver::new(connection);
-    let adaptor = Adaptor::open([("edge", Drivers::from(driver))], providers).unwrap();
+    let cache = CacheOptions::new(Duration::from_mins(5));
+    let driver = Driver::from(RestDriver::new(connection)).cached(cache);
+    let adaptor = Adaptor::open([("edge", driver)], providers).unwrap();
     (adaptor.device("edge").unwrap(), disk)
 }
 
@@ -294,6 +297,38 @@ fn snapshot() -> Artefact {
         name: FileName::new("checkout.scf").unwrap(),
         passphrase: None,
     }
+}
+
+#[test]
+fn an_upload_and_a_removal_empty_the_caches_of_the_device() {
+    let (device, _) = fixture("admin");
+    let call = Call::new();
+    let entries = || {
+        let [cache] = device.caches().unwrap()[..] else {
+            panic!("one cache")
+        };
+        assert_eq!(cache.writes, 0);
+        cache.entries
+    };
+    let load = || device.load(&call, Read::kind("ltm/pool")).unwrap();
+    let transfer = device.files(&call).unwrap();
+    load();
+    assert_eq!(entries(), 1);
+    let source = b"reviewed file";
+    let staged = transfer
+        .upload(
+            &call,
+            &Area::new("upload"),
+            &FileName::new("review.txt").unwrap(),
+            &mut Bytes::new(source),
+            &Digest::of(source),
+        )
+        .unwrap();
+    assert_eq!(entries(), 0);
+    load();
+    assert_eq!(entries(), 1);
+    transfer.remove(&call, &staged.file).unwrap();
+    assert_eq!(entries(), 0);
 }
 
 #[test]

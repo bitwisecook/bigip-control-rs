@@ -40,11 +40,6 @@ pub struct Firewall {
     pub runs: u32,
 }
 
-/// The fake device has no schedule.
-fn no_schedule(name: &str) -> String {
-    format!("01020036:3: The requested schedule ({name}) was not found.")
-}
-
 impl Firewall {
     fn store(&mut self, policy: &str, rule: &str, lists: Vec<String>) -> bool {
         let found = self.stored.get_mut(policy).and_then(|p| p.get_mut(rule));
@@ -124,11 +119,6 @@ impl Firewall {
                 }
                 json!({"command": "run"})
             }
-            ("GET", name) if name.starts_with("schedule/") => {
-                return Some(Err(no_schedule(
-                    &name["schedule/".len()..].replace('~', "/"),
-                )));
-            }
             ("GET", name) => {
                 let name = name.strip_prefix("policy/")?.replace('~', "/");
                 let rules = self.stored.get(&name)?;
@@ -194,7 +184,6 @@ impl Firewall {
                 Ok(()) => reply(String::new()),
                 Err(refusal) => refuse(refusal),
             },
-            ("list", ["schedule", name, ..]) => refuse(&no_schedule(name)),
             ("list", ["policy", name, ..]) => {
                 let Some(rules) = self.stored.get(*name) else {
                     return Some(refuse("01020036:3: The requested policy was not found."));

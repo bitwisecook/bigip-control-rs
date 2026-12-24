@@ -931,6 +931,7 @@ fn unit(key: &ObjectRef, route: &str, ops: Vec<Operation>, digest: String) -> Un
     Unit {
         key: key.clone(),
         route: route.into(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: None,
         baseline_digest: digest,

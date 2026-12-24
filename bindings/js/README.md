@@ -203,7 +203,7 @@ Each engine has a module in `bigip-control/document`:
 | `fast` | Requests of FAST, with the parameters of the templates of F5 |
 | `iapps` | Classic iApps: the service with its parameters |
 | `iappsLx` | Blocks of iApps LX |
-| `declarativeApi` | Applications of the Declarative API. `properties` of a resource is JSON. |
+| `declarativeApi` | Applications of the Declarative API. `object` of a resource is its native object, such as an `ltm.Pool`. |
 
 Each class of the engine is a class of the module, and each property has its type. No I/O.
 
@@ -250,6 +250,12 @@ for (const service of declaration.all(as3.ServiceHttps)) {
   has it too.
 - `parse(document, Class)` reads one object that is not in a whole document, such as
   `as3.parse(json, as3.Pool)` or a reply: `fast.parse(json, fast.Task)`.
+- `resource.object` of a Declarative API document has the types and the links of
+  `bigip-control/model`, and `application.view` has all of them, for `ltm.Virtual.allIn(view)`.
+  This needs no device. A property that the document does not give is an `UnsupportedError`,
+  because only the device knows its default. A short name of an object outside the document is
+  an `InvalidError`: only the device can tell which object it finds. `resource.properties` has
+  the JSON.
 - An object with a class that the types do not have is an `UnknownObject`. Its `node.json` has the
   properties.
 - A document cannot change. Edit a copy of the JSON and parse it again. The new `findings` check

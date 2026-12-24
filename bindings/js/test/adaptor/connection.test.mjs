@@ -150,7 +150,7 @@ test("a list of drivers reads and writes through its first driver", { skip }, as
   const outcome = await tx.commit();
   assert.equal(outcome.committed, true);
   assert.equal(lab.ratio(POOL, WEB1), 5n);
-  // REST only read the identity, which each driver gives, to compare.
+  // REST only read the version and the base MAC, to prove that both reach one device.
   assert.deepEqual(sent.filter(method => method !== "GET"), []);
   outcome.acceptOrdered();
   await adaptor.close();

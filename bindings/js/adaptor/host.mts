@@ -220,7 +220,10 @@ export interface Native {
   viewLinks(view: ViewHandle, at: ObjectIndex, field: string, through: string | null, kind: string | null): Result<RawLinks>;
   viewUsers(view: ViewHandle, at: ObjectIndex): Result<RawLinks>;
   viewCheckField(view: ViewHandle, at: ObjectIndex, field: string): Result<null>;
+  viewCheckParts(view: ViewHandle, at: ObjectIndex, field: string, kind: string): Result<null>;
   viewCheckKind(view: ViewHandle, kind: string): Result<null>;
   viewIsPair(certificateView: ViewHandle, certificate: ObjectIndex, keyView: ViewHandle, key: ObjectIndex): Result<boolean>;
+  declaredView(document: string): Result<RawView>;
+  viewDeclared(view: ViewHandle, index: number): Result<RawKey>;
   interfaceModule(module: string): Result<string>;
 }

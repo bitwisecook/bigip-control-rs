@@ -72,6 +72,133 @@ device = true
 display = "Digest of the public key"
 order = 103
 
+[[kind.field]]
+name = "version"
+form = "integer"
+device = true
+display = "X.509 version"
+order = 104
+
+[[kind.field]]
+name = "email"
+form = "text"
+device = true
+display = "Email address"
+order = 105
+
+[[kind.field]]
+name = "expiration-string"
+form = "text"
+device = true
+rest = "expirationString"
+display = "Expires, as text"
+order = 106
+
+[[kind.field]]
+name = "is-bundle"
+form = "text"
+device = true
+rest = "isBundle"
+keywords = ["false", "true"]
+closed = true
+default = "false"
+display = "More than one certificate"
+order = 107
+
+[[kind.field]]
+name = "issuer-cert"
+form = "link"
+to = ["sys/file/ssl-cert"]
+rest = "issuerCert"
+display = "Certificate of the issuer"
+order = 108
+
+# At most one validator for each type of validation.
+[[kind.field]]
+name = "cert-validators"
+form = "links"
+to = ["sys/crypto/cert-validator/ocsp"]
+rest = "certValidators"
+display = "Validators of the status"
+order = 109
+
+[[kind.field]]
+name = "cert-validation-options"
+form = "list"
+rest = "certValidationOptions"
+keywords = ["ocsp"]
+default = "none"
+display = "Validation of the status"
+order = 110
+
+[[kind.field]]
+name = "source-path"
+form = "text"
+rest = "sourcePath"
+display = "Source of the file"
+order = 111
+
+[[kind.field]]
+name = "checksum"
+form = "text"
+device = true
+display = "Checksum of the file"
+order = 112
+
+[[kind.field]]
+name = "create-time"
+form = "text"
+device = true
+rest = "createTime"
+display = "Created"
+order = 113
+
+[[kind.field]]
+name = "created-by"
+form = "text"
+device = true
+rest = "createdBy"
+display = "Created by"
+order = 114
+
+[[kind.field]]
+name = "last-update-time"
+form = "text"
+device = true
+rest = "lastUpdateTime"
+display = "Last change"
+order = 115
+
+[[kind.field]]
+name = "updated-by"
+form = "text"
+device = true
+rest = "updatedBy"
+display = "Changed by"
+order = 116
+
+[[kind.field]]
+name = "mode"
+form = "integer"
+device = true
+display = "Permissions of the file"
+order = 117
+
+[[kind.field]]
+name = "revision"
+form = "integer"
+device = true
+display = "Revision of the file"
+order = 118
+
+[[kind.field]]
+name = "size"
+form = "integer"
+device = true
+unit = "bytes"
+display = "Size of the file"
+order = 119
+
 [[kind]]
 id = "sys/file/ssl-cert/bundle-certificates"
 
@@ -106,6 +233,30 @@ device = true
 display = "Digest of the public key"
 order = 103
 
+[[kind.field]]
+name = "cert-type"
+form = "text"
+device = true
+rest = "certType"
+keywords = ["ca"]
+display = "Type of the certificate"
+order = 104
+
+[[kind.field]]
+name = "expiration-string"
+form = "text"
+device = true
+rest = "expirationString"
+display = "Expires, as text"
+order = 105
+
+[[kind.field]]
+name = "version"
+form = "integer"
+device = true
+display = "X.509 version"
+order = 106
+
 [[kind]]
 id = "sys/file/ssl-key"
 reviewed = "false"
@@ -115,6 +266,7 @@ name = "key-type"
 form = "text"
 device = true
 rest = "keyType"
+keywords = ["dsa-private", "rsa-private"]
 display = "Key type"
 
 [[kind.field]]
@@ -197,3 +349,16 @@ supplied-names = ["/Common/udp"]
 [[kind]]
 id = "ltm/profile/web-acceleration"
 supplied-names = ["/Common/webacceleration"]
+
+# The words that the lab shows. The device can have more.
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-cert#key-type"
+facts = { keywords = ["ec-public", "rsa-private", "rsa-public"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-cert/bundle-certificates#key-type"
+facts = { keywords = ["ec-public", "rsa-public"] }

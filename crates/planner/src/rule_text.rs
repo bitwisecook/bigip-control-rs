@@ -92,35 +92,9 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
             };
             limit(one) == limit(other)
         }
-        // The device gives 09:00 back as 9:00.
-        (Value::Text(one), Value::Text(other)) if is_time_of_day(kind, field) => {
-            one == other || minutes(one).is_some_and(|it| Some(it) == minutes(other))
-        }
         (Value::Text(text), typed) | (typed, Value::Text(text)) => reads_as(text, typed),
         _ => one == other,
     }
-}
-
-/// The fields that hold an hour and a minute.
-fn is_time_of_day(kind: &Kind, field: &str) -> bool {
-    match kind.path().as_str() {
-        "security/firewall/schedule" => matches!(field, "daily-hour-start" | "daily-hour-end"),
-        "sys/url-db/download-schedule" => matches!(field, "start-time" | "end-time"),
-        "apm/oauth/db-instance" => field == "purge-time",
-        _ => false,
-    }
-}
-
-/// The minutes since midnight, up to 24:00.
-fn minutes(text: &str) -> Option<u16> {
-    let (hour, minute) = text.split_once(':')?;
-    let digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
-    if !(1..=2).contains(&hour.len()) || minute.len() != 2 || !digits(hour) || !digits(minute) {
-        return None;
-    }
-    let (hour, minute): (u16, u16) = (hour.parse().ok()?, minute.parse().ok()?);
-    let all = hour * 60 + minute;
-    (minute < 60 && all <= 24 * 60).then_some(all)
 }
 
 /// Whether the state of a field shows this value. A list that the device leaves
@@ -348,25 +322,5 @@ mod tests {
             &one,
             &other
         ));
-    }
-
-    #[test]
-    fn a_time_of_day_is_the_same_without_its_leading_zero() {
-        let schedule = Kind::new("security/firewall/schedule");
-        let eq = |field: &str, one: &str, other: &str| {
-            same(&schedule, field, &one.into(), &other.into())
-        };
-        for field in ["daily-hour-start", "daily-hour-end"] {
-            assert!(eq(field, "09:00", "9:00"));
-            assert!(eq(field, "00:00", "0:00"));
-            assert!(eq(field, "24:00", "24:00"));
-            for other in [
-                "9:01", "19:00", "9:0", "009:00", "9", "+9:00", "9:00:00", "none",
-            ] {
-                assert!(!eq(field, "09:00", other), "{other}");
-            }
-            assert!(!eq(field, "00:00", "24:00"));
-        }
-        assert!(!eq("description", "09:00", "9:00"));
     }
 }

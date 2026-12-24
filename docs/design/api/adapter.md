@@ -320,7 +320,17 @@ A `Cached` takes a `Source` and is one. It can thus stand in front of the ordere
 - A cache keeps configuration only. It does not keep statistics, state of the running device, a partial answer or `sys/crypto/key`. It seals each secret field first. If a text that the catalogue does not describe can contain a secret, it does not keep the answer.
 - `Source::names` reads the names of a kind without its settings. REST has such a read. For another driver, the names come from a read of the whole kind.
 
-The cache does not see a change by another program. The public functions that open a device do not have caches yet.
+The cache does not see a change by another program.
+
+## Trees of drivers
+
+`Adaptor::open` takes one `Driver` for each device. A `Driver` is plain data: a real driver, a cache around a driver, or a list. `Adaptor::open` binds the tree from its leaves up, without I/O. A leaf gives a `Source`, its `Transactions` and its statistics route. `Cached` and `Ordered` take such parts and are such parts, so no code above them knows the form of the tree.
+
+- **Names.** `NamedSource` and `NamedWrites` go around each leaf. The name is in the provenance, in the errors and in each `Unit`. Names in a tree are unique. The journal keeps the name in the `driver` member of the unit. A unit of an earlier version has no name, and its route selects the driver.
+- **Questions, not names.** A list asks a driver if it has the shell or the engines (`Transactions::shell`, `Transactions::engines`). It does not look for the name `rest`.
+- **One device.** `Source::hardware` gives the base MAC, from `/cm device`, or from `/sys hardware` if the account sees no device in that list. `Ordered` compares it, the version and the build when a second driver is used, and again at each qualification. `submit` refuses a driver that did not give it. A read through such a driver has only the version and the build as evidence.
+- **One record of writes.** The adaptor makes one `Changes` for each device with a common epoch, and puts `Changes::watch` around the root of the tree. A run in doubt from an earlier process is added from the journal before the first cached read.
+- **Archives.** An archive has no writes, so it cannot be in a list with other drivers.
 
 ## Native capabilities and ownership
 

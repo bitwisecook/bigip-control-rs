@@ -242,6 +242,7 @@ fn unit() -> Unit {
     Unit {
         key: pool("/P/p00"),
         route: "route:test:1".into(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: None,
         baseline_digest: String::new(),

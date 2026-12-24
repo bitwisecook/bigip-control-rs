@@ -4,3 +4,782 @@
 [[exception]]
 property = "description"
 reason = "The person who configures the object writes any text."
+
+[[exception]]
+reason = "F5's tmsh reference gives any string for the value."
+
+[exception.paths]
+"analytics/afm-sweeper/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/asm-violation/scheduled-report" = ["email-addresses/email-address"]
+"analytics/device-traffic/scheduled-report" = [
+  "email-addresses/email-address",
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/dns-protocol/scheduled-report" = [
+  "email-addresses/email-address",
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/dns/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/dos-l3/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/fw-nat/scheduled-report" = [
+  "email-addresses/email-address",
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/ip-intelligence/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/ip-layer/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/lsn-pool/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/network/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/pem/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/pool-traffic/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/proc-cpu/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/protocol-security-http/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/sip-dos/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/sip/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/ssl-orchestrator-service-virtual/scheduled-report" = [
+  "email-addresses/email-address",
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/ssl-orchestrator/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/tcp-analytics/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/udp/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"analytics/vcmp/scheduled-report" = [
+  "multi-leveled-report/chart-path/name",
+  "multi-leveled-report/measures/name",
+  "multi-leveled-report/view-by/name",
+]
+"api-protection/response" = ["body", "status-string"]
+"api-protection/server" = ["url"]
+"apm/aaa/active-directory" = [
+  "admin-encrypted-password",
+  "admin-name",
+  "domain",
+  "domain-controller",
+]
+"apm/aaa/active-directory-trusted-domains" = ["root-domain"]
+"apm/aaa/crldp" = ["base-dn"]
+"apm/aaa/endpoint-management-system" = [
+  "access-key",
+  "application-id",
+  "billing-id",
+  "client-id",
+  "fqdn",
+  "mdm-token",
+  "password",
+  "platform",
+  "tenant-id",
+  "username",
+]
+"apm/aaa/f5-mfa-configuration" = ["registration-sms-template"]
+"apm/aaa/f5-service-connector" = ["customer-id", "customer-key", "service-url"]
+"apm/aaa/http" = [
+  "custom-body",
+  "form-action",
+  "form-fields",
+  "form-params",
+  "form-password",
+  "form-username",
+  "headers/hname",
+  "headers/hvalue",
+  "start-uri",
+  "success-match-value",
+]
+"apm/aaa/kerberos" = ["auth-realm", "service-name"]
+"apm/aaa/kerberos-keytab-file" = ["source-path"]
+"apm/aaa/ldap" = [
+  "admin-dn",
+  "admin-encrypted-password",
+  "base-dn",
+  "schema-attr/group-member",
+  "schema-attr/group-member-value",
+  "schema-attr/group-memberof",
+  "schema-attr/group-object-class",
+  "schema-attr/user-memberof",
+  "schema-attr/user-object-class",
+]
+"apm/aaa/oam" = [
+  "access-server-hostname",
+  "access-server-name",
+  "accessgate-encrypted-password",
+  "admin-id",
+  "admin-password",
+  "global-access-protocol-passphrase",
+]
+"apm/aaa/oauth-provider" = [
+  "authentication-uri",
+  "openid-cfg-uri",
+  "token-uri",
+  "token-validation-scope-uri",
+  "userinfo-request-uri",
+]
+"apm/aaa/oauth-request" = ["parameters/value", "uri"]
+"apm/aaa/oauth-server" = [
+  "client-id",
+  "client-secret",
+  "resource-server-id",
+  "resource-server-secret",
+]
+"apm/aaa/radius" = ["secret"]
+"apm/aaa/saml" = [
+  "entity-id",
+  "idp-connectors/idp-matching-source",
+  "idp-connectors/idp-matching-value",
+  "name-id-policy-format",
+  "name-id-policy-sp-name-qualifier",
+  "provider-name",
+  "relay-state",
+  "sp-host",
+]
+"apm/aaa/saml-idp-automation" = ["idp-matching-source", "idp-obj-name-tag", "metadata-matching-tag"]
+"apm/aaa/saml-idp-connector" = [
+  "artifact-resolution-service-url",
+  "basic-auth-password",
+  "basic-auth-username",
+  "entity-id",
+  "identity-location-attribute",
+  "name-qualifier",
+  "single-logout-response-uri",
+  "single-logout-uri",
+  "sso-uri",
+]
+"apm/aaa/securid" = ["config-files"]
+"apm/aaa/tacacsplus" = ["secret"]
+"apm/configuration/captcha" = ["challenge-url", "noscript-url", "verification-url"]
+"apm/epsec/epsec-package" = ["local-path"]
+"apm/ntlm/machine-account" = [
+  "administrator-name",
+  "administrator-password",
+  "machine-account-name",
+]
+"apm/oauth/jwk-config" = ["cert-thumbprint-sha1", "cert-thumbprint-sha256", "key-id", "modulus"]
+"apm/oauth/jwt-config" = ["blacklist-access-tokens/value-list/name", "issuer", "jwks-uri"]
+"apm/oauth/oauth-claim" = ["claim-description", "claim-name", "claim-value"]
+"apm/oauth/oauth-client-app" = [
+  "app-description",
+  "app-name",
+  "client-cert-dn",
+  "contact",
+  "logo-url",
+  "website-url",
+]
+"apm/oauth/oauth-resource-server" = ["resource-server-cert-dn"]
+"apm/oauth/oauth-scope" = ["scope-description", "scope-name", "scope-value"]
+"apm/policy/agent/aaa-active-directory" = ["query-filter", "trusted-domains"]
+"apm/policy/agent/aaa-ldap" = ["filter", "search-dn", "user-dn"]
+"apm/policy/agent/aaa-oauth" = ["redirection-uri", "scope"]
+"apm/policy/agent/aaa-radius" = ["username-source"]
+"apm/policy/agent/aaa-securid" = ["username-source"]
+"apm/policy/agent/acct-radius" = ["username-source"]
+"apm/policy/agent/endpoint-linux-check-process" = ["expression"]
+"apm/policy/agent/endpoint-mac-check-process" = ["expression"]
+"apm/policy/agent/endpoint-windows-check-registry" = ["expression"]
+"apm/policy/agent/http-header-modify" = [
+  "cookie-entries/cookie-name",
+  "cookie-entries/cookie-value",
+  "header-entries/header-delimiter",
+  "header-entries/header-name",
+  "header-entries/header-value",
+]
+"apm/policy/agent/irule-event" = ["id"]
+"apm/policy/agent/logging" = ["log-message"]
+"apm/policy/agent/logon-page" = ["basic-auth-realm"]
+"apm/policy/agent/oam" = ["url"]
+"apm/policy/agent/oauth-authz" = [
+  "entries/expression",
+  "entries/id-token-claim-entries/claim-value",
+  "entries/jwt-access-token-claim-entries/claim-value",
+  "entries/scope-entries/scope-value",
+  "entries/userinfo-claim-entries/claim-value",
+  "subject",
+]
+"apm/profile/access" = ["default-language", "domain-cookie", "primary-auth-service"]
+"apm/profile/exchange" = [
+  "active-sync-url",
+  "auto-discover-url",
+  "offline-address-book-url",
+  "rpc-over-http-url",
+  "user-agent-pattern-for-utf8",
+  "web-service-url",
+]
+"apm/profile/oauth" = [
+  "auth-url",
+  "issuer",
+  "jwks-url",
+  "openid-cfg-url",
+  "subject",
+  "token-introspection-url",
+  "token-issuance-url",
+  "token-revocation-url",
+  "userinfo-url",
+]
+"apm/report/custom-report-field" = ["alias"]
+"apm/resource/address-space" = ["cfg-uri"]
+"apm/resource/network-access" = ["client-proxy-script", "dns-suffix"]
+"apm/resource/portal-access" = [
+  "application-uri",
+  "host-replace-string",
+  "host-search-strings",
+  "items",
+  "proxy-host",
+]
+"apm/resource/remote-desktop/citrix-client-bundle" = ["packages"]
+"apm/resource/remote-desktop/citrix-client-package-file" = ["original-file-name", "source-path"]
+"apm/resource/remote-desktop/quest" = [
+  "customization-group/caption",
+  "customization-group/detailed-description",
+]
+"apm/resource/sandbox" = ["base-uri"]
+"apm/resource/webtop" = ["portal-access-start-uri"]
+"apm/resource/webtop-link" = ["application-uri"]
+"apm/saml/artifact-resolution-service" = [
+  "artifact-resolution-service-host",
+  "basic-auth-password",
+  "basic-auth-username",
+]
+"apm/saml/attribute-consuming-service" = ["service-description", "service-name"]
+"apm/saml/auth-context-class-list" = ["classes/value"]
+"apm/sso/form-based" = ["form-field", "form-password", "form-username", "success-match-value"]
+"apm/sso/form-basedv2" = ["headers/name", "headers/value"]
+"apm/sso/kerberos" = [
+  "account-name",
+  "account-password",
+  "headers/hname",
+  "kdc",
+  "realm",
+  "spn-pattern",
+  "user-realm-source",
+  "username-source",
+]
+"apm/sso/ntlmv1" = ["headers/hname", "ntlm-domain"]
+"apm/sso/ntlmv2" = ["headers/hname", "ntlm-domain"]
+"apm/sso/saml" = [
+  "entity-id",
+  "idp-certificate-session-var",
+  "idp-host",
+  "idp-signkey-session-var",
+  "name-qualifier",
+  "subject-value",
+]
+"apm/sso/saml-sp-automation" = ["sp-obj-name-tag"]
+"apm/sso/saml-sp-connector" = [
+  "entity-id",
+  "import-metadata",
+  "multi-domain-location",
+  "relay-state",
+  "single-logout-response-uri",
+  "single-logout-uri",
+  "sp-name-qualifier",
+]
+"asm/httpclass-asm" = ["active-policy-name"]
+"auth/cert-ldap" = ["login-filter"]
+"auth/ldap" = ["include", "user-template"]
+"auth/radius" = ["client-id"]
+"auth/user" = ["password"]
+"cli/script" = ["script-signature"]
+"cli/version" = ["active"]
+"cm/device" = ["comment", "contact", "location"]
+"cm/trust-domain" = [
+  "add-device/password",
+  "add-device/sha1-fingerprint",
+  "add-device/username",
+  "md5-fingerprint",
+  "password",
+  "sha1-fingerprint",
+  "username",
+]
+"gtm/global-settings/general" = ["wideip-zone-nameserver"]
+"gtm/monitor/http" = ["recv", "send"]
+"gtm/monitor/https" = ["recv", "send", "sni-server-name"]
+"gtm/monitor/ldap" = ["base"]
+"gtm/monitor/mssql" = ["recv", "recv-column", "recv-row", "send"]
+"gtm/monitor/mysql" = ["recv", "recv-column", "recv-row", "send"]
+"gtm/monitor/oracle" = ["recv", "recv-column", "recv-row", "send"]
+"gtm/monitor/postgresql" = ["recv", "recv-column", "recv-row", "send"]
+"gtm/monitor/radius-accounting" = ["secret", "username"]
+"gtm/monitor/sip" = ["request"]
+"gtm/monitor/soap" = ["soap-action", "url-path"]
+"gtm/monitor/tcp" = ["recv", "send"]
+"gtm/monitor/udp" = ["recv", "send"]
+"gtm/monitor/wap" = ["recv", "send"]
+"ltm/auth/kerberos-delegation" = ["client-principal", "server-principal"]
+"ltm/auth/ldap" = ["bind-pw", "filter", "group-member-attr", "user-template"]
+"ltm/auth/profile" = ["cookie-key", "cookie-name"]
+"ltm/auth/radius" = ["client-id"]
+"ltm/cipher/rule" = ["cipher"]
+"ltm/classification/urldb-feed-list" = ["password", "url", "user"]
+"ltm/classification/urldb-file" = ["source-path"]
+"ltm/dns/hpke/profile" = ["aead"]
+"ltm/dns/tsig-key" = ["secret"]
+"ltm/message-routing/diameter/profile/session" = [
+  "dest-host-rewrite",
+  "dest-realm-rewrite",
+  "origin-host",
+  "origin-host-rewrite",
+  "origin-realm",
+  "origin-realm-rewrite",
+  "persist-avp",
+  "product-name",
+]
+"ltm/message-routing/diameter/route" = ["origin-realm"]
+"ltm/message-routing/generic/protocol" = ["message-terminator"]
+"ltm/message-routing/sip/route" = ["from-uri", "request-uri", "to-uri"]
+"ltm/monitor/dns" = ["qname", "recv"]
+"ltm/monitor/http" = ["recv", "recv-disable", "send"]
+"ltm/monitor/http2" = ["recv", "recv-disable", "send"]
+"ltm/monitor/https" = ["recv", "recv-disable", "send"]
+"ltm/monitor/ldap" = ["base"]
+"ltm/monitor/module-score" = ["snmp-community"]
+"ltm/monitor/mssql" = ["recv", "recv-column", "recv-row", "send"]
+"ltm/monitor/mysql" = ["recv", "recv-column", "recv-row", "send"]
+"ltm/monitor/oracle" = ["recv", "recv-column", "recv-row", "send"]
+"ltm/monitor/postgresql" = ["recv", "recv-column", "recv-row", "send"]
+"ltm/monitor/radius-accounting" = ["secret", "username"]
+"ltm/monitor/sip" = ["request"]
+"ltm/monitor/soap" = ["soap-action", "url-path"]
+"ltm/monitor/tcp" = ["recv", "recv-disable", "send"]
+"ltm/monitor/udp" = ["recv", "recv-disable", "send"]
+"ltm/monitor/wap" = ["recv", "send"]
+"ltm/monitor/wmi" = ["agent"]
+"ltm/node" = ["fqdn/name"]
+"ltm/persistence/cookie" = ["cookie-encryption-passphrase"]
+"ltm/persistence/hash" = ["hash-end-pattern", "hash-start-pattern"]
+"ltm/pool" = ["autoscale-group-id"]
+"ltm/profile/analytics" = ["notification-email-addresses/email-address"]
+"ltm/profile/client-ssl" = ["passphrase", "proxy-ca-passphrase"]
+"ltm/profile/dhcpv4" = [
+  "authentication/user-name/separator1",
+  "authentication/user-name/separator2",
+  "authentication/user-name/tcl",
+  "relay-agent-id/suboption/value1",
+  "relay-agent-id/suboption/value2",
+  "subscriber-discovery/subscriber-id/separator1",
+  "subscriber-discovery/subscriber-id/separator2",
+  "subscriber-discovery/subscriber-id/tcl",
+]
+"ltm/profile/dhcpv6" = [
+  "authentication/user-name/separator1",
+  "authentication/user-name/separator2",
+  "authentication/user-name/tcl",
+  "remote-id-option/value",
+  "subscriber-discovery/subscriber-id/separator1",
+  "subscriber-discovery/subscriber-id/separator2",
+  "subscriber-discovery/subscriber-id/tcl",
+  "subscriber-id-option/value",
+]
+"ltm/profile/diameter" = ["origin-host-to-client", "origin-realm-to-client"]
+"ltm/profile/fasthttp" = ["header-insert"]
+"ltm/profile/georedundancy" = [
+  "group-id",
+  "local-site-id",
+  "read-broker-list",
+  "remote-site-id",
+  "transport-name",
+  "write-broker-list",
+]
+"ltm/profile/http" = [
+  "header-erase",
+  "header-insert",
+  "lws-separator",
+  "server-agent-name",
+  "via-host-name",
+]
+"ltm/profile/icap" = ["header-from", "host", "referer", "uri", "user-agent"]
+"ltm/profile/request-log" = [
+  "proxy-response",
+  "request-log-error-template",
+  "request-log-template",
+  "response-log-error-template",
+  "response-log-template",
+]
+"ltm/profile/rewrite" = [
+  "java-sign-key-passphrase",
+  "set-cookie-rules/client/domain",
+  "set-cookie-rules/client/path",
+  "set-cookie-rules/server/domain",
+  "set-cookie-rules/server/path",
+]
+"ltm/profile/server-ssl" = ["passphrase"]
+"ltm/profile/statistics" = [
+  "field1",
+  "field10",
+  "field11",
+  "field12",
+  "field13",
+  "field14",
+  "field15",
+  "field16",
+  "field17",
+  "field18",
+  "field19",
+  "field2",
+  "field20",
+  "field21",
+  "field22",
+  "field23",
+  "field24",
+  "field25",
+  "field26",
+  "field27",
+  "field28",
+  "field29",
+  "field3",
+  "field30",
+  "field31",
+  "field32",
+  "field4",
+  "field5",
+  "field6",
+  "field7",
+  "field8",
+  "field9",
+]
+"ltm/profile/stream" = ["source", "target"]
+"ltm/profile/tcp" = ["md5-signature-passphrase"]
+"ltm/tacdb/customdb" = ["password", "url", "user"]
+"ltm/tacdb/customdb-file" = ["source-path"]
+"ltm/traffic-class" = ["classification"]
+"net/ipsec/ike-peer" = [
+  "address-list",
+  "debug-payloads",
+  "ip-macro",
+  "my-cert-key-passphrase",
+  "my-id-value",
+  "peers-id-value",
+  "preshared-key",
+  "preshared-key-encrypted",
+]
+"net/vlan" = ["customer-tag"]
+"pem/forwarding-endpoint" = ["persistence/hash-settings/tcl-value"]
+"pem/global-settings/quota-mgmt" = ["service-context-id"]
+"pem/profile/diameter-endpoint" = [
+  "gx-session-id-prefix",
+  "gy-session-id-prefix",
+  "origin-host",
+  "origin-realm",
+  "product-name",
+  "sd-session-id-prefix",
+]
+"pem/profile/radius-aaa" = ["password", "shared-secret"]
+"pem/protocol/profile/gx" = ["messages/avps/parent-label"]
+"pem/protocol/profile/radius" = ["subscriber-id/prefix", "subscriber-id/suffix"]
+"pem/reporting/format-script" = ["definition"]
+"saas/ap-ai/profile" = [
+  "ai-header-name",
+  "ap-header-name",
+  "block-response-body",
+  "connecting-ip-header",
+  "customer-id",
+  "encryption-key",
+  "hostname",
+  "js-path",
+  "proxy-username",
+  "recommendation-cookie-name",
+  "redirect-path",
+  "telemetry-path",
+]
+"saas/ati/profile" = [
+  "api-svc-connecting-ip-header",
+  "api-svc-hostname",
+  "api-svc-js-path",
+  "api-svc-telemetry-path",
+  "bas-hostname",
+  "bas-telemetry-path",
+  "customer-id",
+  "proxy-username",
+]
+"saas/bd/profile" = [
+  "api-auth-key",
+  "api-hostname",
+  "api-key",
+  "application-id",
+  "block-response-body",
+  "dashboard-link",
+  "header-name",
+  "header-value",
+  "mobile-api-hostname",
+  "mobile-block-response-body",
+  "mobile-proxy-shape-endpoint-url",
+  "mobile-sdk-config-fetch-url-android",
+  "mobile-sdk-config-fetch-url-ios",
+  "mobile-sdk-reload-header-name",
+  "mobile-telemetry-header-prefix",
+  "proxy-shape-endpoint-url",
+  "proxy-username",
+  "redirect-path",
+  "shape-inference-header",
+  "shape-js-url-or-path",
+  "telemetry-header-prefix",
+  "tenant-id",
+]
+"saas/csd/profile" = [
+  "api-hostname",
+  "api-js-path",
+  "connecting-ip-header",
+  "customer-id",
+  "proxy-username",
+  "telemetry-hostname",
+  "telemetry-path",
+]
+"security/anti-fraud/profile" = [
+  "alert-identifier",
+  "alert-path",
+  "alert-token-header",
+  "auto-transactions/strong-integrity/parameter",
+  "before-load-function",
+  "blocking-page/response-body",
+  "blocking-page/response-headers",
+  "config-location",
+  "cookies/client-side",
+  "cookies/fingerprint",
+  "cookies/html-field-obfuscation",
+  "cookies/malware-forensic",
+  "cookies/malware-guid",
+  "cookies/secure-alert",
+  "cookies/transaction-data",
+  "cookies/user-inspection",
+  "cookies/user-name",
+  "fingerprint/location",
+  "forensic/alert-path",
+  "forensic/cloud-config-path",
+  "forensic/continue-element",
+  "forensic/exe-location",
+  "forensic/html",
+  "forensic/self-post-location",
+  "forensic/skip-element",
+  "forensic/skip-path",
+  "inject-main-javascript/tag",
+  "javascript-location",
+  "javascript-removal-location",
+  "malware/bait-location",
+  "malware/detected-malware/baits/data-before",
+  "malware/detected-malware/baits/data-inject",
+  "malware/detected-malware/baits/trigger-url/name",
+  "malware/detected-malware/dom-signatures/attribute-name",
+  "malware/detected-malware/dom-signatures/hash-id",
+  "malware/detected-malware/dom-signatures/html-tag",
+  "malware/detected-malware/dom-signatures/search-for",
+  "malware/domain-availability-urls",
+  "malware/flash-cookie-content",
+  "malware/flash-cookie-location",
+  "malware/same-domain-scripts-validation-header",
+  "malware/self-bait-header",
+  "malware/source-integrity-location",
+  "mobilesafe/alert-custom-config",
+  "mobilesafe/app-integrity/android/signature",
+  "mobilesafe/app-integrity/custom-config",
+  "mobilesafe/general-custom-config",
+  "mobilesafe/malware/custom-config",
+  "mobilesafe/malware/ios/custom-malware/path",
+  "mobilesafe/malware/ios/custom-whitelist/path",
+]
+"security/bot-defense/profile" = [
+  "blocking-page/body",
+  "blocking-page/headers",
+  "captcha-response/failure/body",
+  "captcha-response/first/body",
+]
+"security/bot-defense/signature" = ["url/search-string", "user-agent/search-string"]
+"security/cloud-services/connector" = [
+  "activation-note",
+  "clientside-key",
+  "clientside-url",
+  "control-key",
+  "control-url",
+  "deployment-id",
+  "params",
+]
+"security/datasync/global-profile" = ["master-key", "params"]
+"security/dos/bot-signature" = ["url/search-string", "user-agent/search-string"]
+"security/dos/dos-signature" = ["alias", "parent-context"]
+"security/dos/l4bdos-file-object" = ["context-name"]
+"security/http/profile" = ["response/body", "response/url"]
+"security/ip-intelligence/feed-list" = ["feeds/poll/url", "feeds/poll/user"]
+"security/log/profile" = [
+  "nat/format/end-inbound-session/field-list-delimiter",
+  "nat/format/end-inbound-session/user-defined",
+  "nat/format/end-outbound-session/field-list-delimiter",
+  "nat/format/end-outbound-session/user-defined",
+  "nat/format/errors/field-list-delimiter",
+  "nat/format/errors/user-defined",
+  "nat/format/quota-exceeded/field-list-delimiter",
+  "nat/format/quota-exceeded/user-defined",
+  "nat/format/start-inbound-session/field-list-delimiter",
+  "nat/format/start-inbound-session/user-defined",
+  "nat/format/start-outbound-session/field-list-delimiter",
+  "nat/format/start-outbound-session/user-defined",
+]
+"security/protocol-inspection/signature" = ["documentation", "reference-links", "systems"]
+"security/scrubber/profile" = ["silverline/url", "silverline/user-id"]
+"sys/application/apl-script" = ["apl-signature"]
+"sys/application/custom-stat" = ["formula", "keyspace", "measure"]
+"sys/application/service" = ["variables/value"]
+"sys/autoscale-group" = ["autoscale-group-id"]
+"sys/crypto/acme-provider" = [
+  "account-url",
+  "contacts",
+  "directory-url",
+  "eab-kid",
+  "internal-proxy",
+]
+"sys/crypto/cert" = [
+  "city",
+  "common-name",
+  "country",
+  "email-address",
+  "organization",
+  "ou",
+  "subject-alternative-name",
+]
+"sys/crypto/cert-order-manager" = ["additional-headers", "login-name", "order-info"]
+"sys/crypto/cert-validator/crl" = ["internal-proxy"]
+"sys/crypto/cert-validator/ocsp" = ["responder-url", "signer-key-passphrase"]
+"sys/crypto/csr" = [
+  "admin-email-address",
+  "basic-constraints",
+  "challenge-password",
+  "city",
+  "common-name",
+  "country",
+  "email-address",
+  "organization",
+  "ou",
+  "subject-alternative-name",
+]
+"sys/crypto/key" = [
+  "admin-email-address",
+  "challenge-password",
+  "city",
+  "common-name",
+  "country",
+  "email-address",
+  "organization",
+  "ou",
+  "subject-alternative-name",
+]
+"sys/dns" = ["include"]
+"sys/file/data-group" = ["data-group-description", "separator"]
+"sys/global-settings" = [
+  "aws-access-key",
+  "aws-secret-key",
+  "file-blacklist-path-prefix",
+  "file-blacklist-read-only-path-prefix",
+  "file-whitelist-path-prefix",
+  "gui-security-banner-text",
+  "hostname",
+  "hosts-allow-include",
+  "password-prompt",
+  "remote-host/hostname",
+  "username-prompt",
+]
+"sys/httpd" = ["auth-name", "include", "ssl-include", "ssl-ocsp-default-responder"]
+"sys/iapp-restricted-key" = ["restricted-key"]
+"sys/iapprestricted/key" = ["restricted-key"]
+"sys/icall/istats-trigger" = ["event-name", "istats-key"]
+"sys/log-rotate" = [
+  "common-include",
+  "ilx-include",
+  "ilx-rotations",
+  "ilx-size",
+  "include",
+  "mysql-include",
+  "syslog-include",
+  "tomcat-include",
+  "wa-include",
+]
+"sys/management-dhcp" = ["client-id", "hostname"]
+"sys/management-proxy-config" = ["password", "username"]
+"sys/ntp" = ["include"]
+"sys/outbound-smtp" = ["mailhub", "rewrite-domain"]
+"sys/smtp-server" = [
+  "from-address",
+  "local-host-name",
+  "password",
+  "smtp-server-host-name",
+  "username",
+]
+"sys/snmp" = [
+  "disk-monitors/path",
+  "include",
+  "process-monitors/process",
+  "sys-contact",
+  "sys-location",
+  "trap-community",
+  "v1-traps/community",
+  "v2-traps/community",
+]
+"sys/sshd" = ["banner-text", "include"]
+"sys/syslog" = ["include"]
+"sys/url-db/url-category" = ["display-name"]
+"wam/application" = ["hosts/subdomain-prefix", "ibr-prefix", "roi-report-name"]
+"wam/policy" = ["publish-comment"]

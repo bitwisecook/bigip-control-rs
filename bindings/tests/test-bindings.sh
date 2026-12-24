@@ -88,6 +88,8 @@ for language in "$@"; do
             "${compiler[@]}" "bindings/$language/tests/model/endpoint_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-test"
             "$scratch/endpoint-test"
             if [[ "$language" == c ]]; then
+                "${compiler[@]}" bindings/c/tests/model/declared_view_test.c "$library" -lpthread -ldl -lm -o "$scratch/declared-view-test"
+                "$scratch/declared-view-test"
                 "${compiler[@]}" bindings/c/tests/adaptor/adaptor_test.c "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
             else
                 "${compiler[@]}" bindings/cpp/tests/adaptor/adaptor_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"

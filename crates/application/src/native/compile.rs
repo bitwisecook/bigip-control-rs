@@ -575,7 +575,6 @@ pub(super) fn literal(field: &Field, value: &Json) -> Result<Value, Problem> {
         .ok_or_else(refuse)
 }
 
-#[expect(clippy::too_many_lines, reason = "one case for each form")]
 fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desired, Problem> {
     if secret::is_secret_field(&field.name) {
         return Err(invalid(format!("{} requires a secret token", field.name)));
@@ -648,12 +647,7 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
         return Ok(Desired::Value(name.into()));
     }
     let candidate = match value {
-        Json::String(text)
-            if field
-                .keywords
-                .iter()
-                .any(|keyword| keyword.as_ref() == text) =>
-        {
+        Json::String(text) if keyword(text) => {
             return Ok(Desired::Value(Value::from(text.as_str())));
         }
         // The device writes a service, such as `https`, as its number.

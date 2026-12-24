@@ -1,0 +1,198 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+import importlib.util
+import json
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(TOOLS))
+spec = importlib.util.spec_from_file_location(
+    "collect_types", TOOLS / "collect-types.py"
+)
+tool = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(tool)
+
+import tmsh_reference as reference  # noqa: E402
+
+KINDS = {"ltm/thing", "ltm/pool", "net/vlan", "ltm/thing/parts"}
+TABLE = {
+    "names": {"pool": ["ltm/pool"], "defaults-from": ["@self"]},
+    "values": {"vlan name": ["net/vlan"]},
+    "modules": {},
+    "paths": {"ltm/thing#other": []},
+}
+
+
+def told(text: str) -> dict:
+    [(path, option)] = reference.options_of(reference.tokens_of(text)).items()
+    return tool.described("ltm/thing", path, option, tool.Links(TABLE, KINDS))
+
+
+@pytest.mark.parametrize(
+    ("text", "facts"),
+    [
+        ("size [integer]", {"form": "integer"}),
+        (
+            "mode [fast | slow]",
+            {"form": "text", "keywords": ["fast", "slow"], "closed": True},
+        ),
+        ("port [[service] | none]", {"form": "text"}),
+        (
+            "limit [[integer] | indefinite]",
+            {"form": "integer", "keywords": ["indefinite"]},
+        ),
+        ("pool [[name] | none]", {"form": "link", "to": ["ltm/pool"]}),
+        ("defaults-from [name]", {"form": "link", "to": ["ltm/thing"]}),
+        ("other [vlan name]", {"form": "text"}),
+        (
+            "on [add | delete] { [vlan name] ... }",
+            {"form": "links", "to": ["net/vlan"]},
+        ),
+        (
+            "sources [add | delete] { [ip address] ... }",
+            {"form": "list", "items": "address"},
+        ),
+        ("inner { size [integer] }", {"form": "block"}),
+    ],
+)
+def test_the_reference_gives_the_form(text: str, facts: dict) -> None:
+    assert told(text) == facts
+
+
+def test_a_word_of_the_lab_opens_a_set() -> None:
+    page = {"form": "text", "keywords": ["fast", "slow"], "closed": True}
+    lab = {"form": "text"}
+    assert tool.joined(lab, page, {"fast"}, set())["closed"]
+    assert "closed" not in tool.joined(lab, page, {"medium"}, set())
+    assert tool.joined(lab, page, {"FAST"}, set())["keywords"] == ["slow", "FAST"]
+
+
+def test_the_lab_decides_the_structure_and_the_shape() -> None:
+    assert tool.joined({"form": "block"}, {"form": "text"}, set(), set()) == {
+        "form": "block"
+    }
+    lab = {"form": "text"}
+    address = {"form": "address"}
+    assert tool.joined(lab, address, set(), {"address"}) == address
+    assert tool.joined(lab, address, set(), {"word"}) == lab
+
+
+def test_a_fact_of_the_catalogue_stays() -> None:
+    page = {"form": "text", "keywords": ["fast", "slow"], "closed": True}
+    assert tool.changed({"form": "integer"}, page) == {}
+    assert "closed" not in tool.changed({"form": "text", "default": "medium"}, page)
+    assert tool.changed({"form": "text", "default": "fast"}, page) == {
+        "keywords": ["fast", "slow"],
+        "closed": True,
+    }
+
+
+def test_a_link_to_a_kind_that_does_not_exist_stops_the_tool() -> None:
+    table = TABLE | {"names": {"pool": ["ltm/pond"]}}
+    [option] = reference.options_of(reference.tokens_of("pool [name]")).values()
+    with pytest.raises(SystemExit, match="ltm/pond"):
+        tool.Links(table, KINDS).of("ltm/thing", "pool", option)
+
+
+def test_the_tool_writes_a_pack(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lab = {
+        "ltm/thing": {
+            "rest-list": {
+                "properties": {
+                    "size": {"count": 1, "types": ["int"], "words": []},
+                    "inner": {"count": 1, "types": ["dict"], "words": []},
+                    "inner.depth": {"count": 1, "types": ["int"], "words": []},
+                }
+            }
+        }
+    }
+    (tmp_path / "lab.json").write_text(json.dumps({"kinds": lab}))
+    (tmp_path / "bigip.catalogue").write_text("model\tkind\tltm/thing\n")
+    monkeypatch.setattr(tool, "OUTPUT", tmp_path / "types")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "x",
+            "--lab",
+            str(tmp_path / "lab.json"),
+            "--catalogue",
+            str(tmp_path / "bigip.catalogue"),
+        ],
+    )
+    tool.main()
+    pack = tomllib.loads((tmp_path / "types" / "ltm.toml").read_text())
+    facts = {(r["part"], r["id"]): r["facts"] for r in pack["record"]}
+    assert facts["model", "ltm/thing#size"] == {"form": "integer", "unstated": "unread"}
+    assert facts["model", "ltm/thing#inner"] == {"form": "block"}
+    assert facts["rest", "ltm/thing#inner/depth"] == {"name": "depth"}
+
+
+def test_an_example_object_gives_types_and_defaults() -> None:
+    example = {
+        "size": 5,
+        "mode": "fast",
+        "note": "",
+        "secret": None,
+        "inner": {"depth": 2},
+        "parts": {"isSubcollection": True},
+    }
+    lab: dict = {}
+    defaults = tool.add_examples(lab, {"ltm/thing": {"example": example}})
+    seen, rests, _ = tool.lab_facts(lab, KINDS, {})
+    assert seen["ltm/thing#size"] == {"form": "integer"}
+    assert seen["ltm/thing#inner/depth"] == {"form": "integer"}
+    assert seen["ltm/thing#parts"] == {"form": "parts", "to": ["ltm/thing/parts"]}
+    assert "ltm/thing#secret" not in seen
+    assert defaults["ltm/thing", "mode"] == "fast"
+
+
+def test_a_default_that_text_leaves_out() -> None:
+    text = {"form": "text"}
+    assert tool.with_default(text, "") == text
+    assert tool.with_default(text, "fast") == text | {"default": "fast"}
+    assert tool.with_default(text, "1970-01-01T00:00:00Z") == text | {
+        "unstated": "unread"
+    }
+    closed = {"form": "text", "keywords": ["fast", "slow"], "closed": True}
+    assert tool.with_default(closed, "medium") == closed | {"unstated": "unread"}
+
+
+def test_a_word_beside_a_number_is_a_keyword() -> None:
+    facts = tool.joined(
+        {"form": "text"}, {"form": "integer"}, {"indefinite", "5"}, {"word"}
+    )
+    assert facts == {"form": "integer", "keywords": ["indefinite"]}
+
+
+def test_a_facts_file_states_a_default(tmp_path: Path) -> None:
+    path = tmp_path / "facts.tsv"
+    path.write_text(
+        "property\tform\tkinds or words\n"
+        "ltm/thing#mode\tclosed\tfast slow\n"
+        "ltm/thing#mode\tdefault\tslow\n"
+    )
+    assert tool.stated_facts(path, {"ltm/thing"}) == {
+        "ltm/thing#mode": {
+            "keywords": ["fast", "slow"],
+            "closed": True,
+            "default": "slow",
+        }
+    }
+
+
+def test_a_list_with_members_is_a_block_with_typed_names() -> None:
+    links = {"form": "links", "to": ["ltm/pool"]}
+    assert tool.as_block(links) == (
+        {"form": "blocks", "key": "name"},
+        {"form": "link", "to": ["ltm/pool"]},
+    )
+    networks = {"form": "list", "items": "network"}
+    assert tool.as_block(networks)[1] == {"form": "network"}
+    assert tool.as_block({"form": "text"}) == ({"form": "block"}, {})

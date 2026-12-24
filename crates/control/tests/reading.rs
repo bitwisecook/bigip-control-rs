@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use bigip_control::blocking::{Adaptor, Device, Drivers, Estate, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Estate, Providers};
 use bigip_control::model::{self, ltm};
 use bigip_control::transport::{Connection, HttpExchange, HttpReply, HttpRequest};
 use bigip_control::{Call, Class, Delivery, Error, Kind, Problem, Read};
@@ -86,7 +86,7 @@ fn a_partial_load_keeps_what_the_device_gives() -> Result<(), Error> {
 fn connections_give_an_ordered_list_of_drivers() -> Result<(), Error> {
     let down = Connection::exchange(Limited { down: true });
     let up = Connection::exchange(Limited::default());
-    let drivers = Drivers::over([down, up]);
+    let drivers = Driver::over([down, up]);
     let device = Adaptor::open([("east", drivers)], Providers::in_memory())?.device("east")?;
     let view = device.load(&Call::new(), Read::kind("ltm/pool"))?;
     assert_eq!(model::all::<ltm::Pool>(&view)?.len(), 1);

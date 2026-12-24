@@ -13,7 +13,7 @@ use bigip_adaptor::{
     port::{Outcome, Receipt, Recorder, Transactions},
 };
 use bigip_control::baseline::extensions::{Action, PackageId};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::files::Digest;
 use bigip_control::transport::Connection;
@@ -292,7 +292,7 @@ fn fixture(installed: bool, fault: Fault) -> (Device, Arc<Exchange>) {
         build: "0.0.3",
     })));
     let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
-    let adaptor = Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory()).unwrap();
     (adaptor.device("edge").unwrap(), exchange)
 }
 

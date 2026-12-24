@@ -53,6 +53,7 @@ pub fn access_apply_unit(profile: ObjectRef, active: Option<u64>) -> Unit {
         }],
         key: profile,
         route: ACCESS_APPLY_ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: active,
         baseline_digest: digest,
