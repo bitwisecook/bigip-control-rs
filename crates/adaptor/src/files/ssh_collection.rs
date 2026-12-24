@@ -20,6 +20,8 @@ use bigip_transport::ShellRequest;
 use bigip_transport_ssh::{Deadline, ShellSession, run};
 pub use bigip_transport_ssh::{SshConnection, SshError};
 
+use super::export;
+
 /// The limit to delete files. It is separate from the limit of the caller,
 /// because a slow copy must not leave private keys on the appliance.
 const DELETE_TIMEOUT: Duration = Duration::from_secs(30);
@@ -104,6 +106,20 @@ async fn permits_export(device: &ShellSession) -> Result<(), SshError> {
     Ok(())
 }
 
+/// Why the device does not give out a configuration without encryption, if it
+/// is in one of the modes of [`export`], or cannot be read.
+async fn forbids_unencrypted(device: &ShellSession) -> Result<Option<String>, SshError> {
+    for (variable, mode) in export::MODES {
+        let command = format!("tmsh -q -c '{}'", export::list(variable));
+        let reply = device.run(&ShellRequest::new(command)).await?;
+        let reason = export::reason(mode, export::shell_value(&reply).as_deref());
+        if reason.is_some() {
+            return Ok(reason);
+        }
+    }
+    Ok(None)
+}
+
 /// The command to save a file. A passphrase goes only in the input, as the
 /// word of [`bigip_secrets::ucs_passphrase`].
 fn request(command: &str, passphrase: Option<&str>) -> ShellRequest {
@@ -153,6 +169,7 @@ async fn collect_file(
     device: &ShellSession,
     save: &Save,
     request: ShellRequest,
+    by_shell: bool,
     deadline: Deadline,
 ) -> Result<Vec<u8>, SshError> {
     let kept = |source| SshError::Kept {
@@ -166,6 +183,7 @@ async fn collect_file(
     }
     let saved = deadline.apply(save_file(device, save, request)).await;
     let copied = match saved.map_err(kept)? {
+        Ok(()) if by_shell => deadline.apply(device.read_by_shell(&save.written_to)).await,
         Ok(()) => deadline.apply(device.read(&save.written_to)).await,
         Err(refused) => Err(refused),
     };
@@ -207,6 +225,9 @@ pub struct Collected {
     /// The archive, if the caller asked for it. It is encrypted if the caller
     /// gave a passphrase.
     pub ucs: Option<Vec<u8>>,
+    /// The new files are not encrypted, and only `permit_unencrypted_export`
+    /// made the export possible.
+    pub unencrypted_export: bool,
 }
 
 /// Saves the running configuration on the appliance, copies it over SSH, and
@@ -221,7 +242,9 @@ pub struct Collected {
 /// Returns an error if a connection, login, command, download or conversion
 /// fails, or if the exchange takes too long. Before a save, returns
 /// [`SshError::ExportForbidden`] if there is no passphrase and the appliance
-/// permits no export without one, [`SshError::ScfPassphrase`] for an SCF with a
+/// permits no export without one, [`SshError::Unencrypted`] if there is no
+/// passphrase and the appliance is in FIPS mode or Common Criteria mode,
+/// [`SshError::ScfPassphrase`] for an SCF with a
 /// passphrase, [`SshError::Passphrase`] for a passphrase that
 /// tmsh cannot take, and [`SshError::Exists`] if the appliance has a file with
 /// the name. Returns [`SshError::Kept`] if a new file can still be on the
@@ -232,6 +255,23 @@ pub fn fetch(
     name: &UcsName,
     passphrase: Option<&SecretValue>,
     limit: Option<Duration>,
+) -> Result<Collected, SshError> {
+    fetch_with(from, collect, name, passphrase, limit, false)
+}
+
+/// As [`fetch`]. With `permit_unencrypted_export`, it also collects files
+/// without encryption from an appliance in FIPS mode or Common Criteria mode,
+/// or whose mode it cannot read. [`Collected::unencrypted_export`] then says so.
+///
+/// # Errors
+/// As [`fetch`].
+pub fn fetch_with(
+    from: &SshConnection,
+    collect: Collect,
+    name: &UcsName,
+    passphrase: Option<&SecretValue>,
+    limit: Option<Duration>,
+    permit_unencrypted_export: bool,
 ) -> Result<Collected, SshError> {
     let deadline = Deadline::after(limit);
     let passphrase = passphrase
@@ -245,8 +285,14 @@ pub fn fetch(
     }
     run(async {
         let device = deadline.apply(ShellSession::open(from)).await?;
+        let mut unencrypted_export = false;
         if passphrase.is_none() {
             deadline.apply(permits_export(&device)).await?;
+            let forbidden = deadline.apply(forbids_unencrypted(&device)).await?;
+            unencrypted_export = forbidden.is_some();
+            if let Some(reason) = forbidden.filter(|_| !permit_unencrypted_export) {
+                return Err(SshError::Unencrypted(reason));
+            }
         }
         let socket = match super::agent_socket(&from.username) {
             Some(path) if word.is_some() => {
@@ -257,7 +303,7 @@ pub fn fetch(
         };
         let copy = async |save: Save| {
             let request = request(&save.command, word.as_ref().map(|word| word.as_str()));
-            collect_file(&device, &save, request, deadline).await
+            collect_file(&device, &save, request, unencrypted_export, deadline).await
         };
         let scf = match collect {
             Collect::Scf | Collect::Both => Some(copy(scf_save(name)).await?),
@@ -280,7 +326,11 @@ pub fn fetch(
             (None, Some(ucs)) => ucs_text(ucs, passphrase)?,
             (None, None) => String::new(),
         };
-        Ok(Collected { scf: text, ucs })
+        Ok(Collected {
+            scf: text,
+            ucs,
+            unencrypted_export,
+        })
     })
 }
 

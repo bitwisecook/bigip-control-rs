@@ -178,7 +178,11 @@ transfer.remove(&call, &staged.file)?;
 device must reach it from its management address. `files::artefact::make`
 makes a UCS, an SCF, a qkview or a capture, and gives the file, its size and
 its digest. A UCS saves the running configuration of all partitions first, so
-it needs `permit_save`. A passphrase is a secret reference. `Fetched::write_private`
+it needs a permission: `true`, or `Permit` with `save`. A passphrase is a
+secret reference. From a device in FIPS mode or Common Criteria mode, the
+library gives out no UCS or SCF without encryption. Use a UCS with a passphrase,
+or set `unencrypted_export` in `Permit`. The result then says that this
+permission was used. `Fetched::write_private`
 verifies the digest and publishes the contents to a new local file with
 owner-only permissions on Unix.
 
