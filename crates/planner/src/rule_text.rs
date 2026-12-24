@@ -10,6 +10,8 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use bigip_object::{Address, Endpoint, FieldState, Kind, Value};
 
+use crate::policy_text;
+
 /// True when both values are the same text of an iRule or a tmsh script, apart
 /// from the whitespace before the first word and after the last one. The text
 /// between them compares exactly, with its line ends. Also true for two monitor rules
@@ -23,6 +25,9 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
                 && matches!(field, "code" | "definition") =>
         {
             one.trim_ascii() == other.trim_ascii()
+        }
+        (Value::Text(one), Value::Text(other)) if policy_text::is_policy_text(kind, field) => {
+            policy_text::same(field, one, other)
         }
         // The device gives the first for the second when a monitor tests the
         // member (LAB-86).
@@ -85,6 +90,9 @@ pub fn shows(kind: &Kind, field: &str, state: &FieldState, want: &Value) -> bool
     match (state.value(), want) {
         (Some(now), want) => same(kind, field, now, want),
         (None, Value::List(all)) => all.is_empty() && *state == FieldState::Unset,
+        (None, Value::Text(text)) if policy_text::is_policy_text(kind, field) => {
+            *state == FieldState::Unset && text.trim().is_empty()
+        }
         (None, Value::Text(word)) => {
             &**word == "none" && *state == FieldState::Unset && takes_none(kind, field)
         }

@@ -10,7 +10,7 @@ use bigip_call::Problem;
 use bigip_object::{Kind, ObjectRef, Schema, Value};
 use bigip_planner::Edit;
 use serde::Deserialize;
-use serde_json::Value as Json;
+use serde_json::{Map, Value as Json};
 
 use super::{
     Management, Workload,
@@ -25,6 +25,9 @@ const SERVER_ENTRY: &str = "gtm/server/virtual-servers";
 const POLICY_RULE: &str = "ltm/policy/rules";
 /// The profile that a virtual server needs for a WAF policy.
 const WEB_SECURITY: &str = "/Common/websecurity";
+
+const BORROWED_FIELDS: &str = "a borrowed bridge writes no fields: remove them, or make it managed";
+const MANAGEMENT: &str = "management is managed or borrowed";
 
 /// A bridge as a document declares it.
 #[derive(Clone, Deserialize)]
@@ -83,7 +86,8 @@ impl Bridge {
     /// the consumer, and the edit of the member, which goes after them.
     ///
     /// A virtual server with a WAF policy must have the LTM policy and the web
-    /// security profile, and the rule must name the WAF policy.
+    /// security profile, and the rule must name the WAF policy. A managed bridge
+    /// makes each of the three that is absent.
     pub(super) fn edits(&self) -> (Vec<Edit>, Vec<Edit>) {
         let link = |key: &ObjectRef, field: &str, name: &str| Edit::RequireLink {
             key: key.clone(),
@@ -93,6 +97,17 @@ impl Bridge {
         let name = |key: &ObjectRef| key.name.as_deref().unwrap_or_default().to_owned();
         if self.through.kind.path() == POLICY_RULE {
             let server = bigip_planner::root(&self.member);
+            if let Some([rule, _]) = &self.creates {
+                let ensure = |key: ObjectRef, fields: Fields| Edit::Ensure { key, fields };
+                let profile = server.clone().part("ltm/virtual/profiles", WEB_SECURITY);
+                return (
+                    vec![ensure(self.through.clone(), rule.clone())],
+                    vec![
+                        ensure(profile, Fields::new()),
+                        ensure(self.member.clone(), Fields::new()),
+                    ],
+                );
+            }
             return (
                 vec![
                     link(&self.through, "policy", &name(&self.target)),
@@ -127,17 +142,21 @@ fn policy_rule(
     consumer: &Instance<'_>,
     declared: &Declared,
     inputs: &Inputs<'_>,
+    schema: &Schema,
     authority: &str,
 ) -> Result<Bridge, Problem> {
     let id = &consumer.id;
     let refuse = |message: String| invalid(format!("component {id} bridge: {message}"));
-    if declared.management != Management::Borrowed
-        || !declared.spec.is_empty()
-        || !declared.member.is_empty()
-    {
-        return Err(refuse(format!(
-            "a {POLICY_RULE} can only be borrowed: no codec writes the rule"
-        )));
+    let managed = match declared.management {
+        Management::Managed => true,
+        Management::Borrowed if declared.spec.is_empty() => false,
+        Management::Borrowed => return Err(refuse(BORROWED_FIELDS.into())),
+        _ => return Err(refuse(MANAGEMENT.into())),
+    };
+    if !declared.member.is_empty() {
+        return Err(refuse(
+            "the entry of an LTM policy in a virtual server has no fields".into(),
+        ));
     }
     let mut targets = inputs
         .instances
@@ -169,17 +188,56 @@ fn policy_rule(
         .as_deref()
         .ok_or_else(|| refuse(format!("needs the rule of {policy} as its entry")))?;
     let rule = render_name(id, rule, &bindings)?;
+    let through = ObjectRef::new("ltm/policy", &policy).part(POLICY_RULE, &rule);
+    let creates = if managed {
+        let waf = native.name.as_deref().unwrap_or_default();
+        Some([
+            rule_fields(&through, waf, &declared.spec, schema)?,
+            Fields::new(),
+        ])
+    } else {
+        None
+    };
     Ok(Bridge {
         consumer: id.clone(),
         member: inputs.keys[id]
             .clone()
             .part("ltm/virtual/policies", &policy),
-        through: ObjectRef::new("ltm/policy", &policy).part(POLICY_RULE, &rule),
+        through,
         provider: target.id.clone(),
         authority: authority.to_owned(),
         target: native.clone(),
-        creates: None,
+        creates,
     })
+}
+
+/// The fields of a rule that enables a WAF policy. The actions of the document go
+/// after that one.
+fn rule_fields(
+    through: &ObjectRef,
+    waf: &str,
+    spec: &BTreeMap<String, Json>,
+    schema: &Schema,
+) -> Result<Fields, Problem> {
+    let mut actions = vec![Json::from(format!("asm enable policy {waf}"))];
+    match spec.get("actions") {
+        None => {}
+        Some(Json::Array(more)) => actions.extend(more.iter().cloned()),
+        Some(_) => return Err(invalid(format!("{through} needs a list of actions"))),
+    }
+    let mut rule: Map<String, Json> = spec.clone().into_iter().collect();
+    rule.insert("actions".into(), actions.into());
+    let fields = super::tables::rule_fields(through, &rule, schema)?;
+    let waf_actions = match fields.get("actions") {
+        Some(Value::Text(text)) => text.lines().filter(|line| line.starts_with("asm ")).count(),
+        _ => 0,
+    };
+    if waf_actions != 1 {
+        return Err(invalid(format!(
+            "{through} gets its asm action from the bridge, so remove the other one"
+        )));
+    }
+    Ok(fields)
 }
 
 /// The literal fields of an entry of a kind.
@@ -219,7 +277,7 @@ pub(super) fn resolve(
         let refuse = |message: String| invalid(format!("component {id} bridge: {message}"));
         let kind = key.kind.path();
         if kind == "ltm/virtual" && declared.through == POLICY_RULE {
-            found.push(policy_rule(consumer, declared, inputs, authority)?);
+            found.push(policy_rule(consumer, declared, inputs, schema, authority)?);
             continue;
         }
         if !kind.starts_with("gtm/pool/") || declared.through != SERVER_ENTRY {
@@ -232,11 +290,9 @@ pub(super) fn resolve(
             Management::Managed => true,
             Management::Borrowed if declared.spec.is_empty() && declared.member.is_empty() => false,
             Management::Borrowed => {
-                return Err(refuse(
-                    "a borrowed bridge writes no fields: remove them, or make it managed".into(),
-                ));
+                return Err(refuse(BORROWED_FIELDS.into()));
             }
-            _ => return Err(refuse("management is managed or borrowed".into())),
+            _ => return Err(refuse(MANAGEMENT.into())),
         };
         let targets: Vec<_> = inputs
             .instances

@@ -251,6 +251,7 @@ fn a_higher_generation_alone_does_not_resolve_an_apply() {
         task: Some("999".into()),
         active_before: Some(4),
         sent: true,
+        at: None,
     };
     let resolved = codec.resolve(&call, &unit, "run", "run.1", Some(&receipt));
     assert!(matches!(resolved, Outcome::InDoubt { .. }), "{resolved:?}");

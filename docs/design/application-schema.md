@@ -297,7 +297,28 @@ listener:
     - {to: protection, through: ltm/policy/rules, name: /P/routing, entry: waf}
 ```
 
-`to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. This bridge can only be borrowed. No codec writes the rule yet. A tmsh or an archive read gives the rules only as text, so the plan reports the rule as not known and stops.
+`to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. A borrowed bridge writes none of them. A REST, tmsh or archive read shows the rule.
+
+A managed bridge makes the rule, the profile and the entry of the LTM policy in the virtual server, each one only if it is absent:
+
+```yaml
+  bridges:
+    - to: protection
+      through: ltm/policy/rules
+      name: /P/routing
+      entry: shop
+      management: managed
+      spec:
+        ordinal: 1
+        conditions: ['http-uri path starts-with values { /shop }']
+```
+
+- `spec` has the fields of the rule. The bridge gives the rule the action `asm enable policy` with the WAF policy, before the `actions` of `spec`. The rule needs its `ordinal`.
+- The LTM policy must exist, or be a component of the same document. A rule of the bridge cannot also be in the `rules` of that component.
+- BIG-IP publishes an LTM policy with an `asm` action only if each rule has one and one rule has no conditions. The preview refuses other rules. This is also true for `rules` of a component.
+- A rule that is present with other fields is a blocker, and the stage does not change it.
+- A revert removes only what the run made. BIG-IP keeps `/Common/websecurity` after a detach, so the revert removes it if the run added it. The profile `ASM_<policy>` belongs to the device: it comes and goes with the LTM policy.
+- No device has qualified these writes, so the stage stops at the capability check until a lab record exists.
 
 A pool takes its health monitors through `uses`. A list means that all of them must pass, and their order has no meaning:
 
@@ -366,6 +387,7 @@ backend:
 | `ltm/pool` | `members` | `/P/node:443` |
 | `ltm/virtual` | `profiles` | `/P/profile` |
 | `ltm/virtual` | `policies` | `/P/policy`. An entry has no fields. No lab record qualifies this write yet, so the preview refuses it |
+| `ltm/policy` | `rules` | A name without a folder, such as `api`. No lab record qualifies this write yet, so the preview refuses it |
 | `gtm/pool/*` | `members` | `/P/server:/P/virtual` |
 | `gtm/server` | `devices` | A name without a folder |
 | `gtm/server` | `virtual-servers` | `/P/virtual`, or a name without a folder |
@@ -378,6 +400,34 @@ backend:
 - A new `gtm/server` must be in `/Common` and must have a device with an address. If not, the preview has the blocker `bigip.preview.path`.
 - The server of a DNS pool member, and the pool of a wide IP, go first when the document has them.
 - An entry that is in a map and in a managed bridge is refused.
+
+A rule of an LTM policy has an `ordinal`, a list of `conditions` and a list of `actions`:
+
+```yaml
+routing:
+  kind: ltm/policy
+  role: edge
+  name: /P/routing
+  spec:
+    strategy: /Common/first-match
+    rules:
+      api:
+        ordinal: 1
+        conditions:
+          - {http-host: {host: true, values: [api.example.net]}}
+        actions:
+          - {forward: {select: true, pool: {ref: backend}}}
+      rest:
+        ordinal: 2
+        actions:
+          - http-reply redirect location https://www.example.net/
+```
+
+- An item is a map from its type to its other words, or one line in the words of tmsh. A word that stands alone has the value `true`. The catalogue must have each such word.
+- A word that names an object, such as `pool`, `policy` or `datagroup`, takes a reference to a component or a full path. A component that a rule names goes first.
+- Each rule needs its `ordinal`. BIG-IP takes two rules with the same one and does not say which goes first, so the preview refuses that.
+- A change of a list writes the whole list, because BIG-IP names each item by its place.
+- The change goes into a draft. `create-draft` of a published policy has a transaction of its own. BIG-IP also refuses a new draft with rules and its publish in one transaction, so a new policy has two steps. Traffic uses the policy only after the publish. If the publish is refused, the run removes the draft. After a lost connection, `recover` finishes the run. A delete of a policy with rules has no revert until a lab record permits to make rules. BIG-IP adds the words of `controls` and `requires` that the rules need. If a rule has an `asm` action, BIG-IP publishes the policy only when each rule has one and one rule has no conditions.
 
 #### Status of a concrete workload
 

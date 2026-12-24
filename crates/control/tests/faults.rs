@@ -151,9 +151,8 @@ fn a_commit_is_never_sent_two_times_at_any_point() -> Result<(), Error> {
         match result {
             Ok(outcome) => assert_eq!(outcome.is_committed(), committed, "{point:?}"),
             // A commit that was possibly sent and not answered is in doubt
-            // until the device proves it: the fence of an open or ended
-            // transaction cannot prove that it never ran. It is never
-            // retryable, and nothing sends it again.
+            // and not retryable. The recovery proves what became of it, and
+            // nothing sends it again.
             Err(Error::InDoubt(doubt)) => {
                 assert_ne!(point, Point::BeforeSend);
                 assert!(!Error::InDoubt(doubt.clone()).retryable());
@@ -163,7 +162,10 @@ fn a_commit_is_never_sent_two_times_at_any_point() -> Result<(), Error> {
                     // The transaction completed: the fence proves it.
                     assert!(outcome?.is_committed(), "{point:?}");
                 } else {
-                    assert!(matches!(outcome, Err(Error::InDoubt(_))), "{outcome:?}");
+                    // The recovery deleted the open transaction.
+                    let error = outcome.unwrap_err();
+                    assert_eq!(&*error.problem().code, "bigip.commit.lost");
+                    assert!(error.retryable(), "{error:?}");
                 }
             }
             Err(error) => {

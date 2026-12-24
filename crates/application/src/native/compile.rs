@@ -211,6 +211,21 @@ impl<'a> Inputs<'a> {
             locations,
         })
     }
+
+    /// The component that is the object which gets the entry of a bridge.
+    fn holders<'i>(
+        &'i self,
+        bridge: &'i super::Bridge,
+        authority: &'i str,
+    ) -> impl Iterator<Item = String> + 'i {
+        let holder = bigip_planner::root(&bridge.through);
+        self.keys
+            .iter()
+            .filter(move |(id, key)| {
+                *key == holder && self.locations[*id].is_none_or(|at| at == authority)
+            })
+            .map(|(id, _)| id.clone())
+    }
 }
 
 fn compile_on(
@@ -236,6 +251,7 @@ fn compile_on(
                 if bridge.authority == authority {
                     requires.insert(bridge.provider.clone());
                 }
+                requires.extend(inputs.holders(&bridge, authority));
                 bridges.push(bridge);
             }
             edits.splice(0..0, before);
@@ -525,7 +541,8 @@ fn compile_component(
     }];
     edits.extend(secret_edits);
     let components: Vec<_> = inputs.keys.values().collect();
-    let entries = super::tables::edits(key, &component.spec, &used, &components, schema)?;
+    let spec = links.with_names(key, &component.spec)?;
+    let entries = super::tables::edits(key, &spec, &used, &components, schema)?;
     links.entry_targets(&entries);
     edits.extend(entries);
     Ok((edits, links.dependencies))
@@ -657,14 +674,49 @@ impl Links<'_> {
             .iter()
             .filter_map(|edit| super::tables::target(edit.key()))
         {
-            let provider = self.inputs.keys.iter().find(|(id, key)| {
-                let placed = self.inputs.locations[*id];
-                key.name.as_deref() == Some(name)
-                    && kinds.iter().any(|kind| key.kind.is(kind))
-                    && placed.is_none_or(|placed| placed == self.authority)
-            });
-            self.dependencies.extend(provider.map(|(id, _)| id.clone()));
+            self.names(&kinds, name);
         }
+    }
+
+    fn names(&mut self, kinds: &[Kind], name: &str) {
+        let provider = self.inputs.keys.iter().find(|(id, key)| {
+            let placed = self.inputs.locations[*id];
+            key.name.as_deref() == Some(name)
+                && kinds.iter().any(|kind| key.kind.is(kind))
+                && placed.is_none_or(|placed| placed == self.authority)
+        });
+        self.dependencies.extend(provider.map(|(id, _)| id.clone()));
+    }
+
+    /// The spec with the native name of each object that a rule names.
+    fn with_names(
+        &mut self,
+        key: &ObjectRef,
+        spec: &BTreeMap<String, Json>,
+    ) -> Result<BTreeMap<String, Json>, Problem> {
+        let mut spec = spec.clone();
+        if let Some(rules) = spec.get_mut("rules") {
+            *rules = super::rules::resolved(key, rules, |word, kinds, value| {
+                self.object(word, kinds, value)
+            })?;
+        }
+        Ok(spec)
+    }
+
+    /// The native name of an object that a rule names. A component of the document
+    /// with this name goes before the consumer.
+    fn object(&mut self, word: &str, kinds: &[Kind], value: &Json) -> Result<Json, Problem> {
+        if let Some(name) = reference(value) {
+            let field = Field::new(word, Form::Link(kinds.to_vec()));
+            let Desired::Value(value) = self.resolve(&field, [name])? else {
+                return Err(invalid(format!("{word} needs one component")));
+            };
+            return Ok(value.to_string().into());
+        }
+        if let Some(name) = value.as_str() {
+            self.names(kinds, name);
+        }
+        Ok(value.clone())
     }
 
     fn resolve<'a>(

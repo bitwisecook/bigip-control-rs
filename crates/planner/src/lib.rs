@@ -20,6 +20,7 @@ pub mod iapps_lx;
 pub mod lifecycle;
 pub mod order;
 pub mod parts;
+pub mod policy_text;
 pub mod rule_text;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
@@ -500,6 +501,7 @@ pub fn plan_with(
         planner.edit(edit);
     }
     parts::check_places(baselines, &mut planner.plan);
+    parts::check_waf_rules(baselines, &mut planner.plan);
     parts::check_servers(&mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
@@ -1195,6 +1197,8 @@ impl Planner<'_> {
                     // gives the entry back. The device makes its own again.
                     let covered = baseline.parts.values().all(|part| {
                         parts::is_made(part)
+                            || parts::is_in_text(&part.key.kind)
+                            || parts::is_waf_profile(self.baselines, baseline, part)
                             || self
                                 .plan
                                 .operations
@@ -1266,6 +1270,7 @@ fn restorable(
     let collections: BTreeSet<String> = baseline
         .parts
         .values()
+        .filter(|part| !parts::is_in_text(&part.key.kind))
         .filter_map(|part| Some(part.key.kind.path().rsplit('/').next()?.to_owned()))
         .collect();
     for (name, state) in &baseline.fields {
@@ -1277,6 +1282,15 @@ fn restorable(
             || parts::is_reported(&key.kind, name, state)
         {
             continue;
+        }
+        match parts::needed_by_rules(baseline, name, state) {
+            Some(true) => continue,
+            Some(false) => {
+                return Err(format!(
+                    "{name} has a word that no rule needs, and a create does not give it back"
+                ));
+            }
+            None => {}
         }
         if set_by_device(name) {
             // An operator can force a node down, but a create gives no state.

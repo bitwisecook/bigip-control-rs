@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Tables: the records of a data group, the members of a pool, the profiles and
+//! Tables: the records of a data group, the rules of an LTM policy, the members of a pool, the profiles and
 //! LTM policies of a virtual server, the devices and the virtual servers of a DNS
 //! server, and the pools of a wide IP. Each of them is one entry with its own edit,
 //! so the entries of other writers stay.
@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use bigip_call::Problem;
 use bigip_object::name::split_port;
 use bigip_object::{Address, Field, Form, Kind, ObjectRef, Schema, Value};
-use bigip_planner::{Desired, Edit};
+use bigip_planner::{Desired, Edit, root};
 use serde_json::{Map, Value as Json};
 
 use super::compile::{full_path, literal};
@@ -30,6 +30,7 @@ fn tables(kind: &Kind) -> &'static [&'static str] {
     let path = kind.path();
     match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],
+        ["ltm", "policy"] => &["rules"],
         ["ltm", "virtual"] => &[POLICIES, PROFILES],
         ["ltm", "pool"] | ["gtm", "pool", _] => &["members"],
         ["gtm", "server"] => &["devices", "virtual-servers"],
@@ -150,6 +151,7 @@ fn named(kind: &Kind, name: &str) -> (bool, &'static str) {
     };
     let server = |name: &str| full_path(name) || word(name);
     match kind.path().split('/').collect::<Vec<_>>()[..] {
+        ["ltm", "policy", ..] => (word(name), "api"),
         ["ltm", "virtual", ..] => (full_path(name), "/P/https"),
         ["ltm", ..] => (full_path(name) && split_port(name).is_some(), "/P/node:443"),
         ["gtm", "pool", ..] => (
@@ -188,6 +190,7 @@ fn object(
         Json::Object(fields) => fields,
         _ => return Err(invalid(format!("{key} needs a map of fields for {name}"))),
     };
+    super::rules::check(&kind, name, fields)?;
     let mut desired = BTreeMap::new();
     for (field, value) in fields {
         let state = known
@@ -196,6 +199,11 @@ fn object(
             .ok_or_else(|| invalid(format!("{key} {name} has no writable field {field}")))?;
         let value = match value {
             Json::Null => Desired::Null,
+            value if super::rules::is_text(&kind, field) => Desired::Value(
+                super::rules::text(name, field, value, schema)?
+                    .as_str()
+                    .into(),
+            ),
             value if word == "devices" && field == "addresses" => {
                 Desired::Value(addresses(key, name, value)?)
             }
@@ -210,6 +218,28 @@ fn object(
         desired.insert("context".into(), Desired::Value(side.into()));
     }
     Ok(entry(key.clone().part(kind, name), desired))
+}
+
+/// The fields of a rule of an LTM policy that a bridge makes.
+pub(super) fn rule_fields(
+    rule: &ObjectRef,
+    fields: &Map<String, Json>,
+    schema: &Schema,
+) -> Result<BTreeMap<Box<str>, Value>, Problem> {
+    let policy = root(rule);
+    let name = rule.name.as_deref().unwrap_or_default().to_owned();
+    let fields = Json::Object(fields.clone());
+    let Edit::Converge { desired, .. } = object(policy, "rules", (&name, &fields), &[], schema)?
+    else {
+        unreachable!("an entry of a table converges")
+    };
+    desired
+        .into_iter()
+        .map(|(field, value)| match value {
+            Desired::Value(value) => Ok((field, value)),
+            _ => Err(invalid(format!("{rule} needs a value for {field}"))),
+        })
+        .collect()
 }
 
 /// The side of a virtual server that takes an SSL profile of the document.

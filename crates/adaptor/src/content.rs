@@ -13,7 +13,7 @@ use std::sync::OnceLock;
 use bigip_call::{Advice, Class, Problem};
 use bigip_object::catalogue::{Catalogue, Part, Record};
 use bigip_object::{Kind, Value};
-use bigip_planner::{Change, Operation};
+use bigip_planner::{Change, Operation, policy_text};
 
 /// The form of a text field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -188,6 +188,23 @@ impl Content {
     /// `bigip.content.file`, for the content of a file, which goes through a
     /// file transfer.
     pub fn check(&self, kind: &str, field: &str, value: &Value) -> Result<(), Problem> {
+        // The device gets each value of this text by itself, and the codec gives
+        // the reason for a text that does not read.
+        if policy_text::is_policy_text(&Kind::new(kind), field)
+            && let Value::Text(text) = value
+        {
+            let terms = policy_text::parse(field, text).unwrap_or_default();
+            let mut values = terms
+                .iter()
+                .flat_map(|term| term.settings().values().flatten());
+            return values.try_for_each(|value| {
+                self.check_value(kind, field, &Value::Text(value.as_str().into()))
+            });
+        }
+        self.check_value(kind, field, value)
+    }
+
+    fn check_value(&self, kind: &str, field: &str, value: &Value) -> Result<(), Problem> {
         let form = self.form(kind, field);
         if form == ContentForm::File {
             let mut problem = Problem::new(

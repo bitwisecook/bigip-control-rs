@@ -154,7 +154,7 @@ pub(crate) fn keep(options: &mut Map<String, Value>, body: &Value) {
 }
 
 /// `slowRampTime` for `slow-ramp-time`.
-fn rest_name(tmsh: &str) -> String {
+pub(crate) fn rest_name(tmsh: &str) -> String {
     let mut parts = tmsh.split('-');
     let mut name = parts.next().unwrap_or_default().to_owned();
     for part in parts {
@@ -165,7 +165,7 @@ fn rest_name(tmsh: &str) -> String {
     name
 }
 
-fn tmsh_name(rest: &str) -> String {
+pub(crate) fn tmsh_name(rest: &str) -> String {
     let mut name = String::new();
     for c in rest.chars() {
         if c.is_uppercase() {
@@ -264,9 +264,10 @@ pub(crate) fn detach(all: &mut Vec<Value>, name: &str) -> Result<(), String> {
 
 /// The line `modify ltm virtual NAME policies add { ... }`, or its `delete`.
 pub(crate) fn policy_line(state: &mut State, name: &str, words: &[&str]) -> Result<(), String> {
-    let fields = state.virtual_fields.get_mut(name);
-    let fields = fields.ok_or_else(|| format!("01020036:3: {name} was not found"))?;
-    let all = policies(fields);
+    if !state.virtuals.contains_key(name) {
+        return Err(format!("01020036:3: {name} was not found"));
+    }
+    let all = policies(state.virtual_fields.entry(name.into()).or_default());
     for entry in entries(&mut words[1..].iter().copied().peekable()) {
         let policy = entry["name"].as_str().unwrap_or_default();
         match words[0] {
@@ -276,6 +277,27 @@ pub(crate) fn policy_line(state: &mut State, name: &str, words: &[&str]) -> Resu
         }
     }
     state.generation += 1;
+    Ok(())
+}
+
+/// `profiles add { … }` or `profiles delete { … }`, as the writes of REST.
+pub(crate) fn profile_line(state: &mut State, name: &str, rest: &[&str]) -> Result<(), String> {
+    let [verb, rest @ ..] = rest else {
+        return Err("Syntax Error: profiles needs a verb".into());
+    };
+    let server = name.replace('/', "~");
+    let generation = state.generation + 1;
+    for entry in entries(&mut rest.iter().copied().peekable()) {
+        let profile = entry["name"].as_str().unwrap_or_default().replace('/', "~");
+        let (method, tail) = match *verb {
+            "add" => ("POST", format!("{server}/profiles")),
+            "modify" => ("PATCH", format!("{server}/profiles/{profile}")),
+            _ => ("DELETE", format!("{server}/profiles/{profile}")),
+        };
+        state
+            .apply_virtual(method, &tail, &entry, generation)
+            .map_err(|(_, refusal)| refusal)?;
+    }
     Ok(())
 }
 
