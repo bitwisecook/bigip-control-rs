@@ -12173,7 +12173,10 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # context. Default: <tt>all</tt>.
+        # Profile.
+        def profile: () -> String?
+
+        # Side of the connection. Default: <tt>all</tt>.
         def context: () -> String?
 
         # null. The device sets it.

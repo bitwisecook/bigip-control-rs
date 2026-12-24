@@ -22840,7 +22840,12 @@ extension Ltm {
             self.observation = observation
         }
 
-        /// context. Default: `all`.
+        /// Profile.
+        public var profile: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "profile") }
+        }
+
+        /// Side of the connection. Default: `all`.
         public var context: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "context") }
         }

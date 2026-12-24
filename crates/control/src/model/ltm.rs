@@ -29013,7 +29013,15 @@ read_kind! {
 }
 
 impl<'v> VirtualProfiles<'v> {
-    /// context. Default: `all`.
+    /// Profile.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("profile")
+    }
+
+    /// Side of the connection. Default: `all`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

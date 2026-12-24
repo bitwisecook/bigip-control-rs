@@ -13018,8 +13018,11 @@ class VirtualProfiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
+    def profile(self) -> str | None:
+        """Profile."""
+    @property
     def context(self) -> str | None:
-        """context. Default: ``all``."""
+        """Side of the connection. Default: ``all``."""
     @property
     def null(self) -> str | None:
         """null. The device sets it."""

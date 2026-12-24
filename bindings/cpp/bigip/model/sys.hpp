@@ -2517,6 +2517,15 @@ class FileSslCert : public ::bigip::model::Object {
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
     /** Certificates in the bundle. The device sets it. Each part, by name. */
     ::std::map<::std::string, FileSslCertBundleCertificates> bundle_certificates() const;
+    /** Serial number. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> serial_number() const { return text_("serial-number"); }
+    /** Subject alternative names. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
+    /** Valid from. Unit: seconds since 1970. The device sets it. @throws bigip::not_loaded_error If the load did not
+     * read it. */
+    ::std::optional<::std::int64_t> not_before() const { return integer_("not-before"); }
+    /** Digest of the public key. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> public_key() const { return text_("public-key"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** cert-validation-options. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2545,14 +2554,10 @@ class FileSslCert : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** serial-number. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> serial_number() const { return text_("serial-number"); }
     /** size. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
     /** source-path. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** subject-alternative-name. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
     /** updated-by. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
     /** version. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2637,10 +2642,6 @@ class FileSslCertEdit : public ::bigip::model::Edit {
     void revision(::std::int64_t value) { assign_("revision", ::bigip::Value(value)); }
     /** Gives `revision` back its default. */
     void clear_revision() { unset_("revision"); }
-    /** Sets `serial-number`. */
-    void serial_number(::std::string_view value) { assign_("serial-number", ::bigip::Value(value)); }
-    /** Gives `serial-number` back its default. */
-    void clear_serial_number() { unset_("serial-number"); }
     /** Sets `size`. */
     void size(::std::int64_t value) { assign_("size", ::bigip::Value(value)); }
     /** Gives `size` back its default. */
@@ -2649,12 +2650,6 @@ class FileSslCertEdit : public ::bigip::model::Edit {
     void source_path(::std::string_view value) { assign_("source-path", ::bigip::Value(value)); }
     /** Gives `source-path` back its default. */
     void clear_source_path() { unset_("source-path"); }
-    /** Sets `subject-alternative-name`. */
-    void subject_alternative_name(::std::string_view value) {
-        assign_("subject-alternative-name", ::bigip::Value(value));
-    }
-    /** Gives `subject-alternative-name` back its default. */
-    void clear_subject_alternative_name() { unset_("subject-alternative-name"); }
     /** Sets `updated-by`. */
     void updated_by(::std::string_view value) { assign_("updated-by", ::bigip::Value(value)); }
     /** Gives `updated-by` back its default. */
@@ -2699,6 +2694,15 @@ class FileSslCertBundleCertificates : public ::bigip::model::Object {
     ::std::optional<::std::string> certificate_key_curve_name() const { return text_("certificate-key-curve-name"); }
     /** fingerprint. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fingerprint() const { return text_("fingerprint"); }
+    /** Serial number. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> serial_number() const { return text_("serial-number"); }
+    /** Subject alternative names. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
+    /** Valid from. Unit: seconds since 1970. The device sets it. @throws bigip::not_loaded_error If the load did not
+     * read it. */
+    ::std::optional<::std::int64_t> not_before() const { return integer_("not-before"); }
+    /** Digest of the public key. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> public_key() const { return text_("public-key"); }
 };
 
 /**
@@ -2851,24 +2855,29 @@ class FileSslKey : public ::bigip::model::Object {
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit FileSslKey(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FileSslKey") {}
+    /** Key type. Default: `rsa-private`. The device sets it. @throws bigip::not_loaded_error If the load did not read
+     * it. */
+    ::std::optional<::std::string> key_type() const { return text_("key-type"); }
+    /** Key size. Unit: bits. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> key_size() const { return integer_("key-size"); }
+    /** Curve. Default: `none`. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> curve_name() const { return text_("curve-name"); }
+    /** Cache path. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
+    /** System path. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> system_path() const { return text_("system-path"); }
+    /** Digest of the public key. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> public_key() const { return text_("public-key"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** checksum. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
     /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> create_time() const { return text_("create-time"); }
     /** created-by. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** curve-name. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> curve_name() const { return text_("curve-name"); }
     /** is-dynamic. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** key-size. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> key_size() const { return integer_("key-size"); }
-    /** key-type. Default: `rsa-private`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> key_type() const { return text_("key-type"); }
     /** last-update-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2885,8 +2894,6 @@ class FileSslKey : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
     /** source-path. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** system-path. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> system_path() const { return text_("system-path"); }
     /** updated-by. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
 };

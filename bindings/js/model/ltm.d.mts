@@ -9931,7 +9931,9 @@ export class VirtualPolicies extends $kinds.KindObject {
 export class VirtualProfiles extends $kinds.KindObject {
   static readonly KIND: "ltm/virtual/profiles";
   static readonly ACCESS: "read";
-  /** context. Default: `all`. */
+  /** Profile. */
+  get profile(): string | null;
+  /** Side of the connection. Default: `all`. */
   get context(): string | null;
   /** null. The device sets it. */
   get null(): string | null;

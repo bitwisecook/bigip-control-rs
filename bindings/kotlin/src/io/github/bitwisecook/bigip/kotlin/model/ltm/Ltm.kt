@@ -13075,7 +13075,11 @@ val VirtualFwStagedPolicyRules.status: String?
 val VirtualFwStagedPolicyRules.virtualServer: String?
     get() = virtualServer().orElse(null)
 
-/** context. Default: `all`. */
+/** Profile. */
+val VirtualProfiles.profile: String?
+    get() = profile().orElse(null)
+
+/** Side of the connection. Default: `all`. */
 val VirtualProfiles.context: String?
     get() = context().orElse(null)
 

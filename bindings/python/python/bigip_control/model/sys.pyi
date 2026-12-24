@@ -2135,6 +2135,18 @@ class FileSslCert(Object):
     def bundle_certificates(self) -> Mapping[str, FileSslCertBundleCertificates]:
         """Certificates in the bundle. The device sets it."""
     @property
+    def serial_number(self) -> str | None:
+        """Serial number. The device sets it."""
+    @property
+    def subject_alternative_name(self) -> str | None:
+        """Subject alternative names. The device sets it."""
+    @property
+    def not_before(self) -> int | None:
+        """Valid from. Unit: seconds since 1970. The device sets it."""
+    @property
+    def public_key(self) -> str | None:
+        """Digest of the public key. The device sets it."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
@@ -2177,17 +2189,11 @@ class FileSslCert(Object):
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
     @property
-    def serial_number(self) -> str | None:
-        """serial-number."""
-    @property
     def size(self) -> int | None:
         """size."""
     @property
     def source_path(self) -> str | None:
         """source-path."""
-    @property
-    def subject_alternative_name(self) -> str | None:
-        """subject-alternative-name."""
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
@@ -2310,13 +2316,6 @@ class FileSslCertEdit(Edit):
     def clear_revision(self) -> None:
         """Clears ``revision``."""
     @property
-    def serial_number(self) -> str | None: ...
-    @serial_number.setter
-    def serial_number(self, value: str) -> None:
-        """serial-number."""
-    def clear_serial_number(self) -> None:
-        """Clears ``serial-number``."""
-    @property
     def size(self) -> int | None: ...
     @size.setter
     def size(self, value: int) -> None:
@@ -2330,13 +2329,6 @@ class FileSslCertEdit(Edit):
         """source-path."""
     def clear_source_path(self) -> None:
         """Clears ``source-path``."""
-    @property
-    def subject_alternative_name(self) -> str | None: ...
-    @subject_alternative_name.setter
-    def subject_alternative_name(self, value: str) -> None:
-        """subject-alternative-name."""
-    def clear_subject_alternative_name(self) -> None:
-        """Clears ``subject-alternative-name``."""
     @property
     def updated_by(self) -> str | None: ...
     @updated_by.setter
@@ -2388,6 +2380,18 @@ class FileSslCertBundleCertificates(Object):
     @property
     def fingerprint(self) -> str | None:
         """fingerprint. The device sets it."""
+    @property
+    def serial_number(self) -> str | None:
+        """Serial number. The device sets it."""
+    @property
+    def subject_alternative_name(self) -> str | None:
+        """Subject alternative names. The device sets it."""
+    @property
+    def not_before(self) -> int | None:
+        """Valid from. Unit: seconds since 1970. The device sets it."""
+    @property
+    def public_key(self) -> str | None:
+        """Digest of the public key. The device sets it."""
 
 class FileSslCertBundleCertificatesEdit(Edit):
     """The changes to one ``sys/file/ssl-cert/bundle-certificates`` in a transaction. Assign a field to set it, and call
@@ -2543,11 +2547,26 @@ class FileSslKey(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
-    def app_service(self) -> str | None:
-        """app-service."""
+    def key_type(self) -> str | None:
+        """Key type. Default: ``rsa-private``. The device sets it."""
+    @property
+    def key_size(self) -> int | None:
+        """Key size. Unit: bits. The device sets it."""
+    @property
+    def curve_name(self) -> str | None:
+        """Curve. Default: ``none``. The device sets it."""
     @property
     def cache_path(self) -> str | None:
-        """cache-path."""
+        """Cache path."""
+    @property
+    def system_path(self) -> str | None:
+        """System path. The device sets it."""
+    @property
+    def public_key(self) -> str | None:
+        """Digest of the public key. The device sets it."""
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
     @property
     def checksum(self) -> str | None:
         """checksum."""
@@ -2558,17 +2577,8 @@ class FileSslKey(Object):
     def created_by(self) -> str | None:
         """created-by."""
     @property
-    def curve_name(self) -> str | None:
-        """curve-name. Default: ``none``."""
-    @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
-    @property
-    def key_size(self) -> int | None:
-        """key-size."""
-    @property
-    def key_type(self) -> str | None:
-        """key-type. Default: ``rsa-private``."""
     @property
     def last_update_time(self) -> str | None:
         """last-update-time."""
@@ -2593,9 +2603,6 @@ class FileSslKey(Object):
     @property
     def source_path(self) -> str | None:
         """source-path."""
-    @property
-    def system_path(self) -> str | None:
-        """system-path."""
     @property
     def updated_by(self) -> str | None:
         """updated-by."""

@@ -4318,6 +4318,38 @@ impl<'v> FileSslCert<'v> {
         self.0.parts()
     }
 
+    /// Serial number. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn serial_number(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("serial-number")
+    }
+
+    /// Subject alternative names. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn subject_alternative_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subject-alternative-name")
+    }
+
+    /// Valid from. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn not_before(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("not-before")
+    }
+
+    /// Digest of the public key. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn public_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("public-key")
+    }
+
     /// app-service.
     ///
     /// # Errors
@@ -4430,14 +4462,6 @@ impl<'v> FileSslCert<'v> {
         self.0.integer("revision")
     }
 
-    /// serial-number.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn serial_number(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("serial-number")
-    }
-
     /// size.
     ///
     /// # Errors
@@ -4452,14 +4476,6 @@ impl<'v> FileSslCert<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn source_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("source-path")
-    }
-
-    /// subject-alternative-name.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn subject_alternative_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("subject-alternative-name")
     }
 
     /// updated-by.
@@ -4705,20 +4721,6 @@ impl FileSslCertEdit<'_> {
         self
     }
 
-    /// Sets `serial-number`.
-    ///
-    /// serial-number.
-    pub fn set_serial_number(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("serial-number", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `serial-number`.
-    pub fn clear_serial_number(&mut self) -> &mut Self {
-        self.0.clear("serial-number");
-        self
-    }
-
     /// Sets `size`.
     ///
     /// size.
@@ -4744,21 +4746,6 @@ impl FileSslCertEdit<'_> {
     /// Clears `source-path`.
     pub fn clear_source_path(&mut self) -> &mut Self {
         self.0.clear("source-path");
-        self
-    }
-
-    /// Sets `subject-alternative-name`.
-    ///
-    /// subject-alternative-name.
-    pub fn set_subject_alternative_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("subject-alternative-name", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `subject-alternative-name`.
-    pub fn clear_subject_alternative_name(&mut self) -> &mut Self {
-        self.0.clear("subject-alternative-name");
         self
     }
 
@@ -4870,6 +4857,38 @@ impl<'v> FileSslCertBundleCertificates<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fingerprint")
+    }
+
+    /// Serial number. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn serial_number(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("serial-number")
+    }
+
+    /// Subject alternative names. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn subject_alternative_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subject-alternative-name")
+    }
+
+    /// Valid from. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn not_before(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("not-before")
+    }
+
+    /// Digest of the public key. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn public_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("public-key")
     }
 }
 
@@ -5208,20 +5227,60 @@ read_kind! {
 }
 
 impl<'v> FileSslKey<'v> {
+    /// Key type. Default: `rsa-private`. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn key_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("key-type")
+    }
+
+    /// Key size. Unit: bits. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn key_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("key-size")
+    }
+
+    /// Curve. Default: `none`. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn curve_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("curve-name")
+    }
+
+    /// Cache path.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cache_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cache-path")
+    }
+
+    /// System path. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn system_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("system-path")
+    }
+
+    /// Digest of the public key. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn public_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("public-key")
+    }
+
     /// app-service.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
-    }
-
-    /// cache-path.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn cache_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cache-path")
     }
 
     /// checksum.
@@ -5248,36 +5307,12 @@ impl<'v> FileSslKey<'v> {
         self.0.text("created-by")
     }
 
-    /// curve-name. Default: `none`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn curve_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("curve-name")
-    }
-
     /// is-dynamic. Default: `false`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn is_dynamic(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("is-dynamic")
-    }
-
-    /// key-size.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn key_size(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("key-size")
-    }
-
-    /// key-type. Default: `rsa-private`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn key_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("key-type")
     }
 
     /// last-update-time.
@@ -5342,14 +5377,6 @@ impl<'v> FileSslKey<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn source_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("source-path")
-    }
-
-    /// system-path.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn system_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("system-path")
     }
 
     /// updated-by.

@@ -2043,6 +2043,18 @@ module BigIP
         # Certificates in the bundle. The device sets it.
         def bundle_certificates: () -> Hash[String, ::BigIP::Model::Sys::FileSslCertBundleCertificates]
 
+        # Serial number. The device sets it.
+        def serial_number: () -> String?
+
+        # Subject alternative names. The device sets it.
+        def subject_alternative_name: () -> String?
+
+        # Valid from. Unit: seconds since 1970. The device sets it.
+        def not_before: () -> Integer?
+
+        # Digest of the public key. The device sets it.
+        def public_key: () -> String?
+
         # app-service.
         def app_service: () -> String?
 
@@ -2085,17 +2097,11 @@ module BigIP
         # revision. Default: <tt>0</tt>.
         def revision: () -> Integer?
 
-        # serial-number.
-        def serial_number: () -> String?
-
         # size.
         def size: () -> Integer?
 
         # source-path.
         def source_path: () -> String?
-
-        # subject-alternative-name.
-        def subject_alternative_name: () -> String?
 
         # updated-by.
         def updated_by: () -> String?
@@ -2187,11 +2193,6 @@ module BigIP
         # Clears <tt>revision</tt>.
         def clear_revision: () -> self
 
-        # serial-number.
-        def serial_number=: (String value) -> String
-        # Clears <tt>serial-number</tt>.
-        def clear_serial_number: () -> self
-
         # size.
         def size=: (Integer value) -> Integer
         # Clears <tt>size</tt>.
@@ -2201,11 +2202,6 @@ module BigIP
         def source_path=: (String value) -> String
         # Clears <tt>source-path</tt>.
         def clear_source_path: () -> self
-
-        # subject-alternative-name.
-        def subject_alternative_name=: (String value) -> String
-        # Clears <tt>subject-alternative-name</tt>.
-        def clear_subject_alternative_name: () -> self
 
         # updated-by.
         def updated_by=: (String value) -> String
@@ -2250,6 +2246,18 @@ module BigIP
 
         # fingerprint. The device sets it.
         def fingerprint: () -> String?
+
+        # Serial number. The device sets it.
+        def serial_number: () -> String?
+
+        # Subject alternative names. The device sets it.
+        def subject_alternative_name: () -> String?
+
+        # Valid from. Unit: seconds since 1970. The device sets it.
+        def not_before: () -> Integer?
+
+        # Digest of the public key. The device sets it.
+        def public_key: () -> String?
       end
 
       # The changes to one <tt>sys/file/ssl-cert/bundle-certificates</tt> in a transaction. Assign a field to set it, and call its
@@ -2400,11 +2408,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Key type. Default: <tt>rsa-private</tt>. The device sets it.
+        def key_type: () -> String?
+
+        # Key size. Unit: bits. The device sets it.
+        def key_size: () -> Integer?
+
+        # Curve. Default: <tt>none</tt>. The device sets it.
+        def curve_name: () -> String?
+
+        # Cache path.
+        def cache_path: () -> String?
+
+        # System path. The device sets it.
+        def system_path: () -> String?
+
+        # Digest of the public key. The device sets it.
+        def public_key: () -> String?
+
         # app-service.
         def app_service: () -> String?
-
-        # cache-path.
-        def cache_path: () -> String?
 
         # checksum.
         def checksum: () -> String?
@@ -2415,17 +2438,8 @@ module BigIP
         # created-by.
         def created_by: () -> String?
 
-        # curve-name. Default: <tt>none</tt>.
-        def curve_name: () -> String?
-
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
-
-        # key-size.
-        def key_size: () -> Integer?
-
-        # key-type. Default: <tt>rsa-private</tt>.
-        def key_type: () -> String?
 
         # last-update-time.
         def last_update_time: () -> String?
@@ -2450,9 +2464,6 @@ module BigIP
 
         # source-path.
         def source_path: () -> String?
-
-        # system-path.
-        def system_path: () -> String?
 
         # updated-by.
         def updated_by: () -> String?

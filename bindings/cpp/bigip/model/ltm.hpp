@@ -11929,7 +11929,9 @@ class VirtualProfiles : public ::bigip::model::Object {
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit VirtualProfiles(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "VirtualProfiles") {}
-    /** context. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Profile. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> profile() const { return text_("profile"); }
+    /** Side of the connection. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> context() const { return text_("context"); }
     /** null. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> null() const { return text_("null"); }

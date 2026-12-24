@@ -108,6 +108,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             crate::codec::listener::from_tmsh(input, file.folder);
             crate::codec::node::from_tmsh(input);
             crate::codec::ssl::settle(input, file.folder);
+            crate::codec::device_file(input);
             crate::codec::script::from_tmsh(input);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);

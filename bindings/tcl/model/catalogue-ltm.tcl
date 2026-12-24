@@ -4233,6 +4233,7 @@
     VirtualProfiles {
         kind ltm/virtual/profiles access read
         fields {
+            profile {profile link 1 clear_profile {} {}}
             context {context text 1 clear_context {} {}}
             null {null text 0 clear_null {} {}}
         }

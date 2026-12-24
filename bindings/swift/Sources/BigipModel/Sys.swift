@@ -4029,6 +4029,28 @@ extension Sys {
                 BigipModel.Sys.FileSslCertBundleCertificates.init(unchecked:))
         }
 
+        /// Serial number. The device sets it.
+        public var serialNumber: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "serial-number") }
+        }
+
+        /// Subject alternative names. The device sets it.
+        public var subjectAlternativeName: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
+            }
+        }
+
+        /// Valid from. Unit: seconds since 1970. The device sets it.
+        public var notBefore: Swift.Int64? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "not-before") }
+        }
+
+        /// Digest of the public key. The device sets it.
+        public var publicKey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "public-key") }
+        }
+
         /// app-service.
         public var appService: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
@@ -4103,11 +4125,6 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "revision") }
         }
 
-        /// serial-number.
-        public var serialNumber: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "serial-number") }
-        }
-
         /// size.
         public var size: Swift.Int64? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "size") }
@@ -4116,13 +4133,6 @@ extension Sys {
         /// source-path.
         public var sourcePath: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "source-path") }
-        }
-
-        /// subject-alternative-name.
-        public var subjectAlternativeName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
-            }
         }
 
         /// updated-by.
@@ -4263,13 +4273,6 @@ extension Sys {
         /// Gives `revision` back its default.
         public func clearRevision() throws(BigipErrors.BigipError) { try _target.clear("revision") }
 
-        /// Sets `serial-number`.
-        public func set(serialNumber value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("serial-number", .text(value))
-        }
-        /// Gives `serial-number` back its default.
-        public func clearSerialNumber() throws(BigipErrors.BigipError) { try _target.clear("serial-number") }
-
         /// Sets `size`.
         public func set(size value: Swift.Int64) throws(BigipErrors.BigipError) {
             try _target.set("size", .integer(value))
@@ -4283,15 +4286,6 @@ extension Sys {
         }
         /// Gives `source-path` back its default.
         public func clearSourcePath() throws(BigipErrors.BigipError) { try _target.clear("source-path") }
-
-        /// Sets `subject-alternative-name`.
-        public func set(subjectAlternativeName value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("subject-alternative-name", .text(value))
-        }
-        /// Gives `subject-alternative-name` back its default.
-        public func clearSubjectAlternativeName() throws(BigipErrors.BigipError) {
-            try _target.clear("subject-alternative-name")
-        }
 
         /// Sets `updated-by`.
         public func set(updatedBy value: Swift.String) throws(BigipErrors.BigipError) {
@@ -4372,6 +4366,28 @@ extension Sys {
         /// fingerprint. The device sets it.
         public var fingerprint: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fingerprint") }
+        }
+
+        /// Serial number. The device sets it.
+        public var serialNumber: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "serial-number") }
+        }
+
+        /// Subject alternative names. The device sets it.
+        public var subjectAlternativeName: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
+            }
+        }
+
+        /// Valid from. Unit: seconds since 1970. The device sets it.
+        public var notBefore: Swift.Int64? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "not-before") }
+        }
+
+        /// Digest of the public key. The device sets it.
+        public var publicKey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "public-key") }
         }
     }
 
@@ -4656,14 +4672,39 @@ extension Sys {
             self.observation = observation
         }
 
+        /// Key type. Default: `rsa-private`. The device sets it.
+        public var keyType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key-type") }
+        }
+
+        /// Key size. Unit: bits. The device sets it.
+        public var keySize: Swift.Int64? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "key-size") }
+        }
+
+        /// Curve. Default: `none`. The device sets it.
+        public var curveName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "curve-name") }
+        }
+
+        /// Cache path.
+        public var cachePath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cache-path") }
+        }
+
+        /// System path. The device sets it.
+        public var systemPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "system-path") }
+        }
+
+        /// Digest of the public key. The device sets it.
+        public var publicKey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "public-key") }
+        }
+
         /// app-service.
         public var appService: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
-        }
-
-        /// cache-path.
-        public var cachePath: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cache-path") }
         }
 
         /// checksum.
@@ -4681,24 +4722,9 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "created-by") }
         }
 
-        /// curve-name. Default: `none`.
-        public var curveName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "curve-name") }
-        }
-
         /// is-dynamic. Default: `false`.
         public var isDynamic: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "is-dynamic") }
-        }
-
-        /// key-size.
-        public var keySize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "key-size") }
-        }
-
-        /// key-type. Default: `rsa-private`.
-        public var keyType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key-type") }
         }
 
         /// last-update-time.
@@ -4739,11 +4765,6 @@ extension Sys {
         /// source-path.
         public var sourcePath: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "source-path") }
-        }
-
-        /// system-path.
-        public var systemPath: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "system-path") }
         }
 
         /// updated-by.

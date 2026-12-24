@@ -76,6 +76,7 @@ pub mod codec;
 pub mod content;
 pub mod copy;
 pub mod cycle;
+pub mod field;
 pub mod files;
 mod full_names;
 pub mod lock;
@@ -730,6 +731,9 @@ fn observe(
                 }
                 FieldState::Unread(UnreadReason::Unsupported)
             }
+            _ if let Some(reason) = input.failed.get(name) => {
+                FieldState::Unread(UnreadReason::Failed(reason.clone()))
+            }
             // The source does not give the field, such as a field that the
             // device sets, in a saved configuration.
             _ if !given && input.not_given.contains(name) => {
@@ -756,7 +760,7 @@ fn observe(
                 }
                 Some(text) => state_of(field, text),
                 // A part such as a pool member is named after its node.
-                None if known.named_after.as_deref() == Some(name) => named(field, input),
+                None if known.named_after.as_deref() == Some(name) => named(known, field, input),
                 // No source gives it: the name of the object has it.
                 None if name == codec::listener::PARTITION => partition(input),
                 None => match &field.omitted {
@@ -812,9 +816,13 @@ fn links(field: &Field, names: &[Box<str>]) -> FieldState {
 }
 
 /// The state of the field that a part is named after.
-fn named(field: &Field, input: &Input) -> FieldState {
+fn named(known: &KindSchema, field: &Field, input: &Input) -> FieldState {
     let name = input.name.as_deref();
-    match name.and_then(bigip_object::name::split_port) {
+    let target = match name {
+        Some(name) if linked(known).is_some() => Some((name, "")),
+        name => name.and_then(bigip_object::name::split_port),
+    };
+    match target {
         None => FieldState::Unset,
         Some((target, _)) if codec::is_short(field, target) => FieldState::Opaque(target.into()),
         Some((target, _)) => FieldState::Known {
@@ -1278,20 +1286,34 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
             return Err(codec::no_configuration(start));
         }
         for path in &read.follow {
-            let mut at = start.clone();
-            for step in path.split('.') {
-                let form = schema
-                    .get(&at)
-                    .and_then(|known| known.get(step))
-                    .map(|f| &f.form);
-                at = match form {
-                    Some(Form::Parts(part)) => part.clone(),
-                    Some(form) if !form.targets().is_empty() => {
-                        kinds.extend(form.targets().iter().cloned());
-                        form.targets()[0].clone()
+            let mut at = vec![start.clone()];
+            let mut steps = path.split('.').peekable();
+            while let Some(step) = steps.next() {
+                let mut next = vec![];
+                for kind in &at {
+                    match reached(kind, step) {
+                        Some(Reached::Part(part)) => next.push(part),
+                        // With a step more, only the kinds that have it are
+                        // read: `profiles.cert-key-chain` needs no HTTP
+                        // profile.
+                        Some(Reached::Links(to)) => {
+                            let to = match steps.peek() {
+                                Some(more) => members(&to)
+                                    .into_iter()
+                                    .filter(|kind| reached(kind, more).is_some())
+                                    .collect(),
+                                None => to,
+                            };
+                            kinds.extend(to.iter().cloned());
+                            next.extend(to);
+                        }
+                        None => {}
                     }
-                    _ => return Err(unknown(format!("the link {step} of {at}"))),
-                };
+                }
+                if next.is_empty() {
+                    return Err(unknown(format!("the link {step} of {}", at[0])));
+                }
+                at = next;
             }
         }
     }
@@ -1309,6 +1331,63 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
         kinds.extend(copy::user_kinds(&root.kind));
     }
     Ok(kinds)
+}
+
+/// Where one step of a path goes.
+enum Reached {
+    Part(Kind),
+    Links(Vec<Kind>),
+}
+
+fn reached(kind: &Kind, step: &str) -> Option<Reached> {
+    let field = schema().get(kind).and_then(|known| known.get(step));
+    let part = match field.map(|field| &field.form) {
+        Some(Form::Parts(part)) => part.clone(),
+        Some(form) if !form.targets().is_empty() => {
+            return Some(Reached::Links(form.targets().to_vec()));
+        }
+        _ => {
+            codec::text_entries(kind)
+                .find(|(field, _)| *field == step)?
+                .1
+        }
+    };
+    // An entry with the name of its target is a link with settings, so the step
+    // goes to the target.
+    let entry = schema().get(&part).and_then(linked);
+    Some(match entry {
+        Some(field) => Reached::Links(field.form.targets().to_vec()),
+        None => Reached::Part(part),
+    })
+}
+
+/// The link of an entry that has the whole name of its target, such as a profile
+/// of a virtual server. A pool member has the name of its node and a port.
+#[must_use]
+pub fn linked(entry: &KindSchema) -> Option<&Field> {
+    let field = entry.get(entry.named_after.as_deref()?)?;
+    let node = |kind: &Kind| kind.path() == "ltm/node";
+    (!field.form.targets().iter().any(node)).then_some(field)
+}
+
+/// The kinds, with each family as its members.
+fn members(kinds: &[Kind]) -> Vec<Kind> {
+    let known = |family: &Kind| {
+        let found = schema().kinds().map(|known| known.kind.clone());
+        found
+            .filter(|kind| kind.is(family) && !codec::is_runtime(kind))
+            .collect::<Vec<_>>()
+    };
+    kinds
+        .iter()
+        .flat_map(|kind| {
+            if kind.as_str().ends_with('*') {
+                known(kind)
+            } else {
+                vec![kind.clone()]
+            }
+        })
+        .collect()
 }
 
 /// The problem of a provisioning key that names no module.

@@ -24361,7 +24361,12 @@ static inline bool bigip_ltm_virtual_profiles_of(const bigip_observation *observ
                                                  bigip_ltm_virtual_profiles *object) {
     return bigip_model_of(observation, "ltm/virtual/profiles", &object->observation);
 }
-/** context. Default: `all`. */
+/** Profile. */
+static inline bigip_got bigip_ltm_virtual_profiles_get_profile(bigip_ltm_virtual_profiles object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "profile", value);
+}
+/** Side of the connection. Default: `all`. */
 static inline bigip_got bigip_ltm_virtual_profiles_get_context(bigip_ltm_virtual_profiles object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "context", value);

@@ -242,14 +242,14 @@ fn read_set(set: &ConfigSet, asked: &ReadPlan) -> Batch {
     // A saved configuration does not have the fields that the device sets.
     // The archive gives the facts of a certificate from its file.
     #[cfg(feature = "certificates")]
-    let certificates = bigip_driver_archive::certificates::files(set);
+    let files = certificate::Files::of(set);
     for native in &mut batch.inputs {
         if set.format != Format::Qkview {
             crate::codec::listener::fill_saved(&mut native.input);
         }
         not_given(&mut native.input, set.format);
         #[cfg(feature = "certificates")]
-        certificate::fill(&mut native.input, &certificates);
+        certificate::fill(&mut native.input, &files);
     }
     for kind in &asked.kinds {
         if let Some(problem) = crate::codec::not_in_text(kind) {
@@ -295,33 +295,66 @@ fn not_given(input: &mut Input, format: Format) {
 mod certificate {
     use std::collections::BTreeMap;
 
-    use bigip_driver_archive::certificates::{Facts, last_parts, read};
-    use bigip_object::{Input, Kind};
+    use bigip_driver_archive::ConfigSet;
+    use bigip_driver_archive::certificates::{self, Facts, KeyError, last_parts, read};
+    use bigip_object::Input;
 
-    /// The fields of the facts of one certificate.
-    const FIELDS: [&str; 7] = [
-        "subject",
-        "issuer",
-        "expiration-date",
-        "key-type",
-        "certificate-key-size",
-        "certificate-key-curve-name",
-        "fingerprint",
-    ];
+    /// The certificate files of an archive, and the digest of the public key of
+    /// each key file.
+    pub(super) struct Files {
+        certificates: BTreeMap<String, Vec<u8>>,
+        keys: BTreeMap<String, Result<String, KeyError>>,
+    }
+
+    impl Files {
+        pub(super) fn of(set: &ConfigSet) -> Self {
+            Self {
+                certificates: certificates::files(set),
+                keys: certificates::keys(set),
+            }
+        }
+    }
+
+    fn stored<'f, T>(input: &Input, files: &'f BTreeMap<String, T>) -> Option<&'f T> {
+        ["cache-path", "system-path"]
+            .iter()
+            .filter_map(|field| input.words.get(*field))
+            .find_map(|path| files.get(&last_parts(path)?))
+    }
+
+    /// Fills what the file of a certificate or of a key gives.
+    pub(super) fn fill(input: &mut Input, files: &Files) {
+        match input.kind.path().as_str() {
+            "sys/file/ssl-cert" => fill_certificate(input, &files.certificates),
+            "sys/file/ssl-key" => {
+                if let Some(key) = stored(input, &files.keys) {
+                    give_key(input, key);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// A key that cannot be read leaves its reason, so a program does not take
+    /// it for a key that is different.
+    fn give_key(input: &mut Input, key: &Result<String, KeyError>) {
+        const FIELD: &str = "public-key";
+        match key {
+            Ok(digest) => {
+                input.not_given.remove(FIELD);
+                input.words.insert(FIELD.into(), digest.as_str().into());
+            }
+            Err(reason) => {
+                input.failed.insert(FIELD.into(), reason.to_string().into());
+            }
+        }
+    }
 
     /// Fills the facts of the first certificate of the file, and a part for
     /// each certificate of a bundle, as REST gives them. A file that the
     /// archive does not have, or cannot read, leaves the facts unread.
-    pub(super) fn fill(input: &mut Input, files: &BTreeMap<String, Vec<u8>>) {
-        let kind = Kind::new("sys/file/ssl-cert");
-        if input.kind != kind {
-            return;
-        }
-        let file = ["cache-path", "system-path"]
-            .iter()
-            .filter_map(|field| input.words.get(*field))
-            .find_map(|path| files.get(&last_parts(path)?));
-        let Some(Ok(found)) = file.map(|file| read(file)) else {
+    fn fill_certificate(input: &mut Input, files: &BTreeMap<String, Vec<u8>>) {
+        let Some(Ok(found)) = stored(input, files).map(|file| read(file)) else {
             return;
         };
         let name = input.name.clone().unwrap_or_default();
@@ -333,7 +366,7 @@ mod certificate {
         if found.len() > 1 {
             for (position, facts) in found.iter().enumerate() {
                 let mut part = Input::new(
-                    Kind::new("sys/file/ssl-cert/bundle-certificates"),
+                    "sys/file/ssl-cert/bundle-certificates",
                     &format!("{name}.{position}"),
                 );
                 write(&mut part, facts);
@@ -344,17 +377,23 @@ mod certificate {
 
     fn write(input: &mut Input, facts: &Facts) {
         let values = [
-            facts.subject.clone(),
-            facts.issuer.clone(),
-            facts.expires.to_string(),
-            facts.key_type.clone(),
-            facts.key_size.to_string(),
-            facts.curve.clone(),
-            facts.fingerprint.clone(),
+            ("subject", facts.subject.clone()),
+            ("issuer", facts.issuer.clone()),
+            ("serial-number", facts.serial.clone()),
+            ("subject-alternative-name", facts.names.clone()),
+            ("not-before", facts.not_before.to_string()),
+            ("expiration-date", facts.expires.to_string()),
+            ("key-type", facts.key_type.clone()),
+            ("certificate-key-size", facts.key_size.to_string()),
+            ("certificate-key-curve-name", facts.curve.clone()),
+            ("fingerprint", facts.fingerprint.clone()),
         ];
-        for (field, value) in FIELDS.into_iter().zip(values) {
+        for (field, value) in values {
             input.not_given.remove(field);
-            input.words.insert(field.into(), value.into());
+            if !value.is_empty() {
+                input.words.insert(field.into(), value.into());
+            }
         }
+        give_key(input, &facts.public_key);
     }
 }
