@@ -5,27 +5,132 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `analytics`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Analytics {}
+/// The kinds of the module `analytics`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Analytics {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        Analytics.self,
+        AfmSweeperReport.self,
+        AfmSweeperScheduledReport.self,
+        ApmApiProtectionScheduledReport.self,
+        ApplicationSecurityAnomaliesReport.self,
+        ApplicationSecurityAnomaliesScheduledReport.self,
+        ApplicationSecurityIncidentsReport.self,
+        ApplicationSecurityNetworkReport.self,
+        ApplicationSecurityNetworkScheduledReport.self,
+        ApplicationSecurityReport.self,
+        ApplicationSecurityScheduledReport.self,
+        AsmBypassReport.self,
+        AsmBypassScheduledReport.self,
+        AsmCpuReport.self,
+        AsmCpuScheduledReport.self,
+        AsmEnforcedEntitiesReport.self,
+        AsmLearningSuggestionsReport.self,
+        AsmMemoryReport.self,
+        AsmMemoryScheduledReport.self,
+        AsmPolicyChangesReport.self,
+        AsmViolationReport.self,
+        AsmViolationScheduledReport.self,
+        BotDefenseEventReport.self,
+        CpuPerVipReport.self,
+        CpuReport.self,
+        CpuScheduledReport.self,
+        DeviceTrafficReport.self,
+        DeviceTrafficScheduledReport.self,
+        DiskInfoReport.self,
+        DiskInfoScheduledReport.self,
+        DnsCacheResolverReport.self,
+        DnsDosReport.self,
+        DnsProfileReport.self,
+        DnsProtocolReport.self,
+        DnsProtocolScheduledReport.self,
+        DnsRpzReport.self,
+        DnsReport.self,
+        DnsScheduledReport.self,
+        DosL3Report.self,
+        DosL3ScheduledReport.self,
+        DosL7Report.self,
+        DosVisAttacksReport.self,
+        DosVisCommonReport.self,
+        DosVisVipsReport.self,
+        FwNatReport.self,
+        FwNatScheduledReport.self,
+        GlobalSettings.self,
+        GtmWideipReport.self,
+        GuiWidget.self,
+        HttpReport.self,
+        HttpScheduledReport.self,
+        IpIntelligenceReport.self,
+        IpIntelligenceScheduledReport.self,
+        IpLayerReport.self,
+        IpLayerScheduledReport.self,
+        LsnPoolReport.self,
+        LsnPoolScheduledReport.self,
+        MemoryPerProcessReport.self,
+        MemoryReport.self,
+        MemoryScheduledReport.self,
+        NetworkReport.self,
+        NetworkScheduledReport.self,
+        NetworkStaleRules.self,
+        PemReport.self,
+        PemScheduledReport.self,
+        PoolTrafficReport.self,
+        PoolTrafficScheduledReport.self,
+        PredefinedReport.self,
+        ProcCpuReport.self,
+        ProcCpuScheduledReport.self,
+        ProtocolInspectionReport.self,
+        ProtocolSecurityHttpReport.self,
+        ProtocolSecurityHttpScheduledReport.self,
+        ProtocolSecurityReport.self,
+        ProtocolSecurityScheduledReport.self,
+        Report.self,
+        SipDosReport.self,
+        SipDosScheduledReport.self,
+        SipReport.self,
+        SipScheduledReport.self,
+        SslOrchestratorServiceVirtualReport.self,
+        SslOrchestratorServiceVirtualScheduledReport.self,
+        SslOrchestratorReport.self,
+        SslOrchestratorScheduledReport.self,
+        SwgBlockedReport.self,
+        SwgBlockedScheduledReport.self,
+        SwgReport.self,
+        SwgScheduledReport.self,
+        SystemMonitorReport.self,
+        TcpAnalyticsReport.self,
+        TcpAnalyticsScheduledReport.self,
+        TcpReport.self,
+        TcpScheduledReport.self,
+        TmmDnsZoneReport.self,
+        TrafficClassificationReport.self,
+        TrafficClassificationScheduledReport.self,
+        UdpReport.self,
+        UdpScheduledReport.self,
+        UriType.self,
+        VcmpReport.self,
+        VcmpScheduledReport.self,
+        VirtualReport.self,
+        VirtualScheduledReport.self,
+    ]
+}
 
 extension Analytics {
     /// analytics.
     ///
     /// Kind `analytics`. Access: refer.
-    public struct Analytics: BigipModel.ModelObject {
+    public struct Analytics: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.Analytics")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -33,206 +138,187 @@ extension Analytics {
     /// analytics/afm-sweeper/report.
     ///
     /// Kind `analytics/afm-sweeper/report`. Access: read.
-    public struct AfmSweeperReport: BigipModel.ModelObject {
+    public struct AfmSweeperReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/afm-sweeper/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AfmSweeperReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/afm-sweeper/scheduled-report.
     ///
     /// Kind `analytics/afm-sweeper/scheduled-report`. Access: read.
-    public struct AfmSweeperScheduledReport: BigipModel.ModelObject {
+    public struct AfmSweeperScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/afm-sweeper/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AfmSweeperScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/apm-api-protection/scheduled-report.
     ///
     /// Kind `analytics/apm-api-protection/scheduled-report`. Access: refer.
-    public struct ApmApiProtectionScheduledReport: BigipModel.ModelObject {
+    public struct ApmApiProtectionScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/apm-api-protection/scheduled-report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ApmApiProtectionScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -240,1523 +326,1391 @@ extension Analytics {
     /// analytics/application-security-anomalies/report.
     ///
     /// Kind `analytics/application-security-anomalies/report`. Access: read.
-    public struct ApplicationSecurityAnomaliesReport: BigipModel.ModelObject {
+    public struct ApplicationSecurityAnomaliesReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/application-security-anomalies/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityAnomaliesReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/application-security-anomalies/scheduled-report.
     ///
     /// Kind `analytics/application-security-anomalies/scheduled-report`. Access: read.
-    public struct ApplicationSecurityAnomaliesScheduledReport: BigipModel.ModelObject {
+    public struct ApplicationSecurityAnomaliesScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/application-security-anomalies/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityAnomaliesScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/application-security-incidents/report.
     ///
     /// Kind `analytics/application-security-incidents/report`. Access: read.
-    public struct ApplicationSecurityIncidentsReport: BigipModel.ModelObject {
+    public struct ApplicationSecurityIncidentsReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/application-security-incidents/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityIncidentsReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/application-security-network/report.
     ///
     /// Kind `analytics/application-security-network/report`. Access: read.
-    public struct ApplicationSecurityNetworkReport: BigipModel.ModelObject {
+    public struct ApplicationSecurityNetworkReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/application-security-network/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityNetworkReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/application-security-network/scheduled-report.
     ///
     /// Kind `analytics/application-security-network/scheduled-report`. Access: read.
-    public struct ApplicationSecurityNetworkScheduledReport: BigipModel.ModelObject {
+    public struct ApplicationSecurityNetworkScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/application-security-network/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityNetworkScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/application-security/report.
     ///
     /// Kind `analytics/application-security/report`. Access: read.
-    public struct ApplicationSecurityReport: BigipModel.ModelObject {
+    public struct ApplicationSecurityReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/application-security/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/application-security/scheduled-report.
     ///
     /// Kind `analytics/application-security/scheduled-report`. Access: read.
-    public struct ApplicationSecurityScheduledReport: BigipModel.ModelObject {
+    public struct ApplicationSecurityScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/application-security/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/asm-bypass/report.
     ///
     /// Kind `analytics/asm-bypass/report`. Access: read.
-    public struct AsmBypassReport: BigipModel.ModelObject {
+    public struct AsmBypassReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-bypass/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmBypassReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/asm-bypass/scheduled-report.
     ///
     /// Kind `analytics/asm-bypass/scheduled-report`. Access: read.
-    public struct AsmBypassScheduledReport: BigipModel.ModelObject {
+    public struct AsmBypassScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-bypass/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmBypassScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/asm-cpu/report.
     ///
     /// Kind `analytics/asm-cpu/report`. Access: read.
-    public struct AsmCpuReport: BigipModel.ModelObject {
+    public struct AsmCpuReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-cpu/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmCpuReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/asm-cpu/scheduled-report.
     ///
     /// Kind `analytics/asm-cpu/scheduled-report`. Access: read.
-    public struct AsmCpuScheduledReport: BigipModel.ModelObject {
+    public struct AsmCpuScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-cpu/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmCpuScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/asm-enforced-entities/report.
     ///
     /// Kind `analytics/asm-enforced-entities/report`. Access: read.
-    public struct AsmEnforcedEntitiesReport: BigipModel.ModelObject {
+    public struct AsmEnforcedEntitiesReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-enforced-entities/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmEnforcedEntitiesReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/asm-learning-suggestions/report.
     ///
     /// Kind `analytics/asm-learning-suggestions/report`. Access: read.
-    public struct AsmLearningSuggestionsReport: BigipModel.ModelObject {
+    public struct AsmLearningSuggestionsReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-learning-suggestions/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmLearningSuggestionsReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/asm-memory/report.
     ///
     /// Kind `analytics/asm-memory/report`. Access: read.
-    public struct AsmMemoryReport: BigipModel.ModelObject {
+    public struct AsmMemoryReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-memory/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmMemoryReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/asm-memory/scheduled-report.
     ///
     /// Kind `analytics/asm-memory/scheduled-report`. Access: read.
-    public struct AsmMemoryScheduledReport: BigipModel.ModelObject {
+    public struct AsmMemoryScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-memory/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmMemoryScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/asm-policy-changes/report.
     ///
     /// Kind `analytics/asm-policy-changes/report`. Access: read.
-    public struct AsmPolicyChangesReport: BigipModel.ModelObject {
+    public struct AsmPolicyChangesReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-policy-changes/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmPolicyChangesReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/asm-violation/report.
     ///
     /// Kind `analytics/asm-violation/report`. Access: refer.
-    public struct AsmViolationReport: BigipModel.ModelObject {
+    public struct AsmViolationReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-violation/report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmViolationReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -1764,18 +1718,15 @@ extension Analytics {
     /// analytics/asm-violation/scheduled-report.
     ///
     /// Kind `analytics/asm-violation/scheduled-report`. Access: refer.
-    public struct AsmViolationScheduledReport: BigipModel.ModelObject {
+    public struct AsmViolationScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/asm-violation/scheduled-report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.AsmViolationScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -1783,18 +1734,15 @@ extension Analytics {
     /// analytics/bot-defense-event/report.
     ///
     /// Kind `analytics/bot-defense-event/report`. Access: refer.
-    public struct BotDefenseEventReport: BigipModel.ModelObject {
+    public struct BotDefenseEventReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/bot-defense-event/report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.BotDefenseEventReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -1802,18 +1750,15 @@ extension Analytics {
     /// analytics/cpu-per-vip/report.
     ///
     /// Kind `analytics/cpu-per-vip/report`. Access: refer.
-    public struct CpuPerVipReport: BigipModel.ModelObject {
+    public struct CpuPerVipReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/cpu-per-vip/report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.CpuPerVipReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -1821,206 +1766,187 @@ extension Analytics {
     /// analytics/cpu/report.
     ///
     /// Kind `analytics/cpu/report`. Access: read.
-    public struct CpuReport: BigipModel.ModelObject {
+    public struct CpuReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/cpu/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.CpuReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/cpu/scheduled-report.
     ///
     /// Kind `analytics/cpu/scheduled-report`. Access: read.
-    public struct CpuScheduledReport: BigipModel.ModelObject {
+    public struct CpuScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/cpu/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.CpuScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/device-traffic/report.
     ///
     /// Kind `analytics/device-traffic/report`. Access: refer.
-    public struct DeviceTrafficReport: BigipModel.ModelObject {
+    public struct DeviceTrafficReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/device-traffic/report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DeviceTrafficReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -2028,18 +1954,15 @@ extension Analytics {
     /// analytics/device-traffic/scheduled-report.
     ///
     /// Kind `analytics/device-traffic/scheduled-report`. Access: refer.
-    public struct DeviceTrafficScheduledReport: BigipModel.ModelObject {
+    public struct DeviceTrafficScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/device-traffic/scheduled-report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DeviceTrafficScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -2047,578 +1970,531 @@ extension Analytics {
     /// analytics/disk-info/report.
     ///
     /// Kind `analytics/disk-info/report`. Access: read.
-    public struct DiskInfoReport: BigipModel.ModelObject {
+    public struct DiskInfoReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/disk-info/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DiskInfoReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/disk-info/scheduled-report.
     ///
     /// Kind `analytics/disk-info/scheduled-report`. Access: read.
-    public struct DiskInfoScheduledReport: BigipModel.ModelObject {
+    public struct DiskInfoScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/disk-info/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DiskInfoScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/dns-cache-resolver/report.
     ///
     /// Kind `analytics/dns-cache-resolver/report`. Access: read.
-    public struct DnsCacheResolverReport: BigipModel.ModelObject {
+    public struct DnsCacheResolverReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dns-cache-resolver/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DnsCacheResolverReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/dns-dos/report.
     ///
     /// Kind `analytics/dns-dos/report`. Access: read.
-    public struct DnsDosReport: BigipModel.ModelObject {
+    public struct DnsDosReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dns-dos/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DnsDosReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/dns-profile/report.
     ///
     /// Kind `analytics/dns-profile/report`. Access: read.
-    public struct DnsProfileReport: BigipModel.ModelObject {
+    public struct DnsProfileReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dns-profile/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DnsProfileReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/dns-protocol/report.
     ///
     /// Kind `analytics/dns-protocol/report`. Access: read.
-    public struct DnsProtocolReport: BigipModel.ModelObject {
+    public struct DnsProtocolReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dns-protocol/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DnsProtocolReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/dns-protocol/scheduled-report.
     ///
     /// Kind `analytics/dns-protocol/scheduled-report`. Access: refer.
-    public struct DnsProtocolScheduledReport: BigipModel.ModelObject {
+    public struct DnsProtocolScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dns-protocol/scheduled-report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DnsProtocolScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -2626,18 +2502,15 @@ extension Analytics {
     /// analytics/dns-rpz/report.
     ///
     /// Kind `analytics/dns-rpz/report`. Access: refer.
-    public struct DnsRpzReport: BigipModel.ModelObject {
+    public struct DnsRpzReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dns-rpz/report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DnsRpzReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -2645,766 +2518,703 @@ extension Analytics {
     /// analytics/dns/report.
     ///
     /// Kind `analytics/dns/report`. Access: read.
-    public struct DnsReport: BigipModel.ModelObject {
+    public struct DnsReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dns/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DnsReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/dns/scheduled-report.
     ///
     /// Kind `analytics/dns/scheduled-report`. Access: read.
-    public struct DnsScheduledReport: BigipModel.ModelObject {
+    public struct DnsScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dns/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DnsScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/dos-l3/report.
     ///
     /// Kind `analytics/dos-l3/report`. Access: read.
-    public struct DosL3Report: BigipModel.ModelObject {
+    public struct DosL3Report: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dos-l3/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DosL3Report")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/dos-l3/scheduled-report.
     ///
     /// Kind `analytics/dos-l3/scheduled-report`. Access: read.
-    public struct DosL3ScheduledReport: BigipModel.ModelObject {
+    public struct DosL3ScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dos-l3/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DosL3ScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/dos-l7/report.
     ///
     /// Kind `analytics/dos-l7/report`. Access: read.
-    public struct DosL7Report: BigipModel.ModelObject {
+    public struct DosL7Report: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dos-l7/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DosL7Report")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/dos-vis-attacks/report.
     ///
     /// Kind `analytics/dos-vis-attacks/report`. Access: read.
-    public struct DosVisAttacksReport: BigipModel.ModelObject {
+    public struct DosVisAttacksReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dos-vis-attacks/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DosVisAttacksReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/dos-vis-common/report.
     ///
     /// Kind `analytics/dos-vis-common/report`. Access: read.
-    public struct DosVisCommonReport: BigipModel.ModelObject {
+    public struct DosVisCommonReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dos-vis-common/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DosVisCommonReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/dos-vis-vips/report.
     ///
     /// Kind `analytics/dos-vis-vips/report`. Access: read.
-    public struct DosVisVipsReport: BigipModel.ModelObject {
+    public struct DosVisVipsReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/dos-vis-vips/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.DosVisVipsReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/fw-nat/report.
     ///
     /// Kind `analytics/fw-nat/report`. Access: refer.
-    public struct FwNatReport: BigipModel.ModelObject {
+    public struct FwNatReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/fw-nat/report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.FwNatReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -3412,18 +3222,15 @@ extension Analytics {
     /// analytics/fw-nat/scheduled-report.
     ///
     /// Kind `analytics/fw-nat/scheduled-report`. Access: refer.
-    public struct FwNatScheduledReport: BigipModel.ModelObject {
+    public struct FwNatScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/fw-nat/scheduled-report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.FwNatScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -3431,1038 +3238,971 @@ extension Analytics {
     /// analytics/global-settings.
     ///
     /// Kind `analytics/global-settings`. Access: read.
-    public struct GlobalSettings: BigipModel.ModelObject {
+    public struct GlobalSettings: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/global-settings"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.GlobalSettings")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// avrd-debug-mode. Default: `disabled`.
         public var avrdDebugMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "avrd-debug-mode") }
+            get throws(BigipErrors.BigipError) { try _text("avrd-debug-mode") }
         }
 
         /// avrd-interval. Default: `300`.
-        public var avrdInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "avrd-interval") }
+        public var avrdInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("avrd-interval") }
         }
 
         /// disable-all-internal-logging. Default: `disabled`.
         public var disableAllInternalLogging: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "disable-all-internal-logging")
-            }
+            get throws(BigipErrors.BigipError) { try _text("disable-all-internal-logging") }
         }
 
         /// ecm-address.
         public var ecmAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ecm-address") }
+            get throws(BigipErrors.BigipError) { try _text("ecm-address") }
         }
 
         /// ecm-port.
-        public var ecmPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ecm-port") }
+        public var ecmPort: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ecm-port") }
         }
 
         /// external-logging-publisher.
         public var externalLoggingPublisher: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "external-logging-publisher")
-            }
+            get throws(BigipErrors.BigipError) { try _text("external-logging-publisher") }
         }
 
         /// tm-name.
         public var tmName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-name") }
+            get throws(BigipErrors.BigipError) { try _text("tm-name") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// use-ecm. Default: `disabled`.
         public var useEcm: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "use-ecm") }
+            get throws(BigipErrors.BigipError) { try _text("use-ecm") }
         }
 
         /// use-hsl. Default: `disabled`.
         public var useHsl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "use-hsl") }
+            get throws(BigipErrors.BigipError) { try _text("use-hsl") }
         }
 
         /// use-offbox. Default: `disabled`.
         public var useOffbox: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "use-offbox") }
+            get throws(BigipErrors.BigipError) { try _text("use-offbox") }
+        }
+
+        /// enable-bigiq-configuration.
+        public var enableBigiqConfiguration: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("enable-bigiq-configuration") }
+        }
+
+        /// offbox-protocol.
+        public var offboxProtocol: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("offbox-protocol") }
+        }
+
+        /// offbox-tcp-port.
+        public var offboxTcpPort: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("offbox-tcp-port") }
+        }
+
+        /// tenant-id.
+        public var tenantId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tenant-id") }
+        }
+
+        /// trigger-configuration-update.
+        public var triggerConfigurationUpdate: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("trigger-configuration-update") }
         }
     }
 
     /// analytics/gtm-wideip/report.
     ///
     /// Kind `analytics/gtm-wideip/report`. Access: read.
-    public struct GtmWideipReport: BigipModel.ModelObject {
+    public struct GtmWideipReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/gtm-wideip/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.GtmWideipReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/gui-widget.
     ///
     /// Kind `analytics/gui-widget`. Access: read.
-    public struct GuiWidget: BigipModel.ModelObject {
+    public struct GuiWidget: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/gui-widget"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.GuiWidget")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// cent-report-destination-id.
         public var centReportDestinationId: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "cent-report-destination-id")
-            }
+            get throws(BigipErrors.BigipError) { try _text("cent-report-destination-id") }
         }
 
         /// cent-report-destination-type. Default: `none`.
         public var centReportDestinationType: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "cent-report-destination-type")
-            }
+            get throws(BigipErrors.BigipError) { try _text("cent-report-destination-type") }
         }
 
         /// drilldown-entities.
         public var drilldownEntities: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "drilldown-entities")
-            }
+            get throws(BigipErrors.BigipError) { try _text("drilldown-entities") }
         }
 
         /// drilldown-values.
         public var drilldownValues: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown-values") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown-values") }
         }
 
         /// entity-show-count. Default: `10`.
-        public var entityShowCount: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "entity-show-count")
-            }
+        public var entityShowCount: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("entity-show-count") }
         }
 
         /// gui-pagecode.
         public var guiPagecode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "gui-pagecode") }
+            get throws(BigipErrors.BigipError) { try _text("gui-pagecode") }
         }
 
         /// metrics.
         public var metrics: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "metrics") }
+            get throws(BigipErrors.BigipError) { try _text("metrics") }
         }
 
         /// module.
         public var module: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module") }
+            get throws(BigipErrors.BigipError) { try _text("module") }
         }
 
         /// order-on-page.
-        public var orderOnPage: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "order-on-page") }
+        public var orderOnPage: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("order-on-page") }
         }
 
         /// period.
-        public var period: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "period") }
+        public var period: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("period") }
         }
 
         /// username.
         public var username: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "username") }
+            get throws(BigipErrors.BigipError) { try _text("username") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
 
         /// widget-type.
-        public var widgetType: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "widget-type") }
+        public var widgetType: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("widget-type") }
         }
     }
 
     /// analytics/http/report.
     ///
     /// Kind `analytics/http/report`. Access: read.
-    public struct HttpReport: BigipModel.ModelObject {
+    public struct HttpReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/http/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.HttpReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/http/scheduled-report.
     ///
     /// Kind `analytics/http/scheduled-report`. Access: read.
-    public struct HttpScheduledReport: BigipModel.ModelObject {
+    public struct HttpScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/http/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.HttpScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/ip-intelligence/report.
     ///
     /// Kind `analytics/ip-intelligence/report`. Access: read.
-    public struct IpIntelligenceReport: BigipModel.ModelObject {
+    public struct IpIntelligenceReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/ip-intelligence/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.IpIntelligenceReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/ip-intelligence/scheduled-report.
     ///
     /// Kind `analytics/ip-intelligence/scheduled-report`. Access: read.
-    public struct IpIntelligenceScheduledReport: BigipModel.ModelObject {
+    public struct IpIntelligenceScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/ip-intelligence/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.IpIntelligenceScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/ip-layer/report.
     ///
     /// Kind `analytics/ip-layer/report`. Access: read.
-    public struct IpLayerReport: BigipModel.ModelObject {
+    public struct IpLayerReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/ip-layer/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.IpLayerReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/ip-layer/scheduled-report.
     ///
     /// Kind `analytics/ip-layer/scheduled-report`. Access: read.
-    public struct IpLayerScheduledReport: BigipModel.ModelObject {
+    public struct IpLayerScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/ip-layer/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.IpLayerScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/lsn-pool/report.
     ///
     /// Kind `analytics/lsn-pool/report`. Access: read.
-    public struct LsnPoolReport: BigipModel.ModelObject {
+    public struct LsnPoolReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/lsn-pool/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.LsnPoolReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/lsn-pool/scheduled-report.
     ///
     /// Kind `analytics/lsn-pool/scheduled-report`. Access: read.
-    public struct LsnPoolScheduledReport: BigipModel.ModelObject {
+    public struct LsnPoolScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/lsn-pool/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.LsnPoolScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/memory-per-process/report.
     ///
     /// Kind `analytics/memory-per-process/report`. Access: refer.
-    public struct MemoryPerProcessReport: BigipModel.ModelObject {
+    public struct MemoryPerProcessReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/memory-per-process/report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.MemoryPerProcessReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -4470,1120 +4210,1017 @@ extension Analytics {
     /// analytics/memory/report.
     ///
     /// Kind `analytics/memory/report`. Access: read.
-    public struct MemoryReport: BigipModel.ModelObject {
+    public struct MemoryReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/memory/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.MemoryReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/memory/scheduled-report.
     ///
     /// Kind `analytics/memory/scheduled-report`. Access: read.
-    public struct MemoryScheduledReport: BigipModel.ModelObject {
+    public struct MemoryScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/memory/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.MemoryScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/network/report.
     ///
     /// Kind `analytics/network/report`. Access: read.
-    public struct NetworkReport: BigipModel.ModelObject {
+    public struct NetworkReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/network/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.NetworkReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/network/scheduled-report.
     ///
     /// Kind `analytics/network/scheduled-report`. Access: read.
-    public struct NetworkScheduledReport: BigipModel.ModelObject {
+    public struct NetworkScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/network/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.NetworkScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/network/stale-rules.
     ///
     /// Kind `analytics/network/stale-rules`. Access: read.
-    public struct NetworkStaleRules: BigipModel.ModelObject {
+    public struct NetworkStaleRules: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/network/stale-rules"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.NetworkStaleRules")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// first-rule-number.
-        public var firstRuleNumber: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "first-rule-number")
-            }
+        public var firstRuleNumber: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("first-rule-number") }
         }
 
         /// number-of-rules.
-        public var numberOfRules: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "number-of-rules")
-            }
+        public var numberOfRules: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("number-of-rules") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// type. Default: `enforced`.
         public var type: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
     /// analytics/pem/report.
     ///
     /// Kind `analytics/pem/report`. Access: read.
-    public struct PemReport: BigipModel.ModelObject {
+    public struct PemReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/pem/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.PemReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/pem/scheduled-report.
     ///
     /// Kind `analytics/pem/scheduled-report`. Access: read.
-    public struct PemScheduledReport: BigipModel.ModelObject {
+    public struct PemScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/pem/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.PemScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/pool-traffic/report.
     ///
     /// Kind `analytics/pool-traffic/report`. Access: read.
-    public struct PoolTrafficReport: BigipModel.ModelObject {
+    public struct PoolTrafficReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/pool-traffic/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.PoolTrafficReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/pool-traffic/scheduled-report.
     ///
     /// Kind `analytics/pool-traffic/scheduled-report`. Access: read.
-    public struct PoolTrafficScheduledReport: BigipModel.ModelObject {
+    public struct PoolTrafficScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/pool-traffic/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.PoolTrafficScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/predefined-report.
     ///
     /// Kind `analytics/predefined-report`. Access: read.
-    public struct PredefinedReport: BigipModel.ModelObject {
+    public struct PredefinedReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/predefined-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.PredefinedReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// absolute-time-range.
         public var absoluteTimeRange: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "absolute-time-range")
-            }
+            get throws(BigipErrors.BigipError) { try _text("absolute-time-range") }
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// filters.
         public var filters: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "filters") }
+            get throws(BigipErrors.BigipError) { try _text("filters") }
         }
 
         /// has-irrelevant-proxy-log-fields. Default: `disabled`.
         public var hasIrrelevantProxyLogFields: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "has-irrelevant-proxy-log-fields")
-            }
+            get throws(BigipErrors.BigipError) { try _text("has-irrelevant-proxy-log-fields") }
         }
 
         /// irrelevant-fields-msg.
         public var irrelevantFieldsMsg: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "irrelevant-fields-msg")
-            }
+            get throws(BigipErrors.BigipError) { try _text("irrelevant-fields-msg") }
         }
 
         /// is-proxy-log-filter. Default: `disabled`.
         public var isProxyLogFilter: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "is-proxy-log-filter")
-            }
+            get throws(BigipErrors.BigipError) { try _text("is-proxy-log-filter") }
         }
 
         /// limit. Default: `10`.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
-        public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
         }
 
         /// module. Default: `asm`.
         public var module: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module") }
+            get throws(BigipErrors.BigipError) { try _text("module") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// relative-time-range. Default: `0`.
-        public var relativeTimeRange: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "relative-time-range")
-            }
+        public var relativeTimeRange: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("relative-time-range") }
         }
 
         /// request-type. Default: `regular`.
         public var requestType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "request-type") }
+            get throws(BigipErrors.BigipError) { try _text("request-type") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/proc-cpu/report.
     ///
     /// Kind `analytics/proc-cpu/report`. Access: read.
-    public struct ProcCpuReport: BigipModel.ModelObject {
+    public struct ProcCpuReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/proc-cpu/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ProcCpuReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/proc-cpu/scheduled-report.
     ///
     /// Kind `analytics/proc-cpu/scheduled-report`. Access: read.
-    public struct ProcCpuScheduledReport: BigipModel.ModelObject {
+    public struct ProcCpuScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/proc-cpu/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ProcCpuScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/protocol-inspection/report.
     ///
     /// Kind `analytics/protocol-inspection/report`. Access: refer.
-    public struct ProtocolInspectionReport: BigipModel.ModelObject {
+    public struct ProtocolInspectionReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/protocol-inspection/report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ProtocolInspectionReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -5591,865 +5228,789 @@ extension Analytics {
     /// analytics/protocol-security-http/report.
     ///
     /// Kind `analytics/protocol-security-http/report`. Access: read.
-    public struct ProtocolSecurityHttpReport: BigipModel.ModelObject {
+    public struct ProtocolSecurityHttpReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/protocol-security-http/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ProtocolSecurityHttpReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/protocol-security-http/scheduled-report.
     ///
     /// Kind `analytics/protocol-security-http/scheduled-report`. Access: read.
-    public struct ProtocolSecurityHttpScheduledReport: BigipModel.ModelObject {
+    public struct ProtocolSecurityHttpScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/protocol-security-http/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Analytics.ProtocolSecurityHttpScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/protocol-security/report.
     ///
     /// Kind `analytics/protocol-security/report`. Access: read.
-    public struct ProtocolSecurityReport: BigipModel.ModelObject {
+    public struct ProtocolSecurityReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/protocol-security/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ProtocolSecurityReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/protocol-security/scheduled-report.
     ///
     /// Kind `analytics/protocol-security/scheduled-report`. Access: read.
-    public struct ProtocolSecurityScheduledReport: BigipModel.ModelObject {
+    public struct ProtocolSecurityScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/protocol-security/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ProtocolSecurityScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/report.
     ///
     /// Kind `analytics/report`. Access: read.
-    public struct Report: BigipModel.ModelObject {
+    public struct Report: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.Report")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/sip-dos/report.
     ///
     /// Kind `analytics/sip-dos/report`. Access: read.
-    public struct SipDosReport: BigipModel.ModelObject {
+    public struct SipDosReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/sip-dos/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SipDosReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/sip-dos/scheduled-report.
     ///
     /// Kind `analytics/sip-dos/scheduled-report`. Access: read.
-    public struct SipDosScheduledReport: BigipModel.ModelObject {
+    public struct SipDosScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/sip-dos/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SipDosScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/sip/report.
     ///
     /// Kind `analytics/sip/report`. Access: read.
-    public struct SipReport: BigipModel.ModelObject {
+    public struct SipReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/sip/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SipReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/sip/scheduled-report.
     ///
     /// Kind `analytics/sip/scheduled-report`. Access: read.
-    public struct SipScheduledReport: BigipModel.ModelObject {
+    public struct SipScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/sip/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SipScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/ssl-orchestrator-service-virtual/report.
     ///
     /// Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: refer.
-    public struct SslOrchestratorServiceVirtualReport: BigipModel.ModelObject {
+    public struct SslOrchestratorServiceVirtualReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/ssl-orchestrator-service-virtual/report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Analytics.SslOrchestratorServiceVirtualReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -6457,19 +6018,15 @@ extension Analytics {
     /// analytics/ssl-orchestrator-service-virtual/scheduled-report.
     ///
     /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: refer.
-    public struct SslOrchestratorServiceVirtualScheduledReport: BigipModel.ModelObject {
+    public struct SslOrchestratorServiceVirtualScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/ssl-orchestrator-service-virtual/scheduled-report"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Analytics.SslOrchestratorServiceVirtualScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -6477,1521 +6034,1391 @@ extension Analytics {
     /// analytics/ssl-orchestrator/report.
     ///
     /// Kind `analytics/ssl-orchestrator/report`. Access: read.
-    public struct SslOrchestratorReport: BigipModel.ModelObject {
+    public struct SslOrchestratorReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/ssl-orchestrator/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SslOrchestratorReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/ssl-orchestrator/scheduled-report.
     ///
     /// Kind `analytics/ssl-orchestrator/scheduled-report`. Access: read.
-    public struct SslOrchestratorScheduledReport: BigipModel.ModelObject {
+    public struct SslOrchestratorScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/ssl-orchestrator/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SslOrchestratorScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/swg-blocked/report.
     ///
     /// Kind `analytics/swg-blocked/report`. Access: read.
-    public struct SwgBlockedReport: BigipModel.ModelObject {
+    public struct SwgBlockedReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/swg-blocked/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SwgBlockedReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/swg-blocked/scheduled-report.
     ///
     /// Kind `analytics/swg-blocked/scheduled-report`. Access: read.
-    public struct SwgBlockedScheduledReport: BigipModel.ModelObject {
+    public struct SwgBlockedScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/swg-blocked/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SwgBlockedScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/swg/report.
     ///
     /// Kind `analytics/swg/report`. Access: read.
-    public struct SwgReport: BigipModel.ModelObject {
+    public struct SwgReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/swg/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SwgReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/swg/scheduled-report.
     ///
     /// Kind `analytics/swg/scheduled-report`. Access: read.
-    public struct SwgScheduledReport: BigipModel.ModelObject {
+    public struct SwgScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/swg/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SwgScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/system-monitor/report.
     ///
     /// Kind `analytics/system-monitor/report`. Access: read.
-    public struct SystemMonitorReport: BigipModel.ModelObject {
+    public struct SystemMonitorReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/system-monitor/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SystemMonitorReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/tcp-analytics/report.
     ///
     /// Kind `analytics/tcp-analytics/report`. Access: read.
-    public struct TcpAnalyticsReport: BigipModel.ModelObject {
+    public struct TcpAnalyticsReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/tcp-analytics/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.TcpAnalyticsReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/tcp-analytics/scheduled-report.
     ///
     /// Kind `analytics/tcp-analytics/scheduled-report`. Access: read.
-    public struct TcpAnalyticsScheduledReport: BigipModel.ModelObject {
+    public struct TcpAnalyticsScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/tcp-analytics/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.TcpAnalyticsScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/tcp/report.
     ///
     /// Kind `analytics/tcp/report`. Access: read.
-    public struct TcpReport: BigipModel.ModelObject {
+    public struct TcpReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/tcp/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.TcpReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/tcp/scheduled-report.
     ///
     /// Kind `analytics/tcp/scheduled-report`. Access: read.
-    public struct TcpScheduledReport: BigipModel.ModelObject {
+    public struct TcpScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/tcp/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.TcpScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/tmm-dns-zone/report.
     ///
     /// Kind `analytics/tmm-dns-zone/report`. Access: read.
-    public struct TmmDnsZoneReport: BigipModel.ModelObject {
+    public struct TmmDnsZoneReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/tmm-dns-zone/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.TmmDnsZoneReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/traffic-classification/report.
     ///
     /// Kind `analytics/traffic-classification/report`. Access: read.
-    public struct TrafficClassificationReport: BigipModel.ModelObject {
+    public struct TrafficClassificationReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/traffic-classification/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.TrafficClassificationReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/traffic-classification/scheduled-report.
     ///
     /// Kind `analytics/traffic-classification/scheduled-report`. Access: read.
-    public struct TrafficClassificationScheduledReport: BigipModel.ModelObject {
+    public struct TrafficClassificationScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/traffic-classification/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Analytics.TrafficClassificationScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/udp/report.
     ///
     /// Kind `analytics/udp/report`. Access: read.
-    public struct UdpReport: BigipModel.ModelObject {
+    public struct UdpReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/udp/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.UdpReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/udp/scheduled-report.
     ///
     /// Kind `analytics/udp/scheduled-report`. Access: read.
-    public struct UdpScheduledReport: BigipModel.ModelObject {
+    public struct UdpScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/udp/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.UdpScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/uri-type.
     ///
     /// Kind `analytics/uri-type`. Access: refer.
-    public struct UriType: BigipModel.ModelObject {
+    public struct UriType: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/uri-type"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.UriType")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -7999,376 +7426,344 @@ extension Analytics {
     /// analytics/vcmp/report.
     ///
     /// Kind `analytics/vcmp/report`. Access: read.
-    public struct VcmpReport: BigipModel.ModelObject {
+    public struct VcmpReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/vcmp/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.VcmpReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/vcmp/scheduled-report.
     ///
     /// Kind `analytics/vcmp/scheduled-report`. Access: read.
-    public struct VcmpScheduledReport: BigipModel.ModelObject {
+    public struct VcmpScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/vcmp/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.VcmpScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 
     /// analytics/virtual/report.
     ///
     /// Kind `analytics/virtual/report`. Access: read.
-    public struct VirtualReport: BigipModel.ModelObject {
+    public struct VirtualReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/virtual/report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.VirtualReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// device.
         public var device: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device") }
+            get throws(BigipErrors.BigipError) { try _text("device") }
         }
 
         /// device-group.
         public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-group") }
+            get throws(BigipErrors.BigipError) { try _text("device-group") }
         }
 
         /// device-list.
         public var deviceList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-list") }
+            get throws(BigipErrors.BigipError) { try _text("device-list") }
         }
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
-            }
+            get throws(BigipErrors.BigipError) { try _text("displayed-measure") }
         }
 
         /// drilldown.
         public var drilldown: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown") }
+            get throws(BigipErrors.BigipError) { try _text("drilldown") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// file.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
         /// format. Default: `csv-aggregated`.
         public var format: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "format") }
+            get throws(BigipErrors.BigipError) { try _text("format") }
         }
 
         /// limit.
-        public var limit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit") }
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
         }
 
         /// measures.
         public var measures: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "measures") }
+            get throws(BigipErrors.BigipError) { try _text("measures") }
         }
 
         /// order-by.
         public var orderBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "order-by") }
+            get throws(BigipErrors.BigipError) { try _text("order-by") }
         }
 
         /// range.
         public var range: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "range") }
+            get throws(BigipErrors.BigipError) { try _text("range") }
         }
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
-            }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
         }
 
         /// view-by.
         public var viewBy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "view-by") }
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
     /// analytics/virtual/scheduled-report.
     ///
     /// Kind `analytics/virtual/scheduled-report`. Access: read.
-    public struct VirtualScheduledReport: BigipModel.ModelObject {
+    public struct VirtualScheduledReport: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "analytics/virtual/scheduled-report"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.VirtualScheduledReport")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
         public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+            get throws(BigipErrors.BigipError) { try _text("app-service") }
         }
 
         /// email-addresses.
         public var emailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "email-addresses") }
+            get throws(BigipErrors.BigipError) { try _text("email-addresses") }
         }
 
         /// first-time.
         public var firstTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "first-time") }
+            get throws(BigipErrors.BigipError) { try _text("first-time") }
         }
 
         /// frequency.
         public var frequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "frequency") }
+            get throws(BigipErrors.BigipError) { try _text("frequency") }
         }
 
         /// include-total. Default: `disabled`.
         public var includeTotal: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "include-total") }
+            get throws(BigipErrors.BigipError) { try _text("include-total") }
         }
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-failure-time") }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
-            }
+            get throws(BigipErrors.BigipError) { try _text("last-run-error-message") }
         }
 
         /// last-run-status. Default: `none`.
         public var lastRunStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-status") }
+            get throws(BigipErrors.BigipError) { try _text("last-run-status") }
         }
 
         /// last-sent-time. Default: `0`.
         public var lastSentTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-sent-time") }
+            get throws(BigipErrors.BigipError) { try _text("last-sent-time") }
         }
 
         /// module-name.
         public var moduleName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "module-name") }
+            get throws(BigipErrors.BigipError) { try _text("module-name") }
         }
 
         /// next-time.
         public var nextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "next-time") }
+            get throws(BigipErrors.BigipError) { try _text("next-time") }
         }
 
         /// tm-partition.
         public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
         }
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
-            }
+            get throws(BigipErrors.BigipError) { try _text("predefined-report-name") }
         }
 
         /// smtp-config.
         public var smtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config") }
+            get throws(BigipErrors.BigipError) { try _text("smtp-config") }
         }
     }
 }

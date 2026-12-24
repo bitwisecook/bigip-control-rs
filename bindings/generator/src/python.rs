@@ -9,7 +9,7 @@
 use std::{collections::BTreeSet, fmt::Write as _, path::PathBuf};
 
 use bigip_control_generator::{
-    Access, Field, Interface, Kind, Language, Module, Shape, constant_name,
+    Access, Field, Interface, Item, Kind, Language, Module, Shape, constant_name,
 };
 
 use crate::Files;
@@ -151,6 +151,9 @@ impl Stub<'_> {
             Shape::Link => self.target(field),
             Shape::LinkOrWord => format!("{} | str", self.target(field)),
             Shape::Links => return Some(format!("Links[{}]", self.target(field))),
+            Shape::List(item) => {
+                format!("tuple[{}, ...]", self.item(kind, field, item))
+            }
             Shape::Attachments => {
                 // The entries are named after the targets of their link.
                 let through = field.through.as_deref();
@@ -162,6 +165,17 @@ impl Stub<'_> {
             Shape::Parts => return self.parts(field),
         };
         Some(format!("{value} | None"))
+    }
+
+    /// The type of an item of a list. An item that does not fit stays text.
+    fn item(&self, kind: &Kind, field: &Field, item: Item) -> String {
+        match (self.module.words_class(PY, kind, field), item) {
+            (Some(class), _) => class,
+            (None, Item::Text) => "str".into(),
+            (None, Item::Integer) => "int | str".into(),
+            (None, Item::Address) => "addresses.Address | str".into(),
+            (None, Item::Network) => "addresses.Network | str".into(),
+        }
     }
 
     fn parts(&mut self, field: &Field) -> Option<String> {
@@ -181,7 +195,11 @@ impl Stub<'_> {
                 let class = self.module.words_class(PY, kind, field).unwrap_or_default();
                 let words = field.words.known.iter().map(|word| quote(word));
                 let words = words.collect::<Vec<_>>().join(", ");
-                (format!("{class} | Literal[{words}]"), class)
+                if field.words.closed {
+                    (format!("{class} | Literal[{words}]"), class)
+                } else {
+                    (format!("{class} | str"), class)
+                }
             }
             Shape::Time => same("datetime"),
             Shape::Address => ("addresses.Address | str".into(), "addresses.Address".into()),
@@ -200,6 +218,19 @@ impl Stub<'_> {
                     format!("Iterable[{target} | Key[{target}] | str]"),
                     "list[str]".into(),
                 )
+            }
+            Shape::List(item) => {
+                let read = self.item(kind, field, item);
+                let taken = match item {
+                    Item::Text if field.has_words() && field.words.closed => {
+                        let words = field.words.known.iter().map(|word| quote(word));
+                        let words = words.collect::<Vec<_>>().join(", ");
+                        format!("{read} | Literal[{words}]")
+                    }
+                    Item::Text => "str".into(),
+                    _ => read.clone(),
+                };
+                (format!("Iterable[{taken}]"), format!("tuple[{read}, ...]"))
             }
             Shape::Monitors => (
                 "MonitorRule | Object | Key[Object] | str".into(),

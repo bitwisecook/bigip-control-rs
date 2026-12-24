@@ -40,7 +40,7 @@ class Node:
 
 Shape = Literal[
     "text", "integer", "integer-or-word", "flag", "switch", "words", "time", "address", "endpoint",
-    "network", "link", "link-or-word", "links", "attachments", "parts", "monitors",
+    "network", "link", "link-or-word", "links", "list", "attachments", "parts", "monitors",
 ]
 
 class InterfaceField(TypedDict):
@@ -54,7 +54,9 @@ class InterfaceField(TypedDict):
     to: NotRequired[list[str]]
     through: NotRequired[str]
     switch: NotRequired[tuple[str, str]]
+    items: NotRequired[Literal["text", "integer", "address", "network"]]
     word_class: NotRequired[str]
+    closed: NotRequired[bool]
     words: NotRequired[list[tuple[str, str]]]
 
 def interface_class(kind: str) -> tuple[str, str] | None: ...

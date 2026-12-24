@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/profile/fastl4</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class ProfileFastl4Edit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileFastl4Edit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileFastl4Edit(Draft tx, Named<ProfileFastl4> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,672 +41,1239 @@ public final class ProfileFastl4Edit extends Edit {
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ProfileFastl4Edit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: client-timeout. Default: <code>30</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setClientTimeout(long value) {
-        change("client-timeout", Value.of(value));
+    public ProfileFastl4Edit setClientTimeout(long value) {
+        change("client-timeout", value);
+        return this;
     }
 
-    /** Clears <code>client-timeout</code>: the field takes its default. */
-    public void clearClientTimeout() {
+    /**
+     * Clears <code>client-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearClientTimeout() {
         clearField("client-timeout");
+        return this;
     }
 
     /**
      * Sets: defaults-from.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultsFrom(String value) {
-        change("defaults-from", value, "clearDefaultsFrom");
+    public ProfileFastl4Edit setDefaultsFrom(Named<ProfileFastl4> value) {
+        change("defaults-from", value);
+        return this;
     }
 
-    /** Clears <code>defaults-from</code>: the field takes its default. */
-    public void clearDefaultsFrom() {
+    /**
+     * Clears <code>defaults-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearDefaultsFrom() {
         clearField("defaults-from");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public ProfileFastl4Edit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: explicit-flow-migration. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearExplicitFlowMigration</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setExplicitFlowMigration(String value) {
-        change("explicit-flow-migration", value, "clearExplicitFlowMigration");
+    public ProfileFastl4Edit setExplicitFlowMigration(String value) {
+        change("explicit-flow-migration", value);
+        return this;
     }
 
-    /** Clears <code>explicit-flow-migration</code>: the field takes its default. */
-    public void clearExplicitFlowMigration() {
+    /**
+     * Clears <code>explicit-flow-migration</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearExplicitFlowMigration() {
         clearField("explicit-flow-migration");
+        return this;
     }
 
     /**
      * Sets: hardware-syn-cookie. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearHardwareSynCookie</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setHardwareSynCookie(String value) {
-        change("hardware-syn-cookie", value, "clearHardwareSynCookie");
+    public ProfileFastl4Edit setHardwareSynCookie(String value) {
+        change("hardware-syn-cookie", value);
+        return this;
     }
 
-    /** Clears <code>hardware-syn-cookie</code>: the field takes its default. */
-    public void clearHardwareSynCookie() {
+    /**
+     * Clears <code>hardware-syn-cookie</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearHardwareSynCookie() {
         clearField("hardware-syn-cookie");
+        return this;
     }
 
     /**
      * Sets: idle-timeout. Default: <code>300</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIdleTimeout</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIdleTimeout(String value) {
-        change("idle-timeout", value, "clearIdleTimeout");
+    public ProfileFastl4Edit setIdleTimeout(String value) {
+        change("idle-timeout", value);
+        return this;
     }
 
-    /** Clears <code>idle-timeout</code>: the field takes its default. */
-    public void clearIdleTimeout() {
+    /**
+     * Clears <code>idle-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearIdleTimeout() {
         clearField("idle-timeout");
+        return this;
     }
 
     /**
      * Sets: ip-df-mode. Default: <code>preserve</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpDfMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpDfMode(String value) {
-        change("ip-df-mode", value, "clearIpDfMode");
+    public ProfileFastl4Edit setIpDfMode(String value) {
+        change("ip-df-mode", value);
+        return this;
     }
 
-    /** Clears <code>ip-df-mode</code>: the field takes its default. */
-    public void clearIpDfMode() {
+    /**
+     * Clears <code>ip-df-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearIpDfMode() {
         clearField("ip-df-mode");
+        return this;
     }
 
     /**
      * Sets: ip-tos-to-client. Default: <code>65535</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpTosToClient</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpTosToClient(String value) {
-        change("ip-tos-to-client", value, "clearIpTosToClient");
+    public ProfileFastl4Edit setIpTosToClient(String value) {
+        change("ip-tos-to-client", value);
+        return this;
     }
 
-    /** Clears <code>ip-tos-to-client</code>: the field takes its default. */
-    public void clearIpTosToClient() {
+    /**
+     * Clears <code>ip-tos-to-client</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearIpTosToClient() {
         clearField("ip-tos-to-client");
+        return this;
     }
 
     /**
      * Sets: ip-tos-to-server. Default: <code>65535</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpTosToServer</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpTosToServer(String value) {
-        change("ip-tos-to-server", value, "clearIpTosToServer");
+    public ProfileFastl4Edit setIpTosToServer(String value) {
+        change("ip-tos-to-server", value);
+        return this;
     }
 
-    /** Clears <code>ip-tos-to-server</code>: the field takes its default. */
-    public void clearIpTosToServer() {
+    /**
+     * Clears <code>ip-tos-to-server</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearIpTosToServer() {
         clearField("ip-tos-to-server");
+        return this;
     }
 
     /**
      * Sets: ip-ttl-mode. Default: <code>decrement</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIpTtlMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpTtlMode(String value) {
-        change("ip-ttl-mode", value, "clearIpTtlMode");
+    public ProfileFastl4Edit setIpTtlMode(String value) {
+        change("ip-ttl-mode", value);
+        return this;
     }
 
-    /** Clears <code>ip-ttl-mode</code>: the field takes its default. */
-    public void clearIpTtlMode() {
+    /**
+     * Clears <code>ip-ttl-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearIpTtlMode() {
         clearField("ip-ttl-mode");
+        return this;
     }
 
     /**
      * Sets: ip-ttl-v4. Default: <code>255</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIpTtlV4(long value) {
-        change("ip-ttl-v4", Value.of(value));
+    public ProfileFastl4Edit setIpTtlV4(long value) {
+        change("ip-ttl-v4", value);
+        return this;
     }
 
-    /** Clears <code>ip-ttl-v4</code>: the field takes its default. */
-    public void clearIpTtlV4() {
+    /**
+     * Clears <code>ip-ttl-v4</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearIpTtlV4() {
         clearField("ip-ttl-v4");
+        return this;
     }
 
     /**
      * Sets: ip-ttl-v6. Default: <code>64</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIpTtlV6(long value) {
-        change("ip-ttl-v6", Value.of(value));
+    public ProfileFastl4Edit setIpTtlV6(long value) {
+        change("ip-ttl-v6", value);
+        return this;
     }
 
-    /** Clears <code>ip-ttl-v6</code>: the field takes its default. */
-    public void clearIpTtlV6() {
+    /**
+     * Clears <code>ip-ttl-v6</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearIpTtlV6() {
         clearField("ip-ttl-v6");
+        return this;
     }
 
     /**
      * Sets: keep-alive-interval. Default: <code>0</code>.
      *
-     * @param value the value. Null is refused: call <code>clearKeepAliveInterval</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setKeepAliveInterval(String value) {
-        change("keep-alive-interval", value, "clearKeepAliveInterval");
+    public ProfileFastl4Edit setKeepAliveInterval(String value) {
+        change("keep-alive-interval", value);
+        return this;
     }
 
-    /** Clears <code>keep-alive-interval</code>: the field takes its default. */
-    public void clearKeepAliveInterval() {
+    /**
+     * Clears <code>keep-alive-interval</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearKeepAliveInterval() {
         clearField("keep-alive-interval");
+        return this;
     }
 
     /**
      * Sets: late-binding. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLateBinding</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLateBinding(String value) {
-        change("late-binding", value, "clearLateBinding");
+    public ProfileFastl4Edit setLateBinding(String value) {
+        change("late-binding", value);
+        return this;
     }
 
-    /** Clears <code>late-binding</code>: the field takes its default. */
-    public void clearLateBinding() {
+    /**
+     * Clears <code>late-binding</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearLateBinding() {
         clearField("late-binding");
+        return this;
     }
 
     /**
      * Sets: link-qos-to-client. Default: <code>65535</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLinkQosToClient</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLinkQosToClient(String value) {
-        change("link-qos-to-client", value, "clearLinkQosToClient");
+    public ProfileFastl4Edit setLinkQosToClient(String value) {
+        change("link-qos-to-client", value);
+        return this;
     }
 
-    /** Clears <code>link-qos-to-client</code>: the field takes its default. */
-    public void clearLinkQosToClient() {
+    /**
+     * Clears <code>link-qos-to-client</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearLinkQosToClient() {
         clearField("link-qos-to-client");
+        return this;
     }
 
     /**
      * Sets: link-qos-to-server. Default: <code>65535</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLinkQosToServer</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLinkQosToServer(String value) {
-        change("link-qos-to-server", value, "clearLinkQosToServer");
+    public ProfileFastl4Edit setLinkQosToServer(String value) {
+        change("link-qos-to-server", value);
+        return this;
     }
 
-    /** Clears <code>link-qos-to-server</code>: the field takes its default. */
-    public void clearLinkQosToServer() {
+    /**
+     * Clears <code>link-qos-to-server</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearLinkQosToServer() {
         clearField("link-qos-to-server");
+        return this;
     }
 
     /**
      * Sets: loose-close. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLooseClose</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLooseClose(String value) {
-        change("loose-close", value, "clearLooseClose");
+    public ProfileFastl4Edit setLooseClose(String value) {
+        change("loose-close", value);
+        return this;
     }
 
-    /** Clears <code>loose-close</code>: the field takes its default. */
-    public void clearLooseClose() {
+    /**
+     * Clears <code>loose-close</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearLooseClose() {
         clearField("loose-close");
+        return this;
     }
 
     /**
      * Sets: loose-initialization. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLooseInitialization</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLooseInitialization(String value) {
-        change("loose-initialization", value, "clearLooseInitialization");
+    public ProfileFastl4Edit setLooseInitialization(String value) {
+        change("loose-initialization", value);
+        return this;
     }
 
-    /** Clears <code>loose-initialization</code>: the field takes its default. */
-    public void clearLooseInitialization() {
+    /**
+     * Clears <code>loose-initialization</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearLooseInitialization() {
         clearField("loose-initialization");
+        return this;
     }
 
     /**
      * Sets: mss-override. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMssOverride(long value) {
-        change("mss-override", Value.of(value));
+    public ProfileFastl4Edit setMssOverride(long value) {
+        change("mss-override", value);
+        return this;
     }
 
-    /** Clears <code>mss-override</code>: the field takes its default. */
-    public void clearMssOverride() {
+    /**
+     * Clears <code>mss-override</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearMssOverride() {
         clearField("mss-override");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ProfileFastl4Edit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: priority-to-client. Default: <code>65535</code>.
      *
-     * @param value the value. Null is refused: call <code>clearPriorityToClient</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPriorityToClient(String value) {
-        change("priority-to-client", value, "clearPriorityToClient");
+    public ProfileFastl4Edit setPriorityToClient(String value) {
+        change("priority-to-client", value);
+        return this;
     }
 
-    /** Clears <code>priority-to-client</code>: the field takes its default. */
-    public void clearPriorityToClient() {
+    /**
+     * Clears <code>priority-to-client</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPriorityToClient() {
         clearField("priority-to-client");
+        return this;
     }
 
     /**
      * Sets: priority-to-server. Default: <code>65535</code>.
      *
-     * @param value the value. Null is refused: call <code>clearPriorityToServer</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPriorityToServer(String value) {
-        change("priority-to-server", value, "clearPriorityToServer");
+    public ProfileFastl4Edit setPriorityToServer(String value) {
+        change("priority-to-server", value);
+        return this;
     }
 
-    /** Clears <code>priority-to-server</code>: the field takes its default. */
-    public void clearPriorityToServer() {
+    /**
+     * Clears <code>priority-to-server</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPriorityToServer() {
         clearField("priority-to-server");
+        return this;
     }
 
     /**
      * Sets: pva-acceleration. Default: <code>full</code>.
      *
-     * @param value the value. Null is refused: call <code>clearPvaAcceleration</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPvaAcceleration(String value) {
-        change("pva-acceleration", value, "clearPvaAcceleration");
+    public ProfileFastl4Edit setPvaAcceleration(String value) {
+        change("pva-acceleration", value);
+        return this;
     }
 
-    /** Clears <code>pva-acceleration</code>: the field takes its default. */
-    public void clearPvaAcceleration() {
+    /**
+     * Clears <code>pva-acceleration</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaAcceleration() {
         clearField("pva-acceleration");
+        return this;
     }
 
     /**
      * Sets: pva-dynamic-client-packets. Default: <code>1</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPvaDynamicClientPackets(long value) {
-        change("pva-dynamic-client-packets", Value.of(value));
+    public ProfileFastl4Edit setPvaDynamicClientPackets(long value) {
+        change("pva-dynamic-client-packets", value);
+        return this;
     }
 
-    /** Clears <code>pva-dynamic-client-packets</code>: the field takes its default. */
-    public void clearPvaDynamicClientPackets() {
+    /**
+     * Clears <code>pva-dynamic-client-packets</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaDynamicClientPackets() {
         clearField("pva-dynamic-client-packets");
+        return this;
     }
 
     /**
      * Sets: pva-dynamic-server-packets. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPvaDynamicServerPackets(long value) {
-        change("pva-dynamic-server-packets", Value.of(value));
+    public ProfileFastl4Edit setPvaDynamicServerPackets(long value) {
+        change("pva-dynamic-server-packets", value);
+        return this;
     }
 
-    /** Clears <code>pva-dynamic-server-packets</code>: the field takes its default. */
-    public void clearPvaDynamicServerPackets() {
+    /**
+     * Clears <code>pva-dynamic-server-packets</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaDynamicServerPackets() {
         clearField("pva-dynamic-server-packets");
+        return this;
     }
 
     /**
      * Sets: pva-flow-aging. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearPvaFlowAging</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPvaFlowAging(String value) {
-        change("pva-flow-aging", value, "clearPvaFlowAging");
+    public ProfileFastl4Edit setPvaFlowAging(String value) {
+        change("pva-flow-aging", value);
+        return this;
     }
 
-    /** Clears <code>pva-flow-aging</code>: the field takes its default. */
-    public void clearPvaFlowAging() {
+    /**
+     * Clears <code>pva-flow-aging</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaFlowAging() {
         clearField("pva-flow-aging");
+        return this;
     }
 
     /**
      * Sets: pva-flow-evict. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearPvaFlowEvict</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPvaFlowEvict(String value) {
-        change("pva-flow-evict", value, "clearPvaFlowEvict");
+    public ProfileFastl4Edit setPvaFlowEvict(String value) {
+        change("pva-flow-evict", value);
+        return this;
     }
 
-    /** Clears <code>pva-flow-evict</code>: the field takes its default. */
-    public void clearPvaFlowEvict() {
+    /**
+     * Clears <code>pva-flow-evict</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaFlowEvict() {
         clearField("pva-flow-evict");
+        return this;
     }
 
     /**
      * Sets: pva-offload-dynamic. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearPvaOffloadDynamic</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPvaOffloadDynamic(String value) {
-        change("pva-offload-dynamic", value, "clearPvaOffloadDynamic");
+    public ProfileFastl4Edit setPvaOffloadDynamic(String value) {
+        change("pva-offload-dynamic", value);
+        return this;
     }
 
-    /** Clears <code>pva-offload-dynamic</code>: the field takes its default. */
-    public void clearPvaOffloadDynamic() {
+    /**
+     * Clears <code>pva-offload-dynamic</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaOffloadDynamic() {
         clearField("pva-offload-dynamic");
+        return this;
     }
 
     /**
      * Sets: pva-offload-state. Default: <code>embryonic</code>.
      *
-     * @param value the value. Null is refused: call <code>clearPvaOffloadState</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPvaOffloadState(String value) {
-        change("pva-offload-state", value, "clearPvaOffloadState");
+    public ProfileFastl4Edit setPvaOffloadState(String value) {
+        change("pva-offload-state", value);
+        return this;
     }
 
-    /** Clears <code>pva-offload-state</code>: the field takes its default. */
-    public void clearPvaOffloadState() {
+    /**
+     * Clears <code>pva-offload-state</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaOffloadState() {
         clearField("pva-offload-state");
+        return this;
     }
 
     /**
      * Sets: reassemble-fragments. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearReassembleFragments</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setReassembleFragments(String value) {
-        change("reassemble-fragments", value, "clearReassembleFragments");
+    public ProfileFastl4Edit setReassembleFragments(String value) {
+        change("reassemble-fragments", value);
+        return this;
     }
 
-    /** Clears <code>reassemble-fragments</code>: the field takes its default. */
-    public void clearReassembleFragments() {
+    /**
+     * Clears <code>reassemble-fragments</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearReassembleFragments() {
         clearField("reassemble-fragments");
+        return this;
     }
 
     /**
      * Sets: receive-window-size.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setReceiveWindowSize(long value) {
-        change("receive-window-size", Value.of(value));
+    public ProfileFastl4Edit setReceiveWindowSize(long value) {
+        change("receive-window-size", value);
+        return this;
     }
 
-    /** Clears <code>receive-window-size</code>: the field takes its default. */
-    public void clearReceiveWindowSize() {
+    /**
+     * Clears <code>receive-window-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearReceiveWindowSize() {
         clearField("receive-window-size");
+        return this;
     }
 
     /**
      * Sets: reset-on-timeout.
      *
-     * @param value the value. Null is refused: call <code>clearResetOnTimeout</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setResetOnTimeout(String value) {
-        change("reset-on-timeout", value, "clearResetOnTimeout");
+    public ProfileFastl4Edit setResetOnTimeout(String value) {
+        change("reset-on-timeout", value);
+        return this;
     }
 
-    /** Clears <code>reset-on-timeout</code>: the field takes its default. */
-    public void clearResetOnTimeout() {
+    /**
+     * Clears <code>reset-on-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearResetOnTimeout() {
         clearField("reset-on-timeout");
+        return this;
     }
 
     /**
      * Sets: rtt-from-client. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearRttFromClient</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRttFromClient(String value) {
-        change("rtt-from-client", value, "clearRttFromClient");
+    public ProfileFastl4Edit setRttFromClient(String value) {
+        change("rtt-from-client", value);
+        return this;
     }
 
-    /** Clears <code>rtt-from-client</code>: the field takes its default. */
-    public void clearRttFromClient() {
+    /**
+     * Clears <code>rtt-from-client</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearRttFromClient() {
         clearField("rtt-from-client");
+        return this;
     }
 
     /**
      * Sets: rtt-from-server. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearRttFromServer</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRttFromServer(String value) {
-        change("rtt-from-server", value, "clearRttFromServer");
+    public ProfileFastl4Edit setRttFromServer(String value) {
+        change("rtt-from-server", value);
+        return this;
     }
 
-    /** Clears <code>rtt-from-server</code>: the field takes its default. */
-    public void clearRttFromServer() {
+    /**
+     * Clears <code>rtt-from-server</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearRttFromServer() {
         clearField("rtt-from-server");
+        return this;
     }
 
     /**
      * Sets: server-sack. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearServerSack</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setServerSack(String value) {
-        change("server-sack", value, "clearServerSack");
+    public ProfileFastl4Edit setServerSack(String value) {
+        change("server-sack", value);
+        return this;
     }
 
-    /** Clears <code>server-sack</code>: the field takes its default. */
-    public void clearServerSack() {
+    /**
+     * Clears <code>server-sack</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearServerSack() {
         clearField("server-sack");
+        return this;
     }
 
     /**
      * Sets: server-timestamp. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearServerTimestamp</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setServerTimestamp(String value) {
-        change("server-timestamp", value, "clearServerTimestamp");
+    public ProfileFastl4Edit setServerTimestamp(String value) {
+        change("server-timestamp", value);
+        return this;
     }
 
-    /** Clears <code>server-timestamp</code>: the field takes its default. */
-    public void clearServerTimestamp() {
+    /**
+     * Clears <code>server-timestamp</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearServerTimestamp() {
         clearField("server-timestamp");
+        return this;
     }
 
     /**
      * Sets: software-syn-cookie. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSoftwareSynCookie</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSoftwareSynCookie(String value) {
-        change("software-syn-cookie", value, "clearSoftwareSynCookie");
+    public ProfileFastl4Edit setSoftwareSynCookie(String value) {
+        change("software-syn-cookie", value);
+        return this;
     }
 
-    /** Clears <code>software-syn-cookie</code>: the field takes its default. */
-    public void clearSoftwareSynCookie() {
+    /**
+     * Clears <code>software-syn-cookie</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearSoftwareSynCookie() {
         clearField("software-syn-cookie");
+        return this;
     }
 
     /**
      * Sets: syn-cookie-enable. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSynCookieEnable</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSynCookieEnable(String value) {
-        change("syn-cookie-enable", value, "clearSynCookieEnable");
+    public ProfileFastl4Edit setSynCookieEnable(String value) {
+        change("syn-cookie-enable", value);
+        return this;
     }
 
-    /** Clears <code>syn-cookie-enable</code>: the field takes its default. */
-    public void clearSynCookieEnable() {
+    /**
+     * Clears <code>syn-cookie-enable</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearSynCookieEnable() {
         clearField("syn-cookie-enable");
+        return this;
     }
 
     /**
      * Sets: syn-cookie-whitelist. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSynCookieWhitelist</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSynCookieWhitelist(String value) {
-        change("syn-cookie-whitelist", value, "clearSynCookieWhitelist");
+    public ProfileFastl4Edit setSynCookieWhitelist(String value) {
+        change("syn-cookie-whitelist", value);
+        return this;
     }
 
-    /** Clears <code>syn-cookie-whitelist</code>: the field takes its default. */
-    public void clearSynCookieWhitelist() {
+    /**
+     * Clears <code>syn-cookie-whitelist</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearSynCookieWhitelist() {
         clearField("syn-cookie-whitelist");
+        return this;
     }
 
     /**
      * Sets: tcp-close-timeout. Default: <code>5</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTcpCloseTimeout</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTcpCloseTimeout(String value) {
-        change("tcp-close-timeout", value, "clearTcpCloseTimeout");
+    public ProfileFastl4Edit setTcpCloseTimeout(String value) {
+        change("tcp-close-timeout", value);
+        return this;
     }
 
-    /** Clears <code>tcp-close-timeout</code>: the field takes its default. */
-    public void clearTcpCloseTimeout() {
+    /**
+     * Clears <code>tcp-close-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpCloseTimeout() {
         clearField("tcp-close-timeout");
+        return this;
     }
 
     /**
      * Sets: tcp-generate-isn.
      *
-     * @param value the value. Null is refused: call <code>clearTcpGenerateIsn</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTcpGenerateIsn(String value) {
-        change("tcp-generate-isn", value, "clearTcpGenerateIsn");
+    public ProfileFastl4Edit setTcpGenerateIsn(String value) {
+        change("tcp-generate-isn", value);
+        return this;
     }
 
-    /** Clears <code>tcp-generate-isn</code>: the field takes its default. */
-    public void clearTcpGenerateIsn() {
+    /**
+     * Clears <code>tcp-generate-isn</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpGenerateIsn() {
         clearField("tcp-generate-isn");
+        return this;
     }
 
     /**
      * Sets: tcp-handshake-timeout. Default: <code>5</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTcpHandshakeTimeout</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTcpHandshakeTimeout(String value) {
-        change("tcp-handshake-timeout", value, "clearTcpHandshakeTimeout");
+    public ProfileFastl4Edit setTcpHandshakeTimeout(String value) {
+        change("tcp-handshake-timeout", value);
+        return this;
     }
 
-    /** Clears <code>tcp-handshake-timeout</code>: the field takes its default. */
-    public void clearTcpHandshakeTimeout() {
+    /**
+     * Clears <code>tcp-handshake-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpHandshakeTimeout() {
         clearField("tcp-handshake-timeout");
+        return this;
     }
 
     /**
      * Sets: tcp-strip-sack.
      *
-     * @param value the value. Null is refused: call <code>clearTcpStripSack</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTcpStripSack(String value) {
-        change("tcp-strip-sack", value, "clearTcpStripSack");
+    public ProfileFastl4Edit setTcpStripSack(String value) {
+        change("tcp-strip-sack", value);
+        return this;
     }
 
-    /** Clears <code>tcp-strip-sack</code>: the field takes its default. */
-    public void clearTcpStripSack() {
+    /**
+     * Clears <code>tcp-strip-sack</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpStripSack() {
         clearField("tcp-strip-sack");
+        return this;
     }
 
     /**
      * Sets: tcp-time-wait-timeout. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setTcpTimeWaitTimeout(long value) {
-        change("tcp-time-wait-timeout", Value.of(value));
+    public ProfileFastl4Edit setTcpTimeWaitTimeout(long value) {
+        change("tcp-time-wait-timeout", value);
+        return this;
     }
 
-    /** Clears <code>tcp-time-wait-timeout</code>: the field takes its default. */
-    public void clearTcpTimeWaitTimeout() {
+    /**
+     * Clears <code>tcp-time-wait-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpTimeWaitTimeout() {
         clearField("tcp-time-wait-timeout");
+        return this;
     }
 
     /**
      * Sets: tcp-timestamp-mode. Default: <code>preserve</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTcpTimestampMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTcpTimestampMode(String value) {
-        change("tcp-timestamp-mode", value, "clearTcpTimestampMode");
+    public ProfileFastl4Edit setTcpTimestampMode(String value) {
+        change("tcp-timestamp-mode", value);
+        return this;
     }
 
-    /** Clears <code>tcp-timestamp-mode</code>: the field takes its default. */
-    public void clearTcpTimestampMode() {
+    /**
+     * Clears <code>tcp-timestamp-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpTimestampMode() {
         clearField("tcp-timestamp-mode");
+        return this;
     }
 
     /**
      * Sets: tcp-wscale-mode. Default: <code>preserve</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTcpWscaleMode</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTcpWscaleMode(String value) {
-        change("tcp-wscale-mode", value, "clearTcpWscaleMode");
+    public ProfileFastl4Edit setTcpWscaleMode(String value) {
+        change("tcp-wscale-mode", value);
+        return this;
     }
 
-    /** Clears <code>tcp-wscale-mode</code>: the field takes its default. */
-    public void clearTcpWscaleMode() {
+    /**
+     * Clears <code>tcp-wscale-mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpWscaleMode() {
         clearField("tcp-wscale-mode");
+        return this;
     }
 
     /**
      * Sets: timeout-recovery. Default: <code>disconnect</code>.
      *
-     * @param value the value. Null is refused: call <code>clearTimeoutRecovery</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTimeoutRecovery(String value) {
-        change("timeout-recovery", value, "clearTimeoutRecovery");
+    public ProfileFastl4Edit setTimeoutRecovery(String value) {
+        change("timeout-recovery", value);
+        return this;
     }
 
-    /** Clears <code>timeout-recovery</code>: the field takes its default. */
-    public void clearTimeoutRecovery() {
+    /**
+     * Clears <code>timeout-recovery</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTimeoutRecovery() {
         clearField("timeout-recovery");
+        return this;
+    }
+
+    /**
+     * Sets: other-pva-clientpkts-threshold.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setOtherPvaClientpktsThreshold(long value) {
+        change("other-pva-clientpkts-threshold", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>other-pva-clientpkts-threshold</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearOtherPvaClientpktsThreshold() {
+        clearField("other-pva-clientpkts-threshold");
+        return this;
+    }
+
+    /**
+     * Sets: other-pva-offload-direction.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setOtherPvaOffloadDirection(String value) {
+        change("other-pva-offload-direction", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>other-pva-offload-direction</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearOtherPvaOffloadDirection() {
+        clearField("other-pva-offload-direction");
+        return this;
+    }
+
+    /**
+     * Sets: other-pva-serverpkts-threshold.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setOtherPvaServerpktsThreshold(long value) {
+        change("other-pva-serverpkts-threshold", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>other-pva-serverpkts-threshold</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearOtherPvaServerpktsThreshold() {
+        clearField("other-pva-serverpkts-threshold");
+        return this;
+    }
+
+    /**
+     * Sets: other-pva-whento-offload.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setOtherPvaWhentoOffload(String value) {
+        change("other-pva-whento-offload", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>other-pva-whento-offload</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearOtherPvaWhentoOffload() {
+        clearField("other-pva-whento-offload");
+        return this;
+    }
+
+    /**
+     * Sets: pva-offload-dynamic-priority.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setPvaOffloadDynamicPriority(String value) {
+        change("pva-offload-dynamic-priority", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>pva-offload-dynamic-priority</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaOffloadDynamicPriority() {
+        clearField("pva-offload-dynamic-priority");
+        return this;
+    }
+
+    /**
+     * Sets: pva-offload-initial-priority.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setPvaOffloadInitialPriority(String value) {
+        change("pva-offload-initial-priority", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>pva-offload-initial-priority</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearPvaOffloadInitialPriority() {
+        clearField("pva-offload-initial-priority");
+        return this;
+    }
+
+    /**
+     * Sets: reset-on-client-fin.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setResetOnClientFin(String value) {
+        change("reset-on-client-fin", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>reset-on-client-fin</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearResetOnClientFin() {
+        clearField("reset-on-client-fin");
+        return this;
+    }
+
+    /**
+     * Sets: syn-cookie-dsr-flow-reset-by.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setSynCookieDsrFlowResetBy(String value) {
+        change("syn-cookie-dsr-flow-reset-by", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>syn-cookie-dsr-flow-reset-by</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearSynCookieDsrFlowResetBy() {
+        clearField("syn-cookie-dsr-flow-reset-by");
+        return this;
+    }
+
+    /**
+     * Sets: syn-cookie-mss.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setSynCookieMss(long value) {
+        change("syn-cookie-mss", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>syn-cookie-mss</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearSynCookieMss() {
+        clearField("syn-cookie-mss");
+        return this;
+    }
+
+    /**
+     * Sets: tcp-pva-offload-direction.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpPvaOffloadDirection(String value) {
+        change("tcp-pva-offload-direction", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>tcp-pva-offload-direction</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpPvaOffloadDirection() {
+        clearField("tcp-pva-offload-direction");
+        return this;
+    }
+
+    /**
+     * Sets: tcp-pva-whento-offload.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpPvaWhentoOffload(String value) {
+        change("tcp-pva-whento-offload", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>tcp-pva-whento-offload</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpPvaWhentoOffload() {
+        clearField("tcp-pva-whento-offload");
+        return this;
     }
 }

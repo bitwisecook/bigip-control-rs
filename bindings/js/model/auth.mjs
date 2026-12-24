@@ -128,6 +128,7 @@ export const {
     ["requiredNumeric", "required-numeric", "integer"],
     ["requiredSpecial", "required-special", "integer"],
     ["requiredUppercase", "required-uppercase", "integer"],
+    ["lockoutDuration", "lockout-duration", "integer"],
   ]],
   ["Radius", "auth/radius", "read", [
     ["accountingBug", "accounting-bug", "text"],
@@ -194,5 +195,6 @@ export const {
     ["password", "password", "secret"],
     ["promptForPassword", "prompt-for-password", "secret"],
     ["shell", "shell", "text"],
+    ["sessionLimit", "session-limit", "integer"],
   ]],
 ]);

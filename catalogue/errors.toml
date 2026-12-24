@@ -520,13 +520,25 @@ facts = { class = "invalid", advice = "never", template = "the name of a UCS end
 part = "errors"
 record = "code"
 id = "bigip.artefact.passphrase"
-facts = { class = "denied", advice = "never", template = "the device does not permit the export of a UCS or an SCF without a passphrase; give a passphrase" }
+facts = { class = "denied", advice = "never", template = "the db variable security.configexport is false, so the SDK exports no UCS or SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export" }
 
 [[record]]
 part = "errors"
 record = "code"
 id = "bigip.artefact.save"
 facts = { class = "denied", advice = "never", template = "a UCS saves the running configuration of all partitions first; permit the save to make one" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.artefact.agent-socket"
+facts = { class = "refused", advice = "never", template = "the encrypted UCS save over REST did not succeed: an earlier encrypted save over tmsh left {sockets}, which stops it. Remove it, and then save again" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.artefact.unencrypted"
+facts = { class = "denied", advice = "never", template = "{reason}, so the SDK exports no UCS or SCF without encryption; use a UCS with a passphrase, or set permit_unencrypted_export" }
 
 [[record]]
 part = "errors"
@@ -1005,6 +1017,12 @@ facts = { class = "unavailable", advice = "after-delay", template = "the system 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.firewall.schedule"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.interface.conflict"
 facts = { class = "internal", advice = "operator-action", template = "" }
 
@@ -1091,6 +1109,12 @@ part = "errors"
 record = "code"
 id = "bigip.lock.unsupported"
 facts = { class = "unsupported", advice = "never", template = "this route has no locks" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.log.too-many-lines"
+facts = { class = "invalid", advice = "never", template = "the log has too many lines since {since}; start later" }
 
 [[record]]
 part = "errors"
@@ -1329,6 +1353,12 @@ facts = { class = "any", advice = "never", template = "the connection or the rea
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.read.quotation-mark"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.release.changed"
 facts = { class = "stale", advice = "refresh", template = "" }
 
@@ -1401,6 +1431,12 @@ facts = { class = "integrity", advice = "operator-action", template = "the journ
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.run.closure"
+facts = { class = "invalid", advice = "never", template = "the end of a run in doubt needs an actor and a reason" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.run.failed"
 facts = { class = "any", advice = "never", template = "" }
 
@@ -1415,6 +1451,12 @@ part = "errors"
 record = "code"
 id = "bigip.run.lock"
 facts = { class = "integrity", advice = "operator-action", template = "the record of a lock does not parse" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.not-closable"
+facts = { class = "conflict", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

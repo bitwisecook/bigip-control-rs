@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>security/anti-fraud/profile</code>. Access: read.
  */
-public final class AntiFraudProfile extends TypedObject {
+public final class AntiFraudProfile extends TypedObject implements Named<AntiFraudProfile> {
     /** The kind. */
     public static final String KIND = "security/anti-fraud/profile";
 
@@ -27,30 +27,22 @@ public final class AntiFraudProfile extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AntiFraudProfile(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, AntiFraudProfile> allIn(View view) {
-        return all(view, KIND, AntiFraudProfile::new);
+    public AntiFraudProfile(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * alert-client-side-caching. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> alertClientSideCaching() {
         return readText("alert-client-side-caching");
@@ -59,8 +51,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * alert-identifier.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> alertIdentifier() {
         return readText("alert-identifier");
@@ -69,8 +62,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * alert-path. Default: <code>/rstats/</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> alertPath() {
         return readText("alert-path");
@@ -79,8 +73,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * alert-pool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> alertPool() {
         return readText("alert-pool");
@@ -89,8 +84,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * alert-publisher.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> alertPublisher() {
         return readText("alert-publisher");
@@ -99,8 +95,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * alert-token-header. Default: <code>Alert-Token</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> alertTokenHeader() {
         return readText("alert-token-header");
@@ -109,8 +106,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -119,8 +117,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * before-load-function.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> beforeLoadFunction() {
         return readText("before-load-function");
@@ -129,8 +128,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * case-insensitive. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> caseInsensitive() {
         return readFlag("case-insensitive");
@@ -139,8 +139,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * case-sensitive. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> caseSensitive() {
         return readFlag("case-sensitive");
@@ -149,8 +150,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * check-path-info. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> checkPathInfo() {
         return readText("check-path-info");
@@ -159,8 +161,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * cloud-service-pool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> cloudServicePool() {
         return readText("cloud-service-pool");
@@ -169,8 +172,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * config-location. Default: <code>/UGZKSAIVUD/</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> configLocation() {
         return readText("config-location");
@@ -179,8 +183,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> defaultsFrom() {
         return readText("defaults-from");
@@ -189,8 +194,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -199,8 +205,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * encryption-staging-mode. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> encryptionStagingMode() {
         return readText("encryption-staging-mode");
@@ -209,8 +216,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * gui-type-bitmask. Default: <code>30</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong guiTypeBitmask() {
         return readInteger("gui-type-bitmask");
@@ -219,8 +227,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * inspected-users.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> inspectedUsers() {
         return readText("inspected-users");
@@ -229,8 +238,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * javascript-location. Default: <code>/NJIUYTGHN/</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> javascriptLocation() {
         return readText("javascript-location");
@@ -239,8 +249,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -249,8 +260,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * risk-engine-publisher.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> riskEnginePublisher() {
         return readText("risk-engine-publisher");
@@ -259,8 +271,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * suggested-username-header. Default: <code>Ajax-Username</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> suggestedUsernameHeader() {
         return readText("suggested-username-header");
@@ -269,8 +282,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * trigger-irule. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> triggerIrule() {
         return readText("trigger-irule");
@@ -279,8 +293,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * whitelist-custom-alerts.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> whitelistCustomAlerts() {
         return readText("whitelist-custom-alerts");
@@ -289,8 +304,9 @@ public final class AntiFraudProfile extends TypedObject {
     /**
      * users.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> users() {
         return readText("users");

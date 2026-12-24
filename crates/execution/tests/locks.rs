@@ -31,6 +31,8 @@ fn each_rule(codec: &dyn Transactions, device: &Device) {
         .unwrap();
     assert_eq!(groups(device), [held("a1"), lock.clone()]);
     assert!(codec.holds(&call, &key, "a1").unwrap());
+    let holder = codec.holder(&call, &key).unwrap().unwrap();
+    assert_eq!((holder.token.as_str(), holder.expiry), ("a1", 100));
 
     let taken = codec
         .lock(&call, bigip_adaptor::lock::LockOp::Acquire, &key, "a2", 100)
@@ -63,6 +65,7 @@ fn each_rule(codec: &dyn Transactions, device: &Device) {
     assert_eq!(groups(device), [held("a2"), lock.clone()]);
 
     codec.unlock(&call, &key, "a2").unwrap();
+    assert_eq!(codec.holder(&call, &key).unwrap(), None);
     assert_eq!(groups(device), Vec::<String>::new());
 }
 

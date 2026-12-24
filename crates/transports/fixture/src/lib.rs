@@ -936,7 +936,14 @@ fn cycle_route(method: &str, route: &str) -> bool {
     let read = method == "GET"
         && [
             "/mgmt/tm/asm/policies",
+            "/mgmt/tm/asm/server-technologies",
             "/mgmt/tm/asm/signature-sets",
+            "/mgmt/tm/asm/signatures",
+            "/mgmt/tm/asm/signature-systems",
+            "/mgmt/tm/asm/attack-types",
+            "/mgmt/tm/asm/file-content-detection-formats",
+            "/mgmt/tm/asm/sub-violations/",
+            "/mgmt/tm/asm/violations",
             "/mgmt/tm/apm/profile/access",
             "/mgmt/tm/apm/policy/",
         ]
@@ -2362,6 +2369,7 @@ impl State {
         if let Some(answer) = self.firewall.rest(&request.method, &request.path) {
             return Some(match answer {
                 Ok(body) => reply(200, &body),
+                Err(text) if text.starts_with("01020036") => error(404, &text),
                 Err(text) => error(400, &text),
             });
         }

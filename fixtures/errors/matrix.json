@@ -490,7 +490,7 @@
         "retry_class": "read",
         "retryable": true
       },
-      "tries": 3
+      "tries": 2
     },
     {
       "case": "rest-read/status-500",

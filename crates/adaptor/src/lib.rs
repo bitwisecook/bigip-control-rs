@@ -72,6 +72,7 @@ pub mod access;
 pub mod appliance;
 pub mod audit;
 pub mod baseline;
+pub mod cache;
 pub mod codec;
 pub mod content;
 pub mod copy;
@@ -99,6 +100,7 @@ pub(crate) const EXISTS_ID: &str = "01020066";
 pub(crate) const MISSING_ID: &str = "01020036";
 
 pub use appliance::{Appliance, Capability, Facts, Writes};
+pub use cache::{CacheOptions, CacheStatus, Cached, Changes};
 pub use codec::dns::corrected_default;
 pub use codec::listener::has_no_fixed_default;
 pub use preview::{CreationClaims, NewEntry, Preview, UnitPreview, stored_digest};
@@ -231,6 +233,9 @@ pub enum Reach {
 }
 
 /// Reads native data for the adaptor. A codec implements it over a driver.
+///
+/// Each shim over other sources, such as [`Cached`] and [`ordered::Ordered`],
+/// must forward each function. The default body would hide the driver.
 pub trait Source: Send + Sync {
     /// The identity of the device.
     ///
@@ -364,6 +369,21 @@ pub trait Source: Send + Sync {
     /// # Errors
     /// The problem of the driver.
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem>;
+
+    /// The key of each object of a kind, without its settings. `None` if the
+    /// source has no such read: a read of the whole kind then gives them.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn names(&self, _call: &Call, _kind: &Kind) -> Result<Option<Vec<ObjectRef>>, Problem> {
+        Ok(None)
+    }
+
+    /// True if a second [`Self::read`] cannot show a change during the first,
+    /// for a call that accepts kept answers.
+    fn settled(&self) -> bool {
+        false
+    }
 }
 
 /// A source of the customer that gives canonical observations, such as a
@@ -571,6 +591,7 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
             provenance(key, batch.epochs.get(key).copied()),
         );
         absent.presence = Presence::Absent;
+        absent.activation = batch.activations.get(key).cloned();
         out.push(absent);
     }
     for (key, problem) in &batch.joined.unread.names {
@@ -719,6 +740,7 @@ fn partition(input: &Input) -> FieldState {
 }
 
 /// The observation of one native record and its parts.
+#[expect(clippy::too_many_lines, reason = "one step for each source of a field")]
 fn observe(
     authority: &str,
     key: &ObjectRef,
@@ -738,6 +760,13 @@ fn observe(
             || input.collections.contains_key(name);
         let unfit = codec::rest::unfit(input, name);
         let state = match &field.form {
+            Form::List(item) if let Some(words) = input.lists.get(name) => {
+                let words = words.iter().map(|word| item.read(word));
+                FieldState::explicit(Value::List(words.collect()))
+            }
+            Form::List(_) if let Some(text) = input.words.get(name) => {
+                FieldState::Opaque(text.clone())
+            }
             _ if let Some(text) = unfit => FieldState::Opaque(text.into()),
             // A part that a source gives without its whole collection, such
             // as a minimal policy document, is kept; the collection is
@@ -755,6 +784,14 @@ fn observe(
             }
             _ if let Some(reason) = input.failed.get(name) => {
                 FieldState::Unread(UnreadReason::Failed(reason.clone()))
+            }
+            // The object has its default there, which a create gives again. So the
+            // field is not in the observation, and does not stop a way back.
+            _ if !given
+                && input.not_given.contains(name)
+                && codec::is_unstated(&input.kind, name) =>
+            {
+                continue;
             }
             // The source does not give the field, such as a field that the
             // device sets, in a saved configuration.
@@ -870,6 +907,8 @@ fn sealed(state: &FieldState) -> FieldState {
     match text.as_str() {
         "" | "none" => FieldState::Unset,
         t if t.bytes().all(|byte| byte == b'*') => FieldState::Unread(UnreadReason::NotVisible),
+        // A cache keeps only this form of a secret.
+        t if is_sealed(t) => FieldState::Opaque(t.into()),
         t if t.starts_with("$M$") => {
             use sha2::Digest as _;
             let digest = hex::encode(sha2::Sha256::digest(t.as_bytes()));
@@ -877,6 +916,13 @@ fn sealed(state: &FieldState) -> FieldState {
         }
         _ => FieldState::Opaque(CLEAR.into()),
     }
+}
+
+/// True for the exact text that [`sealed`] gives for an encrypted value.
+fn is_sealed(text: &str) -> bool {
+    text.strip_prefix(ENCRYPTED)
+        .and_then(|rest| rest.strip_prefix(' '))
+        .is_some_and(|digest| digest.len() == 12 && digest.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
 /// The start of what a secret field shows that the device encrypted.
@@ -953,7 +999,10 @@ fn fits(form: &Form, value: &Value) -> bool {
             | (Form::Flag, Value::Flag(_))
             | (Form::Address, Value::Address(_))
             | (Form::Endpoint(_), Value::Endpoint(_))
-            | (Form::Links(_) | Form::Parts(_), Value::List(_))
+            | (
+                Form::Links(_) | Form::List(_) | Form::Parts(_),
+                Value::List(_)
+            )
     )
 }
 
@@ -1167,17 +1216,37 @@ impl std::fmt::Debug for Bound {
 /// `bigip.load.unstable` when the reads never agree; `unsupported` for whole
 /// kinds from a source of the customer, which observes keys only.
 pub fn load(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<View, Problem> {
+    load_with(&call.fresh(), authority, bound, read)
+}
+
+/// As [`load`], and each cache in the source can give an answer that is less
+/// than `max_age` old. With zero, the device answers and the caches keep the
+/// answer. Never use it for a read that protects a write.
+///
+/// # Errors
+/// As [`load`].
+pub fn load_kept(
+    call: &Call,
+    authority: &str,
+    bound: &Bound,
+    read: &Read,
+    max_age: std::time::Duration,
+) -> Result<View, Problem> {
+    load_with(&call.accept_kept(max_age), authority, bound, read)
+}
+
+fn load_with(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<View, Problem> {
     match bound {
         Bound::Codec(source) => {
-            let view = read_codec(call, authority, source.as_ref(), read)?;
+            let mut view = read_with(call, authority, source.as_ref(), read)?;
             // The copies that traffic uses in the place of a named object.
             let copies = copy::successor::to_read(view.observations(), &read.names);
-            if copies.is_empty() {
-                return Ok(view);
+            if !copies.is_empty() {
+                let mut read = read.clone();
+                read.names.extend(copies);
+                view = read_with(call, authority, source.as_ref(), &read)?;
             }
-            let mut read = read.clone();
-            read.names.extend(copies);
-            read_codec(call, authority, source.as_ref(), &read)
+            Ok(view)
         }
         Bound::Observations(source) => {
             if !kinds(read)?.is_empty() {
@@ -1351,6 +1420,7 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     // access profile.
     for key in &read.names {
         kinds.extend(cycle::reach(&key.kind));
+        kinds.extend(codec::firewall::reach(&key.kind));
         let mut root = key;
         while let Some(parent) = root.parent.as_deref() {
             root = parent;
@@ -1502,37 +1572,65 @@ fn key_of(native: &Native) -> Option<ObjectRef> {
 /// The limit of reads for a device that changes during each read.
 const ATTEMPTS: usize = 4;
 
-/// Reads through a codec. A source with revisions is read until two reads in
-/// a row agree, because the configuration can change during a read.
-pub(crate) fn read_codec(
+/// The keys of a kind in a batch, sorted.
+pub(crate) fn names_in(batch: &Batch, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+    if let Some(problem) = batch.joined.unread.kinds.values().next() {
+        return Err(problem.clone().operation("adaptor.names"));
+    }
+    let kinds = BTreeSet::from([kind.clone()]);
+    let keys: BTreeSet<ObjectRef> = batch
+        .inputs
+        .iter()
+        .filter(|native| in_kinds(&kinds, &native.input.kind))
+        .filter_map(key_of)
+        .collect();
+    Ok(keys.into_iter().collect())
+}
+
+/// The key of each object of a kind, through a codec.
+pub(crate) fn names(
     call: &Call,
-    authority: &str,
     source: &dyn Source,
-    read: &Read,
-) -> Result<View, Problem> {
-    type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
-    let mut plan = ReadPlan {
-        names: read.names.iter().map(source_key).collect(),
-        kinds: kinds(read)?,
-        last: false,
+    kind: &Kind,
+) -> Result<Vec<ObjectRef>, Problem> {
+    let kinds = kinds(&Read::kind(kind.as_str()))?;
+    if let Some(mut names) = source.names(call, kind)? {
+        names.sort();
+        return Ok(names);
+    }
+    let plan = ReadPlan {
+        kinds,
+        ..ReadPlan::default()
     };
+    names_in(&source.read(call, &plan)?, kind)
+}
+
+/// Reads until two reads in a row agree, if the source has revisions.
+pub(crate) fn read_settled(
+    call: &Call,
+    source: &dyn Source,
+    plan: &ReadPlan,
+) -> Result<Batch, Problem> {
+    let first = source.read(call, plan)?;
+    settle(call, source, plan, first)
+}
+
+/// Reads again after the first answer, until two reads in a row agree.
+fn settle(
+    call: &Call,
+    source: &dyn Source,
+    plan: &ReadPlan,
+    mut batch: Batch,
+) -> Result<Batch, Problem> {
+    type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
     let revisions = |batch: &Batch| -> Revisions {
         let each = batch.inputs.iter();
         each.map(|n| (n.input.kind.clone(), n.input.name.clone(), n.revision))
             .collect()
     };
-    let mut batch = if read.partial {
-        read_each(call, source, &plan)?
-    } else {
-        source.read(call, &plan)?
-    };
-    let refused = std::mem::take(&mut batch.joined.unread.kinds);
-    if read.partial {
-        plan.kinds.retain(|kind| !refused.contains_key(kind));
-    }
     let mut attempts = 1;
     while batch.inputs.iter().any(|native| native.revision.is_some()) {
-        let again = source.read(call, &plan)?;
+        let again = source.read(call, plan)?;
         attempts += 1;
         if revisions(&again) == revisions(&batch) {
             break;
@@ -1546,8 +1644,54 @@ pub(crate) fn read_codec(
         }
         batch = again;
     }
+    Ok(batch)
+}
+
+/// Reads through a codec. A source with revisions is read until two reads in
+/// a row agree, because the configuration can change during a read.
+pub(crate) fn read_codec(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    read: &Read,
+) -> Result<View, Problem> {
+    read_with(&call.fresh(), authority, source, read)
+}
+
+/// As [`read_codec`], and the call says if a cache can answer.
+fn read_with(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    read: &Read,
+) -> Result<View, Problem> {
+    let mut plan = ReadPlan {
+        names: read.names.iter().map(source_key).collect(),
+        kinds: kinds(read)?,
+        last: false,
+    };
+    let start = bigip_call::clock::Moment::now();
+    let mut batch = if read.partial {
+        read_each(call, source, &plan)?
+    } else {
+        source.read(call, &plan)?
+    };
+    let refused = std::mem::take(&mut batch.joined.unread.kinds);
+    if read.partial {
+        plan.kinds.retain(|kind| !refused.contains_key(kind));
+    }
+    if call.accepts_kept().is_none() || !source.settled() {
+        batch = settle(call, source, &plan, batch)?;
+    }
     batch.joined.unread.kinds.extend(refused);
-    view_of(call, authority, source, read, &plan, batch)
+    let live = batch.reach == Reach::Kinds;
+    let view = view_of(call, authority, source, read, &plan, batch)?;
+    if !live {
+        return Ok(view);
+    }
+    let oldest = call.oldest_answer();
+    let read_at = oldest.map_or(start, |oldest| oldest.earlier(start)).wall;
+    Ok(view.with_read_at(std::time::SystemTime::UNIX_EPOCH + read_at))
 }
 
 /// Reads a plan and goes on without each kind that the source refuses. Only a
@@ -1599,6 +1743,7 @@ pub(crate) fn read_once(
     source: &dyn Source,
     read: &Read,
 ) -> Result<View, Problem> {
+    let call = &call.fresh();
     let plan = ReadPlan {
         names: read.names.iter().map(source_key).collect(),
         kinds: kinds(read)?,

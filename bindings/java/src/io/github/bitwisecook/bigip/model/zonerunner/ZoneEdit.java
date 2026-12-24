@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.zonerunner;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>zonerunner/zone</code> in a transaction. A setter sets a field, and a
@@ -21,11 +21,10 @@ public final class ZoneEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ZoneEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ZoneEdit(Draft tx, Named<Zone> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,58 +41,86 @@ public final class ZoneEdit extends Edit {
     /**
      * Sets: Zone type. Default: <code>master</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public ZoneEdit setType(String value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ZoneEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Clients that can send a dynamic update.
      *
-     * @param value the value. Null is refused: call <code>clearAllowUpdate</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAllowUpdate(String value) {
-        change("allow-update", value, "clearAllowUpdate");
+    public ZoneEdit setAllowUpdate(String value) {
+        change("allow-update", value);
+        return this;
     }
 
-    /** Clears <code>allow-update</code>: the field takes its default. */
-    public void clearAllowUpdate() {
+    /**
+     * Clears <code>allow-update</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ZoneEdit clearAllowUpdate() {
         clearField("allow-update");
+        return this;
     }
 
     /**
      * Sets: SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum.
      * Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearSoa</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSoa(String value) {
-        change("soa", value, "clearSoa");
+    public ZoneEdit setSoa(String value) {
+        change("soa", value);
+        return this;
     }
 
-    /** Clears <code>soa</code>: the field takes its default. */
-    public void clearSoa() {
+    /**
+     * Clears <code>soa</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ZoneEdit clearSoa() {
         clearField("soa");
+        return this;
     }
 
     /**
      * Sets: Name servers of the zone apex, with a space between them. Only a replacement of the
      * object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearNameServers</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameServers(String value) {
-        change("name-servers", value, "clearNameServers");
+    public ZoneEdit setNameServers(String value) {
+        change("name-servers", value);
+        return this;
     }
 
-    /** Clears <code>name-servers</code>: the field takes its default. */
-    public void clearNameServers() {
+    /**
+     * Clears <code>name-servers</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ZoneEdit clearNameServers() {
         clearField("name-servers");
+        return this;
     }
 }

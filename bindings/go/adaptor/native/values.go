@@ -9,7 +9,11 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
+	"unsafe"
+
+	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 )
 
 // ValueKind is the type of a [Value].
@@ -222,6 +226,7 @@ type Field struct {
 
 // Observation is the facts about one object from one source. It never changes.
 type Observation struct {
+	lent        unsafe.Pointer // the observation of the library, while its view is open
 	key         Key
 	source      string
 	presence    Presence
@@ -335,14 +340,192 @@ type View struct {
 	observations []*Observation
 	differences  []SourceDifference
 	native       retainedView
+	refused      map[string]error
+	index        sync.Once
+	byKey        map[Key]*Observation
 }
 
 // retainedView is the view of the library that a load keeps, for an adoption
-// that names the view.
-type retainedView interface{ release() }
+// that names the view and for the links between the objects.
+type retainedView interface {
+	release()
+	links(object unsafe.Pointer, field, through, kind string) (lentLinks, error)
+	users(object unsafe.Pointer) (lentLinks, bool, error)
+	fieldError(object unsafe.Pointer, field string) error
+	kindError(kind string) error
+	partsError(object unsafe.Pointer, field, kind string) error
+	objectError(key Key) error
+	pair(certificate unsafe.Pointer, other retainedView, key unsafe.Pointer) (bool, error)
+}
 
-// Close frees the view of the library that the view keeps for
-// [Device.Adopt]. The view stays readable. A finaliser also frees it.
+// lentLinks are links with the key of each target in place of the object.
+type lentLinks struct {
+	links []Link
+	keys  []Key
+}
+
+// Reason tells why a link leads to no object.
+type Reason string
+
+// The reasons.
+const (
+	// NotConfigured is a field that is not set.
+	NotConfigured Reason = "not-configured"
+	// NotFound is a name that no object of the device has.
+	NotFound Reason = "not-found"
+	// NotLoaded is an object that the load did not read.
+	NotLoaded Reason = "not-loaded"
+)
+
+// Link is one link between two objects of a view.
+type Link struct {
+	// Name is the full path of the target, also of one that the view does not
+	// have. It is empty for a link that is not set.
+	Name string
+	// Field is the catalogue name of the field that has the link.
+	Field string
+	// Object is the other object, or nil.
+	Object *Observation
+	// Reason tells why there is no object, or is empty.
+	Reason Reason
+	// Err is the error of a link that leads to no object, or nil.
+	Err error
+}
+
+// find returns the object or the part of a key.
+func (view *View) find(key Key) *Observation {
+	view.index.Do(func() {
+		view.byKey = make(map[Key]*Observation, len(view.observations))
+		var add func(*Observation)
+		add = func(found *Observation) {
+			view.byKey[found.key] = found
+			for _, part := range found.parts {
+				add(part.Observation)
+			}
+		}
+		for _, found := range view.observations {
+			add(found)
+		}
+	})
+	return view.byKey[key]
+}
+
+// owned returns the view of the library for a call with objects of this view.
+func (view *View) owned(objects ...*Observation) (retainedView, error) {
+	for _, object := range objects {
+		if object == nil || view.find(object.key) != object {
+			return nil, &bigip.Error{Code: "bigip.go.view", Class: bigip.ClassInvalid, Message: "the object is not from this view"}
+		}
+	}
+	return view.library()
+}
+
+func (view *View) library() (retainedView, error) {
+	if view.native == nil {
+		return nil, &bigip.Error{Code: "bigip.go.closed", Class: bigip.ClassInvalid, Message: "the view is not from a load"}
+	}
+	return view.native, nil
+}
+
+// connect gives each link its object.
+func (view *View) connect(lent lentLinks) []Link {
+	for index, key := range lent.keys {
+		if key.Kind != "" {
+			lent.links[index].Object = view.find(key)
+		}
+	}
+	return lent.links
+}
+
+// Links returns the links of a field of an object of this view, in the order of
+// the device. It does no I/O. For links that are parts with settings, through is
+// the field of each part that has the link. With a kind, it returns only the
+// links that lead to an object of the kind, or that fail and could be of the
+// kind. A program normally uses the typed objects of the package objects.
+func (view *View) Links(object *Observation, field, through, kind string) ([]Link, error) {
+	library, err := view.owned(object)
+	if err != nil {
+		return nil, err
+	}
+	lent, err := library.links(object.lent, field, through, kind)
+	return view.connect(lent), err
+}
+
+// Users returns each object of the view that has a link to an object. complete
+// is false if an object that the load did not read can be a user too.
+func (view *View) Users(object *Observation) (users []Link, complete bool, err error) {
+	library, err := view.owned(object)
+	if err != nil {
+		return nil, false, err
+	}
+	lent, complete, err := library.users(object.lent)
+	return view.connect(lent), complete, err
+}
+
+// FieldError tells why a field has no value to read, or returns nil for a field
+// that has a value or is not set.
+func (view *View) FieldError(object *Observation, field string) error {
+	library, err := view.owned(object)
+	if err != nil {
+		return err
+	}
+	return library.fieldError(object.lent, field)
+}
+
+// PartsError tells why the parts of an object are not a complete list: the
+// source did not give every part of the field. It is nil for a list that is
+// right, also if it is empty.
+func (view *View) PartsError(object *Observation, field, kind string) error {
+	library, err := view.owned(object)
+	if err != nil {
+		return err
+	}
+	return library.partsError(object.lent, field, kind)
+}
+
+// KindError tells why the list of the objects of a kind is not complete: the
+// device refused the kind, or the load did not read it. It is nil for a list
+// that is right, also if it is empty.
+func (view *View) KindError(kind string) error {
+	library, err := view.library()
+	if err != nil {
+		return err
+	}
+	return library.kindError(kind)
+}
+
+// ObjectError tells why the view cannot say if an object exists: the device
+// refused the kind, or the load did not read the object. It is nil for an object
+// that the device does not have.
+func (view *View) ObjectError(key Key) error {
+	library, err := view.library()
+	if err != nil {
+		return err
+	}
+	return library.objectError(key)
+}
+
+// IsPair tells if a certificate file of this view and a key file of a view have
+// the same public key. It returns an error if a source does not give one of the
+// two public keys, for example for a key with a passphrase.
+func (view *View) IsPair(certificate *Observation, keys *View, key *Observation) (bool, error) {
+	library, err := view.owned(certificate)
+	if err != nil {
+		return false, err
+	}
+	other, err := keys.owned(key)
+	if err != nil {
+		return false, err
+	}
+	return library.pair(certificate.lent, other, key.lent)
+}
+
+// Refused returns the error of each kind that the device refused in a load with
+// [LoadOptions.Partial].
+func (view *View) Refused() map[string]error { return maps.Clone(view.refused) }
+
+// Close frees the view of the library, which [Device.Adopt] and the links use.
+// The observations stay readable. A finaliser also frees it.
 func (view *View) Close() error {
 	if view.native != nil {
 		view.native.release()
@@ -394,20 +577,16 @@ func (view *View) Keys() []Key {
 	return keys
 }
 
-// Get returns the object of a key. It is false if the view does not have it.
+// Get returns the object or the part of a key. It is false if the view does not have it.
 func (view *View) Get(key Key) (*Observation, bool) {
-	for _, observation := range view.observations {
-		if observation.key == key {
-			return observation, true
-		}
-	}
-	return nil, false
+	found := view.find(key)
+	return found, found != nil
 }
 
-// LoadOptions selects what [Device.Load] reads. Give a kind, or keys, or both.
+// LoadOptions selects what [Device.Load] reads. Give kinds, or keys, or both.
 type LoadOptions struct {
-	// Kind reads every object of a catalogue kind, such as ltm/pool.
-	Kind string
+	// Kinds reads every object of each catalogue kind, such as ltm/pool.
+	Kinds []string
 	// Keys reads objects by key.
 	Keys []Key
 	// Follow names the link paths to follow, such as pool.
@@ -415,6 +594,9 @@ type LoadOptions struct {
 	// Whole says that the account sees every partition, so a missing object is
 	// absent and not unknown.
 	Whole bool
+	// Partial keeps the load if the device refuses a kind. [View.Refused] gives
+	// the error of each such kind.
+	Partial bool
 }
 
 // Adoption is what [Device.Adopt] records.

@@ -33,9 +33,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # location.
         def location: () -> String?
@@ -310,12 +312,14 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # duplex-billing. Default: <tt>enabled</tt>.
         def duplex_billing: () -> String?
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # limit-max-inbound-bps.
         def limit_max_inbound_bps: () -> Integer?
@@ -361,6 +365,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ListenerLinks
+
         # address.
         def address: () -> String?
 
@@ -378,9 +385,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # fallback-persistence.
         def fallback_persistence: () -> String?
@@ -414,18 +423,26 @@ module BigIP
 
         # vlans-disabled.
         def vlans_disabled: () -> bool?
+        def vlans_disabled?: () -> bool
 
         # vlans-enabled.
         def vlans_enabled: () -> bool?
+        def vlans_enabled?: () -> bool
 
         # profiles.
         def profiles: () -> String?
 
         # rules.
-        def rules: () -> Array[String]?
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
 
         # vlans.
-        def vlans: () -> Array[String]?
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel]
+      end
+
+      # The state of each link of a <tt>gtm/listener</tt>.
+      class ListenerLinks < ::BigIP::Model::ObjectLinks
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]]
       end
 
       # gtm/listener-doh-proxy.
@@ -439,7 +456,7 @@ module BigIP
       # gtm/listener-doh-proxy/profiles.
       #
       # Kind <tt>gtm/listener-doh-proxy/profiles</tt>. Access: refer.
-      class ListenerDohProxyProfiles < ::BigIP::Model::KindObject
+      class ListenerDohProxyProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -455,7 +472,7 @@ module BigIP
       # gtm/listener-doh-server/profiles.
       #
       # Kind <tt>gtm/listener-doh-server/profiles</tt>. Access: refer.
-      class ListenerDohServerProfiles < ::BigIP::Model::KindObject
+      class ListenerDohServerProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -463,7 +480,7 @@ module BigIP
       # gtm/listener/profiles.
       #
       # Kind <tt>gtm/listener/profiles</tt>. Access: read.
-      class ListenerProfiles < ::BigIP::Model::KindObject
+      class ListenerProfile < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -858,7 +875,7 @@ module BigIP
         def interval: () -> Integer?
 
         # key.
-        def key_value: () -> String?
+        def key: () -> String?
 
         # tm-partition.
         def tm_partition: () -> String?
@@ -1603,7 +1620,7 @@ module BigIP
         def interval: () -> Integer?
 
         # key.
-        def key_value: () -> String?
+        def key: () -> String?
 
         # mode.
         def mode: () -> String?
@@ -2126,7 +2143,7 @@ module BigIP
         def destination: () -> String?
 
         # key.
-        def key_value: () -> String?
+        def key: () -> String?
 
         # level. Default: <tt>datacenter</tt>.
         def level: () -> String?
@@ -2159,12 +2176,14 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # dynamic-ratio. Default: <tt>disabled</tt>.
         def dynamic_ratio: () -> String?
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # fallback-ip. Default: <tt>any</tt>.
         def fallback_ip: () -> String?
@@ -2242,13 +2261,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAMember]
       end
 
       # gtm/pool/a/members.
       #
       # Kind <tt>gtm/pool/a/members</tt>. Access: read.
-      class PoolAMembers < ::BigIP::Model::KindObject
+      class PoolAMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2260,6 +2279,7 @@ module BigIP
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # description.
         def description: () -> String?
@@ -2286,12 +2306,14 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # dynamic-ratio. Default: <tt>disabled</tt>.
         def dynamic_ratio: () -> String?
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # fallback-ip. Default: <tt>any</tt>.
         def fallback_ip: () -> String?
@@ -2369,13 +2391,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAaaaMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAaaaMember]
       end
 
       # gtm/pool/aaaa/members.
       #
       # Kind <tt>gtm/pool/aaaa/members</tt>. Access: read.
-      class PoolAaaaMembers < ::BigIP::Model::KindObject
+      class PoolAaaaMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2387,6 +2409,7 @@ module BigIP
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # description.
         def description: () -> String?
@@ -2413,12 +2436,14 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # dynamic-ratio. Default: <tt>disabled</tt>.
         def dynamic_ratio: () -> String?
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
         def fallback_mode: () -> String?
@@ -2469,13 +2494,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolCnameMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolCnameMember]
       end
 
       # gtm/pool/cname/members.
       #
       # Kind <tt>gtm/pool/cname/members</tt>. Access: read.
-      class PoolCnameMembers < ::BigIP::Model::KindObject
+      class PoolCnameMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2487,6 +2512,7 @@ module BigIP
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # description.
         def description: () -> String?
@@ -2500,13 +2526,13 @@ module BigIP
         ACCESS: String
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolHttpsMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolHttpsMember]
       end
 
       # gtm/pool/https/members.
       #
       # Kind <tt>gtm/pool/https/members</tt>. Access: read.
-      class PoolHttpsMembers < ::BigIP::Model::KindObject
+      class PoolHttpsMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2518,6 +2544,7 @@ module BigIP
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # description.
         def description: () -> String?
@@ -2541,12 +2568,14 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # dynamic-ratio. Default: <tt>disabled</tt>.
         def dynamic_ratio: () -> String?
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
         def fallback_mode: () -> String?
@@ -2600,13 +2629,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolMxMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolMxMember]
       end
 
       # gtm/pool/mx/members.
       #
       # Kind <tt>gtm/pool/mx/members</tt>. Access: read.
-      class PoolMxMembers < ::BigIP::Model::KindObject
+      class PoolMxMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2618,6 +2647,7 @@ module BigIP
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # description.
         def description: () -> String?
@@ -2641,12 +2671,14 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # dynamic-ratio. Default: <tt>disabled</tt>.
         def dynamic_ratio: () -> String?
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
         def fallback_mode: () -> String?
@@ -2700,13 +2732,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolNaptrMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolNaptrMember]
       end
 
       # gtm/pool/naptr/members.
       #
       # Kind <tt>gtm/pool/naptr/members</tt>. Access: read.
-      class PoolNaptrMembers < ::BigIP::Model::KindObject
+      class PoolNaptrMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2718,6 +2750,7 @@ module BigIP
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # description.
         def description: () -> String?
@@ -2741,12 +2774,14 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # dynamic-ratio. Default: <tt>disabled</tt>.
         def dynamic_ratio: () -> String?
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
         def fallback_mode: () -> String?
@@ -2800,13 +2835,13 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSrvMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSrvMember]
       end
 
       # gtm/pool/srv/members.
       #
       # Kind <tt>gtm/pool/srv/members</tt>. Access: read.
-      class PoolSrvMembers < ::BigIP::Model::KindObject
+      class PoolSrvMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2818,6 +2853,7 @@ module BigIP
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # description.
         def description: () -> String?
@@ -2831,13 +2867,13 @@ module BigIP
         ACCESS: String
 
         # members.
-        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSvcbMembers]
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSvcbMember]
       end
 
       # gtm/pool/svcb/members.
       #
       # Kind <tt>gtm/pool/svcb/members</tt>. Access: read.
-      class PoolSvcbMembers < ::BigIP::Model::KindObject
+      class PoolSvcbMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2849,6 +2885,7 @@ module BigIP
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # description.
         def description: () -> String?
@@ -2869,9 +2906,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # load-balancing-mode. Default: <tt>global-availability</tt>.
         def load_balancing_mode: () -> String?
@@ -2883,7 +2922,7 @@ module BigIP
       # gtm/prober-pool/members.
       #
       # Kind <tt>gtm/prober-pool/members</tt>. Access: read.
-      class ProberPoolMembers < ::BigIP::Model::KindObject
+      class ProberPoolMember < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -2895,9 +2934,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # order.
         def order: () -> Integer?
@@ -2927,6 +2968,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        def _edit: (::BigIP::Transaction tx) -> RuleEdit
+
         # Definition.
         def definition: () -> String?
 
@@ -2944,33 +2987,33 @@ module BigIP
       end
 
       # The changes to one <tt>gtm/rule</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class RuleEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Definition.
-        def definition=: (String value) -> String
-        # Clears <tt>definition</tt>.
+        def definition=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>definition</tt> its default.
         def clear_definition: () -> self
 
         # app-service.
-        def app_service=: (String value) -> String
-        # Clears <tt>app-service</tt>.
+        def app_service=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>app-service</tt> its default.
         def clear_app_service: () -> self
 
         # check.
-        def check=: (String value) -> String
-        # Clears <tt>check</tt>.
+        def check=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>check</tt> its default.
         def clear_check: () -> self
 
         # tm-partition.
-        def tm_partition=: (String value) -> String
-        # Clears <tt>tm-partition</tt>.
+        def tm_partition=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
 
         # when.
-        def when_=: (String value) -> String
-        # Clears <tt>when</tt>.
+        def when_=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>when</tt> its default.
         def clear_when: () -> self
       end
 
@@ -2992,9 +3035,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # expose-route-domains. Default: <tt>no</tt>.
         def expose_route_domains: () -> String?
@@ -3060,16 +3105,16 @@ module BigIP
         def virtual_server_discovery: () -> String?
 
         # devices.
-        def devices: () -> Hash[String, ::BigIP::Model::Gtm::ServerDevices]
+        def devices: () -> Hash[String, ::BigIP::Model::Gtm::ServerDevice]
 
         # virtual-servers.
-        def virtual_servers: () -> Hash[String, ::BigIP::Model::Gtm::ServerVirtualServers]
+        def virtual_servers: () -> Hash[String, ::BigIP::Model::Gtm::ServerVirtualServer]
       end
 
       # gtm/server/devices.
       #
       # Kind <tt>gtm/server/devices</tt>. Access: read.
-      class ServerDevices < ::BigIP::Model::KindObject
+      class ServerDevice < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3083,7 +3128,7 @@ module BigIP
       # gtm/server/virtual-servers.
       #
       # Kind <tt>gtm/server/virtual-servers</tt>. Access: read.
-      class ServerVirtualServers < ::BigIP::Model::KindObject
+      class ServerVirtualServer < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3098,9 +3143,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # explicit-link-name.
         def explicit_link_name: () -> String?
@@ -3171,6 +3218,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> WideipALinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -3179,9 +3229,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
         def failure_rcode: () -> String?
@@ -3226,16 +3278,21 @@ module BigIP
         def undefined: () -> String?
 
         # rules.
-        def rules: () -> Array[String]?
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAPool]
+      end
+
+      # The state of each link of a <tt>gtm/wideip/a</tt>.
+      class WideipALinks < ::BigIP::Model::ObjectLinks
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
       # gtm/wideip/a/pools.
       #
       # Kind <tt>gtm/wideip/a/pools</tt>. Access: read.
-      class WideipAPools < ::BigIP::Model::KindObject
+      class WideipAPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3253,6 +3310,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> WideipAaaaLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -3261,9 +3321,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
         def failure_rcode: () -> String?
@@ -3308,16 +3370,21 @@ module BigIP
         def undefined: () -> String?
 
         # rules.
-        def rules: () -> Array[String]?
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAaaaPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAaaaPool]
+      end
+
+      # The state of each link of a <tt>gtm/wideip/aaaa</tt>.
+      class WideipAaaaLinks < ::BigIP::Model::ObjectLinks
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
       # gtm/wideip/aaaa/pools.
       #
       # Kind <tt>gtm/wideip/aaaa/pools</tt>. Access: read.
-      class WideipAaaaPools < ::BigIP::Model::KindObject
+      class WideipAaaaPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3335,6 +3402,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> WideipCnameLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -3343,9 +3413,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
         def failure_rcode: () -> String?
@@ -3390,16 +3462,21 @@ module BigIP
         def undefined: () -> String?
 
         # rules.
-        def rules: () -> Array[String]?
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipCnamePools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipCnamePool]
+      end
+
+      # The state of each link of a <tt>gtm/wideip/cname</tt>.
+      class WideipCnameLinks < ::BigIP::Model::ObjectLinks
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
       # gtm/wideip/cname/pools.
       #
       # Kind <tt>gtm/wideip/cname/pools</tt>. Access: read.
-      class WideipCnamePools < ::BigIP::Model::KindObject
+      class WideipCnamePool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3418,13 +3495,13 @@ module BigIP
         ACCESS: String
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipHttpsPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipHttpsPool]
       end
 
       # gtm/wideip/https/pools.
       #
       # Kind <tt>gtm/wideip/https/pools</tt>. Access: read.
-      class WideipHttpsPools < ::BigIP::Model::KindObject
+      class WideipHttpsPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3442,6 +3519,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> WideipMxLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -3450,9 +3530,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
         def failure_rcode: () -> String?
@@ -3497,16 +3579,21 @@ module BigIP
         def undefined: () -> String?
 
         # rules.
-        def rules: () -> Array[String]?
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipMxPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipMxPool]
+      end
+
+      # The state of each link of a <tt>gtm/wideip/mx</tt>.
+      class WideipMxLinks < ::BigIP::Model::ObjectLinks
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
       # gtm/wideip/mx/pools.
       #
       # Kind <tt>gtm/wideip/mx/pools</tt>. Access: read.
-      class WideipMxPools < ::BigIP::Model::KindObject
+      class WideipMxPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3524,6 +3611,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> WideipNaptrLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -3532,9 +3622,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
         def failure_rcode: () -> String?
@@ -3579,16 +3671,21 @@ module BigIP
         def undefined: () -> String?
 
         # rules.
-        def rules: () -> Array[String]?
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipNaptrPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipNaptrPool]
+      end
+
+      # The state of each link of a <tt>gtm/wideip/naptr</tt>.
+      class WideipNaptrLinks < ::BigIP::Model::ObjectLinks
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
       # gtm/wideip/naptr/pools.
       #
       # Kind <tt>gtm/wideip/naptr/pools</tt>. Access: read.
-      class WideipNaptrPools < ::BigIP::Model::KindObject
+      class WideipNaptrPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3606,6 +3703,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> WideipSrvLinks
+
         # app-service.
         def app_service: () -> String?
 
@@ -3614,9 +3714,11 @@ module BigIP
 
         # disabled. Default: <tt>true</tt>.
         def disabled: () -> bool?
+        def disabled?: () -> bool
 
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
+        def enabled?: () -> bool
 
         # failure-rcode. Default: <tt>noerror</tt>.
         def failure_rcode: () -> String?
@@ -3661,16 +3763,21 @@ module BigIP
         def undefined: () -> String?
 
         # rules.
-        def rules: () -> Array[String]?
+        def rules: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Rule]
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSrvPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSrvPool]
+      end
+
+      # The state of each link of a <tt>gtm/wideip/srv</tt>.
+      class WideipSrvLinks < ::BigIP::Model::ObjectLinks
+        def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
       end
 
       # gtm/wideip/srv/pools.
       #
       # Kind <tt>gtm/wideip/srv/pools</tt>. Access: read.
-      class WideipSrvPools < ::BigIP::Model::KindObject
+      class WideipSrvPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 
@@ -3689,13 +3796,13 @@ module BigIP
         ACCESS: String
 
         # pools.
-        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSvcbPools]
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSvcbPool]
       end
 
       # gtm/wideip/svcb/pools.
       #
       # Kind <tt>gtm/wideip/svcb/pools</tt>. Access: read.
-      class WideipSvcbPools < ::BigIP::Model::KindObject
+      class WideipSvcbPool < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
 

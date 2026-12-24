@@ -8,39 +8,98 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/routing/profile/bgp.
  *
- * <p>Kind <code>net/routing/profile/bgp</code>. Access: refer.
+ * <p>Kind <code>net/routing/profile/bgp</code>. Access: read.
  */
-public final class RoutingProfileBgp extends TypedObject {
+public final class RoutingProfileBgp extends TypedObject implements Named<RoutingProfileBgp> {
     /** The kind. */
     public static final String KIND = "net/routing/profile/bgp";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RoutingProfileBgp(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public RoutingProfileBgp(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * adj-out.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, RoutingProfileBgp> allIn(View view) {
-        return all(view, KIND, RoutingProfileBgp::new);
+    public Optional<String> adjOut() {
+        return readText("adj-out");
+    }
+
+    /**
+     * aggregate-nexthop-check.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> aggregateNexthopCheck() {
+        return readText("aggregate-nexthop-check");
+    }
+
+    /**
+     * as-local-count.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong asLocalCount() {
+        return readInteger("as-local-count");
+    }
+
+    /**
+     * bgp-multiple-instance.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> bgpMultipleInstance() {
+        return readText("bgp-multiple-instance");
+    }
+
+    /**
+     * extended-asn-cap.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> extendedAsnCap() {
+        return readText("extended-asn-cap");
+    }
+
+    /**
+     * router-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> routerId() {
+        return readText("router-id");
     }
 }

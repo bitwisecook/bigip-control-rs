@@ -375,7 +375,7 @@ fn an_archive_completes_a_short_name_in_the_folder_that_it_states() -> Result<()
             Some("min 1 of { /Common/http /Common/tcp }"),
             "{format:?}"
         );
-        let member: ltm::PoolMembers = checkout.members()["/P/web1:443"];
+        let member: ltm::PoolMember = checkout.members()["/P/web1:443"];
         assert_eq!(
             member.monitor()?.map(|rule| rule.to_string()).as_deref(),
             Some("/Common/tcp")
@@ -505,7 +505,7 @@ ltm virtual /P/web {
     for (format, view) in &views {
         let missing = *format == Format::Qkview;
         let checkout: ltm::Pool = model::get(view, &pool)?;
-        let member: ltm::PoolMembers = checkout.members()["/P/web1:443"];
+        let member: ltm::PoolMember = checkout.members()["/P/web1:443"];
         let web: ltm::Virtual = model::get(view, &server)?;
         for result in [
             checkout.description(),

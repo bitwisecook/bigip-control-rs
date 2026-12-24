@@ -317,8 +317,8 @@ static inline bigip_got bigip_cli_preference_get_tm_partition(bigip_cli_preferen
 }
 /** prompt. */
 static inline bigip_got bigip_cli_preference_get_prompt(bigip_cli_preference object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "prompt", value);
+                                                        bigip_names *value) {
+    return bigip_model_links(object.observation, "prompt", value);
 }
 /** show-aliases. Default: `enabled`. */
 static inline bigip_got bigip_cli_preference_get_show_aliases(bigip_cli_preference object,

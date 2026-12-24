@@ -27,6 +27,7 @@ with the same names as the layers.
 #include <iostream>
 
 int main() {
+    // Send one request to the bridge program. The reply is JSON.
     const auto response = bigip::invoke(
         R"({"version":1,"operation":"monitor_policy","input":"/Common/tcp"})");
     std::cout << response << '\n';
@@ -49,17 +50,22 @@ change them through a transaction. A transaction gives a durable run and its
 outcome.
 
 ```cpp
+// Connect to the device with your own HTTP client, and open an adaptor for it.
 const auto connection = bigip::transport::Connection::exchange(std::make_shared<CurlDriver>());
 bigip::Drivers drivers;
 drivers.add("east-a", bigip::Driver::rest(connection));
 const auto adaptor = bigip::Adaptor::open(drivers);
 const auto device = adaptor.device("east-a");
-const auto pool = device.key("ltm/pool", "/Common/checkout");
 
+// Change the ratio of a member in a draft. This step sends nothing.
 auto tx = device.transaction("change-42");
-tx.set(pool, {"members", "/Common/web1:80", "ratio"}, 5);
+tx.edit<ltm::Pool>("/Common/checkout").members()["web1:80"].ratio(5);
+
+// Read the pool, and compare it with the draft.
 tx.load();
 const auto preview = tx.preview();
+
+// Send the change, and wait for a maximum of 30 seconds.
 bigip::Call call(std::chrono::seconds(30)); // another thread can call.cancel()
 try {
     const auto outcome = tx.commit(call);
@@ -71,7 +77,8 @@ try {
 }
 ```
 
-- Each handle owns its object of the library. You can move it but not copy it.
+- Each handle owns its object of the library. You can move it but not copy it. A
+  `View`, a `Key` and a typed object share their data, so you can copy them.
   A `std::string_view` from a handle stays valid until you destroy that handle.
 - A field value is a `bigip::Value`, which holds a `std::variant`. `5` is an
   integer and `"x"` is text.
@@ -154,46 +161,100 @@ device.
 
 The folder [bigip/model](../bigip/model) has one generated header for each
 module of the catalogue, such as `ltm.hpp` with the namespace
-`bigip::model::ltm`. `catalogue.hpp` includes them all, and
+`bigip::model::ltm`. Each kind of object has a class, and each field is a
+function with its own type. `catalogue.hpp` includes all the headers, and
 [`kinds.hpp`](../bigip/model/kinds.hpp) has the rules.
 
+This example goes from a virtual server to its certificate and its key. It
+shows the serial number, and tells if the two match:
+
+<!-- example: source bindings/cpp/examples/adaptor/certificate_path.cpp -->
+
+Include the header of each module that you follow a link to. The example needs
+`sys.hpp`, because the certificate and the key are `sys` objects.
+
+### Load and find objects
+
+| Call | Result |
+| --- | --- |
+| `device.load<ltm::Virtual>({"default-pool"})` | A view with all the virtual servers, and the pools at the end of the links |
+| `device.load(ltm::Pool::named("/Common/web"))` | A view with one object |
+| `view.at<ltm::Pool>("/Common/web")` | The object. It throws `not_found_error` if the device does not have it |
+| `view.find<ltm::Pool>("/Common/web")` | A `std::optional` with the object |
+| `view.all<ltm::Pool>()` | A `std::vector` with each object of the kind |
+| `view.objects()` | Each object, of any kind. `object.as<ltm::Pool>()` gives its type |
+
+`find` and `all` also throw `not_loaded_error` if the load did not read the
+kind. An empty result is thus a proof that the device has no such object. A view
+and an object are cheap to copy, and an object keeps its view.
+
+### Read fields
+
+- A field gives a `std::optional`, which is empty when the field is not set. A
+  field that the load did not read throws `not_loaded_error`. An absent value
+  never looks empty.
+- An address, an endpoint and a network are a `bigip::Address`, a
+  `bigip::Endpoint` and a `bigip::Network`. `to_string` gives their text. A time
+  is a `std::chrono::system_clock::time_point`. `enabled` and `disabled` are a
+  `bool`.
+- A field with a fixed set of words gives a `Word` of an `enum class`, and a
+  `switch` takes it. A later version of BIG-IP can give a new word. The enum is
+  then `unrecognised`, and `text()` has the word.
+- A field with a link gives a `Link`, which works like a pointer. It is false if
+  the field is not set. `*` and `->` give the other object, or throw the reason
+  why the view does not have it. `name()` works without the object.
+- A field with more links gives `Links`. `objects<ltm::ProfileClientSsl>()`
+  gives the objects of one kind. If the links have settings, such as the side of
+  a profile, a second function gives them, such as `profiles_entries()`.
+- A field of parts, such as `pool.members()`, gives `Parts`: a range of the
+  objects, with `at(name)` and `find(name)`.
+- `object.used_by()` gives the objects with a link to this one, and
+  `object.parent()` gives the owner of a part.
+
+### Change objects
+
 ```cpp
-#include "cpp/bigip/model/ltm.hpp"
-
 namespace ltm = bigip::model::ltm;
-const auto key = device.key(ltm::Pool::kind, "/Common/checkout");
-const auto view = device.load(key);
-const ltm::Pool pool(view.at(key));
-if (const auto mode = pool.load_balancing_mode()) std::cout << *mode << '\n';
-for (const auto &[name, member] : pool.members()) {
-    std::cout << name << ' ' << member.ratio().value_or(1) << '\n';
-}
 
+// Load the pool, and open a transaction. The next steps change only the draft.
+const auto pool = device.load(ltm::Pool::named("/Common/checkout")).at<ltm::Pool>("/Common/checkout");
 auto tx = device.transaction();
-ltm::PoolEdit edit(tx, key);
-edit.description("checkout");
-edit.members()["/Common/web1:80"].ratio(5);
-edit.clear_description();
+
+// Set the description, and give the number of active members its default.
+tx.edit(pool).description("checkout").clear_min_active_members();
+
+// Change one member. The other members stay as they are.
+tx.edit(pool).members()["web1:80"].ratio(5);
+
+// Give the pool a monitor. The program needs only the name of the monitor.
+using bigip::model::MonitorRule;
+tx.edit(pool).monitor(MonitorRule::all_of({ltm::MonitorHttp::named("/Common/http")}));
+
+// Send all the changes together. If the device refuses one, it changes nothing.
+const auto outcome = tx.commit();
 ```
 
-- `key.part("ltm/pool/members", "/Common/web1:80")` gives the key of a part, for
-  `tx.add` and `tx.remove`.
-- A constructor throws `bigip::invalid_error` for an observation or a key of
-  another kind.
-- A field gives a `std::optional`, which is empty when the field is not set or
-  is null. A field that the load did not read throws `bigip::not_loaded_error`,
-  with the code `bigip.view.not-loaded`. An absent value never looks empty.
-- A link is its name, and an address or an endpoint is a `bigip::AddressText`
-  or a `bigip::EndpointText`: `bigip::parse_endpoint` gives its parts. A field
-  of parts gives a `std::map` from each name to the class of the part.
 - An edit has a function for each field that a program can change, and a
   `clear_` function. A field that the device sets has neither.
-- An object is a view into its `View`, and an edit borrows its `Transaction`
-  and its key.
+- A field with a link takes an object, a name such as
+  `ltm::Pool::named("/Common/web")`, or another link. Another kind does not
+  compile, or throws `invalid_error` if the field takes more than one kind.
+- `tx.add<ltm::Pool>("/Common/new")` creates an object and gives its edit.
+  `tx.remove(pool)` deletes an object. `edit.members().remove("web1:80")`
+  removes one member.
+- An edit borrows its transaction.
 
-The [test](../tests/model/kinds_test.cpp) uses the pool and its members with
-the fixture device. After a change of the catalogue, `bigip-control-generate
-cpp bindings/cpp/bigip/model` writes the headers again.
+### Know the device and the account
+
+`device.identity()` gives the version and the build. `device.access()` gives the
+roles of the account, and tells if it sees all the partitions. With
+`LoadOptions::partial`, a load continues if the device refuses a kind, and
+`view.refused()` gives each kind with its error.
+
+The tests [kinds_test.cpp](../tests/model/kinds_test.cpp) and
+[links_test.cpp](../tests/model/links_test.cpp) use these calls. After a change
+of the catalogue, `bigip-control-generate cpp bindings/cpp/bigip/model` writes
+the headers again.
 
 ## API reference
 
@@ -272,14 +333,17 @@ returns a `bigip::SecretValue`, or `std::nullopt` if it does not have the secret
 reads Vault with cpp-httplib and nlohmann/json:
 
 ```cpp
+// Finds secrets in Vault. The location has the path, "#", and the name of the field.
 class VaultSecretResolver : public bigip::SecretResolver {
 public:
     explicit VaultSecretResolver(httplib::Client client) : client_(std::move(client)) {}
 
     std::optional<bigip::SecretValue> resolve(const bigip::SecretLookup &lookup) override {
         const auto end = lookup.location.find('#');
+        // Read the secret. If the plan names a version, read that version.
         const auto answer = client_.Get("/v1/secret/data/" + lookup.location.substr(0, end) +
                                         (lookup.version ? "?version=" + *lookup.version : ""));
+        // An empty result tells the library that Vault does not have the secret.
         if (answer && answer->status == 404) return std::nullopt;
         if (!answer || answer->status != 200) throw std::runtime_error("Vault did not answer");
         const auto fields = nlohmann::json::parse(answer->body).at("data").at("data");
@@ -292,6 +356,7 @@ private:
     httplib::Client client_;
 };
 
+// Give the resolver to the adaptor. The library asks it just before it sends a secret.
 auto providers = bigip::Providers::in_memory();
 providers.secrets(VaultSecretResolver(std::move(client)));
 ```

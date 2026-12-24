@@ -276,7 +276,7 @@ export class Policy extends $kinds.KindObject<
  *
  * Kind `pem/policy/rules`. Access: read.
  */
-export class PolicyRules extends $kinds.KindObject<
+export class PolicyRule extends $kinds.KindObject<
   "pem/policy/rules"
 > {
   static readonly KIND: "pem/policy/rules";
@@ -322,7 +322,7 @@ export class PolicyRules extends $kinds.KindObject<
  *
  * Kind `pem/policy/rules/flow-info-filters`. Access: read.
  */
-export class PolicyRulesFlowInfoFilters extends $kinds.KindObject<
+export class PolicyRuleFlowInfoFilter extends $kinds.KindObject<
   "pem/policy/rules/flow-info-filters"
 > {
   static readonly KIND: "pem/policy/rules/flow-info-filters";

@@ -8,39 +8,230 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * asm/signature-statuses.
  *
- * <p>Kind <code>asm/signature-statuses</code>. Access: refer.
+ * <p>Kind <code>asm/signature-statuses</code>. Access: read.
  */
-public final class SignatureStatuses extends TypedObject {
+public final class SignatureStatuses extends TypedObject implements Named<SignatureStatuses> {
     /** The kind. */
     public static final String KIND = "asm/signature-statuses";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SignatureStatuses(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public SignatureStatuses(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * bot-sigs-added.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, SignatureStatuses> allIn(View view) {
-        return all(view, KIND, SignatureStatuses::new);
+    public OptionalLong botSigsAdded() {
+        return readInteger("bot-sigs-added");
+    }
+
+    /**
+     * bot-sigs-deleted.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong botSigsDeleted() {
+        return readInteger("bot-sigs-deleted");
+    }
+
+    /**
+     * bot-sigs-updated.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong botSigsUpdated() {
+        return readInteger("bot-sigs-updated");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * is-user-defined.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isUserDefined() {
+        return readFlag("is-user-defined");
+    }
+
+    /**
+     * load-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> loadTime() {
+        return readText("load-time");
+    }
+
+    /**
+     * readme.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> readme() {
+        return readText("readme");
+    }
+
+    /**
+     * server-technologies-added.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong serverTechnologiesAdded() {
+        return readInteger("server-technologies-added");
+    }
+
+    /**
+     * server-technologies-deleted.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong serverTechnologiesDeleted() {
+        return readInteger("server-technologies-deleted");
+    }
+
+    /**
+     * server-technologies-updated.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong serverTechnologiesUpdated() {
+        return readInteger("server-technologies-updated");
+    }
+
+    /**
+     * sigs-added.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sigsAdded() {
+        return readInteger("sigs-added");
+    }
+
+    /**
+     * sigs-deleted.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sigsDeleted() {
+        return readInteger("sigs-deleted");
+    }
+
+    /**
+     * sigs-total.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sigsTotal() {
+        return readInteger("sigs-total");
+    }
+
+    /**
+     * sigs-updated.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sigsUpdated() {
+        return readInteger("sigs-updated");
+    }
+
+    /**
+     * sigs-updated-major.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sigsUpdatedMajor() {
+        return readInteger("sigs-updated-major");
+    }
+
+    /**
+     * sigs-updated-minor.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sigsUpdatedMinor() {
+        return readInteger("sigs-updated-minor");
+    }
+
+    /**
+     * tag.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tag() {
+        return readText("tag");
+    }
+
+    /**
+     * timestamp.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> timestamp() {
+        return readText("timestamp");
     }
 }

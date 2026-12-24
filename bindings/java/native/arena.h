@@ -64,6 +64,7 @@ static inline const char **arena_texts(JNIEnv *env, arena *a, jobjectArray sourc
 }
 
 /* The key of its texts: the kind and the name of the object, then those of a part of it, and so on.
+ * The device is 0 for a key that needs none.
  * Returns NULL if Java has an exception. */
 static inline bigip_key *key_of(JNIEnv *env, jlong device, jobjectArray texts) {
     arena a = {0};
@@ -75,9 +76,10 @@ static inline bigip_key *key_of(JNIEnv *env, jlong device, jobjectArray texts) {
         bigip_key *owner = key;
         key = NULL;
         const bigip_result result =
-            owner == NULL ? bigip_device_key(POINTER(bigip_device, device), parts[i], parts[i + 1],
-                                             &key, &error)
-                          : bigip_key_part(owner, parts[i], parts[i + 1], &key, &error);
+            owner != NULL ? bigip_key_part(owner, parts[i], parts[i + 1], &key, &error)
+            : device == 0 ? bigip_key_new(parts[i], parts[i + 1], &key, &error)
+                          : bigip_device_key(POINTER(bigip_device, device), parts[i], parts[i + 1],
+                                             &key, &error);
         bigip_key_free(owner);
         if (result != BIGIP_SUCCEEDED) {
             throw_error(env, error);

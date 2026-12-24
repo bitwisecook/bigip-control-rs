@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ltm/global-settings/general</code>. Access: read.
  */
-public final class GlobalSettingsGeneral extends TypedObject {
+public final class GlobalSettingsGeneral extends TypedObject
+        implements Named<GlobalSettingsGeneral> {
     /** The kind. */
     public static final String KIND = "ltm/global-settings/general";
 
@@ -27,30 +28,22 @@ public final class GlobalSettingsGeneral extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettingsGeneral(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, GlobalSettingsGeneral> allIn(View view) {
-        return all(view, KIND, GlobalSettingsGeneral::new);
+    public GlobalSettingsGeneral(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * gratuitous-arp-rate.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong gratuitousArpRate() {
         return readInteger("gratuitous-arp-rate");
@@ -59,8 +52,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
     /**
      * l2-cache-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong l2CacheTimeout() {
         return readInteger("l2-cache-timeout");
@@ -69,8 +63,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
     /**
      * maintenance-mode.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> maintenanceMode() {
         return readText("maintenance-mode");
@@ -79,8 +74,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
     /**
      * share-single-mac.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> shareSingleMac() {
         return readText("share-single-mac");
@@ -89,10 +85,22 @@ public final class GlobalSettingsGeneral extends TypedObject {
     /**
      * snat-packet-forward.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> snatPacketForward() {
         return readText("snat-packet-forward");
+    }
+
+    /**
+     * mgmt-auto-last-hop.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mgmtAutoLastHop() {
+        return readText("mgmt-auto-last-hop");
     }
 }

@@ -77,9 +77,9 @@ typedef struct bigip_cm_device_group {
  *
  * Kind `cm/device-group/devices`. Access: read.
  */
-typedef struct bigip_cm_device_group_devices {
+typedef struct bigip_cm_device_group_device {
     const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_cm_device_group_devices;
+} bigip_cm_device_group_device;
 
 /**
  * cm/failover-status.
@@ -407,8 +407,8 @@ static inline bool bigip_cm_device_of(const bigip_observation *observation,
 }
 /** active-modules. */
 static inline bigip_got bigip_cm_device_get_active_modules(bigip_cm_device object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "active-modules", value);
+                                                           bigip_names *value) {
+    return bigip_model_links(object.observation, "active-modules", value);
 }
 /** app-service. */
 static inline bigip_got bigip_cm_device_get_app_service(bigip_cm_device object,
@@ -519,8 +519,8 @@ static inline bigip_got bigip_cm_device_get_multicast_port(bigip_cm_device objec
 }
 /** optional-modules. */
 static inline bigip_got bigip_cm_device_get_optional_modules(bigip_cm_device object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "optional-modules", value);
+                                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "optional-modules", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_cm_device_get_tm_partition(bigip_cm_device object,
@@ -543,8 +543,8 @@ static inline bigip_got bigip_cm_device_get_self_device(bigip_cm_device object,
 }
 /** time-limited-modules. */
 static inline bigip_got bigip_cm_device_get_time_limited_modules(bigip_cm_device object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "time-limited-modules", value);
+                                                                 bigip_names *value) {
+    return bigip_model_links(object.observation, "time-limited-modules", value);
 }
 /** time-zone. */
 static inline bigip_got bigip_cm_device_get_time_zone(bigip_cm_device object, const char **value) {
@@ -558,6 +558,16 @@ static inline bigip_got bigip_cm_device_get_unicast_address(bigip_cm_device obje
 /** version. */
 static inline bigip_got bigip_cm_device_get_version(bigip_cm_device object, const char **value) {
     return bigip_model_text(object.observation, "version", value);
+}
+/** alternate-ip. */
+static inline bigip_got bigip_cm_device_get_alternate_ip(bigip_cm_device object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "alternate-ip", value);
+}
+/** mgmt-unicast-mode. */
+static inline bigip_got bigip_cm_device_get_mgmt_unicast_mode(bigip_cm_device object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "mgmt-unicast-mode", value);
 }
 
 // cm/device-group
@@ -636,18 +646,17 @@ static inline bigip_got bigip_cm_device_group_get_devices(bigip_cm_device_group 
 // cm/device-group/devices
 
 /** The kind `cm/device-group/devices`. */
-#define BIGIP_CM_DEVICE_GROUP_DEVICES_KIND "cm/device-group/devices"
+#define BIGIP_CM_DEVICE_GROUP_DEVICE_KIND "cm/device-group/devices"
 /** The access to `cm/device-group/devices`: `read`. */
-#define BIGIP_CM_DEVICE_GROUP_DEVICES_ACCESS "read"
+#define BIGIP_CM_DEVICE_GROUP_DEVICE_ACCESS "read"
 /** True, and the object, if the observation has the kind `cm/device-group/devices`. */
-static inline bool bigip_cm_device_group_devices_of(const bigip_observation *observation,
-                                                    bigip_cm_device_group_devices *object) {
+static inline bool bigip_cm_device_group_device_of(const bigip_observation *observation,
+                                                   bigip_cm_device_group_device *object) {
     return bigip_model_of(observation, "cm/device-group/devices", &object->observation);
 }
 /** set-sync-leader. Default: `false`. */
 static inline bigip_got
-bigip_cm_device_group_devices_get_set_sync_leader(bigip_cm_device_group_devices object,
-                                                  bool *value) {
+bigip_cm_device_group_device_get_set_sync_leader(bigip_cm_device_group_device object, bool *value) {
     return bigip_model_flag(object.observation, "set-sync-leader", value);
 }
 

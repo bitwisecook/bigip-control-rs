@@ -1,0 +1,196 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-lab-types.py. Types and links for reading.
+
+[source]
+name = "types-api-protection"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#black-white-lists"
+
+[record.facts]
+form = "parts"
+to = ["api-protection/profile/apiprotection/black-white-lists"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#black-white-lists"
+facts = { name = "blackWhiteLists" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#create-security-policy"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#create-security-policy"
+facts = { name = "createSecurityPolicy" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#dns-mode"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#dns-mode"
+facts = { name = "dnsMode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#last-generated-path-id"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#last-generated-path-id"
+facts = { name = "lastGeneratedPathId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#max-concurrent-subsessions"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#max-concurrent-subsessions"
+facts = { name = "maxConcurrentSubsessions" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#paths"
+
+[record.facts]
+form = "parts"
+to = ["api-protection/profile/apiprotection/paths"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#paths"
+facts = { name = "paths" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#rate-limiting-configs"
+
+[record.facts]
+form = "parts"
+to = ["api-protection/profile/apiprotection/rate-limiting-configs"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#rate-limiting-configs"
+facts = { name = "rateLimitingConfigs" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#rate-limiting-keys"
+
+[record.facts]
+form = "parts"
+to = ["api-protection/profile/apiprotection/rate-limiting-keys"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#rate-limiting-keys"
+facts = { name = "rateLimitingKeys" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#responses"
+
+[record.facts]
+form = "parts"
+to = ["api-protection/profile/apiprotection/responses"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#responses"
+facts = { name = "responses" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#security-policy-created"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#security-policy-created"
+facts = { name = "securityPolicyCreated" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#servers"
+
+[record.facts]
+form = "parts"
+to = ["api-protection/profile/apiprotection/servers"]
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#servers"
+facts = { name = "servers" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "api-protection/profile/apiprotection#use-pool"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "api-protection/profile/apiprotection#use-pool"
+facts = { name = "usePool" }

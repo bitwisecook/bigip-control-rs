@@ -294,7 +294,7 @@ fn nothing_is_proved_unless_the_source_is_whole() {
         assert_eq!(error.reason, Reason::NotLoaded);
         assert!(!find(&view, POOL, "/Shop/images").users_known());
     }
-    // An LTM policy uses this pool, but a REST read of these kinds does not
+    // An LTM policy names this pool, but a REST read of these kinds does not
     // include policies. Thus even a full account cannot prove that the pool
     // has no users. An archive gives every object, so it finds the policy.
     let view = load(rest(Device::new(0)), &FOLLOW, true).unwrap();
@@ -1195,4 +1195,45 @@ fn a_kind_with_records_of_the_running_system_is_not_configuration() {
         .map(|native| native.input.name.as_deref())
         .collect();
     assert_eq!(names, [Some("/P/web")]);
+}
+
+#[test]
+fn a_cache_over_a_real_codec_gives_the_view_of_the_codec() {
+    use bigip_adaptor::{CacheOptions, Cached, Changes};
+    use std::time::Duration;
+
+    // The device over REST changes during the first read.
+    let sources: [(&str, Arc<dyn Source>, View); 2] = [
+        (
+            "rest",
+            Arc::new(rest(Device::new(1))),
+            load(rest(Device::new(0)), &FOLLOW, true).unwrap(),
+        ),
+        (
+            "tmsh",
+            Arc::new(TmshCodec::new(Shell)),
+            load(TmshCodec::new(Shell), &FOLLOW, true).unwrap(),
+        ),
+    ];
+    let load = |bound: &Bound, read: &Read| {
+        bigip_adaptor::load_kept(&Call::new(), "east", bound, read, Duration::MAX).unwrap()
+    };
+    for (name, source, want) in sources {
+        let options = CacheOptions::new(Duration::from_secs(600));
+        let cache = Cached::new(source, options, &Changes::default());
+        let bound = Bound::Codec(Arc::new(cache.clone()));
+        for round in 0..2 {
+            let misses = cache.status().misses;
+            let view = load(&bound, &request(&FOLLOW, true));
+            assert_eq!(view.observations(), want.observations(), "{name}");
+            assert_eq!(cache.status().misses == misses, round == 1, "{name}");
+        }
+        // One object of a kind that the cache has costs no exchange.
+        let misses = cache.status().misses;
+        let mut keys = want.observations().keys();
+        let key = keys.find(|k| k.kind == Kind::new(POOL)).unwrap().clone();
+        let one = load(&bound, &Read::key(key.clone()));
+        assert_eq!(one.observation(&key), want.observation(&key), "{name}");
+        assert_eq!(cache.status().misses, misses, "{name}");
+    }
 }

@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>apm/profile/exchange</code>. Access: read.
  */
-public final class ProfileExchange extends TypedObject {
+public final class ProfileExchange extends TypedObject implements Named<ProfileExchange> {
     /** The kind. */
     public static final String KIND = "apm/profile/exchange";
 
@@ -26,30 +26,22 @@ public final class ProfileExchange extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileExchange(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ProfileExchange> allIn(View view) {
-        return all(view, KIND, ProfileExchange::new);
+    public ProfileExchange(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * active-sync-auth-type. Default: <code>basic</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> activeSyncAuthType() {
         return readText("active-sync-auth-type");
@@ -58,8 +50,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * active-sync-sso-config.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> activeSyncSsoConfig() {
         return readText("active-sync-sso-config");
@@ -68,8 +61,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * active-sync-url.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> activeSyncUrl() {
         return readText("active-sync-url");
@@ -78,8 +72,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -88,8 +83,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * auto-discover-auth-type. Default: <code>basic</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoDiscoverAuthType() {
         return readText("auto-discover-auth-type");
@@ -98,8 +94,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * auto-discover-sso-config.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoDiscoverSsoConfig() {
         return readText("auto-discover-sso-config");
@@ -108,8 +105,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * auto-discover-url.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoDiscoverUrl() {
         return readText("auto-discover-url");
@@ -118,8 +116,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> defaultsFrom() {
         return readText("defaults-from");
@@ -128,8 +127,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -138,8 +138,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * ntlm-auth-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ntlmAuthName() {
         return readText("ntlm-auth-name");
@@ -148,8 +149,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * offline-address-book-auth-type. Default: <code>basic</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> offlineAddressBookAuthType() {
         return readText("offline-address-book-auth-type");
@@ -158,8 +160,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * offline-address-book-sso-config.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> offlineAddressBookSsoConfig() {
         return readText("offline-address-book-sso-config");
@@ -168,8 +171,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * offline-address-book-url.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> offlineAddressBookUrl() {
         return readText("offline-address-book-url");
@@ -178,8 +182,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -188,8 +193,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * rpc-over-http-auth-type. Default: <code>basic</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rpcOverHttpAuthType() {
         return readText("rpc-over-http-auth-type");
@@ -198,8 +204,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * rpc-over-http-sso-config.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rpcOverHttpSsoConfig() {
         return readText("rpc-over-http-sso-config");
@@ -208,8 +215,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * rpc-over-http-url.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rpcOverHttpUrl() {
         return readText("rpc-over-http-url");
@@ -218,8 +226,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * user-agent-pattern-for-utf8.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> userAgentPatternForUtf8() {
         return readText("user-agent-pattern-for-utf8");
@@ -228,8 +237,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * web-service-auth-type. Default: <code>basic</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> webServiceAuthType() {
         return readText("web-service-auth-type");
@@ -238,8 +248,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * web-service-sso-config.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> webServiceSsoConfig() {
         return readText("web-service-sso-config");
@@ -248,8 +259,9 @@ public final class ProfileExchange extends TypedObject {
     /**
      * web-service-url.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> webServiceUrl() {
         return readText("web-service-url");

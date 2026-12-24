@@ -122,7 +122,7 @@
             rules {rules structure 1 clear_rules {} {}}
         }
     }
-    PolicyRules {
+    PolicyRule {
         kind pem/policy/rules access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
@@ -144,7 +144,7 @@
             flow_info_filters {flow-info-filters structure 1 clear_flow_info_filters {} {}}
         }
     }
-    PolicyRulesFlowInfoFilters {
+    PolicyRuleFlowInfoFilter {
         kind pem/policy/rules/flow-info-filters access read
         fields {
             app_service {app-service text 1 clear_app_service {} {}}

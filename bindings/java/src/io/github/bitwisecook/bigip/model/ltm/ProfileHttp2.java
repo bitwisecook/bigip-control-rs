@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +22,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ltm/profile/http2</code>. Access: manage.
  */
-public final class ProfileHttp2 extends TypedObject {
+public final class ProfileHttp2 extends TypedObject implements Named<ProfileHttp2> {
     /** The kind. */
     public static final String KIND = "ltm/profile/http2";
 
@@ -27,40 +30,33 @@ public final class ProfileHttp2 extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileHttp2(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ProfileHttp2> allIn(View view) {
-        return all(view, KIND, ProfileHttp2::new);
+    public ProfileHttp2(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * activation-modes. Default: <code>alpn npn</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> activationModes() {
-        return readText("activation-modes");
+    public Optional<List<ValueOrText<ActivationModes>>> activationModes() {
+        return readList("activation-modes", text -> openWord(text, ActivationModes.values()));
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -69,8 +65,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * concurrent-streams-per-connection. Default: <code>10</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong concurrentStreamsPerConnection() {
         return readInteger("concurrent-streams-per-connection");
@@ -79,8 +76,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * connection-idle-timeout. Default: <code>300</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong connectionIdleTimeout() {
         return readInteger("connection-idle-timeout");
@@ -89,8 +87,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> defaultsFrom() {
         return readText("defaults-from");
@@ -99,8 +98,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -109,8 +109,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * enforce-tls-requirements. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> enforceTlsRequirements() {
         return readText("enforce-tls-requirements");
@@ -119,8 +120,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * frame-size. Default: <code>2048</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong frameSize() {
         return readInteger("frame-size");
@@ -129,8 +131,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * header-table-size. Default: <code>4096</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong headerTableSize() {
         return readInteger("header-table-size");
@@ -139,8 +142,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * insert-header. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> insertHeader() {
         return readText("insert-header");
@@ -149,8 +153,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * insert-header-name. Default: <code>X-HTTP2-Enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> insertHeaderName() {
         return readText("insert-header-name");
@@ -159,8 +164,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -169,8 +175,9 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * receive-window. Default: <code>32</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong receiveWindow() {
         return readInteger("receive-window");
@@ -179,10 +186,44 @@ public final class ProfileHttp2 extends TypedObject {
     /**
      * write-size. Default: <code>16384</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong writeSize() {
         return readInteger("write-size");
+    }
+
+    /**
+     * include-content-length.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> includeContentLength() {
+        return readText("include-content-length");
+    }
+
+    /** The words of <code>activation-modes</code>. */
+    public enum ActivationModes implements Word {
+        /** <code>alpn</code>. */
+        ALPN("alpn"),
+        /** <code>npn</code>. */
+        NPN("npn"),
+        /** <code>always</code>. */
+        ALWAYS("always"),
+        ;
+
+        private final String text;
+
+        ActivationModes(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

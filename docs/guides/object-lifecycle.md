@@ -114,6 +114,18 @@ continues the run. If the run was a change with the activation `copy` and it
 stopped before the switch, traffic is still on the original. The same change in
 a new run uses the unfinished copy.
 
+BIG-IP makes a change of a WAF policy in a task. A run ends `InDoubt` with
+`bigip.waf.bulk-running` when the task did not end in 120 seconds, for example
+because another program also uses the WAF service. The change or the revert has
+not failed. Call `adaptor.recover()` later: it reads the same task again, and does
+not send the change again. A task that failed with an error gives the state `refused`
+with `bigip.waf.bulk-failed`. If BIG-IP gives no error, or no longer has the task, the
+run is `committed` only when the device shows the whole change. If not, it stays `InDoubt`
+with `bigip.waf.bulk-unknown`: read the policy, and then close the run.
+
+A revert gives a WAF signature its settings back. BIG-IP also counts the changes of
+a signature in its `revision`, and a revert is one more change.
+
 After a change of a WAF policy with the activation `copy`, the rules of the LTM
 policies name the copy. A transaction can still name the original in the
 `actions` of such a rule. The rule then keeps the copy, and the preview has the
@@ -141,6 +153,11 @@ after the change. Read the policy on each unit again after the synchronisation.
 its last unit committed. This includes a run that was refused or stopped after
 some of its units committed. Until then, a fence of the run stays on the device.
 
+A run can end while its request for a device lock has no reply. The lock can then
+still arrive on the device, where it refuses other runs with `bigip.lock.held`.
+`adaptor.recover()` gives such a lock up. Without it, another program takes the lock
+over 300 seconds after its expiry, if the clocks of the two programs agree.
+
 For a run that did not commit or is in doubt, the `cause` of `run.status()` and
 of each status that `adaptor.recover()` gives is the error that says why.
 
@@ -153,6 +170,20 @@ yourself.
 While BIG-IP still works on a commit, it can hold the read of its transaction for
 about 60 seconds, so `adaptor.recover()` can take a minute or more. If the run is
 then still in doubt, call it again later.
+
+If the answer to a change of an iApp service or an iApps LX block is lost, the run
+stays in doubt, and each later change of the device gets `bigip.lock.held`. A person
+can end the run:
+
+```rust,ignore
+let review = run.review(&call)?;
+// Show review.present, and wait until review.close_after.
+run.close(&call, &review.digest, "engineer", "the service is there")?;
+```
+
+`close` changes nothing on the device. If the instance is there, `adopt` gives it an
+owner before the next change. For an iApps LX block, `review.present` has each block
+with the same name and template, and another program can have made one of them.
 
 Keep the original diagnostic, even if compensation also has an error.
 [Commit outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.CommitOutcome.html) · [Run states](../../crates/execution/src/lib.rs)

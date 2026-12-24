@@ -116,6 +116,8 @@ pub fn pool(path: &str) -> ObjectRef {
 /// The transports: the interface of each one, and a module for each
 /// implementation.
 pub mod transport {
+    #[doc(hidden)]
+    pub use crate::connection::Carries;
     pub use crate::connection::Connection;
     #[doc(inline)]
     pub use bigip_transport::*;
@@ -322,7 +324,7 @@ pub mod application {
     }
 
     pub use crate::blocking::{TrafficControl, TrafficScopes};
-    pub use bigip_application::{iapps, iapps_lx};
+    pub use bigip_application::{document, iapps, iapps_lx};
     pub use bigip_orchestrator::application::{
         Error, GateDecision, Ingress, Progress, Release, ReleaseStrategy, ReleaseView, Rollout,
         Scope, Share, Stage, StageIntent, Strategy, TrafficStage,

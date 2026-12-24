@@ -3,8 +3,11 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.model.TypedObject;
 
 /** A device of an adaptor. More than one thread can use it. */
 public final class Device {
@@ -34,12 +37,21 @@ public final class Device {
     public View load(LoadOptions options) { return NativeCall.await(device.load(options)); }
 
     /**
-     * Loads every object of a kind.
+     * Loads every object of some classes.
      *
-     * @param kind catalogue kind
+     * @param types classes, such as {@code Virtual.class}
      * @return the view
      */
-    public View load(String kind) { return load(LoadOptions.kind(kind)); }
+    @SafeVarargs
+    public final View load(Class<? extends TypedObject>... types) { return load(LoadOptions.of(types)); }
+
+    /**
+     * Loads every object of some kinds.
+     *
+     * @param kinds catalogue kinds
+     * @return the view
+     */
+    public View load(String... kinds) { return load(LoadOptions.kinds(kinds)); }
 
     /**
      * Loads objects by key.
@@ -48,6 +60,31 @@ public final class Device {
      * @return the view
      */
     public View load(Key... keys) { return load(LoadOptions.keys(List.of(keys))); }
+
+    /**
+     * Loads objects by their class and name.
+     *
+     * @param targets the objects, or their names, such as {@code Ref.to(Pool.class, "/Shop/web")}
+     * @return the view
+     */
+    public View load(Target... targets) {
+        return load(LoadOptions.keys(Arrays.stream(targets).map(Target::ref).toList()));
+    }
+
+    /**
+     * Reads the version and the build. It is one small read, so it also shows if the device answers.
+     *
+     * @return the version and the build
+     * @throws io.github.bitwisecook.bigip.errors.UnsupportedException for an archive
+     */
+    public DeviceIdentity identity() { return NativeCall.await(device.identity()); }
+
+    /**
+     * Reads what the account of the first connection can see.
+     *
+     * @return the access, or empty for a device without an account, such as an archive
+     */
+    public Optional<AccountAccess> access() { return NativeCall.await(device.access()); }
 
     /**
      * Reads statistics joined to a loaded view of this device.

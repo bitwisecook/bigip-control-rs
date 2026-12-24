@@ -48,12 +48,14 @@ import (
 )
 
 func main() {
+	// Read a monitor rule. The empty client finds the bridge program on PATH.
 	policy, err := model.ParseMonitorPolicy(context.Background(), bigip.Client{}, "/Common/tcp")
 	if err != nil {
-	    log.Fatal(err)
+		log.Fatal(err)
 	}
-	result := policy
-	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
+
+	// Show the parts of the rule as JSON.
+	if err := json.NewEncoder(os.Stdout).Encode(policy); err != nil {
 		log.Fatal(err)
 	}
 }

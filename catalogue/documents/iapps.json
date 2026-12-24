@@ -1,0 +1,564 @@
+{
+ "document": "iapps",
+ "version": "21.1.0.4",
+ "source": "https://clouddocs.f5.com/api/icontrol-rest/APIRef_tm_sys_application_service.html https://clouddocs.f5.com/api/icontrol-rest/APIRef_tm_sys_application_template.html https://docs.f5.com/cli/tmsh-reference/14.0.0/modules/sys/sys_application_service/ https://docs.f5.com/cli/tmsh-reference/14.0.0/modules/sys/sys_application_template/",
+ "license": "MIT",
+ "root": {
+  "type": "choice",
+  "of": [
+   {
+    "type": "block",
+    "class": "Parameters"
+   },
+   {
+    "type": "block",
+    "class": "Service"
+   }
+  ]
+ },
+ "classes": {
+  "Action": {
+   "type": "block",
+   "properties": {
+    "kind": {
+     "type": "text",
+     "read_only": true
+    },
+    "fullPath": {
+     "type": "text",
+     "read_only": true
+    },
+    "generation": {
+     "type": "integer",
+     "read_only": true
+    },
+    "selfLink": {
+     "type": "url",
+     "read_only": true
+    },
+    "name": {
+     "type": "word",
+     "words": [
+      "definition"
+     ]
+    },
+    "implementation": {
+     "type": "text"
+    },
+    "presentation": {
+     "type": "text"
+    },
+    "htmlHelp": {
+     "type": "text"
+    },
+    "roleAcl": {
+     "type": "list",
+     "of": {
+      "type": "word"
+     }
+    },
+    "runAs": {
+     "type": "text",
+     "link": {
+      "by": [
+       "path"
+      ],
+      "kinds": [
+       "auth/user"
+      ]
+     }
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "Actions": {
+   "type": "block",
+   "properties": {
+    "link": {
+     "type": "url",
+     "read_only": true
+    },
+    "isSubcollection": {
+     "type": "flag",
+     "read_only": true
+    },
+    "items": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Action"
+     }
+    }
+   }
+  },
+  "List": {
+   "type": "block",
+   "properties": {
+    "name": {
+     "type": "text"
+    },
+    "value": {
+     "type": "list",
+     "of": {
+      "type": "text",
+      "secret": true
+     }
+    },
+    "encrypted": {
+     "type": "word",
+     "words": [
+      "yes",
+      "no"
+     ],
+     "closed": true,
+     "default": "no"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "Metadata": {
+   "type": "block",
+   "properties": {
+    "name": {
+     "type": "text"
+    },
+    "value": {
+     "type": "text"
+    },
+    "persist": {
+     "type": "word",
+     "words": [
+      "true",
+      "false"
+     ],
+     "closed": true,
+     "default": "true"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "Parameters": {
+   "type": "block",
+   "properties": {
+    "variables": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Variable"
+     }
+    },
+    "lists": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "List"
+     }
+    },
+    "tables": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Table"
+     }
+    }
+   },
+   "closed": true
+  },
+  "Row": {
+   "type": "block",
+   "properties": {
+    "row": {
+     "type": "list",
+     "of": {
+      "type": "choice",
+      "of": [
+       {
+        "type": "text",
+        "secret": true
+       },
+       {
+        "type": "number",
+        "secret": true
+       }
+      ]
+     }
+    }
+   },
+   "required": [
+    "row"
+   ]
+  },
+  "Service": {
+   "type": "block",
+   "properties": {
+    "kind": {
+     "type": "text",
+     "read_only": true
+    },
+    "fullPath": {
+     "type": "text",
+     "read_only": true
+    },
+    "generation": {
+     "type": "integer",
+     "read_only": true
+    },
+    "selfLink": {
+     "type": "url",
+     "read_only": true
+    },
+    "variables": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Variable"
+     }
+    },
+    "lists": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "List"
+     }
+    },
+    "tables": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Table"
+     }
+    },
+    "name": {
+     "type": "text"
+    },
+    "partition": {
+     "type": "text",
+     "link": {
+      "by": [
+       "path"
+      ],
+      "kinds": [
+       "auth/partition"
+      ]
+     },
+     "default": "Common"
+    },
+    "description": {
+     "type": "text"
+    },
+    "template": {
+     "type": "text",
+     "link": {
+      "by": [
+       "path"
+      ],
+      "kinds": [
+       "sys/application/template"
+      ],
+      "words": [
+       "none"
+      ]
+     }
+    },
+    "executeAction": {
+     "type": "word",
+     "words": [
+      "definition"
+     ]
+    },
+    "strictUpdates": {
+     "type": "word",
+     "words": [
+      "enabled",
+      "disabled"
+     ],
+     "closed": true,
+     "default": "enabled"
+    },
+    "deviceGroup": {
+     "type": "text",
+     "link": {
+      "by": [
+       "path"
+      ],
+      "kinds": [
+       "cm/device-group"
+      ],
+      "words": [
+       "default",
+       "non-default",
+       "none"
+      ]
+     },
+     "default": "default"
+    },
+    "trafficGroup": {
+     "type": "text",
+     "link": {
+      "by": [
+       "path"
+      ],
+      "kinds": [
+       "cm/traffic-group"
+      ],
+      "words": [
+       "default",
+       "non-default",
+       "none"
+      ]
+     },
+     "default": "default"
+    },
+    "inheritedDevicegroup": {
+     "type": "word",
+     "words": [
+      "true",
+      "false"
+     ],
+     "closed": true,
+     "read_only": true
+    },
+    "inheritedTrafficGroup": {
+     "type": "word",
+     "words": [
+      "true",
+      "false"
+     ],
+     "closed": true,
+     "read_only": true
+    },
+    "templateModified": {
+     "type": "word",
+     "words": [
+      "yes",
+      "no"
+     ],
+     "closed": true,
+     "default": "no",
+     "read_only": true
+    },
+    "templatePrerequisiteErrors": {
+     "type": "text",
+     "secret": true,
+     "read_only": true
+    },
+    "metadata": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Metadata"
+     }
+    }
+   },
+   "required": [
+    "name",
+    "template"
+   ]
+  },
+  "Table": {
+   "type": "block",
+   "properties": {
+    "name": {
+     "type": "text"
+    },
+    "columnNames": {
+     "type": "list",
+     "of": {
+      "type": "text"
+     }
+    },
+    "encryptedColumns": {
+     "type": "list",
+     "of": {
+      "type": "text",
+      "link": {
+       "within": "columnNames[]"
+      }
+     }
+    },
+    "rows": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Row"
+     }
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "Template": {
+   "type": "block",
+   "properties": {
+    "kind": {
+     "type": "text",
+     "read_only": true
+    },
+    "fullPath": {
+     "type": "text",
+     "read_only": true
+    },
+    "generation": {
+     "type": "integer",
+     "read_only": true
+    },
+    "selfLink": {
+     "type": "url",
+     "read_only": true
+    },
+    "name": {
+     "type": "text"
+    },
+    "partition": {
+     "type": "text",
+     "link": {
+      "by": [
+       "path"
+      ],
+      "kinds": [
+       "auth/partition"
+      ]
+     },
+     "default": "Common"
+    },
+    "description": {
+     "type": "text"
+    },
+    "requiresModules": {
+     "type": "list",
+     "of": {
+      "type": "text",
+      "link": {
+       "by": [
+        "path"
+       ],
+       "kinds": [
+        "sys/provision"
+       ]
+      }
+     }
+    },
+    "requiresBigipVersionMin": {
+     "type": "text"
+    },
+    "requiresBigipVersionMax": {
+     "type": "text"
+    },
+    "prerequisiteErrors": {
+     "type": "text",
+     "read_only": true
+    },
+    "ignoreVerification": {
+     "type": "word",
+     "words": [
+      "true",
+      "false"
+     ],
+     "closed": true,
+     "default": "false"
+    },
+    "signingKey": {
+     "type": "text",
+     "link": {
+      "by": [
+       "path"
+      ],
+      "kinds": [
+       "sys/file/ssl-key"
+      ]
+     }
+    },
+    "publicCert": {
+     "type": "text",
+     "link": {
+      "by": [
+       "path"
+      ],
+      "kinds": [
+       "sys/file/ssl-cert"
+      ]
+     }
+    },
+    "signingAction": {
+     "type": "word",
+     "default": "none"
+    },
+    "tmplChecksum": {
+     "type": "text"
+    },
+    "tmplSignature": {
+     "type": "text"
+    },
+    "totalSigningStatus": {
+     "type": "word",
+     "words": [
+      "init",
+      "not-all-signed",
+      "one-cert-signed"
+     ],
+     "read_only": true
+    },
+    "verificationStatus": {
+     "type": "word",
+     "words": [
+      "none",
+      "signature-verified"
+     ],
+     "read_only": true
+    },
+    "actions": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Action"
+     }
+    },
+    "actionsReference": {
+     "type": "block",
+     "class": "Actions"
+    },
+    "metadata": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Metadata"
+     }
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "Variable": {
+   "type": "block",
+   "properties": {
+    "name": {
+     "type": "text"
+    },
+    "value": {
+     "type": "text",
+     "secret": true
+    },
+    "encrypted": {
+     "type": "word",
+     "words": [
+      "yes",
+      "no"
+     ],
+     "closed": true,
+     "default": "no"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ }
+}

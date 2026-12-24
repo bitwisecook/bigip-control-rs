@@ -8,12 +8,30 @@ use std::collections::BTreeSet;
 use bigip_application::document::{Finding, Level, Link, Rule, Schema, Target};
 use serde_json::{Value, json};
 
+fn read(text: &str) -> Schema {
+    Schema::parse(text).unwrap()
+}
+
 fn as3() -> Schema {
-    Schema::parse(include_str!("../../../catalogue/documents/as3.json")).unwrap()
+    read(include_str!("../../../catalogue/documents/as3.json"))
 }
 
 fn fast() -> Schema {
-    Schema::parse(include_str!("../../../catalogue/documents/fast.json")).unwrap()
+    read(include_str!("../../../catalogue/documents/fast.json"))
+}
+
+fn iapps() -> Schema {
+    read(include_str!("../../../catalogue/documents/iapps.json"))
+}
+
+fn iapps_lx() -> Schema {
+    read(include_str!("../../../catalogue/documents/iapps-lx.json"))
+}
+
+fn declarative_api() -> Schema {
+    read(include_str!(
+        "../../../catalogue/documents/declarative-api.json"
+    ))
 }
 
 /// A small engine with names in place of pointers, as DO has.
@@ -311,6 +329,9 @@ fn each_class_that_the_types_name_is_there() {
         include_str!("../../../catalogue/documents/as3.json"),
         include_str!("../../../catalogue/documents/as3-settings.json"),
         include_str!("../../../catalogue/documents/fast.json"),
+        include_str!("../../../catalogue/documents/iapps.json"),
+        include_str!("../../../catalogue/documents/iapps-lx.json"),
+        include_str!("../../../catalogue/documents/declarative-api.json"),
     ] {
         let schema = Schema::parse(text).unwrap();
         let (mut used, mut words) = (BTreeSet::new(), Default::default());
@@ -356,7 +377,102 @@ fn the_name_of_a_template_selects_its_parameters() {
 }
 
 #[test]
+fn a_classic_iapp_has_a_template_and_encrypted_columns() {
+    let schema = iapps();
+    let parameters = json!({
+        "variables": [{"name": "web__port", "value": "443", "encrypted": "no"}],
+        "lists": [{"name": "web__rules", "value": ["/Common/one"]}],
+        "tables": [{"name": "web__members", "columnNames": ["addr", "key"],
+                    "encryptedColumns": ["key"], "rows": [{"row": ["192.0.2.21", 80]}]}],
+    });
+    assert_eq!(shown(&schema.check(&parameters)), Vec::<String>::new());
+    let mut service = parameters;
+    service["name"] = json!("web");
+    service["template"] = json!("/Common/f5.http");
+    service["trafficGroup"] = json!("default");
+    assert_eq!(shown(&schema.check(&service)), Vec::<String>::new());
+    let links = schema.links(&service);
+    assert_eq!(link(&links, "/trafficGroup"), &Target::Word);
+    let template = Target::Device {
+        path: "/Common/f5.http".into(),
+        kinds: vec!["sys/application/template".into()],
+    };
+    assert_eq!(link(&links, "/template"), &template);
+    let column = Target::Document {
+        path: "/tables/0/columnNames/1".into(),
+        class: None,
+        expected: true,
+    };
+    assert_eq!(link(&links, "/encryptedColumns/0"), &column);
+}
+
+#[test]
+fn an_input_of_an_iapps_lx_block_has_the_type_that_it_names() {
+    let block = |kind: &str, value: Value| {
+        let base = "https://localhost/mgmt/shared/iapp/blocks/a9f2603e-ef64-3556-9074-744bf0d79738";
+        json!({"name": "web", "state": "UNBOUND", "baseReference": {"link": base},
+               "inputProperties": [{"id": "one", "type": kind, "value": value}]})
+    };
+    let schema = iapps_lx();
+    for (kind, value) in [
+        ("STRING", json!("x")),
+        ("NUMBER", json!(80.0)),
+        ("BOOLEAN", json!(true)),
+        ("JSON", json!([{"ip": "192.0.2.71", "port": 80}])),
+        (
+            "REFERENCE",
+            json!({"link": "https://localhost/mgmt/tm/ltm/pool"}),
+        ),
+        (
+            "PROPERTIES",
+            json!([{"id": "two", "type": "STRING", "value": "x"}]),
+        ),
+    ] {
+        assert_eq!(
+            shown(&schema.check(&block(kind, value))),
+            Vec::<String>::new(),
+            "{kind}"
+        );
+    }
+    let wrong = block("NUMBER", json!("80"));
+    assert_eq!(
+        shown(&schema.check(&wrong)),
+        ["/inputProperties/0/value: expected number"]
+    );
+    let links = schema.links(&wrong);
+    let Target::Device { kinds, .. } = link(&links, "/baseReference/link") else {
+        panic!("a template is on the device");
+    };
+    assert_eq!(kinds, &["sys/iapps-lx-block"]);
+}
+
+#[test]
+fn a_resource_of_the_declarative_api_has_a_native_kind() {
+    let document = json!({"name": "shop", "partition": "Common", "resources": [
+        {"kind": "tm:ltm:pool", "properties": {"name": "web", "minActiveMembers": 1}},
+        {"kind": "tm:ltm:profile:http", "properties": {"name": "web"}},
+    ]});
+    let schema = declarative_api();
+    assert_eq!(schema.check(&document), []);
+    let natives = schema.natives(&document);
+    let found: Vec<_> = natives
+        .iter()
+        .map(|one| (one.path.as_str(), one.kind.as_str()))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("/resources/0/properties", "ltm/pool"),
+            ("/resources/1/properties", "ltm/profile/http"),
+        ]
+    );
+}
+
+#[test]
 fn the_open_gaps_are_known() {
+    assert_eq!(iapps().untyped(), Vec::<String>::new());
+    assert_eq!(iapps_lx().untyped(), ["Property.value"]);
+    assert_eq!(declarative_api().untyped(), Vec::<String>::new());
     assert_eq!(
         as3().untyped(),
         [
@@ -381,6 +497,41 @@ fn the_open_gaps_are_known() {
             "Template.defaultParameters.*",
             "Template.definitions.*",
             "Template.httpForward.*",
+        ]
+    );
+}
+
+#[test]
+fn an_outline_gives_the_class_and_the_variant_of_each_block() {
+    let outline = as3().outline(&shop());
+    let class = |path: &str| {
+        let found = outline.iter().find(|block| block.path == path);
+        found.map(|block| block.class.as_str())
+    };
+    assert_eq!(class(""), Some("ADC"));
+    assert_eq!(class("/shop"), Some("Tenant"));
+    assert_eq!(class("/shop/web"), Some("Application:https"));
+    assert_eq!(class("/shop/web/serviceMain"), Some("Service_HTTPS"));
+    assert_eq!(class("/shop/web/check"), Some("Monitor:http"));
+    assert_eq!(class("/shop/web/backend/monitors/1"), None);
+
+    let document = json!({"class": "Device", "Common": {
+        "class": "Tenant",
+        "self": {"class": "SelfIp", "address": "192.0.2.1", "peers": [{"name": "a"}]},
+        "other": {"class": "Later"},
+    }});
+    let outline = names().outline(&document);
+    let classes: Vec<_> = outline
+        .iter()
+        .map(|one| (one.path.as_str(), one.class.as_str()))
+        .collect();
+    assert_eq!(
+        classes,
+        [
+            ("", "Device"),
+            ("/Common", "Tenant"),
+            ("/Common/self", "SelfIp"),
+            ("/Common/self/peers/0", "SelfIp.peers"),
         ]
     );
 }

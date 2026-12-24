@@ -95,8 +95,14 @@ impl Schema {
     /// the document, and none of them has a value of the document.
     #[must_use]
     pub fn check(&self, document: &Value) -> Vec<Finding> {
+        self.check_as(&self.root, document)
+    }
+
+    /// The same for a document of another type, such as [`Schema::root_of`].
+    #[must_use]
+    pub fn check_as(&self, root: &Shape, document: &Value) -> Vec<Finding> {
         let mut found = Vec::new();
-        self.value(&self.root, document, "", &mut found);
+        self.value(root, document, "", &mut found);
         found
     }
 
@@ -134,6 +140,8 @@ impl Schema {
                     }));
                 }
             }
+            // The catalogue of the native kinds has the types of these properties.
+            (Type::Block, Value::Object(_)) if shape.native.is_some() => {}
             (Type::Block, Value::Object(map)) => self.block(shape, map, path, found),
             (Type::Map, Value::Object(map)) => {
                 for (name, value) in map {
@@ -288,7 +296,8 @@ impl Schema {
 
 /// The type of a property, by its name or its older name. The type of a variant
 /// goes before the one of the block, except when it has no form.
-pub(super) fn property<'a>(blocks: &[&'a Shape], name: &str) -> Option<&'a Shape> {
+#[must_use]
+pub fn property<'a>(blocks: &[&'a Shape], name: &str) -> Option<&'a Shape> {
     let known = blocks.iter().rev().filter_map(|block| {
         let old = block.aliases.iter().find(|(_, old)| *old == name);
         block.properties.get(old.map_or(name, |(new, _)| new))

@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -166,10 +166,10 @@ read_kind! {
     /// ilx/plugin/extensions.
     ///
     /// Kind `ilx/plugin/extensions`. Access: read.
-    PluginExtensions, "ilx/plugin/extensions", Read
+    PluginExtension, "ilx/plugin/extensions", Read
 }
 
-impl<'v> PluginExtensions<'v> {
+impl<'v> PluginExtension<'v> {
     /// allowed-route-domains.
     ///
     /// # Errors

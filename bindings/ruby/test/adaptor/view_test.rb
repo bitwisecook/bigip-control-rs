@@ -14,10 +14,10 @@ class ViewTest < AdaptorCase
     assert_equal pool, device.key("ltm/pool", POOL)
     assert pool.frozen?
 
-    view = device.load(keys: [pool])
+    view = device.load(pool)
     assert_equal 1, view.size
     assert_kind_of Enumerable, view
-    observed = view.get(pool)
+    observed = view.observation(pool)
     assert_equal [:present, "rest"], [observed.presence, observed.source]
     assert observed.frozen? && observed.fields.frozen?
     mode = observed.field("load-balancing-mode")
@@ -30,8 +30,12 @@ class ViewTest < AdaptorCase
     assert_equal :list, members.type
     assert_equal [WEB1, WEB2], members.value
     assert members.value.frozen?
-    assert_equal [pool], view.map(&:key)
-    assert_raises(KeyError) { view.fetch(device.key("ltm/pool", "/P/other")) }
+    assert_equal [pool], view.map(&:ref)
+    assert_equal view.first, view[pool]
+    assert_instance_of BigIP::Model::Ltm::Pool, view.first
+    # The load read only one object, so the view cannot tell if another one exists.
+    unread = assert_raises(BigIP::NotLoadedError) { view.fetch(device.key("ltm/pool", "/P/other")) }
+    assert_kind_of KeyError, unread
 
     empty = assert_raises(BigIP::InvalidError) { device.load }
     assert_kind_of ArgumentError, empty
@@ -39,6 +43,6 @@ class ViewTest < AdaptorCase
     assert_equal ["invalid", "bigip.c.argument"], [empty.error_class, empty.code]
     refute empty.retryable?
     assert_raises(BigIP::Error) { device.key("ltm/no-such-kind", "/P/x") }
-    assert_raises(TypeError) { device.load(keys: ["ltm/pool"]) }
+    assert_raises(TypeError) { device.load(42) }
   end
 end

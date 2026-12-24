@@ -1,3 +1,4 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
 import java.io.IOException;
@@ -15,9 +16,15 @@ import io.github.bitwisecook.bigip.secret.SecretMap;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 import io.github.bitwisecook.bigip.secret.SecretValue;
 
-/** Checks that an agent can supply the secrets of a plan. */
+/**
+ * Makes sure that an agent can supply the secrets of a plan. The program reads a map of secrets and a
+ * manifest. It does not connect to a device, and it never shows the value of a secret.
+ */
 public class BigipSecrets {
-    // Reads a secret that another program, such as Vault Agent, writes to a file.
+    /**
+     * Reads a secret that another program, such as Vault Agent, writes to a file. An empty result means
+     * that this source does not have the secret. The array of a secret does not stay in memory.
+     */
     private static Optional<SecretValue> mountedFile(SecretLookup lookup) throws IOException {
         var path = Path.of(lookup.settings().get("directory"), lookup.location());
         if (!Files.isRegularFile(path)) return Optional.empty();
@@ -28,6 +35,7 @@ public class BigipSecrets {
         return Optional.of(SecretValue.of(secret));
     }
 
+    /** Returns the size of a secret, or the reason why the agent refused it. */
     private static String answer(SecretAgent agent, String application, SecretToken token) {
         try (var value = agent.get(application, token)) {
             return value.reveal().length + " bytes";
@@ -42,9 +50,13 @@ public class BigipSecrets {
             System.exit(2);
         }
         try {
+            // The map tells where each secret is, and which application can use it. Give the agent a
+            // resolver for each kind of source in the map.
             var map = SecretMap.parse(Files.readString(Path.of(args[0])));
             var agent = new SecretAgent(map, Map.of("file", BigipSecrets::mountedFile));
+            // Read which secrets the manifest needs on each device. The manifest has only their names.
             var secrets = Estate.secrets(Path.of(args[1]));
+            // Ask the agent for each secret, with the permissions of the application.
             secrets.authorities().forEach((authority, tokens) -> {
                 for (var token : tokens) {
                     System.out.println(authority + " " + token + " " + answer(agent, secrets.application(), token));

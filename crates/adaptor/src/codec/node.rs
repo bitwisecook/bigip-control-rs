@@ -42,6 +42,7 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     let autopopulate = || {
         field(2, Form::Text)
             .keywords(&["disabled", "enabled"])
+            .closed()
             .omitted("disabled")
             .fixed()
     };
@@ -59,6 +60,7 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
             .field(
                 field(1, Form::Text)
                     .keywords(&["ipv4", "ipv6", "all"])
+                    .closed()
                     .omitted("ipv4")
                     .fixed(),
             )

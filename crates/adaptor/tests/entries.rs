@@ -436,6 +436,47 @@ fn the_records_of_a_data_group_are_entries() {
     );
 }
 
+/// Over REST, BIG-IP 21.1.0.4 removes a quotation mark from the data of a record
+/// if there is no backslash before it. It takes the name of a record as it is.
+/// A REST change sends the whole list.
+#[test]
+fn a_quotation_mark_in_a_record_stays_on_each_carrier() {
+    let device = "ltm data-group internal /P/d {\n    records {\n        \"\\\"one\\\" a\" {\n            data \"a \\\"b\\\" c\"\n        }\n    }\n    type string\n}\n";
+    let group = owner("ltm/data-group/internal", "/P/d");
+    let record = |name: &str| group.clone().part("ltm/data-group/internal/records", name);
+    let change = |name: &str| {
+        let edits = [add(record(name), &[("data", "say \"hi\" \\d".into())])];
+        let baselines = baselines_of(device, &edits);
+        let plan = plan(&baselines, &edits);
+        assert_eq!(plan.blockers, []);
+        ChangeSet {
+            baselines: baselines.into_values().collect(),
+            operations: plan.operations,
+        }
+    };
+    let added = change("the \"two\"");
+    let part = added.baselines[0].parts.values().next().unwrap();
+    assert_eq!(part.field("data").value(), Some(&"a \"b\" c".into()));
+
+    let rest = bigip_adaptor::codec::rest::units(&added).unwrap();
+    let [Step::Rest { body, .. }] = rest[0].steps.as_slice() else {
+        panic!("{:?}", rest[0].steps)
+    };
+    let written = serde_json::json!([
+        {"name": "\"one\" a", "data": "a \\\"b\\\" c"},
+        {"name": "the \"two\"", "data": "say \\\"hi\\\" \\d"},
+    ]);
+    assert_eq!(body["records"], written);
+    let tmsh = units(&added).unwrap();
+    let Step::Tmsh { command } = &tmsh[0].steps[0] else {
+        panic!("{:?}", tmsh[0].steps)
+    };
+    assert!(
+        command.ends_with("add { \"the \\\"two\\\"\" { data \"say \\\"hi\\\" \\d\" } }"),
+        "{command}"
+    );
+}
+
 /// tmsh in the folder `/` writes a name without the first slash, and a port as
 /// the name of its service (LAB-81).
 #[test]

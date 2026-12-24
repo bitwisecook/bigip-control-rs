@@ -34,7 +34,10 @@ of the body.
 
 The examples below that connect to a device use the small package
 [connect](../examples/connect/connect.go). It makes a driver from the environment, and
-loads an object.
+loads objects.
+
+The package [objects](reference/adaptor/objects.md) has a Go type for each kind, with
+typed fields and links. Start with it for a program that reads or changes a device.
 
 [API and driver coverage](../../coverage.md) · [Preview and rehearse an estate](estate-deployment.md)
 
@@ -62,12 +65,14 @@ import (
 )
 
 func main() {
+	// Read a monitor rule in the syntax of tmsh. This step does not connect to a device.
 	policy, err := model.ParseMonitorPolicy(context.Background(), bigip.Client{}, "/Common/tcp")
 	if err != nil {
-	    log.Fatal(err)
+		log.Fatal(err)
 	}
-	result := policy
-	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
+
+	// Show the parts of the rule as JSON.
+	if err := json.NewEncoder(os.Stdout).Encode(policy); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -84,6 +89,7 @@ returns `*APIError`.
 - [tmsh commands and topics](../../../reference/go/tmsh/index.html)
 - [Managed BIG-IP objects](../../../reference/go/objects/index.html)
 - [Front door: adaptor, device, view and transaction](reference/adaptor/native.md)
+- [Objects: types for each kind](reference/adaptor/objects.md)
 - [Adaptor and drivers](reference/adaptor/index.md)
 - [Estate previews and transactions](reference/estate/index.md)
 - [Application releases](reference/application/index.md)
@@ -227,12 +233,18 @@ one reads Vault with the `github.com/hashicorp/vault/api` module:
 ```go
 type VaultSecretResolver struct{ KV *vault.KVv2 }
 
+// Resolve gets one secret. The library calls it just before it writes to the device.
 func (resolver VaultSecretResolver) Resolve(ctx context.Context, lookup secret.SecretLookup) ([]byte, error) {
+	// The location has the path in Vault and the name of the field, such as shop/probe#password.
 	path, field, _ := strings.Cut(lookup.Location, "#")
-	version, err := strconv.Atoi(cmp.Or(lookup.Version, "0")) // 0 is the latest version
+
+	// Version 0 is the latest version.
+	version, err := strconv.Atoi(cmp.Or(lookup.Version, "0"))
 	if err != nil {
 		return nil, err
 	}
+
+	// Tell the library that the secret does not exist. Another error is a failed read.
 	stored, err := resolver.KV.GetVersion(ctx, path, version)
 	if errors.Is(err, vault.ErrSecretNotFound) {
 		return nil, secret.ErrSecretNotFound
@@ -246,6 +258,7 @@ func (resolver VaultSecretResolver) Resolve(ctx context.Context, lookup secret.S
 	return []byte(text), nil
 }
 
+// Give the resolver to the adaptor.
 providers.Secrets = VaultSecretResolver{client.KVv2("kv")}
 ```
 
@@ -312,16 +325,16 @@ issued by a private CA. From `bindings/go/examples`, run
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 `bindings/go/examples`, run `go run ./adaptor/pool-members /Common/backend` with the
-full path of your pool. Each member is a `Part` of the pool, and
-`Part.PoolMemberEndpoint` gives its address and its port. If the driver cannot
-resolve the address of a member, the address is not valid.
+full path of your pool. `LTMPool.Members` gives the members, and
+`LTMPoolMember.Endpoint` gives the address and the port of one. If the driver cannot
+resolve the address of a member, `Endpoint` returns an error.
 
 Use `--with-monitor` to print the monitor policy and the revision of the same
 load.
 
 <!-- example: source bindings/go/examples/adaptor/pool-members/main.go -->
 
-[Go API reference](../../../go-api/adaptor/native/Observation.html#Parts)
+[Go API reference](../../../go-api/objects/LTMPool.html#Members)
 
 ## Read TCP monitor timing
 
@@ -336,7 +349,7 @@ REST and tmsh drivers read TCP monitors only.
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 `bindings/go/examples`, run `go run ./adaptor/virtual-configuration /Common/frontend`.
-The result contains the listener, the optional pool and the iRules in order,
+The result contains the destination, the optional pool and the iRules in order,
 with one revision. If the driver does not establish all the fields, the program
 stops with an error. An empty iRule list and an absent pool are valid results.
 
@@ -348,7 +361,8 @@ To read through tmsh with the same HTTPS account, run
 ## Follow linked objects and plan changes
 
 Each object has links to the objects that it uses, and `UsedBy` gives the
-objects that use it. `View.Model` gives these objects for a loaded view. A
+objects that use it. The [typed objects](reference/adaptor/objects.md) have these links for
+each kind. `View.Model` gives the objects of a loaded view for a `Draft`. A
 `Draft` contains changes to a view, and `Preview` puts them in a safe order. A
 draft does not write to a device.
 

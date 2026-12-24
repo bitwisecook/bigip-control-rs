@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,8 @@ import java.util.Optional;
  *
  * <p>Kind <code>ltm/clientssl/ocsp-stapling-responses</code>. Access: read.
  */
-public final class ClientsslOcspStaplingResponses extends TypedObject {
+public final class ClientsslOcspStaplingResponses extends TypedObject
+        implements Named<ClientsslOcspStaplingResponses> {
     /** The kind. */
     public static final String KIND = "ltm/clientssl/ocsp-stapling-responses";
 
@@ -26,30 +27,22 @@ public final class ClientsslOcspStaplingResponses extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClientsslOcspStaplingResponses(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ClientsslOcspStaplingResponses> allIn(View view) {
-        return all(view, KIND, ClientsslOcspStaplingResponses::new);
+    public ClientsslOcspStaplingResponses(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * clientssl-profile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> clientsslProfile() {
         return readText("clientssl-profile");
@@ -58,8 +51,9 @@ public final class ClientsslOcspStaplingResponses extends TypedObject {
     /**
      * virtual.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> virtual() {
         return readText("virtual");

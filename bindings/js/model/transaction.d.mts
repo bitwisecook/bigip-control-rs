@@ -27,7 +27,7 @@ export class TransactionObject extends $kinds.KindObject<
  *
  * Kind `transaction/commands`. Access: refer.
  */
-export class Commands extends $kinds.KindObject<
+export class Command extends $kinds.KindObject<
   "transaction/commands"
 > {
   static readonly KIND: "transaction/commands";

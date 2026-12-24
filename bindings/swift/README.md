@@ -63,25 +63,38 @@ depend on the binding by path.
 import BigipAdaptor
 import BigipDriver
 import BigipErrors
+import BigipModel
 import BigipTransport
 
-let https = try Connection.https("bigip.example:443", account: "admin")   // no I/O, no password
-let providers = Providers.inMemory.credentials { authority, account in try await vault.password(authority, account) }
-let adaptor = try await Adaptor.open(["east-a": try RestDriver(https)], providers: providers)
-let device = try adaptor.device("east-a")                 // no I/O
-let pool = try device.key(kind: "ltm/pool", path: "/P/checkout")
-let view = try await device.load(keys: [pool])
-let ratio = view[pool]?.part("/P/web1:8443")?.field("ratio")?.value?.integer
+// Connect to the device with HTTPS. The connection does not contain the password.
+let https = try Connection.https("bigip.example:443", account: "admin")
 
-let tx = try device.transaction(requestID: "change-1")    // no I/O
-try tx.set(pool, ["members", "/P/web1:8443", "ratio"], to: 5)
+// This function gives the password when the library must log in.
+let providers = Providers.inMemory.credentials { authority, account in
+    try await vault.password(authority, account)
+}
+let adaptor = try await Adaptor.open(["east-a": try RestDriver(https)], providers: providers)
+let device = try adaptor.device("east-a")
+
+// Read one pool. After this step, the view and its objects do no I/O.
+let view = try await device.load(Ltm.Pool.named("/P/checkout"))
+let pool = try view.object(Ltm.Pool.self, named: "/P/checkout")
+print(try pool.members["/P/web1:8443"]?.ratio ?? 1)
+
+// Change the ratio of one member. The edit does not send the change.
+let tx = try device.transaction(requestID: "change-1")
+try tx.edit(pool) { $0.members["web1:8443"].ratio = 5 }
+
 do {
+    // Send the change, and then set the old value again.
     let outcome = try await tx.commit()
     _ = try await outcome.revert()
 } catch BigipError.inDoubt(let detail) {
+    // The library does not know if the device made the change. Do not send it again.
     print("keep the run \(detail.run ?? "")")
 } catch is CancellationError {
-    _ = try await tx.run?.outcome()                       // the run continued
+    // Only the wait stopped. Wait for the result again.
+    _ = try await tx.run?.outcome()
 }
 ```
 
@@ -91,7 +104,8 @@ device:
 
 ```sh
 cd bindings/swift/Examples/Consumer
-swift run
+swift run Consumer
+swift run CertificatePath ../../../../fixtures/tls-path/backup.ucs /Shop/checkout
 ```
 
 ## API
@@ -99,7 +113,7 @@ swift run
 | Type | Contents |
 | --- | --- |
 | `Adaptor` | `open(_:providers:) async throws`, with one driver or a list of drivers for each authority, `device(_:)`, `run(_:) async throws`, `recover() async throws` |
-| `Device` | `authority`, `key(kind:path:)`, `load(kind:keys:follow:whole:) async throws`, `statistics(_:kind:) async throws`, `transaction(requestID:owner:)`, `restore(_:)`. Ownership: `adopt(_:owner:managed:actor:approval:expected:)`, `claims(_:)`, `relinquish(_:owner:actor:approval:)`, all `async throws`. |
+| `Device` | `authority`, `load(_:follow:whole:partial:)` with structs or names, `load(kinds:keys:follow:whole:partial:)`, `identity()`, `access()`, all `async throws`, `key(kind:path:)`, `statistics(_:kind:) async throws`, `transaction(requestID:owner:)`, `restore(_:)`. Ownership: `adopt(_:owner:managed:actor:approval:expected:)`, `claims(_:)`, `relinquish(_:owner:actor:approval:)`, all `async throws`. |
 | `Key` | `kind`, `name`, `parent`, `part(kind:name:)`, which gives the key of a part, such as a member of a pool, for `add` and `delete`. No I/O. |
 | `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `activation(_:_:)`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
 | `Prepared` | `run`, `preview`, `commit()`, `stop()`, both `async throws`. Commit or stop uses it up. |
@@ -130,9 +144,15 @@ swift run
 ## Adopt objects for an owner
 
 ```swift
-let review = try await device.load(keys: [key])
-let claims = try await device.adopt([key], owner: "shop", managed: ["members"],
+// Read the object and examine it before you make the claim.
+let web = Ltm.Pool.named("/Common/web")
+let review = try await device.load(web)
+
+// Claim the members of the pool. The call fails if the pool changed after the read.
+let claims = try await device.adopt([web.ref], owner: "shop", managed: ["members"],
                                     actor: "ops", approval: "CHG-1", expected: review)
+
+// Use the same owner for each later change.
 let tx = try device.transaction(owner: "shop")
 ```
 
@@ -147,47 +167,110 @@ let tx = try device.transaction(owner: "shop")
   `relinquish` ends the claims and leaves the objects in place. An object
   without a claim gives `bigip.ownership.none`.
 
-## Typed objects
+## Objects and links
 
-The library `BigipModel` has the generated structs of each kind of the
-catalogue, with one namespace for each module, such as `Ltm`.
-[`Kinds.swift`](Sources/BigipModel/Kinds.swift) has the rules.
+The library `BigipModel` has a struct for each kind of object, with one namespace for each
+module, such as `Ltm.Virtual` and `Sys.FileSslCert`. Each field is a property with the type of
+its value, and each link is a property that gives the other object. Only `device.load` reads.
+
+The program
+[`CertificatePath`](Examples/Consumer/Sources/CertificatePath/main.swift) goes from a virtual
+server to the certificate and the key of its client SSL profiles. This is its main part:
 
 ```swift
-import BigipAdaptor
-import BigipModel
+// Load the virtual servers and all the objects on the two paths.
+let view = try await device.load(
+    Ltm.Virtual.self, follow: ["profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"])
+let server = try view.object(Ltm.Virtual.self, named: "/Shop/checkout")
 
-let key = try device.key(kind: Ltm.Pool.kind, path: "/P/checkout")
-let view = try await device.load(keys: [key])
-let pool = try Ltm.Pool(view[key]!)
-let mode = try pool.loadBalancingMode                    // String?
-let ratio = try pool.members["/P/web1:8443"]?.ratio      // Int64?
+// Use only the client SSL profiles, because they hold the certificates for clients.
+for profile in try server.profiles.objects(Ltm.ProfileClientSsl.self) {
+    for entry in try profile.certKeyChain {
+        // A nil shows that the profile does not have a certificate or a key.
+        guard let certificate = try entry.cert, let key = try entry.key else { continue }
 
-let tx = try device.transaction()
-let edit = try Ltm.PoolEdit(tx, key)
-try edit.set(descriptionValue: "checkout")
-try edit.members["/P/web1:8443"].set(ratio: 5)
-try edit.clearDescription()
+        // Compare the public key of the certificate with the public key of the key.
+        print(try certificate.serialNumber ?? "-", try certificate.matches(key))
+    }
+}
 ```
 
-- Reads and edits do no I/O, so they are sync. Only the load and the commit
-  wait.
-- `init` throws `BigipError.invalid` for an observation or a key of another
-  kind.
-- A field is `nil` when it is not set or is null. A field that the load did
-  not read throws `BigipError.notLoaded`, with the code
-  `bigip.view.not-loaded`. An absent value never looks empty.
-- A link is its name, and an address or an endpoint is its text. A field of
-  parts is a dictionary from each name to the struct of the part.
-- An edit has a `set(field:)` and a `clear` function for each field that a
-  program can change. A field that the device sets has neither.
-- The namespaces `Transaction` and `Task` have the names of other types. Write
-  `BigipAdaptor.Transaction` or `Swift.Task` in a file that imports both.
+| Call | Result |
+| --- | --- |
+| `view.object(Ltm.Virtual.self, named:)` | The object of a name. `BigipError.notFound` if the device does not have it |
+| `view.find(Ltm.Virtual.self, named:)` | The same, or nil if the device does not have it |
+| `view.all(Ltm.Virtual.self)` | Each object of a kind. An empty array is a proof that the device has none |
+| `view.object(key)` | The object of a key of any kind, as `any BigipObject` |
+| `Ltm.Virtual.named(_:)` | The name of an object. It needs no view, and the object does not have to exist |
 
-[The test](Tests/BigipModelTests/KindsTests.swift) uses the pool and its
-members with the fixture device. After a change of the catalogue,
-`bigip-control-generate swift bindings/swift/Sources/BigipModel` writes the
-sources again.
+The paths of `follow` have the catalogue names of the fields. A followed link reads every object
+of the target's kind.
+
+### Values
+
+| Value on the BIG-IP | Swift type |
+| --- | --- |
+| Text | `String?` |
+| Integer | `Int?` |
+| `enabled` or `disabled`, `yes` or `no` | `Bool?` |
+| One word of a list | An enum of the struct, such as `Ltm.Pool.ServiceDownAction`. `unrecognised` has a word of a later version |
+| An integer or a word, such as `indefinite` | `NumberOrWord?`, which also takes literals |
+| Date and time | `Date?` |
+| Address, address with port, network | `Address?`, `Endpoint?` and `IPNetwork?`, each with its route domain |
+| Monitor rule | `MonitorRule?` |
+
+A nil always means that the field is not set on the device. When the view does not have the
+value, the property throws, such as `BigipError.notLoaded` for a field that the load did not
+read. The enum case for the word `none` is `none_`, because `none` is also the nil of Swift.
+
+### Links and parts
+
+- `server.defaultPool` follows the link, and `server.defaultPoolLink` is the link itself. It has
+  the `name` of the target, `isLoaded` and `error`.
+- A field with many links is a `Links`, a collection of `Link`. `objects()` follows them all, and
+  `objects(Ltm.ProfileClientSsl.self)` follows only the links to one kind. `names` gives only the
+  names.
+- The parts of an object, such as the members of a pool, are a collection. `pool.members[name]`
+  gives one part, and `parent` gives the object of a part. `server.profilesEntries` gives the
+  profiles with their settings.
+- `certificate.usedBy` gives the objects with a link to the certificate. If `isComplete` is false,
+  the load did not read every kind that can have such a link.
+- Each object is a `BigipObject`. `switch object { case let pool as Ltm.Pool: … }` selects a kind.
+
+### Changes
+
+```swift
+try tx.edit(pool) { pool in
+    // Set some fields. The compiler makes sure that each value has the correct type.
+    pool.description = "checkout"
+    pool.serviceDownAction = .reset
+
+    // Give one field its default.
+    pool.slowRampTime = nil
+
+    // Change one member, and remove one. A name without a partition is in the partition of
+    // the pool.
+    pool.members["web1:80"].ratio = 5
+    pool.members.remove("web2:80")
+}
+
+// Set the pool of a virtual server. A name is sufficient, and an object is also correct.
+try tx.edit(server) { $0.defaultPool = Ltm.Pool.named("/Common/web") }
+
+// Create a pool, and delete one.
+try tx.add(Ltm.Pool.named("/Common/new")) { $0.description = "new" }
+try tx.delete(Ltm.Pool.named("/Common/old"))
+```
+
+- An edit holds only changes. A property that the block did not set gives nil: read the values
+  from the object.
+- If the block throws, or a value is not correct for its field, the draft does not change.
+- A field that the device sets has no property in an edit. A secret field takes a `SecretToken`.
+
+The tests [`LinksTests`](Tests/BigipModelTests/LinksTests.swift) and
+[`KindsTests`](Tests/BigipModelTests/KindsTests.swift) show each call. After a change of the
+catalogue, `bigip-control-generate swift bindings/swift/Sources/BigipModel` writes the sources
+again. Do not edit them.
 
 ## Calls and cancellation
 

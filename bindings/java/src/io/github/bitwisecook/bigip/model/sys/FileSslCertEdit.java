@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.sys;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 import java.util.List;
 
@@ -24,11 +23,10 @@ public final class FileSslCertEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public FileSslCertEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public FileSslCertEdit(Draft tx, Named<FileSslCert> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -45,280 +43,422 @@ public final class FileSslCertEdit extends Edit {
     /**
      * Sets: Cache path.
      *
-     * @param value the value. Null is refused: call <code>clearCachePath</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCachePath(String value) {
-        change("cache-path", value, "clearCachePath");
+    public FileSslCertEdit setCachePath(String value) {
+        change("cache-path", value);
+        return this;
     }
 
-    /** Clears <code>cache-path</code>: the field takes its default. */
-    public void clearCachePath() {
+    /**
+     * Clears <code>cache-path</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearCachePath() {
         clearField("cache-path");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public FileSslCertEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: cert-validation-options. Default: <code>0</code>.
      *
-     * @param value the value. Null is refused: call <code>clearCertValidationOptions</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCertValidationOptions(String value) {
-        change("cert-validation-options", value, "clearCertValidationOptions");
+    public FileSslCertEdit setCertValidationOptions(String value) {
+        change("cert-validation-options", value);
+        return this;
     }
 
-    /** Clears <code>cert-validation-options</code>: the field takes its default. */
-    public void clearCertValidationOptions() {
+    /**
+     * Clears <code>cert-validation-options</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearCertValidationOptions() {
         clearField("cert-validation-options");
+        return this;
     }
 
     /**
      * Sets: checksum.
      *
-     * @param value the value. Null is refused: call <code>clearChecksum</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setChecksum(String value) {
-        change("checksum", value, "clearChecksum");
+    public FileSslCertEdit setChecksum(String value) {
+        change("checksum", value);
+        return this;
     }
 
-    /** Clears <code>checksum</code>: the field takes its default. */
-    public void clearChecksum() {
+    /**
+     * Clears <code>checksum</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearChecksum() {
         clearField("checksum");
+        return this;
     }
 
     /**
      * Sets: create-time.
      *
-     * @param value the value. Null is refused: call <code>clearCreateTime</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCreateTime(String value) {
-        change("create-time", value, "clearCreateTime");
+    public FileSslCertEdit setCreateTime(String value) {
+        change("create-time", value);
+        return this;
     }
 
-    /** Clears <code>create-time</code>: the field takes its default. */
-    public void clearCreateTime() {
+    /**
+     * Clears <code>create-time</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearCreateTime() {
         clearField("create-time");
+        return this;
     }
 
     /**
      * Sets: created-by.
      *
-     * @param value the value. Null is refused: call <code>clearCreatedBy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCreatedBy(String value) {
-        change("created-by", value, "clearCreatedBy");
+    public FileSslCertEdit setCreatedBy(String value) {
+        change("created-by", value);
+        return this;
     }
 
-    /** Clears <code>created-by</code>: the field takes its default. */
-    public void clearCreatedBy() {
+    /**
+     * Clears <code>created-by</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearCreatedBy() {
         clearField("created-by");
+        return this;
     }
 
     /**
      * Sets: email.
      *
-     * @param value the value. Null is refused: call <code>clearEmail</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEmail(String value) {
-        change("email", value, "clearEmail");
+    public FileSslCertEdit setEmail(String value) {
+        change("email", value);
+        return this;
     }
 
-    /** Clears <code>email</code>: the field takes its default. */
-    public void clearEmail() {
+    /**
+     * Clears <code>email</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearEmail() {
         clearField("email");
+        return this;
     }
 
     /**
      * Sets: expiration-string.
      *
-     * @param value the value. Null is refused: call <code>clearExpirationString</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setExpirationString(String value) {
-        change("expiration-string", value, "clearExpirationString");
+    public FileSslCertEdit setExpirationString(String value) {
+        change("expiration-string", value);
+        return this;
     }
 
-    /** Clears <code>expiration-string</code>: the field takes its default. */
-    public void clearExpirationString() {
+    /**
+     * Clears <code>expiration-string</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearExpirationString() {
         clearField("expiration-string");
+        return this;
     }
 
     /**
      * Sets: is-bundle. Default: <code>false</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIsBundle</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIsBundle(String value) {
-        change("is-bundle", value, "clearIsBundle");
+    public FileSslCertEdit setIsBundle(String value) {
+        change("is-bundle", value);
+        return this;
     }
 
-    /** Clears <code>is-bundle</code>: the field takes its default. */
-    public void clearIsBundle() {
+    /**
+     * Clears <code>is-bundle</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearIsBundle() {
         clearField("is-bundle");
+        return this;
     }
 
     /**
      * Sets: is-dynamic. Default: <code>false</code>.
      *
-     * @param value the value. Null is refused: call <code>clearIsDynamic</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIsDynamic(String value) {
-        change("is-dynamic", value, "clearIsDynamic");
+    public FileSslCertEdit setIsDynamic(String value) {
+        change("is-dynamic", value);
+        return this;
     }
 
-    /** Clears <code>is-dynamic</code>: the field takes its default. */
-    public void clearIsDynamic() {
+    /**
+     * Clears <code>is-dynamic</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearIsDynamic() {
         clearField("is-dynamic");
+        return this;
     }
 
     /**
      * Sets: issuer-cert.
      *
-     * @param value the value. Null is refused: call <code>clearIssuerCert</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIssuerCert(String value) {
-        change("issuer-cert", value, "clearIssuerCert");
+    public FileSslCertEdit setIssuerCert(String value) {
+        change("issuer-cert", value);
+        return this;
     }
 
-    /** Clears <code>issuer-cert</code>: the field takes its default. */
-    public void clearIssuerCert() {
+    /**
+     * Clears <code>issuer-cert</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearIssuerCert() {
         clearField("issuer-cert");
+        return this;
     }
 
     /**
      * Sets: last-update-time.
      *
-     * @param value the value. Null is refused: call <code>clearLastUpdateTime</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLastUpdateTime(String value) {
-        change("last-update-time", value, "clearLastUpdateTime");
+    public FileSslCertEdit setLastUpdateTime(String value) {
+        change("last-update-time", value);
+        return this;
     }
 
-    /** Clears <code>last-update-time</code>: the field takes its default. */
-    public void clearLastUpdateTime() {
+    /**
+     * Clears <code>last-update-time</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearLastUpdateTime() {
         clearField("last-update-time");
+        return this;
     }
 
     /**
      * Sets: mode. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMode(long value) {
-        change("mode", Value.of(value));
+    public FileSslCertEdit setMode(long value) {
+        change("mode", value);
+        return this;
     }
 
-    /** Clears <code>mode</code>: the field takes its default. */
-    public void clearMode() {
+    /**
+     * Clears <code>mode</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearMode() {
         clearField("mode");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public FileSslCertEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: revision. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setRevision(long value) {
-        change("revision", Value.of(value));
+    public FileSslCertEdit setRevision(long value) {
+        change("revision", value);
+        return this;
     }
 
-    /** Clears <code>revision</code>: the field takes its default. */
-    public void clearRevision() {
+    /**
+     * Clears <code>revision</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearRevision() {
         clearField("revision");
+        return this;
     }
 
     /**
      * Sets: size.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSize(long value) {
-        change("size", Value.of(value));
+    public FileSslCertEdit setSize(long value) {
+        change("size", value);
+        return this;
     }
 
-    /** Clears <code>size</code>: the field takes its default. */
-    public void clearSize() {
+    /**
+     * Clears <code>size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearSize() {
         clearField("size");
+        return this;
     }
 
     /**
      * Sets: source-path.
      *
-     * @param value the value. Null is refused: call <code>clearSourcePath</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSourcePath(String value) {
-        change("source-path", value, "clearSourcePath");
+    public FileSslCertEdit setSourcePath(String value) {
+        change("source-path", value);
+        return this;
     }
 
-    /** Clears <code>source-path</code>: the field takes its default. */
-    public void clearSourcePath() {
+    /**
+     * Clears <code>source-path</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearSourcePath() {
         clearField("source-path");
+        return this;
     }
 
     /**
      * Sets: updated-by.
      *
-     * @param value the value. Null is refused: call <code>clearUpdatedBy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setUpdatedBy(String value) {
-        change("updated-by", value, "clearUpdatedBy");
+    public FileSslCertEdit setUpdatedBy(String value) {
+        change("updated-by", value);
+        return this;
     }
 
-    /** Clears <code>updated-by</code>: the field takes its default. */
-    public void clearUpdatedBy() {
+    /**
+     * Clears <code>updated-by</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearUpdatedBy() {
         clearField("updated-by");
+        return this;
     }
 
     /**
      * Sets: version.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setVersion(long value) {
-        change("version", Value.of(value));
+    public FileSslCertEdit setVersion(long value) {
+        change("version", value);
+        return this;
     }
 
-    /** Clears <code>version</code>: the field takes its default. */
-    public void clearVersion() {
+    /**
+     * Clears <code>version</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearVersion() {
         clearField("version");
+        return this;
     }
 
     /**
      * Sets: cert-validators.
      *
-     * @param value the value. Null is refused: call <code>clearCertValidators</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCertValidators(List<String> value) {
-        change("cert-validators", value, "clearCertValidators");
+    public FileSslCertEdit setCertValidators(
+            List<? extends Named<io.github.bitwisecook.bigip.model.ltm.ProfileOcspStaplingParams>>
+                    value) {
+        change("cert-validators", value);
+        return this;
     }
 
-    /** Clears <code>cert-validators</code>: the field takes its default. */
-    public void clearCertValidators() {
+    /**
+     * Clears <code>cert-validators</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FileSslCertEdit clearCertValidators() {
         clearField("cert-validators");
+        return this;
     }
 }

@@ -9,6 +9,7 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -140,7 +141,7 @@ class Preference(Object):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @property
-    def prompt(self) -> str | None:
+    def prompt(self) -> tuple[str, ...] | None:
         """prompt."""
     @property
     def show_aliases(self) -> str | None:
@@ -170,12 +171,22 @@ class Preference(Object):
     def warn(self) -> str | None:
         """warn. Default: ``bell``."""
 
+class ScriptLinks(ObjectLinks):
+    """The state of each link of a ``cli/script``."""
+
+    @property
+    def signing_key(self) -> Link[_sys.FileSslKey]:
+        """signing-key."""
+
 class Script(Object):
     """tmsh script.
 
     Kind ``cli/script``. Access: manage.
     """
 
+    @property
+    def links(self) -> ScriptLinks:
+        """Each link of the object with its state."""
     @property
     def definition(self) -> str | None:
         """Definition."""
@@ -213,7 +224,7 @@ class Script(Object):
     def signing_action(self) -> str | None:
         """signing-action. Default: ``none``."""
     @property
-    def signing_key(self) -> str | None:
+    def signing_key(self) -> _sys.FileSslKey | None:
         """signing-key."""
     def _edit(self) -> ScriptEdit: ...
 
@@ -286,7 +297,9 @@ class ScriptEdit(Edit):
     def signing_key(self) -> str | None:
         """signing-key."""
     @signing_key.setter
-    def signing_key(self, value: str) -> None: ...
+    def signing_key(
+        self, value: _sys.FileSslKey | Key[_sys.FileSslKey] | str
+    ) -> None: ...
     def clear_signing_key(self) -> None: ...
 
 class TransactionObject(Object):
@@ -324,6 +337,7 @@ __all__ = [
     "Preference",
     "Script",
     "ScriptEdit",
+    "ScriptLinks",
     "TransactionObject",
     "Version",
 ]

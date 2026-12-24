@@ -87,6 +87,7 @@ The run says `committed`, and its inverse does not bring these values back.
 
 - **The call budget.** Each `Call` carries a deadline and a cancellation. A second try never goes past the deadline. The driver gives the remaining budget to each exchange.
 - **The policy.** A `RetryPolicy` sets the maximum attempts, the first delay, the factor, the maximum delay and the jitter. It also sets the classes that the driver can try again: by default, all except `once` and `replace`. A caller can make the policy stricter, never looser than the class.
+- **A limit of requests.** After a 429, a read waits as long as `Retry-After` says, or 1 s, 2 s, 4 s and then 8 s. It ends after 30 s of such waits, or at the deadline, and gives the 429. `RetryPolicy::limit_wait` sets the 30 s. These tries are not in the maximum attempts. A write never goes again after a 429, because no test shows that BIG-IP never acts on such a request.
 - **The device.** The [rate limiter](api/operations.md) gives one budget for each device, tenant and site. After a number of failures in sequence, the driver marks the session `unavailable` for a time, and calls fail at once with that problem.
 - **Reconnection.** The transport opens a new connection and the driver logs in with the same account, so a REST transaction stays reachable. A tmsh session loses its folder and its open transaction. The driver sends its first lines again, such as `cd`, and starts the transaction again only if `submit` was not sent.
 - **A new incarnation.** When the device restarted, its revision incarnation changes. The adaptor reads the views again before a write.
@@ -151,7 +152,7 @@ Every error has the same fields in every language, with the names in the style o
 | `run` | The handle of the run, when a wait stopped after admission |
 | `device` | The authority, the name of the address, the build and the account |
 | `source` | The layer, the driver and the transport |
-| `native` | The HTTP status, the message ID, the native kind and the redacted native text. For people and tests only. |
+| `native` | The HTTP status, the message ID, the native kind and the redacted native text. For people and tests only. `os_error` is the POSIX name of the network error of this host, such as `ECONNREFUSED`, and is there only when the transport had one. |
 | `attempts` | The number of tries, and for each try its time, class and delivery |
 | `attempt` | For `InDoubtError`: an opaque reference to the attempt. Its text, for a person only, names the native transaction or task. The receipt stays in the journal. |
 | `audit` | For `InDoubtError` and `IntegrityError`: the [audit](layers.md#audit-after-recovery) of the readback, with the three values of each field |

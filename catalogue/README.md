@@ -13,6 +13,10 @@ change which routes are available and the shapes of the fields.
 - `ltm-virtual-fields.toml` explains each row in the public property table of
   the virtual server. It also identifies the rows where the vendor does not
   specify the semantics.
+- `documents/do.json` has the type of each property of a Declarative Onboarding
+  document. `tools/collect-document-schema.py` writes it from the schema that F5
+  publishes, and from `documents/do.toml`, which has the reviewed links, units
+  and secrets.
 - `v21-routes.json` lists the iControl REST routes. The Rust build changes it
   into a compact index.
 - `tmm-opcodes.json` names the iRule bytecode instructions. It is a table of
@@ -20,6 +24,8 @@ change which routes are available and the shapes of the fields.
 - `capabilities.toml` is the capability part: the operations that have
   evidence of a live write.
 - `ltm-adaptor.toml` adds reviewed facts of the adaptor to the LTM pack.
+- `lists.toml` names the fields that hold a list of words, such as the content
+  types that a profile compresses.
 - `statistics.toml` is the tmstat part. For each kind with statistics, it
   gives the rows: the REST route, the tmsh command and the tmctl table, with
   the key columns that join a row to an object. For each statistic, it gives
@@ -48,6 +54,13 @@ change which routes are available and the shapes of the fields.
   bigip-adaptor fail on a record that does not resolve. The public catalogue
   has no such record yet, as each one needs a scan or a capture of the pages
   of a device.
+- `types/` has one pack for each module, with the types and links that the
+  REST replies of a device in the lab prove. `tools/collect-lab-types.py` writes
+  them. A type there is for reading, and permits no write. A field with
+  `unstated = "unread"` has no known default, so a configuration text that does
+  not state it does not prove its value. A `member` record has a property in a
+  nested block, such as `ltm/profile/http#explicit-proxy/tunnel-name`. Nothing
+  reads the `member` records yet.
 - `catalogue.toml` lists the inputs of the compiler, with the origin and the
   scope of each one.
 
@@ -88,10 +101,14 @@ checks a document and follows the links in it.
 | `fast.review.json` | The facts that this API leaves out | |
 | `do.json` | The Declarative Onboarding 1.47.0 schemas that F5 publishes | Apache-2.0 |
 | `do.toml` | The links, units and secrets of DO, reviewed by hand | |
+| `iapps.json` | The REST and tmsh references of F5 for the service and the template of an application | Facts only |
+| `iapps-lx.json` | The block reference of F5 for iApps LX, and our lab results | Facts only |
+| `declarative-api.json` | The quick start of F5 for the Declarative API | Facts only |
 
-A file names the address, the commit and the SHA-256 of its source. It has the
+The last three are written by hand, because F5 gives no schema for them. The
+others name the address, the commit and the SHA-256 of their source. A file has the
 names, types, words, limits, defaults and links, and no text of the source. To
-make a file again, get the source at that commit:
+make one of these again, get the source at that commit:
 
 ```
 python3 tools/import-document-schema.py as3-schema.json \

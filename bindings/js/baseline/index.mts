@@ -5,5 +5,6 @@
 
 export type {
   Baseline, BaselineDrafts, BootVolume, FirstContact, LicenseStatus, NetworkChange, NetworkService, NetworkSettings,
-  NetworkSettingsOf, ProvisionLevel, Readiness, ReadinessFlags, SoftwareImage, SoftwareInventory, SoftwareRelease,
+  NetworkSettingsOf, OnboardingEntry, OnboardingExtension, OnboardingPreview, OnboardingSideEffect, OnboardingTask,
+  ProvisionLevel, Readiness, ReadinessFlags, SoftwareImage, SoftwareInventory, SoftwareRelease,
 } from "./baseline.mjs";

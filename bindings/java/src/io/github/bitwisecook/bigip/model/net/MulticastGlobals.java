@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>net/multicast-globals</code>. Access: read.
  */
-public final class MulticastGlobals extends TypedObject {
+public final class MulticastGlobals extends TypedObject implements Named<MulticastGlobals> {
     /** The kind. */
     public static final String KIND = "net/multicast-globals";
 
@@ -27,30 +27,22 @@ public final class MulticastGlobals extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MulticastGlobals(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, MulticastGlobals> allIn(View view) {
-        return all(view, KIND, MulticastGlobals::new);
+    public MulticastGlobals(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * max-pending-packets. Default: <code>16</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxPendingPackets() {
         return readInteger("max-pending-packets");
@@ -59,8 +51,9 @@ public final class MulticastGlobals extends TypedObject {
     /**
      * max-pending-routes. Default: <code>256</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxPendingRoutes() {
         return readInteger("max-pending-routes");
@@ -69,8 +62,9 @@ public final class MulticastGlobals extends TypedObject {
     /**
      * rate-limit. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> rateLimit() {
         return readText("rate-limit");
@@ -79,8 +73,9 @@ public final class MulticastGlobals extends TypedObject {
     /**
      * route-lookup-timeout. Default: <code>2</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong routeLookupTimeout() {
         return readInteger("route-lookup-timeout");

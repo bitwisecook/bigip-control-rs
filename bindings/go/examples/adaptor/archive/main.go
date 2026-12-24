@@ -1,8 +1,13 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// Command archive reads a virtual server with its pool, monitors and iRules from
-// an archive.
+// Command archive shows a virtual server with its pool, its monitors and its iRules
+// from an archive.
+//
+// The program does not connect to a device, and it changes nothing. The archive must have
+// the objects of the example in one folder. The default folder is /Tenant/App.
+//
+//	go run ./adaptor/archive scf|ucs|qkview PATH [FOLDER]
 package main
 
 import (
@@ -10,34 +15,18 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"slices"
-	"strings"
 
 	"example.org/bigip-layers/connect"
-	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/objects"
 )
 
+// must ends the program with the error of a step. A longer program returns the error.
 func must[T any](result T, err error) T {
 	if err != nil {
 		log.Fatal(err)
 	}
 	return result
-}
-
-func text(object *native.Observation, field string) string {
-	return must(connect.Value(object, field)).String()
-}
-
-// answers shows the mode of a wide IP or a DNS pool, and the names of its pools
-// or members.
-func answers(object *native.Observation, mode string) {
-	fmt.Print(object.Key().Kind, " ", text(object, mode))
-	for _, part := range object.Parts() {
-		fmt.Print(" ", part.Observation.Key().Name)
-	}
-	fmt.Println()
 }
 
 func main() {
@@ -50,47 +39,84 @@ func main() {
 		folder = os.Args[3]
 	}
 	ctx := context.Background()
-	driver := native.ArchiveDriver{Connection: must(native.File(os.Args[2]))}.
-		WithOptions(native.ArchiveOptions{Format: os.Args[1]})
+
+	// Open the archive as a device. The steps after this one are the same for a live device.
+	file := must(native.File(os.Args[2]))
+	driver := native.ArchiveDriver{Connection: file}.WithOptions(native.ArchiveOptions{Format: os.Args[1]})
+
+	// Load the virtual servers. Follow the links to the pools, the monitors and the iRules.
+	// The steps after this one use the view, and do not read the archive.
 	view := must(connect.Load(ctx, driver, native.LoadOptions{
-		Kind: "ltm/virtual", Follow: []string{"default-pool.monitor", "rules"},
+		Kinds:  []string{objects.KindLTMVirtual},
+		Follow: []string{"default-pool.monitor", "rules"},
 	}))
-	virtual := must(connect.Get(view, native.Key{Kind: "ltm/virtual", Name: folder + "/checkout"}))
-	fmt.Println(text(virtual, "destination"))
-	pool := must(connect.Get(view, native.Key{Kind: "ltm/pool", Name: text(virtual, "default-pool")}))
-	fmt.Println(pool.Key().Name)
-	for _, name := range must(connect.Value(virtual, "rules")).Items() {
-		rule := must(connect.Get(view, native.Key{Kind: "ltm/rule", Name: name.String()}))
-		fmt.Println(rule.Key().Name)
-		fmt.Println(text(rule, "code"))
-	}
-	for _, member := range pool.Parts() {
-		fmt.Println(member.Name, text(member.Observation, "node"))
+	server := must(objects.Get[objects.LTMVirtual](view, folder+"/checkout"))
+	fmt.Println(must(server.Destination()))
+
+	// Follow the link to the default pool. A virtual server without a pool gives ErrNotSet.
+	pool := must(server.DefaultPool())
+	fmt.Println(pool.Name())
+
+	// Show each iRule and its code, in the order in which BIG-IP runs them.
+	for rule, err := range server.Rules().All() {
+		rule = must(rule, err)
+		fmt.Println(rule.Name())
+		fmt.Println(must(rule.Definition()))
 	}
 
-	policy := must(model.ParseMonitorPolicy(ctx, bigip.Client{}, text(pool, "monitor")))
-	fmt.Println(policy.Mode)
-	for _, monitor := range view.Observations() {
-		// A monitor name does not tell its kind.
-		kind, ok := strings.CutPrefix(monitor.Key().Kind, "ltm/monitor/")
-		if ok && slices.Contains(policy.Monitors, monitor.Key().Name) {
-			fmt.Println(kind, text(monitor, "interval"), text(monitor, "timeout"))
-		}
+	// Show the node of each member. The program did not load the nodes, so it uses only their names.
+	for name, member := range must(pool.Members()).All() {
+		fmt.Println(name, must(member.NodeLink().Name()))
 	}
 
-	wideIP := native.Key{Kind: "gtm/wideip/a", Name: folder + "/checkout.example.test"}
-	answers(must(connect.Object(ctx, driver, wideIP)), "pool-lb-mode")
-	for _, object := range must(connect.Load(ctx, driver, native.LoadOptions{Kind: "gtm/pool/a"})).Observations() {
-		if object.Key().Kind == "gtm/pool/a" {
-			answers(object, "load-balancing-mode")
-		}
-	}
+	showMonitors(pool)
+	showDNS(ctx, driver, folder)
 
-	// A QKView can leave data out. Then the field is unread.
-	omitted := must(connect.Get(view, native.Key{Kind: "ltm/virtual", Name: folder + "/without-rules"}))
-	if rules, ok := omitted.Field("rules"); ok && rules.State == native.Unset {
-		fmt.Println("no rules")
-	} else {
+	// A QKView can leave data out. Then the list of the iRules gives an error, and is not empty.
+	// The error tells the difference between no iRules and iRules that are not known.
+	server = must(objects.Get[objects.LTMVirtual](view, folder+"/without-rules"))
+	if rules, err := server.Rules().Names(); err != nil {
 		fmt.Println("rules are unread")
+	} else if len(rules) == 0 {
+		fmt.Println("no rules")
+	}
+}
+
+func showMonitors(pool objects.LTMPool) {
+	// The monitor rule tells how many monitors must succeed.
+	rule := must(pool.Monitor())
+	if minimum, ok := rule.Minimum(); ok {
+		fmt.Println("at_least", minimum)
+	} else {
+		fmt.Println("all_of")
+	}
+
+	// The rule also has a link to each monitor. A monitor can have one of many kinds, thus
+	// use a type switch. This example shows only the timing of TCP monitors.
+	for monitor, err := range rule.Monitors().All() {
+		switch monitor := must(monitor, err).(type) {
+		case objects.LTMMonitorTCP:
+			fmt.Println("tcp", must(monitor.Interval()), must(monitor.Timeout()))
+		}
+	}
+}
+
+func showDNS(ctx context.Context, driver native.Driver, folder string) {
+	// Load the DNS objects of the archive. A wide IP has pools, and a DNS pool has members.
+	view := must(connect.Load(ctx, driver, native.LoadOptions{
+		Kinds: []string{objects.KindGTMWideipA, objects.KindGTMPoolA},
+	}))
+	wideIP := must(objects.Get[objects.GTMWideipA](view, folder+"/checkout.example.test"))
+	fmt.Print(wideIP.Kind(), " ", must(wideIP.PoolLbMode()))
+	for name := range must(wideIP.Pools()).All() {
+		fmt.Print(" ", name)
+	}
+	fmt.Println()
+	for _, pool := range must(objects.All[objects.GTMPoolA](view)) {
+		fmt.Print(pool.Kind(), " ", must(pool.LoadBalancingMode()))
+		for name := range must(pool.Members()).All() {
+			fmt.Print(" ", name)
+		}
+		fmt.Println()
 	}
 }

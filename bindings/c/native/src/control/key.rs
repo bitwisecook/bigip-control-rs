@@ -5,7 +5,7 @@
 
 use std::ffi::{CString, c_char};
 
-use bigip_control::ObjectRef;
+use bigip_control::{ObjectRef, blocking::object_key};
 
 use crate::ffi::Out;
 
@@ -52,6 +52,25 @@ pub unsafe extern "C" fn bigip_device_key(
         // SAFETY: the caller promises readable strings.
         let (kind, path) = unsafe { (text_in(kind, "kind")?, text_in(path, "path")?) };
         Ok(KeyHandle::new(device.device.key(kind, path)?))
+    })
+}
+
+/// The key of an object without a device, such as for a load from an estate. No
+/// I/O.
+///
+/// # Safety
+/// The kind and the name are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_key_new(
+    kind: *const c_char,
+    name: *const c_char,
+    out: Out<'_, Option<Box<KeyHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises readable strings.
+        let (kind, name) = unsafe { (text_in(kind, "kind")?, text_in(name, "name")?) };
+        Ok(KeyHandle::new(object_key(kind, name)?))
     })
 }
 

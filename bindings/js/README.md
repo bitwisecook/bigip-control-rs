@@ -192,6 +192,74 @@ await tx.commit();
   `bigip-control-generate js bindings/js/model` writes the modules and
   their types.
 
+## Read an AS3, FAST or DO document
+
+Each engine has a module in `bigip-control/document`:
+
+| Module | Documents |
+|---|---|
+| `as3` | Declarations of AS3 |
+| `do` | Documents of Declarative Onboarding |
+| `fast` | Requests of FAST, with the parameters of the templates of F5 |
+| `iapps` | Classic iApps: the service with its parameters |
+| `iappsLx` | Blocks of iApps LX |
+| `declarativeApi` | Applications of the Declarative API. `properties` of a resource is JSON. |
+
+Each class of the engine is a class of the module, and each property has its type. No I/O.
+
+```js
+import { readFileSync } from "node:fs";
+import { DeviceLink } from "bigip-control/document";
+import * as as3 from "bigip-control/document/as3";
+
+// Read the declaration, as text or as a parsed value.
+const declaration = as3.parse(readFileSync("declaration.json", "utf8"));
+
+// Look at what does not follow the types.
+for (const { level, text } of declaration.findings) console.log(level, text);
+
+// Find each object of one class, in all tenants and applications.
+for (const service of declaration.all(as3.ServiceHttps)) {
+  // Follow a link to an object of the declaration, or to an object of the device.
+  const { pool } = service;
+  if (pool instanceof as3.Pool) console.log(pool.node.path, pool.members?.length);
+  if (pool instanceof DeviceLink) console.log("on the device:", pool.path);
+}
+```
+
+| In the document | The property in JavaScript |
+|---|---|
+| A block | An object of its class. A word such as `monitorType` selects the class: `MonitorHttp` extends `Monitor`. |
+| A link | The object of the document, a `DeviceLink`, or a word such as `none` |
+| Text, a number or a flag | `string`, `number` or `boolean`. DO also takes text for a number or a flag, and a pointer to another value. The property gives the value itself. |
+| A time | `Date` |
+| A list, and a map | A frozen array, and a read-only `Map` |
+| Objects with free names | `objects`, such as `tenant.objects.get("web")` or `tenant.objects.of(as3.Application)` |
+| Values with free names | `entries` |
+
+- A property has the same name as in the document.
+- **A property that is not there gives its default, or `null`.** `object.node.has("label")` tells
+  if the document gives it.
+- **A read of a value of a wrong type throws** an `InvalidError`, and a read of a link to nothing
+  throws a `NotFoundError`. The parse itself throws only if the text is not JSON.
+- `node` has the place of an object: `path`, `name`, `parent`, `json` and `usedBy`, which has each
+  link to the object.
+- `link.find(view)` gives the object of a `DeviceLink` in a view that you loaded, as a class of the
+  model. If the load did not read it, this throws a `NotLoadedError`.
+- A `DeviceLink` has the `path` of the object. If the document gives a REST address, `address`
+  has it too.
+- `parse(document, Class)` reads one object that is not in a whole document, such as
+  `as3.parse(json, as3.Pool)` or a reply: `fast.parse(json, fast.Task)`.
+- An object with a class that the types do not have is an `UnknownObject`. Its `node.json` has the
+  properties.
+- A document cannot change. Edit a copy of the JSON and parse it again. The new `findings` check
+  the edit.
+- `console.log` and the errors show no secret. `JSON.stringify` gives the complete document with
+  its secrets, because a program sends it.
+- If the block of a link has a property beside the path, the class has it too. An example is
+  `tagDataGroupIsExternal`.
+- `bigip-control-generate js-documents bindings/js/document` writes the modules and their types.
+
 ## Open an adaptor
 
 The front door is `Adaptor.open`. Open an adaptor, get a device, load a view and
@@ -361,12 +429,46 @@ const outcome = earlier ? await earlier.outcome() : await tx.commit();
   sent it.
 - A run can stay in doubt: `earlier.outcome()` then rejects with an
   `InDoubtError` each time. This can occur if the answer to a change of an iApp
-  service or an iApps LX block was lost. No call ends such a run yet. Until then, each
-  change of that device through the same journal is refused with
-  `bigip.lock.held`. The run is never sent again.
+  service or an iApps LX block was lost. Each change of that device through the
+  same journal is then refused with `bigip.lock.held`, until a person
+  [ends the run](#end-a-run-in-doubt).
   `(await run.status()).cause` gives the same error without a throw.
 - `adaptor.runForRequest(id)` is for a tool that has only the ID. It gives the
   run or null, and compares nothing.
+
+### End a run in doubt
+
+BIG-IP does not show who made an iApp service or an iApps LX block. If the
+answer to such a change was lost, no later read settles the run. A person reads
+what the device has, and decides:
+
+```js
+// Find the run, and read what the device has now. This changes nothing.
+const run = await adaptor.runForRequest("create-shop");
+if (!run) throw new Error("the journal has no such run");
+const review = await run.review();
+console.log(review.target.name, review.present, review.closeAfter);
+
+// A person looks at the device, and waits until review.closeAfter. Then end the run, with the reason.
+const status = await run.close(review, { actor: "engineer", reason: "the service is there" });
+
+// The state stays "in-doubt", because the result of the change is still not known.
+console.log(status.state, status.closed?.at);
+```
+
+- `close` changes nothing on the device. It reads the device again, and rejects
+  with `bigip.preview.changed` if it shows something else than the review.
+- Before `closeAfter`, the device can still work on the request, and `close`
+  rejects with `bigip.lock.held`. For an iApp service, the time comes from the limit
+  `max-script-run-time` of `sys scriptd` on the device, so the account must be
+  able to read it.
+- The run no longer holds the device, and is never sent again. `outcome()` still
+  rejects with an `InDoubtError`.
+- An object that the run made has no owner. Use `device.adopt` before you change
+  or retire it. For an iApps LX block, `review.present` has each block with the
+  same name and template, and another program can have made one of them.
+- To close from another process, keep `review.digest` and give `{ digest }`.
+- Any other run is refused with `bigip.run.not-closable`. Call its `outcome()`.
 
 ### Set up a device
 
@@ -396,6 +498,9 @@ await draft.commit();
 | `firstContact(token)` | Whether a password is `active`, `expired` or `unconfirmed` |
 | `network("dns")` and `network("ntp")` | The management lists. It needs tmsh. |
 | `software()` | The images and the boot volumes. It needs tmsh. |
+| `onboardingExtension()` | The version of Declarative Onboarding, and the schemas that it takes |
+| `onboardingPreview(document)` | What a deployment of the document would change |
+| `onboardingTask(id)` | Whether a task is `running`, `succeeded`, `failed` or `unknown` |
 
 | Method | Draft |
 |---|---|
@@ -410,6 +515,42 @@ await draft.commit();
   session that sent it, and the program then finds the run in the journal with
   [`findRun`](#continue-after-a-crash).
 - A list that `setNetwork` does not get stays as it is.
+
+### Preview Declarative Onboarding
+
+Declarative Onboarding also changes what the document does not name. If the
+document names one VLAN, the extension removes the other VLANs of `/Common`.
+Read the preview before you deploy:
+
+```js
+// Read the JSON text that you want to deploy.
+const document = await readFile("onboarding.json", "utf8");
+
+// Make sure that the device has the extension. Without it, this read rejects with a NotFoundError.
+const { baseline } = device;
+const extension = await baseline.onboardingExtension();
+console.log(`Declarative Onboarding ${extension.version}`);
+
+// Ask what the document would change. This read changes nothing.
+const preview = await baseline.onboardingPreview(document);
+
+// Show each change outside the document, for example "remove VLAN /Common/old".
+for (const effect of preview.sideEffects) console.log(effect.text);
+if (!preview.sideEffectsKnown) console.log("Other changes are possible.");
+
+// Correct the document if the device does not have one of its database variables.
+if (preview.unknownVariables.length > 0) throw new Error(`unknown: ${preview.unknownVariables.join(", ")}`);
+```
+
+- The preview has the names of entries and properties, and never a value. The
+  name of an SNMP community is a secret, so the preview hides it.
+- The preview is not complete. An empty `sideEffects` does not prove that
+  nothing else changes.
+- `previous` is the last document that the extension deployed, and `observed`
+  is what it reads now. If the extension refuses to read the device, `observed`
+  has the state `refused` with the reasons.
+- `onboardingTask` takes the ID that the extension gave to a program that sent
+  a document. For a change from `onboard`, use the outcome of its run.
 
 ### Deploy a workload
 
@@ -480,7 +621,8 @@ a `RangeError`, and `instanceof InvalidError` matches it too. `PartialError` is
 also an `AggregateError`. Each error has the read-only fields `code`, `class`,
 `retry`, `retryAfterMs`, `delivery`, `operation`, `target`, `device`, `source`,
 `native` and `attempts`. A `RefusedError` also has `step`. `cause` has the
-error of the layer below. `retryable()` and `isRetryable(error)` are the one
+error of the layer below. For a network error of this host, that is an `Error` with the
+usual `code` of Node.js, such as `ECONNREFUSED`. `retryable()` and `isRetryable(error)` are the one
 retry question. An `InDoubtError` is never retryable: keep `error.run.id`, and
 do not send again. `console.log(error)` shows the `code`, and
 `JSON.stringify(error)` gives the fields, without a cause that is not an error of
@@ -516,7 +658,7 @@ exchange failed, its error is the `cause`. The sync entry has the same operation
 folder with the name of the layer. In the package, import a layer by its
 subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
 `driver`, `model`, `adaptor`, `baseline`, `workload`, `application`, `estate`,
-`secret`, `profile`, `sync` and `protocol`. Each module of the catalogue has a subpath of the model, such as
+`secret`, `profile`, `document`, `sync` and `protocol`. Each module of the catalogue has a subpath of the model, such as
 `bigip-control/model/ltm`: see
 [Typed classes for each kind](#typed-classes-for-each-kind). The examples and the tests are
 in folders with the same names.
@@ -558,6 +700,13 @@ Run `node bindings/js/examples/model/endpoint.mjs`. To use an address from your
 configuration, pass a BIG-IP endpoint as the first argument.
 
 <!-- example: source bindings/js/examples/model/endpoint.mjs -->
+
+## Read an AS3 declaration
+
+Run `node bindings/js/examples/document/as3.mjs`. To read your own declaration, pass its file
+as the first argument.
+
+<!-- example: source bindings/js/examples/document/as3.mjs -->
 
 ## Read a pool monitor policy
 

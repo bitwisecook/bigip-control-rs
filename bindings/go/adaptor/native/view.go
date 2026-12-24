@@ -12,6 +12,7 @@ import "C"
 
 import (
 	"net/netip"
+	"unsafe"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
@@ -68,6 +69,7 @@ func observation(source *C.bigip_observation) *Observation {
 	made := &Observation{
 		key:    goKey(key),
 		source: goText(C.bigip_observation_source(source)),
+		lent:   unsafe.Pointer(source),
 	}
 	switch C.bigip_observation_presence(source) {
 	case 1:
@@ -99,8 +101,3 @@ func observation(source *C.bigip_observation) *Observation {
 	}
 	return made
 }
-
-// libraryView is the view of the library that a [View] keeps.
-type libraryView struct{ h *handle }
-
-func (view *libraryView) release() { view.h.close() }

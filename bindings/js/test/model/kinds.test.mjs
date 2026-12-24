@@ -6,7 +6,9 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   Adaptor, ArchiveDriver, Connection, Endpoint, FixtureDevice, NotLoadedError, RestDriver, SecretToken,
   UnsupportedError,
@@ -41,7 +43,7 @@ test("a class reads typed fields of an observation", async () => {
   assert.equal(checkout.description, null);
   assert.deepEqual([...checkout.members.keys()].sort(), [WEB1, WEB2]);
   const member = checkout.members.get(WEB1);
-  assert.ok(member instanceof ltm.PoolMembers);
+  assert.ok(member instanceof ltm.PoolMember);
   assert.equal(member.ratio, 2);
   assert.equal(member.parent, checkout);
   assert.equal(checkout.members.get(WEB2).ratio, 3);
@@ -72,7 +74,7 @@ test("classes have getters, no proxies and no dynamic properties", async () => {
   assert.throws(() => { checkout.loadBalancingMode = "ratio-member"; }, TypeError);
   assert.throws(() => { checkout.noSuchField = 1; }, TypeError);
   assert.ok(Object.isFrozen(checkout));
-  for (const Class of [ltm.Pool, ltm.PoolMembers]) {
+  for (const Class of [ltm.Pool, ltm.PoolMember]) {
     assert.equal(typeof Object.getOwnPropertyDescriptor(Class.prototype, "description")?.get, "function", Class.name);
   }
   assert.equal(ltm.Pool.name, "Pool");
@@ -157,6 +159,28 @@ test("a field that the device sets has no edit", async () => {
   assert.deepEqual([ltm.Pool.KIND, ltm.PoolEdit.KIND], ["ltm/pool", "ltm/pool"]);
   assert.equal(ltm.Pool.ACCESS, "manage");
   await adaptor.close();
+});
+
+test("a list of words is an array, and an empty list is not a field that is not set", async t => {
+  const folder = await mkdtemp(join(tmpdir(), "bigip-lists-"));
+  t.after(() => rm(folder, { recursive: true }));
+  const file = join(folder, "lists.scf");
+  await writeFile(file, `ltm profile http /Common/one { encrypt-cookies { b a } }
+ltm profile http /Common/two { encrypt-cookies { b } }
+ltm profile http /Common/three { encrypt-cookies none }
+ltm profile http /Common/four { defaults-from /Common/http }
+ltm message-routing diameter profile session /Common/s { array-acct-application-id { 3 4 } }
+`);
+  const adaptor = await Adaptor.open({ backup: new ArchiveDriver(Connection.file(file), { format: "scf" }) });
+  t.after(() => adaptor.close());
+  const device = adaptor.device("backup");
+  const view = await device.load({ kind: "ltm/profile/http" });
+  const cookies = name => ltm.ProfileHttp.find(view, `/Common/${name}`).encryptCookies;
+  assert.deepEqual(["one", "two", "three", "four"].map(cookies), [["b", "a"], ["b"], [], null]);
+  assert.ok(Object.isFrozen(cookies("one")));
+  const sessions = await device.load({ kind: "ltm/message-routing/diameter/profile/session" });
+  const [session] = ltm.MessageRoutingDiameterProfileSession.allIn(sessions).values();
+  assert.deepEqual(session.arrayAcctApplicationId, [3, 4]);
 });
 
 test("a program goes from a virtual server to its certificate and key, and back", async () => {

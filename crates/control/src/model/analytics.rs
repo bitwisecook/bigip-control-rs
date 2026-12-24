@@ -15,7 +15,7 @@ use std::time::SystemTime;
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
 use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
@@ -4311,6 +4311,46 @@ impl<'v> GlobalSettings<'v> {
     pub fn use_offbox(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("use-offbox")
     }
+
+    /// enable-bigiq-configuration.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enable_bigiq_configuration(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("enable-bigiq-configuration")
+    }
+
+    /// offbox-protocol.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn offbox_protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("offbox-protocol")
+    }
+
+    /// offbox-tcp-port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn offbox_tcp_port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("offbox-tcp-port")
+    }
+
+    /// tenant-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tenant_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tenant-id")
+    }
+
+    /// trigger-configuration-update.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn trigger_configuration_update(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("trigger-configuration-update")
+    }
 }
 
 read_kind! {
@@ -6631,8 +6671,8 @@ impl<'v> PredefinedReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
     }
 
     /// module. Default: `asm`.

@@ -9,3 +9,60 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.apiprotection
+
+import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotection
+import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionBlackWhiteList
+import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionPath
+import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionRateLimitingConfig
+import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionRateLimitingKey
+import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionResponse
+import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionServer
+
+/** black-white-lists. */
+val ProfileApiprotection.blackWhiteLists: Map<String, ProfileApiprotectionBlackWhiteList>
+    get() = blackWhiteLists()
+
+/** create-security-policy. */
+val ProfileApiprotection.createSecurityPolicy: String?
+    get() = createSecurityPolicy().orElse(null)
+
+/** dns-mode. */
+val ProfileApiprotection.dnsMode: String?
+    get() = dnsMode().orElse(null)
+
+/** last-generated-path-id. */
+val ProfileApiprotection.lastGeneratedPathId: Long?
+    get() = lastGeneratedPathId().orNull()
+
+/** max-concurrent-subsessions. */
+val ProfileApiprotection.maxConcurrentSubsessions: Long?
+    get() = maxConcurrentSubsessions().orNull()
+
+/** paths. */
+val ProfileApiprotection.paths: Map<String, ProfileApiprotectionPath>
+    get() = paths()
+
+/** rate-limiting-configs. */
+val ProfileApiprotection.rateLimitingConfigs: Map<String, ProfileApiprotectionRateLimitingConfig>
+    get() = rateLimitingConfigs()
+
+/** rate-limiting-keys. */
+val ProfileApiprotection.rateLimitingKeys: Map<String, ProfileApiprotectionRateLimitingKey>
+    get() = rateLimitingKeys()
+
+/** responses. */
+val ProfileApiprotection.responses: Map<String, ProfileApiprotectionResponse>
+    get() = responses()
+
+/** security-policy-created. */
+val ProfileApiprotection.securityPolicyCreated: String?
+    get() = securityPolicyCreated().orElse(null)
+
+/** servers. */
+val ProfileApiprotection.servers: Map<String, ProfileApiprotectionServer>
+    get() = servers()
+
+/** use-pool. */
+val ProfileApiprotection.usePool: String?
+    get() = usePool().orElse(null)

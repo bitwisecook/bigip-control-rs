@@ -6,9 +6,10 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.MonitorRule;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/node</code> in a transaction. A setter sets a field, and a <code>
@@ -22,11 +23,10 @@ public final class NodeEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public NodeEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public NodeEdit(Draft tx, Named<Node> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,244 +43,359 @@ public final class NodeEdit extends Edit {
     /**
      * Sets: Address. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearAddress</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAddress(String value) {
-        change(
-                "address",
-                new Value.Address(
-                        java.util.Objects.requireNonNull(
-                                value, "address: null is not a value; call clearAddress")));
+    public NodeEdit setAddress(Address value) {
+        change("address", value);
+        return this;
     }
 
-    /** Clears <code>address</code>: the field takes its default. */
-    public void clearAddress() {
+    /**
+     * Clears <code>address</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearAddress() {
         clearField("address");
+        return this;
     }
 
     /**
      * Sets: Connection limit. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setConnectionLimit(long value) {
-        change("connection-limit", Value.of(value));
+    public NodeEdit setConnectionLimit(long value) {
+        change("connection-limit", value);
+        return this;
     }
 
-    /** Clears <code>connection-limit</code>: the field takes its default. */
-    public void clearConnectionLimit() {
+    /**
+     * Clears <code>connection-limit</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearConnectionLimit() {
         clearField("connection-limit");
+        return this;
     }
 
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public NodeEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Connection rate limit. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearRateLimit</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRateLimit(String value) {
-        change("rate-limit", value, "clearRateLimit");
+    public NodeEdit setRateLimit(String value) {
+        change("rate-limit", value);
+        return this;
     }
 
-    /** Clears <code>rate-limit</code>: the field takes its default. */
-    public void clearRateLimit() {
+    /**
+     * Clears <code>rate-limit</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearRateLimit() {
         clearField("rate-limit");
+        return this;
     }
 
     /**
      * Sets: Dynamic ratio. Default: <code>1</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDynamicRatio(long value) {
-        change("dynamic-ratio", Value.of(value));
+    public NodeEdit setDynamicRatio(long value) {
+        change("dynamic-ratio", value);
+        return this;
     }
 
-    /** Clears <code>dynamic-ratio</code>: the field takes its default. */
-    public void clearDynamicRatio() {
+    /**
+     * Clears <code>dynamic-ratio</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearDynamicRatio() {
         clearField("dynamic-ratio");
+        return this;
     }
 
     /**
      * Sets: Health monitors. Default: <code>default</code>.
      *
-     * @param value the value. Null is refused: call <code>clearMonitor</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setMonitor(String value) {
-        change("monitor", value, "clearMonitor");
+    public NodeEdit setMonitor(MonitorRule value) {
+        change("monitor", value);
+        return this;
     }
 
-    /** Clears <code>monitor</code>: the field takes its default. */
-    public void clearMonitor() {
+    /**
+     * Clears <code>monitor</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearMonitor() {
         clearField("monitor");
+        return this;
     }
 
     /**
      * Sets: Delay timeout. Default: <code>0</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setDelayTimeout(long value) {
-        change("delay-timeout", Value.of(value));
+    public NodeEdit setDelayTimeout(long value) {
+        change("delay-timeout", value);
+        return this;
     }
 
-    /** Clears <code>delay-timeout</code>: the field takes its default. */
-    public void clearDelayTimeout() {
+    /**
+     * Clears <code>delay-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearDelayTimeout() {
         clearField("delay-timeout");
+        return this;
     }
 
     /**
      * Sets: Ratio. Default: <code>1</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setRatio(long value) {
-        change("ratio", Value.of(value));
+    public NodeEdit setRatio(long value) {
+        change("ratio", value);
+        return this;
     }
 
-    /** Clears <code>ratio</code>: the field takes its default. */
-    public void clearRatio() {
+    /**
+     * Clears <code>ratio</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearRatio() {
         clearField("ratio");
+        return this;
     }
 
     /**
      * Sets: Log of monitor actions. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLogging</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLogging(String value) {
-        change("logging", value, "clearLogging");
+    public NodeEdit setLogging(boolean value) {
+        change("logging", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>logging</code>: the field takes its default. */
-    public void clearLogging() {
+    /**
+     * Clears <code>logging</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearLogging() {
         clearField("logging");
+        return this;
     }
 
     /**
      * Sets: Session. Default: <code>user-enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearSession</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSession(String value) {
-        change("session", value, "clearSession");
+    public NodeEdit setSession(String value) {
+        change("session", value);
+        return this;
     }
 
-    /** Clears <code>session</code>: the field takes its default. */
-    public void clearSession() {
+    /**
+     * Clears <code>session</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearSession() {
         clearField("session");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public NodeEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public NodeEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: fqdn. Default: <code>none</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearFqdn</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFqdn(String value) {
-        change("fqdn", value, "clearFqdn");
+    public NodeEdit setFqdn(String value) {
+        change("fqdn", value);
+        return this;
     }
 
-    /** Clears <code>fqdn</code>: the field takes its default. */
-    public void clearFqdn() {
+    /**
+     * Clears <code>fqdn</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearFqdn() {
         clearField("fqdn");
+        return this;
     }
 
     /**
      * Sets: fqdn-address-family. Default: <code>ipv4</code>. Only a replacement of the object
      * changes it.
      *
-     * @param value the value. Null is refused: call <code>clearFqdnAddressFamily</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFqdnAddressFamily(String value) {
-        change("fqdn-address-family", value, "clearFqdnAddressFamily");
+    public NodeEdit setFqdnAddressFamily(Node.FqdnAddressFamily value) {
+        change("fqdn-address-family", value);
+        return this;
     }
 
-    /** Clears <code>fqdn-address-family</code>: the field takes its default. */
-    public void clearFqdnAddressFamily() {
+    /**
+     * Clears <code>fqdn-address-family</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearFqdnAddressFamily() {
         clearField("fqdn-address-family");
+        return this;
     }
 
     /**
      * Sets: fqdn-autopopulate. Default: <code>disabled</code>. Only a replacement of the object
      * changes it.
      *
-     * @param value the value. Null is refused: call <code>clearFqdnAutopopulate</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFqdnAutopopulate(String value) {
-        change("fqdn-autopopulate", value, "clearFqdnAutopopulate");
+    public NodeEdit setFqdnAutopopulate(boolean value) {
+        change("fqdn-autopopulate", value ? "enabled" : "disabled");
+        return this;
     }
 
-    /** Clears <code>fqdn-autopopulate</code>: the field takes its default. */
-    public void clearFqdnAutopopulate() {
+    /**
+     * Clears <code>fqdn-autopopulate</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearFqdnAutopopulate() {
         clearField("fqdn-autopopulate");
+        return this;
     }
 
     /**
      * Sets: fqdn-down-interval. Default: <code>5</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setFqdnDownInterval(long value) {
-        change("fqdn-down-interval", Value.of(value));
+    public NodeEdit setFqdnDownInterval(long value) {
+        change("fqdn-down-interval", value);
+        return this;
     }
 
-    /** Clears <code>fqdn-down-interval</code>: the field takes its default. */
-    public void clearFqdnDownInterval() {
+    /**
+     * Clears <code>fqdn-down-interval</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearFqdnDownInterval() {
         clearField("fqdn-down-interval");
+        return this;
     }
 
     /**
      * Sets: fqdn-interval. Default: <code>3600</code>.
      *
-     * @param value the value. Null is refused: call <code>clearFqdnInterval</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setFqdnInterval(String value) {
-        change("fqdn-interval", value, "clearFqdnInterval");
+    public NodeEdit setFqdnInterval(String value) {
+        change("fqdn-interval", value);
+        return this;
     }
 
-    /** Clears <code>fqdn-interval</code>: the field takes its default. */
-    public void clearFqdnInterval() {
+    /**
+     * Clears <code>fqdn-interval</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public NodeEdit clearFqdnInterval() {
         clearField("fqdn-interval");
+        return this;
     }
 }

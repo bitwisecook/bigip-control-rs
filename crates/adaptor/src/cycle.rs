@@ -73,6 +73,9 @@ pub struct Cycle {
     pub members: Vec<Box<str>>,
     /// `kind.field` of a member that is outside the cycle.
     pub outside: Vec<Box<str>>,
+    /// The members that wait for nothing while no other member uses them, so
+    /// a create or a delete of one needs no apply of its own.
+    pub unused: Vec<Box<str>>,
     /// How the device keeps a stored change.
     pub stored: Stored,
     /// The apply.
@@ -116,6 +119,21 @@ impl Cycle {
         let Some(field) = field else { return true };
         let id = format!("{}.{field}", kind.path());
         !self.outside.iter().any(|outside| **outside == *id)
+    }
+
+    /// True when a unit has a change that waits for the apply. The device
+    /// refuses to delete a list that is in use, and a new one has no user yet:
+    /// the unit that adds or removes the user brings the apply.
+    fn waits(&self, unit: &Unit) -> bool {
+        use bigip_planner::Change;
+        unit.operations.is_empty()
+            || unit.operations.iter().any(|op| {
+                // An entry of a list is content, not the list.
+                let kind = &op.target.kind;
+                let whole = matches!(op.change, Change::Create(_) | Change::Delete);
+                let unused = whole && self.unused.iter().any(|one| **one == *kind.path());
+                !unused && self.inside(kind, op.field.as_deref())
+            })
     }
 
     /// The draft of an owner: the same name in the draft folder.
@@ -176,6 +194,7 @@ pub fn cycles() -> &'static [Cycle] {
                     owner: Kind::new(&record.id),
                     members: list("members"),
                     outside: list("outside"),
+                    unused: list("unused"),
                     stored,
                     apply,
                     idempotent: record.get("idempotent") != Some("no"),
@@ -402,11 +421,7 @@ pub fn arrange_with(
             out.push(unit);
             continue;
         };
-        let inside = unit.operations.is_empty()
-            || unit
-                .operations
-                .iter()
-                .any(|op| cycle.inside(&op.owner().kind, op.field.as_deref()));
+        let inside = cycle.waits(&unit);
         match cycle.apply {
             Apply::Publish => {
                 rules.write(&mut unit);
@@ -526,7 +541,7 @@ fn switches(
         if let Some(cycle) = cycle_of(&original.kind) {
             pending(baselines, cycle, original)?;
         }
-        if crate::codec::asm::is_waf(&original.kind) {
+        if crate::codec::asm::is_policy(&original.kind) {
             out.extend(waf_switch(baselines, copy, original, tmsh)?);
         } else {
             out.extend(access_switch(baselines, copy, original, tmsh));
@@ -535,7 +550,7 @@ fn switches(
     Ok(out)
 }
 
-/// Adds the apply of the firewall after the last store of a rule or a list.
+/// Adds the apply of the firewall after the last store that waits for one.
 /// The compiler also takes what other writers stored, so nothing can wait.
 fn compiled(
     baselines: &BTreeMap<ObjectRef, Observation>,
@@ -548,6 +563,9 @@ fn compiled(
         let Some(cycle) = cycle_of(&unit.key.kind).filter(|cycle| cycle.apply == Apply::Run) else {
             continue;
         };
+        if !cycle.waits(unit) {
+            continue;
+        }
         pending(baselines, cycle, &unit.key)?;
         let activation = baselines.get(&unit.key).and_then(|o| o.activation.as_ref());
         automatic |= activation.is_some_and(|a| a.applier == Applier::Device);
@@ -945,7 +963,8 @@ fn pending(
     let Some(observation) = baselines.get(owner) else {
         return Ok(());
     };
-    if observation.presence != Presence::Present {
+    // The state of the firewall is known for a new object too.
+    if observation.presence != Presence::Present && observation.activation.is_none() {
         return Ok(());
     }
     match observation.activation.as_ref().map(|a| a.unapplied) {

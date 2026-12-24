@@ -17,9 +17,13 @@ use crate::ffi::{Out, array};
 
 use super::adaptor::AdaptorHandle;
 use super::call::{CallHandle, wait, with_call_budget};
-use super::error::{ErrorOut, Outcome, borrowed, done, invalid, json_out, status, text};
+use super::device::LoadOptions;
+use super::error::{
+    ErrorHandle, ErrorOut, Outcome, borrowed, done, invalid, json_out, status, text,
+};
 use super::transaction::TransactionHandle;
 use super::value::{text_in, texts_in};
+use super::view::ViewHandle;
 
 mod rule;
 use rule::RuleHandle;
@@ -91,6 +95,90 @@ pub struct EstateHandle {
     estate: blocking::Estate,
     caller_rules: bool,
 }
+
+/// The result of a load for each device of an estate.
+pub struct EstateViews(Vec<DeviceResult>);
+
+struct DeviceResult {
+    authority: CString,
+    view: Option<Box<ViewHandle>>,
+    error: Option<ErrorHandle>,
+}
+
+/// Loads the same objects from every device.
+///
+/// # Safety
+/// The options and each text, key and array that they point at are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_estate_load(
+    estate: Option<&EstateHandle>,
+    options: Option<&LoadOptions>,
+    out: Out<'_, Option<Box<EstateViews>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let estate = estate.ok_or_else(|| invalid("missing estate"))?;
+        let options = options.ok_or_else(|| invalid("missing options"))?;
+        // SAFETY: the caller promises readable options.
+        let read = unsafe { options.read() }?;
+        let estate = estate.estate.clone();
+        let found = wait(
+            options.call,
+            || None,
+            move |call| Ok::<_, bigip_control::Error>(estate.load(call, read)),
+        )?;
+        let results = found.into_iter().map(|(authority, result)| {
+            let (view, error) = match result {
+                Ok(view) => (Some(Box::new(ViewHandle::new(&view))), None),
+                Err(error) => (None, Some(ErrorHandle::from(&error))),
+            };
+            let authority = text(&authority);
+            DeviceResult {
+                authority,
+                view,
+                error,
+            }
+        });
+        Ok(EstateViews(results.collect()))
+    })
+}
+
+/// The number of devices.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_estate_views_count(views: Option<&EstateViews>) -> usize {
+    views.map_or(0, |views| views.0.len())
+}
+
+/// The authority of a device, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_estate_views_authority_at(
+    views: Option<&EstateViews>,
+    index: usize,
+) -> *const c_char {
+    borrowed(views.and_then(|views| Some(&views.0.get(index)?.authority)))
+}
+
+/// Takes the view of a device, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_estate_views_take(
+    views: Option<&mut EstateViews>,
+    index: usize,
+) -> Option<Box<ViewHandle>> {
+    views?.0.get_mut(index)?.view.take()
+}
+
+/// The error of a device that failed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_estate_views_error_at(
+    views: Option<&EstateViews>,
+    index: usize,
+) -> Option<&ErrorHandle> {
+    views?.0.get(index)?.error.as_ref()
+}
+
+/// Frees the results and the views that nobody took. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_estate_views_free(_: Option<Box<EstateViews>>) {}
 
 /// The draft of a stage.
 pub struct EstateTransactionHandle {
