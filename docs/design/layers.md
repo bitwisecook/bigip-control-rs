@@ -1694,7 +1694,7 @@ pub struct Access {
 
 **Principals.** An appliance can have sessions for more than one account, such as a provider administrator and a tenant manager. Each session belongs to one principal. A plan names its principal, and the adaptor uses only the sessions of that principal. The adaptor never uses a stronger account to complete a plan of a weaker one.
 
-**Saving.** A plan for a partition saves only that partition, with `save sys config partitions { ... }` in tmsh. A full save needs a grant for all partitions.
+**Saving.** A plan for a partition saves only that partition, with `save sys config partitions { ... }` in tmsh. A full save needs a grant for all partitions. In Rust, `Device::save_partitions` saves the partitions that the program names, over REST or tmsh, and never by itself. `Common` is not permitted yet. The save takes the lock of the device, so no run changes the device at the same time.
 
 ### Estates and tenants
 
