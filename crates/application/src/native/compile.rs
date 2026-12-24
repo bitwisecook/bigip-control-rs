@@ -211,6 +211,21 @@ impl<'a> Inputs<'a> {
             locations,
         })
     }
+
+    /// The component that is the object which gets the entry of a bridge.
+    fn holders<'i>(
+        &'i self,
+        bridge: &'i super::Bridge,
+        authority: &'i str,
+    ) -> impl Iterator<Item = String> + 'i {
+        let holder = bigip_planner::root(&bridge.through);
+        self.keys
+            .iter()
+            .filter(move |(id, key)| {
+                *key == holder && self.locations[*id].is_none_or(|at| at == authority)
+            })
+            .map(|(id, _)| id.clone())
+    }
 }
 
 fn compile_on(
@@ -236,6 +251,7 @@ fn compile_on(
                 if bridge.authority == authority {
                     requires.insert(bridge.provider.clone());
                 }
+                requires.extend(inputs.holders(&bridge, authority));
                 bridges.push(bridge);
             }
             edits.splice(0..0, before);
