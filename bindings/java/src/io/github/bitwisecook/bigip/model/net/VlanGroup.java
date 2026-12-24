@@ -8,10 +8,10 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Links;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -20,7 +20,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>net/vlan-group</code>. Access: read.
  */
-public final class VlanGroup extends TypedObject {
+public final class VlanGroup extends TypedObject implements Named<VlanGroup> {
     /** The kind. */
     public static final String KIND = "net/vlan-group";
 
@@ -28,30 +28,22 @@ public final class VlanGroup extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public VlanGroup(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, VlanGroup> allIn(View view) {
-        return all(view, KIND, VlanGroup::new);
+    public VlanGroup(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -60,8 +52,9 @@ public final class VlanGroup extends TypedObject {
     /**
      * auto-lasthop. Default: <code>default</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoLasthop() {
         return readText("auto-lasthop");
@@ -70,8 +63,9 @@ public final class VlanGroup extends TypedObject {
     /**
      * bridge-in-standby. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> bridgeInStandby() {
         return readText("bridge-in-standby");
@@ -80,8 +74,9 @@ public final class VlanGroup extends TypedObject {
     /**
      * bridge-multicast. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> bridgeMulticast() {
         return readText("bridge-multicast");
@@ -90,8 +85,9 @@ public final class VlanGroup extends TypedObject {
     /**
      * bridge-traffic. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> bridgeTraffic() {
         return readText("bridge-traffic");
@@ -100,8 +96,9 @@ public final class VlanGroup extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -110,8 +107,9 @@ public final class VlanGroup extends TypedObject {
     /**
      * if-index. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ifIndex() {
         return readInteger("if-index");
@@ -120,8 +118,9 @@ public final class VlanGroup extends TypedObject {
     /**
      * migration-keepalive. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> migrationKeepalive() {
         return readText("migration-keepalive");
@@ -130,8 +129,9 @@ public final class VlanGroup extends TypedObject {
     /**
      * mode. Default: <code>translucent</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> mode() {
         return readText("mode");
@@ -140,8 +140,9 @@ public final class VlanGroup extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -150,10 +151,11 @@ public final class VlanGroup extends TypedObject {
     /**
      * members.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> members() {
-        return readNames("members");
+    public Links<TunnelsTunnel> members() {
+        return readLinks("members", null, TunnelsTunnel.class);
     }
 }

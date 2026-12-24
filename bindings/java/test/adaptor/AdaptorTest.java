@@ -189,7 +189,7 @@ public class AdaptorTest {
     static Presence presence(Adaptor adaptor, String authority) {
         var device = adaptor.device(authority);
         var pool = device.key("ltm/pool", "/Common/web_pool");
-        return device.load(LoadOptions.keys(pool)).get(pool).orElseThrow().presence();
+        return device.load(LoadOptions.keys(pool)).observation(pool).orElseThrow().presence();
     }
 
     static long ratio(FixtureDevice lab, String member) { return lab.ratio(POOL, member).orElseThrow(); }
@@ -274,7 +274,7 @@ public class AdaptorTest {
 
             var view = device.load(pool);
             assert view.size() == 1 && view.authority().equals("east-a");
-            var observed = view.get(pool).orElseThrow();
+            var observed = view.observation(pool).orElseThrow();
             assert observed.presence() == Presence.PRESENT;
             assert observed.source().equals("rest");
             var mode = observed.field("load-balancing-mode").orElseThrow();
@@ -286,7 +286,7 @@ public class AdaptorTest {
             assert members.items().size() == 2 && members.items().get(0).equals(new Value.Text(WEB1));
 
             var nothing = expect(InvalidException.class,
-                () -> device.load(new LoadOptions(Optional.empty(), List.of(), List.of(), false)));
+                () -> device.load(new LoadOptions(List.of(), List.of(), List.of(), false, false)));
             assert nothing.code().equals("bigip.c.argument") && nothing.errorClass().equals("invalid");
             assert !nothing.retryable();
             expect(BigipException.class, () -> device.key("ltm/no-such-kind", "/P/x"));
@@ -351,7 +351,7 @@ public class AdaptorTest {
             assert !web3.equals(new Key("ltm/pool", "/P/other").part("ltm/pool/members", web3.name()));
 
             // The key of a part from a view names the same member.
-            var web1 = device.load(pool).get(pool).orElseThrow().part(WEB1).orElseThrow().key();
+            var web1 = device.load(pool).observation(pool).orElseThrow().part(WEB1).orElseThrow().key();
             assert web1.equals(pool.part("ltm/pool/members", WEB1));
             try (var tx = device.transaction("members-1")) {
                 tx.add(web3, Map.of("ratio", new Value.Number(5)));
@@ -362,7 +362,7 @@ public class AdaptorTest {
                 assert preview.changes().stream().map(Change::key).toList().equals(List.of(web3, web1));
                 assert tx.commit().committed();
                 assert ratio(lab, web3.name()) == 5 && ratio(lab, WEB2) == 1;
-                assert device.load(pool).get(pool).orElseThrow().part(WEB1).isEmpty();
+                assert device.load(pool).observation(pool).orElseThrow().part(WEB1).isEmpty();
             }
         }
     }
@@ -556,7 +556,7 @@ public class AdaptorTest {
             var device = adaptor.device("east-a");
             var pool = device.key("ltm/pool", POOL);
             var view = device.load(LoadOptions.keys(pool)).get(10, TimeUnit.SECONDS);
-            assert view.get(pool).orElseThrow().presence() == Presence.PRESENT;
+            assert view.observation(pool).orElseThrow().presence() == Presence.PRESENT;
             try (var draft = device.declaredWorkload("""
                     {"partition":"P","name":"shop","resources":[
                       {"kind":"tm:ltm:pool","properties":{"name":"web"}}
@@ -758,14 +758,14 @@ public class AdaptorTest {
 
                 // The first driver answers, and gives each field that it reads.
                 var view = device.load(pool);
-                var observed = view.get(pool).orElseThrow();
+                var observed = view.observation(pool).orElseThrow();
                 assert observed.source().equals("tmsh");
                 var name = observed.fields().keySet().iterator().next();
                 assert observed.sourceOf(name).equals("tmsh");
                 assert observed.sources().isEmpty();
                 for (var difference : view.differences()) {
                     assert difference.source().equals("tmsh") && !difference.others().isEmpty();
-                    var others = view.get(difference.key()).map(o -> o.differences().get(difference.field()));
+                    var others = view.observation(difference.key()).map(o -> o.differences().get(difference.field()));
                     assert others.isEmpty() || others.get().equals(difference.others());
                 }
 
@@ -795,8 +795,8 @@ public class AdaptorTest {
                 "east-b", List.of(new TmshDriver(Connection.fixture(lab)), new RestDriver(Connection.fixture(lab))));
             try (var adaptor = Adaptor.open(mixed)) {
                 var pool = adaptor.device("east-b").key("ltm/pool", POOL);
-                assert adaptor.device("east-b").load(pool).get(pool).orElseThrow().source().equals("tmsh");
-                assert adaptor.device("east-a").load(pool).get(pool).orElseThrow().source().equals("rest");
+                assert adaptor.device("east-b").load(pool).observation(pool).orElseThrow().source().equals("tmsh");
+                assert adaptor.device("east-a").load(pool).observation(pool).orElseThrow().source().equals("rest");
             }
         }
     }
@@ -890,7 +890,7 @@ public class AdaptorTest {
             var device = adaptor.device("east-a");
             var view = device.load(device.key("ltm/virtual", "/P/service"));
             expect(IllegalArgumentException.class, () -> device.statistics(
-                new View(view.authority(), view.objects(), view.differences()), "ltm/virtual"));
+                new View(view.authority(), view.observations(), view.differences()), "ltm/virtual"));
             expectCode("bigip.key.invalid", () -> adaptor.device("east-b").statistics(view, "ltm/virtual"));
             assert shellCalls.get() == 0;
             sync = device.statistics(view, "ltm/virtual");

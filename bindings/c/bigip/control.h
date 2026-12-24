@@ -528,8 +528,8 @@ bigip_result bigip_view_check_parts(const bigip_view *view, const bigip_key *key
                                     const char *kind, bigip_error **error);
 /**
  * Why a list of the objects of a kind in the view would mislead: the device refused the kind, or the
- * view has no such object and the load did not read the kind. It succeeds if the list is right, also
- * for a kind with no object. Call it before you list the objects of a kind. No I/O.
+ * view has no such object and the load did not read the kind. A kind of parts is an error too: read the
+ * parts from their object. It succeeds if the list is right, also for a kind with no object. Call it before you list the objects of a kind. No I/O.
  */
 bigip_result bigip_view_check_kind(const bigip_view *view, const char *kind, bigip_error **error);
 /**

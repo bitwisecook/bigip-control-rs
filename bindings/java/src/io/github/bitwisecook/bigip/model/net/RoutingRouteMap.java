@@ -8,16 +8,15 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * net/routing/route-map.
  *
  * <p>Kind <code>net/routing/route-map</code>. Access: refer.
  */
-public final class RoutingRouteMap extends TypedObject {
+public final class RoutingRouteMap extends TypedObject implements Named<RoutingRouteMap> {
     /** The kind. */
     public static final String KIND = "net/routing/route-map";
 
@@ -25,22 +24,13 @@ public final class RoutingRouteMap extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RoutingRouteMap(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, RoutingRouteMap> allIn(View view) {
-        return all(view, KIND, RoutingRouteMap::new);
+    public RoutingRouteMap(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

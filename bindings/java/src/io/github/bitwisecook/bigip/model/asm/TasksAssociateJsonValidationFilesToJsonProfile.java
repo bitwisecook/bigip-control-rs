@@ -8,16 +8,16 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * asm/tasks/associate-json-validation-files-to-json-profile.
  *
  * <p>Kind <code>asm/tasks/associate-json-validation-files-to-json-profile</code>. Access: refer.
  */
-public final class TasksAssociateJsonValidationFilesToJsonProfile extends TypedObject {
+public final class TasksAssociateJsonValidationFilesToJsonProfile extends TypedObject
+        implements Named<TasksAssociateJsonValidationFilesToJsonProfile> {
     /** The kind. */
     public static final String KIND = "asm/tasks/associate-json-validation-files-to-json-profile";
 
@@ -25,22 +25,13 @@ public final class TasksAssociateJsonValidationFilesToJsonProfile extends TypedO
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TasksAssociateJsonValidationFilesToJsonProfile(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, TasksAssociateJsonValidationFilesToJsonProfile> allIn(View view) {
-        return all(view, KIND, TasksAssociateJsonValidationFilesToJsonProfile::new);
+    public TasksAssociateJsonValidationFilesToJsonProfile(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

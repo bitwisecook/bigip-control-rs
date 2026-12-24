@@ -8,16 +8,16 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * sys/file/ssl-cert/cert-validators.
  *
  * <p>Kind <code>sys/file/ssl-cert/cert-validators</code>. Access: refer.
  */
-public final class FileSslCertCertValidator extends TypedObject {
+public final class FileSslCertCertValidator extends TypedObject
+        implements Named<FileSslCertCertValidator> {
     /** The kind. */
     public static final String KIND = "sys/file/ssl-cert/cert-validators";
 
@@ -25,22 +25,13 @@ public final class FileSslCertCertValidator extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FileSslCertCertValidator(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, FileSslCertCertValidator> allIn(View view) {
-        return all(view, KIND, FileSslCertCertValidator::new);
+    public FileSslCertCertValidator(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

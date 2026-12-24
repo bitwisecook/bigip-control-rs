@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.security;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.PartsEdit;
 
 /**
@@ -22,11 +22,10 @@ public final class FirewallPolicyEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public FirewallPolicyEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public FirewallPolicyEdit(Draft tx, Named<FirewallPolicy> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -46,62 +45,90 @@ public final class FirewallPolicyEdit extends Edit {
      * @return the edits of the parts, by name
      */
     public PartsEdit<FirewallPolicyRuleEdit> rules() {
-        return parts("rules", FirewallPolicyRuleEdit::new);
+        return parts("rules", FirewallPolicyRuleEdit.KIND, FirewallPolicyRuleEdit::new);
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public FirewallPolicyEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: copy-from.
      *
-     * @param value the value. Null is refused: call <code>clearCopyFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setCopyFrom(String value) {
-        change("copy-from", value, "clearCopyFrom");
+    public FirewallPolicyEdit setCopyFrom(String value) {
+        change("copy-from", value);
+        return this;
     }
 
-    /** Clears <code>copy-from</code>: the field takes its default. */
-    public void clearCopyFrom() {
+    /**
+     * Clears <code>copy-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyEdit clearCopyFrom() {
         clearField("copy-from");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public FirewallPolicyEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public FirewallPolicyEdit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyEdit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 }

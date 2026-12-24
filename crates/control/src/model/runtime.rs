@@ -95,9 +95,17 @@ pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> Result<BTreeMap<&'v str, T>, 
 }
 
 /// Refuses a kind if a list of its objects in the view would mislead: the
-/// source refused the kind, or the list is empty and the load did not read it.
+/// source refused the kind, or the list is empty and the load did not read it. A
+/// kind of parts is refused too, because their names are not unique in a view.
 pub(crate) fn check_kind(view: &View, kind: &str) -> Result<(), Error> {
     let known = Kind::new(kind);
+    let entry = bigip_adaptor::catalogue().kind(kind);
+    if entry.is_some_and(|entry| entry.part_of.is_some())
+        || view.objects().any(|o| *o.kind() == known && o.parent().is_some())
+    {
+        let text = format!("{kind} is a part: read it from its object");
+        return Err(Problem::new(Class::Invalid, "bigip.view.part", text).into());
+    }
     if let Some(refusal) = view.refusal(&known) {
         return Err(refused(&known, refusal).into());
     }

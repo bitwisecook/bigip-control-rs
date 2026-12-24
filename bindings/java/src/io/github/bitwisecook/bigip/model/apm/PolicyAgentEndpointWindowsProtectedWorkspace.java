@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,8 @@ import java.util.Optional;
  *
  * <p>Kind <code>apm/policy/agent/endpoint-windows-protected-workspace</code>. Access: read.
  */
-public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObject {
+public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObject
+        implements Named<PolicyAgentEndpointWindowsProtectedWorkspace> {
     /** The kind. */
     public static final String KIND = "apm/policy/agent/endpoint-windows-protected-workspace";
 
@@ -26,30 +27,22 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentEndpointWindowsProtectedWorkspace(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyAgentEndpointWindowsProtectedWorkspace> allIn(View view) {
-        return all(view, KIND, PolicyAgentEndpointWindowsProtectedWorkspace::new);
+    public PolicyAgentEndpointWindowsProtectedWorkspace(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * allow-burn-cid. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> allowBurnCid() {
         return readText("allow-burn-cid");
@@ -58,8 +51,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * allow-printer-use. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> allowPrinterUse() {
         return readText("allow-printer-use");
@@ -68,8 +62,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * allow-user-switch. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> allowUserSwitch() {
         return readText("allow-user-switch");
@@ -78,8 +73,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * allowed-network-shares.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> allowedNetworkShares() {
         return readText("allowed-network-shares");
@@ -88,8 +84,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -98,8 +95,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * clean-memory-on-exit. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> cleanMemoryOnExit() {
         return readText("clean-memory-on-exit");
@@ -108,8 +106,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * close-google-desktop-search. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> closeGoogleDesktopSearch() {
         return readText("close-google-desktop-search");
@@ -118,8 +117,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -128,8 +128,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * server-group-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> serverGroupName() {
         return readText("server-group-name");
@@ -138,8 +139,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * storage-location-selection. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> storageLocationSelection() {
         return readText("storage-location-selection");
@@ -148,8 +150,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * storage-password-protection. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> storagePasswordProtection() {
         return readText("storage-password-protection");
@@ -158,8 +161,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * storage-persistence. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> storagePersistence() {
         return readText("storage-persistence");
@@ -168,8 +172,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
     /**
      * usb-flash-access. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> usbFlashAccess() {
         return readText("usb-flash-access");

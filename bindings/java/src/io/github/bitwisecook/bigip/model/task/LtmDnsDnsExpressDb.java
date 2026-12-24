@@ -8,16 +8,15 @@ package io.github.bitwisecook.bigip.model.task;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * task/ltm/dns/dns-express-db.
  *
  * <p>Kind <code>task/ltm/dns/dns-express-db</code>. Access: refer.
  */
-public final class LtmDnsDnsExpressDb extends TypedObject {
+public final class LtmDnsDnsExpressDb extends TypedObject implements Named<LtmDnsDnsExpressDb> {
     /** The kind. */
     public static final String KIND = "task/ltm/dns/dns-express-db";
 
@@ -25,22 +24,13 @@ public final class LtmDnsDnsExpressDb extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LtmDnsDnsExpressDb(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, LtmDnsDnsExpressDb> allIn(View view) {
-        return all(view, KIND, LtmDnsDnsExpressDb::new);
+    public LtmDnsDnsExpressDb(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

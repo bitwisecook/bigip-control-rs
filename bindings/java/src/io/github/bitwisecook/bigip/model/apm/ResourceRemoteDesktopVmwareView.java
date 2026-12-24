@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +19,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>apm/resource/remote-desktop/vmware-view</code>. Access: read.
  */
-public final class ResourceRemoteDesktopVmwareView extends TypedObject {
+public final class ResourceRemoteDesktopVmwareView extends TypedObject
+        implements Named<ResourceRemoteDesktopVmwareView> {
     /** The kind. */
     public static final String KIND = "apm/resource/remote-desktop/vmware-view";
 
@@ -27,30 +28,22 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourceRemoteDesktopVmwareView(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ResourceRemoteDesktopVmwareView> allIn(View view) {
-        return all(view, KIND, ResourceRemoteDesktopVmwareView::new);
+    public ResourceRemoteDesktopVmwareView(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * acl-order. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong aclOrder() {
         return readInteger("acl-order");
@@ -59,8 +52,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> appService() {
         return readText("app-service");
@@ -69,8 +63,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * auto-logon. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> autoLogon() {
         return readText("auto-logon");
@@ -79,8 +74,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * broker-auth. Default: <code>password</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> brokerAuth() {
         return readText("broker-auth");
@@ -89,8 +85,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * customization-group.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> customizationGroup() {
         return readText("customization-group");
@@ -99,8 +96,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -109,8 +107,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * domain-source. Default: <code>session.logon.last.domain</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> domainSource() {
         return readText("domain-source");
@@ -119,8 +118,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * enable-serverside-ssl. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> enableServersideSsl() {
         return readText("enable-serverside-ssl");
@@ -129,8 +129,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * host.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> host() {
         return readText("host");
@@ -139,8 +140,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * ip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ip() {
         return readText("ip");
@@ -149,8 +151,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * location-specific. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> locationSpecific() {
         return readText("location-specific");
@@ -159,8 +162,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * log. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> log() {
         return readText("log");
@@ -169,8 +173,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
@@ -179,8 +184,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * password-source. Default: <code>session.logon.last.password</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> passwordSource() {
         return readText("password-source");
@@ -189,8 +195,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * pool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> pool() {
         return readText("pool");
@@ -199,8 +206,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * port.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong port() {
         return readInteger("port");
@@ -209,8 +217,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * sso-config-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ssoConfigName() {
         return readText("sso-config-name");
@@ -219,8 +228,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * sso-saml-resource.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ssoSamlResource() {
         return readText("sso-saml-resource");
@@ -229,8 +239,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * terminal-type. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> terminalType() {
         return readText("terminal-type");
@@ -239,8 +250,9 @@ public final class ResourceRemoteDesktopVmwareView extends TypedObject {
     /**
      * username-source. Default: <code>session.logon.last.username</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> usernameSource() {
         return readText("username-source");

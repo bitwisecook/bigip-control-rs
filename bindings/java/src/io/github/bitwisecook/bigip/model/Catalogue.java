@@ -2145,7 +2145,7 @@ public final class Catalogue {
             "sys/cluster", "io.github.bitwisecook.bigip.model.sys.Cluster",
             "sys/config", "io.github.bitwisecook.bigip.model.sys.Config",
             "sys/config-diff", "io.github.bitwisecook.bigip.model.sys.ConfigDiff",
-            "sys/connection", "io.github.bitwisecook.bigip.model.sys.Connection",
+            "sys/connection", "io.github.bitwisecook.bigip.model.sys.ConnectionObject",
             "sys/console", "io.github.bitwisecook.bigip.model.sys.Console",
             "sys/core", "io.github.bitwisecook.bigip.model.sys.Core",
             "sys/cpu", "io.github.bitwisecook.bigip.model.sys.Cpu",

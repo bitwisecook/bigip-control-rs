@@ -6,8 +6,9 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Target;
 
 /**
  * The changes to one <code>ltm/virtual/profiles</code> in a transaction. A setter sets a field, and
@@ -21,11 +22,10 @@ public final class VirtualProfileEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public VirtualProfileEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public VirtualProfileEdit(Draft tx, Named<VirtualProfile> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,28 +42,140 @@ public final class VirtualProfileEdit extends Edit {
     /**
      * Sets: Profile.
      *
-     * @param value the value. Null is refused: call <code>clearProfile</code>
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
+     * @return this edit
      */
-    public void setProfile(String value) {
-        change("profile", value, "clearProfile");
+    public VirtualProfileEdit setProfile(Target value) {
+        change(
+                "profile",
+                value,
+                "ltm/profile/aimcp",
+                "ltm/profile/analytics",
+                "ltm/profile/certificate-authority",
+                "ltm/profile/classification",
+                "ltm/profile/client-ldap",
+                "ltm/profile/client-ssl",
+                "ltm/profile/connector",
+                "ltm/profile/dhcpv4",
+                "ltm/profile/dhcpv6",
+                "ltm/profile/diameter",
+                "ltm/profile/dns",
+                "ltm/profile/dns-logging",
+                "ltm/profile/doh-proxy",
+                "ltm/profile/doh-server",
+                "ltm/profile/fasthttp",
+                "ltm/profile/fastl4",
+                "ltm/profile/fix",
+                "ltm/profile/ftp",
+                "ltm/profile/georedundancy",
+                "ltm/profile/gtp",
+                "ltm/profile/html",
+                "ltm/profile/http",
+                "ltm/profile/http-compression",
+                "ltm/profile/http-proxy-connect",
+                "ltm/profile/http2",
+                "ltm/profile/http3",
+                "ltm/profile/httprouter",
+                "ltm/profile/icap",
+                "ltm/profile/iiop",
+                "ltm/profile/ilx",
+                "ltm/profile/imap",
+                "ltm/profile/ipother",
+                "ltm/profile/ipsecalg",
+                "ltm/profile/json",
+                "ltm/profile/map-t",
+                "ltm/profile/mblb",
+                "ltm/profile/mqtt",
+                "ltm/profile/mr-ratelimit",
+                "ltm/profile/mr-ratelimit-action",
+                "ltm/profile/mssql",
+                "ltm/profile/nat-stats",
+                "ltm/profile/netflow",
+                "ltm/profile/ntlm",
+                "ltm/profile/ocsp",
+                "ltm/profile/ocsp-stapling-params",
+                "ltm/profile/one-connect",
+                "ltm/profile/pcp",
+                "ltm/profile/pop3",
+                "ltm/profile/pptp",
+                "ltm/profile/qoe",
+                "ltm/profile/quic",
+                "ltm/profile/radius",
+                "ltm/profile/ramcache",
+                "ltm/profile/request-adapt",
+                "ltm/profile/request-log",
+                "ltm/profile/response-adapt",
+                "ltm/profile/rewrite",
+                "ltm/profile/rtsp",
+                "ltm/profile/sctp",
+                "ltm/profile/server-ldap",
+                "ltm/profile/server-ssl",
+                "ltm/profile/service",
+                "ltm/profile/sip",
+                "ltm/profile/smtp",
+                "ltm/profile/smtps",
+                "ltm/profile/socks",
+                "ltm/profile/splitsessionclient",
+                "ltm/profile/splitsessionserver",
+                "ltm/profile/sse",
+                "ltm/profile/statistics",
+                "ltm/profile/stream",
+                "ltm/profile/tcp",
+                "ltm/profile/tcp-analytics",
+                "ltm/profile/tdr",
+                "ltm/profile/tftp",
+                "ltm/profile/traffic-acceleration",
+                "ltm/profile/udp",
+                "ltm/profile/wa-cache",
+                "ltm/profile/web-acceleration",
+                "ltm/profile/web-security",
+                "ltm/profile/websocket",
+                "ltm/profile/xml",
+                "apm/profile/access",
+                "apm/profile/connectivity",
+                "apm/profile/eca",
+                "apm/profile/exchange",
+                "apm/profile/oauth",
+                "apm/profile/oauthplugin",
+                "apm/profile/ping-access",
+                "apm/profile/remote-desktop",
+                "apm/profile/vdi",
+                "apm/profile/vmware-view",
+                "apm/profile/webssh",
+                "security/anti-fraud/profile",
+                "security/bot-defense/profile",
+                "security/dos/profile");
+        return this;
     }
 
-    /** Clears <code>profile</code>: the field takes its default. */
-    public void clearProfile() {
+    /**
+     * Clears <code>profile</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualProfileEdit clearProfile() {
         clearField("profile");
+        return this;
     }
 
     /**
      * Sets: Side of the connection. Default: <code>all</code>.
      *
-     * @param value the value. Null is refused: call <code>clearContext</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setContext(String value) {
-        change("context", value, "clearContext");
+    public VirtualProfileEdit setContext(VirtualProfile.Context value) {
+        change("context", value);
+        return this;
     }
 
-    /** Clears <code>context</code>: the field takes its default. */
-    public void clearContext() {
+    /**
+     * Clears <code>context</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public VirtualProfileEdit clearContext() {
         clearField("context");
+        return this;
     }
 }

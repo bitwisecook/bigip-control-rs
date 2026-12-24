@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.ltm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>ltm/profile/http2</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class ProfileHttp2Edit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public ProfileHttp2Edit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public ProfileHttp2Edit(Draft tx, Named<ProfileHttp2> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,196 +41,294 @@ public final class ProfileHttp2Edit extends Edit {
     /**
      * Sets: activation-modes. Default: <code>alpn npn</code>.
      *
-     * @param value the value. Null is refused: call <code>clearActivationModes</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setActivationModes(String value) {
-        change("activation-modes", value, "clearActivationModes");
+    public ProfileHttp2Edit setActivationModes(String value) {
+        change("activation-modes", value);
+        return this;
     }
 
-    /** Clears <code>activation-modes</code>: the field takes its default. */
-    public void clearActivationModes() {
+    /**
+     * Clears <code>activation-modes</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearActivationModes() {
         clearField("activation-modes");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public ProfileHttp2Edit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: concurrent-streams-per-connection. Default: <code>10</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setConcurrentStreamsPerConnection(long value) {
-        change("concurrent-streams-per-connection", Value.of(value));
+    public ProfileHttp2Edit setConcurrentStreamsPerConnection(long value) {
+        change("concurrent-streams-per-connection", value);
+        return this;
     }
 
-    /** Clears <code>concurrent-streams-per-connection</code>: the field takes its default. */
-    public void clearConcurrentStreamsPerConnection() {
+    /**
+     * Clears <code>concurrent-streams-per-connection</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearConcurrentStreamsPerConnection() {
         clearField("concurrent-streams-per-connection");
+        return this;
     }
 
     /**
      * Sets: connection-idle-timeout. Default: <code>300</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setConnectionIdleTimeout(long value) {
-        change("connection-idle-timeout", Value.of(value));
+    public ProfileHttp2Edit setConnectionIdleTimeout(long value) {
+        change("connection-idle-timeout", value);
+        return this;
     }
 
-    /** Clears <code>connection-idle-timeout</code>: the field takes its default. */
-    public void clearConnectionIdleTimeout() {
+    /**
+     * Clears <code>connection-idle-timeout</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearConnectionIdleTimeout() {
         clearField("connection-idle-timeout");
+        return this;
     }
 
     /**
      * Sets: defaults-from.
      *
-     * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefaultsFrom(String value) {
-        change("defaults-from", value, "clearDefaultsFrom");
+    public ProfileHttp2Edit setDefaultsFrom(String value) {
+        change("defaults-from", value);
+        return this;
     }
 
-    /** Clears <code>defaults-from</code>: the field takes its default. */
-    public void clearDefaultsFrom() {
+    /**
+     * Clears <code>defaults-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearDefaultsFrom() {
         clearField("defaults-from");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public ProfileHttp2Edit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: enforce-tls-requirements. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearEnforceTlsRequirements</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setEnforceTlsRequirements(String value) {
-        change("enforce-tls-requirements", value, "clearEnforceTlsRequirements");
+    public ProfileHttp2Edit setEnforceTlsRequirements(String value) {
+        change("enforce-tls-requirements", value);
+        return this;
     }
 
-    /** Clears <code>enforce-tls-requirements</code>: the field takes its default. */
-    public void clearEnforceTlsRequirements() {
+    /**
+     * Clears <code>enforce-tls-requirements</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearEnforceTlsRequirements() {
         clearField("enforce-tls-requirements");
+        return this;
     }
 
     /**
      * Sets: frame-size. Default: <code>2048</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setFrameSize(long value) {
-        change("frame-size", Value.of(value));
+    public ProfileHttp2Edit setFrameSize(long value) {
+        change("frame-size", value);
+        return this;
     }
 
-    /** Clears <code>frame-size</code>: the field takes its default. */
-    public void clearFrameSize() {
+    /**
+     * Clears <code>frame-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearFrameSize() {
         clearField("frame-size");
+        return this;
     }
 
     /**
      * Sets: header-table-size. Default: <code>4096</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setHeaderTableSize(long value) {
-        change("header-table-size", Value.of(value));
+    public ProfileHttp2Edit setHeaderTableSize(long value) {
+        change("header-table-size", value);
+        return this;
     }
 
-    /** Clears <code>header-table-size</code>: the field takes its default. */
-    public void clearHeaderTableSize() {
+    /**
+     * Clears <code>header-table-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearHeaderTableSize() {
         clearField("header-table-size");
+        return this;
     }
 
     /**
      * Sets: insert-header. Default: <code>disabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearInsertHeader</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setInsertHeader(String value) {
-        change("insert-header", value, "clearInsertHeader");
+    public ProfileHttp2Edit setInsertHeader(String value) {
+        change("insert-header", value);
+        return this;
     }
 
-    /** Clears <code>insert-header</code>: the field takes its default. */
-    public void clearInsertHeader() {
+    /**
+     * Clears <code>insert-header</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearInsertHeader() {
         clearField("insert-header");
+        return this;
     }
 
     /**
      * Sets: insert-header-name. Default: <code>X-HTTP2-Enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearInsertHeaderName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setInsertHeaderName(String value) {
-        change("insert-header-name", value, "clearInsertHeaderName");
+    public ProfileHttp2Edit setInsertHeaderName(String value) {
+        change("insert-header-name", value);
+        return this;
     }
 
-    /** Clears <code>insert-header-name</code>: the field takes its default. */
-    public void clearInsertHeaderName() {
+    /**
+     * Clears <code>insert-header-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearInsertHeaderName() {
         clearField("insert-header-name");
+        return this;
     }
 
     /**
      * Sets: tm-partition.
      *
-     * @param value the value. Null is refused: call <code>clearTmPartition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setTmPartition(String value) {
-        change("tm-partition", value, "clearTmPartition");
+    public ProfileHttp2Edit setTmPartition(String value) {
+        change("tm-partition", value);
+        return this;
     }
 
-    /** Clears <code>tm-partition</code>: the field takes its default. */
-    public void clearTmPartition() {
+    /**
+     * Clears <code>tm-partition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearTmPartition() {
         clearField("tm-partition");
+        return this;
     }
 
     /**
      * Sets: receive-window. Default: <code>32</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setReceiveWindow(long value) {
-        change("receive-window", Value.of(value));
+    public ProfileHttp2Edit setReceiveWindow(long value) {
+        change("receive-window", value);
+        return this;
     }
 
-    /** Clears <code>receive-window</code>: the field takes its default. */
-    public void clearReceiveWindow() {
+    /**
+     * Clears <code>receive-window</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearReceiveWindow() {
         clearField("receive-window");
+        return this;
     }
 
     /**
      * Sets: write-size. Default: <code>16384</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setWriteSize(long value) {
-        change("write-size", Value.of(value));
+    public ProfileHttp2Edit setWriteSize(long value) {
+        change("write-size", value);
+        return this;
     }
 
-    /** Clears <code>write-size</code>: the field takes its default. */
-    public void clearWriteSize() {
+    /**
+     * Clears <code>write-size</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileHttp2Edit clearWriteSize() {
         clearField("write-size");
+        return this;
     }
 }

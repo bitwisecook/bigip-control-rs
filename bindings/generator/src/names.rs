@@ -213,9 +213,11 @@ fn runtime(language: Language, name: &str) -> bool {
     ];
     const JAVA: &[&str] = &[
         "Object", "String", "Class", "Integer", "Long", "Boolean", "Record", "Enum", "Void",
-        "Thread", "System", "Override", "Optional", "List", "Map", "Set",
+        "Thread", "System", "Override", "Optional", "List", "Map", "Set", "Connection",
     ];
-    const KOTLIN: &[&str] = &["Any", "Unit", "Nothing", "String", "Int", "Long", "Boolean"];
+    const KOTLIN: &[&str] = &[
+        "Any", "Unit", "Nothing", "String", "Int", "Long", "Boolean", "Connection",
+    ];
     const SWIFT: &[&str] = &[
         "Type", "Protocol", "Self", "String", "Int", "Bool", "Optional",
     ];
@@ -254,7 +256,11 @@ const fn reference(language: Language) -> &'static str {
     match language {
         // `ref` is a reserved word.
         Language::Rust => "object_ref",
-        Language::JavaScript | Language::Python | Language::Go => "ref",
+        Language::JavaScript
+        | Language::Python
+        | Language::Go
+        | Language::Java
+        | Language::Kotlin => "ref",
         _ => "key",
     }
 }

@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.security;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 import java.util.List;
 
@@ -24,11 +23,10 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public FirewallPolicyRuleEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public FirewallPolicyRuleEdit(Draft tx, Named<FirewallPolicyRule> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -45,210 +43,316 @@ public final class FirewallPolicyRuleEdit extends Edit {
     /**
      * Sets: Source address lists.
      *
-     * @param value the value. Null is refused: call <code>clearSourceAddressLists</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSourceAddressLists(List<String> value) {
-        change("source-address-lists", value, "clearSourceAddressLists");
+    public FirewallPolicyRuleEdit setSourceAddressLists(
+            List<? extends Named<FirewallAddressList>> value) {
+        change("source-address-lists", value);
+        return this;
     }
 
-    /** Clears <code>source-address-lists</code>: the field takes its default. */
-    public void clearSourceAddressLists() {
+    /**
+     * Clears <code>source-address-lists</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearSourceAddressLists() {
         clearField("source-address-lists");
+        return this;
     }
 
     /**
      * Sets: action. Default: <code>none</code>.
      *
-     * @param value the value. Null is refused: call <code>clearAction</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAction(String value) {
-        change("action", value, "clearAction");
+    public FirewallPolicyRuleEdit setAction(String value) {
+        change("action", value);
+        return this;
     }
 
-    /** Clears <code>action</code>: the field takes its default. */
-    public void clearAction() {
+    /**
+     * Clears <code>action</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearAction() {
         clearField("action");
+        return this;
     }
 
     /**
      * Sets: app-service.
      *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
+    public FirewallPolicyRuleEdit setAppService(String value) {
+        change("app-service", value);
+        return this;
     }
 
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearAppService() {
         clearField("app-service");
+        return this;
     }
 
     /**
      * Sets: description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public FirewallPolicyRuleEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: ip-protocol.
      *
-     * @param value the value. Null is refused: call <code>clearIpProtocol</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIpProtocol(String value) {
-        change("ip-protocol", value, "clearIpProtocol");
+    public FirewallPolicyRuleEdit setIpProtocol(String value) {
+        change("ip-protocol", value);
+        return this;
     }
 
-    /** Clears <code>ip-protocol</code>: the field takes its default. */
-    public void clearIpProtocol() {
+    /**
+     * Clears <code>ip-protocol</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearIpProtocol() {
         clearField("ip-protocol");
+        return this;
     }
 
     /**
      * Sets: irule.
      *
-     * @param value the value. Null is refused: call <code>clearIrule</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setIrule(String value) {
-        change("irule", value, "clearIrule");
+    public FirewallPolicyRuleEdit setIrule(String value) {
+        change("irule", value);
+        return this;
     }
 
-    /** Clears <code>irule</code>: the field takes its default. */
-    public void clearIrule() {
+    /**
+     * Clears <code>irule</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearIrule() {
         clearField("irule");
+        return this;
     }
 
     /**
      * Sets: irule-sample-rate. Default: <code>1</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setIruleSampleRate(long value) {
-        change("irule-sample-rate", Value.of(value));
+    public FirewallPolicyRuleEdit setIruleSampleRate(long value) {
+        change("irule-sample-rate", value);
+        return this;
     }
 
-    /** Clears <code>irule-sample-rate</code>: the field takes its default. */
-    public void clearIruleSampleRate() {
+    /**
+     * Clears <code>irule-sample-rate</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearIruleSampleRate() {
         clearField("irule-sample-rate");
+        return this;
     }
 
     /**
      * Sets: log. Default: <code>no</code>.
      *
-     * @param value the value. Null is refused: call <code>clearLog</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLog(String value) {
-        change("log", value, "clearLog");
+    public FirewallPolicyRuleEdit setLog(String value) {
+        change("log", value);
+        return this;
     }
 
-    /** Clears <code>log</code>: the field takes its default. */
-    public void clearLog() {
+    /**
+     * Clears <code>log</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearLog() {
         clearField("log");
+        return this;
     }
 
     /**
      * Sets: place-after.
      *
-     * @param value the value. Null is refused: call <code>clearPlaceAfter</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPlaceAfter(String value) {
-        change("place-after", value, "clearPlaceAfter");
+    public FirewallPolicyRuleEdit setPlaceAfter(String value) {
+        change("place-after", value);
+        return this;
     }
 
-    /** Clears <code>place-after</code>: the field takes its default. */
-    public void clearPlaceAfter() {
+    /**
+     * Clears <code>place-after</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearPlaceAfter() {
         clearField("place-after");
+        return this;
     }
 
     /**
      * Sets: place-before.
      *
-     * @param value the value. Null is refused: call <code>clearPlaceBefore</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setPlaceBefore(String value) {
-        change("place-before", value, "clearPlaceBefore");
+    public FirewallPolicyRuleEdit setPlaceBefore(String value) {
+        change("place-before", value);
+        return this;
     }
 
-    /** Clears <code>place-before</code>: the field takes its default. */
-    public void clearPlaceBefore() {
+    /**
+     * Clears <code>place-before</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearPlaceBefore() {
         clearField("place-before");
+        return this;
     }
 
     /**
      * Sets: rule-list.
      *
-     * @param value the value. Null is refused: call <code>clearRuleList</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setRuleList(String value) {
-        change("rule-list", value, "clearRuleList");
+    public FirewallPolicyRuleEdit setRuleList(String value) {
+        change("rule-list", value);
+        return this;
     }
 
-    /** Clears <code>rule-list</code>: the field takes its default. */
-    public void clearRuleList() {
+    /**
+     * Clears <code>rule-list</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearRuleList() {
         clearField("rule-list");
+        return this;
     }
 
     /**
      * Sets: schedule.
      *
-     * @param value the value. Null is refused: call <code>clearSchedule</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setSchedule(String value) {
-        change("schedule", value, "clearSchedule");
+    public FirewallPolicyRuleEdit setSchedule(String value) {
+        change("schedule", value);
+        return this;
     }
 
-    /** Clears <code>schedule</code>: the field takes its default. */
-    public void clearSchedule() {
+    /**
+     * Clears <code>schedule</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearSchedule() {
         clearField("schedule");
+        return this;
     }
 
     /**
      * Sets: service-policy.
      *
-     * @param value the value. Null is refused: call <code>clearServicePolicy</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setServicePolicy(String value) {
-        change("service-policy", value, "clearServicePolicy");
+    public FirewallPolicyRuleEdit setServicePolicy(String value) {
+        change("service-policy", value);
+        return this;
     }
 
-    /** Clears <code>service-policy</code>: the field takes its default. */
-    public void clearServicePolicy() {
+    /**
+     * Clears <code>service-policy</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearServicePolicy() {
         clearField("service-policy");
+        return this;
     }
 
     /**
      * Sets: status. Default: <code>enabled</code>.
      *
-     * @param value the value. Null is refused: call <code>clearStatus</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setStatus(String value) {
-        change("status", value, "clearStatus");
+    public FirewallPolicyRuleEdit setStatus(String value) {
+        change("status", value);
+        return this;
     }
 
-    /** Clears <code>status</code>: the field takes its default. */
-    public void clearStatus() {
+    /**
+     * Clears <code>status</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearStatus() {
         clearField("status");
+        return this;
     }
 
     /**
      * Sets: virtual-server.
      *
-     * @param value the value. Null is refused: call <code>clearVirtualServer</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setVirtualServer(String value) {
-        change("virtual-server", value, "clearVirtualServer");
+    public FirewallPolicyRuleEdit setVirtualServer(String value) {
+        change("virtual-server", value);
+        return this;
     }
 
-    /** Clears <code>virtual-server</code>: the field takes its default. */
-    public void clearVirtualServer() {
+    /**
+     * Clears <code>virtual-server</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearVirtualServer() {
         clearField("virtual-server");
+        return this;
     }
 }
