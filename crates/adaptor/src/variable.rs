@@ -11,6 +11,17 @@ use bigip_planner::variables::{DEFAULT, RANGE, VALUE};
 
 use crate::field;
 
+/// What only the file of the defaults says about a variable.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Description {
+    /// The text of F5 about the variable.
+    pub text: Option<String>,
+    /// Where the value applies, such as `common` or `local`. `ConfigSync` sends
+    /// only a variable of `common`.
+    pub realm: Option<String>,
+}
+
 /// The value in its type. A text that the range does not permit is
 /// [`VariableValue::Outside`].
 ///

@@ -668,6 +668,20 @@ impl Device {
         Ok(self.adaptor.appliance(&self.authority)?.files(call)?)
     }
 
+    /// Reads the descriptions of the database variables from the device, by the
+    /// name of the variable in lower case. It transfers a file of about 430 KiB,
+    /// so keep the result. The values and their ranges need no such read.
+    ///
+    /// # Errors
+    /// The connection has no file carrier, or its account is not an administrator
+    /// who can use the device shell.
+    pub fn variable_descriptions(
+        &self,
+        call: &Call,
+    ) -> Result<BTreeMap<String, crate::variable::Description>, Error> {
+        Ok(self.files(call)?.variable_descriptions(call)?)
+    }
+
     /// Makes an artefact and reads back its size and digest. A UCS requires
     /// explicit approval to save the running configuration of all partitions.
     /// `true` permits only this save. A [`Permit`] can also permit a UCS or an

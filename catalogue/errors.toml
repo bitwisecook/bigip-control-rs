@@ -1671,6 +1671,12 @@ facts = { class = "unsupported", advice = "never", template = "tmsh does not hav
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.tmsh.unescaped-variable"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.tmstat.changing"
 facts = { class = "stale", advice = "refresh", template = "a writer was changing the segment when it was saved" }
 
