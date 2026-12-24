@@ -90,6 +90,12 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Unit, Problem> {
     })
 }
 
+/// The name and the template of the block that this unit creates.
+pub(crate) fn new_block(unit: &Unit) -> Option<(String, BlockId)> {
+    let create = command(&unit.key, &unit.operations).ok()?;
+    Some((create.name.to_owned(), create.template.id))
+}
+
 fn command<'a>(key: &'a ObjectRef, operations: &'a [Operation]) -> Result<Creation<'a>, Problem> {
     let name = model::creation_name(key).ok_or_else(invalid)?;
     let [review, input] = operations else {

@@ -63,6 +63,7 @@ pub use drivers::{Driver, Drivers};
 pub use release::{TrafficControl, TrafficScopes};
 
 pub use bigip_execution::estate::{Closure, EstateState, Phase, ReleasePolicy, SyncParticipant};
+pub use bigip_execution::{InQuestion, RunClosure, RunReview};
 pub use estate::{EstatePreview, EstateStatus, PreparedEstate};
 pub use traffic::{Cohort, EstateGuarantee, ServingPath, TrafficPlan};
 
@@ -1933,7 +1934,7 @@ impl Device {
         let active: Vec<RunRecord> = store
             .all()?
             .into_iter()
-            .filter(|run| run.authority == self.authority && !run.state.is_final())
+            .filter(|run| run.authority == self.authority && run.is_open())
             .collect();
         let mut claims = Vec::new();
         for key in keys {
@@ -2908,6 +2909,8 @@ pub struct RunStatus {
     /// Why the run did not commit or is in doubt. `None` for a commit and for
     /// a run that has not ended.
     pub cause: Option<Problem>,
+    /// Who ended this run in doubt with [`Run::close`], and why.
+    pub closed: Option<RunClosure>,
 }
 
 impl From<RunRecord> for RunStatus {
@@ -2925,6 +2928,7 @@ impl From<RunRecord> for RunStatus {
             state,
             attempts: record.attempts.len(),
             cause,
+            closed: record.closed,
         }
     }
 }
@@ -2972,6 +2976,44 @@ impl Run {
     pub fn stop(&self) -> Result<RunStatus, Error> {
         self.adaptor
             .with_executor(&self.authority, |e| Ok(e.stop(&self.id)?.into()))
+    }
+
+    /// Reads what the device shows for a run in doubt that no later read can
+    /// settle: a change of an iApp service or an iApps LX block whose answer
+    /// was lost. The digest of the review is the input of [`Self::close`].
+    /// It changes nothing on the device.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.run.not-closable` for each other run, or the
+    /// problem of the read or the journal.
+    pub fn review(&self, call: &Call) -> Result<RunReview, Error> {
+        self.adaptor.with_executor(&self.authority, |e| {
+            Ok(e.review(call, &self.id, bigip_execution::LATE_ENGINE_REQUEST)?)
+        })
+    }
+
+    /// Ends a run in doubt that a person reviewed. The run no longer holds the
+    /// device and is never sent again. Its state stays `in-doubt`, because the
+    /// result is still not known. It changes nothing on the device, and gives
+    /// no owner to an object that the run made: [`Device::adopt`] does.
+    ///
+    /// # Errors
+    /// `stale` with `bigip.preview.changed` if the device shows something else
+    /// than the review; `conflict` with `bigip.lock.held` before
+    /// [`RunReview::close_after`]; `invalid` with `bigip.run.closure` without
+    /// an actor or a reason; or as [`Self::review`].
+    pub fn close(
+        &self,
+        call: &Call,
+        digest: &str,
+        actor: &str,
+        reason: &str,
+    ) -> Result<RunStatus, Error> {
+        self.adaptor.with_executor(&self.authority, |e| {
+            let late = bigip_execution::LATE_ENGINE_REQUEST;
+            Ok(e.close(call, &self.id, digest, (actor, reason), late)?
+                .into())
+        })
     }
 }
 
