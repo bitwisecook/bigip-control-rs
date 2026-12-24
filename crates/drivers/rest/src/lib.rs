@@ -36,6 +36,10 @@ pub type SecretCheck<'a> =
     &'a dyn Fn(&str, &bigip_call::secret::SecretToken, &str) -> Result<(), Problem>;
 
 /// Removes each value of a secret from the text of a problem.
+/// What the device says when the program that packs a UCS fails.
+const SAVE_FAILED: &str = "UCS saving process failed";
+const LEFT_SOCKET: &str = "the encrypted UCS save did not succeed, and the device gives no cause. One known cause is a socket that an earlier encrypted save over tmsh left in the home folder of an account, such as /home/admin/.gnupg/S.gpg-agent. It stops each UCS save over REST. Remove it, or save over tmsh";
+
 fn hide(mut problem: Problem, values: &[bigip_secrets::SecretValue]) -> Problem {
     for value in values {
         let Ok(text) = value.reveal_text() else {
@@ -489,6 +493,47 @@ impl<E: HttpExchange> RestDriver<E> {
         json_reply(&reply.body)
     }
 
+    /// The body of an encrypted UCS save, with the value of the passphrase.
+    fn encrypted_save(
+        &self,
+        name: &str,
+        token: &bigip_call::secret::SecretToken,
+    ) -> Result<zeroize::Zeroizing<String>, Problem> {
+        let refuse = |reason: &str, message: String| {
+            bigip_call::secret::problem(reason, message).delivered(Delivery::NotSent)
+        };
+        self.carries_secrets()?;
+        let resolver = self
+            .secrets
+            .as_deref()
+            .ok_or_else(|| refuse("no_resolver", "the driver has no secret resolver".into()))?;
+        let value = bigip_secrets::resolve(resolver, token)
+            .map_err(|error| refuse(error.reason(), error.to_string()))?;
+        let text = value.reveal_text().map_err(|_| {
+            refuse(
+                "invalid_value",
+                format!("the value for {token} is not text"),
+            )
+        })?;
+        let word = bigip_secrets::ucs_passphrase(text).ok_or_else(|| {
+            let mut problem = Problem::new(
+                Class::Invalid,
+                "bigip.artefact.passphrase",
+                bigip_secrets::UCS_PASSPHRASE,
+            )
+            .delivered(Delivery::NotSent);
+            problem.retry = bigip_call::Advice::Never;
+            problem
+        })?;
+        let mut body = json!({
+            "command": "save", "name": name,
+            "options": [{"passphrase": word.as_str()}],
+        });
+        let text = zeroize::Zeroizing::new(body.to_string());
+        zeroize_strings(&mut body);
+        Ok(text)
+    }
+
     /// Requests one encrypted UCS save through verified iControl REST.
     ///
     /// The caller qualifies the save and verifies the resulting file. This
@@ -508,7 +553,7 @@ impl<E: HttpExchange> RestDriver<E> {
             || !stem
                 .bytes()
                 .all(|byte| byte.is_ascii_alphanumeric() || b"_.-".contains(&byte))
-            || stem.starts_with('.')
+            || stem.starts_with(['.', '-'])
         {
             return Err(Problem::new(
                 Class::Invalid,
@@ -517,20 +562,23 @@ impl<E: HttpExchange> RestDriver<E> {
             ));
         }
         call.check()?;
-        let body = json!({
-            "command": "save", "name": name,
-            "options": [{"passphrase": passphrase}],
-        });
-        let (body, _) = self.filled(&body, &|_, _, _| Ok(()))?;
-        let body = zeroize::Zeroizing::new(body);
+        let body = self.encrypted_save(name, passphrase)?;
         let mut request = HttpRequest::new("POST", "/mgmt/tm/sys/ucs").json(&body);
         let result = self.send_raw(call, &request, RetryClass::Once);
         zeroize::Zeroize::zeroize(&mut request.body);
         let mut raw = result.map_err(|problem| {
+            // The device gives the passphrase back in its text, so no part of
+            // the text goes on.
+            let failed = problem.native.text.as_deref();
+            let is_cut_short = failed.is_some_and(|text| text.contains(SAVE_FAILED));
             let mut safe = Problem::new(
                 problem.class,
                 &problem.code,
-                "the encrypted UCS save did not succeed",
+                if is_cut_short {
+                    LEFT_SOCKET
+                } else {
+                    "the encrypted UCS save did not succeed"
+                },
             )
             .step(RetryClass::Once)
             .delivered(problem.delivery);

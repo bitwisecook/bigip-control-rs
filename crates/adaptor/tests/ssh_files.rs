@@ -32,6 +32,8 @@ const ADMINISTRATOR_FILE: &str = "/var/local/ucs/bigip-a.ucs";
 
 /// The encrypted fixture has this passphrase.
 const PASSPHRASE: &str = "dummy pass 1";
+/// The socket that an encrypted save leaves.
+const SOCKET: &str = "/home/admin/.gnupg/S.gpg-agent";
 const WORD: &str = "\"dummy pass 1\"";
 const ENCRYPTED_UCS: &[u8] = include_bytes!("../../../fixtures/archives/encrypted.ucs");
 
@@ -184,6 +186,9 @@ impl Device {
             let path = format!("/var/local/{file}");
             let content = encrypted.map_or_else(|| file.into_bytes(), |_| ENCRYPTED_UCS.to_vec());
             state.files.insert(path, content);
+        }
+        if encrypted.is_some() {
+            state.files.insert(SOCKET.into(), Vec::new());
         }
         if partial {
             return 1;
@@ -642,7 +647,16 @@ fn a_passphrase_that_tmsh_cannot_take_sends_nothing() {
     let device = Device::default();
     let (connection, _hosts) = device.serve();
     let name = "snapshot".parse().unwrap();
-    for text in ["", "one\nsave sys config", "a'b", "a\"b", "a$b", "a\\b"] {
+    for text in [
+        "",
+        "one\nsave sys config",
+        "a'b",
+        "a\"b",
+        "a$b",
+        "a\\b",
+        "a`b",
+        " a",
+    ] {
         let passphrase = SecretValue::from(text.to_owned());
         let refused = fetch(&connection, Collect::Scf, &name, Some(&passphrase), None);
         assert!(matches!(refused, Err(SshError::Passphrase)), "{refused:?}");

@@ -1500,7 +1500,8 @@ An **area** is a named folder of the device, such as the upload folder, the arch
 - The new file and its digest are the evidence of a save. Text of other programs, such as `tar`, is a warning in the reference. Text without a new file, or a message of the device, is a refusal, and the adaptor then removes each new file.
 - A call with no deadline gives an artefact one hour, because a UCS can take longer than the 30 seconds of one exchange.
 - A passphrase is a secret reference, as for other secrets.
-- A passphrase has no control character, because a line break would start a second tmsh command. It also has no quote, dollar sign or backslash, because BIG-IP 21.1.0.4 refuses them as unsafe. Other characters are not tested.
+- A passphrase has no control character, because a line break would start a second tmsh command. It also has no quote, dollar sign, backslash or backtick, and no space at its start or end: BIG-IP 21.1.0.4 refuses the first three as unsafe, and the others could change the value without an error. It always goes in double quotes, over tmsh and over REST, because the device reads an option of a REST save again as a command. The checks come before the send, with `bigip.artefact.passphrase`.
+- An encrypted save over tmsh leaves the socket `.gnupg/S.gpg-agent` in the home folder of the account, and then each UCS save over REST can fail on this device. The adaptor removes the socket after its own save if it was not there before and the account has a device shell. It never removes an older one. The error of such a REST save names the socket.
 - `files::ssh_collection::fetch` gets an SCF, a UCS or both over SSH, and gives their configuration text. It takes the passphrase of a UCS as a value. An SCF is not supported with a passphrase; use the UCS. An administrator can have a bash or a tmsh login, because each command goes to the device shell.
 
 ### Statistics

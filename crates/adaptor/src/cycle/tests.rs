@@ -297,6 +297,16 @@ fn tmsh_gives_the_same_cycle_steps() {
     );
     assert_eq!(natives[1][1], "publish ltm policy /P/Drafts/lp");
 
+    // A name with a space is one word, also in the draft.
+    let (key, policy) = present("ltm/policy", "/P/l p", &[("description", text("old"))]);
+    let baselines = BTreeMap::from([(key.clone(), policy)]);
+    let units = tmsh_units(&baselines, &[set(&key, "description", text("blue"))]).unwrap();
+    let natives = self::natives(&units);
+    assert_eq!(natives[0], ["modify ltm policy \"/P/l p\" create-draft"]);
+    let edit = "modify ltm policy \"/P/Drafts/l p\" ";
+    assert!(natives[1][0].starts_with(edit), "{natives:?}");
+    assert_eq!(natives[1][1], "publish ltm policy \"/P/Drafts/l p\"");
+
     let baselines = access();
     let ent = ObjectRef::new("apm/policy/policy-item", "/P/ent");
     let units = tmsh_units(&baselines, &[set(&ent, "caption", text("Begin"))]).unwrap();
