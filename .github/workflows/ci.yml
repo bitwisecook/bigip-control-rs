@@ -30,7 +30,8 @@ jobs:
           git fetch --no-tags origin "$GITHUB_REF"
           git checkout --detach "$GITHUB_SHA"
       - run: bash tools/sync-bigip-conf-tree-rs.sh
-      - run: rustup show
+      # The runner can have an older stable release than `rust-version` asks for.
+      - run: rustup update --no-self-update stable && rustup show
       # The formatters of the generated files, at the versions of
       # bindings/generator/formatters.toml. rustfmt comes with the toolchain. The
       # Swift test skips, as swift-format is not on this runner.
