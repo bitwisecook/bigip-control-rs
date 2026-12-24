@@ -45,14 +45,15 @@ pub fn value<'v>(object: &'v Observation, field: &str) -> Result<Option<&'v Valu
             NOT_LOADED,
             format!("its value is opaque; {load}"),
         ),
+        Some(FieldState::Unread(UnreadReason::Unsupported)) | None if declared => (
+            Class::Unsupported,
+            NOT_PROVIDED,
+            "the document does not give it".to_owned(),
+        ),
         Some(FieldState::Unread(UnreadReason::Unsupported)) => (
             Class::Unsupported,
             NOT_PROVIDED,
-            if declared {
-                "the document does not give it".to_owned()
-            } else {
-                format!("the {source} driver does not give it")
-            },
+            format!("the {source} driver does not give it"),
         ),
         Some(FieldState::Unread(UnreadReason::Failed(reason))) => {
             (Class::Unsupported, NOT_READABLE, reason.to_string())

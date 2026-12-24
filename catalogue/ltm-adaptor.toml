@@ -1090,6 +1090,36 @@ closed = true
 default = "false"
 display = "Signature is not checked"
 
+[[kind.field]]
+name = "app-service"
+form = "link"
+to = ["sys/application/service"]
+rest = "appService"
+display = "Application service"
+
+# `generate` writes the next three fields, and `modify` does not take them.
+[[kind.field]]
+name = "definition-checksum"
+form = "text"
+device = true
+rest = "definitionChecksum"
+display = "Checksum of the definition"
+
+[[kind.field]]
+name = "definition-signature"
+form = "text"
+device = true
+rest = "definitionSignature"
+display = "Signature of the definition"
+
+[[kind.field]]
+name = "signing-key"
+form = "link"
+to = ["sys/file/ssl-key"]
+device = true
+rest = "signingKey"
+display = "Key that signed the rule"
+
 [[kind]]
 id = "cli/script"
 
@@ -1112,6 +1142,8 @@ name = "total-signing-status"
 form = "text"
 rest = "totalSigningStatus"
 device = true
+keywords = ["checksum", "init", "not-all-signed", "one-cert-signed"]
+default = "init"
 display = "Signing status"
 
 [[kind.field]]
@@ -1119,4 +1151,34 @@ name = "verification-status"
 form = "text"
 rest = "verificationStatus"
 device = true
+keywords = ["checksum-verified", "none", "signature-verified"]
+default = "none"
 display = "Result of the signature check"
+
+[[kind.field]]
+name = "app-service"
+form = "link"
+to = ["sys/application/service"]
+rest = "appService"
+display = "Application service"
+
+[[kind.field]]
+name = "script-checksum"
+form = "text"
+rest = "scriptChecksum"
+display = "Checksum of the script"
+
+[[kind.field]]
+name = "script-signature"
+form = "text"
+rest = "scriptSignature"
+display = "Signature of the script"
+
+# `generate` writes it, and `modify` does not take it.
+[[kind.field]]
+name = "signing-key"
+form = "link"
+to = ["sys/file/ssl-key"]
+device = true
+rest = "signingKey"
+display = "Key that signed the script"

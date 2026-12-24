@@ -26,7 +26,7 @@ use std::time::Duration;
 
 use bigip_call::clock::Moment;
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{FieldState, Input, Kind, ObjectRef, Observation, Value};
+use bigip_object::{FieldState, Input, Kind, ObjectRef, Observation, Value, ValueRange};
 
 use crate::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
 use crate::{Batch, DeviceIdentity, Reach, ReadPlan, Source, View, Writes, in_kinds};
@@ -224,6 +224,19 @@ impl Changes {
         writes.remove(name);
     }
 
+    /// A write that is not in the journal, such as an upload. It ends when the
+    /// guard drops.
+    #[must_use]
+    pub fn during(&self, what: &str) -> Ongoing {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let name = format!("{what} {}", NEXT.fetch_add(1, Ordering::Relaxed));
+        self.begin(name.clone());
+        Ongoing {
+            changes: self.clone(),
+            name,
+        }
+    }
+
     /// Empties each cache, after a change that no driver of the device made.
     pub fn empty(&self) {
         self.epoch.fetch_add(1, Ordering::SeqCst);
@@ -256,6 +269,19 @@ impl Changes {
     fn quiet(&self) -> Option<u64> {
         let writes = self.writes();
         writes.is_empty().then(|| self.epoch.load(Ordering::SeqCst))
+    }
+}
+
+/// The end of [`Changes::during`].
+#[derive(Debug)]
+pub struct Ongoing {
+    changes: Changes,
+    name: String,
+}
+
+impl Drop for Ongoing {
+    fn drop(&mut self) {
+        self.changes.end(&self.name);
     }
 }
 
@@ -694,6 +720,10 @@ impl Source for Cached {
         self.shared.source.identity(call)
     }
 
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        self.shared.source.hardware(call)
+    }
+
     fn baseline_readiness(
         &self,
         call: &Call,
@@ -826,6 +856,18 @@ impl Transactions for Watched {
 
     fn driver_name(&self, unit: &Unit) -> Option<String> {
         self.inner.driver_name(unit)
+    }
+
+    fn drivers(&self) -> Vec<String> {
+        self.inner.drivers()
+    }
+
+    fn engines(&self) -> bool {
+        self.inner.engines()
+    }
+
+    fn shell(&self) -> bool {
+        self.inner.shell()
     }
 
     fn tmsh(&self) -> bool {
@@ -1100,7 +1142,19 @@ fn seal_batch(batch: &mut Batch) -> bool {
 }
 
 fn seal(input: &mut Input) -> bool {
-    let secret = bigip_call::secret::is_secret_field;
+    let range = input.words.get(bigip_planner::variables::RANGE);
+    let range = range.map(|text| ValueRange::read(text));
+    let (kind, name) = (input.kind.clone(), input.name.clone().unwrap_or_default());
+    let secret =
+        |field: &str| bigip_planner::variables::is_secret_of(&kind, &name, range.as_ref(), field);
+    if bigip_planner::variables::is_variable(&kind) {
+        // This text shows that a variable has no value.
+        let words = input.words.iter_mut();
+        words
+            .filter(|(name, text)| secret(name) && ***text != *"<null>")
+            .for_each(|(_, text)| seal_text(text));
+        return input.unread.is_empty() && input.lists.is_empty();
+    }
     for (_, text) in input.words.iter_mut().filter(|(name, _)| secret(name)) {
         seal_text(text);
     }
@@ -1114,7 +1168,9 @@ fn seal(input: &mut Input) -> bool {
         .flat_map(|(name, texts)| texts.iter().map(move |text| (described(name), text)))
         .chain(input.words.values().map(|text| (true, text)))
         .chain(input.unread.iter().map(|text| (false, text)))
-        .all(|(described, text)| !text.contains("$M$") && (described || !names_a_secret(text)));
+        .all(|(described, text)| {
+            !text.contains("$M$") && (described || !names_a_secret(&kind.path(), text))
+        });
     let parts = input.parts.iter_mut();
     parts.fold(clean, |all, part| seal(part) && all)
 }
@@ -1128,11 +1184,11 @@ fn seal_text(text: &mut Box<str>) {
 
 /// True for a text with a secret field that has a value, such as
 /// `password hunter2` or `{"password":"hunter2"}`.
-fn names_a_secret(text: &str) -> bool {
+fn names_a_secret(kind: &str, text: &str) -> bool {
     let word = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_');
     let words: Vec<&str> = text.split(|c| !word(c)).filter(|w| !w.is_empty()).collect();
     words.windows(2).any(|pair| {
-        bigip_call::secret::is_secret_field(pair[0]) && !matches!(pair[1], "none" | "null")
+        bigip_call::secret::is_secret(kind, pair[0]) && !matches!(pair[1], "none" | "null")
     })
 }
 
@@ -1196,11 +1252,14 @@ mod tests {
         let sources = (include_str!("lib.rs"), "Source");
         let writes = (include_str!("port.rs"), "Transactions");
         let (cache, ordered) = (include_str!("cache.rs"), include_str!("ordered.rs"));
+        let leaf = include_str!("leaf.rs");
         for ((text, of), own, shim) in [
             (sources, cache, "Cached"),
             (writes, cache, "Watched"),
             (sources, ordered, "Ordered"),
             (writes, ordered, "Ordered"),
+            (sources, leaf, "NamedSource"),
+            (writes, leaf, "NamedWrites"),
         ] {
             let wanted = functions(text, &format!("pub trait {of}: Send + Sync {{"));
             assert!(wanted.len() > 10, "{of}: {wanted:?}");
@@ -1228,6 +1287,14 @@ mod tests {
         input.words.insert("secret".into(), "hunter2".into());
         assert!(seal(&mut input));
         assert_eq!(&*input.words["secret"], crate::CLEAR);
+
+        let mut input = Input::new("sys/db", "proxy.password");
+        input.words.insert("value".into(), "hunter2".into());
+        input.words.insert("default-value".into(), "<null>".into());
+        input.words.insert("value-range".into(), "string".into());
+        assert!(seal(&mut input));
+        assert_eq!(&*input.words["value"], crate::CLEAR);
+        assert_eq!(&*input.words["default-value"], "<null>");
 
         for (text, kept) in [
             ("password hunter2", false),

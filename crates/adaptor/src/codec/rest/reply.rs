@@ -170,7 +170,12 @@ fn read_field(
                 {
                     value.to_string()
                 }
-                Some(Value::String(text)) if is_verbatim(&input.kind, name) => text.clone(),
+                Some(Value::String(text))
+                    if is_verbatim(&input.kind, name)
+                        || bigip_planner::variables::is_variable(&input.kind) =>
+                {
+                    text.clone()
+                }
                 Some(Value::String(text)) => unescape(text),
                 Some(value @ (Value::Bool(_) | Value::Number(_))) => value.to_string(),
                 _ => return Ok(()),
@@ -411,7 +416,7 @@ mod tests {
                 for (value, seen) in values.iter().zip(&seen) {
                     let what = format!("{} {}: {value}", known.kind, field.name);
                     let state = seen.field(&field.name);
-                    if bigip_call::secret::is_secret_field(&field.name) {
+                    if bigip_call::secret::is_secret(&known.kind.path(), &field.name) {
                         assert_eq!(state, FieldState::Opaque(crate::CLEAR.into()), "{what}");
                         continue;
                     }

@@ -10,7 +10,7 @@ use bigip_control::blocking::{
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Error, ObjectRef, Value, pool};
-use bigip_transport_fixture::Device;
+use bigip_transport_fixture::{BASE_MAC, Device, LIST_DEVICES, list_devices};
 
 const POOL: &str = "/P/checkout";
 const WEB1: &str = "/P/web1:8443";
@@ -269,7 +269,7 @@ mod sync_group {
     };
 
     use bigip_control::baseline::ha::{GroupAudit, Revision};
-    use bigip_control::blocking::{Drivers, ReleasePolicy};
+    use bigip_control::blocking::{Driver, ReleasePolicy};
     use bigip_control::driver::tmsh::TmshDriver;
     use bigip_control::{Class, Delivery, Problem};
     use bigip_transport::{
@@ -451,7 +451,15 @@ mod sync_group {
         }
 
         fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-            let reply = self.answer(request)?;
+            let reply = if request.command.as_deref() == Some(LIST_DEVICES) {
+                Ok(TmshReply {
+                    exit: Some(0),
+                    stdout: list_devices(BASE_MAC),
+                    ..TmshReply::default()
+                })
+            } else {
+                self.answer(request)
+            }?;
             let command = request.command.as_deref().unwrap_or_default();
             self.ha
                 .outside
@@ -611,7 +619,7 @@ mod sync_group {
         dns: &Device,
     ) -> Result<Estate, Error> {
         let drivers = |connection: Connection, name| {
-            Drivers::from([
+            Driver::from([
                 RestDriver::new(connection).into(),
                 TmshDriver::new(Connection::tmsh(Peer {
                     ha: Arc::clone(ha),
@@ -629,23 +637,23 @@ mod sync_group {
                 ("east-b", drivers(Connection::exchange(peer.clone()), B)),
                 (
                     "refusal",
-                    Drivers::from(RestDriver::new(Connection::exchange(ha.refusal.clone()))),
+                    Driver::from(RestDriver::new(Connection::exchange(ha.refusal.clone()))),
                 ),
                 (
                     "later",
-                    Drivers::from(RestDriver::new(Connection::exchange(IndependentExchange(
+                    Driver::from(RestDriver::new(Connection::exchange(IndependentExchange(
                         Arc::clone(&ha.later),
                     )))),
                 ),
                 (
                     "successor",
-                    Drivers::from(RestDriver::new(Connection::exchange(IndependentExchange(
+                    Driver::from(RestDriver::new(Connection::exchange(IndependentExchange(
                         Arc::clone(&ha.successor),
                     )))),
                 ),
                 (
                     "dns",
-                    Drivers::from(RestDriver::new(Connection::exchange(DnsExchange {
+                    Driver::from(RestDriver::new(Connection::exchange(DnsExchange {
                         ha: Arc::clone(ha),
                         device: dns.clone(),
                     }))),
@@ -1975,6 +1983,60 @@ mod sync_group {
         Ok(())
     }
 
+    /// A second host has a journal of its own, so it does not see the
+    /// reservation of the first. The exact revision of the group stops it.
+    #[test]
+    #[cfg_attr(
+        not(all(fixture_config_sync, fixture_deferred_switch)),
+        ignore = "needs the config sync push and the deferred group switch"
+    )]
+    fn a_second_host_with_its_own_journal_never_writes_over_a_group_stage() -> Result<(), Error> {
+        let directory = |host: &str| {
+            Directory(
+                std::env::temp_dir().join(format!("bigip-two-hosts-{host}-{}", std::process::id())),
+            )
+        };
+        let (first, second) = (directory("first"), directory("second"));
+        let (estate, ha, peer, dns) = lab(&first.0)?;
+        let other = connect(&second.0, &ha, &peer, &dns)?;
+        // Without a DNS switch: the lock of its wide IP would stop the second host.
+        let estate = Estate::new(estate.adaptor().clone(), vec![]);
+        let other = Estate::new(other.adaptor().clone(), vec![]);
+        let call = Call::new();
+        let begin = |estate: &Estate, name: &str, ratio: i64| {
+            let mut tx = estate.transaction(name, &stage());
+            tx.policy(ReleasePolicy::Retry).sync_group(
+                "east-a",
+                audit(),
+                Some(FLOATING.into()),
+                true,
+            )?;
+            set_ratio(&mut tx, ratio)?;
+            tx.prepare(&call)
+        };
+        let ours = begin(&estate, "ours", 6)?;
+        let theirs = begin(&other, "theirs", 22)?;
+
+        ha.writer.fault("PATCH", "/mgmt/tm/transaction/", false);
+        assert!(matches!(ours.commit(&call), Err(Error::InDoubt(_))));
+        assert_eq!((ratio(&ha.writer), ha.pushes.load(SeqCst)), (6, 1));
+
+        let sent = ha.writer.state().log.len();
+        let refused = theirs.commit(&call).unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.preview.changed");
+        let late = begin(&other, "late", 22).map(|_| ()).unwrap_err();
+        assert_eq!(late.problem().code, "bigip.preview.changed");
+        assert_eq!(other.recover(&call)?, []);
+        let log = ha.writer.state().log[sent..].to_vec();
+        assert!(log.iter().all(|(method, _)| method == "GET"), "{log:?}");
+        assert_eq!((ratio(&ha.writer), ha.pushes.load(SeqCst)), (6, 1));
+
+        ha.converged.store(true, SeqCst);
+        assert_eq!(estate.recover(&call)?[0].state, EstateState::Committed);
+        assert_eq!((ratio(&ha.writer), ha.pushes.load(SeqCst)), (6, 1));
+        Ok(())
+    }
+
     struct OtherGroup(Arc<AtomicU32>);
 
     impl TmshCarrier for OtherGroup {
@@ -2026,7 +2088,7 @@ mod sync_group {
     fn assert_unrelated_group_writes(journal: &std::path::Path, call: &Call) -> Result<(), Error> {
         let other = Device::with_pool(POOL, &[(WEB1, 2)]);
         let observations = Arc::new(AtomicU32::new(0));
-        let drivers = Drivers::from([
+        let drivers = Driver::from([
             RestDriver::new(Connection::exchange(other.clone())).into(),
             TmshDriver::new(Connection::tmsh(OtherGroup(Arc::clone(&observations)))).into(),
         ]);
@@ -2048,7 +2110,7 @@ mod sync_group {
         journal: &std::path::Path,
         ha: &Arc<Ha>,
     ) -> Result<blocking::Adaptor, Error> {
-        let drivers = Drivers::from([
+        let drivers = Driver::from([
             RestDriver::new(Connection::exchange(ha.writer.clone())).into(),
             TmshDriver::new(Connection::tmsh(Peer {
                 ha: Arc::clone(ha),

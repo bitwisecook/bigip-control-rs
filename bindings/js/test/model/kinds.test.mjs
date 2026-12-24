@@ -6,9 +6,8 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import {
   Adaptor, ArchiveDriver, Connection, Endpoint, FixtureDevice, NotLoadedError, RestDriver, SecretToken,
   UnsupportedError,
@@ -162,25 +161,24 @@ test("a field that the device sets has no edit", async () => {
 });
 
 test("a list of words is an array, and an empty list is not a field that is not set", async t => {
-  const folder = await mkdtemp(join(tmpdir(), "bigip-lists-"));
-  t.after(() => rm(folder, { recursive: true }));
-  const file = join(folder, "lists.scf");
-  await writeFile(file, `ltm profile http /Common/one { encrypt-cookies { b a } }
-ltm profile http /Common/two { encrypt-cookies { b } }
-ltm profile http /Common/three { encrypt-cookies none }
-ltm profile http /Common/four { defaults-from /Common/http }
-ltm message-routing diameter profile session /Common/s { array-acct-application-id { 3 4 } }
-`);
+  const file = fileURLToPath(new URL("../../../../fixtures/lists.scf", import.meta.url));
   const adaptor = await Adaptor.open({ backup: new ArchiveDriver(Connection.file(file), { format: "scf" }) });
   t.after(() => adaptor.close());
   const device = adaptor.device("backup");
+  const all = async Kind => [...Kind.allIn(await device.load({ kind: Kind.KIND })).values()];
   const view = await device.load({ kind: "ltm/profile/http" });
   const cookies = name => ltm.ProfileHttp.find(view, `/Common/${name}`).encryptCookies;
-  assert.deepEqual(["one", "two", "three", "four"].map(cookies), [["b", "a"], ["b"], [], null]);
-  assert.ok(Object.isFrozen(cookies("one")));
-  const sessions = await device.load({ kind: "ltm/message-routing/diameter/profile/session" });
-  const [session] = ltm.MessageRoutingDiameterProfileSession.allIn(sessions).values();
+  assert.deepEqual(["two-words", "one-word", "no-word"].map(cookies), [["session", "basket"], ["session"], []]);
+  assert.ok(Object.isFrozen(cookies("two-words")));
+  const [modes] = await all(ltm.ProfileHttp2);
+  assert.deepEqual(modes.activationModes, ["alpn", "h3"], "also a word that the catalogue does not have");
+  const [session] = await all(ltm.MessageRoutingDiameterProfileSession);
   assert.deepEqual(session.arrayAcctApplicationId, [3, 4]);
+
+  // The settings of a device have no name.
+  const sshd = await all(sys.Sshd);
+  assert.equal(sshd.length, 1);
+  assert.deepEqual(sshd[0].allow, ["10.0.0.0/8", "192.0.2.5", "ALL"]);
 });
 
 test("a program goes from a virtual server to its certificate and key, and back", async () => {

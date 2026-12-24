@@ -3,11 +3,11 @@
 
 //! Declarative Onboarding over the authority's REST session.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Call, Class, Delivery, Native, Problem, secret::SecretToken};
 use bigip_driver_rest::routes::encode_object_name;
-use bigip_object::{Input, ObjectRef, Value};
+use bigip_object::{Fit, Input, ObjectRef, Value, ValueRange};
 use bigip_planner::{Change, Edit, baseline::onboarding as plan};
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
@@ -73,7 +73,9 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
         };
         let mut observed = self.inspect_onboarding(call)?;
         let original = self.original_configuration(call, observed.as_ref().ok())?;
-        let unknown_variables = self.unknown_variables(call, &requested)?;
+        let ranges = self.variable_ranges(call, &requested)?;
+        let wrong_variables = wrong_variables(desired, &ranges);
+        let unknown_variables = unknown_variables(&ranges);
         let old = match &mut previous {
             History::Applied(old) => Some(old),
             History::Empty | History::Unknown => None,
@@ -86,6 +88,7 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
         );
         Ok(Preview {
             unknown_variables,
+            wrong_variables,
             ..Preview::new(requested, previous, observed, &original)
         })
     }
@@ -145,31 +148,30 @@ impl<E: HttpExchange> RestCodec<E> {
             .ok_or_else(|| bad_reply("DO inspection did not return a local Device declaration"))
     }
 
-    /// The database variables of a document that the device does not have.
-    fn unknown_variables(
-        &self,
-        call: &Call,
-        requested: &Footprint,
-    ) -> Result<BTreeSet<String>, Problem> {
-        let mut unknown = BTreeSet::new();
+    /// What the device permits for each database variable of a document.
+    fn variable_ranges(&self, call: &Call, requested: &Footprint) -> Result<Ranges, Problem> {
+        let mut ranges = Ranges::new();
         for name in plan::variables(requested) {
             let path = format!("/mgmt/tm/sys/db/{}", encode_object_name(name));
-            match self.onboarding_get(call, &path) {
-                Ok(_) => {}
-                Err(problem) if problem.class == Class::NotFound => {
-                    unknown.insert(name.to_owned());
+            let range = match self.onboarding_get(call, &path) {
+                Ok(reply) => {
+                    let range = reply["valueRange"].as_str().unwrap_or_default();
+                    Some(ValueRange::read(range))
                 }
+                Err(problem) if problem.class == Class::NotFound => None,
                 Err(problem) => return Err(problem),
-            }
+            };
+            ranges.insert(name.to_owned(), range);
         }
-        Ok(unknown)
+        Ok(ranges)
     }
 
     /// Refuses a reviewed scope with a variable that the device does not have.
-    fn check_variables(&self, call: &Call, scope: &Json) -> Result<(), Problem> {
-        let unknown = self.unknown_variables(call, &plan::requested(scope))?;
+    fn check_variables(&self, call: &Call, scope: &Json) -> Result<Ranges, Problem> {
+        let ranges = self.variable_ranges(call, &plan::requested(scope))?;
+        let unknown = unknown_variables(&ranges);
         if unknown.is_empty() {
-            return Ok(());
+            return Ok(ranges);
         }
         let names = unknown.into_iter().collect::<Vec<_>>().join(", ");
         Err(invalid_document(&format!(
@@ -369,9 +371,10 @@ impl<E: HttpExchange> RestCodec<E> {
         if let Err(cause) = check_schema(&state, &scope) {
             return not_sent(cause);
         }
-        if let Err(cause) = self.check_variables(call, &scope) {
-            return not_sent(cause);
-        }
+        let ranges = match self.check_variables(call, &scope) {
+            Ok(ranges) => ranges,
+            Err(cause) => return not_sent(cause),
+        };
         let mut receipt = Receipt::Onboarding {
             task: None,
             device: Some(device.clone()),
@@ -391,6 +394,7 @@ impl<E: HttpExchange> RestCodec<E> {
                     ));
                 }
                 super::exact::onboarding(document)
+                    .and_then(|()| check_values(document, &ranges))
                     .inspect_err(|problem| changed = Some(problem.clone()))?;
                 self.driver
                     .verify_appliance(call, &device, DEPLOY)
@@ -774,6 +778,7 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Option<Unit>, Problem> {
     let mut unit = Unit {
         key: plan::key(),
         route: ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: baseline.provenance.revision,
         baseline_digest: baseline_digest(baseline),
@@ -854,14 +859,31 @@ fn refused_inspection(reply: &Json) -> Option<InspectionFailure> {
     if matches!(code, 401 | 403 | 404 | 429 | 503) {
         return None;
     }
-    let mut reasons: Vec<_> = [&reply["result"]["errors"], &reply["errors"]]
-        .into_iter()
+    let errors = [&reply["result"]["errors"], &reply["errors"]].into_iter();
+    let mut reasons: Vec<_> = errors
         .filter_map(Json::as_array)
         .flatten()
-        .filter_map(schema_reason)
+        .filter_map(|error| match error {
+            Json::String(text) => {
+                Native::message_id_in(text).map(|id| format!("BIG-IP message {id}"))
+            }
+            error => schema_reason(error),
+        })
         .collect();
     reasons.sort_unstable();
     reasons.dedup();
+    if reasons.is_empty() {
+        // DO reads the device through many requests, and one lost connection is
+        // code 500. Code 408 is its own time limit.
+        let again = if matches!(code, 408 | 500) {
+            "try again, because this can pass; "
+        } else {
+            ""
+        };
+        reasons.push(format!(
+            "{again}DO gives only a text, which can have a secret and is not shown here; GET {INSPECT} shows it"
+        ));
+    }
     Some(InspectionFailure { code, reasons })
 }
 
@@ -916,6 +938,50 @@ fn footprint(declaration: &Json) -> Option<Footprint> {
     let mut footprint = named_footprint(declaration)?;
     plan::hide_communities([&mut footprint]);
     Some(footprint)
+}
+
+/// What the device permits for each database variable that a document names.
+/// `None` for one that the device does not have.
+type Ranges = BTreeMap<String, Option<ValueRange>>;
+
+fn unknown_variables(ranges: &Ranges) -> BTreeSet<String> {
+    let unknown = ranges.iter().filter(|(_, range)| range.is_none());
+    unknown.map(|(name, _)| name.clone()).collect()
+}
+
+/// The variables with a value that the device does not permit, and the reason.
+/// The reason does not have the value, which can be a secret.
+fn wrong_variables(document: &Json, ranges: &Ranges) -> BTreeMap<String, String> {
+    let entries = document["Common"].as_object().into_iter().flatten();
+    let entries = entries.filter(|(_, entry)| entry["class"] == "DbVariables");
+    let values = entries.filter_map(|(_, entry)| entry.as_object()).flatten();
+    let wrong = values.filter_map(|(name, value)| {
+        let range = ranges.get(name)?.as_ref()?;
+        let text = match value {
+            Json::String(text) => text.clone(),
+            Json::Bool(_) | Json::Number(_) => value.to_string(),
+            _ => return None,
+        };
+        match range.check(&text) {
+            Fit::No(reason) => Some((name.clone(), reason)),
+            _ => None,
+        }
+    });
+    wrong.collect()
+}
+
+fn check_values(document: &Json, ranges: &Ranges) -> Result<(), Problem> {
+    let wrong = wrong_variables(document, ranges);
+    if wrong.is_empty() {
+        return Ok(());
+    }
+    let reasons = wrong
+        .iter()
+        .map(|(name, reason)| format!("{name}: {reason}"));
+    Err(invalid_document(&format!(
+        "the device does not permit the value of a database variable: {}",
+        reasons.collect::<Vec<_>>().join("; ")
+    )))
 }
 
 /// As [`footprint`], with the names of the communities, which are secrets.

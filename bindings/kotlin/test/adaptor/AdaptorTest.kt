@@ -389,8 +389,8 @@ suspend fun aListOfDriversReadsAndWritesThroughItsFirstDriver() {
                 commit()
             }
             check(outcome.committed && ratio(lab, WEB1) == 5L)
-            // REST only read the identity, which each driver gives, to compare.
-            check(driver.writes.get() == 0 && driver.calls.get() == 1) { "REST sent ${driver.calls.get()}" }
+            // REST only read the version and the base MAC, to prove that both reach one device.
+            check(driver.writes.get() == 0 && driver.calls.get() == 2) { "REST sent ${driver.calls.get()}" }
             outcome.acceptOrdered()
         }
         check(expect<BigipException> {

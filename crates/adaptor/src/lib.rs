@@ -80,6 +80,7 @@ pub mod cycle;
 pub mod field;
 pub mod files;
 mod full_names;
+pub mod leaf;
 pub mod lock;
 mod new_secrets;
 pub mod ordered;
@@ -93,6 +94,7 @@ pub mod stats;
 pub mod status;
 mod task;
 pub mod tls;
+pub mod variable;
 
 /// The native message ID of a refusal because an object exists.
 pub(crate) const EXISTS_ID: &str = "01020066";
@@ -370,6 +372,16 @@ pub trait Source: Send + Sync {
     /// The problem of the driver.
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem>;
 
+    /// The mark of the hardware of the device, its base MAC. A list of drivers
+    /// compares it, so that two drivers of a list always reach one device. `None`
+    /// if the source cannot tell; a list then sends no write through it.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn hardware(&self, _call: &Call) -> Result<Option<String>, Problem> {
+        Ok(None)
+    }
+
     /// The key of each object of a kind, without its settings. `None` if the
     /// source has no such read: a read of the whole kind then gives them.
     ///
@@ -591,6 +603,7 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
             provenance(key, batch.epochs.get(key).copied()),
         );
         absent.presence = Presence::Absent;
+        absent.activation = batch.activations.get(key).cloned();
         out.push(absent);
     }
     for (key, problem) in &batch.joined.unread.names {
@@ -854,11 +867,7 @@ fn observe(
         provenance,
         &mut observation,
     );
-    for (name, state) in &mut observation.fields {
-        if bigip_call::secret::is_secret_field(name) {
-            *state = sealed(state);
-        }
-    }
+    seal(&mut observation);
     observation
 }
 
@@ -885,6 +894,28 @@ fn named(known: &KindSchema, field: &Field, input: &Input) -> FieldState {
             value: Value::Text(target.into()),
             origin: Origin::Calculated,
         },
+    }
+}
+
+/// Seals each secret field of an object.
+fn seal(object: &mut Observation) {
+    use bigip_planner::variables::{is_secret, is_variable};
+    let variable = is_variable(&object.key.kind);
+    let secret = object.fields.keys().filter(|name| is_secret(object, name));
+    let secret: Vec<Box<str>> = secret.cloned().collect();
+    for name in secret {
+        let Some(state) = object.fields.get_mut(&name) else {
+            continue;
+        };
+        // A variable shows this text for no value. In another object it can be
+        // a secret.
+        let unset =
+            variable && matches!(state.value(), Some(Value::Text(text)) if **text == *"<null>");
+        *state = if unset {
+            FieldState::Unset
+        } else {
+            sealed(state)
+        };
     }
 }
 
@@ -1381,6 +1412,7 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
         if key.kind.path() == PROVISION && module(key).is_none() {
             return Err(no_module(key));
         }
+        bigip_planner::variables::check_name(key)?;
     }
     let mut from: BTreeSet<Kind> = read.names.iter().map(|key| key.kind.clone()).collect();
     from.extend(read.kinds.iter().cloned());
@@ -1418,6 +1450,7 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     // access profile.
     for key in &read.names {
         kinds.extend(cycle::reach(&key.kind));
+        kinds.extend(codec::firewall::reach(&key.kind));
         let mut root = key;
         while let Some(parent) = root.parent.as_deref() {
             root = parent;
@@ -1926,6 +1959,7 @@ mod tests {
     #[test]
     fn a_secret_field_shows_only_whether_the_device_encrypted_it() {
         let read = |text: &str| sealed(&FieldState::explicit(Value::Text(text.into())));
+        assert_eq!(read("<null>"), FieldState::Opaque(CLEAR.into()));
         let first = read("$M$ab$c2VjcmV0");
         let second = read("$M$cd$c2VjcmV0");
         assert!(is_encrypted(&first));

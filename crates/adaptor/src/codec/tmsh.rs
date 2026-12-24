@@ -42,7 +42,7 @@ mod license;
 mod network;
 mod network_objects;
 mod services;
-mod software;
+pub(crate) mod software;
 mod software_boot;
 mod traffic_groups;
 mod trust;
@@ -1073,6 +1073,16 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         )))
     }
 
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        let devices = self.software_read(call, software::MEMBERS)?.stdout;
+        // tmsh gives an account of one partition an empty list without an error.
+        if devices.trim().is_empty() {
+            let reply = self.software_read(call, software::HARDWARE)?;
+            return Ok(software::hardware_member(&reply.stdout));
+        }
+        Ok(software::local_member(&devices))
+    }
+
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.driver.run(
             call,
@@ -1854,6 +1864,7 @@ fn provision_unit(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     Ok(vec![Unit {
         key: op.target.clone(),
         route: PROVISION_ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: object.provenance.revision,
         baseline_digest: crate::port::baseline_digest(object),
@@ -1957,6 +1968,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         out.push(Unit {
             key: owner.clone(),
             route: route.into(),
+            driver: None,
             guarantee: if merged {
                 Guarantee::Atomic
             } else {
@@ -1986,15 +1998,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// of the key stand for it. A unit that returns an object to an earlier
     /// state still gets a new fence, because the commit before it added one.
     fn epoch(&self, call: &Call, key: &ObjectRef) -> Result<u64, Problem> {
-        let partition = key
-            .name
-            .as_deref()
-            .unwrap_or_default()
-            .trim_start_matches('/')
-            .split('/')
-            .next()
-            .unwrap_or("Common")
-            .to_owned();
+        let partition = crate::lock::first_folder(key);
         let pattern = format!("/{partition}/{}*", crate::port::fence_prefix(key));
         let text = match self.driver.list(call, "ltm data-group internal", &pattern) {
             Ok(text) => text,

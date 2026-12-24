@@ -251,7 +251,7 @@ fn fields(schema: &Schema, kind: &Kind, spec: &BTreeMap<String, Json>) -> Result
                 .get(name)
                 .filter(|field| !field.device)
                 .ok_or_else(|| invalid(format!("{} has no writable field {name}", kind.path())))?;
-            Ok((name.as_str().into(), literal(field, value)?))
+            Ok((name.as_str().into(), literal(kind, field, value)?))
         })
         .collect()
 }

@@ -1195,7 +1195,6 @@ ltm/profile/client-ssl#c3d-ocsp	link	sys/crypto/cert-validator/ocsp
 ltm/profile/client-ssl#c3d-ocsp	reviewed	
 ltm/profile/client-ssl#cert-key-chain/chain	link	sys/file/ssl-cert
 ltm/profile/client-ssl#cert-key-chain/usage	open	
-ltm/profile/client-ssl#crl	reviewed	
 ltm/profile/client-ssl#crl-file	link	sys/file/ssl-crl
 ltm/profile/client-ssl#data-0rtt	reviewed	
 ltm/profile/client-ssl#destination-ip-blacklist	link	ltm/data-group/external ltm/data-group/internal

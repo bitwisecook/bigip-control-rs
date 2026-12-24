@@ -5,10 +5,11 @@
 
 import * as as3 from "bigip-control/document/as3";
 import * as onboarding from "bigip-control/document/do";
+import * as declarativeApi from "bigip-control/document/declarativeApi";
 import * as iapps from "bigip-control/document/iapps";
 import type { DeviceLink } from "bigip-control/document";
 import type { View } from "bigip-control";
-import type * as ltm from "bigip-control/model/ltm";
+import * as ltm from "bigip-control/model/ltm";
 
 const declaration = {
   class: "ADC",
@@ -59,6 +60,10 @@ export function linked(view: View, service: as3.ServiceHttp, self: onboarding.Se
   // @ts-expect-error a property that the class does not have
   void self.adress;
 }
+
+const app = declarativeApi.parse({ name: "shop", partition: "Store", resources: [] }).root;
+for (const { object } of app.resources) if (object instanceof ltm.Pool) object.members satisfies ReadonlyMap<string, ltm.PoolMember>;
+ltm.Virtual.allIn(app.view) satisfies Map<string, ltm.Virtual>;
 
 const shop = { name: "shop", template: "/Common/f5.http" } satisfies iapps.ServiceJson;
 const service: iapps.Service = iapps.parse(shop).root;

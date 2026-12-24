@@ -1358,6 +1358,22 @@ fn not_completed(units: &[Json]) -> String {
     format!("; not completed: {}", names.join(", "))
 }
 
+/// The runs of a device that can still change it, or whose effect nobody knows,
+/// and the `ConfigSync` pushes of its group in the same state. A cache cannot trust its answers while there is one.
+///
+/// # Errors
+/// The problem of the journal.
+pub fn unsettled(store: &dyn Store, authority: &str) -> Result<Vec<RunRef>, Problem> {
+    let runs = store.all()?.into_iter();
+    let runs = runs.filter(|run| run.authority == authority && unsettled_effect(run));
+    let pushes = store.config_sync_records()?.into_iter();
+    let pushes = pushes.filter(|push| push.reserves(authority));
+    Ok(runs
+        .map(|run| RunRef(run.id))
+        .chain(pushes.map(|push| RunRef(push.id)))
+        .collect())
+}
+
 fn unsettled_effect(run: &RunRecord) -> bool {
     run.is_open()
         && (matches!(run.state, RunState::InDoubt | RunState::Prepared)
@@ -2546,8 +2562,14 @@ fn one_cycle(units: &[Unit]) -> bool {
 #[must_use]
 pub fn material(old: &Unit, new: &Unit) -> bool {
     let footprint = |u: &Unit| u.writes();
+    let other = |(old, new): (&String, &String)| old != new;
     old.key != new.key
         || old.route != new.route
+        || old
+            .driver
+            .as_ref()
+            .zip(new.driver.as_ref())
+            .is_some_and(other)
         || old.guarantee != new.guarantee
         || old.operations != new.operations
         || old.needs != new.needs

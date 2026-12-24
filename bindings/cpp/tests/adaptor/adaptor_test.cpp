@@ -544,8 +544,8 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver() {
     tx.accept_ordered();
     const auto outcome = tx.commit();
     assert(outcome.committed() && ratio(lab, WEB1) == 5);
-    // REST only read the identity, which each driver gives, to compare.
-    assert(rest->calls == 1);
+    // REST only read the version and the base MAC, to prove that both reach one device.
+    assert(rest->calls == 2);
     outcome.accept_ordered();
 
     // A list holds only REST and tmsh drivers, and a tmui driver goes to with_tmui().

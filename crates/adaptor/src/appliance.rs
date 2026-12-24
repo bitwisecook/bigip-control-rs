@@ -12,6 +12,7 @@ use bigip_object::{Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Edit, parents, plan_with};
 
 use crate::access::Access;
+use crate::cache::Changes;
 use crate::files::{
     FileSession, Permit, Transfer,
     artefact::{Artefact, ArtefactRef},
@@ -98,6 +99,7 @@ pub struct Appliance {
     access: Arc<OnceLock<Access>>,
     reader: Option<AccessReader>,
     files: Option<FileSession>,
+    changes: Changes,
     first_contact: Option<crate::baseline::first_contact::Probe>,
 }
 
@@ -141,6 +143,7 @@ impl Appliance {
             access: Arc::new(OnceLock::new()),
             reader: None,
             files: None,
+            changes: Changes::default(),
             first_contact: None,
         }
     }
@@ -272,6 +275,20 @@ impl Appliance {
         self
     }
 
+    /// Sets the record of the writes of the device, which the caches in front of
+    /// its reads use. The file operations of this appliance are in it too.
+    #[must_use]
+    pub fn with_changes(mut self, changes: Changes) -> Self {
+        self.changes = changes;
+        self
+    }
+
+    /// The record of the writes of the device.
+    #[must_use]
+    pub fn changes(&self) -> &Changes {
+        &self.changes
+    }
+
     fn file_session(&self, call: &Call) -> Result<(&FileSession, &Access), Problem> {
         let session = self.files.as_ref().ok_or_else(|| {
             Problem::new(
@@ -296,7 +313,7 @@ impl Appliance {
     /// No file carrier is attached or its roles could not be read.
     pub fn files(&self, call: &Call) -> Result<Transfer, Problem> {
         let (session, access) = self.file_session(call)?;
-        Ok(session.transfer(access))
+        Ok(session.transfer(access).watched_by(&self.changes))
     }
 
     /// Reads statistics for the objects of `kind` in this device's loaded view.
@@ -344,6 +361,7 @@ impl Appliance {
         permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Problem> {
         let (session, access) = self.file_session(call)?;
+        let _writes = self.changes.during("artefact");
         session.make(call, request, access, permit.into())
     }
 
@@ -1676,6 +1694,7 @@ fn planned(
     plan.blockers
         .extend(crate::codec::node::refuse_made(&edits, baselines));
     crate::codec::ssl::check(&edits, baselines, &mut plan);
+    crate::codec::firewall::check_schedules(&mut plan, baselines);
     if !tmsh {
         crate::codec::ssl::repeat_tokens(&edits, &mut plan);
     }
@@ -1687,8 +1706,53 @@ fn planned(
         &plan.operations,
         baselines,
     ));
+    warnings.extend(doubtful_variables(&plan.operations, baselines));
     plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
+}
+
+/// A warning for each value of a database variable that only the device can
+/// check, such as a list of ports, and for each variable that can be a state.
+fn doubtful_variables(
+    operations: &[bigip_planner::Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Vec<Problem> {
+    let unproven = operations.iter().filter_map(|op| {
+        let bigip_planner::Change::Set(value) = &op.change else {
+            return None;
+        };
+        let variable = baselines
+            .get(&op.target)
+            .filter(|_| bigip_planner::variables::is_variable(&op.target.kind))?;
+        let range = bigip_planner::variables::range(variable)?;
+        bigip_planner::variables::is_unproven(variable, value).then(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.variable-unproven",
+                format!(
+                    "the plan cannot check the value of {}: the device permits {range}",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    let state = operations
+        .iter()
+        .filter(|op| bigip_planner::variables::may_be_state(&op.target))
+        .map(|op| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.variable-state",
+                format!(
+                    "{} is possibly a state that the device writes, so a change can have no \
+                     effect or a wrong one",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        });
+    unproven.chain(state).collect()
 }
 
 /// A warning for the protected inputs of an iApp. The plan has only their token,

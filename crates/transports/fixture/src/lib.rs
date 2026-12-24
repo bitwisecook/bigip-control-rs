@@ -29,6 +29,24 @@ mod policy;
 mod traffic;
 pub mod waf;
 
+/// The base MAC of the device.
+pub const BASE_MAC: &str = "00:00:5e:00:53:01";
+
+/// The question of tmsh for the base MAC.
+pub const LIST_DEVICES: &str = "list /cm device recursive self-device base-mac";
+
+/// The REST form of [`list_devices`].
+fn local_device() -> HttpReply {
+    let device = json!({"selfDevice": "true", "baseMac": BASE_MAC});
+    reply(200, &json!({ "items": [device] }))
+}
+
+/// The answer to [`LIST_DEVICES`] of a device with this base MAC.
+#[must_use]
+pub fn list_devices(base_mac: &str) -> String {
+    format!("cm device /Common/fixture {{\n    base-mac {base_mac}\n    self-device true\n}}\n")
+}
+
 /// One pool member.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Member {
@@ -572,6 +590,7 @@ impl Device {
             let facts = firewall::Rule {
                 action: "accept".into(),
                 lists: vec![(*list).into()],
+                description: None,
             };
             ((*rule).to_owned(), facts)
         });
@@ -2269,6 +2288,7 @@ impl State {
                     .collect();
                 reply(200, &json!({ "items": items }))
             }
+            ("GET", r) if r.split('?').next() == Some("/mgmt/tm/cm/device") => local_device(),
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,
                 &json!({"entries": {"https://localhost/mgmt/tm/sys/version/0": {"nestedStats": {"entries": {
@@ -2369,6 +2389,7 @@ impl State {
         if let Some(answer) = self.firewall.rest(&request.method, &request.path) {
             return Some(match answer {
                 Ok(body) => reply(200, &body),
+                Err(text) if text.starts_with("01020036") => error(404, &text),
                 Err(text) => error(400, &text),
             });
         }
@@ -2669,6 +2690,9 @@ fn fixed_answer(state: &State, command: &str) -> Option<String> {
             "sys folder {name} {{\n    traffic-group none\n}}\n"
         ));
     }
+    if command == LIST_DEVICES {
+        return Some(list_devices(BASE_MAC));
+    }
     if command == "show sys version" {
         return Some("Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into());
     }
@@ -2764,7 +2788,7 @@ impl Device {
                 ] if inside => tmsh_monitor_line(&mut state, line, verb, name),
                 ["modify", "security", "firewall", "policy", name, rest @ ..] if inside => state
                     .firewall
-                    .line(name, rest)
+                    .line(line, name, rest)
                     .then_some(())
                     .ok_or_else(|| format!("01020036:3: The requested rule was not found: {line}")),
                 [] => Ok(()),

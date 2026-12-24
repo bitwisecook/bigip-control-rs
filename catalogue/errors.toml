@@ -495,6 +495,12 @@ facts = { class = "any", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.archive.variable"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.artefact.exists"
 facts = { class = "conflict", advice = "never", template = "" }
 
@@ -831,6 +837,12 @@ facts = { class = "integrity", advice = "never", template = "the identity of the
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.device.identity-unknown"
+facts = { class = "unsupported", advice = "never", template = "the {driver} driver cannot show which device it reaches: its account sees no device list and no base MAC of the hardware" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.driver.failed"
 facts = { class = "unavailable", advice = "after-delay", template = "the function of the driver gave no answer" }
 
@@ -1025,6 +1037,12 @@ part = "errors"
 record = "code"
 id = "bigip.file.token"
 facts = { class = "unavailable", advice = "after-delay", template = "the system gave no random bytes for a token" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.firewall.schedule"
+facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1263,6 +1281,36 @@ facts = { class = "conflict", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.variable-default"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-fixed"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-state"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-unproven"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-value"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.stored"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -1361,6 +1409,12 @@ part = "errors"
 record = "code"
 id = "bigip.read.quotation-mark"
 facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.recovery.driver"
+facts = { class = "unsupported", advice = "never", template = "the {driver} driver carries this change, and the device does not have it" }
 
 [[record]]
 part = "errors"

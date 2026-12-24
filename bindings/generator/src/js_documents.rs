@@ -59,6 +59,26 @@ fn any(shape: &Shape, is: &impl Fn(&Shape) -> bool) -> bool {
     is(shape) || members(&shape.of).iter().any(|one| any(one, is))
 }
 
+/// The property that has the kind of the native object of a class.
+fn native_kind(class: &Class) -> Option<&str> {
+    let mut shapes = class.properties.values().map(|property| property.shape);
+    shapes.find_map(|shape| shape.native.as_deref())
+}
+
+/// What a class gives of the native objects of its document: one `object`, or
+/// the `view` with all of them.
+fn native_member(document: &Document, class: &Class) -> Option<&'static str> {
+    if native_kind(class).is_some() {
+        return Some("object");
+    }
+    let is_root = document.schema.root.class.as_deref() == Some(&*class.id);
+    let has_native = document
+        .classes
+        .iter()
+        .any(|one| native_kind(one).is_some());
+    (is_root && has_native).then_some("view")
+}
+
 /// The other names of a class are objects, and not only values.
 fn holds_objects(others: &Property) -> bool {
     others.shape.sort == Type::Block
@@ -218,6 +238,9 @@ fn table_file(document: &Document, engine: &str, module: &str, title: &str) -> S
         }
         if class.secret_name {
             more.insert("secretName".into(), true.into());
+        }
+        if let Some(member) = native_member(document, class) {
+            more.insert("native".into(), member.into());
         }
         let _ = writeln!(
             out,
@@ -619,8 +642,38 @@ impl Types<'_> {
                 )
             };
         }
+        if let Some(member) = native_member(document, class) {
+            assert!(!class.properties.contains_key(member));
+            out.push_str(&self.native_type(class, member));
+        }
         out.push_str("}\n");
         self.union_of(out, class);
+    }
+
+    /// The member that gives the native objects.
+    fn native_type(&mut self, class: &Class, member: &str) -> String {
+        let Some(kind) = native_kind(class) else {
+            let doc = "The objects of the document as a view, for `ltm.Virtual.allIn(view)` for example. It has no device.\n\
+                       The document can have more objects than this view: one of an unknown kind is not in it.";
+            return format!("{}  get {member}(): $documents.View;\n", comment(doc));
+        };
+        let mut classes = Union::default();
+        for word in &class.properties[kind].shape.words {
+            let id = word.trim_start_matches("tm:").replace(':', "/");
+            let modules = self.interface.modules.iter();
+            let found = modules
+                .flat_map(|module| &module.kinds)
+                .find(|one| *one.id == *id)
+                .unwrap_or_else(|| panic!("the catalogue has no kind {id}"));
+            let module = bigip_control_generator::module_name(JS, &found.module);
+            classes.add(Union::of(format!("${module}.{}", found.class(JS))));
+            self.imports.insert(module);
+        }
+        classes.add(Union::of("$documents.KindObject"));
+        let doc = "The native object that the properties describe, with its types and its links. It has its full name.\n\
+                   A property that the document does not give is an `UnsupportedError`, because the device has its\n\
+                   default. A secret, and a short name of an object outside the document, is an `InvalidError`.";
+        format!("{}  get {member}(): {};\n", comment(doc), classes.text())
     }
 
     /// `AnyMonitor`: one of the variants. The word tells which one it is.

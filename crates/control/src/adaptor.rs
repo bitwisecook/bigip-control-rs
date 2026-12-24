@@ -18,7 +18,7 @@ pub use prepared::Prepared;
 pub use run::Run;
 pub use transaction::Transaction;
 
-use crate::blocking::{self, Drivers, Entry, Place, Providers, RunStatus};
+use crate::blocking::{self, Driver, Entry, Place, Providers, RunStatus};
 use crate::pool;
 use bigip_call::{Call, Error};
 
@@ -31,10 +31,7 @@ impl Adaptor {
     ///
     /// # Errors
     /// As [`blocking::Adaptor::open`].
-    pub async fn open(
-        drivers: Vec<(String, Drivers)>,
-        providers: Providers,
-    ) -> Result<Self, Error> {
+    pub async fn open(drivers: Vec<(String, Driver)>, providers: Providers) -> Result<Self, Error> {
         pool::run(move || {
             blocking::Adaptor::open(
                 drivers.iter().map(|(a, d)| (a.as_str(), d.clone())),
