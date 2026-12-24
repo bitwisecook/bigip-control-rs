@@ -65,6 +65,12 @@ fn slow() -> HttpReply {
     }
 }
 
+fn is_whole(request: &HttpRequest) -> bool {
+    let range = format!("0-{}/{}", request.body.len() - 1, request.body.len());
+    let mut headers = request.headers.iter();
+    headers.any(|(key, value)| key == "Content-Range" && *value == range)
+}
+
 impl HttpExchange for Exchange {
     fn protects_secrets(&self) -> bool {
         self.0.lock().unwrap().verified
@@ -154,13 +160,7 @@ impl HttpExchange for Exchange {
                 json!({"kind": "tm:util:bash:runstate", "commandResult": format!("{text}\n__bigip_shell_status={exit}\n")})
             }
             ("POST", "/mgmt/shared/file-transfer/uploads/review.txt") => {
-                let content_range = format!("0-{}/{}", request.body.len() - 1, request.body.len());
-                assert!(
-                    request
-                        .headers
-                        .iter()
-                        .any(|(key, value)| key == "Content-Range" && value == &content_range)
-                );
+                assert!(is_whole(request));
                 disk.bytes.clone_from(&request.body);
                 json!({})
             }
