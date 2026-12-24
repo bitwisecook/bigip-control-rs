@@ -423,13 +423,13 @@
     {
       "case": "rest-read/status-400-no-reason",
       "result": {
-        "class": "refused",
+        "class": "unavailable",
         "code": "bigip.rest.400",
         "delivery": "answered",
         "kind": "error",
-        "retry": "never",
+        "retry": "after-delay",
         "retry_class": "read",
-        "retryable": false
+        "retryable": true
       },
       "tries": 1
     },
