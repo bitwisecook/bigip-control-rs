@@ -780,6 +780,12 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "gtm/listener#vlans"
+facts = { to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "gtm/listener-doh-proxy#address"
 facts = { form = "address", unstated = "unread" }
 
@@ -4508,6 +4514,18 @@ part = "rest"
 record = "field"
 id = "gtm/region#state"
 facts = { name = "state" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/rule#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/rule#metadata"
+facts = { name = "metadata" }
 
 [[record]]
 part = "model"

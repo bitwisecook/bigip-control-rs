@@ -161,9 +161,11 @@ fn read_field(
             let text = match value {
                 // REST gives a number or a flag as a JSON number or flag. A
                 // string that reads as one does not fit, so it keeps its JSON
-                // form and stays opaque.
+                // form and stays opaque. A number that can also be a word can be
+                // a string.
                 Some(value @ Value::String(text))
-                    if matches!(field.form, Form::Integer | Form::Flag)
+                    if field.keywords.is_empty()
+                        && matches!(field.form, Form::Integer | Form::Flag)
                         && !matches!(field.form.read(text), bigip_object::Value::Text(_)) =>
                 {
                     value.to_string()
@@ -409,7 +411,7 @@ mod tests {
                 for (value, seen) in values.iter().zip(&seen) {
                     let what = format!("{} {}: {value}", known.kind, field.name);
                     let state = seen.field(&field.name);
-                    if bigip_call::secret::is_secret_field(&field.name) {
+                    if bigip_call::secret::is_secret(&known.kind.path(), &field.name) {
                         assert_eq!(state, FieldState::Opaque(crate::CLEAR.into()), "{what}");
                         continue;
                     }

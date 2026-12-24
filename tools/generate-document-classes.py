@@ -4,13 +4,15 @@
 
 """Write the Rust types of an engine document.
 
-usage: generate-document-classes.py [--check]
+usage: generate-document-classes.py [--check] [do|as3|fast ...]
 
-The input is catalogue/documents/do.json. Each class, each block and each set of
-words has its own type, and each property its own field.
+The input is the file of the engine in catalogue/documents/. Each class, each
+block and each set of words has its own type, and each property its own field.
+Without an engine, the tool writes the types of each of them.
 """
 
 import argparse
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 import re
@@ -18,14 +20,15 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = ROOT / "catalogue/documents/do.json"
-OUTPUT = ROOT / "crates/application/src/onboarding/classes.rs"
 KEYWORDS = set(
     "as async await box break const continue do dyn else enum extern false final fn for gen if impl in let loop "
     "macro match mod move mut override priv pub ref return static struct trait true try type unsafe use virtual "
     "where while yield".split()
 )
 TEXTS = {"text", "host", "hostname", "url", "email", "time", "base64"}
+SCALARS = {"address": "Address", "integer": "i64", "number": "f64", "flag": "bool", "any": "serde_json::Value"}
+# The most properties that a function `new` takes.
+ARGUMENTS = 7
 HEADER = """// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
@@ -34,9 +37,35 @@ HEADER = """// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.co
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-
-use super::{Address, Class, Secret};
 """
+
+
+@dataclass(frozen=True)
+class Engine:
+    """How a document has its classes."""
+
+    file: str
+    module: str
+    # The class with the objects that a program adds and reads by name.
+    holder: str | None = None
+    # The properties that the module of the engine gives in another way.
+    own: dict = field(default_factory=dict)
+    # The classes that the module of the engine reads as another class.
+    skipped: str = "$^"
+    # The classes with the name of another type.
+    renamed: dict = field(default_factory=dict)
+
+
+ENGINES = {
+    "do": Engine("do", "onboarding", "Tenant", {"Device": {"Common"}, "DO": {"declaration"}}),
+    "as3": Engine(
+        "as3", "as3", "Application",
+        {"ADC": {"Common"}, "AS3": {"declaration"}, "Tenant": {"Shared"}, "Application": {"serviceMain"}},
+        "ADC_Common|Application_Shared|Per_App|Template_.*",
+        {"Secret": "SecretEntry", "F5string": "F5StringOrPath"},
+    ),
+    "fast": Engine("fast", "fast"),
+}
 
 
 def words_of(name):
@@ -47,12 +76,16 @@ def words_of(name):
 
 def camel(name):
     text = "".join(word[0].upper() + word[1:].lower() for word in words_of(name))
+    if text in ("", "Self"):
+        return {"": "Empty", "Self": "SelfAddress"}[text]
     return text if text[0].isalpha() else f"V{text}"
 
 
 def snake(name):
     text = "_".join(word.lower() for word in words_of(name))
-    return f"r#{text}" if text in KEYWORDS else text
+    if text in ("self", "super", "crate"):
+        return f"{text}_"
+    return f"r#{text}" if text in KEYWORDS else text or {".": "dot"}[name]
 
 
 def singular(name):
@@ -66,13 +99,28 @@ def sentence(parts):
     return f"/// {', '.join(parts)}." if parts else ""
 
 
+def link_of(shape):
+    """The link of a property, of an item of its list or of one of its forms."""
+    if "link" in shape:
+        return shape["link"]
+    if shape["type"] == "list":
+        return link_of(shape["of"])
+    if shape["type"] == "choice":
+        links = [link for link in map(link_of, shape["of"]) if link]
+        return links[0] if links else None
+    return None
+
+
 def facts(name, shape):
     """What the types of Rust do not say about a property."""
     parts = [f"`{name}`"]
-    link = shape.get("link") or (shape.get("of") or {}).get("link") if shape["type"] == "list" else shape.get("link")
+    link = link_of(shape)
     if link:
         names = [f"`{one}`" for one in link.get("classes", []) + link.get("kinds", [])]
-        parts.append("the name of " + (" or ".join(names) or f"an entry of `{link['within']}`"))
+        if names or "within" in link:
+            parts.append("the name of " + (" or ".join(names) or f"an entry of `{link['within']}`"))
+        elif "pointer" in link.get("by", ()):
+            parts.append("a pointer to another property")
     if "unit" in shape:
         parts.append(f"in {shape['unit']}")
     low, high = shape.get("minimum"), shape.get("maximum")
@@ -88,45 +136,143 @@ def facts(name, shape):
     return sentence(parts)
 
 
+def fixed(shape):
+    """The one word that a property can have. The module of the engine writes it."""
+    if "constant" in shape:
+        return shape["constant"]
+    words = shape.get("words", ())
+    return words[0] if shape.get("closed") and len(words) == 1 and words[0] else None
+
+
+def alternatives(shape):
+    """The forms of a choice, with those of a choice in it."""
+    if shape["type"] != "choice":
+        return [shape]
+    return [one for part in shape["of"] for one in alternatives(part)]
+
+
 class Writer:
-    def __init__(self):
+    def __init__(self, engine, schema):
+        self.engine = engine
+        self.classes = schema["classes"]
         self.items = {}
+        # The classes that a variant holds without the properties of its block.
+        self.merged = set()
+        self.names = {self.class_name(name) for name in self.classes}
+        self.uses = {}
+        self.tags = {}
+        for shape in schema["classes"].values():
+            self.look(shape)
+
+    def look(self, shape):
+        """Notes how often a class is in use, and the property that tells two
+        blocks of one choice apart."""
+        if "class" in shape:
+            self.uses[shape["class"]] = self.uses.get(shape["class"], 0) + 1
+        if shape["type"] == "choice" and (tag := self.tag_of(shape)):
+            for part in alternatives(shape):
+                self.tags.setdefault(part.get("class"), set()).add(tag[0])
+        of = shape.get("of", [])
+        parts = [*(of if isinstance(of, list) else [of]), *shape.get("properties", {}).values()]
+        parts += shape.get("variants", {}).get("of", {}).values()
+        parts += [shape["others"]] if "others" in shape else []
+        for part in parts:
+            self.look(part)
 
     def add(self, name, text):
-        if name in self.items:
+        if self.items.get(name):
             raise SystemExit(f"two types have the name {name}")
         self.items[name] = text
 
+    def reached(self):
+        """The types that a program can get."""
+        if not self.engine.holder:
+            return set(self.items)
+        found, look = set(), ["Object", *map(self.class_name, {self.engine.holder, *self.engine.own})]
+        while look:
+            name = look.pop()
+            if name not in found:
+                found.add(name)
+                look += [one for one in re.findall(r"\w+", self.items[name]) if one in self.items]
+        return found
+
+    def class_name(self, name):
+        return self.engine.renamed.get(name) or camel(name)
+
     def type_of(self, name, shape):
+        kind = self.open_type_of(name, shape)
+        hidden = shape.get("secret") and kind != "Secret"
+        return f"Hidden<{kind}>" if hidden else kind
+
+    def open_type_of(self, name, shape):
         kind = shape["type"]
-        if kind in TEXTS or kind == "word" and all(re.fullmatch(r"\d+(\.\d+)+", w) for w in shape["words"]):
+        if kind in TEXTS or kind == "word" and all(re.fullmatch(r"\d+(\.\d+)+", w) for w in shape.get("words", ())):
             return "Secret" if shape.get("secret") else "String"
         if kind == "block" and "class" in shape:
-            return camel(shape["class"])
+            return self.class_name(shape["class"])
+        if kind == "block" and "link" in shape and not shape.get("properties"):
+            return "Reference"
         if kind == "list":
             return f"Vec<{self.type_of(singular(name), shape['of'])}>"
         if kind == "map":
             return f"BTreeMap<String, {self.type_of(singular(name), shape['of'])}>"
+        if name in self.names and kind in ("block", "word", "choice"):
+            name += "Value"
         if kind == "block":
             self.block(name, shape)
             return name
         if kind in ("word", "choice"):
             self.choice(name, shape)
             return name
-        return {"address": "Address", "integer": "i64", "number": "f64", "flag": "bool",
-                "any": "serde_json::Value"}[kind]
+        return SCALARS[kind]
+
+    def tag_of(self, shape):
+        """The property with another fixed word in each block of a choice."""
+        blocks = alternatives(shape)
+        if len(blocks) < 2 or any(one["type"] != "block" or "link" in one for one in blocks):
+            return None
+        shapes = [self.classes[one["class"]] if "class" in one else one for one in blocks]
+        for key in shapes[0].get("properties", ()):
+            words = [fixed(one.get("properties", {}).get(key, {})) for one in shapes]
+            if None not in words and len(set(words)) == len(words):
+                return key, words
+        return None
 
     def choice(self, name, shape):
-        parts = shape["of"] if shape["type"] == "choice" else [shape]
         self.items[name] = None
         words, others = [], []
+        parts = alternatives(shape)
+        blocks = [part for part in parts if part["type"] == "block" and "link" not in part]
+        if tag := self.tag_of(shape):
+            arms = [f'#[serde(rename = "{word}")]\n{camel(word)}({self.type_of(name + camel(word), block)}),'
+                    for word, block in zip(tag[1], parts)]
+            self.items[name] = (
+                "#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]\n"
+                f'#[serde(tag = "{tag[0]}")]\n#[non_exhaustive]\npub enum {name} {{\n' + "\n".join(arms) + "\n}\n"
+            )
+            return
+        kinds = [part["type"] for part in parts]
         for part in parts:
             if part["type"] == "word":
-                words += part["words"]
+                words += [word for word in part["words"] if word not in words]
+                continue
+            if part["type"] == "integer" or part["type"] == "number" and "integer" not in kinds:
+                label = "Number"
+            elif "link" in part and part["type"] == "block":
+                label = "Reference"
+            elif len(blocks) > 1 and "class" in part:
+                label = self.class_name(part["class"])
             else:
-                label = {"integer": "Number"}.get(part["type"], camel(part["type"]))
-                others.append((label, self.type_of(name + label if part["type"] == "block" else name, part)))
-        if not any(kind in ("String", "Secret") for _, kind in others):
+                label = {"number": "Fraction"}.get(part["type"], camel(part["type"]))
+            own = name + label if part["type"] == "block" else name
+            kind = self.type_of(own, part)
+            if kind not in [one for _, one in others]:
+                others.append((label, kind))
+        # The first form that a value fits is the one that serde takes.
+        first = {"Reference": 0, "Address": 1}
+        others.sort(key=lambda one: first.get(one[0], 2))
+        # A word that these types do not know is still a text.
+        if words and not any(kind in ("String", "Secret") for _, kind in others):
             others.append(("OtherWord", "String"))
         lines = []
         for word in words:
@@ -137,119 +283,207 @@ class Writer:
             lines += ["#[serde(untagged)]", f"{label}({kind}),"]
         labels = [camel(word) for word in words] + [label for label, _ in others]
         if len(set(labels)) < len(labels):
-            raise SystemExit(f"two words of {name} have one name")
+            raise SystemExit(f"two words of {name} have one name: {labels}")
         self.items[name] = (
             f"#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]\n"
             f"#[non_exhaustive]\npub enum {name} {{\n" + "\n".join(lines) + "\n}\n"
         )
 
-    def variants(self, name, by, of):
+    def whole(self, shape):
+        """A block with the properties of its class."""
+        named = self.classes[shape["class"]] if "class" in shape else {}
+        return {
+            **named, **{key: value for key, value in shape.items() if key != "class"},
+            "properties": {**named.get("properties", {}), **shape.get("properties", {})},
+            "required": [*named.get("required", ()), *shape.get("required", ())],
+        }
+
+    def split(self, shape):
+        """The properties of a block, and its variants without a repetition."""
+        properties = dict(shape["properties"])
+        variants = shape.get("variants")
+        if not variants or properties.get(variants["by"], {}).get("type") != "word":
+            return properties, None
+        by, result, moved = variants["by"], {}, set()
+        for word, block in variants["of"].items():
+            merged = self.whole(block)
+            inner = merged.get("variants")
+            if inner and inner["by"] == by:
+                # Only the variant with the same word can apply.
+                merged.pop("variants")
+                if word in inner["of"]:
+                    more = self.whole(inner["of"][word])
+                    merged["properties"] |= more["properties"]
+            elif inner and inner["by"] in properties:
+                moved.add(inner["by"])
+            own = {key for key in merged["properties"] if key in properties and key not in self.untyped(properties)}
+            plain = "class" in block and not block.get("properties") and not own
+            merged["properties"] = {key: value for key, value in merged["properties"].items() if key not in own}
+            if "class" in block:
+                merged["without"] = block["class"]
+            result[word] = block if plain else merged
+        if not any("class" in block or block["properties"] or "variants" in block for block in result.values()):
+            return properties, None
+        for word in properties[by]["words"]:
+            result.setdefault(word, {"type": "block", "properties": {}})
+        for key in moved:
+            for word, block in result.items():
+                if "class" not in block:
+                    block["properties"] = {key: properties[key], **block["properties"]}
+        return {key: value for key, value in properties.items() if key not in moved}, result
+
+    @staticmethod
+    def untyped(properties):
+        """The properties that only a variant gives a type."""
+        return {key for key, value in properties.items()
+                if value["type"] == "map" and value["of"]["type"] == "any"}
+
+    def variants(self, name, by, shape, of):
         lines = []
         kind = camel(by)
         kind = kind if kind.startswith(name) else name + kind
+        if kind in self.names:
+            kind += "Value"
         self.items[kind] = None
+        content = {key for block in of.values() for key in block.get("properties", {})}
+        content = content.pop() if len(content) == 1 and content <= self.untyped(shape["properties"]) else None
         for word, block in of.items():
             lines.append(f'#[serde(rename = "{word}")]')
-            if block["properties"]:
-                own = name + camel(word)
+            if content:
+                lines.append(f"{camel(word)}({self.type_of(name + camel(word), block['properties'][content])}),")
+            elif "class" in block:
+                lines.append(f"{camel(word)}({self.class_name(block['class'])}),")
+            elif block["properties"]:
+                own, one = name + camel(word), block.get("without")
+                if one:
+                    self.merged.add(one)
+                if own in self.names:
+                    if one and self.class_name(one) == own and self.uses[one] == 1:
+                        self.items.pop(own, None)
+                    else:
+                        own += "Settings"
                 self.block(own, block)
                 lines.append(f"{camel(word)}({own}),")
             else:
                 lines.append(f"{camel(word)},")
+        document = f"/// The word in `{by}`, with the properties that depend on it.\n"
+        tag = f'tag = "{by}"'
+        if content:
+            document = f"/// The word in `{by}`, with the `{content}` of it.\n"
+            tag += f', content = "{content}"'
+            other = f"{kind}Other"
+            lines += ["/// A word that these types do not know.", "#[serde(untagged)]", f"Other({other}),"]
+            self.items[other] = (
+                f"/// A `{by}` that these types do not know. The debug text hides the values.\n"
+                "#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]\n"
+                f"pub struct {other} {{\n"
+                f'#[serde(rename = "{by}")]\npub word: String,\n'
+                f'#[serde(rename = "{content}")]\npub content: Hidden<BTreeMap<String, serde_json::Value>>,\n}}\n'
+            )
         self.items[kind] = (
-            f"/// The word in `{by}`, with the properties that depend on it.\n"
-            "#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]\n"
-            f'#[serde(tag = "{by}")]\n#[non_exhaustive]\npub enum {kind} {{\n' + "\n".join(lines) + "\n}\n"
+            f"{document}#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]\n"
+            f"#[serde({tag})]\n#[non_exhaustive]\npub enum {kind} {{\n" + "\n".join(lines) + "\n}\n"
         )
-        return kind
+        return kind, content
+
+    def flat(self, shape):
+        """A block with the properties of each variant. A program can leave out
+        the word, or give another value than a word."""
+        variants = shape.get("variants")
+        if not variants:
+            return shape
+        properties = dict(shape["properties"])
+        for block in variants["of"].values():
+            for key, value in self.whole(block)["properties"].items():
+                known = properties.setdefault(key, value)
+                if self.form(known) != self.form(value):
+                    properties[key] = {"type": "choice", "of": [known, value]}
+        return {**shape, "properties": properties}
+
+    @staticmethod
+    def form(shape):
+        return {key: shape.get(key) for key in ("type", "class", "words", "of")}
 
     def block(self, name, shape, title=None):
         if name in self.items:
             raise SystemExit(f"two types have the name {name}")
         self.items[name] = None
-        required = set(shape.get("required", ()))
-        variants = shape.get("variants")
-        fields, needed = [], []
-        for key, value in shape["properties"].items():
-            if "constant" in value:
+        # The engine adds a property with a default before it looks for one.
+        required = {key for key in shape.get("required", ()) if "default" not in shape["properties"].get(key, {})}
+        properties, variants = self.split(shape)
+        by = shape["variants"]["by"] if variants else None
+        for way in shape.get("link", {}).get("by", ()):
+            properties.setdefault(way, {"type": "text"})
+        if not variants:
+            properties = self.flat({**shape, "properties": properties})["properties"]
+        fields, needed, initial, content = [], [], [], None
+        if variants:
+            kind, content = self.variants(name, by, shape, variants)
+        for key, value in properties.items():
+            tag = key in self.tags.get(title, ())
+            if key == content or fixed(value) is not None and (key in required or key == "class" or tag):
                 continue
             field = snake(key)
-            if variants and variants["by"] == key:
-                kind = self.variants(name, key, variants["of"])
+            if key == by:
+                word = value.get("default")
                 fields.append(f"#[serde(flatten)]\npub {field}: {kind},")
-                needed.append((field, kind))
+                if key in required or word not in variants or variants[word].get("class") or variants[word]["properties"]:
+                    needed.append((field, kind))
+                    initial.append(field)
+                else:
+                    initial.append(f"{field}: {kind}::{camel(word)}")
                 continue
-            kind = self.type_of(name + camel(key), value)
-            rename = "" if field == key else f'rename = "{key}"'
+            kind_of_field = self.type_of(name + camel(key), value)
+            marks = [] if field.removeprefix("r#") == key else [f'rename = "{key}"']
             fields.append(facts(key, value))
             if key in required:
-                needed.append((field, kind))
-                marks = [rename]
+                needed.append((field, kind_of_field))
+                into = kind_of_field in ("String", "Secret") or kind_of_field.startswith("Hidden<")
+                initial.append(f"{field}: {field}.into()" if into else field)
             else:
-                kind = f"Option<{kind}>"
-                marks = [rename, "default", 'skip_serializing_if = "Option::is_none"']
-            if any(marks):
-                fields.append(f"#[serde({', '.join(filter(None, marks))})]")
-            fields.append(f"pub {field}: {kind},")
+                kind_of_field = f"Option<{kind_of_field}>"
+                marks.append('skip_serializing_if = "Option::is_none"')
+                initial.append(f"{field}: None")
+            if marks:
+                fields.append(f"#[serde({', '.join(marks)})]")
+            fields.append(f"pub {field}: {kind_of_field},")
         if "others" in shape:
             kind = self.type_of(name + "Entry", shape["others"])
             fields.append(f"/// Each other name.\n#[serde(flatten)]\npub entries: BTreeMap<String, {kind}>,")
+            initial.append("entries: BTreeMap::new()")
+        names = [one for line in fields for one in re.findall(r"^pub (\S+):", line, re.M)]
+        if len(set(names)) < len(names):
+            raise SystemExit(f"two properties of {name} have one name")
         if title is None:
             document = ""
         else:
             document = f"/// `{title}`." + (" A document has only one object of it." if shape.get("single") else "") + "\n"
+        default = not needed and by not in properties
         text = document
-        text += f"#[derive(Clone, Debug, {'' if needed else 'Default, '}PartialEq, Serialize, Deserialize)]\n"
-        text += f"#[non_exhaustive]\npub struct {name} {{\n" + "\n".join(filter(None, fields)) + "\n}\n"
-        if needed:
-            text += self.constructor(name, shape, needed)
+        text += f"#[derive(Clone, Debug, {'Default, ' if default else ''}PartialEq, Serialize, Deserialize)]\n"
+        # A program names the properties of a block that needs many of them.
+        many = len(needed) > ARGUMENTS
+        text += "" if many else "#[non_exhaustive]\n"
+        text += f"pub struct {name} {{\n" + "\n".join(filter(None, fields)) + "\n}\n"
+        if needed and not many:
+            text += self.constructor(name, needed, initial)
+        elif not needed and not default:
+            text += (f"impl Default for {name} {{\nfn default() -> Self {{\nSelf {{\n"
+                     + ",\n".join(initial) + "\n}\n}\n}\n")
         self.items[name] = text
 
     @staticmethod
-    def constructor(name, shape, needed):
-        given = [f"{field}: impl Into<{kind}>" if kind in ("String", "Secret") else f"{field}: {kind}"
-                 for field, kind in needed]
-        names = {field for field, _ in needed}
-        lines = []
-        for key, value in shape["properties"].items():
-            field = snake(key)
-            if "constant" in value:
-                continue
-            if field not in names:
-                lines.append(f"{field}: None,")
-            elif dict(needed)[field] in ("String", "Secret"):
-                lines.append(f"{field}: {field}.into(),")
-            else:
-                lines.append(f"{field},")
-        if "others" in shape:
-            lines.append("entries: BTreeMap::new(),")
+    def constructor(name, needed, initial):
+        given = [f"{field}: impl Into<{kind}>" if kind in ("String", "Secret") or kind.startswith("Hidden<")
+                 else f"{field}: {kind}" for field, kind in needed]
         constant = "const " if not any("impl" in one for one in given) else ""
         return (
             f"impl {name} {{\n/// The properties that each document needs.\n#[must_use]\n"
-            f"pub {constant}fn new({', '.join(given)}) -> Self {{\nSelf {{\n" + "\n".join(lines) + "\n}\n}\n}\n"
+            f"pub {constant}fn new({', '.join(given)}) -> Self {{\nSelf {{\n" + ",\n".join(initial) + "\n}\n}\n}\n"
         )
 
 
-def rust(schema):
-    writer = Writer()
-    objects = schema["classes"]["Tenant"]["others"]["classes"]
-    own = {"Device": {"Common"}, "DO": {"declaration"}}
-    for name, shape in schema["classes"].items():
-        properties = {key: value for key, value in shape["properties"].items() if key not in own.get(name, ())}
-        shape = {**shape, "properties": properties}
-        if name == "Tenant":
-            # The objects of the tenant are in the declaration.
-            del shape["others"]
-        writer.block(camel(name), shape, name)
-    arms = "\n".join(f'#[serde(rename = "{name}")]\n{camel(name)}({camel(name)}),' for name in objects)
-    writer.add("Object", (
-        "/// An object of the tenant, with its class.\n"
-        "#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]\n"
-        '#[serde(tag = "class")]\n#[non_exhaustive]\n'
-        f"pub enum Object {{\n{arms}\n}}\n"
-    ))
-    classes = ", ".join(camel(name) + f' = "{name}"' for name in objects)
-    macro = """
+OBJECT = """
 macro_rules! classes {
     ($($class:ident = $name:literal),* $(,)?) => {$(
         impl From<$class> for Object {
@@ -271,7 +505,67 @@ macro_rules! classes {
     )*};
 }
 """
-    text = HEADER + macro + f"\nclasses!({classes});\n\n" + "\n".join(writer.items[name] for name in sorted(writer.items))
+
+
+REFERENCES = """
+macro_rules! references {
+    ($($name:ident),* $(,)?) => {$(
+        impl From<Reference> for $name {
+            fn from(reference: Reference) -> Self {
+                Self::Reference(reference)
+            }
+        }
+    )*};
+}
+"""
+DOCUMENT = """
+macro_rules! documents {
+    ($($class:ident = $name:literal),* $(,)?) => {$(
+        impl Document for $class {
+            const NAME: &'static str = $name;
+        }
+    )*};
+}
+"""
+
+
+def rust(engine, schema):
+    writer = Writer(engine, schema)
+    for name, shape in schema["classes"].items():
+        if re.fullmatch(engine.skipped, name):
+            continue
+        properties = {key: value for key, value in shape["properties"].items() if key not in engine.own.get(name, ())}
+        shape = {**shape, "properties": properties}
+        if shape.get("others", {}).get("type") == "block":
+            # The module of the engine gives these blocks by their names.
+            del shape["others"]
+        if name == engine.holder and name in ("Application",):
+            shape.pop("variants")
+        if name not in writer.merged or writer.class_name(name) not in writer.items:
+            writer.block(writer.class_name(name), shape, name)
+    macro = ""
+    if engine.holder:
+        objects = schema["classes"][engine.holder]["others"]["classes"]
+        names = {word: writer.class_name(name) for word, name in objects.items()}
+        arms = "\n".join(f'#[serde(rename = "{word}")]\n{name}({name}),' for word, name in names.items())
+        writer.add("Object", (
+            f"/// An object of the {engine.holder.lower()}, with its class.\n"
+            "#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]\n"
+            '#[serde(tag = "class")]\n#[non_exhaustive]\n'
+            f"pub enum Object {{\n{arms}\n}}\n"
+        ))
+        classes = ", ".join(f'{name} = "{word}"' for word, name in names.items())
+        macro = OBJECT + f"\nclasses!({classes});\n"
+    else:
+        names = {name: writer.class_name(name) for name in schema["classes"]}
+        classes = ", ".join(f'{name} = "{word}"' for word, name in names.items())
+        macro = DOCUMENT + f"\ndocuments!({classes});\n"
+    body = "\n".join(writer.items[name] for name in sorted(writer.reached()))
+    if with_reference := re.findall(r"pub enum (\w+) \{[^}]*\bReference\(Reference\),", body):
+        macro += REFERENCES + f"\nreferences!({', '.join(with_reference)});\n"
+    values = [name for name in ("Address", "Hidden", "Reference", "Secret") if re.search(rf"\b{name}\b(?!\()", body)]
+    values.append("Class" if engine.holder else "Document")
+    text = f"{HEADER}\nuse super::{{{', '.join(sorted(values))}}};\n{macro}\n{body}"
     return subprocess.run(
         ["rustfmt", "--edition", "2024"], input=text, check=True, capture_output=True, text=True
     ).stdout
@@ -279,14 +573,23 @@ macro_rules! classes {
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
+    parser.add_argument("engine", nargs="*", help="do, as3 or fast")
     parser.add_argument("--check", action="store_true", help="fail if the output is not current")
     arguments = parser.parse_args()
-    text = rust(json.loads(SCHEMA.read_text()))
-    if not arguments.check:
-        OUTPUT.parent.mkdir(exist_ok=True)
-        OUTPUT.write_text(text)
-    elif OUTPUT.read_text() != text:
-        sys.exit(f"{OUTPUT} is not current")
+    if unknown := set(arguments.engine) - set(ENGINES):
+        parser.error(f"no engine has the name {', '.join(sorted(unknown))}")
+    old = []
+    for name in arguments.engine or ENGINES:
+        engine = ENGINES[name]
+        output = ROOT / f"crates/application/src/{engine.module}/classes.rs"
+        text = rust(engine, json.loads((ROOT / f"catalogue/documents/{engine.file}.json").read_text()))
+        if not arguments.check:
+            output.parent.mkdir(exist_ok=True)
+            output.write_text(text)
+        elif not output.is_file() or output.read_text() != text:
+            old.append(str(output.relative_to(ROOT)))
+    if old:
+        sys.exit(f"not current: {', '.join(old)}")
 
 
 if __name__ == "__main__":

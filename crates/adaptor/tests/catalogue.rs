@@ -699,8 +699,16 @@ fn a_type_that_the_lab_proves_adds_to_the_captured_fields() {
                 continue;
             }
             unstated += 1;
-            assert_eq!(field.get("reviewed"), None, "{}", field.id);
             let (kind, name) = field.id.split_once('#').unwrap();
+            // A type alone does not make a kind a reviewed one, which would hide
+            // its captured fields.
+            let mut fields = catalogue.records_of(Part::Model, "field");
+            let by_hand = fields.any(|other| {
+                other.id.split_once('#').unwrap().0 == kind
+                    && other.get("reviewed").is_some()
+                    && other.get("unstated").is_none()
+            });
+            assert!(field.get("reviewed").is_none() || by_hand, "{}", field.id);
             let known = schema.get(&Kind::new(kind)).unwrap();
             assert!(known.get(name).is_some(), "{}", field.id);
         }
@@ -716,6 +724,27 @@ fn a_type_that_the_lab_proves_adds_to_the_captured_fields() {
     let member = members.find(|member| *member.id == *tunnel).unwrap();
     assert_eq!(member.get("form"), Some("link"));
     assert_eq!(member.get("to"), Some("net/tunnels/tunnel"));
+}
+
+#[test]
+fn a_link_of_a_page_wins_over_the_one_kind_of_the_rest_reference() {
+    let targets = |kind: &str, field: &str| {
+        let known = schema().get(&Kind::new(kind)).unwrap();
+        let targets = known.get(field).unwrap().form.targets().iter();
+        targets.map(Kind::path).collect::<Vec<_>>()
+    };
+    let vlans = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"];
+    for (kind, field) in [
+        ("gtm/listener", "vlans"),
+        ("ltm/lsn-pool", "egress-interfaces"),
+        ("ltm/nat", "vlans"),
+        ("ltm/snat", "vlans"),
+    ] {
+        assert_eq!(targets(kind, field), vlans, "{kind}");
+    }
+    assert_eq!(targets("ltm/profile/html", "rules"), ["ltm/html-rule/*"]);
+    let radius = targets("ltm/auth/radius", "servers");
+    assert_eq!(radius, ["ltm/auth/radius-server"]);
 }
 
 #[test]

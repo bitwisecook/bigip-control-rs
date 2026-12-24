@@ -602,6 +602,7 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
             provenance(key, batch.epochs.get(key).copied()),
         );
         absent.presence = Presence::Absent;
+        absent.activation = batch.activations.get(key).cloned();
         out.push(absent);
     }
     for (key, problem) in &batch.joined.unread.names {
@@ -866,7 +867,7 @@ fn observe(
         &mut observation,
     );
     for (name, state) in &mut observation.fields {
-        if bigip_call::secret::is_secret_field(name) {
+        if bigip_call::secret::is_secret(&input.kind.path(), name) {
             *state = sealed(state);
         }
     }
@@ -1066,6 +1067,7 @@ fn check_fields(
         let field = known.fields.iter().find(|field| *field.name == **name);
         let fits = match (field, state.value()) {
             (Some(_), None) => true,
+            (Some(field), Some(Value::Text(word))) if field.keywords.contains(word) => true,
             (Some(field), Some(value)) => fits(&field.form, value),
             (None, value) => {
                 (&**name == bigip_planner::iapps::OWNER
@@ -1428,6 +1430,7 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     // access profile.
     for key in &read.names {
         kinds.extend(cycle::reach(&key.kind));
+        kinds.extend(codec::firewall::reach(&key.kind));
         let mut root = key;
         while let Some(parent) = root.parent.as_deref() {
             root = parent;
