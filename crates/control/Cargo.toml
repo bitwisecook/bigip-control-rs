@@ -107,5 +107,9 @@ required-features = ["model-ltm", "model-sys"]
 name = "model"
 required-features = ["model-ltm"]
 
+[[test]]
+name = "reading"
+required-features = ["model-ltm"]
+
 [lints]
 workspace = true

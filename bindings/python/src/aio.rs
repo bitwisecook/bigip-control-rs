@@ -224,6 +224,7 @@ impl AsyncDevice {
     }
 
     /// The key of an object of a kind that the program does not know.
+    #[expect(clippy::needless_pass_by_value, reason = "PyO3 extracts an owned kind")]
     fn key(&self, py: Python<'_>, kind: KindName, path: &str) -> PyResult<PyKey> {
         core(py, self.0.key(&kind.0, path)).map(PyKey)
     }
@@ -255,6 +256,7 @@ impl AsyncDevice {
 
     /// Loads objects into an immutable view, as `Device.load` does.
     #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, partial = false))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
     fn load<'py>(
         &self,
         py: Python<'py>,

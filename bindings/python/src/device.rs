@@ -207,6 +207,7 @@ impl PyDevice {
     }
 
     /// The key of an object of a kind that the program does not know.
+    #[expect(clippy::needless_pass_by_value, reason = "PyO3 extracts an owned kind")]
     fn key(&self, py: Python<'_>, kind: KindName, path: &str) -> PyResult<PyKey> {
         core(py, self.0.key(&kind.0, path)).map(PyKey)
     }
@@ -1137,14 +1138,16 @@ pub(crate) fn read_of_kinds(
     whole: bool,
     partial: bool,
 ) -> Read {
-    let kinds = kinds.map(|kinds| kinds.0).unwrap_or_default();
+    let kinds = kinds.map_or_else(Vec::new, |kinds| kinds.0);
     Read {
         kinds: kinds.iter().map(|kind| Kind::new(kind)).collect(),
         names: keys.unwrap_or_default().into_iter().map(|k| k.0).collect(),
         // A program can write the Python name of a field.
-        follow: follow.iter().map(|path| path.replace('_', "-")).collect(),
+        follow: follow
+            .into_iter()
+            .map(|path| path.replace('_', "-"))
+            .collect(),
         whole,
         partial,
-        ..Read::default()
     }
 }

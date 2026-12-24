@@ -57,6 +57,7 @@ impl PyView {
     }
 
     /// The object of a key. An object that the source does not have is an error.
+    #[expect(clippy::needless_pass_by_value, reason = "a key arrives by value")]
     fn __getitem__<'py>(&self, py: Python<'py>, key: PyKey) -> PyResult<Bound<'py, PyAny>> {
         let found = core(py, dynamic::find(&self.0, &key.0))?;
         let Some(object) = found else {
@@ -67,6 +68,7 @@ impl PyView {
         typed(py, object)
     }
 
+    #[expect(clippy::needless_pass_by_value, reason = "a key arrives by value")]
     fn __contains__(&self, key: PyKey) -> bool {
         self.0.get(&key.0).is_some()
     }
@@ -79,6 +81,7 @@ impl PyView {
     }
 
     /// The facts of the load about a key, or `None`.
+    #[expect(clippy::needless_pass_by_value, reason = "a key arrives by value")]
     fn observation(&self, key: PyKey) -> Option<PyObservation> {
         self.0.observation(&key.0).cloned().map(PyObservation)
     }

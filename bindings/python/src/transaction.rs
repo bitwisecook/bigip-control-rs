@@ -102,7 +102,7 @@ macro_rules! draft_methods {
 
             /// The edit of one object: an object of a view, or a key. The class
             /// is that of the kind, such as `ltm.PoolEdit`.
-            fn edit<'py>(slf: Bound<'py, Self>, target: $crate::key::PyKey) -> PyResult<Bound<'py, PyAny>> {
+            fn edit(slf: Bound<'_, Self>, target: $crate::key::PyKey) -> PyResult<Bound<'_, PyAny>> {
                 let kinds = slf.py().import("bigip_control.model._kinds")?;
                 kinds.call_method1("edit", (slf, target))
             }
