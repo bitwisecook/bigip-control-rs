@@ -17,7 +17,7 @@ mod check;
 mod links;
 
 pub use check::{Finding, Level, Rule};
-pub use links::{Link, Target};
+pub use links::{Link, Native, Target};
 
 /// The types of one document, from `catalogue/documents/`.
 #[derive(Clone, Debug, Deserialize)]
@@ -49,29 +49,6 @@ impl Schema {
     /// The text is not such a file.
     pub fn parse(text: &str) -> Result<Self, serde_json::Error> {
         serde_json::from_str(text)
-    }
-
-    /// The types of an AS3 declaration.
-    #[cfg(feature = "document-types")]
-    #[must_use]
-    pub fn as3() -> &'static Self {
-        static SCHEMA: std::sync::LazyLock<Schema> = std::sync::LazyLock::new(|| {
-            Schema::parse(include_str!("../../../catalogue/documents/as3.json"))
-                .expect("the catalogue has the types of AS3")
-        });
-        &SCHEMA
-    }
-
-    /// The types of the documents of FAST: a request, a reply and the settings,
-    /// with the parameters of each template that F5 supplies.
-    #[cfg(feature = "document-types")]
-    #[must_use]
-    pub fn fast() -> &'static Self {
-        static SCHEMA: std::sync::LazyLock<Schema> = std::sync::LazyLock::new(|| {
-            Schema::parse(include_str!("../../../catalogue/documents/fast.json"))
-                .expect("the catalogue has the types of FAST")
-        });
-        &SCHEMA
     }
 
     /// The path of each value that has no type, such as `Tenant.verifiers.*`.
@@ -163,6 +140,41 @@ impl Schema {
     }
 }
 
+/// A function that reads the types of one engine once.
+#[cfg(feature = "document-types")]
+macro_rules! engines {
+    ($($(#[$text:meta])* $name:ident = $file:literal;)*) => {
+        /// The types that the catalogue has.
+        impl Schema {
+            $($(#[$text])*
+            #[must_use]
+            pub fn $name() -> &'static Self {
+                static SCHEMA: std::sync::LazyLock<Schema> = std::sync::LazyLock::new(|| {
+                    Schema::parse(include_str!(concat!("../../../catalogue/documents/", $file)))
+                        .expect("the catalogue has the types of each engine")
+                });
+                &SCHEMA
+            })*
+        }
+    };
+}
+
+#[cfg(feature = "document-types")]
+engines! {
+    /// An AS3 declaration or request.
+    as3 = "as3.json";
+    /// A request, a reply and the settings of FAST, with the parameters of each
+    /// template that F5 supplies.
+    fast = "fast.json";
+    /// The parameters of a classic iApp, its service and its template.
+    iapps = "iapps.json";
+    /// A block of iApps LX.
+    iapps_lx = "iapps-lx.json";
+    /// An application of the Declarative API. The catalogue of the native kinds
+    /// has the types of its resources, see [`Schema::natives`].
+    declarative_api = "declarative-api.json";
+}
+
 /// How a text without `by` names an object.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -251,6 +263,9 @@ pub struct Shape {
     pub aliases: BTreeMap<String, String>,
     /// Of a block: the properties that depend on a word.
     pub variants: Option<Variants>,
+    /// Of a block: it has the properties of a native object. The word in this
+    /// property beside the block is the kind, such as `tm:ltm:pool`.
+    pub native: Option<String>,
     /// Of a class: a document has only one object of it.
     #[serde(default)]
     pub single: bool,
@@ -363,6 +378,8 @@ pub enum By {
     Bigip,
     /// A block with the path of an object of a BIG-IQ in `cm`.
     Cm,
+    /// A block with the address of an object of the REST service in `link`.
+    Link,
     /// The path of an object of the device.
     Path,
     /// A pointer in the document.
@@ -376,6 +393,7 @@ impl By {
             Self::Use => Some("use"),
             Self::Bigip => Some("bigip"),
             Self::Cm => Some("cm"),
+            Self::Link => Some("link"),
             Self::Path | Self::Pointer => None,
         }
     }

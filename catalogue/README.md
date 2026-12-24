@@ -86,10 +86,14 @@ checks a document and follows the links in it.
 | `as3.review.json` | The facts that the schema leaves out. Each one has its reason | |
 | `fast.json` | The FAST 1.26.0 API, and the parameters of each template that F5 supplies | Apache-2.0 |
 | `fast.review.json` | The facts that this API leaves out | |
+| `iapps.json` | The REST and tmsh references of F5 for the service and the template of an application | Facts only |
+| `iapps-lx.json` | The block reference of F5 for iApps LX, and our lab results | Facts only |
+| `declarative-api.json` | The quick start of F5 for the Declarative API | Facts only |
 
-A file names the address, the commit and the SHA-256 of its source. It has the
+The last three are written by hand, because F5 gives no schema for them. The
+others name the address, the commit and the SHA-256 of their source. A file has the
 names, types, words, limits, defaults and links, and no text of the source. To
-make a file again, get the source at that commit:
+make one of these again, get the source at that commit:
 
 ```
 python3 tools/import-document-schema.py as3-schema.json \

@@ -39,6 +39,22 @@ pub enum Target {
     Missing,
 }
 
+/// A native object in a document, such as a resource of the Declarative API.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct Native {
+    /// The JSON pointer of the block with its properties.
+    pub path: String,
+    /// The kind in the catalogue, such as `ltm/pool`.
+    pub kind: String,
+}
+
+/// What a walk through a document finds.
+#[derive(Default)]
+struct Found {
+    links: Vec<Link>,
+    natives: Vec<Native>,
+}
+
 /// A place in the document, from the root to the value.
 struct Place<'a> {
     root: &'a Value,
@@ -47,6 +63,11 @@ struct Place<'a> {
 }
 
 impl Place<'_> {
+    fn path(&self) -> String {
+        let names = self.names.iter();
+        names.fold(String::new(), |path, name| join(&path, name))
+    }
+
     fn at(&self, names: &[String]) -> Option<&Value> {
         names.iter().try_fold(self.root, |value, name| match value {
             Value::Object(map) => map.get(name),
@@ -125,17 +146,29 @@ impl Place<'_> {
     }
 
     /// The entry of a list in the same object, such as
-    /// `RoutingBGP.peerGroups[].name`.
+    /// `RoutingBGP.peerGroups[].name`, or `columnNames[]` for the texts of
+    /// the nearest block that has this list.
     fn entry(&self, within: &str, text: &str, link: &LinkFacts) -> Option<Target> {
-        let (list, key) = within.split_once("[].")?;
-        let (class, list) = list.split_once('.')?;
-        let length = (0..=self.names.len())
-            .rev()
-            .find(|&length| self.class(&self.names[..length]) == Some(class))?;
+        let (list, key) = within.split_once("[]")?;
+        let split = list.split_once('.');
+        let (class, list) = split.map_or((None, list), |(class, list)| (Some(class), list));
+        let length = (0..=self.names.len()).rev().find(|&length| {
+            let names = &self.names[..length];
+            match class {
+                Some(class) => self.class(names) == Some(class),
+                None => self
+                    .at(names)
+                    .is_some_and(|block| block.get(list).is_some()),
+            }
+        })?;
         let mut names = self.names[..length].to_vec();
         names.extend(list.split('.').map(str::to_owned));
         let entries = self.at(&names)?.as_array()?;
-        let is_it = |entry: &Value| entry.get(key).and_then(Value::as_str) == Some(text);
+        let key = key.strip_prefix('.');
+        let is_it = |entry: &Value| {
+            let name = key.map_or(Some(entry), |key| entry.get(key));
+            name.and_then(Value::as_str) == Some(text)
+        };
         names.push(entries.iter().position(is_it)?.to_string());
         self.found(&names, link)
     }
@@ -173,7 +206,7 @@ impl Place<'_> {
         };
         match by {
             Some(By::Use | By::Pointer) => self.pointer(text, link).unwrap_or(Target::Missing),
-            Some(By::Bigip | By::Cm | By::Path) => device(),
+            Some(By::Bigip | By::Cm | By::Link | By::Path) => device(),
             None => self.name(text, link).unwrap_or_else(|| {
                 if link.kinds.is_empty() {
                     Target::Missing
@@ -189,7 +222,18 @@ impl Schema {
     /// Each link of a document, in the order of the document.
     #[must_use]
     pub fn links(&self, document: &Value) -> Vec<Link> {
-        let mut found = Vec::new();
+        self.walk(document).links
+    }
+
+    /// Each native object of a document. The types and the links of its
+    /// properties are those of its kind.
+    #[must_use]
+    pub fn natives(&self, document: &Value) -> Vec<Native> {
+        self.walk(document).natives
+    }
+
+    fn walk(&self, document: &Value) -> Found {
+        let mut found = Found::default();
         let mut place = Place {
             root: document,
             rules: &self.names,
@@ -199,7 +243,7 @@ impl Schema {
         found
     }
 
-    fn follow(&self, shape: &Shape, value: &Value, place: &mut Place<'_>, found: &mut Vec<Link>) {
+    fn follow(&self, shape: &Shape, value: &Value, place: &mut Place<'_>, found: &mut Found) {
         if let Some(link) = &shape.link {
             let (name, by) = match value {
                 Value::Object(map) => {
@@ -215,11 +259,8 @@ impl Schema {
                 Value::String(text) => (text.as_str(), link.by.first().copied()),
                 _ => return,
             };
-            found.push(Link {
-                path: place
-                    .names
-                    .iter()
-                    .fold(String::new(), |path, name| join(&path, name)),
+            found.links.push(Link {
+                path: place.path(),
                 name: name.to_owned(),
                 target: place.target(by, name, link),
             });
@@ -258,7 +299,16 @@ impl Schema {
                 for (name, value) in map {
                     let others = blocks.iter().find_map(|block| block.others.as_deref());
                     if let Some(shape) = property(&blocks, name).or(others) {
-                        enter(shape, name.clone(), value);
+                        let kind = shape.native.as_ref().and_then(|by| map.get(by)?.as_str());
+                        place.names.push(name.clone());
+                        match kind {
+                            Some(kind) => found.natives.push(Native {
+                                path: place.path(),
+                                kind: kind.trim_start_matches("tm:").replace(':', "/"),
+                            }),
+                            None => self.follow(shape, value, place, found),
+                        }
+                        place.names.pop();
                     }
                 }
             }

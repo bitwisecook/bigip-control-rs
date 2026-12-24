@@ -134,6 +134,8 @@ impl Schema {
                     }));
                 }
             }
+            // The catalogue of the native kinds has the types of these properties.
+            (Type::Block, Value::Object(_)) if shape.native.is_some() => {}
             (Type::Block, Value::Object(map)) => self.block(shape, map, path, found),
             (Type::Map, Value::Object(map)) => {
                 for (name, value) in map {
