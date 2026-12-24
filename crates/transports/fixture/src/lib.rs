@@ -2417,7 +2417,12 @@ fn tmsh_group_line(
             "01020066:3: The requested value list ({full}) already exists in partition {partition}."
         )),
         ("create", _) => {
-            let (_, records) = tmsh_records(line);
+            // The settings of a new object can be in a block of their own.
+            let flat = line.split_once(" { type ").and_then(|(head, rest)| {
+                let rest = rest.trim_end().strip_suffix('}')?;
+                Some(format!("{head} type {rest}"))
+            });
+            let (_, records) = tmsh_records(flat.as_deref().unwrap_or(line));
             state.data_groups.insert(full, (records, generation));
             Ok(())
         }
