@@ -10,7 +10,7 @@
 //! with one it resolves each switch and continues.
 
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     fmt::Write as _,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::{Arc, Mutex, PoisonError},
@@ -174,8 +174,79 @@ fn record_retry_intents<'a>(
             accept_irreversible: tx.irreversible == Irreversible::Accept,
             forbid_irreversible: tx.call_for(call).forbids_irreversible(),
             hold_limit: tx.hold_limit,
+            settings: reviewed_settings(tx, tx.preview().units_for_execution()),
         });
     }
+}
+
+fn reviewed_settings(tx: &super::Transaction, units: &[Unit]) -> BTreeMap<String, String> {
+    let view = tx.baseline.as_ref();
+    view.map_or_else(BTreeMap::new, |view| {
+        bigip_adaptor::reviewed::settings(view, units, &tx.edits)
+    })
+}
+
+/// Plans a second try from what the device has now, if the settings and the plan
+/// are still as reviewed. The first try gives an object, such as an LTM policy, a
+/// new revision, so the stored units do not fit any more.
+///
+/// # Errors
+/// `stale` with the objects that another writer changed.
+fn replan(
+    tx: &mut super::Transaction,
+    intent: &RetryIntent,
+    first: Option<&bigip_execution::RunRecord>,
+    call: &Call,
+) -> Result<(), Error> {
+    if intent.settings.is_empty() {
+        return Ok(());
+    }
+    let Some(reviewed) = tx.approved.take() else {
+        return Ok(());
+    };
+    tx.load(call)?;
+    let preview = tx.preview();
+    if !preview.is_ready() {
+        // The qualification gives the blocker.
+        return Ok(());
+    }
+    let fresh = preview.units_for_execution();
+    let changed = bigip_adaptor::reviewed::changed(&intent.settings, &reviewed_settings(tx, fresh));
+    let units = first.map_or(&[][..], |run| run.units.get(..run.done).unwrap_or_default());
+    let done = units
+        .iter()
+        .map(Unit::from_json)
+        .collect::<Result<Vec<_>, _>>()?;
+    // The copies are new, and the plan shows each field that the first try set in
+    // place and that is different now. A draft leaves its owner as it was.
+    let in_place = done
+        .iter()
+        .filter(|unit| bigip_adaptor::copy::made_draft(unit).is_none());
+    let own: BTreeSet<String> = reviewed
+        .iter()
+        .chain(fresh)
+        .filter_map(bigip_adaptor::copy::staged)
+        .map(|(_, copy)| copy)
+        .chain(in_place.flat_map(Unit::each).map(|unit| unit.key.clone()))
+        .map(|key| key.to_string())
+        .collect();
+    let changed: Vec<_> = changed
+        .into_iter()
+        .filter(|key| !own.contains(key))
+        .collect();
+    let what = if !changed.is_empty() {
+        format!(
+            "another writer changed {} after the review",
+            changed.join(", ")
+        )
+    } else if !bigip_adaptor::reviewed::is_rest(fresh, &reviewed, &done) {
+        "the device needs other steps than the reviewed ones".into()
+    } else {
+        return Ok(());
+    };
+    Err(Problem::new(Class::Stale, "bigip.preview.changed", what)
+        .device(&tx.device.authority)
+        .into())
 }
 
 fn admit_deferred(tx: &mut super::Transaction, call: &Call, estate: &str) -> Result<RunRef, Error> {
@@ -1093,6 +1164,22 @@ fn note_left(record: &mut EstateRecord, left: Option<&str>) {
     }
 }
 
+/// Adds the result of a second try to the first failure, so that the status shows
+/// both tries.
+fn note_second_try(record: &mut EstateRecord, label: &str, outcome: &Result<CommitOutcome, Error>) {
+    let result = match outcome {
+        Ok(_) => "committed".into(),
+        Err(Error::InDoubt(_)) => return,
+        Err(error) => {
+            let problem = error.problem();
+            format!("stopped: {}: {}", problem.code, problem.explained())
+        }
+    };
+    if let Some((_, _, message)) = &mut record.first_failure {
+        *message = format!("{message}; the second try on {label} {result}");
+    }
+}
+
 /// The error of a stage with what the devices keep in its message.
 fn with_left(error: Error, left: Option<String>) -> Error {
     let Some(left) = left else { return error };
@@ -1178,6 +1265,7 @@ fn switch_all(
                 matches!(status.state, RunState::Refused | RunState::NotCommitted)
             });
         let mut outcome = switched.and_then(|status| outcome_of(adaptor, &authority, &status));
+        let mut second = !participant.retries.is_empty();
         if let Err(error) = &outcome
             && !matches!(error, Error::InDoubt(_))
             && record.policy == ReleasePolicy::Retry
@@ -1189,6 +1277,10 @@ fn switch_all(
             record.participants[index].phase = Phase::Refused;
             store.put_estate(record)?;
             outcome = retry(adaptor, record, index, call);
+            second = true;
+        }
+        if second {
+            note_second_try(record, &label, &outcome);
         }
         match outcome {
             Ok(outcome) => {
@@ -2238,15 +2330,16 @@ fn retry(
     };
     tx.hold_limit = intent.hold_limit;
     let estate_id = record.id.clone();
-    let deferred = if let Some(run) = &participant.run {
-        adaptor
-            .0
-            .store
-            .get(run)?
-            .is_some_and(|run| run.deferred_estate.is_some())
-    } else {
-        false
+    let first = match &participant.run {
+        Some(run) => adaptor.0.store.get(run)?,
+        None => None,
     };
+    let deferred = first
+        .as_ref()
+        .is_some_and(|run| run.deferred_estate.is_some());
+    if group.is_none() && !deferred {
+        replan(&mut tx, intent, first.as_ref(), call)?;
+    }
     let result = if deferred {
         let run = admit_deferred(&mut tx, call, &estate_id)?;
         record.participants[index].retries.push(run.0.clone());
