@@ -30,6 +30,8 @@ fn form(form: &Form) -> (&'static str, Vec<String>) {
         Form::Links(to) => ("links", paths(to)),
         Form::Monitors(to) => ("monitors", paths(to)),
         Form::Parts(kind) => ("parts", vec![kind.path()]),
+        Form::Block(kind) => ("block", vec![kind.path()]),
+        Form::Blocks(kind) => ("blocks", vec![kind.path()]),
     }
 }
 
@@ -70,8 +72,10 @@ fn fields(kind: &KindSchema, writes: &'static str) -> Map<String, Value> {
     for field in &kind.fields {
         let (form, to) = form(&field.form);
         // How a caller writes it: `change` at any time, `create` only in a
-        // new object, `none` when only the device sets it.
-        let write = match (field.device, field.fixed) {
+        // new object, `none` when only the device sets it, or when no lab
+        // result shows yet that the device keeps a change.
+        let read_only = field.device || field.unproven_write || field.form.block().is_some();
+        let write = match (read_only, field.fixed) {
             (true, _) => "none",
             (_, true) => "create",
             _ => writes,

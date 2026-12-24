@@ -53,8 +53,21 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
             .words
             .insert(bigip_planner::iapps::OWNER.into(), owner.into());
     }
+    read_fields(&mut input, fields, schema, &ENVELOPE)?;
+    Ok(input)
+}
+
+/// Reads the fields of an object, of a part or of a nested block. The keys in
+/// `envelope` do not count as fields that the catalogue does not describe.
+fn read_fields(
+    input: &mut Input,
+    fields: &Map<String, Value>,
+    schema: &Schema,
+    envelope: &[&str],
+) -> Result<(), ReplyError> {
+    let kind = input.kind.clone();
     let empty = KindSchema::new(kind.as_str());
-    let known = schema.get(kind).unwrap_or(&empty);
+    let known = schema.get(&kind).unwrap_or(&empty);
     let mut used = vec![];
     if let Some(key) = &known.code {
         used.push(key.to_string());
@@ -69,16 +82,26 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
         input.code = Some(code.into());
     }
     for field in &known.fields {
+        if let Form::Block(inner) | Form::Blocks(inner) = &field.form {
+            // The JSON stays too, for a value in another form and for a delete.
+            let many = matches!(field.form, Form::Blocks(_));
+            if let Some(value) = fields.get(&*field.rest)
+                && let Some(blocks) = read_blocks(inner, value, schema, many)?
+            {
+                input.blocks.insert((*field.name).into(), blocks);
+            }
+            continue;
+        }
         used.extend([field.rest.to_string(), format!("{}Reference", field.rest)]);
         if let Some((_, opposite)) = &field.opposite {
             used.push(opposite.to_string());
         }
-        read_field(&mut input, field, fields, schema)?;
+        read_field(input, field, fields, schema)?;
     }
     // A field that the catalogue does not describe keeps its text under its
     // native name, and the view searches it for names.
     for (key, value) in fields {
-        if !ENVELOPE.contains(&key.as_str()) && !used.contains(key) {
+        if !envelope.contains(&key.as_str()) && !used.contains(key) {
             let mut texts = vec![];
             // A profile without a value here shows the list of its parent.
             if kind.path().starts_with("ltm/profile/") && *value == Value::Array(vec![]) {
@@ -96,7 +119,65 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
             }
         }
     }
-    Ok(input)
+    Ok(())
+}
+
+/// Reads the nested blocks in a value. `None` if the value does not have the
+/// form of the catalogue, so only its JSON stays.
+fn read_blocks(
+    kind: &Kind,
+    value: &Value,
+    schema: &Schema,
+    many: bool,
+) -> Result<Option<Vec<Input>>, ReplyError> {
+    let Some(known) = schema.get(kind) else {
+        return Ok(None);
+    };
+    let items = match value {
+        Value::Object(_) if !many => std::slice::from_ref(value),
+        Value::Array(items) if many => items,
+        Value::String(text) if text == "none" => &[],
+        _ => return Ok(None),
+    };
+    let key = known.key.as_deref().and_then(|key| known.get(key));
+    let mut blocks: Vec<Input> = vec![];
+    for (position, item) in items.iter().enumerate() {
+        let Some(fields) = item.as_object() else {
+            return Ok(None);
+        };
+        let name = match key {
+            _ if !many => Some(String::new()),
+            Some(key) if matches!(key.form, Form::Link(_)) => link_name(item),
+            Some(key) => {
+                let given = fields.get(&*key.rest).or_else(|| fields.get("name"));
+                match given {
+                    Some(Value::String(text)) => Some(unescape(text)),
+                    Some(Value::Number(number)) => Some(number.to_string()),
+                    _ => None,
+                }
+            }
+            None => Some(position.to_string()),
+        };
+        let Some(name) = name.filter(|name| {
+            blocks
+                .iter()
+                .all(|b| b.name.as_deref() != Some(name.as_str()))
+        }) else {
+            return Ok(None);
+        };
+        let mut block = Input::new(kind.clone(), &name);
+        let envelope: &[&str] = if key.is_some() {
+            &["name", "partition", "nameReference"]
+        } else {
+            &[]
+        };
+        read_fields(&mut block, fields, schema, envelope)?;
+        if let Some(key) = key {
+            block.words.insert((*key.name).into(), name.into());
+        }
+        blocks.push(block);
+    }
+    Ok(Some(blocks))
 }
 
 fn read_field(

@@ -51,6 +51,7 @@ pub(crate) fn hide(input: &mut Input) {
         hide_text(&kind, text);
     }
     input.parts.iter_mut().for_each(hide);
+    input.blocks.values_mut().flatten().for_each(hide);
 }
 
 /// Hides each secret in a text of tmsh or JSON.
