@@ -19,7 +19,6 @@ pub mod iapps;
 pub mod iapps_lx;
 pub mod lifecycle;
 pub mod order;
-pub mod parents;
 pub mod parts;
 pub mod policy_text;
 pub mod rule_text;

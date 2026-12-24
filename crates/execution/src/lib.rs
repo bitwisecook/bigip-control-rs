@@ -206,6 +206,47 @@ impl RunRecord {
             .filter_map(bigip_adaptor::port::Expect::from_json)
             .collect()
     }
+
+    /// The committed units whose changes stay on the device, in order: every
+    /// unit of a run that committed. A run that ended before its switch removes
+    /// its drafts and copies, so only the changes in place stay.
+    ///
+    /// # Errors
+    /// `integrity` for a unit that does not parse.
+    pub fn in_effect(&self) -> Result<Vec<Unit>, Problem> {
+        use bigip_adaptor::copy::{staged, successor::on_original};
+        let committed = match self.state {
+            RunState::Committed => self.units.get(..=self.done),
+            RunState::Satisfied => None,
+            _ => self.units.get(..self.done),
+        };
+        let mut units = committed
+            .unwrap_or_default()
+            .iter()
+            .map(Unit::from_json)
+            .collect::<Result<Vec<_>, _>>()?;
+        if self.state == RunState::Committed {
+            return Ok(units);
+        }
+        let copies: Vec<_> = units
+            .iter()
+            .flat_map(Unit::each)
+            .filter_map(staged)
+            .collect();
+        let in_copy = |op: &bigip_planner::Operation| {
+            copies
+                .iter()
+                .any(|(original, copy)| on_original(op, copy, original).is_some())
+        };
+        for unit in &mut units {
+            unit.operations.retain(|op| !in_copy(op));
+            for one in &mut unit.joined {
+                one.operations.retain(|op| !in_copy(op));
+            }
+        }
+        units.retain(|unit| unit.each().any(|one| !one.operations.is_empty()));
+        Ok(units)
+    }
 }
 
 /// The durable store of runs. A host gives one; the journal is one
@@ -1768,8 +1809,7 @@ impl<'a> Executor<'a> {
                 .device(self.appliance.authority())
         };
         if let Some(source) = request.strip_prefix("revert-") {
-            let Some(source) = earlier(source)?.filter(|run| run.state == RunState::Committed)
-            else {
+            let Some(source) = earlier(source)?.filter(|run| run.state.is_final()) else {
                 return Ok(None);
             };
             let Some(writes) = self.appliance.writes() else {
@@ -1778,7 +1818,7 @@ impl<'a> Executor<'a> {
             let changed = bigip_adaptor::port::overtaken(
                 writes.source.as_ref(),
                 call,
-                &units(&source)?,
+                &source.in_effect()?,
                 &source.places(),
                 fresh,
             )?;

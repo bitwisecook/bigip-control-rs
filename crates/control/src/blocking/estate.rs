@@ -17,6 +17,7 @@ use std::{
 };
 
 use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, GroupKind, GroupSync};
+use bigip_adaptor::port::Unit;
 use bigip_call::{Call, Class, Error, Problem, RunRef};
 use bigip_execution::RunState;
 use bigip_execution::estate::{
@@ -2230,17 +2231,29 @@ fn refuse(
         ));
     }
     store.put_estate(record)?;
+    let mut errors = vec![None; record.participants.len()];
+    if revert {
+        let mut sources: Vec<_> = done
+            .iter()
+            .map(|(_, outcome)| outcome.is_committed().then(|| outcome.clone()))
+            .collect();
+        for participant in &record.participants[done.len()..] {
+            let run = participant.run.as_deref();
+            sources.push(match run {
+                Some(run) if !changed_before_switch(store.as_ref(), participant)?.is_empty() => {
+                    Some(CommitOutcome::before_switch(adaptor.run(run)?))
+                }
+                _ => None,
+            });
+        }
+        switch_back(adaptor, record, call, &sources, done.len(), &mut errors)?;
+    }
+    let left = left_changed(store.as_ref(), record, done, &errors)?;
     let mut outcomes: Vec<(String, Option<Error>)> = done
         .iter()
-        .map(|(label, _)| (label.clone(), None))
+        .zip(errors)
+        .map(|((label, _), error)| (label.clone(), error))
         .collect();
-    if revert {
-        let errors = switch_back(adaptor, record, call, done)?;
-        for (outcome, error) in outcomes.iter_mut().zip(errors) {
-            outcome.1 = error;
-        }
-    }
-    let left = left_changed(record, done, &outcomes);
     outcomes.push((record.participants[index].label(), Some(error.clone())));
     outcomes.extend(stopped);
     record.state = EstateState::Partial;
@@ -2260,21 +2273,36 @@ fn refuse(
     })))
 }
 
-/// Names each participant that keeps its switch, and gives the reason of each
-/// switch back that failed or did not stay.
+/// Names each participant that keeps a change, and gives the reason of each
+/// switch back that failed or did not stay. A participant that did not switch
+/// can keep what its run changed in place before the switch.
 fn left_changed(
+    store: &dyn bigip_execution::Store,
     record: &EstateRecord,
     done: &[(String, CommitOutcome)],
-    outcomes: &[(String, Option<Error>)],
-) -> String {
+    errors: &[Option<Error>],
+) -> Result<String, Error> {
     let mut kept = Vec::new();
+    let mut before = Vec::new();
     let mut reasons = String::new();
-    for ((participant, (label, outcome)), (_, error)) in
-        record.participants.iter().zip(done).zip(outcomes)
-    {
+    for (index, (participant, error)) in record.participants.iter().zip(errors).enumerate() {
+        let label = participant.label();
         let is_back = participant.phase == Phase::Reverted;
-        if !is_back && outcome.is_committed() {
-            kept.push(label.as_str());
+        if is_back {
+            // It keeps nothing.
+        } else if let Some((_, outcome)) = done.get(index) {
+            if outcome.is_committed() {
+                kept.push(label.clone());
+            }
+        } else {
+            let objects = changed_before_switch(store, participant)?;
+            if !objects.is_empty() {
+                let objects: Vec<_> = objects.into_iter().collect();
+                before.push(format!(
+                    "{label} keeps the changes from before its switch: {}",
+                    objects.join(", ")
+                ));
+            }
         }
         let problem = error.as_ref().map(Error::problem);
         if let Some(problem) = problem.filter(|problem| problem.code != STAGE_PARTIAL) {
@@ -2291,26 +2319,55 @@ fn left_changed(
             );
         }
     }
-    if kept.is_empty() {
-        return format!("no device keeps the change{reasons}");
+    let mut left = Vec::new();
+    if !kept.is_empty() {
+        left.push(format!("not switched back: {}", kept.join(", ")));
     }
-    format!("not switched back: {}{reasons}", kept.join(", "))
+    left.append(&mut before);
+    if left.is_empty() {
+        left.push("no device keeps the change".into());
+    }
+    Ok(left.join("; ") + &reasons)
 }
 
-/// Switches back the first participants of a stage, the last switch first, and
-/// gives the error of each in the order of the stage. A participant can need
-/// what an earlier one gives, so the first one that does not go back, or that
-/// another writer changes after it, stops the rest.
+/// The objects that the runs of a participant changed and that stay changed
+/// without its switch.
+fn changed_before_switch(
+    store: &dyn bigip_execution::Store,
+    participant: &bigip_execution::estate::Participant,
+) -> Result<BTreeSet<String>, Error> {
+    let mut objects = BTreeSet::new();
+    for id in participant.run.iter().chain(&participant.retries) {
+        let Some(run) = store.get(id)? else { continue };
+        for op in run
+            .in_effect()?
+            .iter()
+            .flat_map(Unit::each)
+            .flat_map(|unit| &unit.operations)
+        {
+            objects.insert(op.target.to_string());
+        }
+    }
+    Ok(objects)
+}
+
+/// Reverts what each participant of a stage changed, the last one first, and
+/// gives the error of each in the order of the stage. The first `switched`
+/// participants go back from their switch, and the others from what they changed
+/// before it. A participant can need what an earlier one gives, so the first one
+/// that does not go back, or that another writer changes after it, stops the
+/// rest.
 fn switch_back(
     adaptor: &Adaptor,
     record: &mut EstateRecord,
     call: &Call,
-    done: &[(String, CommitOutcome)],
-) -> Result<Vec<Option<Error>>, Error> {
+    sources: &[Option<CommitOutcome>],
+    switched: usize,
+    errors: &mut [Option<Error>],
+) -> Result<(), Error> {
     let store = Arc::clone(&adaptor.0.store);
-    let mut errors: Vec<Option<Error>> = vec![None; done.len()];
-    for position in (0..done.len()).rev() {
-        let changed = (position + 1..done.len()).find_map(|later| {
+    for position in (0..sources.len()).rev() {
+        let changed = (position + 1..sources.len()).find_map(|later| {
             check_inverse_stays(adaptor, &record.participants[later], call)
                 .err()
                 .map(|problem| (later, Error::from(problem)))
@@ -2318,11 +2375,10 @@ fn switch_back(
         let failed = if let Some((later, error)) = changed {
             errors[later] = Some(error);
             Some(later)
-        } else if done[position].1.is_committed() {
-            let source = done[position].1.run().id();
-            let inverse = bigip_execution::run_id(&format!("revert-{source}"));
+        } else if let Some(source) = &sources[position] {
+            let inverse = bigip_execution::run_id(&format!("revert-{}", source.run().id()));
             record.participants[position].revert = Some(inverse.clone());
-            match go_back(adaptor, &done[position].1, &inverse, call) {
+            match go_back(adaptor, source, &inverse, call) {
                 Ok(()) => None,
                 Err(error @ Error::InDoubt(_)) => {
                     record.participants[position].phase = Phase::InDoubt;
@@ -2335,25 +2391,32 @@ fn switch_back(
                     Some(position)
                 }
             }
-        } else {
+        } else if position < switched {
             // It was in the desired state before the stage, so it owns nothing.
             None
+        } else {
+            continue;
         };
         let Some(failed) = failed else {
             record.participants[position].phase = Phase::Reverted;
             store.put_estate(record)?;
             continue;
         };
-        let label = &done[failed].0;
-        for (error, (kept, _)) in errors.iter_mut().zip(done).take(position + 1) {
+        let label = record.participants[failed].label();
+        for (error, kept) in errors
+            .iter_mut()
+            .zip(&record.participants)
+            .take(position + 1)
+        {
             if error.is_none() {
+                let kept = kept.label();
                 let text = format!("{label} did not go back, so {kept} keeps its new state");
                 *error = Some(Problem::new(Class::Cancelled, STAGE_PARTIAL, text).into());
             }
         }
         break;
     }
-    Ok(errors)
+    Ok(())
 }
 
 /// Reverts one switch. After a restart, it goes on with the inverse that the
