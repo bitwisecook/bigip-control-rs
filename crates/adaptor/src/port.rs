@@ -1000,6 +1000,9 @@ pub enum Receipt {
         queue: Vec<QueueReceipt>,
         /// True once the commit was sent, or possibly sent.
         commit_sent: bool,
+        /// The time just before the commit was sent, in seconds since the
+        /// epoch. An older journal does not have it.
+        at: Option<u64>,
     },
     /// A tmsh `cli transaction`.
     Tmsh {
@@ -1115,6 +1118,9 @@ pub enum Receipt {
         active_before: Option<u64>,
         /// True once the apply was sent, or possibly sent.
         sent: bool,
+        /// The time just before the commit of an apply in a REST transaction
+        /// was sent, in seconds since the epoch.
+        at: Option<u64>,
     },
     /// A merge of configuration text.
     Merge {
@@ -1199,10 +1205,11 @@ impl Receipt {
                 transaction,
                 queue,
                 commit_sent,
+                at,
             } => json!({"rest": {
                 "transaction": transaction,
                 "queue": queue.iter().map(|q| json!({"step": q.step, "order": q.order})).collect::<Vec<_>>(),
-                "commit_sent": commit_sent,
+                "commit_sent": commit_sent, "at": at,
             }}),
             Self::Tmsh { submit_sent } => json!({"tmsh": {"submit_sent": submit_sent}}),
             Self::Declaration { sent } => json!({"declaration": {"sent": sent}}),
@@ -1260,9 +1267,10 @@ impl Receipt {
                 task,
                 active_before,
                 sent,
+                at,
             } => json!({"apply": {
                 "owner": key_json(owner), "task": task,
-                "active_before": active_before, "sent": sent,
+                "active_before": active_before, "sent": sent, "at": at,
             }}),
             Self::Merge { objects, sent } => json!({"merge": {
                 "objects": objects.iter().map(key_json).collect::<Vec<_>>(), "sent": sent,
@@ -1313,6 +1321,7 @@ impl Receipt {
                         .collect::<Option<_>>()?,
                 },
                 commit_sent: sent("commit_sent")?,
+                at: body["at"].as_u64(),
             },
             "tmsh" => Self::Tmsh {
                 submit_sent: sent("submit_sent")?,
@@ -1369,6 +1378,7 @@ impl Receipt {
                 task: body["task"].as_str().map(str::to_owned),
                 active_before: body["active_before"].as_u64(),
                 sent: sent("sent")?,
+                at: body["at"].as_u64(),
             },
             "merge" => Self::Merge {
                 objects: body["objects"]
@@ -1487,6 +1497,13 @@ pub(crate) fn commit_error(cause: Problem) -> Problem {
 /// How long an attempt stays in doubt before the next check: the execution
 /// limit of a path, after which no late commit of it can start.
 pub const IN_DOUBT_CHECK: Duration = Duration::from_secs(30);
+
+/// The wall-clock time in seconds since the epoch.
+pub(crate) fn epoch_now() -> u64 {
+    SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |time| time.as_secs())
+}
 
 /// The wall-clock time of the next check of an attempt in doubt. It is a
 /// wall clock, so the journal keeps it.
@@ -2490,6 +2507,7 @@ mod tests {
                     },
                 ],
                 commit_sent: true,
+                at: Some(1_797_636_635),
             },
             Receipt::Tmsh { submit_sent: false },
             Receipt::Declaration { sent: true },
@@ -2517,6 +2535,7 @@ mod tests {
                 task: None,
                 active_before: Some(4),
                 sent: true,
+                at: None,
             },
             Receipt::Merge {
                 objects: vec![pool],
@@ -2537,11 +2556,11 @@ mod tests {
                 Some(receipt.clone())
             );
         }
-        // A receipt that an older journal stored has no queue.
+        // A receipt that an older journal stored has no queue and no time.
         let old = json!({"rest": {"transaction": 3, "commit_sent": false}});
         assert!(matches!(
             Receipt::from_json(&old),
-            Some(Receipt::Rest { transaction: 3, ref queue, commit_sent: false }) if queue.is_empty()
+            Some(Receipt::Rest { transaction: 3, ref queue, commit_sent: false, at: None }) if queue.is_empty()
         ));
         assert!(Receipt::from_json(&json!({"unknown": {}})).is_none());
     }

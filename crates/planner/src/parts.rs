@@ -538,7 +538,7 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
         _ => return false,
     };
     match name {
-        crate::iapps::OWNER => text == "none",
+        crate::iapps::OWNER | "appService" => text == "none",
         // tmsh lists this word and refuses it in a create.
         "compatibility" => kind.path() == "ltm/monitor/https" && text == "none",
         "hints" => kind.path() == "ltm/policy" && text == "none",
@@ -551,28 +551,66 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     }
 }
 
+/// The names in a list, from tmsh, or from REST as JSON or one on each line.
+fn names(text: &str) -> Vec<Value> {
+    if let Ok(names) = serde_json::from_str::<Vec<String>>(text) {
+        return names.iter().map(|name| Value::from(&**name)).collect();
+    }
+    let words = text.split_whitespace();
+    let names = words.filter(|word| !matches!(*word, "{" | "}"));
+    names.map(Value::from).collect()
+}
+
 /// The value of a list or of a block that the catalogue does not describe, if a
 /// create takes it back. The lab has tested each one.
 pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
-    let words = || text.split_whitespace();
+    let one_line = || {
+        let words: Vec<_> = text.split_whitespace().collect();
+        Some(Value::Text(words.join(" ").into()))
+    };
+    let is_json = || serde_json::from_str::<serde_json::Value>(text).is_ok();
     match (kind.path().as_str(), name) {
         _ if text == "none" => None,
-        ("ltm/profile/client-ssl", "cert-extension-includes" | "certExtensionIncludes")
-        | ("ltm/profile/http", "encrypt-cookies" | "encryptCookies") => {
-            let names = words().filter(|word| !matches!(*word, "{" | "}"));
-            Some(Value::List(names.map(Value::from).collect()))
+        // An empty list is not the list of the parent.
+        (path, _) if text == "[]" && path.starts_with("ltm/profile/") => {
+            Some(Value::List(Vec::new()))
         }
-        ("ltm/profile/http", "enforcement") => {
-            Some(Value::Text(words().collect::<Vec<_>>().join(" ").into()))
+        ("ltm/profile/client-ssl", "cert-extension-includes" | "certExtensionIncludes")
+        | (
+            "ltm/profile/client-ssl" | "ltm/profile/server-ssl",
+            "options" | "c3d-cert-extension-includes" | "c3dCertExtensionIncludes",
+        )
+        | (
+            "ltm/profile/http",
+            "encrypt-cookies" | "fallback-status-codes" | "response-headers-permitted",
+        ) => Some(Value::List(names(text))),
+        // Status codes with spaces between them, which tmsh shows in quotes.
+        ("ltm/profile/http", "oneconnect-status-reuse" | "oneconnectStatusReuse") => {
+            Some(Value::Text(text.trim_matches('"').into()))
+        }
+        ("ltm/profile/http", "explicitProxy" | "hsts" | "sflow" | "enforcement")
+        | ("ltm/virtual", "persist")
+            if is_json() =>
+        {
+            Some(Value::Text(text.into()))
+        }
+        ("ltm/profile/http", "explicit-proxy" | "hsts" | "sflow" | "enforcement")
+        | ("ltm/virtual", "persist")
+            if text.starts_with('{') && !text.contains('"') =>
+        {
+            one_line()
         }
         _ => None,
     }
 }
 
-/// Whether tmsh gave a list or a block for an option of a profile. A create could
-/// need another form.
-pub(crate) fn is_unknown_list(kind: &Kind, text: &str) -> bool {
-    kind.path().starts_with("ltm/profile/") && text.starts_with("{ ") && text.ends_with('}')
+/// Whether the option of a profile has a list or a block. A create could need
+/// another form.
+pub(crate) fn is_unknown_list(kind: &Kind, name: &str, text: &str) -> bool {
+    kind.path().starts_with("ltm/profile/")
+        && (text.starts_with("{ ") && text.ends_with('}')
+            // REST gives a list with one name as that name.
+            || name == "helloExtensionIncludes" && text != "none")
 }
 
 /// Whether tmsh refuses the property in a create of this kind as read only, or

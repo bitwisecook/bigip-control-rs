@@ -530,11 +530,26 @@ impl Device {
     pub fn protect_virtual(&self, name: &str, policy: &str) {
         let mut state = self.state();
         let profiles = state.virtuals.entry(name.into()).or_default();
-        profiles.push("/Common/websecurity".into());
-        let item = json!({"name": policy, "fullPath": policy});
+        for needed in ["/Common/http", "/Common/websecurity"] {
+            if !profiles.iter().any(|one| one == needed) {
+                profiles.push(needed.into());
+            }
+        }
+        let (partition, short) = policy[1..].split_once('/').expect("a full name");
+        let item = json!({"name": short, "partition": partition, "fullPath": policy});
         let policies = json!({"link": "x", "isSubcollection": true, "items": [item]});
         let fields = state.virtual_fields.entry(name.into()).or_default();
         fields.insert("policiesReference".into(), policies);
+    }
+
+    /// Adds an object of one of [`gtm::KINDS`], with the values that the device
+    /// gives to a new one for each field that is left out.
+    pub fn add_object(&self, kind: &str, name: &str, fields: &serde_json::Value) {
+        let mut object = gtm::object(kind, name, 100, fields);
+        plain::defaults(kind, &mut object);
+        let mut state = self.state();
+        let all = state.gtm.entry(kind.into()).or_default();
+        all.insert(name.into(), object);
     }
 
     /// Adds a wide IP of type A with global availability and pools of type
@@ -1816,6 +1831,27 @@ impl State {
         Err((400, format!("unsupported {method} {route}")))
     }
 
+    /// A transaction, or the list of its commands.
+    fn get_transaction(&self, r: &str) -> HttpReply {
+        let r = r.trim_start_matches("/mgmt/tm/transaction/");
+        let (id, commands_only) = match r.strip_suffix("/commands") {
+            Some(id) => (id, true),
+            None => (r, false),
+        };
+        let id: u64 = id.parse().unwrap_or_default();
+        match self.transactions.get(&id) {
+            Some((_, commands)) if commands_only => {
+                let items = commands.iter().map(|(method, path, body)| {
+                    json!({"method": method, "uri": format!("https://localhost{path}"),
+                           "body": body})
+                });
+                reply(200, &json!({"items": items.collect::<Vec<_>>()}))
+            }
+            Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
+            None => error(404, &format!("Transaction {id} not found")),
+        }
+    }
+
     /// Commits a transaction: every command or none.
     fn commit(&mut self, r: &str) -> HttpReply {
         let id: u64 = r
@@ -2124,19 +2160,7 @@ impl State {
                     &json!({"transId": id, "state": "STARTED", "timeoutSeconds": 120}),
                 )
             }
-            ("GET", r) if r.starts_with("/mgmt/tm/transaction/") => {
-                let id: u64 = r
-                    .trim_start_matches("/mgmt/tm/transaction/")
-                    .split('/')
-                    .next()
-                    .unwrap_or_default()
-                    .parse()
-                    .unwrap_or_default();
-                match self.transactions.get(&id) {
-                    Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
-                    None => error(404, &format!("Transaction {id} not found")),
-                }
-            }
+            ("GET", r) if r.starts_with("/mgmt/tm/transaction/") => self.get_transaction(r),
             ("DELETE", r) if r.starts_with("/mgmt/tm/transaction/") => {
                 let id: u64 = r
                     .trim_start_matches("/mgmt/tm/transaction/")

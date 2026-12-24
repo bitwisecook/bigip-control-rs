@@ -1315,7 +1315,7 @@ fn restorable(
             fields.insert(name.clone(), value);
             continue;
         }
-        if text.is_some_and(|text| parts::is_unknown_list(&key.kind, text)) {
+        if text.is_some_and(|text| parts::is_unknown_list(&key.kind, name, text)) {
             return Err(format!("{name} has a list that a create cannot give back"));
         }
         match state {

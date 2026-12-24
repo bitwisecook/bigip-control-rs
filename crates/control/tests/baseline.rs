@@ -762,6 +762,13 @@ impl bigip_transport::HttpExchange for RestProvisioning {
         request: &bigip_transport::HttpRequest,
     ) -> Result<bigip_transport::HttpReply, Problem> {
         assert_eq!(request.method, "GET");
+        if request.path == "/mgmt/tm/sys/version" {
+            return Err(Problem::new(
+                bigip_call::Class::Unavailable,
+                "test.version",
+                "this device does not tell its version",
+            ));
+        }
         assert_eq!(
             request.path,
             "/mgmt/tm/sys/provision/ltm?expandSubcollections=true"

@@ -135,6 +135,35 @@ fn complete_entries(profile: &mut Map<String, Value>) {
     }
 }
 
+/// Shows the list of options as a text, and ends the inheritance of the CA for a
+/// new profile with a CA of its own, also with the value `none`.
+fn complete_options(profile: &mut Map<String, Value>) {
+    let text = match profile.get("tmOptions") {
+        None => "{ dont-insert-empty-fragments no-tlsv1.3 }".to_owned(),
+        Some(Value::Array(names)) => {
+            let names: Vec<_> = names.iter().filter_map(Value::as_str).collect();
+            format!("{{ {} }}", names.join(" "))
+        }
+        Some(_) => return,
+    };
+    profile.insert("tmOptions".into(), json!(text));
+    if profile.contains_key("proxyCaCert") {
+        let inherits = profile.entry("inheritCaCertkeychain");
+        inherits.or_insert_with(|| json!("false"));
+    }
+}
+
+/// The text that a GET gives for the options of an SSL profile. A write takes
+/// only a list.
+pub(crate) fn refused_options<'b>(kind: &str, body: &'b Value) -> Option<&'b str> {
+    let text = body["tmOptions"].as_str()?;
+    (is_ssl(kind) && text != "none").then_some(text)
+}
+
+fn is_ssl(kind: &str) -> bool {
+    matches!(kind, "ltm/profile/client-ssl" | "ltm/profile/server-ssl")
+}
+
 /// Changes the entries of a profile as `cert-key-chain VERB { NAME { … } }`.
 fn change_entries(entries: &mut Vec<Value>, inherits: bool, words: &[&str]) -> Result<(), String> {
     let [verb, "{", inside @ .., "}"] = words else {
@@ -237,6 +266,12 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
     };
     if kind == "ltm/profile/client-ssl" {
         complete_entries(object);
+    }
+    if is_ssl(kind) {
+        complete_options(object);
+    }
+    if kind.starts_with("ltm/profile/") {
+        object.entry("appService").or_insert_with(|| json!("none"));
     }
     for choice in options(kind) {
         let (object, name) = place(object, choice.rest);
@@ -420,6 +455,7 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
         let text = match value(object, choice.rest) {
             None if kind == "ltm/rule" => continue,
             None => "none".to_owned(),
+            Some(Value::Array(items)) if items.is_empty() => "none".to_owned(),
             Some(Value::Array(items)) => {
                 let items: Vec<_> = items.iter().filter_map(Value::as_str).collect();
                 format!("{{ {} }}", items.join(" "))

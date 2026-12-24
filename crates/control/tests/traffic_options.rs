@@ -515,26 +515,7 @@ fn policy(key: &ObjectRef, name: &str) -> ObjectRef {
     key.clone().part("ltm/virtual/policies", name)
 }
 
-/// The capability record for a profile does not permit an LTM policy.
 #[test]
-fn an_ltm_policy_of_a_virtual_server_needs_a_record_of_its_own() -> Result<(), Error> {
-    for route in [Route::Rest, Route::Tmsh] {
-        let lab = Lab::new(route, VIRTUAL)?;
-        lab.create(&[])?;
-        let mut tx = lab.draft(|tx| tx.add(&policy(&lab.key, "/P/routing"), []));
-        tx.load(&lab.call)?;
-        let [problem] = &tx.preview().blockers[..] else {
-            panic!("{:?}", tx.preview().blockers);
-        };
-        assert_eq!(problem.code, "bigip.qualify.capability");
-        let text = "add-part of ltm/virtual/policies";
-        assert!(problem.message.contains(text), "{problem}");
-    }
-    Ok(())
-}
-
-#[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/virtual/policies on route:rest-part:1 and route:tmsh-transaction:1"]
 fn an_ltm_policy_is_attached_and_detached_as_an_entry() -> Result<(), Error> {
     for route in [Route::Rest, Route::Tmsh] {
         let lab = Lab::new(route, VIRTUAL)?;

@@ -15,7 +15,7 @@ use crate::plain;
 pub(crate) mod tmsh;
 
 /// The kinds that the fixture keeps, by their REST path.
-pub const KINDS: [&str; 13] = [
+pub const KINDS: [&str; 14] = [
     "gtm/wideip/a",
     "gtm/pool/a",
     "gtm/server",
@@ -25,6 +25,7 @@ pub const KINDS: [&str; 13] = [
     "ltm/monitor/tcp",
     "ltm/profile/http",
     "ltm/profile/client-ssl",
+    "ltm/profile/server-ssl",
     "ltm/auth/radius-server",
     "ltm/cipher/rule",
     "ltm/cipher/group",
@@ -335,6 +336,9 @@ fn write(
                 && let Err(refused) = server_is_complete(&full_path, body)
             {
                 return Some(Err(refused));
+            }
+            if let Some(text) = plain::refused_options(kind, body) {
+                return Some(Err((400, format!("\"{text}\" unexpected argument"))));
             }
             let mut created = object(kind, &full_path, generation, body);
             for (_, word, state) in entries(kind) {

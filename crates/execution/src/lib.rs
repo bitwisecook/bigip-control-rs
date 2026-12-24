@@ -30,7 +30,7 @@ pub use claim::{
 };
 pub use created_claims::unclaimable;
 pub use gate::{Gate, PARALLEL, Pass};
-pub use prepare::{LOCK_SECONDS, LockRecord, LockState, arrange};
+pub use prepare::{DraftLeft, LOCK_SECONDS, LockRecord, LockState, arrange};
 pub use writer::{LastWriter, Unproven, last_writer};
 
 use std::collections::BTreeMap;
@@ -177,10 +177,10 @@ pub struct RunRecord {
     /// it prepare, under the locks of the run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub switch: Option<usize>,
-    /// True while a draft of the run stays on the device because its removal
-    /// failed.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub draft_left: bool,
+    /// Why a draft of the run stayed on the device, for a run that did not
+    /// publish it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub draft_left: Option<DraftLeft>,
     /// The locks of a virtual transaction.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub locks: Vec<LockRecord>,
@@ -205,6 +205,47 @@ impl RunRecord {
         places
             .filter_map(bigip_adaptor::port::Expect::from_json)
             .collect()
+    }
+
+    /// The committed units whose changes stay on the device, in order: every
+    /// unit of a run that committed. A run that ended before its switch removes
+    /// its drafts and copies, so only the changes in place stay.
+    ///
+    /// # Errors
+    /// `integrity` for a unit that does not parse.
+    pub fn in_effect(&self) -> Result<Vec<Unit>, Problem> {
+        use bigip_adaptor::copy::{staged, successor::on_original};
+        let committed = match self.state {
+            RunState::Committed => self.units.get(..=self.done),
+            RunState::Satisfied => None,
+            _ => self.units.get(..self.done),
+        };
+        let mut units = committed
+            .unwrap_or_default()
+            .iter()
+            .map(Unit::from_json)
+            .collect::<Result<Vec<_>, _>>()?;
+        if self.state == RunState::Committed {
+            return Ok(units);
+        }
+        let copies: Vec<_> = units
+            .iter()
+            .flat_map(Unit::each)
+            .filter_map(staged)
+            .collect();
+        let in_copy = |op: &bigip_planner::Operation| {
+            copies
+                .iter()
+                .any(|(original, copy)| on_original(op, copy, original).is_some())
+        };
+        for unit in &mut units {
+            unit.operations.retain(|op| !in_copy(op));
+            for one in &mut unit.joined {
+                one.operations.retain(|op| !in_copy(op));
+            }
+        }
+        units.retain(|unit| unit.each().any(|one| !one.operations.is_empty()));
+        Ok(units)
     }
 }
 
@@ -1416,7 +1457,7 @@ impl<'a> Executor<'a> {
             audit: None,
             done: 0,
             switch,
-            draft_left: false,
+            draft_left: None,
             locks: vec![],
             hold,
             held_until: None,
@@ -1556,6 +1597,19 @@ impl<'a> Executor<'a> {
         }
         let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
         if !matches!(outcome, Outcome::NotCommitted { .. }) {
+            return Ok(Some(outcome));
+        }
+        // A REST commit that was sent and proven lost ends the run: only a
+        // new run of the program sends another one. The attempt is not marked
+        // as revoked, so a stop before the end is recorded resolves it again.
+        if let (
+            Outcome::NotCommitted {
+                proof: Proof::Revoked,
+                ..
+            },
+            Some(Receipt::Rest { .. } | Receipt::Apply { .. }),
+        ) = (&outcome, &receipt)
+        {
             return Ok(Some(outcome));
         }
         transactions.revoke(call, &unit, receipt.as_ref())?;
@@ -1755,8 +1809,7 @@ impl<'a> Executor<'a> {
                 .device(self.appliance.authority())
         };
         if let Some(source) = request.strip_prefix("revert-") {
-            let Some(source) = earlier(source)?.filter(|run| run.state == RunState::Committed)
-            else {
+            let Some(source) = earlier(source)?.filter(|run| run.state.is_final()) else {
                 return Ok(None);
             };
             let Some(writes) = self.appliance.writes() else {
@@ -1765,7 +1818,7 @@ impl<'a> Executor<'a> {
             let changed = bigip_adaptor::port::overtaken(
                 writes.source.as_ref(),
                 call,
-                &units(&source)?,
+                &source.in_effect()?,
                 &source.places(),
                 fresh,
             )?;
@@ -2091,8 +2144,8 @@ impl<'a> Executor<'a> {
             } else {
                 p.explained()
             };
-            if record.draft_left {
-                message += "; the draft of this run stays until a recovery removes it";
+            if let Some(left) = record.draft_left {
+                message = format!("{message}; {}", left.explained());
             }
             record.cause = Some((p.code.clone(), message));
             record.cause_class = Some(p.class.as_str().to_owned());
@@ -2178,7 +2231,7 @@ impl<'a> Executor<'a> {
                 self.keep(call, &run).map(Some)
             } else if !record.state.is_final() {
                 self.drive(call, &run).map(Some)
-            } else if record.draft_left {
+            } else if record.draft_left == Some(DraftLeft::NotRemoved) {
                 self.remove_left_draft(call, &run)
             } else {
                 self.reap(call, &run, &record, late_commit)
