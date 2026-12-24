@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: MIT
 
-// Checks that an agent can supply the secrets of a plan.
+// Make sure that an agent can supply each secret that a deployment needs, before the deployment starts.
+//
+// The program reads two files: the map of the secrets, and the manifest of the deployment. It does not connect to a
+// BIG-IP, and it shows only the size of each secret.
+//
+//     node secrets.mjs agent.toml manifest.json
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SecretAgent, BigipError, SecretMap, estateSecrets } from "bigip-control";
 
-// Reads a secret that another program, such as Vault Agent, writes to a file.
+// Give the value of a secret from a file, which another program such as Vault Agent writes.
+// The settings come from the map. The result null tells that there is no such secret.
 async function mountedFile({ settings, location }) {
   try {
     const bytes = await readFile(join(settings.directory, location));
@@ -19,16 +25,26 @@ async function mountedFile({ settings, location }) {
 
 const [mapPath, manifestPath] = process.argv.slice(2);
 if (manifestPath === undefined) throw new Error("usage: secrets.mjs agent.toml manifest.json");
+
+// Make the agent. The map tells which application can have which secret, and from which source.
+// This program has one source, with the name "file" in the map.
 const agent = new SecretAgent(SecretMap.parse(await readFile(mapPath, "utf8")), { file: mountedFile });
+
+// Read the manifest. It has only the names of the secrets.
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 
+// Get each secret that the manifest names, for each device.
 for (const [authority, tokens] of estateSecrets(manifest)) {
   for (const token of tokens) {
     try {
+      // The agent refuses a secret that the map does not permit for this application.
       const value = await agent.get(manifest.application, token);
       console.log(`${authority} ${token} ${value.revealBytes().length} bytes`);
+
+      // Clear the bytes after the use, so that the secret does not stay in memory.
       value.clear();
     } catch (error) {
+      // The code tells why there is no value, for example bigip.secret.not-found. Continue with the next secret.
       if (!(error instanceof BigipError)) throw error;
       console.log(`${authority} ${token} ${error.code}`);
     }

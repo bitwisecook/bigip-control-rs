@@ -1,6 +1,6 @@
 # TypeScript binding
 
-This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. The `requirements` of a preview and steps 1 to 3 of the [order of work](#order-of-work) exist in code.
+This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. All steps of the [order of work](#order-of-work) exist in code.
 
 [Layers](layers.md) · [Async calls](async-calls.md) · [Retries and errors](errors.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [The API of today](../../bindings/js/typescript.md)
 
@@ -134,8 +134,8 @@ export async function deploy(adaptor: Adaptor, requestId: string, signal: AbortS
   const waiting = (await device.workloads.status(checkout, { placement, signal }))
     .flatMap(status => status.state === "unknown" ? [`${status.key.name}: ${status.noStatus}`] : []);
   const view = await device.load({ keys: [Pool.keyOf(device, "/P/backend")], signal });
-  const ratios = [...Pool.find(view, "/P/backend")?.members.values() ?? []].map(member => member.ratio ?? 1n);
-  return `total ratio ${ratios.reduce((sum, ratio) => sum + ratio, 0n)}, no state for ${waiting.join() || "none"}`;
+  const ratios = [...Pool.find(view, "/P/backend")?.members.values() ?? []].map(member => member.ratio ?? 1);
+  return `total ratio ${ratios.reduce((sum, ratio) => sum + ratio, 0)}, no state for ${waiting.join() || "none"}`;
 }
 ```
 
@@ -205,15 +205,18 @@ The edit of a change is also closed: `set`, `clear`, `add`, `delete` or `secret`
 
 ```ts
 const pool = Pool.keyOf(device, "/P/backend");           // Key<"ltm/pool">
-new PoolEdit(tx, pool).serviceDownAction = "reselect";
-new VirtualEdit(tx, virtual).defaultPool = pool;         // a key of a virtual server does not compile
+new PoolEdit(tx, pool).set({ serviceDownAction: "reselect" });
+new VirtualEdit(tx, virtual).set({ defaultPool: pool }); // a key of a virtual server does not compile
 PoolEdit.add(tx, Pool.keyOf(device, "/P/new"), { serviceDownAction: "reselect" });
 const found = Pool.find(view, "/P/backend");             // Pool | undefined
 ```
 
 - The class is the one place that joins the kind at run time to its type. Thus no table of all kinds is necessary, and a program loads only the module that it imports.
-- `Pool.isKey(key)` narrows a key whose kind the compiler does not know.
-- `find` and `isKey` are new in the base class. `PoolFields` and `PoolEdit.add` come from the generator, and use the keywords and the link targets that the catalogue has.
+- `PoolFields`, `PoolEdit` and the type of each link come from the generator, and use the keywords and the link targets that the catalogue has.
+- **A link is the object that it leads to.** `server.defaultPool` is a `Pool`, and `entry.cert` is a `FileSslCert`, so an editor completes the path from a virtual server to a certificate. The core follows the link in the view, and the call does no I/O. `usedBy` goes back.
+- **`null` means that the device has no value.** A value that a source cannot give, and a target that the load did not read, are errors with the name of the object, the field and the source.
+- **An edit takes an object with `set`, and names with `clear`.** The first version had a setter for each field and a method such as `clearDescription`. An object is the form that a JavaScript program expects for a set of changes, the compiler finds a misspelt name in it, and an assignment to an object that holds only changes looked like a read object.
+- **The tables are data.** Each module of the model has one table of fields, and `_kinds.mts` builds the classes from it at import, in about 20 ms for `ltm`. The declarations are generated separately, so the types cost nothing at run time.
 - The untyped form with paths stays, for kinds and fields that a program learns at run time.
 
 ## Checks at run time
@@ -259,7 +262,8 @@ A class that the package does not know gives `UnknownBigipError` with the class 
 
 ## Exact values
 
-- A 64-bit integer is a `bigint` when the program reads it. TypeScript refuses `count + 1` and accepts `count + 1n`, so no digit is lost without a message.
+- An integer of a typed class is a `number`, because a ratio or a time limit is a number to each JavaScript program. A value above 2⁵³ − 1 is an `InvalidRangeError`, and the field by its name still gives it. No digit is lost without a message.
+- A counter, a revision and an integer of a field by its name are a `bigint`. TypeScript refuses `count + 1` and accepts `count + 1n`.
 - A program can set an integer with a safe `number` or a `bigint`.
 - `JSON.stringify` refuses a `bigint`. `JSON.stringify(value, (_, v) => typeof v === "bigint" ? String(v) : v)` writes all the digits as text. The manual gives this line, and the library adds no serialiser. `JSON.rawJSON` can write them as a JSON number, but only TypeScript 7 with the library `ES2026` has its type.
 - The profiler has two forms of the same counters: decimal strings in snake_case from `invoke`, and `bigint` in camelCase from the classes. `invoke` and its types move to `bigip-control/protocol`, so the main entry has only the second form.
@@ -326,9 +330,9 @@ The requirements in the C JSON come first, before the final release candidate of
    - `sha256` is required for the install and the upgrade of a package. The core accepts a draft without it and refuses the run, so the type finds the error earlier.
    - `baseline.software()` reads the images and the boot volumes, because `installSoftware` needs a volume that is not active.
 4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds. **Done.**
-5. `Key<K>`, `find`, and the fields and keywords from the generator.
+5. `Key<K>`, `find`, the links, and the fields and keywords from the generator. **Done.**
 6. The source in TypeScript, one layer at a time, and the package. **Done, before step 5.**
-7. The consumer projects, the manual, and the examples of both boundaries.
+7. The manual for both languages, the comments in the examples, and the review of the packed module by a program outside the repository. **Done.**
 
 Steps 2 and 3 add functions to `bindings/js/native` for calls that `bindings/c/bigip/control.h` already has. The readiness of one service, such as REST after a module change, is only in Rust today. It needs a C function first, so it is not in this design.
 
