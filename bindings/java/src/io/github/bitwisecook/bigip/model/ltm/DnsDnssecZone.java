@@ -8,10 +8,14 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -41,12 +45,25 @@ public final class DnsDnssecZone extends TypedObject implements Named<DnsDnssecZ
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -78,8 +95,8 @@ public final class DnsDnssecZone extends TypedObject implements Named<DnsDnssecZ
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dsAlgorithm() {
-        return readText("ds-algorithm");
+    public Optional<DsAlgorithm> dsAlgorithm() {
+        return readWord("ds-algorithm", DsAlgorithm.values());
     }
 
     /**
@@ -100,8 +117,8 @@ public final class DnsDnssecZone extends TypedObject implements Named<DnsDnssecZ
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> indicateAuthenticated() {
-        return readText("indicate-authenticated");
+    public Optional<Boolean> indicateAuthenticated() {
+        return readFlag("indicate-authenticated");
     }
 
     /**
@@ -168,5 +185,106 @@ public final class DnsDnssecZone extends TypedObject implements Named<DnsDnssecZ
      */
     public Links<DnsDnssecKey> keys() {
         return readLinks("keys", null, DnsDnssecKey.class);
+    }
+
+    /**
+     * ds-algorithms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<DsAlgorithms>> dsAlgorithms() {
+        return readList("ds-algorithms", text -> word(text, DsAlgorithms.values()));
+    }
+
+    /**
+     * external-delegations.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DnsDnssecZoneExternalDelegation> externalDelegations() {
+        return readParts("external-delegations", DnsDnssecZoneExternalDelegation.class);
+    }
+
+    /**
+     * nsec3-salt. Default: <code>enabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> nsec3Salt() {
+        return readText("nsec3-salt");
+    }
+
+    /**
+     * publish-cds-cdnskey. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> publishCdsCdnskey() {
+        return readFlag("publish-cds-cdnskey");
+    }
+
+    /**
+     * secure-delegations.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> secureDelegations() {
+        return readList("secure-delegations", text -> text);
+    }
+
+    /** The words of <code>ds-algorithm</code>. */
+    public enum DsAlgorithm implements Word {
+        /** <code>sha1</code>. */
+        SHA1("sha1"),
+        /** <code>sha256</code>. */
+        SHA256("sha256"),
+        /** <code>sha384</code>. */
+        SHA384("sha384"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DsAlgorithm(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ds-algorithms</code>. */
+    public enum DsAlgorithms implements Word {
+        /** <code>sha1</code>. */
+        SHA1("sha1"),
+        /** <code>sha256</code>. */
+        SHA256("sha256"),
+        /** <code>sha384</code>. */
+        SHA384("sha384"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DsAlgorithms(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

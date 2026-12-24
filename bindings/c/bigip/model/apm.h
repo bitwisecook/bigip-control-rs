@@ -66,7 +66,7 @@ typedef struct bigip_apm_aaa_endpoint_management_system {
 /**
  * apm/aaa/f5-mfa-configuration.
  *
- * Kind `apm/aaa/f5-mfa-configuration`. Access: refer.
+ * Kind `apm/aaa/f5-mfa-configuration`. Access: read.
  */
 typedef struct bigip_apm_aaa_f5_mfa_configuration {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -75,7 +75,7 @@ typedef struct bigip_apm_aaa_f5_mfa_configuration {
 /**
  * apm/aaa/f5-service-connector.
  *
- * Kind `apm/aaa/f5-service-connector`. Access: refer.
+ * Kind `apm/aaa/f5-service-connector`. Access: read.
  */
 typedef struct bigip_apm_aaa_f5_service_connector {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -93,7 +93,7 @@ typedef struct bigip_apm_aaa_http {
 /**
  * apm/aaa/http-connector-request.
  *
- * Kind `apm/aaa/http-connector-request`. Access: refer.
+ * Kind `apm/aaa/http-connector-request`. Access: read.
  */
 typedef struct bigip_apm_aaa_http_connector_request {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -102,7 +102,7 @@ typedef struct bigip_apm_aaa_http_connector_request {
 /**
  * apm/aaa/http-connector-transport.
  *
- * Kind `apm/aaa/http-connector-transport`. Access: refer.
+ * Kind `apm/aaa/http-connector-transport`. Access: read.
  */
 typedef struct bigip_apm_aaa_http_connector_transport {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -201,7 +201,7 @@ typedef struct bigip_apm_aaa_ocsp {
 /**
  * apm/aaa/okta-connector.
  *
- * Kind `apm/aaa/okta-connector`. Access: refer.
+ * Kind `apm/aaa/okta-connector`. Access: read.
  */
 typedef struct bigip_apm_aaa_okta_connector {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -372,7 +372,7 @@ typedef struct bigip_apm_configuration_captcha {
 /**
  * apm/ephemeral-auth/access-config.
  *
- * Kind `apm/ephemeral-auth/access-config`. Access: refer.
+ * Kind `apm/ephemeral-auth/access-config`. Access: read.
  */
 typedef struct bigip_apm_ephemeral_auth_access_config {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -381,7 +381,7 @@ typedef struct bigip_apm_ephemeral_auth_access_config {
 /**
  * apm/ephemeral-auth/auth-config.
  *
- * Kind `apm/ephemeral-auth/auth-config`. Access: refer.
+ * Kind `apm/ephemeral-auth/auth-config`. Access: read.
  */
 typedef struct bigip_apm_ephemeral_auth_auth_config {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -390,7 +390,7 @@ typedef struct bigip_apm_ephemeral_auth_auth_config {
 /**
  * apm/ephemeral-auth/ldap-auth/profile.
  *
- * Kind `apm/ephemeral-auth/ldap-auth/profile`. Access: refer.
+ * Kind `apm/ephemeral-auth/ldap-auth/profile`. Access: read.
  */
 typedef struct bigip_apm_ephemeral_auth_ldap_auth_profile {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -399,7 +399,7 @@ typedef struct bigip_apm_ephemeral_auth_ldap_auth_profile {
 /**
  * apm/ephemeral-auth/radius-auth/client.
  *
- * Kind `apm/ephemeral-auth/radius-auth/client`. Access: refer.
+ * Kind `apm/ephemeral-auth/radius-auth/client`. Access: read.
  */
 typedef struct bigip_apm_ephemeral_auth_radius_auth_client {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -435,7 +435,7 @@ typedef struct bigip_apm_ephemeral_auth_radius_auth_profile_client {
 /**
  * apm/ephemeral-auth/ssh-security-config.
  *
- * Kind `apm/ephemeral-auth/ssh-security-config`. Access: refer.
+ * Kind `apm/ephemeral-auth/ssh-security-config`. Access: read.
  */
 typedef struct bigip_apm_ephemeral_auth_ssh_security_config {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -462,7 +462,7 @@ typedef struct bigip_apm_epsec_software_status {
 /**
  * apm/kerberos/kerberos-auth.
  *
- * Kind `apm/kerberos/kerberos-auth`. Access: refer.
+ * Kind `apm/kerberos/kerberos-auth`. Access: read.
  */
 typedef struct bigip_apm_kerberos_kerberos_auth {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -516,7 +516,7 @@ typedef struct bigip_apm_oauth_db_instance {
 /**
  * apm/oauth/jwk-config.
  *
- * Kind `apm/oauth/jwk-config`. Access: refer.
+ * Kind `apm/oauth/jwk-config`. Access: read.
  */
 typedef struct bigip_apm_oauth_jwk_config {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -525,7 +525,7 @@ typedef struct bigip_apm_oauth_jwk_config {
 /**
  * apm/oauth/jwt-config.
  *
- * Kind `apm/oauth/jwt-config`. Access: refer.
+ * Kind `apm/oauth/jwt-config`. Access: read.
  */
 typedef struct bigip_apm_oauth_jwt_config {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -552,7 +552,7 @@ typedef struct bigip_apm_oauth_jwt_config_blocked_key {
 /**
  * apm/oauth/jwt-provider-list.
  *
- * Kind `apm/oauth/jwt-provider-list`. Access: refer.
+ * Kind `apm/oauth/jwt-provider-list`. Access: read.
  */
 typedef struct bigip_apm_oauth_jwt_provider_list {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -570,7 +570,7 @@ typedef struct bigip_apm_oauth_jwt_provider_list_provider {
 /**
  * apm/oauth/oauth-claim.
  *
- * Kind `apm/oauth/oauth-claim`. Access: refer.
+ * Kind `apm/oauth/oauth-claim`. Access: read.
  */
 typedef struct bigip_apm_oauth_oauth_claim {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -700,7 +700,7 @@ typedef struct bigip_apm_policy_agent_aaa_crldp {
 /**
  * apm/policy/agent/aaa-f5-mfa-device-registration.
  *
- * Kind `apm/policy/agent/aaa-f5-mfa-device-registration`. Access: refer.
+ * Kind `apm/policy/agent/aaa-f5-mfa-device-registration`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_aaa_f5_mfa_device_registration {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -709,7 +709,7 @@ typedef struct bigip_apm_policy_agent_aaa_f5_mfa_device_registration {
 /**
  * apm/policy/agent/aaa-f5-mfa-user-verification.
  *
- * Kind `apm/policy/agent/aaa-f5-mfa-user-verification`. Access: refer.
+ * Kind `apm/policy/agent/aaa-f5-mfa-user-verification`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_aaa_f5_mfa_user_verification {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -862,7 +862,7 @@ typedef struct bigip_apm_policy_agent_acct_tacacsplus {
 /**
  * apm/policy/agent/api-authentication.
  *
- * Kind `apm/policy/agent/api-authentication`. Access: refer.
+ * Kind `apm/policy/agent/api-authentication`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_api_authentication {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -871,7 +871,7 @@ typedef struct bigip_apm_policy_agent_api_authentication {
 /**
  * apm/policy/agent/api-rate-limiting.
  *
- * Kind `apm/policy/agent/api-rate-limiting`. Access: refer.
+ * Kind `apm/policy/agent/api-rate-limiting`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_api_rate_limiting {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -880,7 +880,7 @@ typedef struct bigip_apm_policy_agent_api_rate_limiting {
 /**
  * apm/policy/agent/api-server-selection.
  *
- * Kind `apm/policy/agent/api-server-selection`. Access: refer.
+ * Kind `apm/policy/agent/api-server-selection`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_api_server_selection {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -916,7 +916,7 @@ typedef struct bigip_apm_policy_agent_category_lookup {
 /**
  * apm/policy/agent/client-information.
  *
- * Kind `apm/policy/agent/client-information`. Access: refer.
+ * Kind `apm/policy/agent/client-information`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_client_information {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -952,7 +952,7 @@ typedef struct bigip_apm_policy_agent_email {
 /**
  * apm/policy/agent/ending-abort.
  *
- * Kind `apm/policy/agent/ending-abort`. Access: refer.
+ * Kind `apm/policy/agent/ending-abort`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_ending_abort {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1105,7 +1105,7 @@ typedef struct bigip_apm_policy_agent_endpoint_windows_check_registry {
 /**
  * apm/policy/agent/endpoint-windows-group-policy.
  *
- * Kind `apm/policy/agent/endpoint-windows-group-policy`. Access: refer.
+ * Kind `apm/policy/agent/endpoint-windows-group-policy`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_endpoint_windows_group_policy {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1132,7 +1132,7 @@ typedef struct bigip_apm_policy_agent_endpoint_windows_protected_workspace {
 /**
  * apm/policy/agent/event-wait.
  *
- * Kind `apm/policy/agent/event-wait`. Access: refer.
+ * Kind `apm/policy/agent/event-wait`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_event_wait {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1150,7 +1150,7 @@ typedef struct bigip_apm_policy_agent_external_logon_page {
 /**
  * apm/policy/agent/http-connector.
  *
- * Kind `apm/policy/agent/http-connector`. Access: refer.
+ * Kind `apm/policy/agent/http-connector`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_http_connector {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1168,7 +1168,7 @@ typedef struct bigip_apm_policy_agent_http_header_modify {
 /**
  * apm/policy/agent/ip-geolocation-lookup.
  *
- * Kind `apm/policy/agent/ip-geolocation-lookup`. Access: refer.
+ * Kind `apm/policy/agent/ip-geolocation-lookup`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_ip_geolocation_lookup {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1177,7 +1177,7 @@ typedef struct bigip_apm_policy_agent_ip_geolocation_lookup {
 /**
  * apm/policy/agent/ip-reputation-lookup.
  *
- * Kind `apm/policy/agent/ip-reputation-lookup`. Access: refer.
+ * Kind `apm/policy/agent/ip-reputation-lookup`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_ip_reputation_lookup {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1204,7 +1204,7 @@ typedef struct bigip_apm_policy_agent_kerberos {
 /**
  * apm/policy/agent/l7-protocol-lookup.
  *
- * Kind `apm/policy/agent/l7-protocol-lookup`. Access: refer.
+ * Kind `apm/policy/agent/l7-protocol-lookup`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_l7_protocol_lookup {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1267,7 +1267,7 @@ typedef struct bigip_apm_policy_agent_oauth_authz {
 /**
  * apm/policy/agent/okta-mfa.
  *
- * Kind `apm/policy/agent/okta-mfa`. Access: refer.
+ * Kind `apm/policy/agent/okta-mfa`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_okta_mfa {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1312,7 +1312,7 @@ typedef struct bigip_apm_policy_agent_proxy_select {
 /**
  * apm/policy/agent/request-classification.
  *
- * Kind `apm/policy/agent/request-classification`. Access: refer.
+ * Kind `apm/policy/agent/request-classification`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_request_classification {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1339,7 +1339,7 @@ typedef struct bigip_apm_policy_agent_response_analytics {
 /**
  * apm/policy/agent/response-selection.
  *
- * Kind `apm/policy/agent/response-selection`. Access: refer.
+ * Kind `apm/policy/agent/response-selection`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_response_selection {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1357,7 +1357,7 @@ typedef struct bigip_apm_policy_agent_route_domain_selection {
 /**
  * apm/policy/agent/server-cert-response-control.
  *
- * Kind `apm/policy/agent/server-cert-response-control`. Access: refer.
+ * Kind `apm/policy/agent/server-cert-response-control`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_server_cert_response_control {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1366,7 +1366,7 @@ typedef struct bigip_apm_policy_agent_server_cert_response_control {
 /**
  * apm/policy/agent/server-cert-status.
  *
- * Kind `apm/policy/agent/server-cert-status`. Access: refer.
+ * Kind `apm/policy/agent/server-cert-status`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_server_cert_status {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1375,7 +1375,7 @@ typedef struct bigip_apm_policy_agent_server_cert_status {
 /**
  * apm/policy/agent/service-connect.
  *
- * Kind `apm/policy/agent/service-connect`. Access: refer.
+ * Kind `apm/policy/agent/service-connect`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_service_connect {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1384,7 +1384,7 @@ typedef struct bigip_apm_policy_agent_service_connect {
 /**
  * apm/policy/agent/session-check.
  *
- * Kind `apm/policy/agent/session-check`. Access: refer.
+ * Kind `apm/policy/agent/session-check`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_session_check {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1411,7 +1411,7 @@ typedef struct bigip_apm_policy_agent_ssl_bypass_set {
 /**
  * apm/policy/agent/ssl-check.
  *
- * Kind `apm/policy/agent/ssl-check`. Access: refer.
+ * Kind `apm/policy/agent/ssl-check`. Access: read.
  */
 typedef struct bigip_apm_policy_agent_ssl_check {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1465,7 +1465,7 @@ typedef struct bigip_apm_policy_customization_group {
 /**
  * apm/policy/customization-group-set.
  *
- * Kind `apm/policy/customization-group-set`. Access: refer.
+ * Kind `apm/policy/customization-group-set`. Access: read.
  */
 typedef struct bigip_apm_policy_customization_group_set {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1492,7 +1492,7 @@ typedef struct bigip_apm_policy_customization_languages {
 /**
  * apm/policy/customization-source.
  *
- * Kind `apm/policy/customization-source`. Access: refer.
+ * Kind `apm/policy/customization-source`. Access: read.
  */
 typedef struct bigip_apm_policy_customization_source {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1761,7 +1761,7 @@ typedef struct bigip_apm_profile_vmware_view {
 /**
  * apm/profile/webssh.
  *
- * Kind `apm/profile/webssh`. Access: refer.
+ * Kind `apm/profile/webssh`. Access: read.
  */
 typedef struct bigip_apm_profile_webssh {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1851,7 +1851,7 @@ typedef struct bigip_apm_resource_client_traffic_classifier {
 /**
  * apm/resource/client-traffic-classifier/entries.
  *
- * Kind `apm/resource/client-traffic-classifier/entries`. Access: refer.
+ * Kind `apm/resource/client-traffic-classifier/entries`. Access: read.
  */
 typedef struct bigip_apm_resource_client_traffic_classifier_entry {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1950,7 +1950,7 @@ typedef struct bigip_apm_resource_remote_desktop_citrix_client_bundle {
 /**
  * apm/resource/remote-desktop/citrix-client-package-file.
  *
- * Kind `apm/resource/remote-desktop/citrix-client-package-file`. Access: refer.
+ * Kind `apm/resource/remote-desktop/citrix-client-package-file`. Access: read.
  */
 typedef struct bigip_apm_resource_remote_desktop_citrix_client_package_file {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1959,7 +1959,7 @@ typedef struct bigip_apm_resource_remote_desktop_citrix_client_package_file {
 /**
  * apm/resource/remote-desktop/quest.
  *
- * Kind `apm/resource/remote-desktop/quest`. Access: refer.
+ * Kind `apm/resource/remote-desktop/quest`. Access: read.
  */
 typedef struct bigip_apm_resource_remote_desktop_quest {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1995,7 +1995,7 @@ typedef struct bigip_apm_resource_sandbox {
 /**
  * apm/resource/sandbox/files.
  *
- * Kind `apm/resource/sandbox/files`. Access: refer.
+ * Kind `apm/resource/sandbox/files`. Access: read.
  */
 typedef struct bigip_apm_resource_sandbox_file {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -2004,7 +2004,7 @@ typedef struct bigip_apm_resource_sandbox_file {
 /**
  * apm/resource/webssh-resource.
  *
- * Kind `apm/resource/webssh-resource`. Access: refer.
+ * Kind `apm/resource/webssh-resource`. Access: read.
  */
 typedef struct bigip_apm_resource_webssh_resource {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -2058,7 +2058,7 @@ typedef struct bigip_apm_saml_artifact_resolution_service {
 /**
  * apm/saml/attribute-consuming-service.
  *
- * Kind `apm/saml/attribute-consuming-service`. Access: refer.
+ * Kind `apm/saml/attribute-consuming-service`. Access: read.
  */
 typedef struct bigip_apm_saml_attribute_consuming_service {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -2067,7 +2067,7 @@ typedef struct bigip_apm_saml_attribute_consuming_service {
 /**
  * apm/saml/attribute-consuming-service/attributes.
  *
- * Kind `apm/saml/attribute-consuming-service/attributes`. Access: refer.
+ * Kind `apm/saml/attribute-consuming-service/attributes`. Access: read.
  */
 typedef struct bigip_apm_saml_attribute_consuming_service_attribute {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -2121,7 +2121,7 @@ typedef struct bigip_apm_sso_form_basedv2 {
 /**
  * apm/sso/form-basedv2/forms.
  *
- * Kind `apm/sso/form-basedv2/forms`. Access: refer.
+ * Kind `apm/sso/form-basedv2/forms`. Access: read.
  */
 typedef struct bigip_apm_sso_form_basedv2_form {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -2193,7 +2193,7 @@ typedef struct bigip_apm_sso_saml_resource {
 /**
  * apm/sso/saml-sp-automation.
  *
- * Kind `apm/sso/saml-sp-automation`. Access: refer.
+ * Kind `apm/sso/saml-sp-automation`. Access: read.
  */
 typedef struct bigip_apm_sso_saml_sp_automation {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -2202,7 +2202,7 @@ typedef struct bigip_apm_sso_saml_sp_automation {
 /**
  * apm/sso/saml-sp-automation/metadata-urls.
  *
- * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: refer.
+ * Kind `apm/sso/saml-sp-automation/metadata-urls`. Access: read.
  */
 typedef struct bigip_apm_sso_saml_sp_automation_metadata_url {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -2360,6 +2360,24 @@ bigip_apm_aaa_active_directory_get_use_pool(bigip_apm_aaa_active_directory objec
                                             const char **value) {
     return bigip_model_text(object.observation, "use-pool", value);
 }
+/** kdc-validation. Default: `disabled`. */
+static inline bigip_got
+bigip_apm_aaa_active_directory_get_kdc_validation(bigip_apm_aaa_active_directory object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "kdc-validation", value);
+}
+/** keytab-file-obj. */
+static inline bigip_got
+bigip_apm_aaa_active_directory_get_keytab_file_obj(bigip_apm_aaa_active_directory object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "keytab-file-obj", value);
+}
+/** service-name. */
+static inline bigip_got
+bigip_apm_aaa_active_directory_get_service_name(bigip_apm_aaa_active_directory object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "service-name", value);
+}
 
 // apm/aaa/active-directory-trusted-domains
 
@@ -2491,6 +2509,11 @@ static inline bigip_got bigip_apm_aaa_crldp_get_verify_sig(bigip_apm_aaa_crldp o
                                                            const char **value) {
     return bigip_model_text(object.observation, "verify-sig", value);
 }
+/** max-cache-size. Default: `0`. */
+static inline bigip_got bigip_apm_aaa_crldp_get_max_cache_size(bigip_apm_aaa_crldp object,
+                                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "max-cache-size", value);
+}
 
 // apm/aaa/endpoint-management-system
 
@@ -2603,31 +2626,124 @@ static inline bigip_got bigip_apm_aaa_endpoint_management_system_get_username(
     bigip_apm_aaa_endpoint_management_system object, const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
+/** auth-url. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_get_auth_url(
+    bigip_apm_aaa_endpoint_management_system object, const char **value) {
+    return bigip_model_text(object.observation, "auth-url", value);
+}
+/** client-id. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_get_client_id(
+    bigip_apm_aaa_endpoint_management_system object, const char **value) {
+    return bigip_model_text(object.observation, "client-id", value);
+}
+/** dns-resolver. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_get_dns_resolver(
+    bigip_apm_aaa_endpoint_management_system object, const char **value) {
+    return bigip_model_text(object.observation, "dns-resolver", value);
+}
+/** graph-url. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_get_graph_url(
+    bigip_apm_aaa_endpoint_management_system object, const char **value) {
+    return bigip_model_text(object.observation, "graph-url", value);
+}
+/** tenant-id. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_get_tenant_id(
+    bigip_apm_aaa_endpoint_management_system object, const char **value) {
+    return bigip_model_text(object.observation, "tenant-id", value);
+}
 
 // apm/aaa/f5-mfa-configuration
 
 /** The kind `apm/aaa/f5-mfa-configuration`. */
 #define BIGIP_APM_AAA_F5_MFA_CONFIGURATION_KIND "apm/aaa/f5-mfa-configuration"
-/** The access to `apm/aaa/f5-mfa-configuration`: `refer`. */
-#define BIGIP_APM_AAA_F5_MFA_CONFIGURATION_ACCESS "refer"
+/** The access to `apm/aaa/f5-mfa-configuration`: `read`. */
+#define BIGIP_APM_AAA_F5_MFA_CONFIGURATION_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/aaa/f5-mfa-configuration`. */
 static inline bool
 bigip_apm_aaa_f5_mfa_configuration_of(const bigip_observation *observation,
                                       bigip_apm_aaa_f5_mfa_configuration *object) {
     return bigip_model_of(observation, "apm/aaa/f5-mfa-configuration", &object->observation);
 }
+/** app-service. */
+static inline bigip_got
+bigip_apm_aaa_f5_mfa_configuration_get_app_service(bigip_apm_aaa_f5_mfa_configuration object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** f5-service-connector. */
+static inline bigip_got bigip_apm_aaa_f5_mfa_configuration_get_f5_service_connector(
+    bigip_apm_aaa_f5_mfa_configuration object, const char **value) {
+    return bigip_model_text(object.observation, "f5-service-connector", value);
+}
+/** max-mobile-devices-per-user. Default: `1`. */
+static inline bigip_got bigip_apm_aaa_f5_mfa_configuration_get_max_mobile_devices_per_user(
+    bigip_apm_aaa_f5_mfa_configuration object, int64_t *value) {
+    return bigip_model_integer(object.observation, "max-mobile-devices-per-user", value);
+}
+/** permitted-devices-types. */
+static inline bigip_got bigip_apm_aaa_f5_mfa_configuration_get_permitted_devices_types(
+    bigip_apm_aaa_f5_mfa_configuration object, bigip_names *value) {
+    return bigip_model_links(object.observation, "permitted-devices-types", value);
+}
+/** registration-sms-template. */
+static inline bigip_got bigip_apm_aaa_f5_mfa_configuration_get_registration_sms_template(
+    bigip_apm_aaa_f5_mfa_configuration object, const char **value) {
+    return bigip_model_text(object.observation, "registration-sms-template", value);
+}
+/** require-biometric. Default: `false`. */
+static inline bigip_got
+bigip_apm_aaa_f5_mfa_configuration_get_require_biometric(bigip_apm_aaa_f5_mfa_configuration object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "require-biometric", value);
+}
 
 // apm/aaa/f5-service-connector
 
 /** The kind `apm/aaa/f5-service-connector`. */
 #define BIGIP_APM_AAA_F5_SERVICE_CONNECTOR_KIND "apm/aaa/f5-service-connector"
-/** The access to `apm/aaa/f5-service-connector`: `refer`. */
-#define BIGIP_APM_AAA_F5_SERVICE_CONNECTOR_ACCESS "refer"
+/** The access to `apm/aaa/f5-service-connector`: `read`. */
+#define BIGIP_APM_AAA_F5_SERVICE_CONNECTOR_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/aaa/f5-service-connector`. */
 static inline bool
 bigip_apm_aaa_f5_service_connector_of(const bigip_observation *observation,
                                       bigip_apm_aaa_f5_service_connector *object) {
     return bigip_model_of(observation, "apm/aaa/f5-service-connector", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_aaa_f5_service_connector_get_app_service(bigip_apm_aaa_f5_service_connector object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** customer-id. */
+static inline bigip_got
+bigip_apm_aaa_f5_service_connector_get_customer_id(bigip_apm_aaa_f5_service_connector object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "customer-id", value);
+}
+/** customer-key. */
+static inline bigip_got
+bigip_apm_aaa_f5_service_connector_get_customer_key(bigip_apm_aaa_f5_service_connector object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "customer-key", value);
+}
+/** dns-resolver. */
+static inline bigip_got
+bigip_apm_aaa_f5_service_connector_get_dns_resolver(bigip_apm_aaa_f5_service_connector object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "dns-resolver", value);
+}
+/** serverssl-profile. */
+static inline bigip_got
+bigip_apm_aaa_f5_service_connector_get_serverssl_profile(bigip_apm_aaa_f5_service_connector object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "serverssl-profile", value);
+}
+/** service-url. */
+static inline bigip_got
+bigip_apm_aaa_f5_service_connector_get_service_url(bigip_apm_aaa_f5_service_connector object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "service-url", value);
 }
 
 // apm/aaa/http
@@ -2721,31 +2837,140 @@ static inline bigip_got bigip_apm_aaa_http_get_success_match_value(bigip_apm_aaa
                                                                    const char **value) {
     return bigip_model_text(object.observation, "success-match-value", value);
 }
+/** connection-timeout. Default: `10`. */
+static inline bigip_got bigip_apm_aaa_http_get_connection_timeout(bigip_apm_aaa_http object,
+                                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "connection-timeout", value);
+}
+/** form-params. */
+static inline bigip_got bigip_apm_aaa_http_get_form_params(bigip_apm_aaa_http object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "form-params", value);
+}
+/** request-timeout. Default: `60`. */
+static inline bigip_got bigip_apm_aaa_http_get_request_timeout(bigip_apm_aaa_http object,
+                                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "request-timeout", value);
+}
 
 // apm/aaa/http-connector-request
 
 /** The kind `apm/aaa/http-connector-request`. */
 #define BIGIP_APM_AAA_HTTP_CONNECTOR_REQUEST_KIND "apm/aaa/http-connector-request"
-/** The access to `apm/aaa/http-connector-request`: `refer`. */
-#define BIGIP_APM_AAA_HTTP_CONNECTOR_REQUEST_ACCESS "refer"
+/** The access to `apm/aaa/http-connector-request`: `read`. */
+#define BIGIP_APM_AAA_HTTP_CONNECTOR_REQUEST_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/aaa/http-connector-request`. */
 static inline bool
 bigip_apm_aaa_http_connector_request_of(const bigip_observation *observation,
                                         bigip_apm_aaa_http_connector_request *object) {
     return bigip_model_of(observation, "apm/aaa/http-connector-request", &object->observation);
 }
+/** app-service. */
+static inline bigip_got
+bigip_apm_aaa_http_connector_request_get_app_service(bigip_apm_aaa_http_connector_request object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** auth. Default: `none`. */
+static inline bigip_got
+bigip_apm_aaa_http_connector_request_get_auth(bigip_apm_aaa_http_connector_request object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "auth", value);
+}
+/** method. */
+static inline bigip_got
+bigip_apm_aaa_http_connector_request_get_method(bigip_apm_aaa_http_connector_request object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "method", value);
+}
+/** request-body. */
+static inline bigip_got
+bigip_apm_aaa_http_connector_request_get_request_body(bigip_apm_aaa_http_connector_request object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "request-body", value);
+}
+/** request-headers. */
+static inline bigip_got bigip_apm_aaa_http_connector_request_get_request_headers(
+    bigip_apm_aaa_http_connector_request object, const char **value) {
+    return bigip_model_text(object.observation, "request-headers", value);
+}
+/** response-action. Default: `ignore`. */
+static inline bigip_got bigip_apm_aaa_http_connector_request_get_response_action(
+    bigip_apm_aaa_http_connector_request object, const char **value) {
+    return bigip_model_text(object.observation, "response-action", value);
+}
+/** response-headers. */
+static inline bigip_got bigip_apm_aaa_http_connector_request_get_response_headers(
+    bigip_apm_aaa_http_connector_request object, const char **value) {
+    return bigip_model_text(object.observation, "response-headers", value);
+}
+/** secure-variables. */
+static inline bigip_got bigip_apm_aaa_http_connector_request_get_secure_variables(
+    bigip_apm_aaa_http_connector_request object, bigip_names *value) {
+    return bigip_model_links(object.observation, "secure-variables", value);
+}
+/** transport. */
+static inline bigip_got
+bigip_apm_aaa_http_connector_request_get_transport(bigip_apm_aaa_http_connector_request object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "transport", value);
+}
+/** url. */
+static inline bigip_got
+bigip_apm_aaa_http_connector_request_get_url(bigip_apm_aaa_http_connector_request object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "url", value);
+}
+/** username. */
+static inline bigip_got
+bigip_apm_aaa_http_connector_request_get_username(bigip_apm_aaa_http_connector_request object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "username", value);
+}
 
 // apm/aaa/http-connector-transport
 
 /** The kind `apm/aaa/http-connector-transport`. */
 #define BIGIP_APM_AAA_HTTP_CONNECTOR_TRANSPORT_KIND "apm/aaa/http-connector-transport"
-/** The access to `apm/aaa/http-connector-transport`: `refer`. */
-#define BIGIP_APM_AAA_HTTP_CONNECTOR_TRANSPORT_ACCESS "refer"
+/** The access to `apm/aaa/http-connector-transport`: `read`. */
+#define BIGIP_APM_AAA_HTTP_CONNECTOR_TRANSPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/aaa/http-connector-transport`. */
 static inline bool
 bigip_apm_aaa_http_connector_transport_of(const bigip_observation *observation,
                                           bigip_apm_aaa_http_connector_transport *object) {
     return bigip_model_of(observation, "apm/aaa/http-connector-transport", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_aaa_http_connector_transport_get_app_service(
+    bigip_apm_aaa_http_connector_transport object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** dns-resolver. */
+static inline bigip_got bigip_apm_aaa_http_connector_transport_get_dns_resolver(
+    bigip_apm_aaa_http_connector_transport object, const char **value) {
+    return bigip_model_text(object.observation, "dns-resolver", value);
+}
+/** max-response-size. Default: `32768`. */
+static inline bigip_got bigip_apm_aaa_http_connector_transport_get_max_response_size(
+    bigip_apm_aaa_http_connector_transport object, int64_t *value) {
+    return bigip_model_integer(object.observation, "max-response-size", value);
+}
+/** ssl-profile. */
+static inline bigip_got bigip_apm_aaa_http_connector_transport_get_ssl_profile(
+    bigip_apm_aaa_http_connector_transport object, const char **value) {
+    return bigip_model_text(object.observation, "ssl-profile", value);
+}
+/** target-vs. */
+static inline bigip_got
+bigip_apm_aaa_http_connector_transport_get_target_vs(bigip_apm_aaa_http_connector_transport object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "target-vs", value);
+}
+/** timeout. Default: `5`. */
+static inline bigip_got
+bigip_apm_aaa_http_connector_transport_get_timeout(bigip_apm_aaa_http_connector_transport object,
+                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "timeout", value);
 }
 
 // apm/aaa/kerberos
@@ -2788,6 +3013,16 @@ static inline bigip_got bigip_apm_aaa_kerberos_get_tm_partition(bigip_apm_aaa_ke
 static inline bigip_got bigip_apm_aaa_kerberos_get_service_name(bigip_apm_aaa_kerberos object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "service-name", value);
+}
+/** spn. */
+static inline bigip_got bigip_apm_aaa_kerberos_get_spn(bigip_apm_aaa_kerberos object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "spn", value);
+}
+/** spn-format. Default: `host-based-service`. */
+static inline bigip_got bigip_apm_aaa_kerberos_get_spn_format(bigip_apm_aaa_kerberos object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "spn-format", value);
 }
 
 // apm/aaa/kerberos-keytab-file
@@ -2885,6 +3120,17 @@ static inline bigip_got
 bigip_apm_aaa_kerberos_keytab_file_get_updated_by(bigip_apm_aaa_kerberos_keytab_file object,
                                                   const char **value) {
     return bigip_model_text(object.observation, "updated-by", value);
+}
+/** ca-file. */
+static inline bigip_got
+bigip_apm_aaa_kerberos_keytab_file_get_ca_file(bigip_apm_aaa_kerberos_keytab_file object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "ca-file", value);
+}
+/** certificate-verification. */
+static inline bigip_got bigip_apm_aaa_kerberos_keytab_file_get_certificate_verification(
+    bigip_apm_aaa_kerberos_keytab_file object, const char **value) {
+    return bigip_model_text(object.observation, "certificate-verification", value);
 }
 
 // apm/aaa/ldap
@@ -3174,25 +3420,31 @@ static inline bigip_got bigip_apm_aaa_oauth_provider_get_type(bigip_apm_aaa_oaut
                                                               const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
-/** allow-self-signed-jwk-cert. */
+/** allow-self-signed-jwk-cert. Default: `yes`. */
 static inline bigip_got
 bigip_apm_aaa_oauth_provider_get_allow_self_signed_jwk_cert(bigip_apm_aaa_oauth_provider object,
                                                             const char **value) {
     return bigip_model_text(object.observation, "allow-self-signed-jwk-cert", value);
 }
-/** discovery-interval. */
+/** auto-jwt-config-name. */
+static inline bigip_got
+bigip_apm_aaa_oauth_provider_get_auto_jwt_config_name(bigip_apm_aaa_oauth_provider object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "auto-jwt-config-name", value);
+}
+/** discovery-interval. Default: `0`. */
 static inline bigip_got
 bigip_apm_aaa_oauth_provider_get_discovery_interval(bigip_apm_aaa_oauth_provider object,
                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "discovery-interval", value);
 }
-/** ignore-expired-cert. */
+/** ignore-expired-cert. Default: `false`. */
 static inline bigip_got
 bigip_apm_aaa_oauth_provider_get_ignore_expired_cert(bigip_apm_aaa_oauth_provider object,
                                                      const char **value) {
     return bigip_model_text(object.observation, "ignore-expired-cert", value);
 }
-/** introspect. */
+/** introspect. Default: `undefined`. */
 static inline bigip_got
 bigip_apm_aaa_oauth_provider_get_introspect(bigip_apm_aaa_oauth_provider object,
                                             const char **value) {
@@ -3204,13 +3456,19 @@ bigip_apm_aaa_oauth_provider_get_last_discovery_time(bigip_apm_aaa_oauth_provide
                                                      const char **value) {
     return bigip_model_text(object.observation, "last-discovery-time", value);
 }
-/** max-json-nesting-layers. */
+/** manual-jwt-config-name. */
+static inline bigip_got
+bigip_apm_aaa_oauth_provider_get_manual_jwt_config_name(bigip_apm_aaa_oauth_provider object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "manual-jwt-config-name", value);
+}
+/** max-json-nesting-layers. Default: `8`. */
 static inline bigip_got
 bigip_apm_aaa_oauth_provider_get_max_json_nesting_layers(bigip_apm_aaa_oauth_provider object,
                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "max-json-nesting-layers", value);
 }
-/** max-response-size. */
+/** max-response-size. Default: `131072`. */
 static inline bigip_got
 bigip_apm_aaa_oauth_provider_get_max_response_size(bigip_apm_aaa_oauth_provider object,
                                                    int64_t *value) {
@@ -3222,13 +3480,19 @@ bigip_apm_aaa_oauth_provider_get_openid_cfg_uri(bigip_apm_aaa_oauth_provider obj
                                                 const char **value) {
     return bigip_model_text(object.observation, "openid-cfg-uri", value);
 }
-/** save-json-payload. */
+/** save-json-payload. Default: `disabled`. */
 static inline bigip_got
 bigip_apm_aaa_oauth_provider_get_save_json_payload(bigip_apm_aaa_oauth_provider object,
                                                    const char **value) {
     return bigip_model_text(object.observation, "save-json-payload", value);
 }
-/** use-auto-jwt-config. */
+/** trusted-ca-bundle. */
+static inline bigip_got
+bigip_apm_aaa_oauth_provider_get_trusted_ca_bundle(bigip_apm_aaa_oauth_provider object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "trusted-ca-bundle", value);
+}
+/** use-auto-jwt-config. Default: `true`. */
 static inline bigip_got
 bigip_apm_aaa_oauth_provider_get_use_auto_jwt_config(bigip_apm_aaa_oauth_provider object,
                                                      const char **value) {
@@ -3369,6 +3633,17 @@ bigip_apm_aaa_oauth_server_get_token_validation_interval(bigip_apm_aaa_oauth_ser
 static inline bigip_got bigip_apm_aaa_oauth_server_get_rules(bigip_apm_aaa_oauth_server object,
                                                              bigip_names *value) {
     return bigip_model_links(object.observation, "rules", value);
+}
+/** client-jwe-key. */
+static inline bigip_got
+bigip_apm_aaa_oauth_server_get_client_jwe_key(bigip_apm_aaa_oauth_server object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "client-jwe-key", value);
+}
+/** route-domain. */
+static inline bigip_got
+bigip_apm_aaa_oauth_server_get_route_domain(bigip_apm_aaa_oauth_server object, const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
 }
 
 // apm/aaa/ocsp
@@ -3526,12 +3801,29 @@ static inline bigip_got bigip_apm_aaa_ocsp_get_verify_sig(bigip_apm_aaa_ocsp obj
 
 /** The kind `apm/aaa/okta-connector`. */
 #define BIGIP_APM_AAA_OKTA_CONNECTOR_KIND "apm/aaa/okta-connector"
-/** The access to `apm/aaa/okta-connector`: `refer`. */
-#define BIGIP_APM_AAA_OKTA_CONNECTOR_ACCESS "refer"
+/** The access to `apm/aaa/okta-connector`: `read`. */
+#define BIGIP_APM_AAA_OKTA_CONNECTOR_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/aaa/okta-connector`. */
 static inline bool bigip_apm_aaa_okta_connector_of(const bigip_observation *observation,
                                                    bigip_apm_aaa_okta_connector *object) {
     return bigip_model_of(observation, "apm/aaa/okta-connector", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_aaa_okta_connector_get_app_service(bigip_apm_aaa_okta_connector object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** domain. */
+static inline bigip_got bigip_apm_aaa_okta_connector_get_domain(bigip_apm_aaa_okta_connector object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "domain", value);
+}
+/** transport. */
+static inline bigip_got
+bigip_apm_aaa_okta_connector_get_transport(bigip_apm_aaa_okta_connector object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "transport", value);
 }
 
 // apm/aaa/ping-access-properties-file
@@ -3808,8 +4100,8 @@ bigip_apm_aaa_saml_get_auth_context_comparison_method(bigip_apm_aaa_saml object,
 }
 /** auth-context-methods. */
 static inline bigip_got bigip_apm_aaa_saml_get_auth_context_methods(bigip_apm_aaa_saml object,
-                                                                    const char **value) {
-    return bigip_model_text(object.observation, "auth-context-methods", value);
+                                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "auth-context-methods", value);
 }
 /** description. */
 static inline bigip_got bigip_apm_aaa_saml_get_description(bigip_apm_aaa_saml object,
@@ -3922,6 +4214,17 @@ static inline bigip_got bigip_apm_aaa_saml_get_want_assertion_signed(bigip_apm_a
                                                                      const char **value) {
     return bigip_model_text(object.observation, "want-assertion-signed", value);
 }
+/** default-attribute-consuming-service. */
+static inline bigip_got
+bigip_apm_aaa_saml_get_default_attribute_consuming_service(bigip_apm_aaa_saml object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "default-attribute-consuming-service", value);
+}
+/** provider-name. */
+static inline bigip_got bigip_apm_aaa_saml_get_provider_name(bigip_apm_aaa_saml object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "provider-name", value);
+}
 
 // apm/aaa/saml-idp-automation
 
@@ -3978,8 +4281,8 @@ static inline bigip_got bigip_apm_aaa_saml_idp_automation_get_metadata_matching_
 /** metadata-urls. */
 static inline bigip_got
 bigip_apm_aaa_saml_idp_automation_get_metadata_urls(bigip_apm_aaa_saml_idp_automation object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "metadata-urls", value);
+                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "metadata-urls", value);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -4156,6 +4459,12 @@ static inline bigip_got bigip_apm_aaa_saml_idp_connector_get_want_authn_request_
 static inline bigip_got bigip_apm_aaa_saml_idp_connector_get_want_detached_signature(
     bigip_apm_aaa_saml_idp_connector object, const char **value) {
     return bigip_model_text(object.observation, "want-detached-signature", value);
+}
+/** name-qualifier. */
+static inline bigip_got
+bigip_apm_aaa_saml_idp_connector_get_name_qualifier(bigip_apm_aaa_saml_idp_connector object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "name-qualifier", value);
 }
 
 // apm/aaa/securid
@@ -4345,8 +4654,8 @@ static inline bigip_got bigip_apm_acl_get_description(bigip_apm_acl object, cons
     return bigip_model_text(object.observation, "description", value);
 }
 /** entries. */
-static inline bigip_got bigip_apm_acl_get_entries(bigip_apm_acl object, const char **value) {
-    return bigip_model_text(object.observation, "entries", value);
+static inline bigip_got bigip_apm_acl_get_entries(bigip_apm_acl object, bigip_names *value) {
+    return bigip_model_links(object.observation, "entries", value);
 }
 /** location-specific. Default: `true`. */
 static inline bigip_got bigip_apm_acl_get_location_specific(bigip_apm_acl object,
@@ -4494,8 +4803,8 @@ static inline bool bigip_apm_application_filter_of(const bigip_observation *obse
 /** allowed-applications. */
 static inline bigip_got
 bigip_apm_application_filter_get_allowed_applications(bigip_apm_application_filter object,
-                                                      const char **value) {
-    return bigip_model_text(object.observation, "allowed-applications", value);
+                                                      bigip_names *value) {
+    return bigip_model_links(object.observation, "allowed-applications", value);
 }
 /** app-service. */
 static inline bigip_got
@@ -4506,8 +4815,8 @@ bigip_apm_application_filter_get_app_service(bigip_apm_application_filter object
 /** blocked-applications. */
 static inline bigip_got
 bigip_apm_application_filter_get_blocked_applications(bigip_apm_application_filter object,
-                                                      const char **value) {
-    return bigip_model_text(object.observation, "blocked-applications", value);
+                                                      bigip_names *value) {
+    return bigip_model_links(object.observation, "blocked-applications", value);
 }
 /** description. */
 static inline bigip_got
@@ -4711,34 +5020,132 @@ bigip_apm_configuration_captcha_get_verification_url(bigip_apm_configuration_cap
 
 /** The kind `apm/ephemeral-auth/access-config`. */
 #define BIGIP_APM_EPHEMERAL_AUTH_ACCESS_CONFIG_KIND "apm/ephemeral-auth/access-config"
-/** The access to `apm/ephemeral-auth/access-config`: `refer`. */
-#define BIGIP_APM_EPHEMERAL_AUTH_ACCESS_CONFIG_ACCESS "refer"
+/** The access to `apm/ephemeral-auth/access-config`: `read`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_ACCESS_CONFIG_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/ephemeral-auth/access-config`. */
 static inline bool
 bigip_apm_ephemeral_auth_access_config_of(const bigip_observation *observation,
                                           bigip_apm_ephemeral_auth_access_config *object) {
     return bigip_model_of(observation, "apm/ephemeral-auth/access-config", &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_apm_ephemeral_auth_access_config_get_app_service(
+    bigip_apm_ephemeral_auth_access_config object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_apm_ephemeral_auth_access_config_get_description(
+    bigip_apm_ephemeral_auth_access_config object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** ephemeral-auth-auth-config. */
+static inline bigip_got bigip_apm_ephemeral_auth_access_config_get_ephemeral_auth_auth_config(
+    bigip_apm_ephemeral_auth_access_config object, const char **value) {
+    return bigip_model_text(object.observation, "ephemeral-auth-auth-config", value);
+}
+/** ephemeral-auth-ssh-security-config. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_access_config_get_ephemeral_auth_ssh_security_config(
+    bigip_apm_ephemeral_auth_access_config object, const char **value) {
+    return bigip_model_text(object.observation, "ephemeral-auth-ssh-security-config", value);
+}
+/** max-length. Default: `9`. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_access_config_get_max_length(bigip_apm_ephemeral_auth_access_config object,
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "max-length", value);
+}
+/** min-digits. Default: `1`. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_access_config_get_min_digits(bigip_apm_ephemeral_auth_access_config object,
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "min-digits", value);
+}
+/** min-length. Default: `9`. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_access_config_get_min_length(bigip_apm_ephemeral_auth_access_config object,
+                                                      int64_t *value) {
+    return bigip_model_integer(object.observation, "min-length", value);
+}
+/** min-lower-chars. Default: `1`. */
+static inline bigip_got bigip_apm_ephemeral_auth_access_config_get_min_lower_chars(
+    bigip_apm_ephemeral_auth_access_config object, int64_t *value) {
+    return bigip_model_integer(object.observation, "min-lower-chars", value);
+}
+/** min-special-chars. Default: `1`. */
+static inline bigip_got bigip_apm_ephemeral_auth_access_config_get_min_special_chars(
+    bigip_apm_ephemeral_auth_access_config object, int64_t *value) {
+    return bigip_model_integer(object.observation, "min-special-chars", value);
+}
+/** min-upper-chars. Default: `1`. */
+static inline bigip_got bigip_apm_ephemeral_auth_access_config_get_min_upper_chars(
+    bigip_apm_ephemeral_auth_access_config object, int64_t *value) {
+    return bigip_model_integer(object.observation, "min-upper-chars", value);
+}
+/** special-chars. */
+static inline bigip_got bigip_apm_ephemeral_auth_access_config_get_special_chars(
+    bigip_apm_ephemeral_auth_access_config object, const char **value) {
+    return bigip_model_text(object.observation, "special-chars", value);
+}
+/** user-ldap-dn-sess-var. */
+static inline bigip_got bigip_apm_ephemeral_auth_access_config_get_user_ldap_dn_sess_var(
+    bigip_apm_ephemeral_auth_access_config object, const char **value) {
+    return bigip_model_text(object.observation, "user-ldap-dn-sess-var", value);
+}
 
 // apm/ephemeral-auth/auth-config
 
 /** The kind `apm/ephemeral-auth/auth-config`. */
 #define BIGIP_APM_EPHEMERAL_AUTH_AUTH_CONFIG_KIND "apm/ephemeral-auth/auth-config"
-/** The access to `apm/ephemeral-auth/auth-config`: `refer`. */
-#define BIGIP_APM_EPHEMERAL_AUTH_AUTH_CONFIG_ACCESS "refer"
+/** The access to `apm/ephemeral-auth/auth-config`: `read`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_AUTH_CONFIG_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/ephemeral-auth/auth-config`. */
 static inline bool
 bigip_apm_ephemeral_auth_auth_config_of(const bigip_observation *observation,
                                         bigip_apm_ephemeral_auth_auth_config *object) {
     return bigip_model_of(observation, "apm/ephemeral-auth/auth-config", &object->observation);
 }
+/** app-service. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_auth_config_get_app_service(bigip_apm_ephemeral_auth_auth_config object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_auth_config_get_description(bigip_apm_ephemeral_auth_auth_config object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** enforce-ldap-auth. Default: `true`. */
+static inline bigip_got bigip_apm_ephemeral_auth_auth_config_get_enforce_ldap_auth(
+    bigip_apm_ephemeral_auth_auth_config object, const char **value) {
+    return bigip_model_text(object.observation, "enforce-ldap-auth", value);
+}
+/** enforce-radius-auth. Default: `false`. */
+static inline bigip_got bigip_apm_ephemeral_auth_auth_config_get_enforce_radius_auth(
+    bigip_apm_ephemeral_auth_auth_config object, const char **value) {
+    return bigip_model_text(object.observation, "enforce-radius-auth", value);
+}
+/** expiry. Default: `5`. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_auth_config_get_expiry(bigip_apm_ephemeral_auth_auth_config object,
+                                                int64_t *value) {
+    return bigip_model_integer(object.observation, "expiry", value);
+}
+/** one-time-usage. Default: `false`. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_auth_config_get_one_time_usage(bigip_apm_ephemeral_auth_auth_config object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "one-time-usage", value);
+}
 
 // apm/ephemeral-auth/ldap-auth/profile
 
 /** The kind `apm/ephemeral-auth/ldap-auth/profile`. */
 #define BIGIP_APM_EPHEMERAL_AUTH_LDAP_AUTH_PROFILE_KIND "apm/ephemeral-auth/ldap-auth/profile"
-/** The access to `apm/ephemeral-auth/ldap-auth/profile`: `refer`. */
-#define BIGIP_APM_EPHEMERAL_AUTH_LDAP_AUTH_PROFILE_ACCESS "refer"
+/** The access to `apm/ephemeral-auth/ldap-auth/profile`: `read`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_LDAP_AUTH_PROFILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/ephemeral-auth/ldap-auth/profile`. */
 static inline bool
 bigip_apm_ephemeral_auth_ldap_auth_profile_of(const bigip_observation *observation,
@@ -4746,19 +5153,69 @@ bigip_apm_ephemeral_auth_ldap_auth_profile_of(const bigip_observation *observati
     return bigip_model_of(observation, "apm/ephemeral-auth/ldap-auth/profile",
                           &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_apm_ephemeral_auth_ldap_auth_profile_get_app_service(
+    bigip_apm_ephemeral_auth_ldap_auth_profile object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** bypass-user-list. */
+static inline bigip_got bigip_apm_ephemeral_auth_ldap_auth_profile_get_bypass_user_list(
+    bigip_apm_ephemeral_auth_ldap_auth_profile object, bigip_names *value) {
+    return bigip_model_links(object.observation, "bypass-user-list", value);
+}
+/** defaults-from. */
+static inline bigip_got bigip_apm_ephemeral_auth_ldap_auth_profile_get_defaults_from(
+    bigip_apm_ephemeral_auth_ldap_auth_profile object, const char **value) {
+    return bigip_model_text(object.observation, "defaults-from", value);
+}
+/** deny-user-list. */
+static inline bigip_got bigip_apm_ephemeral_auth_ldap_auth_profile_get_deny_user_list(
+    bigip_apm_ephemeral_auth_ldap_auth_profile object, bigip_names *value) {
+    return bigip_model_links(object.observation, "deny-user-list", value);
+}
+/** description. */
+static inline bigip_got bigip_apm_ephemeral_auth_ldap_auth_profile_get_description(
+    bigip_apm_ephemeral_auth_ldap_auth_profile object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** proxy-user-dn. */
+static inline bigip_got bigip_apm_ephemeral_auth_ldap_auth_profile_get_proxy_user_dn(
+    bigip_apm_ephemeral_auth_ldap_auth_profile object, const char **value) {
+    return bigip_model_text(object.observation, "proxy-user-dn", value);
+}
 
 // apm/ephemeral-auth/radius-auth/client
 
 /** The kind `apm/ephemeral-auth/radius-auth/client`. */
 #define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_CLIENT_KIND "apm/ephemeral-auth/radius-auth/client"
-/** The access to `apm/ephemeral-auth/radius-auth/client`: `refer`. */
-#define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_CLIENT_ACCESS "refer"
+/** The access to `apm/ephemeral-auth/radius-auth/client`: `read`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_RADIUS_AUTH_CLIENT_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/ephemeral-auth/radius-auth/client`.
  */
 static inline bool bigip_apm_ephemeral_auth_radius_auth_client_of(
     const bigip_observation *observation, bigip_apm_ephemeral_auth_radius_auth_client *object) {
     return bigip_model_of(observation, "apm/ephemeral-auth/radius-auth/client",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_client_get_app_service(
+    bigip_apm_ephemeral_auth_radius_auth_client object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_client_get_description(
+    bigip_apm_ephemeral_auth_radius_auth_client object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** nas-ip. Default: `any6`. */
+static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_client_get_nas_ip(
+    bigip_apm_ephemeral_auth_radius_auth_client object, const char **value) {
+    return bigip_model_text(object.observation, "nas-ip", value);
+}
+/** vendor-name. Default: `cisco`. */
+static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_client_get_vendor_name(
+    bigip_apm_ephemeral_auth_radius_auth_client object, const char **value) {
+    return bigip_model_text(object.observation, "vendor-name", value);
 }
 
 // apm/ephemeral-auth/radius-auth/client/host-groups
@@ -4790,6 +5247,16 @@ static inline bool bigip_apm_ephemeral_auth_radius_auth_profile_of(
     return bigip_model_of(observation, "apm/ephemeral-auth/radius-auth/profile",
                           &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_profile_get_app_service(
+    bigip_apm_ephemeral_auth_radius_auth_profile object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** bypass-user-list. */
+static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_profile_get_bypass_user_list(
+    bigip_apm_ephemeral_auth_radius_auth_profile object, bigip_names *value) {
+    return bigip_model_links(object.observation, "bypass-user-list", value);
+}
 /** clients. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_profile_get_clients(
     bigip_apm_ephemeral_auth_radius_auth_profile object, const char *name,
@@ -4804,6 +5271,21 @@ static inline bool bigip_apm_ephemeral_auth_radius_auth_profile_next_clients(
     return bigip_model_next_part(object.observation,
                                  "apm/ephemeral-auth/radius-auth/profile/clients", cursor, name,
                                  &part->observation);
+}
+/** defaults-from. */
+static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_profile_get_defaults_from(
+    bigip_apm_ephemeral_auth_radius_auth_profile object, const char **value) {
+    return bigip_model_text(object.observation, "defaults-from", value);
+}
+/** deny-user-list. */
+static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_profile_get_deny_user_list(
+    bigip_apm_ephemeral_auth_radius_auth_profile object, bigip_names *value) {
+    return bigip_model_links(object.observation, "deny-user-list", value);
+}
+/** description. */
+static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_profile_get_description(
+    bigip_apm_ephemeral_auth_radius_auth_profile object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
 }
 /** enable-radius-attributes. */
 static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_profile_get_enable_radius_attributes(
@@ -4837,14 +5319,24 @@ static inline bool bigip_apm_ephemeral_auth_radius_auth_profile_client_of(
 
 /** The kind `apm/ephemeral-auth/ssh-security-config`. */
 #define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KIND "apm/ephemeral-auth/ssh-security-config"
-/** The access to `apm/ephemeral-auth/ssh-security-config`: `refer`. */
-#define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_ACCESS "refer"
+/** The access to `apm/ephemeral-auth/ssh-security-config`: `read`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/ephemeral-auth/ssh-security-config`.
  */
 static inline bool bigip_apm_ephemeral_auth_ssh_security_config_of(
     const bigip_observation *observation, bigip_apm_ephemeral_auth_ssh_security_config *object) {
     return bigip_model_of(observation, "apm/ephemeral-auth/ssh-security-config",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_get_app_service(
+    bigip_apm_ephemeral_auth_ssh_security_config object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_get_description(
+    bigip_apm_ephemeral_auth_ssh_security_config object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
 }
 
 // apm/epsec/epsec-package
@@ -4951,6 +5443,11 @@ bigip_apm_epsec_epsec_package_get_version(bigip_apm_epsec_epsec_package object,
                                           const char **value) {
     return bigip_model_text(object.observation, "version", value);
 }
+/** server. */
+static inline bigip_got
+bigip_apm_epsec_epsec_package_get_server(bigip_apm_epsec_epsec_package object, const char **value) {
+    return bigip_model_text(object.observation, "server", value);
+}
 
 // apm/epsec/software-status
 
@@ -4974,12 +5471,42 @@ bigip_apm_epsec_software_status_get_tm_partition(bigip_apm_epsec_software_status
 
 /** The kind `apm/kerberos/kerberos-auth`. */
 #define BIGIP_APM_KERBEROS_KERBEROS_AUTH_KIND "apm/kerberos/kerberos-auth"
-/** The access to `apm/kerberos/kerberos-auth`: `refer`. */
-#define BIGIP_APM_KERBEROS_KERBEROS_AUTH_ACCESS "refer"
+/** The access to `apm/kerberos/kerberos-auth`: `read`. */
+#define BIGIP_APM_KERBEROS_KERBEROS_AUTH_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/kerberos/kerberos-auth`. */
 static inline bool bigip_apm_kerberos_kerberos_auth_of(const bigip_observation *observation,
                                                        bigip_apm_kerberos_kerberos_auth *object) {
     return bigip_model_of(observation, "apm/kerberos/kerberos-auth", &object->observation);
+}
+/** aaa-kerberos-server. */
+static inline bigip_got
+bigip_apm_kerberos_kerberos_auth_get_aaa_kerberos_server(bigip_apm_kerberos_kerberos_auth object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "aaa-kerberos-server", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_kerberos_kerberos_auth_get_app_service(bigip_apm_kerberos_kerberos_auth object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** extract-group-sids. Default: `false`. */
+static inline bigip_got
+bigip_apm_kerberos_kerberos_auth_get_extract_group_sids(bigip_apm_kerberos_kerberos_auth object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "extract-group-sids", value);
+}
+/** group-sids-sess-var. */
+static inline bigip_got
+bigip_apm_kerberos_kerberos_auth_get_group_sids_sess_var(bigip_apm_kerberos_kerberos_auth object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "group-sids-sess-var", value);
+}
+/** max-logon-attempt. Default: `3`. */
+static inline bigip_got
+bigip_apm_kerberos_kerberos_auth_get_max_logon_attempt(bigip_apm_kerberos_kerberos_auth object,
+                                                       int64_t *value) {
+    return bigip_model_integer(object.observation, "max-logon-attempt", value);
 }
 
 // apm/license
@@ -5117,8 +5644,8 @@ static inline bigip_got bigip_apm_ntlm_ntlm_auth_get_app_service(bigip_apm_ntlm_
 }
 /** dc-fqdn-list. */
 static inline bigip_got bigip_apm_ntlm_ntlm_auth_get_dc_fqdn_list(bigip_apm_ntlm_ntlm_auth object,
-                                                                  const char **value) {
-    return bigip_model_text(object.observation, "dc-fqdn-list", value);
+                                                                  bigip_names *value) {
+    return bigip_model_links(object.observation, "dc-fqdn-list", value);
 }
 /** machine-account-name. */
 static inline bigip_got
@@ -5187,24 +5714,226 @@ bigip_apm_oauth_db_instance_get_purge_time(bigip_apm_oauth_db_instance object, c
 
 /** The kind `apm/oauth/jwk-config`. */
 #define BIGIP_APM_OAUTH_JWK_CONFIG_KIND "apm/oauth/jwk-config"
-/** The access to `apm/oauth/jwk-config`: `refer`. */
-#define BIGIP_APM_OAUTH_JWK_CONFIG_ACCESS "refer"
+/** The access to `apm/oauth/jwk-config`: `read`. */
+#define BIGIP_APM_OAUTH_JWK_CONFIG_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/oauth/jwk-config`. */
 static inline bool bigip_apm_oauth_jwk_config_of(const bigip_observation *observation,
                                                  bigip_apm_oauth_jwk_config *object) {
     return bigip_model_of(observation, "apm/oauth/jwk-config", &object->observation);
+}
+/** alg-type. Default: `none`. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_alg_type(bigip_apm_oauth_jwk_config object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "alg-type", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_app_service(bigip_apm_oauth_jwk_config object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** auto-generated. Default: `false`. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_auto_generated(bigip_apm_oauth_jwk_config object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "auto-generated", value);
+}
+/** cert. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_cert(bigip_apm_oauth_jwk_config object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "cert", value);
+}
+/** cert-chain. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_cert_chain(bigip_apm_oauth_jwk_config object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "cert-chain", value);
+}
+/** cert-key. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_cert_key(bigip_apm_oauth_jwk_config object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "cert-key", value);
+}
+/** cert-thumbprint-sha1. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_cert_thumbprint_sha1(bigip_apm_oauth_jwk_config object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "cert-thumbprint-sha1", value);
+}
+/** cert-thumbprint-sha256. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_cert_thumbprint_sha256(bigip_apm_oauth_jwk_config object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "cert-thumbprint-sha256", value);
+}
+/** content-encryption-algorithm. Default: `a128gcm`. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_content_encryption_algorithm(bigip_apm_oauth_jwk_config object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "content-encryption-algorithm", value);
+}
+/** curve. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_curve(bigip_apm_oauth_jwk_config object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "curve", value);
+}
+/** include-x5c. Default: `no`. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_include_x5c(bigip_apm_oauth_jwk_config object, const char **value) {
+    return bigip_model_text(object.observation, "include-x5c", value);
+}
+/** jwk-config. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_jwk_config(bigip_apm_oauth_jwk_config object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "jwk-config", value);
+}
+/** jwt-type. Default: `jws`. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_jwt_type(bigip_apm_oauth_jwk_config object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "jwt-type", value);
+}
+/** key-encryption-algorithm. Default: `rsa-oaep`. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_key_encryption_algorithm(bigip_apm_oauth_jwk_config object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "key-encryption-algorithm", value);
+}
+/** key-id. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_key_id(bigip_apm_oauth_jwk_config object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "key-id", value);
+}
+/** key-type. Default: `rsa`. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_key_type(bigip_apm_oauth_jwk_config object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "key-type", value);
+}
+/** key-use. Default: `signing`. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_key_use(bigip_apm_oauth_jwk_config object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "key-use", value);
+}
+/** modulus. */
+static inline bigip_got bigip_apm_oauth_jwk_config_get_modulus(bigip_apm_oauth_jwk_config object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "modulus", value);
+}
+/** public-exponent. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_public_exponent(bigip_apm_oauth_jwk_config object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "public-exponent", value);
+}
+/** use-client-secret. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_use_client_secret(bigip_apm_oauth_jwk_config object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "use-client-secret", value);
+}
+/** x-coordinate. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_x_coordinate(bigip_apm_oauth_jwk_config object, const char **value) {
+    return bigip_model_text(object.observation, "x-coordinate", value);
+}
+/** y-coordinate. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_y_coordinate(bigip_apm_oauth_jwk_config object, const char **value) {
+    return bigip_model_text(object.observation, "y-coordinate", value);
 }
 
 // apm/oauth/jwt-config
 
 /** The kind `apm/oauth/jwt-config`. */
 #define BIGIP_APM_OAUTH_JWT_CONFIG_KIND "apm/oauth/jwt-config"
-/** The access to `apm/oauth/jwt-config`: `refer`. */
-#define BIGIP_APM_OAUTH_JWT_CONFIG_ACCESS "refer"
+/** The access to `apm/oauth/jwt-config`: `read`. */
+#define BIGIP_APM_OAUTH_JWT_CONFIG_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/oauth/jwt-config`. */
 static inline bool bigip_apm_oauth_jwt_config_of(const bigip_observation *observation,
                                                  bigip_apm_oauth_jwt_config *object) {
     return bigip_model_of(observation, "apm/oauth/jwt-config", &object->observation);
+}
+/** access-token-expires-in. Default: `0`. */
+static inline bigip_got
+bigip_apm_oauth_jwt_config_get_access_token_expires_in(bigip_apm_oauth_jwt_config object,
+                                                       int64_t *value) {
+    return bigip_model_integer(object.observation, "access-token-expires-in", value);
+}
+/** allowed-keys. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_oauth_jwt_config_get_allowed_keys(bigip_apm_oauth_jwt_config object, const char *name,
+                                            bigip_apm_oauth_jwt_config_allowed_key *part) {
+    return bigip_model_part(object.observation, "apm/oauth/jwt-config/allowed-keys", name,
+                            &part->observation);
+}
+/** The next part of `allowed-keys` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_apm_oauth_jwt_config_next_allowed_keys(bigip_apm_oauth_jwt_config object, size_t *cursor,
+                                             const char **name,
+                                             bigip_apm_oauth_jwt_config_allowed_key *part) {
+    return bigip_model_next_part(object.observation, "apm/oauth/jwt-config/allowed-keys", cursor,
+                                 name, &part->observation);
+}
+/** allowed-signing-algorithms. */
+static inline bigip_got
+bigip_apm_oauth_jwt_config_get_allowed_signing_algorithms(bigip_apm_oauth_jwt_config object,
+                                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "allowed-signing-algorithms", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_oauth_jwt_config_get_app_service(bigip_apm_oauth_jwt_config object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** audience. */
+static inline bigip_got bigip_apm_oauth_jwt_config_get_audience(bigip_apm_oauth_jwt_config object,
+                                                                bigip_names *value) {
+    return bigip_model_links(object.observation, "audience", value);
+}
+/** auto-generated. Default: `false`. */
+static inline bigip_got
+bigip_apm_oauth_jwt_config_get_auto_generated(bigip_apm_oauth_jwt_config object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "auto-generated", value);
+}
+/** blocked-keys. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_oauth_jwt_config_get_blocked_keys(bigip_apm_oauth_jwt_config object, const char *name,
+                                            bigip_apm_oauth_jwt_config_blocked_key *part) {
+    return bigip_model_part(object.observation, "apm/oauth/jwt-config/blocked-keys", name,
+                            &part->observation);
+}
+/** The next part of `blocked-keys` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_apm_oauth_jwt_config_next_blocked_keys(bigip_apm_oauth_jwt_config object, size_t *cursor,
+                                             const char **name,
+                                             bigip_apm_oauth_jwt_config_blocked_key *part) {
+    return bigip_model_next_part(object.observation, "apm/oauth/jwt-config/blocked-keys", cursor,
+                                 name, &part->observation);
+}
+/** blocked-signing-algorithms. */
+static inline bigip_got
+bigip_apm_oauth_jwt_config_get_blocked_signing_algorithms(bigip_apm_oauth_jwt_config object,
+                                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "blocked-signing-algorithms", value);
+}
+/** issuer. */
+static inline bigip_got bigip_apm_oauth_jwt_config_get_issuer(bigip_apm_oauth_jwt_config object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "issuer", value);
+}
+/** jwks-uri. */
+static inline bigip_got bigip_apm_oauth_jwt_config_get_jwks_uri(bigip_apm_oauth_jwt_config object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "jwks-uri", value);
+}
+/** jwt-config. */
+static inline bigip_got bigip_apm_oauth_jwt_config_get_jwt_config(bigip_apm_oauth_jwt_config object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "jwt-config", value);
+}
+/** use-jwt-provider-list-settings. Default: `true`. */
+static inline bigip_got
+bigip_apm_oauth_jwt_config_get_use_jwt_provider_list_settings(bigip_apm_oauth_jwt_config object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "use-jwt-provider-list-settings", value);
 }
 
 // apm/oauth/jwt-config/allowed-keys
@@ -5237,12 +5966,45 @@ bigip_apm_oauth_jwt_config_blocked_key_of(const bigip_observation *observation,
 
 /** The kind `apm/oauth/jwt-provider-list`. */
 #define BIGIP_APM_OAUTH_JWT_PROVIDER_LIST_KIND "apm/oauth/jwt-provider-list"
-/** The access to `apm/oauth/jwt-provider-list`: `refer`. */
-#define BIGIP_APM_OAUTH_JWT_PROVIDER_LIST_ACCESS "refer"
+/** The access to `apm/oauth/jwt-provider-list`: `read`. */
+#define BIGIP_APM_OAUTH_JWT_PROVIDER_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/oauth/jwt-provider-list`. */
 static inline bool bigip_apm_oauth_jwt_provider_list_of(const bigip_observation *observation,
                                                         bigip_apm_oauth_jwt_provider_list *object) {
     return bigip_model_of(observation, "apm/oauth/jwt-provider-list", &object->observation);
+}
+/** access-token-expires-in. Default: `0`. */
+static inline bigip_got bigip_apm_oauth_jwt_provider_list_get_access_token_expires_in(
+    bigip_apm_oauth_jwt_provider_list object, int64_t *value) {
+    return bigip_model_integer(object.observation, "access-token-expires-in", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_oauth_jwt_provider_list_get_app_service(bigip_apm_oauth_jwt_provider_list object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** jwt-provider-list. */
+static inline bigip_got
+bigip_apm_oauth_jwt_provider_list_get_jwt_provider_list(bigip_apm_oauth_jwt_provider_list object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "jwt-provider-list", value);
+}
+/** providers. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_oauth_jwt_provider_list_get_providers(bigip_apm_oauth_jwt_provider_list object,
+                                                const char *name,
+                                                bigip_apm_oauth_jwt_provider_list_provider *part) {
+    return bigip_model_part(object.observation, "apm/oauth/jwt-provider-list/providers", name,
+                            &part->observation);
+}
+/** The next part of `providers` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_apm_oauth_jwt_provider_list_next_providers(bigip_apm_oauth_jwt_provider_list object,
+                                                 size_t *cursor, const char **name,
+                                                 bigip_apm_oauth_jwt_provider_list_provider *part) {
+    return bigip_model_next_part(object.observation, "apm/oauth/jwt-provider-list/providers",
+                                 cursor, name, &part->observation);
 }
 
 // apm/oauth/jwt-provider-list/providers
@@ -5264,12 +6026,40 @@ bigip_apm_oauth_jwt_provider_list_provider_of(const bigip_observation *observati
 
 /** The kind `apm/oauth/oauth-claim`. */
 #define BIGIP_APM_OAUTH_OAUTH_CLAIM_KIND "apm/oauth/oauth-claim"
-/** The access to `apm/oauth/oauth-claim`: `refer`. */
-#define BIGIP_APM_OAUTH_OAUTH_CLAIM_ACCESS "refer"
+/** The access to `apm/oauth/oauth-claim`: `read`. */
+#define BIGIP_APM_OAUTH_OAUTH_CLAIM_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/oauth/oauth-claim`. */
 static inline bool bigip_apm_oauth_oauth_claim_of(const bigip_observation *observation,
                                                   bigip_apm_oauth_oauth_claim *object) {
     return bigip_model_of(observation, "apm/oauth/oauth-claim", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_oauth_oauth_claim_get_app_service(bigip_apm_oauth_oauth_claim object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** claim-description. */
+static inline bigip_got
+bigip_apm_oauth_oauth_claim_get_claim_description(bigip_apm_oauth_oauth_claim object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "claim-description", value);
+}
+/** claim-name. */
+static inline bigip_got
+bigip_apm_oauth_oauth_claim_get_claim_name(bigip_apm_oauth_oauth_claim object, const char **value) {
+    return bigip_model_text(object.observation, "claim-name", value);
+}
+/** claim-type. Default: `string`. */
+static inline bigip_got
+bigip_apm_oauth_oauth_claim_get_claim_type(bigip_apm_oauth_oauth_claim object, const char **value) {
+    return bigip_model_text(object.observation, "claim-type", value);
+}
+/** claim-value. */
+static inline bigip_got
+bigip_apm_oauth_oauth_claim_get_claim_value(bigip_apm_oauth_oauth_claim object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "claim-value", value);
 }
 
 // apm/oauth/oauth-client-app
@@ -5388,8 +6178,8 @@ bigip_apm_oauth_oauth_client_app_get_tm_partition(bigip_apm_oauth_oauth_client_a
 /** redirect-uris. */
 static inline bigip_got
 bigip_apm_oauth_oauth_client_app_get_redirect_uris(bigip_apm_oauth_oauth_client_app object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "redirect-uris", value);
+                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "redirect-uris", value);
 }
 /** refresh-token-lifetime. Default: `480`. */
 static inline bigip_got
@@ -5447,6 +6237,120 @@ static inline bigip_got
 bigip_apm_oauth_oauth_client_app_get_scopes(bigip_apm_oauth_oauth_client_app object,
                                             bigip_names *value) {
     return bigip_model_links(object.observation, "scopes", value);
+}
+/** allow-plain-code-challenge. Default: `enabled`. */
+static inline bigip_got bigip_apm_oauth_oauth_client_app_get_allow_plain_code_challenge(
+    bigip_apm_oauth_oauth_client_app object, const char **value) {
+    return bigip_model_text(object.observation, "allow-plain-code-challenge", value);
+}
+/** audience. */
+static inline bigip_got
+bigip_apm_oauth_oauth_client_app_get_audience(bigip_apm_oauth_oauth_client_app object,
+                                              bigip_names *value) {
+    return bigip_model_links(object.observation, "audience", value);
+}
+/** generate-jwt-refresh-token. */
+static inline bigip_got bigip_apm_oauth_oauth_client_app_get_generate_jwt_refresh_token(
+    bigip_apm_oauth_oauth_client_app object, const char **value) {
+    return bigip_model_text(object.observation, "generate-jwt-refresh-token", value);
+}
+/** id-token-claims. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_oauth_oauth_client_app_get_id_token_claims(
+    bigip_apm_oauth_oauth_client_app object, const char *name,
+    bigip_apm_oauth_oauth_client_app_id_token_claim *part) {
+    return bigip_model_part(object.observation, "apm/oauth/oauth-client-app/id-token-claims", name,
+                            &part->observation);
+}
+/** The next part of `id-token-claims` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_apm_oauth_oauth_client_app_next_id_token_claims(
+    bigip_apm_oauth_oauth_client_app object, size_t *cursor, const char **name,
+    bigip_apm_oauth_oauth_client_app_id_token_claim *part) {
+    return bigip_model_next_part(object.observation, "apm/oauth/oauth-client-app/id-token-claims",
+                                 cursor, name, &part->observation);
+}
+/** id-token-lifetime. Default: `5`. */
+static inline bigip_got
+bigip_apm_oauth_oauth_client_app_get_id_token_lifetime(bigip_apm_oauth_oauth_client_app object,
+                                                       int64_t *value) {
+    return bigip_model_integer(object.observation, "id-token-lifetime", value);
+}
+/** jwt-access-token-claims. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is
+ * none. */
+static inline bigip_got bigip_apm_oauth_oauth_client_app_get_jwt_access_token_claims(
+    bigip_apm_oauth_oauth_client_app object, const char *name,
+    bigip_apm_oauth_oauth_client_app_jwt_access_token_claim *part) {
+    return bigip_model_part(object.observation,
+                            "apm/oauth/oauth-client-app/jwt-access-token-claims", name,
+                            &part->observation);
+}
+/** The next part of `jwt-access-token-claims` from a cursor that starts at 0, or false after the
+ * last. */
+static inline bool bigip_apm_oauth_oauth_client_app_next_jwt_access_token_claims(
+    bigip_apm_oauth_oauth_client_app object, size_t *cursor, const char **name,
+    bigip_apm_oauth_oauth_client_app_jwt_access_token_claim *part) {
+    return bigip_model_next_part(object.observation,
+                                 "apm/oauth/oauth-client-app/jwt-access-token-claims", cursor, name,
+                                 &part->observation);
+}
+/** jwt-access-token-lifetime. Default: `5`. */
+static inline bigip_got bigip_apm_oauth_oauth_client_app_get_jwt_access_token_lifetime(
+    bigip_apm_oauth_oauth_client_app object, int64_t *value) {
+    return bigip_model_integer(object.observation, "jwt-access-token-lifetime", value);
+}
+/** jwt-refresh-token-lifetime. Default: `60`. */
+static inline bigip_got bigip_apm_oauth_oauth_client_app_get_jwt_refresh_token_lifetime(
+    bigip_apm_oauth_oauth_client_app object, int64_t *value) {
+    return bigip_model_integer(object.observation, "jwt-refresh-token-lifetime", value);
+}
+/** openid-connect. Default: `disabled`. */
+static inline bigip_got
+bigip_apm_oauth_oauth_client_app_get_openid_connect(bigip_apm_oauth_oauth_client_app object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "openid-connect", value);
+}
+/** policy-url. */
+static inline bigip_got
+bigip_apm_oauth_oauth_client_app_get_policy_url(bigip_apm_oauth_oauth_client_app object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "policy-url", value);
+}
+/** require-pkce. Default: `disabled`. */
+static inline bigip_got
+bigip_apm_oauth_oauth_client_app_get_require_pkce(bigip_apm_oauth_oauth_client_app object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "require-pkce", value);
+}
+/** software-id. */
+static inline bigip_got
+bigip_apm_oauth_oauth_client_app_get_software_id(bigip_apm_oauth_oauth_client_app object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "software-id", value);
+}
+/** software-version. */
+static inline bigip_got
+bigip_apm_oauth_oauth_client_app_get_software_version(bigip_apm_oauth_oauth_client_app object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "software-version", value);
+}
+/** tos-url. */
+static inline bigip_got
+bigip_apm_oauth_oauth_client_app_get_tos_url(bigip_apm_oauth_oauth_client_app object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "tos-url", value);
+}
+/** userinfo-claims. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_oauth_oauth_client_app_get_userinfo_claims(
+    bigip_apm_oauth_oauth_client_app object, const char *name,
+    bigip_apm_oauth_oauth_client_app_userinfo_claim *part) {
+    return bigip_model_part(object.observation, "apm/oauth/oauth-client-app/userinfo-claims", name,
+                            &part->observation);
+}
+/** The next part of `userinfo-claims` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_apm_oauth_oauth_client_app_next_userinfo_claims(
+    bigip_apm_oauth_oauth_client_app object, size_t *cursor, const char **name,
+    bigip_apm_oauth_oauth_client_app_userinfo_claim *part) {
+    return bigip_model_next_part(object.observation, "apm/oauth/oauth-client-app/userinfo-claims",
+                                 cursor, name, &part->observation);
 }
 
 // apm/oauth/oauth-client-app/id-token-claims
@@ -5773,8 +6677,8 @@ bigip_apm_policy_access_policy_get_app_service(bigip_apm_policy_access_policy ob
 /** macros. */
 static inline bigip_got
 bigip_apm_policy_access_policy_get_macros(bigip_apm_policy_access_policy object,
-                                          const char **value) {
-    return bigip_model_text(object.observation, "macros", value);
+                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "macros", value);
 }
 /** max-macro-loop-count. Default: `1`. */
 static inline bigip_got
@@ -5865,8 +6769,9 @@ bigip_apm_policy_access_policy_clear_app_service(bigip_apm_policy_access_policy_
 /** Sets `macros`. */
 static inline bigip_result
 bigip_apm_policy_access_policy_set_macros(bigip_apm_policy_access_policy_edit edit,
-                                          const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "macros", value, error);
+                                          const char *const *names, size_t count,
+                                          bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "macros", names, count, error);
 }
 /** Gives `macros` back its default. */
 static inline bigip_result
@@ -5971,8 +6876,8 @@ static inline bigip_got bigip_apm_policy_agent_aaa_active_directory_get_pwd_expi
 }
 /** query-attrname. */
 static inline bigip_got bigip_apm_policy_agent_aaa_active_directory_get_query_attrname(
-    bigip_apm_policy_agent_aaa_active_directory object, const char **value) {
-    return bigip_model_text(object.observation, "query-attrname", value);
+    bigip_apm_policy_agent_aaa_active_directory object, bigip_names *value) {
+    return bigip_model_links(object.observation, "query-attrname", value);
 }
 /** query-filter. */
 static inline bigip_got bigip_apm_policy_agent_aaa_active_directory_get_query_filter(
@@ -6003,6 +6908,21 @@ static inline bigip_got bigip_apm_policy_agent_aaa_active_directory_get_type(
 static inline bigip_got bigip_apm_policy_agent_aaa_active_directory_get_upn(
     bigip_apm_policy_agent_aaa_active_directory object, const char **value) {
     return bigip_model_text(object.observation, "upn", value);
+}
+/** fetch-primary-groups. */
+static inline bigip_got bigip_apm_policy_agent_aaa_active_directory_get_fetch_primary_groups(
+    bigip_apm_policy_agent_aaa_active_directory object, const char **value) {
+    return bigip_model_text(object.observation, "fetch-primary-groups", value);
+}
+/** group-names-sess-var. */
+static inline bigip_got bigip_apm_policy_agent_aaa_active_directory_get_group_names_sess_var(
+    bigip_apm_policy_agent_aaa_active_directory object, const char **value) {
+    return bigip_model_text(object.observation, "group-names-sess-var", value);
+}
+/** group-sids-sess-var. */
+static inline bigip_got bigip_apm_policy_agent_aaa_active_directory_get_group_sids_sess_var(
+    bigip_apm_policy_agent_aaa_active_directory object, const char **value) {
+    return bigip_model_text(object.observation, "group-sids-sess-var", value);
 }
 
 // apm/policy/agent/aaa-client-cert
@@ -6069,8 +6989,8 @@ bigip_apm_policy_agent_aaa_crldp_get_server(bigip_apm_policy_agent_aaa_crldp obj
 /** The kind `apm/policy/agent/aaa-f5-mfa-device-registration`. */
 #define BIGIP_APM_POLICY_AGENT_AAA_F5_MFA_DEVICE_REGISTRATION_KIND                                 \
     "apm/policy/agent/aaa-f5-mfa-device-registration"
-/** The access to `apm/policy/agent/aaa-f5-mfa-device-registration`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_AAA_F5_MFA_DEVICE_REGISTRATION_ACCESS "refer"
+/** The access to `apm/policy/agent/aaa-f5-mfa-device-registration`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_AAA_F5_MFA_DEVICE_REGISTRATION_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `apm/policy/agent/aaa-f5-mfa-device-registration`. */
 static inline bool bigip_apm_policy_agent_aaa_f5_mfa_device_registration_of(
@@ -6079,14 +6999,31 @@ static inline bool bigip_apm_policy_agent_aaa_f5_mfa_device_registration_of(
     return bigip_model_of(observation, "apm/policy/agent/aaa-f5-mfa-device-registration",
                           &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_aaa_f5_mfa_device_registration_get_app_service(
+    bigip_apm_policy_agent_aaa_f5_mfa_device_registration object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** customization-group. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_f5_mfa_device_registration_get_customization_group(
+    bigip_apm_policy_agent_aaa_f5_mfa_device_registration object, const char **value) {
+    return bigip_model_text(object.observation, "customization-group", value);
+}
+/** f5-mfa-configuration. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_f5_mfa_device_registration_get_f5_mfa_configuration(
+    bigip_apm_policy_agent_aaa_f5_mfa_device_registration object, const char **value) {
+    return bigip_model_text(object.observation, "f5-mfa-configuration", value);
+}
 
 // apm/policy/agent/aaa-f5-mfa-user-verification
 
 /** The kind `apm/policy/agent/aaa-f5-mfa-user-verification`. */
 #define BIGIP_APM_POLICY_AGENT_AAA_F5_MFA_USER_VERIFICATION_KIND                                   \
     "apm/policy/agent/aaa-f5-mfa-user-verification"
-/** The access to `apm/policy/agent/aaa-f5-mfa-user-verification`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_AAA_F5_MFA_USER_VERIFICATION_ACCESS "refer"
+/** The access to `apm/policy/agent/aaa-f5-mfa-user-verification`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_AAA_F5_MFA_USER_VERIFICATION_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `apm/policy/agent/aaa-f5-mfa-user-verification`. */
 static inline bool bigip_apm_policy_agent_aaa_f5_mfa_user_verification_of(
@@ -6094,6 +7031,22 @@ static inline bool bigip_apm_policy_agent_aaa_f5_mfa_user_verification_of(
     bigip_apm_policy_agent_aaa_f5_mfa_user_verification *object) {
     return bigip_model_of(observation, "apm/policy/agent/aaa-f5-mfa-user-verification",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_aaa_f5_mfa_user_verification_get_app_service(
+    bigip_apm_policy_agent_aaa_f5_mfa_user_verification object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** customization-group. */
+static inline bigip_got bigip_apm_policy_agent_aaa_f5_mfa_user_verification_get_customization_group(
+    bigip_apm_policy_agent_aaa_f5_mfa_user_verification object, const char **value) {
+    return bigip_model_text(object.observation, "customization-group", value);
+}
+/** f5-mfa-configuration. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_f5_mfa_user_verification_get_f5_mfa_configuration(
+    bigip_apm_policy_agent_aaa_f5_mfa_user_verification object, const char **value) {
+    return bigip_model_text(object.observation, "f5-mfa-configuration", value);
 }
 
 // apm/policy/agent/aaa-http
@@ -6177,8 +7130,8 @@ bigip_apm_policy_agent_aaa_ldap_get_app_service(bigip_apm_policy_agent_aaa_ldap 
 /** attr-name. */
 static inline bigip_got
 bigip_apm_policy_agent_aaa_ldap_get_attr_name(bigip_apm_policy_agent_aaa_ldap object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "attr-name", value);
+                                              bigip_names *value) {
+    return bigip_model_links(object.observation, "attr-name", value);
 }
 /** filter. */
 static inline bigip_got
@@ -6530,6 +7483,58 @@ static inline bigip_got bigip_apm_policy_agent_aaa_oauth_get_validation_scopes_r
     bigip_apm_policy_agent_aaa_oauth object, const char **value) {
     return bigip_model_text(object.observation, "validation-scopes-request", value);
 }
+/** dynamicserver. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_oauth_get_dynamicserver(bigip_apm_policy_agent_aaa_oauth object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "dynamicserver", value);
+}
+/** jwt-provider-list. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_oauth_get_jwt_provider_list(bigip_apm_policy_agent_aaa_oauth object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "jwt-provider-list", value);
+}
+/** openid-connect. Default: `disabled`. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_oauth_get_openid_connect(bigip_apm_policy_agent_aaa_oauth object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "openid-connect", value);
+}
+/** openid-flow-type. Default: `code`. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_oauth_get_openid_flow_type(bigip_apm_policy_agent_aaa_oauth object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "openid-flow-type", value);
+}
+/** openid-hybrid-response-type. Default: `code-idtoken`. */
+static inline bigip_got bigip_apm_policy_agent_aaa_oauth_get_openid_hybrid_response_type(
+    bigip_apm_policy_agent_aaa_oauth object, const char **value) {
+    return bigip_model_text(object.observation, "openid-hybrid-response-type", value);
+}
+/** openid-userinfo-request. */
+static inline bigip_got bigip_apm_policy_agent_aaa_oauth_get_openid_userinfo_request(
+    bigip_apm_policy_agent_aaa_oauth object, const char **value) {
+    return bigip_model_text(object.observation, "openid-userinfo-request", value);
+}
+/** response. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_oauth_get_response(bigip_apm_policy_agent_aaa_oauth object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "response", value);
+}
+/** token-validation-mode. Default: `external`. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_oauth_get_token_validation_mode(bigip_apm_policy_agent_aaa_oauth object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "token-validation-mode", value);
+}
+/** using-dynamic-server. Default: `disabled`. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_oauth_get_using_dynamic_server(bigip_apm_policy_agent_aaa_oauth object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "using-dynamic-server", value);
+}
 
 // apm/policy/agent/aaa-ocsp
 
@@ -6607,6 +7612,12 @@ static inline bigip_got
 bigip_apm_policy_agent_aaa_radius_get_show_extended_error(bigip_apm_policy_agent_aaa_radius object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "show-extended-error", value);
+}
+/** username-source. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_radius_get_username_source(bigip_apm_policy_agent_aaa_radius object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "username-source", value);
 }
 
 // apm/policy/agent/aaa-rsa-aa
@@ -6796,6 +7807,28 @@ bigip_apm_policy_agent_aaa_saml_get_server(bigip_apm_policy_agent_aaa_saml objec
                                            const char **value) {
     return bigip_model_text(object.observation, "server", value);
 }
+/** attr-consuming-service-session-var. */
+static inline bigip_got bigip_apm_policy_agent_aaa_saml_get_attr_consuming_service_session_var(
+    bigip_apm_policy_agent_aaa_saml object, const char **value) {
+    return bigip_model_text(object.observation, "attr-consuming-service-session-var", value);
+}
+/** attribute-consuming-service. */
+static inline bigip_got bigip_apm_policy_agent_aaa_saml_get_attribute_consuming_service(
+    bigip_apm_policy_agent_aaa_saml object, const char **value) {
+    return bigip_model_text(object.observation, "attribute-consuming-service", value);
+}
+/** force-authn. Default: `use-aaa-server-setting`. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_saml_get_force_authn(bigip_apm_policy_agent_aaa_saml object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "force-authn", value);
+}
+/** force-authn-session-var. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_saml_get_force_authn_session_var(bigip_apm_policy_agent_aaa_saml object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "force-authn-session-var", value);
+}
 
 // apm/policy/agent/aaa-securid
 
@@ -6838,6 +7871,12 @@ static inline bigip_got bigip_apm_policy_agent_aaa_securid_get_show_extended_err
     bigip_apm_policy_agent_aaa_securid object, const char **value) {
     return bigip_model_text(object.observation, "show-extended-error", value);
 }
+/** username-source. */
+static inline bigip_got
+bigip_apm_policy_agent_aaa_securid_get_username_source(bigip_apm_policy_agent_aaa_securid object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "username-source", value);
+}
 
 // apm/policy/agent/acct-radius
 
@@ -6868,6 +7907,12 @@ static inline bigip_got
 bigip_apm_policy_agent_acct_radius_get_server(bigip_apm_policy_agent_acct_radius object,
                                               const char **value) {
     return bigip_model_text(object.observation, "server", value);
+}
+/** username-source. */
+static inline bigip_got
+bigip_apm_policy_agent_acct_radius_get_username_source(bigip_apm_policy_agent_acct_radius object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "username-source", value);
 }
 
 // apm/policy/agent/acct-tacacsplus
@@ -6903,40 +7948,80 @@ bigip_apm_policy_agent_acct_tacacsplus_get_server(bigip_apm_policy_agent_acct_ta
 
 /** The kind `apm/policy/agent/api-authentication`. */
 #define BIGIP_APM_POLICY_AGENT_API_AUTHENTICATION_KIND "apm/policy/agent/api-authentication"
-/** The access to `apm/policy/agent/api-authentication`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_API_AUTHENTICATION_ACCESS "refer"
+/** The access to `apm/policy/agent/api-authentication`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_API_AUTHENTICATION_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/api-authentication`. */
 static inline bool
 bigip_apm_policy_agent_api_authentication_of(const bigip_observation *observation,
                                              bigip_apm_policy_agent_api_authentication *object) {
     return bigip_model_of(observation, "apm/policy/agent/api-authentication", &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_api_authentication_get_app_service(
+    bigip_apm_policy_agent_api_authentication object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
 
 // apm/policy/agent/api-rate-limiting
 
 /** The kind `apm/policy/agent/api-rate-limiting`. */
 #define BIGIP_APM_POLICY_AGENT_API_RATE_LIMITING_KIND "apm/policy/agent/api-rate-limiting"
-/** The access to `apm/policy/agent/api-rate-limiting`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_API_RATE_LIMITING_ACCESS "refer"
+/** The access to `apm/policy/agent/api-rate-limiting`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_API_RATE_LIMITING_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/api-rate-limiting`. */
 static inline bool
 bigip_apm_policy_agent_api_rate_limiting_of(const bigip_observation *observation,
                                             bigip_apm_policy_agent_api_rate_limiting *object) {
     return bigip_model_of(observation, "apm/policy/agent/api-rate-limiting", &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_api_rate_limiting_get_app_service(
+    bigip_apm_policy_agent_api_rate_limiting object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** enable-blacklist. Default: `enabled`. */
+static inline bigip_got bigip_apm_policy_agent_api_rate_limiting_get_enable_blacklist(
+    bigip_apm_policy_agent_api_rate_limiting object, const char **value) {
+    return bigip_model_text(object.observation, "enable-blacklist", value);
+}
+/** enable-whitelist. Default: `disabled`. */
+static inline bigip_got bigip_apm_policy_agent_api_rate_limiting_get_enable_whitelist(
+    bigip_apm_policy_agent_api_rate_limiting object, const char **value) {
+    return bigip_model_text(object.observation, "enable-whitelist", value);
+}
+/** rate-limiting-configs. */
+static inline bigip_got bigip_apm_policy_agent_api_rate_limiting_get_rate_limiting_configs(
+    bigip_apm_policy_agent_api_rate_limiting object, bigip_names *value) {
+    return bigip_model_links(object.observation, "rate-limiting-configs", value);
+}
+/** response. */
+static inline bigip_got bigip_apm_policy_agent_api_rate_limiting_get_response(
+    bigip_apm_policy_agent_api_rate_limiting object, const char **value) {
+    return bigip_model_text(object.observation, "response", value);
+}
 
 // apm/policy/agent/api-server-selection
 
 /** The kind `apm/policy/agent/api-server-selection`. */
 #define BIGIP_APM_POLICY_AGENT_API_SERVER_SELECTION_KIND "apm/policy/agent/api-server-selection"
-/** The access to `apm/policy/agent/api-server-selection`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_API_SERVER_SELECTION_ACCESS "refer"
+/** The access to `apm/policy/agent/api-server-selection`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_API_SERVER_SELECTION_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/api-server-selection`.
  */
 static inline bool bigip_apm_policy_agent_api_server_selection_of(
     const bigip_observation *observation, bigip_apm_policy_agent_api_server_selection *object) {
     return bigip_model_of(observation, "apm/policy/agent/api-server-selection",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_api_server_selection_get_app_service(
+    bigip_apm_policy_agent_api_server_selection object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** server. */
+static inline bigip_got bigip_apm_policy_agent_api_server_selection_get_server(
+    bigip_apm_policy_agent_api_server_selection object, const char **value) {
+    return bigip_model_text(object.observation, "server", value);
 }
 
 // apm/policy/agent/application-filter-lookup
@@ -7036,18 +8121,45 @@ static inline bigip_got bigip_apm_policy_agent_category_lookup_get_safe_search(
     bigip_apm_policy_agent_category_lookup object, const char **value) {
     return bigip_model_text(object.observation, "safe-search", value);
 }
+/** type. Default: `standard`. */
+static inline bigip_got
+bigip_apm_policy_agent_category_lookup_get_type(bigip_apm_policy_agent_category_lookup object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "type", value);
+}
 
 // apm/policy/agent/client-information
 
 /** The kind `apm/policy/agent/client-information`. */
 #define BIGIP_APM_POLICY_AGENT_CLIENT_INFORMATION_KIND "apm/policy/agent/client-information"
-/** The access to `apm/policy/agent/client-information`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_CLIENT_INFORMATION_ACCESS "refer"
+/** The access to `apm/policy/agent/client-information`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_CLIENT_INFORMATION_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/client-information`. */
 static inline bool
 bigip_apm_policy_agent_client_information_of(const bigip_observation *observation,
                                              bigip_apm_policy_agent_client_information *object) {
     return bigip_model_of(observation, "apm/policy/agent/client-information", &object->observation);
+}
+/** allow-unsigned-client-info. Default: `false`. */
+static inline bigip_got bigip_apm_policy_agent_client_information_get_allow_unsigned_client_info(
+    bigip_apm_policy_agent_client_information object, const char **value) {
+    return bigip_model_text(object.observation, "allow-unsigned-client-info", value);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_client_information_get_app_service(
+    bigip_apm_policy_agent_client_information object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** certificate-file. */
+static inline bigip_got bigip_apm_policy_agent_client_information_get_certificate_file(
+    bigip_apm_policy_agent_client_information object, const char **value) {
+    return bigip_model_text(object.observation, "certificate-file", value);
+}
+/** type. Default: `standard`. */
+static inline bigip_got
+bigip_apm_policy_agent_client_information_get_type(bigip_apm_policy_agent_client_information object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "type", value);
 }
 
 // apm/policy/agent/decision-box
@@ -7174,13 +8286,19 @@ bigip_apm_policy_agent_email_get_smtp_config_name(bigip_apm_policy_agent_email o
 
 /** The kind `apm/policy/agent/ending-abort`. */
 #define BIGIP_APM_POLICY_AGENT_ENDING_ABORT_KIND "apm/policy/agent/ending-abort"
-/** The access to `apm/policy/agent/ending-abort`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_ENDING_ABORT_ACCESS "refer"
+/** The access to `apm/policy/agent/ending-abort`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_ENDING_ABORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/ending-abort`. */
 static inline bool
 bigip_apm_policy_agent_ending_abort_of(const bigip_observation *observation,
                                        bigip_apm_policy_agent_ending_abort *object) {
     return bigip_model_of(observation, "apm/policy/agent/ending-abort", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_agent_ending_abort_get_app_service(bigip_apm_policy_agent_ending_abort object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 
 // apm/policy/agent/ending-allow
@@ -7295,6 +8413,12 @@ static inline bigip_got
 bigip_apm_policy_agent_ending_reject_get_tm_partition(bigip_apm_policy_agent_ending_reject object,
                                                       const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
+}
+/** response. */
+static inline bigip_got
+bigip_apm_policy_agent_ending_reject_get_response(bigip_apm_policy_agent_ending_reject object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "response", value);
 }
 
 // apm/policy/agent/endpoint-check-machine-cert
@@ -7466,8 +8590,8 @@ static inline bigip_got bigip_apm_policy_agent_endpoint_linux_check_file_get_con
 }
 /** files. */
 static inline bigip_got bigip_apm_policy_agent_endpoint_linux_check_file_get_files(
-    bigip_apm_policy_agent_endpoint_linux_check_file object, const char **value) {
-    return bigip_model_text(object.observation, "files", value);
+    bigip_apm_policy_agent_endpoint_linux_check_file object, bigip_names *value) {
+    return bigip_model_links(object.observation, "files", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_apm_policy_agent_endpoint_linux_check_file_get_tm_partition(
@@ -7537,8 +8661,8 @@ static inline bigip_got bigip_apm_policy_agent_endpoint_mac_check_file_get_conti
 }
 /** files. */
 static inline bigip_got bigip_apm_policy_agent_endpoint_mac_check_file_get_files(
-    bigip_apm_policy_agent_endpoint_mac_check_file object, const char **value) {
-    return bigip_model_text(object.observation, "files", value);
+    bigip_apm_policy_agent_endpoint_mac_check_file object, bigip_names *value) {
+    return bigip_model_links(object.observation, "files", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_apm_policy_agent_endpoint_mac_check_file_get_tm_partition(
@@ -7709,8 +8833,8 @@ static inline bigip_got bigip_apm_policy_agent_endpoint_windows_check_file_get_c
 }
 /** files. */
 static inline bigip_got bigip_apm_policy_agent_endpoint_windows_check_file_get_files(
-    bigip_apm_policy_agent_endpoint_windows_check_file object, const char **value) {
-    return bigip_model_text(object.observation, "files", value);
+    bigip_apm_policy_agent_endpoint_windows_check_file object, bigip_names *value) {
+    return bigip_model_links(object.observation, "files", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_apm_policy_agent_endpoint_windows_check_file_get_tm_partition(
@@ -7795,8 +8919,8 @@ static inline bigip_got bigip_apm_policy_agent_endpoint_windows_check_registry_g
 /** The kind `apm/policy/agent/endpoint-windows-group-policy`. */
 #define BIGIP_APM_POLICY_AGENT_ENDPOINT_WINDOWS_GROUP_POLICY_KIND                                  \
     "apm/policy/agent/endpoint-windows-group-policy"
-/** The access to `apm/policy/agent/endpoint-windows-group-policy`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_ENDPOINT_WINDOWS_GROUP_POLICY_ACCESS "refer"
+/** The access to `apm/policy/agent/endpoint-windows-group-policy`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_ENDPOINT_WINDOWS_GROUP_POLICY_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `apm/policy/agent/endpoint-windows-group-policy`. */
 static inline bool bigip_apm_policy_agent_endpoint_windows_group_policy_of(
@@ -7804,6 +8928,16 @@ static inline bool bigip_apm_policy_agent_endpoint_windows_group_policy_of(
     bigip_apm_policy_agent_endpoint_windows_group_policy *object) {
     return bigip_model_of(observation, "apm/policy/agent/endpoint-windows-group-policy",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_endpoint_windows_group_policy_get_app_service(
+    bigip_apm_policy_agent_endpoint_windows_group_policy object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** policy-file. */
+static inline bigip_got bigip_apm_policy_agent_endpoint_windows_group_policy_get_policy_file(
+    bigip_apm_policy_agent_endpoint_windows_group_policy object, bigip_names *value) {
+    return bigip_model_links(object.observation, "policy-file", value);
 }
 
 // apm/policy/agent/endpoint-windows-info-os
@@ -7867,8 +9001,8 @@ bigip_apm_policy_agent_endpoint_windows_protected_workspace_get_allow_user_switc
 /** allowed-network-shares. */
 static inline bigip_got
 bigip_apm_policy_agent_endpoint_windows_protected_workspace_get_allowed_network_shares(
-    bigip_apm_policy_agent_endpoint_windows_protected_workspace object, const char **value) {
-    return bigip_model_text(object.observation, "allowed-network-shares", value);
+    bigip_apm_policy_agent_endpoint_windows_protected_workspace object, bigip_names *value) {
+    return bigip_model_links(object.observation, "allowed-network-shares", value);
 }
 /** app-service. */
 static inline bigip_got bigip_apm_policy_agent_endpoint_windows_protected_workspace_get_app_service(
@@ -7928,12 +9062,24 @@ bigip_apm_policy_agent_endpoint_windows_protected_workspace_get_usb_flash_access
 
 /** The kind `apm/policy/agent/event-wait`. */
 #define BIGIP_APM_POLICY_AGENT_EVENT_WAIT_KIND "apm/policy/agent/event-wait"
-/** The access to `apm/policy/agent/event-wait`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_EVENT_WAIT_ACCESS "refer"
+/** The access to `apm/policy/agent/event-wait`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_EVENT_WAIT_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/event-wait`. */
 static inline bool bigip_apm_policy_agent_event_wait_of(const bigip_observation *observation,
                                                         bigip_apm_policy_agent_event_wait *object) {
     return bigip_model_of(observation, "apm/policy/agent/event-wait", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_agent_event_wait_get_app_service(bigip_apm_policy_agent_event_wait object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** event-name. Default: `ssl-client-hello`. */
+static inline bigip_got
+bigip_apm_policy_agent_event_wait_get_event_name(bigip_apm_policy_agent_event_wait object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "event-name", value);
 }
 
 // apm/policy/agent/external-logon-page
@@ -7974,13 +9120,25 @@ static inline bigip_got bigip_apm_policy_agent_external_logon_page_get_uri(
 
 /** The kind `apm/policy/agent/http-connector`. */
 #define BIGIP_APM_POLICY_AGENT_HTTP_CONNECTOR_KIND "apm/policy/agent/http-connector"
-/** The access to `apm/policy/agent/http-connector`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_HTTP_CONNECTOR_ACCESS "refer"
+/** The access to `apm/policy/agent/http-connector`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_HTTP_CONNECTOR_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/http-connector`. */
 static inline bool
 bigip_apm_policy_agent_http_connector_of(const bigip_observation *observation,
                                          bigip_apm_policy_agent_http_connector *object) {
     return bigip_model_of(observation, "apm/policy/agent/http-connector", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_agent_http_connector_get_app_service(bigip_apm_policy_agent_http_connector object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** request-name. */
+static inline bigip_got
+bigip_apm_policy_agent_http_connector_get_request_name(bigip_apm_policy_agent_http_connector object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "request-name", value);
 }
 
 // apm/policy/agent/http-header-modify
@@ -8010,8 +9168,8 @@ static inline bigip_got bigip_apm_policy_agent_http_header_modify_get_tm_partiti
 
 /** The kind `apm/policy/agent/ip-geolocation-lookup`. */
 #define BIGIP_APM_POLICY_AGENT_IP_GEOLOCATION_LOOKUP_KIND "apm/policy/agent/ip-geolocation-lookup"
-/** The access to `apm/policy/agent/ip-geolocation-lookup`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_IP_GEOLOCATION_LOOKUP_ACCESS "refer"
+/** The access to `apm/policy/agent/ip-geolocation-lookup`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_IP_GEOLOCATION_LOOKUP_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/ip-geolocation-lookup`.
  */
 static inline bool bigip_apm_policy_agent_ip_geolocation_lookup_of(
@@ -8019,19 +9177,49 @@ static inline bool bigip_apm_policy_agent_ip_geolocation_lookup_of(
     return bigip_model_of(observation, "apm/policy/agent/ip-geolocation-lookup",
                           &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_ip_geolocation_lookup_get_app_service(
+    bigip_apm_policy_agent_ip_geolocation_lookup object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** input. Default: `client`. */
+static inline bigip_got bigip_apm_policy_agent_ip_geolocation_lookup_get_input(
+    bigip_apm_policy_agent_ip_geolocation_lookup object, const char **value) {
+    return bigip_model_text(object.observation, "input", value);
+}
+/** reset-on-failure. Default: `enable`. */
+static inline bigip_got bigip_apm_policy_agent_ip_geolocation_lookup_get_reset_on_failure(
+    bigip_apm_policy_agent_ip_geolocation_lookup object, const char **value) {
+    return bigip_model_text(object.observation, "reset-on-failure", value);
+}
 
 // apm/policy/agent/ip-reputation-lookup
 
 /** The kind `apm/policy/agent/ip-reputation-lookup`. */
 #define BIGIP_APM_POLICY_AGENT_IP_REPUTATION_LOOKUP_KIND "apm/policy/agent/ip-reputation-lookup"
-/** The access to `apm/policy/agent/ip-reputation-lookup`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_IP_REPUTATION_LOOKUP_ACCESS "refer"
+/** The access to `apm/policy/agent/ip-reputation-lookup`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_IP_REPUTATION_LOOKUP_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/ip-reputation-lookup`.
  */
 static inline bool bigip_apm_policy_agent_ip_reputation_lookup_of(
     const bigip_observation *observation, bigip_apm_policy_agent_ip_reputation_lookup *object) {
     return bigip_model_of(observation, "apm/policy/agent/ip-reputation-lookup",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_ip_reputation_lookup_get_app_service(
+    bigip_apm_policy_agent_ip_reputation_lookup object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** input. Default: `client`. */
+static inline bigip_got bigip_apm_policy_agent_ip_reputation_lookup_get_input(
+    bigip_apm_policy_agent_ip_reputation_lookup object, const char **value) {
+    return bigip_model_text(object.observation, "input", value);
+}
+/** reset-on-failure. Default: `enable`. */
+static inline bigip_got bigip_apm_policy_agent_ip_reputation_lookup_get_reset_on_failure(
+    bigip_apm_policy_agent_ip_reputation_lookup object, const char **value) {
+    return bigip_model_text(object.observation, "reset-on-failure", value);
 }
 
 // apm/policy/agent/irule-event
@@ -8063,6 +9251,12 @@ static inline bigip_got
 bigip_apm_policy_agent_irule_event_get_tm_partition(bigip_apm_policy_agent_irule_event object,
                                                     const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
+}
+/** expect-data. Default: `http`. */
+static inline bigip_got
+bigip_apm_policy_agent_irule_event_get_expect_data(bigip_apm_policy_agent_irule_event object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "expect-data", value);
 }
 
 // apm/policy/agent/kerberos
@@ -8106,7 +9300,7 @@ bigip_apm_policy_agent_kerberos_get_server(bigip_apm_policy_agent_kerberos objec
                                            const char **value) {
     return bigip_model_text(object.observation, "server", value);
 }
-/** extract-group-sids. */
+/** extract-group-sids. Default: `false`. */
 static inline bigip_got
 bigip_apm_policy_agent_kerberos_get_extract_group_sids(bigip_apm_policy_agent_kerberos object,
                                                        const char **value) {
@@ -8123,13 +9317,18 @@ bigip_apm_policy_agent_kerberos_get_group_sids_sess_var(bigip_apm_policy_agent_k
 
 /** The kind `apm/policy/agent/l7-protocol-lookup`. */
 #define BIGIP_APM_POLICY_AGENT_L7_PROTOCOL_LOOKUP_KIND "apm/policy/agent/l7-protocol-lookup"
-/** The access to `apm/policy/agent/l7-protocol-lookup`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_L7_PROTOCOL_LOOKUP_ACCESS "refer"
+/** The access to `apm/policy/agent/l7-protocol-lookup`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_L7_PROTOCOL_LOOKUP_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/l7-protocol-lookup`. */
 static inline bool
 bigip_apm_policy_agent_l7_protocol_lookup_of(const bigip_observation *observation,
                                              bigip_apm_policy_agent_l7_protocol_lookup *object) {
     return bigip_model_of(observation, "apm/policy/agent/l7-protocol-lookup", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_l7_protocol_lookup_get_app_service(
+    bigip_apm_policy_agent_l7_protocol_lookup object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 
 // apm/policy/agent/localdb
@@ -8206,8 +9405,8 @@ bigip_apm_policy_agent_logging_get_tm_partition(bigip_apm_policy_agent_logging o
 /** variables. */
 static inline bigip_got
 bigip_apm_policy_agent_logging_get_variables(bigip_apm_policy_agent_logging object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "variables", value);
+                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "variables", value);
 }
 
 // apm/policy/agent/logon-page
@@ -8469,6 +9668,42 @@ static inline bigip_got bigip_apm_policy_agent_logon_page_get_vmware_view_logon_
     bigip_apm_policy_agent_logon_page object, const char **value) {
     return bigip_model_text(object.observation, "vmware-view-logon-screen", value);
 }
+/** aaa-kerberos-server. */
+static inline bigip_got
+bigip_apm_policy_agent_logon_page_get_aaa_kerberos_server(bigip_apm_policy_agent_logon_page object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "aaa-kerberos-server", value);
+}
+/** session-var-name1. */
+static inline bigip_got
+bigip_apm_policy_agent_logon_page_get_session_var_name1(bigip_apm_policy_agent_logon_page object,
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "session-var-name1", value);
+}
+/** session-var-name2. */
+static inline bigip_got
+bigip_apm_policy_agent_logon_page_get_session_var_name2(bigip_apm_policy_agent_logon_page object,
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "session-var-name2", value);
+}
+/** session-var-name3. */
+static inline bigip_got
+bigip_apm_policy_agent_logon_page_get_session_var_name3(bigip_apm_policy_agent_logon_page object,
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "session-var-name3", value);
+}
+/** session-var-name4. */
+static inline bigip_got
+bigip_apm_policy_agent_logon_page_get_session_var_name4(bigip_apm_policy_agent_logon_page object,
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "session-var-name4", value);
+}
+/** session-var-name5. */
+static inline bigip_got
+bigip_apm_policy_agent_logon_page_get_session_var_name5(bigip_apm_policy_agent_logon_page object,
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "session-var-name5", value);
+}
 
 // apm/policy/agent/message-box
 
@@ -8583,17 +9818,47 @@ static inline bigip_got bigip_apm_policy_agent_oauth_authz_get_prompt_for_author
     bigip_apm_policy_agent_oauth_authz object, const char **value) {
     return bigip_model_text(object.observation, "prompt-for-authorization", value);
 }
+/** audience. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_get_audience(bigip_apm_policy_agent_oauth_authz object,
+                                                bigip_names *value) {
+    return bigip_model_links(object.observation, "audience", value);
+}
+/** subject. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_get_subject(bigip_apm_policy_agent_oauth_authz object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "subject", value);
+}
 
 // apm/policy/agent/okta-mfa
 
 /** The kind `apm/policy/agent/okta-mfa`. */
 #define BIGIP_APM_POLICY_AGENT_OKTA_MFA_KIND "apm/policy/agent/okta-mfa"
-/** The access to `apm/policy/agent/okta-mfa`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_OKTA_MFA_ACCESS "refer"
+/** The access to `apm/policy/agent/okta-mfa`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_OKTA_MFA_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/okta-mfa`. */
 static inline bool bigip_apm_policy_agent_okta_mfa_of(const bigip_observation *observation,
                                                       bigip_apm_policy_agent_okta_mfa *object) {
     return bigip_model_of(observation, "apm/policy/agent/okta-mfa", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_agent_okta_mfa_get_app_service(bigip_apm_policy_agent_okta_mfa object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** connector. */
+static inline bigip_got
+bigip_apm_policy_agent_okta_mfa_get_connector(bigip_apm_policy_agent_okta_mfa object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "connector", value);
+}
+/** customization-group. */
+static inline bigip_got
+bigip_apm_policy_agent_okta_mfa_get_customization_group(bigip_apm_policy_agent_okta_mfa object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "customization-group", value);
 }
 
 // apm/policy/agent/otp-generate
@@ -8661,6 +9926,12 @@ static inline bigip_got
 bigip_apm_policy_agent_otp_verify_get_tm_partition(bigip_apm_policy_agent_otp_verify object,
                                                    const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
+}
+/** otp-source. */
+static inline bigip_got
+bigip_apm_policy_agent_otp_verify_get_otp_source(bigip_apm_policy_agent_otp_verify object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "otp-source", value);
 }
 
 // apm/policy/agent/protocol-lookup
@@ -8733,19 +10004,30 @@ bigip_apm_policy_agent_proxy_select_get_username(bigip_apm_policy_agent_proxy_se
                                                  const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
+/** header-entries. */
+static inline bigip_got
+bigip_apm_policy_agent_proxy_select_get_header_entries(bigip_apm_policy_agent_proxy_select object,
+                                                       bigip_names *value) {
+    return bigip_model_links(object.observation, "header-entries", value);
+}
 
 // apm/policy/agent/request-classification
 
 /** The kind `apm/policy/agent/request-classification`. */
 #define BIGIP_APM_POLICY_AGENT_REQUEST_CLASSIFICATION_KIND "apm/policy/agent/request-classification"
-/** The access to `apm/policy/agent/request-classification`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_REQUEST_CLASSIFICATION_ACCESS "refer"
+/** The access to `apm/policy/agent/request-classification`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_REQUEST_CLASSIFICATION_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/request-classification`.
  */
 static inline bool bigip_apm_policy_agent_request_classification_of(
     const bigip_observation *observation, bigip_apm_policy_agent_request_classification *object) {
     return bigip_model_of(observation, "apm/policy/agent/request-classification",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_request_classification_get_app_service(
+    bigip_apm_policy_agent_request_classification object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 
 // apm/policy/agent/resource-assign
@@ -8773,8 +10055,8 @@ static inline bigip_got bigip_apm_policy_agent_resource_assign_get_tm_partition(
 /** rules. */
 static inline bigip_got
 bigip_apm_policy_agent_resource_assign_get_rules(bigip_apm_policy_agent_resource_assign object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "rules", value);
+                                                 bigip_names *value) {
+    return bigip_model_links(object.observation, "rules", value);
 }
 /** type. Default: `general`. */
 static inline bigip_got
@@ -8812,8 +10094,8 @@ static inline bigip_got bigip_apm_policy_agent_response_analytics_get_app_servic
 }
 /** excluded-content-types. */
 static inline bigip_got bigip_apm_policy_agent_response_analytics_get_excluded_content_types(
-    bigip_apm_policy_agent_response_analytics object, const char **value) {
-    return bigip_model_text(object.observation, "excluded-content-types", value);
+    bigip_apm_policy_agent_response_analytics object, bigip_names *value) {
+    return bigip_model_links(object.observation, "excluded-content-types", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_apm_policy_agent_response_analytics_get_tm_partition(
@@ -8836,13 +10118,23 @@ bigip_apm_policy_agent_response_analytics_get_type(bigip_apm_policy_agent_respon
 
 /** The kind `apm/policy/agent/response-selection`. */
 #define BIGIP_APM_POLICY_AGENT_RESPONSE_SELECTION_KIND "apm/policy/agent/response-selection"
-/** The access to `apm/policy/agent/response-selection`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_RESPONSE_SELECTION_ACCESS "refer"
+/** The access to `apm/policy/agent/response-selection`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_RESPONSE_SELECTION_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/response-selection`. */
 static inline bool
 bigip_apm_policy_agent_response_selection_of(const bigip_observation *observation,
                                              bigip_apm_policy_agent_response_selection *object) {
     return bigip_model_of(observation, "apm/policy/agent/response-selection", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_response_selection_get_app_service(
+    bigip_apm_policy_agent_response_selection object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** response. */
+static inline bigip_got bigip_apm_policy_agent_response_selection_get_response(
+    bigip_apm_policy_agent_response_selection object, const char **value) {
+    return bigip_model_text(object.observation, "response", value);
 }
 
 // apm/policy/agent/route-domain-selection
@@ -8875,8 +10167,8 @@ static inline bigip_got bigip_apm_policy_agent_route_domain_selection_get_tm_par
 }
 /** route-domain. */
 static inline bigip_got bigip_apm_policy_agent_route_domain_selection_get_route_domain(
-    bigip_apm_policy_agent_route_domain_selection object, const char **value) {
-    return bigip_model_text(object.observation, "route-domain", value);
+    bigip_apm_policy_agent_route_domain_selection object, int64_t *value) {
+    return bigip_model_integer(object.observation, "route-domain", value);
 }
 /** snat. Default: `automap`. */
 static inline bigip_got bigip_apm_policy_agent_route_domain_selection_get_snat(
@@ -8894,8 +10186,8 @@ static inline bigip_got bigip_apm_policy_agent_route_domain_selection_get_snatpo
 /** The kind `apm/policy/agent/server-cert-response-control`. */
 #define BIGIP_APM_POLICY_AGENT_SERVER_CERT_RESPONSE_CONTROL_KIND                                   \
     "apm/policy/agent/server-cert-response-control"
-/** The access to `apm/policy/agent/server-cert-response-control`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_SERVER_CERT_RESPONSE_CONTROL_ACCESS "refer"
+/** The access to `apm/policy/agent/server-cert-response-control`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_SERVER_CERT_RESPONSE_CONTROL_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `apm/policy/agent/server-cert-response-control`. */
 static inline bool bigip_apm_policy_agent_server_cert_response_control_of(
@@ -8904,44 +10196,75 @@ static inline bool bigip_apm_policy_agent_server_cert_response_control_of(
     return bigip_model_of(observation, "apm/policy/agent/server-cert-response-control",
                           &object->observation);
 }
+/** action. Default: `ignore`. */
+static inline bigip_got bigip_apm_policy_agent_server_cert_response_control_get_action(
+    bigip_apm_policy_agent_server_cert_response_control object, const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_server_cert_response_control_get_app_service(
+    bigip_apm_policy_agent_server_cert_response_control object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
 
 // apm/policy/agent/server-cert-status
 
 /** The kind `apm/policy/agent/server-cert-status`. */
 #define BIGIP_APM_POLICY_AGENT_SERVER_CERT_STATUS_KIND "apm/policy/agent/server-cert-status"
-/** The access to `apm/policy/agent/server-cert-status`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_SERVER_CERT_STATUS_ACCESS "refer"
+/** The access to `apm/policy/agent/server-cert-status`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_SERVER_CERT_STATUS_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/server-cert-status`. */
 static inline bool
 bigip_apm_policy_agent_server_cert_status_of(const bigip_observation *observation,
                                              bigip_apm_policy_agent_server_cert_status *object) {
     return bigip_model_of(observation, "apm/policy/agent/server-cert-status", &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_server_cert_status_get_app_service(
+    bigip_apm_policy_agent_server_cert_status object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
 
 // apm/policy/agent/service-connect
 
 /** The kind `apm/policy/agent/service-connect`. */
 #define BIGIP_APM_POLICY_AGENT_SERVICE_CONNECT_KIND "apm/policy/agent/service-connect"
-/** The access to `apm/policy/agent/service-connect`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_SERVICE_CONNECT_ACCESS "refer"
+/** The access to `apm/policy/agent/service-connect`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_SERVICE_CONNECT_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/service-connect`. */
 static inline bool
 bigip_apm_policy_agent_service_connect_of(const bigip_observation *observation,
                                           bigip_apm_policy_agent_service_connect *object) {
     return bigip_model_of(observation, "apm/policy/agent/service-connect", &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_service_connect_get_app_service(
+    bigip_apm_policy_agent_service_connect object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** connector-profile. */
+static inline bigip_got bigip_apm_policy_agent_service_connect_get_connector_profile(
+    bigip_apm_policy_agent_service_connect object, const char **value) {
+    return bigip_model_text(object.observation, "connector-profile", value);
+}
 
 // apm/policy/agent/session-check
 
 /** The kind `apm/policy/agent/session-check`. */
 #define BIGIP_APM_POLICY_AGENT_SESSION_CHECK_KIND "apm/policy/agent/session-check"
-/** The access to `apm/policy/agent/session-check`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_SESSION_CHECK_ACCESS "refer"
+/** The access to `apm/policy/agent/session-check`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_SESSION_CHECK_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/session-check`. */
 static inline bool
 bigip_apm_policy_agent_session_check_of(const bigip_observation *observation,
                                         bigip_apm_policy_agent_session_check *object) {
     return bigip_model_of(observation, "apm/policy/agent/session-check", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_agent_session_check_get_app_service(bigip_apm_policy_agent_session_check object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 
 // apm/policy/agent/ssl-bypass-lookup
@@ -8997,17 +10320,33 @@ bigip_apm_policy_agent_ssl_bypass_set_get_tm_partition(bigip_apm_policy_agent_ss
                                                        const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
+/** bypass-on-ssl-client-hello. Default: `false`. */
+static inline bigip_got bigip_apm_policy_agent_ssl_bypass_set_get_bypass_on_ssl_client_hello(
+    bigip_apm_policy_agent_ssl_bypass_set object, const char **value) {
+    return bigip_model_text(object.observation, "bypass-on-ssl-client-hello", value);
+}
+/** incomplete-action. Default: `default`. */
+static inline bigip_got bigip_apm_policy_agent_ssl_bypass_set_get_incomplete_action(
+    bigip_apm_policy_agent_ssl_bypass_set object, const char **value) {
+    return bigip_model_text(object.observation, "incomplete-action", value);
+}
 
 // apm/policy/agent/ssl-check
 
 /** The kind `apm/policy/agent/ssl-check`. */
 #define BIGIP_APM_POLICY_AGENT_SSL_CHECK_KIND "apm/policy/agent/ssl-check"
-/** The access to `apm/policy/agent/ssl-check`: `refer`. */
-#define BIGIP_APM_POLICY_AGENT_SSL_CHECK_ACCESS "refer"
+/** The access to `apm/policy/agent/ssl-check`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_SSL_CHECK_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/agent/ssl-check`. */
 static inline bool bigip_apm_policy_agent_ssl_check_of(const bigip_observation *observation,
                                                        bigip_apm_policy_agent_ssl_check *object) {
     return bigip_model_of(observation, "apm/policy/agent/ssl-check", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_agent_ssl_check_get_app_service(bigip_apm_policy_agent_ssl_check object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 
 // apm/policy/agent/sso-configuration-select
@@ -9135,8 +10474,8 @@ bigip_apm_policy_agent_variable_assign_get_type(bigip_apm_policy_agent_variable_
 /** variables. */
 static inline bigip_got
 bigip_apm_policy_agent_variable_assign_get_variables(bigip_apm_policy_agent_variable_assign object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "variables", value);
+                                                     bigip_names *value) {
+    return bigip_model_links(object.observation, "variables", value);
 }
 
 // apm/policy/customization-group
@@ -9245,13 +10584,58 @@ bigip_apm_policy_customization_group_get_source(bigip_apm_policy_customization_g
 
 /** The kind `apm/policy/customization-group-set`. */
 #define BIGIP_APM_POLICY_CUSTOMIZATION_GROUP_SET_KIND "apm/policy/customization-group-set"
-/** The access to `apm/policy/customization-group-set`: `refer`. */
-#define BIGIP_APM_POLICY_CUSTOMIZATION_GROUP_SET_ACCESS "refer"
+/** The access to `apm/policy/customization-group-set`: `read`. */
+#define BIGIP_APM_POLICY_CUSTOMIZATION_GROUP_SET_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/customization-group-set`. */
 static inline bool
 bigip_apm_policy_customization_group_set_of(const bigip_observation *observation,
                                             bigip_apm_policy_customization_group_set *object) {
     return bigip_model_of(observation, "apm/policy/customization-group-set", &object->observation);
+}
+/** accept-languages. */
+static inline bigip_got bigip_apm_policy_customization_group_set_get_accept_languages(
+    bigip_apm_policy_customization_group_set object, bigip_names *value) {
+    return bigip_model_links(object.observation, "accept-languages", value);
+}
+/** access-policy. */
+static inline bigip_got bigip_apm_policy_customization_group_set_get_access_policy(
+    bigip_apm_policy_customization_group_set object, const char **value) {
+    return bigip_model_text(object.observation, "access-policy", value);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_customization_group_set_get_app_service(
+    bigip_apm_policy_customization_group_set object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** customization-group. */
+static inline bigip_got bigip_apm_policy_customization_group_set_get_customization_group(
+    bigip_apm_policy_customization_group_set object, const char **value) {
+    return bigip_model_text(object.observation, "customization-group", value);
+}
+/** default-language. */
+static inline bigip_got bigip_apm_policy_customization_group_set_get_default_language(
+    bigip_apm_policy_customization_group_set object, const char **value) {
+    return bigip_model_text(object.observation, "default-language", value);
+}
+/** eps-group. */
+static inline bigip_got bigip_apm_policy_customization_group_set_get_eps_group(
+    bigip_apm_policy_customization_group_set object, const char **value) {
+    return bigip_model_text(object.observation, "eps-group", value);
+}
+/** errormap-group. */
+static inline bigip_got bigip_apm_policy_customization_group_set_get_errormap_group(
+    bigip_apm_policy_customization_group_set object, const char **value) {
+    return bigip_model_text(object.observation, "errormap-group", value);
+}
+/** framework-installation-group. */
+static inline bigip_got bigip_apm_policy_customization_group_set_get_framework_installation_group(
+    bigip_apm_policy_customization_group_set object, const char **value) {
+    return bigip_model_text(object.observation, "framework-installation-group", value);
+}
+/** general-ui-group. */
+static inline bigip_got bigip_apm_policy_customization_group_set_get_general_ui_group(
+    bigip_apm_policy_customization_group_set object, const char **value) {
+    return bigip_model_text(object.observation, "general-ui-group", value);
 }
 
 // apm/policy/customization-group/templates
@@ -9296,13 +10680,19 @@ static inline bigip_got bigip_apm_policy_customization_languages_get_tm_partitio
 
 /** The kind `apm/policy/customization-source`. */
 #define BIGIP_APM_POLICY_CUSTOMIZATION_SOURCE_KIND "apm/policy/customization-source"
-/** The access to `apm/policy/customization-source`: `refer`. */
-#define BIGIP_APM_POLICY_CUSTOMIZATION_SOURCE_ACCESS "refer"
+/** The access to `apm/policy/customization-source`: `read`. */
+#define BIGIP_APM_POLICY_CUSTOMIZATION_SOURCE_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/policy/customization-source`. */
 static inline bool
 bigip_apm_policy_customization_source_of(const bigip_observation *observation,
                                          bigip_apm_policy_customization_source *object) {
     return bigip_model_of(observation, "apm/policy/customization-source", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_customization_source_get_app_service(bigip_apm_policy_customization_source object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 
 // apm/policy/image-file
@@ -9794,8 +11184,8 @@ bigip_apm_policy_psync_history_get_device_group(bigip_apm_policy_psync_history o
 /** lso-def-false-obj-list. */
 static inline bigip_got
 bigip_apm_policy_psync_history_get_lso_def_false_obj_list(bigip_apm_policy_psync_history object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "lso-def-false-obj-list", value);
+                                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "lso-def-false-obj-list", value);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -9965,8 +11355,8 @@ bigip_apm_profile_access_get_max_session_timeout(bigip_apm_profile_access object
 }
 /** accept-languages. */
 static inline bigip_got
-bigip_apm_profile_access_get_accept_languages(bigip_apm_profile_access object, const char **value) {
-    return bigip_model_text(object.observation, "accept-languages", value);
+bigip_apm_profile_access_get_accept_languages(bigip_apm_profile_access object, bigip_names *value) {
+    return bigip_model_links(object.observation, "accept-languages", value);
 }
 /** app-service. */
 static inline bigip_got bigip_apm_profile_access_get_app_service(bigip_apm_profile_access object,
@@ -10039,8 +11429,8 @@ bigip_apm_profile_access_get_httponly_cookie(bigip_apm_profile_access object, co
 /** logout-uri-include. */
 static inline bigip_got
 bigip_apm_profile_access_get_logout_uri_include(bigip_apm_profile_access object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "logout-uri-include", value);
+                                                bigip_names *value) {
+    return bigip_model_links(object.observation, "logout-uri-include", value);
 }
 /** logout-uri-timeout. Default: `5`. */
 static inline bigip_got
@@ -10213,9 +11603,10 @@ bigip_apm_profile_access_clear_max_session_timeout(bigip_apm_profile_access_edit
 }
 /** Sets `accept-languages`. */
 static inline bigip_result
-bigip_apm_profile_access_set_accept_languages(bigip_apm_profile_access_edit edit, const char *value,
+bigip_apm_profile_access_set_accept_languages(bigip_apm_profile_access_edit edit,
+                                              const char *const *names, size_t count,
                                               bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "accept-languages", value, error);
+    return bigip_model_set_links(&edit.edit, "accept-languages", names, count, error);
 }
 /** Gives `accept-languages` back its default. */
 static inline bigip_result
@@ -10381,8 +11772,9 @@ bigip_apm_profile_access_clear_httponly_cookie(bigip_apm_profile_access_edit edi
 /** Sets `logout-uri-include`. */
 static inline bigip_result
 bigip_apm_profile_access_set_logout_uri_include(bigip_apm_profile_access_edit edit,
-                                                const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "logout-uri-include", value, error);
+                                                const char *const *names, size_t count,
+                                                bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "logout-uri-include", names, count, error);
 }
 /** Gives `logout-uri-include` back its default. */
 static inline bigip_result
@@ -10814,6 +12206,11 @@ bigip_apm_profile_connectivity_get_apm_clients_log_level(bigip_apm_profile_conne
                                                          const char **value) {
     return bigip_model_text(object.observation, "apm-clients-log-level", value);
 }
+/** from. */
+static inline bigip_got
+bigip_apm_profile_connectivity_get_from(bigip_apm_profile_connectivity object, const char **value) {
+    return bigip_model_text(object.observation, "from", value);
+}
 /** vpn-profile-type. */
 static inline bigip_got
 bigip_apm_profile_connectivity_get_vpn_profile_type(bigip_apm_profile_connectivity object,
@@ -11109,6 +12506,11 @@ bigip_apm_profile_oauth_get_allow_plain_code_challenge(bigip_apm_profile_oauth o
                                                        const char **value) {
     return bigip_model_text(object.observation, "allow-plain-code-challenge", value);
 }
+/** audience. */
+static inline bigip_got bigip_apm_profile_oauth_get_audience(bigip_apm_profile_oauth object,
+                                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "audience", value);
+}
 /** client-registration-url. */
 static inline bigip_got
 bigip_apm_profile_oauth_get_client_registration_url(bigip_apm_profile_oauth object,
@@ -11167,6 +12569,12 @@ bigip_apm_profile_oauth_get_dynamic_client_secret_expires_in(bigip_apm_profile_o
                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "dynamic-client-secret-expires-in", value);
 }
+/** generate-jwt-refresh-token. */
+static inline bigip_got
+bigip_apm_profile_oauth_get_generate_jwt_refresh_token(bigip_apm_profile_oauth object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "generate-jwt-refresh-token", value);
+}
 /** iat-client-apps. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
 bigip_apm_profile_oauth_get_iat_client_apps(bigip_apm_profile_oauth object, const char *name,
@@ -11202,11 +12610,22 @@ static inline bigip_got
 bigip_apm_profile_oauth_get_id_token_lifetime(bigip_apm_profile_oauth object, int64_t *value) {
     return bigip_model_integer(object.observation, "id-token-lifetime", value);
 }
+/** id-token-primary-key. */
+static inline bigip_got
+bigip_apm_profile_oauth_get_id_token_primary_key(bigip_apm_profile_oauth object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "id-token-primary-key", value);
+}
 /** ignore-expired-cert. */
 static inline bigip_got
 bigip_apm_profile_oauth_get_ignore_expired_cert(bigip_apm_profile_oauth object,
                                                 const char **value) {
     return bigip_model_text(object.observation, "ignore-expired-cert", value);
+}
+/** issuer. */
+static inline bigip_got bigip_apm_profile_oauth_get_issuer(bigip_apm_profile_oauth object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "issuer", value);
 }
 /** jwks-url. */
 static inline bigip_got bigip_apm_profile_oauth_get_jwks_url(bigip_apm_profile_oauth object,
@@ -11241,16 +12660,32 @@ bigip_apm_profile_oauth_get_jwt_ec_signature_format(bigip_apm_profile_oauth obje
                                                     const char **value) {
     return bigip_model_text(object.observation, "jwt-ec-signature-format", value);
 }
+/** jwt-refresh-token-enc-key. */
+static inline bigip_got
+bigip_apm_profile_oauth_get_jwt_refresh_token_enc_key(bigip_apm_profile_oauth object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "jwt-refresh-token-enc-key", value);
+}
 /** jwt-refresh-token-lifetime. */
 static inline bigip_got
 bigip_apm_profile_oauth_get_jwt_refresh_token_lifetime(bigip_apm_profile_oauth object,
                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "jwt-refresh-token-lifetime", value);
 }
+/** jwt-token. */
+static inline bigip_got bigip_apm_profile_oauth_get_jwt_token(bigip_apm_profile_oauth object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "jwt-token", value);
+}
 /** jwt-type. */
 static inline bigip_got bigip_apm_profile_oauth_get_jwt_type(bigip_apm_profile_oauth object,
                                                              const char **value) {
     return bigip_model_text(object.observation, "jwt-type", value);
+}
+/** opaque-token. */
+static inline bigip_got bigip_apm_profile_oauth_get_opaque_token(bigip_apm_profile_oauth object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "opaque-token", value);
 }
 /** openid-cfg-url. */
 static inline bigip_got bigip_apm_profile_oauth_get_openid_cfg_url(bigip_apm_profile_oauth object,
@@ -11261,6 +12696,11 @@ static inline bigip_got bigip_apm_profile_oauth_get_openid_cfg_url(bigip_apm_pro
 static inline bigip_got bigip_apm_profile_oauth_get_openid_connect(bigip_apm_profile_oauth object,
                                                                    const char **value) {
     return bigip_model_text(object.observation, "openid-connect", value);
+}
+/** primary-key. */
+static inline bigip_got bigip_apm_profile_oauth_get_primary_key(bigip_apm_profile_oauth object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "primary-key", value);
 }
 /** require-pkce. */
 static inline bigip_got bigip_apm_profile_oauth_get_require_pkce(bigip_apm_profile_oauth object,
@@ -11287,6 +12727,11 @@ static inline bigip_got bigip_apm_profile_oauth_get_subject(bigip_apm_profile_oa
                                                             const char **value) {
     return bigip_model_text(object.observation, "subject", value);
 }
+/** trusted-ca-bundle. */
+static inline bigip_got
+bigip_apm_profile_oauth_get_trusted_ca_bundle(bigip_apm_profile_oauth object, const char **value) {
+    return bigip_model_text(object.observation, "trusted-ca-bundle", value);
+}
 /** userinfo-claims. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
 bigip_apm_profile_oauth_get_userinfo_claims(bigip_apm_profile_oauth object, const char *name,
@@ -11301,6 +12746,12 @@ bigip_apm_profile_oauth_next_userinfo_claims(bigip_apm_profile_oauth object, siz
                                              bigip_apm_profile_oauth_userinfo_claim *part) {
     return bigip_model_next_part(object.observation, "apm/profile/oauth/userinfo-claims", cursor,
                                  name, &part->observation);
+}
+/** userinfo-primary-key. */
+static inline bigip_got
+bigip_apm_profile_oauth_get_userinfo_primary_key(bigip_apm_profile_oauth object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "userinfo-primary-key", value);
 }
 /** userinfo-url. */
 static inline bigip_got bigip_apm_profile_oauth_get_userinfo_url(bigip_apm_profile_oauth object,
@@ -11599,12 +13050,22 @@ bigip_apm_profile_vmware_view_get_tm_partition(bigip_apm_profile_vmware_view obj
 
 /** The kind `apm/profile/webssh`. */
 #define BIGIP_APM_PROFILE_WEBSSH_KIND "apm/profile/webssh"
-/** The access to `apm/profile/webssh`: `refer`. */
-#define BIGIP_APM_PROFILE_WEBSSH_ACCESS "refer"
+/** The access to `apm/profile/webssh`: `read`. */
+#define BIGIP_APM_PROFILE_WEBSSH_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/profile/webssh`. */
 static inline bool bigip_apm_profile_webssh_of(const bigip_observation *observation,
                                                bigip_apm_profile_webssh *object) {
     return bigip_model_of(observation, "apm/profile/webssh", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_profile_webssh_get_app_service(bigip_apm_profile_webssh object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** defaults-from. */
+static inline bigip_got bigip_apm_profile_webssh_get_defaults_from(bigip_apm_profile_webssh object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "defaults-from", value);
 }
 
 // apm/report/custom-report
@@ -11627,8 +13088,8 @@ bigip_apm_report_custom_report_get_app_service(bigip_apm_report_custom_report ob
 /** constraints. */
 static inline bigip_got
 bigip_apm_report_custom_report_get_constraints(bigip_apm_report_custom_report object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "constraints", value);
+                                               bigip_names *value) {
+    return bigip_model_links(object.observation, "constraints", value);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -11799,13 +13260,25 @@ static inline bool bigip_apm_resource_address_space_of(const bigip_observation *
                                                        bigip_apm_resource_address_space *object) {
     return bigip_model_of(observation, "apm/resource/address-space", &object->observation);
 }
+/** app-service. */
+static inline bigip_got
+bigip_apm_resource_address_space_get_app_service(bigip_apm_resource_address_space object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** cfg-uri. */
+static inline bigip_got
+bigip_apm_resource_address_space_get_cfg_uri(bigip_apm_resource_address_space object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "cfg-uri", value);
+}
 /** description. */
 static inline bigip_got
 bigip_apm_resource_address_space_get_description(bigip_apm_resource_address_space object,
                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** discovery-interval. */
+/** discovery-interval. Default: `0`. */
 static inline bigip_got
 bigip_apm_resource_address_space_get_discovery_interval(bigip_apm_resource_address_space object,
                                                         int64_t *value) {
@@ -11835,13 +13308,19 @@ bigip_apm_resource_address_space_get_last_discovery_time(bigip_apm_resource_addr
                                                          const char **value) {
     return bigip_model_text(object.observation, "last-discovery-time", value);
 }
-/** max-response-size. */
+/** max-response-size. Default: `131072`. */
 static inline bigip_got
 bigip_apm_resource_address_space_get_max_response_size(bigip_apm_resource_address_space object,
                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "max-response-size", value);
 }
-/** type. */
+/** trusted-ca-bundle. */
+static inline bigip_got
+bigip_apm_resource_address_space_get_trusted_ca_bundle(bigip_apm_resource_address_space object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "trusted-ca-bundle", value);
+}
+/** type. Default: `custom`. */
 static inline bigip_got
 bigip_apm_resource_address_space_get_type(bigip_apm_resource_address_space object,
                                           const char **value) {
@@ -12040,8 +13519,8 @@ static inline bigip_got bigip_apm_resource_client_traffic_classifier_get_entries
 /** The kind `apm/resource/client-traffic-classifier/entries`. */
 #define BIGIP_APM_RESOURCE_CLIENT_TRAFFIC_CLASSIFIER_ENTRY_KIND                                    \
     "apm/resource/client-traffic-classifier/entries"
-/** The access to `apm/resource/client-traffic-classifier/entries`: `refer`. */
-#define BIGIP_APM_RESOURCE_CLIENT_TRAFFIC_CLASSIFIER_ENTRY_ACCESS "refer"
+/** The access to `apm/resource/client-traffic-classifier/entries`: `read`. */
+#define BIGIP_APM_RESOURCE_CLIENT_TRAFFIC_CLASSIFIER_ENTRY_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `apm/resource/client-traffic-classifier/entries`. */
 static inline bool bigip_apm_resource_client_traffic_classifier_entry_of(
@@ -12049,6 +13528,51 @@ static inline bool bigip_apm_resource_client_traffic_classifier_entry_of(
     bigip_apm_resource_client_traffic_classifier_entry *object) {
     return bigip_model_of(observation, "apm/resource/client-traffic-classifier/entries",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_resource_client_traffic_classifier_entry_get_app_service(
+    bigip_apm_resource_client_traffic_classifier_entry object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** client-rate-class. */
+static inline bigip_got bigip_apm_resource_client_traffic_classifier_entry_get_client_rate_class(
+    bigip_apm_resource_client_traffic_classifier_entry object, const char **value) {
+    return bigip_model_text(object.observation, "client-rate-class", value);
+}
+/** dst-ip. */
+static inline bigip_got bigip_apm_resource_client_traffic_classifier_entry_get_dst_ip(
+    bigip_apm_resource_client_traffic_classifier_entry object, const char **value) {
+    return bigip_model_text(object.observation, "dst-ip", value);
+}
+/** dst-mask. */
+static inline bigip_got bigip_apm_resource_client_traffic_classifier_entry_get_dst_mask(
+    bigip_apm_resource_client_traffic_classifier_entry object, int64_t *value) {
+    return bigip_model_integer(object.observation, "dst-mask", value);
+}
+/** dst-port. */
+static inline bigip_got bigip_apm_resource_client_traffic_classifier_entry_get_dst_port(
+    bigip_apm_resource_client_traffic_classifier_entry object, int64_t *value) {
+    return bigip_model_integer(object.observation, "dst-port", value);
+}
+/** protocol. */
+static inline bigip_got bigip_apm_resource_client_traffic_classifier_entry_get_protocol(
+    bigip_apm_resource_client_traffic_classifier_entry object, int64_t *value) {
+    return bigip_model_integer(object.observation, "protocol", value);
+}
+/** src-ip. */
+static inline bigip_got bigip_apm_resource_client_traffic_classifier_entry_get_src_ip(
+    bigip_apm_resource_client_traffic_classifier_entry object, const char **value) {
+    return bigip_model_text(object.observation, "src-ip", value);
+}
+/** src-mask. */
+static inline bigip_got bigip_apm_resource_client_traffic_classifier_entry_get_src_mask(
+    bigip_apm_resource_client_traffic_classifier_entry object, int64_t *value) {
+    return bigip_model_integer(object.observation, "src-mask", value);
+}
+/** src-port. */
+static inline bigip_got bigip_apm_resource_client_traffic_classifier_entry_get_src_port(
+    bigip_apm_resource_client_traffic_classifier_entry object, int64_t *value) {
+    return bigip_model_integer(object.observation, "src-port", value);
 }
 
 // apm/resource/ipv6-leasepool
@@ -12141,23 +13665,23 @@ static inline bigip_got bigip_apm_resource_network_access_get_address_space_dhcp
 }
 /** address-space-exclude-dns-name. */
 static inline bigip_got bigip_apm_resource_network_access_get_address_space_exclude_dns_name(
-    bigip_apm_resource_network_access object, const char **value) {
-    return bigip_model_text(object.observation, "address-space-exclude-dns-name", value);
+    bigip_apm_resource_network_access object, bigip_names *value) {
+    return bigip_model_links(object.observation, "address-space-exclude-dns-name", value);
 }
 /** address-space-exclude-subnet. */
 static inline bigip_got bigip_apm_resource_network_access_get_address_space_exclude_subnet(
-    bigip_apm_resource_network_access object, const char **value) {
-    return bigip_model_text(object.observation, "address-space-exclude-subnet", value);
+    bigip_apm_resource_network_access object, bigip_names *value) {
+    return bigip_model_links(object.observation, "address-space-exclude-subnet", value);
 }
 /** address-space-include-dns-name. */
 static inline bigip_got bigip_apm_resource_network_access_get_address_space_include_dns_name(
-    bigip_apm_resource_network_access object, const char **value) {
-    return bigip_model_text(object.observation, "address-space-include-dns-name", value);
+    bigip_apm_resource_network_access object, bigip_names *value) {
+    return bigip_model_links(object.observation, "address-space-include-dns-name", value);
 }
 /** address-space-include-subnet. */
 static inline bigip_got bigip_apm_resource_network_access_get_address_space_include_subnet(
-    bigip_apm_resource_network_access object, const char **value) {
-    return bigip_model_text(object.observation, "address-space-include-subnet", value);
+    bigip_apm_resource_network_access object, bigip_names *value) {
+    return bigip_model_links(object.observation, "address-space-include-subnet", value);
 }
 /** address-space-loc-dns-servers-excluded. Default: `false`. */
 static inline bigip_got
@@ -12184,8 +13708,8 @@ bigip_apm_resource_network_access_get_app_service(bigip_apm_resource_network_acc
 /** application-launch. */
 static inline bigip_got
 bigip_apm_resource_network_access_get_application_launch(bigip_apm_resource_network_access object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "application-launch", value);
+                                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "application-launch", value);
 }
 /** application-launch-warning. Default: `true`. */
 static inline bigip_got bigip_apm_resource_network_access_get_application_launch_warning(
@@ -12232,8 +13756,8 @@ static inline bigip_got bigip_apm_resource_network_access_get_client_proxy_enfor
 }
 /** client-proxy-exclusion-list. */
 static inline bigip_got bigip_apm_resource_network_access_get_client_proxy_exclusion_list(
-    bigip_apm_resource_network_access object, const char **value) {
-    return bigip_model_text(object.observation, "client-proxy-exclusion-list", value);
+    bigip_apm_resource_network_access object, bigip_names *value) {
+    return bigip_model_links(object.observation, "client-proxy-exclusion-list", value);
 }
 /** client-proxy-ignore-auto-config-error. Default: `false`. */
 static inline bigip_got bigip_apm_resource_network_access_get_client_proxy_ignore_auto_config_error(
@@ -12332,8 +13856,8 @@ static inline bigip_got bigip_apm_resource_network_access_get_dns_use_dns_suffix
 /** drive-mapping. */
 static inline bigip_got
 bigip_apm_resource_network_access_get_drive_mapping(bigip_apm_resource_network_access object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "drive-mapping", value);
+                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "drive-mapping", value);
 }
 /** dtls. Default: `false`. */
 static inline bigip_got
@@ -12365,13 +13889,13 @@ bigip_apm_resource_network_access_get_idle_timeout_window(bigip_apm_resource_net
 }
 /** ipv6-address-space-exclude-subnet. */
 static inline bigip_got bigip_apm_resource_network_access_get_ipv6_address_space_exclude_subnet(
-    bigip_apm_resource_network_access object, const char **value) {
-    return bigip_model_text(object.observation, "ipv6-address-space-exclude-subnet", value);
+    bigip_apm_resource_network_access object, bigip_names *value) {
+    return bigip_model_links(object.observation, "ipv6-address-space-exclude-subnet", value);
 }
 /** ipv6-address-space-include-subnet. */
 static inline bigip_got bigip_apm_resource_network_access_get_ipv6_address_space_include_subnet(
-    bigip_apm_resource_network_access object, const char **value) {
-    return bigip_model_text(object.observation, "ipv6-address-space-include-subnet", value);
+    bigip_apm_resource_network_access object, bigip_names *value) {
+    return bigip_model_links(object.observation, "ipv6-address-space-include-subnet", value);
 }
 /** ipv6-dns-primary. */
 static inline bigip_got
@@ -12463,8 +13987,8 @@ bigip_apm_resource_network_access_get_split_tunneling(bigip_apm_resource_network
 /** static-host. */
 static inline bigip_got
 bigip_apm_resource_network_access_get_static_host(bigip_apm_resource_network_access object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "static-host", value);
+                                                  bigip_names *value) {
+    return bigip_model_links(object.observation, "static-host", value);
 }
 /** supported-ip-version. Default: `ipv4`. */
 static inline bigip_got
@@ -12500,6 +14024,40 @@ static inline bigip_got
 bigip_apm_resource_network_access_get_optimized_app(bigip_apm_resource_network_access object,
                                                     const char **value) {
     return bigip_model_text(object.observation, "optimized-app", value);
+}
+/** address-space-exclude. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none.
+ */
+static inline bigip_got bigip_apm_resource_network_access_get_address_space_exclude(
+    bigip_apm_resource_network_access object, const char *name,
+    bigip_apm_resource_network_access_address_space_exclude *part) {
+    return bigip_model_part(object.observation, "apm/resource/network-access/address-space-exclude",
+                            name, &part->observation);
+}
+/** The next part of `address-space-exclude` from a cursor that starts at 0, or false after the
+ * last. */
+static inline bool bigip_apm_resource_network_access_next_address_space_exclude(
+    bigip_apm_resource_network_access object, size_t *cursor, const char **name,
+    bigip_apm_resource_network_access_address_space_exclude *part) {
+    return bigip_model_next_part(object.observation,
+                                 "apm/resource/network-access/address-space-exclude", cursor, name,
+                                 &part->observation);
+}
+/** address-space-include. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none.
+ */
+static inline bigip_got bigip_apm_resource_network_access_get_address_space_include(
+    bigip_apm_resource_network_access object, const char *name,
+    bigip_apm_resource_network_access_address_space_include *part) {
+    return bigip_model_part(object.observation, "apm/resource/network-access/address-space-include",
+                            name, &part->observation);
+}
+/** The next part of `address-space-include` from a cursor that starts at 0, or false after the
+ * last. */
+static inline bool bigip_apm_resource_network_access_next_address_space_include(
+    bigip_apm_resource_network_access object, size_t *cursor, const char **name,
+    bigip_apm_resource_network_access_address_space_include *part) {
+    return bigip_model_next_part(object.observation,
+                                 "apm/resource/network-access/address-space-include", cursor, name,
+                                 &part->observation);
 }
 
 // apm/resource/network-access/address-space-exclude
@@ -12698,6 +14256,12 @@ bigip_apm_resource_portal_access_get_items(bigip_apm_resource_portal_access obje
                                            const char **value) {
     return bigip_model_text(object.observation, "items", value);
 }
+/** ephemeral-auth. Default: `false`. */
+static inline bigip_got
+bigip_apm_resource_portal_access_get_ephemeral_auth(bigip_apm_resource_portal_access object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "ephemeral-auth", value);
+}
 
 // apm/resource/portal-access/items
 
@@ -12883,14 +14447,24 @@ bigip_apm_resource_remote_desktop_citrix_client_bundle_get_windows_min_version(
     bigip_apm_resource_remote_desktop_citrix_client_bundle object, const char **value) {
     return bigip_model_text(object.observation, "windows-min-version", value);
 }
+/** packages. */
+static inline bigip_got bigip_apm_resource_remote_desktop_citrix_client_bundle_get_packages(
+    bigip_apm_resource_remote_desktop_citrix_client_bundle object, const char **value) {
+    return bigip_model_text(object.observation, "packages", value);
+}
+/** windows-package. */
+static inline bigip_got bigip_apm_resource_remote_desktop_citrix_client_bundle_get_windows_package(
+    bigip_apm_resource_remote_desktop_citrix_client_bundle object, const char **value) {
+    return bigip_model_text(object.observation, "windows-package", value);
+}
 
 // apm/resource/remote-desktop/citrix-client-package-file
 
 /** The kind `apm/resource/remote-desktop/citrix-client-package-file`. */
 #define BIGIP_APM_RESOURCE_REMOTE_DESKTOP_CITRIX_CLIENT_PACKAGE_FILE_KIND                          \
     "apm/resource/remote-desktop/citrix-client-package-file"
-/** The access to `apm/resource/remote-desktop/citrix-client-package-file`: `refer`. */
-#define BIGIP_APM_RESOURCE_REMOTE_DESKTOP_CITRIX_CLIENT_PACKAGE_FILE_ACCESS "refer"
+/** The access to `apm/resource/remote-desktop/citrix-client-package-file`: `read`. */
+#define BIGIP_APM_RESOURCE_REMOTE_DESKTOP_CITRIX_CLIENT_PACKAGE_FILE_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `apm/resource/remote-desktop/citrix-client-package-file`. */
 static inline bool bigip_apm_resource_remote_desktop_citrix_client_package_file_of(
@@ -12899,18 +14473,101 @@ static inline bool bigip_apm_resource_remote_desktop_citrix_client_package_file_
     return bigip_model_of(observation, "apm/resource/remote-desktop/citrix-client-package-file",
                           &object->observation);
 }
+/** app-service. */
+static inline bigip_got
+bigip_apm_resource_remote_desktop_citrix_client_package_file_get_app_service(
+    bigip_apm_resource_remote_desktop_citrix_client_package_file object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** location-specific. */
+static inline bigip_got
+bigip_apm_resource_remote_desktop_citrix_client_package_file_get_location_specific(
+    bigip_apm_resource_remote_desktop_citrix_client_package_file object, const char **value) {
+    return bigip_model_text(object.observation, "location-specific", value);
+}
+/** original-file-name. */
+static inline bigip_got
+bigip_apm_resource_remote_desktop_citrix_client_package_file_get_original_file_name(
+    bigip_apm_resource_remote_desktop_citrix_client_package_file object, const char **value) {
+    return bigip_model_text(object.observation, "original-file-name", value);
+}
+/** source-path. */
+static inline bigip_got
+bigip_apm_resource_remote_desktop_citrix_client_package_file_get_source_path(
+    bigip_apm_resource_remote_desktop_citrix_client_package_file object, const char **value) {
+    return bigip_model_text(object.observation, "source-path", value);
+}
 
 // apm/resource/remote-desktop/quest
 
 /** The kind `apm/resource/remote-desktop/quest`. */
 #define BIGIP_APM_RESOURCE_REMOTE_DESKTOP_QUEST_KIND "apm/resource/remote-desktop/quest"
-/** The access to `apm/resource/remote-desktop/quest`: `refer`. */
-#define BIGIP_APM_RESOURCE_REMOTE_DESKTOP_QUEST_ACCESS "refer"
+/** The access to `apm/resource/remote-desktop/quest`: `read`. */
+#define BIGIP_APM_RESOURCE_REMOTE_DESKTOP_QUEST_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/resource/remote-desktop/quest`. */
 static inline bool
 bigip_apm_resource_remote_desktop_quest_of(const bigip_observation *observation,
                                            bigip_apm_resource_remote_desktop_quest *object) {
     return bigip_model_of(observation, "apm/resource/remote-desktop/quest", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_resource_remote_desktop_quest_get_app_service(
+    bigip_apm_resource_remote_desktop_quest object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** auto-logon. */
+static inline bigip_got bigip_apm_resource_remote_desktop_quest_get_auto_logon(
+    bigip_apm_resource_remote_desktop_quest object, const char **value) {
+    return bigip_model_text(object.observation, "auto-logon", value);
+}
+/** description. */
+static inline bigip_got bigip_apm_resource_remote_desktop_quest_get_description(
+    bigip_apm_resource_remote_desktop_quest object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** domain-source. */
+static inline bigip_got bigip_apm_resource_remote_desktop_quest_get_domain_source(
+    bigip_apm_resource_remote_desktop_quest object, const char **value) {
+    return bigip_model_text(object.observation, "domain-source", value);
+}
+/** enable-serverside-ssl. */
+static inline bigip_got bigip_apm_resource_remote_desktop_quest_get_enable_serverside_ssl(
+    bigip_apm_resource_remote_desktop_quest object, const char **value) {
+    return bigip_model_text(object.observation, "enable-serverside-ssl", value);
+}
+/** host. */
+static inline bigip_got
+bigip_apm_resource_remote_desktop_quest_get_host(bigip_apm_resource_remote_desktop_quest object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "host", value);
+}
+/** ip. */
+static inline bigip_got
+bigip_apm_resource_remote_desktop_quest_get_ip(bigip_apm_resource_remote_desktop_quest object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "ip", value);
+}
+/** location-specific. */
+static inline bigip_got bigip_apm_resource_remote_desktop_quest_get_location_specific(
+    bigip_apm_resource_remote_desktop_quest object, const char **value) {
+    return bigip_model_text(object.observation, "location-specific", value);
+}
+/** pool. */
+static inline bigip_got
+bigip_apm_resource_remote_desktop_quest_get_pool(bigip_apm_resource_remote_desktop_quest object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "pool", value);
+}
+/** port. */
+static inline bigip_got
+bigip_apm_resource_remote_desktop_quest_get_port(bigip_apm_resource_remote_desktop_quest object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "port", value);
+}
+/** username-source. */
+static inline bigip_got bigip_apm_resource_remote_desktop_quest_get_username_source(
+    bigip_apm_resource_remote_desktop_quest object, const char **value) {
+    return bigip_model_text(object.observation, "username-source", value);
 }
 
 // apm/resource/remote-desktop/rdp
@@ -13310,25 +14967,108 @@ static inline bigip_got bigip_apm_resource_sandbox_get_files(bigip_apm_resource_
 
 /** The kind `apm/resource/sandbox/files`. */
 #define BIGIP_APM_RESOURCE_SANDBOX_FILE_KIND "apm/resource/sandbox/files"
-/** The access to `apm/resource/sandbox/files`: `refer`. */
-#define BIGIP_APM_RESOURCE_SANDBOX_FILE_ACCESS "refer"
+/** The access to `apm/resource/sandbox/files`: `read`. */
+#define BIGIP_APM_RESOURCE_SANDBOX_FILE_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/resource/sandbox/files`. */
 static inline bool bigip_apm_resource_sandbox_file_of(const bigip_observation *observation,
                                                       bigip_apm_resource_sandbox_file *object) {
     return bigip_model_of(observation, "apm/resource/sandbox/files", &object->observation);
+}
+/** content-type. */
+static inline bigip_got
+bigip_apm_resource_sandbox_file_get_content_type(bigip_apm_resource_sandbox_file object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "content-type", value);
+}
+/** file-type. */
+static inline bigip_got
+bigip_apm_resource_sandbox_file_get_file_type(bigip_apm_resource_sandbox_file object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "file-type", value);
+}
+/** filename. */
+static inline bigip_got
+bigip_apm_resource_sandbox_file_get_filename(bigip_apm_resource_sandbox_file object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "filename", value);
+}
+/** folder. */
+static inline bigip_got
+bigip_apm_resource_sandbox_file_get_folder(bigip_apm_resource_sandbox_file object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "folder", value);
+}
+/** local-path. */
+static inline bigip_got
+bigip_apm_resource_sandbox_file_get_local_path(bigip_apm_resource_sandbox_file object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "local-path", value);
 }
 
 // apm/resource/webssh-resource
 
 /** The kind `apm/resource/webssh-resource`. */
 #define BIGIP_APM_RESOURCE_WEBSSH_RESOURCE_KIND "apm/resource/webssh-resource"
-/** The access to `apm/resource/webssh-resource`: `refer`. */
-#define BIGIP_APM_RESOURCE_WEBSSH_RESOURCE_ACCESS "refer"
+/** The access to `apm/resource/webssh-resource`: `read`. */
+#define BIGIP_APM_RESOURCE_WEBSSH_RESOURCE_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/resource/webssh-resource`. */
 static inline bool
 bigip_apm_resource_webssh_resource_of(const bigip_observation *observation,
                                       bigip_apm_resource_webssh_resource *object) {
     return bigip_model_of(observation, "apm/resource/webssh-resource", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_resource_webssh_resource_get_app_service(bigip_apm_resource_webssh_resource object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** customization-group. */
+static inline bigip_got bigip_apm_resource_webssh_resource_get_customization_group(
+    bigip_apm_resource_webssh_resource object, const char **value) {
+    return bigip_model_text(object.observation, "customization-group", value);
+}
+/** description. */
+static inline bigip_got
+bigip_apm_resource_webssh_resource_get_description(bigip_apm_resource_webssh_resource object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** host. */
+static inline bigip_got
+bigip_apm_resource_webssh_resource_get_host(bigip_apm_resource_webssh_resource object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "host", value);
+}
+/** ip. Default: `any6`. */
+static inline bigip_got
+bigip_apm_resource_webssh_resource_get_ip(bigip_apm_resource_webssh_resource object,
+                                          const char **value) {
+    return bigip_model_text(object.observation, "ip", value);
+}
+/** location-specific. Default: `true`. */
+static inline bigip_got
+bigip_apm_resource_webssh_resource_get_location_specific(bigip_apm_resource_webssh_resource object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "location-specific", value);
+}
+/** port. Default: `0`. */
+static inline bigip_got
+bigip_apm_resource_webssh_resource_get_port(bigip_apm_resource_webssh_resource object,
+                                            int64_t *value) {
+    return bigip_model_integer(object.observation, "port", value);
+}
+/** pua-auth-name. */
+static inline bigip_got
+bigip_apm_resource_webssh_resource_get_pua_auth_name(bigip_apm_resource_webssh_resource object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "pua-auth-name", value);
+}
+/** publish-on-webtop. Default: `true`. */
+static inline bigip_got
+bigip_apm_resource_webssh_resource_get_publish_on_webtop(bigip_apm_resource_webssh_resource object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "publish-on-webtop", value);
 }
 
 // apm/resource/webtop
@@ -13478,6 +15218,12 @@ static inline bigip_got
 bigip_apm_resource_webtop_link_get_sandbox_file(bigip_apm_resource_webtop_link object,
                                                 const char **value) {
     return bigip_model_text(object.observation, "sandbox-file", value);
+}
+/** ephemeral-auth. Default: `false`. */
+static inline bigip_got
+bigip_apm_resource_webtop_link_get_ephemeral_auth(bigip_apm_resource_webtop_link object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "ephemeral-auth", value);
 }
 
 // apm/resource/webtop-section
@@ -13653,8 +15399,8 @@ bigip_apm_saml_artifact_resolution_service_get_want_artifact_resolution_rq_signe
 
 /** The kind `apm/saml/attribute-consuming-service`. */
 #define BIGIP_APM_SAML_ATTRIBUTE_CONSUMING_SERVICE_KIND "apm/saml/attribute-consuming-service"
-/** The access to `apm/saml/attribute-consuming-service`: `refer`. */
-#define BIGIP_APM_SAML_ATTRIBUTE_CONSUMING_SERVICE_ACCESS "refer"
+/** The access to `apm/saml/attribute-consuming-service`: `read`. */
+#define BIGIP_APM_SAML_ATTRIBUTE_CONSUMING_SERVICE_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/saml/attribute-consuming-service`. */
 static inline bool
 bigip_apm_saml_attribute_consuming_service_of(const bigip_observation *observation,
@@ -13662,14 +15408,44 @@ bigip_apm_saml_attribute_consuming_service_of(const bigip_observation *observati
     return bigip_model_of(observation, "apm/saml/attribute-consuming-service",
                           &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_apm_saml_attribute_consuming_service_get_app_service(
+    bigip_apm_saml_attribute_consuming_service object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** attributes. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_saml_attribute_consuming_service_get_attributes(
+    bigip_apm_saml_attribute_consuming_service object, const char *name,
+    bigip_apm_saml_attribute_consuming_service_attribute *part) {
+    return bigip_model_part(object.observation, "apm/saml/attribute-consuming-service/attributes",
+                            name, &part->observation);
+}
+/** The next part of `attributes` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_apm_saml_attribute_consuming_service_next_attributes(
+    bigip_apm_saml_attribute_consuming_service object, size_t *cursor, const char **name,
+    bigip_apm_saml_attribute_consuming_service_attribute *part) {
+    return bigip_model_next_part(object.observation,
+                                 "apm/saml/attribute-consuming-service/attributes", cursor, name,
+                                 &part->observation);
+}
+/** service-description. */
+static inline bigip_got bigip_apm_saml_attribute_consuming_service_get_service_description(
+    bigip_apm_saml_attribute_consuming_service object, const char **value) {
+    return bigip_model_text(object.observation, "service-description", value);
+}
+/** service-name. */
+static inline bigip_got bigip_apm_saml_attribute_consuming_service_get_service_name(
+    bigip_apm_saml_attribute_consuming_service object, const char **value) {
+    return bigip_model_text(object.observation, "service-name", value);
+}
 
 // apm/saml/attribute-consuming-service/attributes
 
 /** The kind `apm/saml/attribute-consuming-service/attributes`. */
 #define BIGIP_APM_SAML_ATTRIBUTE_CONSUMING_SERVICE_ATTRIBUTE_KIND                                  \
     "apm/saml/attribute-consuming-service/attributes"
-/** The access to `apm/saml/attribute-consuming-service/attributes`: `refer`. */
-#define BIGIP_APM_SAML_ATTRIBUTE_CONSUMING_SERVICE_ATTRIBUTE_ACCESS "refer"
+/** The access to `apm/saml/attribute-consuming-service/attributes`: `read`. */
+#define BIGIP_APM_SAML_ATTRIBUTE_CONSUMING_SERVICE_ATTRIBUTE_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `apm/saml/attribute-consuming-service/attributes`. */
 static inline bool bigip_apm_saml_attribute_consuming_service_attribute_of(
@@ -13677,6 +15453,31 @@ static inline bool bigip_apm_saml_attribute_consuming_service_attribute_of(
     bigip_apm_saml_attribute_consuming_service_attribute *object) {
     return bigip_model_of(observation, "apm/saml/attribute-consuming-service/attributes",
                           &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_saml_attribute_consuming_service_attribute_get_app_service(
+    bigip_apm_saml_attribute_consuming_service_attribute object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** attribute-name. */
+static inline bigip_got bigip_apm_saml_attribute_consuming_service_attribute_get_attribute_name(
+    bigip_apm_saml_attribute_consuming_service_attribute object, const char **value) {
+    return bigip_model_text(object.observation, "attribute-name", value);
+}
+/** friendly-name. */
+static inline bigip_got bigip_apm_saml_attribute_consuming_service_attribute_get_friendly_name(
+    bigip_apm_saml_attribute_consuming_service_attribute object, const char **value) {
+    return bigip_model_text(object.observation, "friendly-name", value);
+}
+/** is-required. */
+static inline bigip_got bigip_apm_saml_attribute_consuming_service_attribute_get_is_required(
+    bigip_apm_saml_attribute_consuming_service_attribute object, const char **value) {
+    return bigip_model_text(object.observation, "is-required", value);
+}
+/** name-format. */
+static inline bigip_got bigip_apm_saml_attribute_consuming_service_attribute_get_name_format(
+    bigip_apm_saml_attribute_consuming_service_attribute object, const char **value) {
+    return bigip_model_text(object.observation, "name-format", value);
 }
 
 // apm/saml/auth-context-class-list
@@ -13780,6 +15581,11 @@ static inline bigip_got bigip_apm_sso_basic_get_username_source(bigip_apm_sso_ba
                                                                 const char **value) {
     return bigip_model_text(object.observation, "username-source", value);
 }
+/** ephemeral-auth-auth-config. */
+static inline bigip_got
+bigip_apm_sso_basic_get_ephemeral_auth_auth_config(bigip_apm_sso_basic object, const char **value) {
+    return bigip_model_text(object.observation, "ephemeral-auth-auth-config", value);
+}
 
 // apm/sso/form-based
 
@@ -13874,6 +15680,18 @@ static inline bigip_got
 bigip_apm_sso_form_based_get_username_source(bigip_apm_sso_form_based object, const char **value) {
     return bigip_model_text(object.observation, "username-source", value);
 }
+/** ephemeral-auth-auth-config. */
+static inline bigip_got
+bigip_apm_sso_form_based_get_ephemeral_auth_auth_config(bigip_apm_sso_form_based object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "ephemeral-auth-auth-config", value);
+}
+/** external-access-management. */
+static inline bigip_got
+bigip_apm_sso_form_based_get_external_access_management(bigip_apm_sso_form_based object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "external-access-management", value);
+}
 
 // apm/sso/form-basedv2
 
@@ -13928,12 +15746,18 @@ static inline bigip_got bigip_apm_sso_form_basedv2_get_forms(bigip_apm_sso_form_
 
 /** The kind `apm/sso/form-basedv2/forms`. */
 #define BIGIP_APM_SSO_FORM_BASEDV2_FORM_KIND "apm/sso/form-basedv2/forms"
-/** The access to `apm/sso/form-basedv2/forms`: `refer`. */
-#define BIGIP_APM_SSO_FORM_BASEDV2_FORM_ACCESS "refer"
+/** The access to `apm/sso/form-basedv2/forms`: `read`. */
+#define BIGIP_APM_SSO_FORM_BASEDV2_FORM_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/sso/form-basedv2/forms`. */
 static inline bool bigip_apm_sso_form_basedv2_form_of(const bigip_observation *observation,
                                                       bigip_apm_sso_form_basedv2_form *object) {
     return bigip_model_of(observation, "apm/sso/form-basedv2/forms", &object->observation);
+}
+/** request-value. */
+static inline bigip_got
+bigip_apm_sso_form_basedv2_form_get_request_value(bigip_apm_sso_form_basedv2_form object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "request-value", value);
 }
 
 // apm/sso/kerberos
@@ -14016,6 +15840,11 @@ static inline bigip_got bigip_apm_sso_kerberos_get_user_realm_source(bigip_apm_s
 static inline bigip_got bigip_apm_sso_kerberos_get_username_source(bigip_apm_sso_kerberos object,
                                                                    const char **value) {
     return bigip_model_text(object.observation, "username-source", value);
+}
+/** upn-support. Default: `disabled`. */
+static inline bigip_got bigip_apm_sso_kerberos_get_upn_support(bigip_apm_sso_kerberos object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "upn-support", value);
 }
 
 // apm/sso/ntlmv1
@@ -14201,6 +16030,101 @@ static inline bigip_got
 bigip_apm_sso_oauth_bearer_get_tm_partition(bigip_apm_sso_oauth_bearer object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
+/** apm-log-config. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_apm_log_config(bigip_apm_sso_oauth_bearer object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "apm-log-config", value);
+}
+/** audience. */
+static inline bigip_got bigip_apm_sso_oauth_bearer_get_audience(bigip_apm_sso_oauth_bearer object,
+                                                                bigip_names *value) {
+    return bigip_model_links(object.observation, "audience", value);
+}
+/** enable-token-cache. Default: `true`. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_enable_token_cache(bigip_apm_sso_oauth_bearer object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "enable-token-cache", value);
+}
+/** ignore-expired-cert. Default: `false`. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_ignore_expired_cert(bigip_apm_sso_oauth_bearer object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "ignore-expired-cert", value);
+}
+/** issuer. */
+static inline bigip_got bigip_apm_sso_oauth_bearer_get_issuer(bigip_apm_sso_oauth_bearer object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "issuer", value);
+}
+/** jwt-access-token-lifetime. Default: `5`. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_jwt_access_token_lifetime(bigip_apm_sso_oauth_bearer object,
+                                                         int64_t *value) {
+    return bigip_model_integer(object.observation, "jwt-access-token-lifetime", value);
+}
+/** jwt-provider-list. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_jwt_provider_list(bigip_apm_sso_oauth_bearer object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "jwt-provider-list", value);
+}
+/** jwt-type. Default: `jws`. */
+static inline bigip_got bigip_apm_sso_oauth_bearer_get_jwt_type(bigip_apm_sso_oauth_bearer object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "jwt-type", value);
+}
+/** scope. */
+static inline bigip_got bigip_apm_sso_oauth_bearer_get_scope(bigip_apm_sso_oauth_bearer object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "scope", value);
+}
+/** send-token-always. Default: `true`. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_send_token_always(bigip_apm_sso_oauth_bearer object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "send-token-always", value);
+}
+/** send-token-on-400. Default: `false`. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_send_token_on_400(bigip_apm_sso_oauth_bearer object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "send-token-on-400", value);
+}
+/** send-token-on-401. Default: `false`. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_send_token_on_401(bigip_apm_sso_oauth_bearer object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "send-token-on-401", value);
+}
+/** send-token-on-403. Default: `false`. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_send_token_on_403(bigip_apm_sso_oauth_bearer object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "send-token-on-403", value);
+}
+/** signing-key. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_signing_key(bigip_apm_sso_oauth_bearer object, const char **value) {
+    return bigip_model_text(object.observation, "signing-key", value);
+}
+/** subject. */
+static inline bigip_got bigip_apm_sso_oauth_bearer_get_subject(bigip_apm_sso_oauth_bearer object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "subject", value);
+}
+/** token-source. Default: `passthrough`. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_token_source(bigip_apm_sso_oauth_bearer object, const char **value) {
+    return bigip_model_text(object.observation, "token-source", value);
+}
+/** token-validation-mode. Default: `external`. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_token_validation_mode(bigip_apm_sso_oauth_bearer object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "token-validation-mode", value);
+}
 
 // apm/sso/oauth-bearer/jwt-access-token-claims
 
@@ -14252,8 +16176,8 @@ static inline bigip_got bigip_apm_sso_saml_get_assertion_validity(bigip_apm_sso_
 }
 /** attributes. */
 static inline bigip_got bigip_apm_sso_saml_get_attributes(bigip_apm_sso_saml object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "attributes", value);
+                                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "attributes", value);
 }
 /** auth-context-class-list. */
 static inline bigip_got bigip_apm_sso_saml_get_auth_context_class_list(bigip_apm_sso_saml object,
@@ -14348,8 +16272,8 @@ static inline bigip_got bigip_apm_sso_saml_get_tm_partition(bigip_apm_sso_saml o
 }
 /** saml-profiles. Default: `web-browser-sso`. */
 static inline bigip_got bigip_apm_sso_saml_get_saml_profiles(bigip_apm_sso_saml object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "saml-profiles", value);
+                                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "saml-profiles", value);
 }
 /** sso-service-binding. Default: `http-post`. */
 static inline bigip_got bigip_apm_sso_saml_get_sso_service_binding(bigip_apm_sso_saml object,
@@ -14370,6 +16294,21 @@ static inline bigip_got bigip_apm_sso_saml_get_subject_value(bigip_apm_sso_saml 
 static inline bigip_got bigip_apm_sso_saml_get_sp_connectors(bigip_apm_sso_saml object,
                                                              bigip_names *value) {
     return bigip_model_links(object.observation, "sp-connectors", value);
+}
+/** idp-certificate-session-var. */
+static inline bigip_got
+bigip_apm_sso_saml_get_idp_certificate_session_var(bigip_apm_sso_saml object, const char **value) {
+    return bigip_model_text(object.observation, "idp-certificate-session-var", value);
+}
+/** idp-signkey-session-var. */
+static inline bigip_got bigip_apm_sso_saml_get_idp_signkey_session_var(bigip_apm_sso_saml object,
+                                                                       const char **value) {
+    return bigip_model_text(object.observation, "idp-signkey-session-var", value);
+}
+/** name-qualifier. */
+static inline bigip_got bigip_apm_sso_saml_get_name_qualifier(bigip_apm_sso_saml object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "name-qualifier", value);
 }
 
 // apm/sso/saml-resource
@@ -14430,12 +16369,68 @@ bigip_apm_sso_saml_resource_get_sso_config_saml(bigip_apm_sso_saml_resource obje
 
 /** The kind `apm/sso/saml-sp-automation`. */
 #define BIGIP_APM_SSO_SAML_SP_AUTOMATION_KIND "apm/sso/saml-sp-automation"
-/** The access to `apm/sso/saml-sp-automation`: `refer`. */
-#define BIGIP_APM_SSO_SAML_SP_AUTOMATION_ACCESS "refer"
+/** The access to `apm/sso/saml-sp-automation`: `read`. */
+#define BIGIP_APM_SSO_SAML_SP_AUTOMATION_ACCESS "read"
 /** True, and the object, if the observation has the kind `apm/sso/saml-sp-automation`. */
 static inline bool bigip_apm_sso_saml_sp_automation_of(const bigip_observation *observation,
                                                        bigip_apm_sso_saml_sp_automation *object) {
     return bigip_model_of(observation, "apm/sso/saml-sp-automation", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_sso_saml_sp_automation_get_app_service(bigip_apm_sso_saml_sp_automation object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_apm_sso_saml_sp_automation_get_description(bigip_apm_sso_saml_sp_automation object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** dns-resolver-name. */
+static inline bigip_got
+bigip_apm_sso_saml_sp_automation_get_dns_resolver_name(bigip_apm_sso_saml_sp_automation object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "dns-resolver-name", value);
+}
+/** frequency. Default: `60`. */
+static inline bigip_got
+bigip_apm_sso_saml_sp_automation_get_frequency(bigip_apm_sso_saml_sp_automation object,
+                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "frequency", value);
+}
+/** metadata-urls. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_sso_saml_sp_automation_get_metadata_urls(
+    bigip_apm_sso_saml_sp_automation object, const char *name,
+    bigip_apm_sso_saml_sp_automation_metadata_url *part) {
+    return bigip_model_part(object.observation, "apm/sso/saml-sp-automation/metadata-urls", name,
+                            &part->observation);
+}
+/** The next part of `metadata-urls` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_apm_sso_saml_sp_automation_next_metadata_urls(
+    bigip_apm_sso_saml_sp_automation object, size_t *cursor, const char **name,
+    bigip_apm_sso_saml_sp_automation_metadata_url *part) {
+    return bigip_model_next_part(object.observation, "apm/sso/saml-sp-automation/metadata-urls",
+                                 cursor, name, &part->observation);
+}
+/** serverssl-profile-name. */
+static inline bigip_got
+bigip_apm_sso_saml_sp_automation_get_serverssl_profile_name(bigip_apm_sso_saml_sp_automation object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "serverssl-profile-name", value);
+}
+/** sp-obj-name-tag. */
+static inline bigip_got
+bigip_apm_sso_saml_sp_automation_get_sp_obj_name_tag(bigip_apm_sso_saml_sp_automation object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "sp-obj-name-tag", value);
+}
+/** sso-config-saml. */
+static inline bigip_got
+bigip_apm_sso_saml_sp_automation_get_sso_config_saml(bigip_apm_sso_saml_sp_automation object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "sso-config-saml", value);
 }
 
 // apm/sso/saml-sp-automation/metadata-urls
@@ -14443,14 +16438,19 @@ static inline bool bigip_apm_sso_saml_sp_automation_of(const bigip_observation *
 /** The kind `apm/sso/saml-sp-automation/metadata-urls`. */
 #define BIGIP_APM_SSO_SAML_SP_AUTOMATION_METADATA_URL_KIND                                         \
     "apm/sso/saml-sp-automation/metadata-urls"
-/** The access to `apm/sso/saml-sp-automation/metadata-urls`: `refer`. */
-#define BIGIP_APM_SSO_SAML_SP_AUTOMATION_METADATA_URL_ACCESS "refer"
+/** The access to `apm/sso/saml-sp-automation/metadata-urls`: `read`. */
+#define BIGIP_APM_SSO_SAML_SP_AUTOMATION_METADATA_URL_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `apm/sso/saml-sp-automation/metadata-urls`. */
 static inline bool bigip_apm_sso_saml_sp_automation_metadata_url_of(
     const bigip_observation *observation, bigip_apm_sso_saml_sp_automation_metadata_url *object) {
     return bigip_model_of(observation, "apm/sso/saml-sp-automation/metadata-urls",
                           &object->observation);
+}
+/** url-value. */
+static inline bigip_got bigip_apm_sso_saml_sp_automation_metadata_url_get_url_value(
+    bigip_apm_sso_saml_sp_automation_metadata_url object, const char **value) {
+    return bigip_model_text(object.observation, "url-value", value);
 }
 
 // apm/sso/saml-sp-connector
@@ -14635,17 +16635,35 @@ bigip_apm_sso_saml_sp_connector_get_want_response_signed(bigip_apm_sso_saml_sp_c
                                                          const char **value) {
     return bigip_model_text(object.observation, "want-response-signed", value);
 }
+/** automation-object. */
+static inline bigip_got
+bigip_apm_sso_saml_sp_connector_get_automation_object(bigip_apm_sso_saml_sp_connector object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "automation-object", value);
+}
+/** multi-domain-location. */
+static inline bigip_got
+bigip_apm_sso_saml_sp_connector_get_multi_domain_location(bigip_apm_sso_saml_sp_connector object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "multi-domain-location", value);
+}
 /** single-logout-uri-path. */
 static inline bigip_got
 bigip_apm_sso_saml_sp_connector_get_single_logout_uri_path(bigip_apm_sso_saml_sp_connector object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "single-logout-uri-path", value);
 }
-/** sp-location. */
+/** sp-location. Default: `external`. */
 static inline bigip_got
 bigip_apm_sso_saml_sp_connector_get_sp_location(bigip_apm_sso_saml_sp_connector object,
                                                 const char **value) {
     return bigip_model_text(object.observation, "sp-location", value);
+}
+/** sp-name-qualifier. */
+static inline bigip_got
+bigip_apm_sso_saml_sp_connector_get_sp_name_qualifier(bigip_apm_sso_saml_sp_connector object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "sp-name-qualifier", value);
 }
 
 // apm/swg-content-type
@@ -14743,8 +16761,8 @@ static inline bool bigip_apm_url_filter_of(const bigip_observation *observation,
 }
 /** allowed-categories. */
 static inline bigip_got bigip_apm_url_filter_get_allowed_categories(bigip_apm_url_filter object,
-                                                                    const char **value) {
-    return bigip_model_text(object.observation, "allowed-categories", value);
+                                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "allowed-categories", value);
 }
 /** app-service. */
 static inline bigip_got bigip_apm_url_filter_get_app_service(bigip_apm_url_filter object,
@@ -14753,13 +16771,13 @@ static inline bigip_got bigip_apm_url_filter_get_app_service(bigip_apm_url_filte
 }
 /** blocked-categories. */
 static inline bigip_got bigip_apm_url_filter_get_blocked_categories(bigip_apm_url_filter object,
-                                                                    const char **value) {
-    return bigip_model_text(object.observation, "blocked-categories", value);
+                                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "blocked-categories", value);
 }
 /** confirmed-categories. */
 static inline bigip_got bigip_apm_url_filter_get_confirmed_categories(bigip_apm_url_filter object,
-                                                                      const char **value) {
-    return bigip_model_text(object.observation, "confirmed-categories", value);
+                                                                      bigip_names *value) {
+    return bigip_model_links(object.observation, "confirmed-categories", value);
 }
 /** description. */
 static inline bigip_got bigip_apm_url_filter_get_description(bigip_apm_url_filter object,

@@ -10,18 +10,21 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * apm/resource/sandbox/files.
  *
- * <p>Kind <code>apm/resource/sandbox/files</code>. Access: refer.
+ * <p>Kind <code>apm/resource/sandbox/files</code>. Access: read.
  */
 public final class ResourceSandboxFile extends TypedObject implements Named<ResourceSandboxFile> {
     /** The kind. */
     public static final String KIND = "apm/resource/sandbox/files";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +35,83 @@ public final class ResourceSandboxFile extends TypedObject implements Named<Reso
      */
     public ResourceSandboxFile(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * content-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> contentType() {
+        return readText("content-type");
+    }
+
+    /**
+     * file-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FileType> fileType() {
+        return readWord("file-type", FileType.values());
+    }
+
+    /**
+     * filename.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filename() {
+        return readText("filename");
+    }
+
+    /**
+     * folder.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> folder() {
+        return readText("folder");
+    }
+
+    /**
+     * local-path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> localPath() {
+        return readText("local-path");
+    }
+
+    /** The words of <code>file-type</code>. */
+    public enum FileType implements Word {
+        /** <code>citrix-bundle</code>. */
+        CITRIX_BUNDLE("citrix-bundle"),
+        /** <code>customization</code>. */
+        CUSTOMIZATION("customization"),
+        /** <code>unknown</code>. */
+        UNKNOWN("unknown"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FileType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

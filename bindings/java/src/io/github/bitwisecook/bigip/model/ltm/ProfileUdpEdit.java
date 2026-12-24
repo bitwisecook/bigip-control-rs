@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 
 /**
  * The changes to one <code>ltm/profile/udp</code> in a transaction. A setter sets a field, and a
@@ -44,8 +45,8 @@ public final class ProfileUdpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setAllowNoPayload(String value) {
-        change("allow-no-payload", value);
+    public ProfileUdpEdit setAllowNoPayload(boolean value) {
+        change("allow-no-payload", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -65,7 +66,8 @@ public final class ProfileUdpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setAppService(String value) {
+    public ProfileUdpEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -128,8 +130,8 @@ public final class ProfileUdpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setDatagramLoadBalancing(String value) {
-        change("datagram-load-balancing", value);
+    public ProfileUdpEdit setDatagramLoadBalancing(boolean value) {
+        change("datagram-load-balancing", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -191,7 +193,7 @@ public final class ProfileUdpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setIdleTimeout(String value) {
+    public ProfileUdpEdit setIdleTimeout(NumberOrWord value) {
         change("idle-timeout", value);
         return this;
     }
@@ -207,12 +209,23 @@ public final class ProfileUdpEdit extends Edit {
     }
 
     /**
+     * Sets: idle-timeout. Default: <code>60</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileUdpEdit setIdleTimeout(long value) {
+        change("idle-timeout", value);
+        return this;
+    }
+
+    /**
      * Sets: ip-df-mode. Default: <code>pmtu</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setIpDfMode(String value) {
+    public ProfileUdpEdit setIpDfMode(ProfileUdp.IpDfMode value) {
         change("ip-df-mode", value);
         return this;
     }
@@ -233,7 +246,7 @@ public final class ProfileUdpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setIpTosToClient(String value) {
+    public ProfileUdpEdit setIpTosToClient(NumberOrWord value) {
         change("ip-tos-to-client", value);
         return this;
     }
@@ -249,12 +262,23 @@ public final class ProfileUdpEdit extends Edit {
     }
 
     /**
+     * Sets: ip-tos-to-client. Default: <code>0</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileUdpEdit setIpTosToClient(long value) {
+        change("ip-tos-to-client", value);
+        return this;
+    }
+
+    /**
      * Sets: ip-ttl-mode. Default: <code>proxy</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setIpTtlMode(String value) {
+    public ProfileUdpEdit setIpTtlMode(ProfileUdp.IpTtlMode value) {
         change("ip-ttl-mode", value);
         return this;
     }
@@ -317,7 +341,7 @@ public final class ProfileUdpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setLinkQosToClient(String value) {
+    public ProfileUdpEdit setLinkQosToClient(NumberOrWord value) {
         change("link-qos-to-client", value);
         return this;
     }
@@ -333,13 +357,24 @@ public final class ProfileUdpEdit extends Edit {
     }
 
     /**
+     * Sets: link-qos-to-client. Default: <code>0</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileUdpEdit setLinkQosToClient(long value) {
+        change("link-qos-to-client", value);
+        return this;
+    }
+
+    /**
      * Sets: no-checksum. Default: <code>disabled</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setNoChecksum(String value) {
-        change("no-checksum", value);
+    public ProfileUdpEdit setNoChecksum(boolean value) {
+        change("no-checksum", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -359,7 +394,8 @@ public final class ProfileUdpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setTmPartition(String value) {
+    public ProfileUdpEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -380,8 +416,8 @@ public final class ProfileUdpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileUdpEdit setProxyMss(String value) {
-        change("proxy-mss", value);
+    public ProfileUdpEdit setProxyMss(boolean value) {
+        change("proxy-mss", value ? "enabled" : "disabled");
         return this;
     }
 

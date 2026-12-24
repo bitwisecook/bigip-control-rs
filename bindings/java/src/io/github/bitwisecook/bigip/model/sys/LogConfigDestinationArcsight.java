@@ -8,6 +8,8 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -40,12 +42,23 @@ public final class LogConfigDestinationArcsight extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationService>> appServiceLink() {
+        return readLink("app-service", ApplicationService.class);
     }
 
     /**
@@ -62,11 +75,22 @@ public final class LogConfigDestinationArcsight extends TypedObject
     /**
      * forward-to.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> forwardTo() {
-        return readText("forward-to");
+    public Optional<BigipObject> forwardTo() {
+        return forwardToLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #forwardTo}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> forwardToLink() {
+        return readLink("forward-to", BigipObject.class);
     }
 }

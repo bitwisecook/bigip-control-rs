@@ -8,10 +8,13 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/sso/oauth-bearer.
@@ -39,12 +42,25 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -54,8 +70,8 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
@@ -72,22 +88,231 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
     /**
      * oauth-server.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> oauthServer() {
-        return readText("oauth-server");
+    public Optional<AaaOauthServer> oauthServer() {
+        return oauthServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #oauthServer}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaOauthServer>> oauthServerLink() {
+        return readLink("oauth-server", AaaOauthServer.class);
     }
 
     /**
      * tm-partition.
      *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
+    }
+
+    /**
+     * apm-log-config.
+     *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<String> apmLogConfig() {
+        return readText("apm-log-config");
+    }
+
+    /**
+     * audience.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> audience() {
+        return readList("audience", text -> text);
+    }
+
+    /**
+     * enable-token-cache. Default: <code>true</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> enableTokenCache() {
+        return readText("enable-token-cache");
+    }
+
+    /**
+     * ignore-expired-cert. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ignoreExpiredCert() {
+        return readText("ignore-expired-cert");
+    }
+
+    /**
+     * issuer.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> issuer() {
+        return readText("issuer");
+    }
+
+    /**
+     * jwt-access-token-lifetime. Default: <code>5</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong jwtAccessTokenLifetime() {
+        return readInteger("jwt-access-token-lifetime");
+    }
+
+    /**
+     * jwt-provider-list.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> jwtProviderList() {
+        return readText("jwt-provider-list");
+    }
+
+    /**
+     * jwt-type. Default: <code>jws</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> jwtType() {
+        return readText("jwt-type");
+    }
+
+    /**
+     * scope.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> scope() {
+        return readText("scope");
+    }
+
+    /**
+     * send-token-always. Default: <code>true</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sendTokenAlways() {
+        return readText("send-token-always");
+    }
+
+    /**
+     * send-token-on-400. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sendTokenOn400() {
+        return readText("send-token-on-400");
+    }
+
+    /**
+     * send-token-on-401. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sendTokenOn401() {
+        return readText("send-token-on-401");
+    }
+
+    /**
+     * send-token-on-403. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sendTokenOn403() {
+        return readText("send-token-on-403");
+    }
+
+    /**
+     * signing-key.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> signingKey() {
+        return readText("signing-key");
+    }
+
+    /**
+     * subject.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> subject() {
+        return readText("subject");
+    }
+
+    /**
+     * token-source. Default: <code>passthrough</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tokenSource() {
+        return readText("token-source");
+    }
+
+    /**
+     * token-validation-mode. Default: <code>external</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tokenValidationMode() {
+        return readText("token-validation-mode");
     }
 }

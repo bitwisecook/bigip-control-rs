@@ -20,7 +20,19 @@ export const {
   SharedSettingsApiStatusLogResourceProperty,
 } = define([
   ["Mgmt", "mgmt", "refer", []],
-  ["SharedSettingsApiStatusAvailability", "mgmt/shared/settings/api-status/availability", "refer", []],
-  ["SharedSettingsApiStatusLogResource", "mgmt/shared/settings/api-status/log/resource", "refer", []],
-  ["SharedSettingsApiStatusLogResourceProperty", "mgmt/shared/settings/api-status/log/resource-property", "refer", []],
+  ["SharedSettingsApiStatusAvailability", "mgmt/shared/settings/api-status/availability", "read", [
+    ["deprecatedapiallowed", "deprecatedapiallowed", "text", { switch: ["true", "false"] }],
+    ["earlyaccessapiallowed", "earlyaccessapiallowed", "text", { switch: ["true", "false"] }],
+    ["testonlyapiallowed", "testonlyapiallowed", "text", { switch: ["true", "false"] }],
+  ]],
+  ["SharedSettingsApiStatusLogResource", "mgmt/shared/settings/api-status/log/resource", "read", [
+    ["deprecatedapiallowed", "deprecatedapiallowed", "text", { switch: ["true", "false"] }],
+    ["earlyaccessapiallowed", "earlyaccessapiallowed", "text", { switch: ["true", "false"] }],
+    ["testonlyapiallowed", "testonlyapiallowed", "text", { switch: ["true", "false"] }],
+  ]],
+  ["SharedSettingsApiStatusLogResourceProperty", "mgmt/shared/settings/api-status/log/resource-property", "read", [
+    ["deprecatedapiallowed", "deprecatedapiallowed", "text", { switch: ["true", "false"] }],
+    ["earlyaccessapiallowed", "earlyaccessapiallowed", "text", { switch: ["true", "false"] }],
+    ["testonlyapiallowed", "testonlyapiallowed", "text", { switch: ["true", "false"] }],
+  ]],
 ]);

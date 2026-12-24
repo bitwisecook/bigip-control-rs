@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -54,8 +55,8 @@ public final class Source extends TypedObject implements Named<Source> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fallback() {
-        return readText("fallback");
+    public Optional<Boolean> fallback() {
+        return readFlag("fallback");
     }
 
     /**
@@ -65,7 +66,38 @@ public final class Source extends TypedObject implements Named<Source> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<Type> type() {
+        return readWord("type", Type.values());
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>active-directory</code>. */
+        ACTIVE_DIRECTORY("active-directory"),
+        /** <code>ldap</code>. */
+        LDAP("ldap"),
+        /** <code>local</code>. */
+        LOCAL("local"),
+        /** <code>radius</code>. */
+        RADIUS("radius"),
+        /** <code>tacacs</code>. */
+        TACACS("tacacs"),
+        /** <code>cert-ldap</code>. */
+        CERT_LDAP("cert-ldap"),
+        /** <code>apm-auth</code>. */
+        APM_AUTH("apm-auth"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

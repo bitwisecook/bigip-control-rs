@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.auth;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -62,12 +65,23 @@ public final class User extends TypedObject implements Named<User> {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Partition>> tmPartitionLink() {
+        return readLink("tm-partition", Partition.class);
     }
 
     /**
@@ -99,12 +113,12 @@ public final class User extends TypedObject implements Named<User> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> shell() {
-        return readText("shell");
+    public Optional<ValueOrText<Shell>> shell() {
+        return readOpenWord("shell", Shell.values());
     }
 
     /**
-     * session-limit.
+     * session-limit. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -112,5 +126,38 @@ public final class User extends TypedObject implements Named<User> {
      */
     public OptionalLong sessionLimit() {
         return readInteger("session-limit");
+    }
+
+    /**
+     * where.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> where() {
+        return readText("where");
+    }
+
+    /** The words of <code>shell</code>. */
+    public enum Shell implements Word {
+        /** <code>bash</code>. */
+        BASH("bash"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>tmsh</code>. */
+        TMSH("tmsh"),
+        ;
+
+        private final String text;
+
+        Shell(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

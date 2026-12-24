@@ -9,9 +9,13 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -40,12 +44,25 @@ public final class TrustDomain extends TypedObject implements Named<TrustDomain>
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -95,12 +112,12 @@ public final class TrustDomain extends TypedObject implements Named<TrustDomain>
     /**
      * ca-devices.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of each link, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> caDevices() {
-        return readText("ca-devices");
+    public Links<DeviceObject> caDevices() {
+        return readLinks("ca-devices", null, DeviceObject.class);
     }
 
     /**
@@ -172,23 +189,34 @@ public final class TrustDomain extends TypedObject implements Named<TrustDomain>
     /**
      * non-ca-devices.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of each link, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> nonCaDevices() {
-        return readText("non-ca-devices");
+    public Links<DeviceObject> nonCaDevices() {
+        return readLinks("non-ca-devices", null, DeviceObject.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -253,8 +281,8 @@ public final class TrustDomain extends TypedObject implements Named<TrustDomain>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> status() {
-        return readText("status");
+    public Optional<ValueOrText<Status>> status() {
+        return readOpenWord("status", Status.values());
     }
 
     /**
@@ -288,5 +316,36 @@ public final class TrustDomain extends TypedObject implements Named<TrustDomain>
      */
     public Optional<String> username() {
         return readText("username");
+    }
+
+    /**
+     * delete.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> delete() {
+        return readList("delete", text -> text);
+    }
+
+    /** The words of <code>status</code>. */
+    public enum Status implements Word {
+        /** <code>initialized</code>. */
+        INITIALIZED("initialized"),
+        /** <code>not-set</code>. */
+        NOT_SET("not-set"),
+        ;
+
+        private final String text;
+
+        Status(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

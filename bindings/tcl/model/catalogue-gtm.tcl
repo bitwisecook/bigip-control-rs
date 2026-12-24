@@ -15,24 +15,24 @@
     Datacenter {
         kind gtm/datacenter access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             contact {contact text 1 clear_contact {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
             location {location text 1 clear_location {} {}}
             prober_fallback {prober-fallback text 1 clear_prober_fallback {} {}}
-            prober_pool {prober-pool text 1 clear_prober_pool {} {}}
+            prober_pool {prober-pool link 1 clear_prober_pool {} {}}
             prober_preference {prober-preference text 1 clear_prober_preference {} {}}
         }
     }
     DistributedApp {
         kind gtm/distributed-app access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             dependency_level {dependency-level text 1 clear_dependency_level {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             persist_cidr_ipv4 {persist-cidr-ipv4 integer 1 clear_persist_cidr_ipv4 {} {}}
             persist_cidr_ipv6 {persist-cidr-ipv6 integer 1 clear_persist_cidr_ipv6 {} {}}
             persistence {persistence text 1 clear_persistence {} {}}
@@ -53,7 +53,7 @@
             heartbeat_interval {heartbeat-interval integer 1 clear_heartbeat_interval {} {}}
             monitor_disabled_objects {monitor-disabled-objects text 1 clear_monitor_disabled_objects {} {}}
             nethsm_timeout {nethsm-timeout integer 1 clear_nethsm_timeout {} {}}
-            peer_leader {peer-leader text 1 clear_peer_leader {} {}}
+            peer_leader {peer-leader link 1 clear_peer_leader {} {}}
             send_wildcard_rrs {send-wildcard-rrs text 1 clear_send_wildcard_rrs {} {}}
             static_persist_cidr_ipv4 {static-persist-cidr-ipv4 integer 1 clear_static_persist_cidr_ipv4 {} {}}
             static_persist_cidr_ipv6 {static-persist-cidr-ipv6 integer 1 clear_static_persist_cidr_ipv6 {} {}}
@@ -64,6 +64,20 @@
             synchronize_zone_files {synchronize-zone-files text 1 clear_synchronize_zone_files {} {}}
             synchronize_zone_files_timeout {synchronize-zone-files-timeout integer 1 clear_synchronize_zone_files_timeout {} {}}
             virtuals_depend_on_server_state {virtuals-depend-on-server-state text 1 clear_virtuals_depend_on_server_state {} {}}
+            allow_nxdomain_override {allow-nxdomain-override text 1 clear_allow_nxdomain_override {} {}}
+            ignore_ltm_rate_limit_modes {ignore-ltm-rate-limit-modes list 1 clear_ignore_ltm_rate_limit_modes {} {}}
+            iquery_cipher_list {iquery-cipher-list text 1 clear_iquery_cipher_list {} {}}
+            iquery_crl_validation_depth {iquery-crl-validation-depth text 1 clear_iquery_crl_validation_depth {} {}}
+            iquery_minimum_tls_version {iquery-minimum-tls-version text 1 clear_iquery_minimum_tls_version {} {}}
+            iquery_reverify_on_crl_becoming_active {iquery-reverify-on-crl-becoming-active text 1 clear_iquery_reverify_on_crl_becoming_active {} {}}
+            iquery_reverify_on_crl_expiring {iquery-reverify-on-crl-expiring text 1 clear_iquery_reverify_on_crl_expiring {} {}}
+            iquery_reverify_on_crl_file_update {iquery-reverify-on-crl-file-update text 1 clear_iquery_reverify_on_crl_file_update {} {}}
+            iquery_use_expired_crls {iquery-use-expired-crls text 1 clear_iquery_use_expired_crls {} {}}
+            iquery_use_not_yet_active_crls {iquery-use-not-yet-active-crls text 1 clear_iquery_use_not_yet_active_crls {} {}}
+            iquery_use_revoked_certs {iquery-use-revoked-certs text 1 clear_iquery_use_revoked_certs {} {}}
+            nsec3_types_bitmap_strict {nsec3-types-bitmap-strict text 1 clear_nsec3_types_bitmap_strict {} {}}
+            topology_allow_zero_scores {topology-allow-zero-scores text 1 clear_topology_allow_zero_scores {} {}}
+            wideip_zone_nameserver {wideip-zone-nameserver text 1 clear_wideip_zone_nameserver {} {}}
         }
     }
     GlobalSettingsLoadBalancing {
@@ -86,6 +100,7 @@
             topology_allow_zero_scores {topology-allow-zero-scores text 1 clear_topology_allow_zero_scores {} {}}
             topology_longest_match {topology-longest-match text 1 clear_topology_longest_match {} {}}
             verify_vs_availability {verify-vs-availability text 1 clear_verify_vs_availability {} {}}
+            topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet text 1 clear_topology_prefer_edns0_client_subnet {} {}}
         }
     }
     GlobalSettingsMetrics {
@@ -101,7 +116,7 @@
             ldns_update_interval {ldns-update-interval integer 1 clear_ldns_update_interval {} {}}
             max_synchronous_monitor_requests {max-synchronous-monitor-requests integer 1 clear_max_synchronous_monitor_requests {} {}}
             metrics_caching {metrics-caching integer 1 clear_metrics_caching {} {}}
-            metrics_collection_protocols {metrics-collection-protocols text 1 clear_metrics_collection_protocols {} {}}
+            metrics_collection_protocols {metrics-collection-protocols list 1 clear_metrics_collection_protocols {} {}}
             path_ttl {path-ttl integer 1 clear_path_ttl {} {}}
             paths_retry {paths-retry integer 1 clear_paths_retry {} {}}
         }
@@ -109,7 +124,7 @@
     GlobalSettingsMetricsExclusions {
         kind gtm/global-settings/metrics-exclusions access read
         fields {
-            addresses {addresses text 1 clear_addresses {} {}}
+            addresses {addresses list 1 clear_addresses {} {}}
         }
     }
     Iquery {
@@ -125,9 +140,9 @@
     LinkObject {
         kind gtm/link access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cost_segments {cost-segments text 1 clear_cost_segments {} {}}
-            datacenter {datacenter text 1 clear_datacenter {} {}}
+            datacenter {datacenter link 1 clear_datacenter {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             duplex_billing {duplex-billing text 1 clear_duplex_billing {} {}}
@@ -139,29 +154,31 @@
             limit_max_total_bps {limit-max-total-bps integer 1 clear_limit_max_total_bps {} {}}
             limit_max_total_bps_status {limit-max-total-bps-status text 1 clear_limit_max_total_bps_status {} {}}
             link_ratio {link-ratio integer 1 clear_link_ratio {} {}}
-            monitor {monitor text 1 clear_monitor {} {}}
+            monitor {monitor monitors 1 clear_monitor {} {}}
             prepaid_segment {prepaid-segment integer 1 clear_prepaid_segment {} {}}
             service_provider {service-provider text 1 clear_service_provider {} {}}
-            uplink_address {uplink-address text 1 clear_uplink_address {} {}}
+            uplink_address {uplink-address address 1 clear_uplink_address {} {}}
             weighting {weighting text 1 clear_weighting {} {}}
+            min {min integer 1 clear_min {} {}}
+            of {of list 1 clear_of {} {}}
         }
     }
     Listener {
         kind gtm/listener access read
         fields {
-            address {address text 1 clear_address {} {}}
+            address {address address 1 clear_address {} {}}
             advertise {advertise text 1 clear_advertise {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auto_lasthop {auto-lasthop text 1 clear_auto_lasthop {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
-            fallback_persistence {fallback-persistence text 1 clear_fallback_persistence {} {}}
+            fallback_persistence {fallback-persistence link 1 clear_fallback_persistence {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
-            last_hop_pool {last-hop-pool text 1 clear_last_hop_pool {} {}}
-            mask {mask text 1 clear_mask {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            last_hop_pool {last-hop-pool link 1 clear_last_hop_pool {} {}}
+            mask {mask address 1 clear_mask {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            pool {pool link 1 clear_pool {} {}}
             port {port integer 1 clear_port {} {}}
             source_port {source-port text 1 clear_source_port {} {}}
             translate_address {translate-address text 1 clear_translate_address {} {}}
@@ -174,23 +191,59 @@
         }
     }
     ListenerDohProxy {
-        kind gtm/listener-doh-proxy access refer
+        kind gtm/listener-doh-proxy access read
         fields {
+            address {address address 1 clear_address {} {}}
+            advertise {advertise text 1 clear_advertise {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            auto_lasthop {auto-lasthop text 1 clear_auto_lasthop {} {}}
+            description {description text 1 clear_description {} {}}
+            fallback_persistence {fallback-persistence link 1 clear_fallback_persistence {} {}}
+            last_hop_pool {last-hop-pool link 1 clear_last_hop_pool {} {}}
+            mask {mask address 1 clear_mask {} {}}
+            persist {persist links 1 clear_persist {} {}}
+            pool {pool link 1 clear_pool {} {}}
+            port {port text 1 clear_port {} {}}
+            profiles {profiles parts 1 clear_profiles ::bigip::model::gtm::ListenerDohProxyProfile {}}
+            rules {rules links 1 clear_rules {} {}}
+            source_port {source-port text 1 clear_source_port {} {}}
+            translate_address {translate-address text 1 clear_translate_address {} {}}
+            translate_port {translate-port text 1 clear_translate_port {} {}}
+            vlans {vlans links 1 clear_vlans {} {}}
         }
     }
     ListenerDohProxyProfile {
-        kind gtm/listener-doh-proxy/profiles access refer
+        kind gtm/listener-doh-proxy/profiles access read
         fields {
+            context {context text 1 clear_context {} {}}
         }
     }
     ListenerDohServer {
-        kind gtm/listener-doh-server access refer
+        kind gtm/listener-doh-server access read
         fields {
+            address {address address 1 clear_address {} {}}
+            advertise {advertise text 1 clear_advertise {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            auto_lasthop {auto-lasthop text 1 clear_auto_lasthop {} {}}
+            description {description text 1 clear_description {} {}}
+            fallback_persistence {fallback-persistence link 1 clear_fallback_persistence {} {}}
+            last_hop_pool {last-hop-pool link 1 clear_last_hop_pool {} {}}
+            mask {mask address 1 clear_mask {} {}}
+            persist {persist links 1 clear_persist {} {}}
+            pool {pool link 1 clear_pool {} {}}
+            port {port text 1 clear_port {} {}}
+            profiles {profiles parts 1 clear_profiles ::bigip::model::gtm::ListenerDohServerProfile {}}
+            rules {rules links 1 clear_rules {} {}}
+            source_port {source-port text 1 clear_source_port {} {}}
+            translate_address {translate-address text 1 clear_translate_address {} {}}
+            translate_port {translate-port text 1 clear_translate_port {} {}}
+            vlans {vlans links 1 clear_vlans {} {}}
         }
     }
     ListenerDohServerProfile {
-        kind gtm/listener-doh-server/profiles access refer
+        kind gtm/listener-doh-server/profiles access read
         fields {
+            context {context text 1 clear_context {} {}}
         }
     }
     ListenerProfile {
@@ -203,42 +256,42 @@
         kind gtm/monitor/bigip access read
         fields {
             aggregate_dynamic_ratios {aggregate-dynamic-ratios text 1 clear_aggregate_dynamic_ratios {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
         }
     }
     MonitorBigipLink {
         kind gtm/monitor/bigip-link access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
         }
     }
     MonitorExternal {
         kind gtm/monitor/external access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             args {args text 1 clear_args {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
-            run {run text 1 clear_run {} {}}
+            run {run link 1 clear_run {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
             user_defined {user-defined text 1 clear_user_defined {} {}}
         }
@@ -246,16 +299,16 @@
     MonitorFirepass {
         kind gtm/monitor/firepass access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cipherlist {cipherlist text 1 clear_cipherlist {} {}}
             concurrency_limit {concurrency-limit integer 1 clear_concurrency_limit {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
             max_load_average {max-load-average text 1 clear_max_load_average {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
@@ -265,16 +318,16 @@
     MonitorFtp {
         kind gtm/monitor/ftp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             filename {filename text 1 clear_filename {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
             mode {mode text 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
@@ -284,13 +337,13 @@
     MonitorGatewayIcmp {
         kind gtm/monitor/gateway-icmp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_attempts {probe-attempts integer 1 clear_probe_attempts {} {}}
             probe_interval {probe-interval integer 1 clear_probe_interval {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
@@ -301,13 +354,13 @@
     MonitorGtp {
         kind gtm/monitor/gtp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_attempts {probe-attempts integer 1 clear_probe_attempts {} {}}
             probe_interval {probe-interval integer 1 clear_probe_interval {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
@@ -318,13 +371,13 @@
     MonitorHttp {
         kind gtm/monitor/http access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             recv {recv text 1 clear_recv {} {}}
@@ -333,22 +386,23 @@
             timeout {timeout integer 1 clear_timeout {} {}}
             transparent {transparent text 1 clear_transparent {} {}}
             username {username text 1 clear_username {} {}}
+            recv_status_code {recv-status-code text 1 clear_recv_status_code {} {}}
         }
     }
     MonitorHttps {
         kind gtm/monitor/https access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            cert {cert text 1 clear_cert {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            cert {cert link 1 clear_cert {} {}}
             cipherlist {cipherlist text 1 clear_cipherlist {} {}}
             compatibility {compatibility text 1 clear_compatibility {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            key_value {key text 1 clear_key {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            key_value {key link 1 clear_key {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             recv {recv text 1 clear_recv {} {}}
@@ -357,41 +411,44 @@
             timeout {timeout integer 1 clear_timeout {} {}}
             transparent {transparent text 1 clear_transparent {} {}}
             username {username text 1 clear_username {} {}}
+            recv_status_code {recv-status-code text 1 clear_recv_status_code {} {}}
+            sni_server_name {sni-server-name text 1 clear_sni_server_name {} {}}
         }
     }
     MonitorImap {
         kind gtm/monitor/imap access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             folder {folder text 1 clear_folder {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
             username {username text 1 clear_username {} {}}
+            transparent {transparent text 1 clear_transparent {} {}}
         }
     }
     MonitorLdap {
         kind gtm/monitor/ldap access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             base {base text 1 clear_base {} {}}
             chase_referrals {chase-referrals text 1 clear_chase_referrals {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             filter {filter text 1 clear_filter {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
             mandatory_attributes {mandatory-attributes text 1 clear_mandatory_attributes {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             security {security text 1 clear_security {} {}}
@@ -402,16 +459,16 @@
     MonitorMssql {
         kind gtm/monitor/mssql access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             count {count text 1 clear_count {} {}}
             database {database text 1 clear_database {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             recv {recv text 1 clear_recv {} {}}
@@ -425,16 +482,16 @@
     MonitorMysql {
         kind gtm/monitor/mysql access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             count {count text 1 clear_count {} {}}
             database {database text 1 clear_database {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             recv {recv text 1 clear_recv {} {}}
@@ -448,15 +505,15 @@
     MonitorNntp {
         kind gtm/monitor/nntp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
             newsgroup {newsgroup text 1 clear_newsgroup {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
@@ -466,12 +523,12 @@
     MonitorNone {
         kind gtm/monitor/none access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             time_until_up {time-until-up integer 1 clear_time_until_up {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
@@ -481,16 +538,16 @@
     MonitorOracle {
         kind gtm/monitor/oracle access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             count {count text 1 clear_count {} {}}
             database {database text 1 clear_database {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             recv {recv text 1 clear_recv {} {}}
@@ -504,14 +561,14 @@
     MonitorPop3 {
         kind gtm/monitor/pop3 access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
@@ -521,16 +578,16 @@
     MonitorPostgresql {
         kind gtm/monitor/postgresql access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             count {count text 1 clear_count {} {}}
             database {database text 1 clear_database {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             recv {recv text 1 clear_recv {} {}}
@@ -544,15 +601,15 @@
     MonitorRadius {
         kind gtm/monitor/radius access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            nas_ip_address {nas-ip-address text 1 clear_nas_ip_address {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            nas_ip_address {nas-ip-address address 1 clear_nas_ip_address {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             secret {secret text 1 clear_secret {} {}}
@@ -563,35 +620,38 @@
     MonitorRadiusAccounting {
         kind gtm/monitor/radius-accounting access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            nas_ip_address {nas-ip-address text 1 clear_nas_ip_address {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            nas_ip_address {nas-ip-address address 1 clear_nas_ip_address {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             secret {secret text 1 clear_secret {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
             username {username text 1 clear_username {} {}}
+            check_until_up {check-until-up text 1 clear_check_until_up {} {}}
+            manual_resume {manual-resume text 1 clear_manual_resume {} {}}
+            time_until_up {time-until-up integer 1 clear_time_until_up {} {}}
         }
     }
     MonitorRealServer {
         kind gtm/monitor/real-server access read
         fields {
             agent {agent text 1 clear_agent {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             tm_command {tm-command text 1 clear_tm_command {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
             method {method text 1 clear_method {} {}}
             metrics {metrics text 1 clear_metrics {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
         }
@@ -599,15 +659,15 @@
     MonitorScripted {
         kind gtm/monitor/scripted access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             filename {filename text 1 clear_filename {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
         }
@@ -615,12 +675,12 @@
     MonitorSip {
         kind gtm/monitor/sip access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            cert {cert text 1 clear_cert {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            cert {cert link 1 clear_cert {} {}}
             cipherlist {cipherlist text 1 clear_cipherlist {} {}}
             compatibility {compatibility text 1 clear_compatibility {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             filter {filter text 1 clear_filter {} {}}
@@ -628,26 +688,27 @@
             headers {headers text 1 clear_headers {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            key_value {key text 1 clear_key {} {}}
+            key_value {key link 1 clear_key {} {}}
             mode {mode text 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             request {request text 1 clear_request {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
+            username {username text 1 clear_username {} {}}
         }
     }
     MonitorSmtp {
         kind gtm/monitor/smtp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             domain {domain text 1 clear_domain {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
         }
@@ -655,47 +716,49 @@
     MonitorSnmp {
         kind gtm/monitor/snmp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             community {community text 1 clear_community {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             port {port integer 1 clear_port {} {}}
             probe_attempts {probe-attempts integer 1 clear_probe_attempts {} {}}
             probe_interval {probe-interval integer 1 clear_probe_interval {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
-            version {version text 1 clear_version {} {}}
+            version {version integer 1 clear_version {} {}}
+            attempts {attempts integer 1 clear_attempts {} {}}
         }
     }
     MonitorSnmpLink {
         kind gtm/monitor/snmp-link access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             community {community text 1 clear_community {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             port {port integer 1 clear_port {} {}}
             probe_attempts {probe-attempts integer 1 clear_probe_attempts {} {}}
             probe_interval {probe-interval integer 1 clear_probe_interval {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
-            version {version text 1 clear_version {} {}}
+            version {version integer 1 clear_version {} {}}
+            attempts {attempts integer 1 clear_attempts {} {}}
         }
     }
     MonitorSoap {
         kind gtm/monitor/soap access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             expect_fault {expect-fault text 1 clear_expect_fault {} {}}
@@ -706,7 +769,7 @@
             parameter_name {parameter-name text 1 clear_parameter_name {} {}}
             parameter_type {parameter-type text 1 clear_parameter_type {} {}}
             parameter_value {parameter-value text 1 clear_parameter_value {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             protocol {protocol text 1 clear_protocol {} {}}
@@ -721,13 +784,13 @@
     MonitorTcp {
         kind gtm/monitor/tcp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             recv {recv text 1 clear_recv {} {}}
             reverse {reverse text 1 clear_reverse {} {}}
@@ -739,13 +802,13 @@
     MonitorTcpHalfOpen {
         kind gtm/monitor/tcp-half-open access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_attempts {probe-attempts integer 1 clear_probe_attempts {} {}}
             probe_interval {probe-interval integer 1 clear_probe_interval {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
@@ -756,14 +819,14 @@
     MonitorUdp {
         kind gtm/monitor/udp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_attempts {probe-attempts integer 1 clear_probe_attempts {} {}}
             probe_interval {probe-interval integer 1 clear_probe_interval {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
@@ -771,23 +834,24 @@
             send {send text 1 clear_send {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
             transparent {transparent text 1 clear_transparent {} {}}
+            recv {recv text 1 clear_recv {} {}}
         }
     }
     MonitorWap {
         kind gtm/monitor/wap access read
         fields {
             accounting_node {accounting-node text 1 clear_accounting_node {} {}}
-            accounting_port {accounting-port text 1 clear_accounting_port {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            accounting_port {accounting-port integer 1 clear_accounting_port {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             call_id {call-id text 1 clear_call_id {} {}}
             debug {debug text 1 clear_debug {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
-            framed_address {framed-address text 1 clear_framed_address {} {}}
+            framed_address {framed-address address 1 clear_framed_address {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             recv {recv text 1 clear_recv {} {}}
             secret {secret text 1 clear_secret {} {}}
@@ -795,28 +859,30 @@
             server_id {server-id text 1 clear_server_id {} {}}
             session_id {session-id text 1 clear_session_id {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
+            check_until_up {check-until-up text 1 clear_check_until_up {} {}}
         }
     }
     MonitorWmi {
         kind gtm/monitor/wmi access read
         fields {
             agent {agent text 1 clear_agent {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             tm_command {tm-command text 1 clear_tm_command {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination text 1 clear_destination {} {}}
             ignore_down_response {ignore-down-response text 1 clear_ignore_down_response {} {}}
             interval {interval integer 1 clear_interval {} {}}
             method {method text 1 clear_method {} {}}
-            metrics {metrics text 1 clear_metrics {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            metrics {metrics integer 1 clear_metrics {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             post {post text 1 clear_post {} {}}
             probe_timeout {probe-timeout integer 1 clear_probe_timeout {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
             url {url text 1 clear_url {} {}}
             username {username text 1 clear_username {} {}}
+            command {command text 1 clear_command {} {}}
         }
     }
     Path {
@@ -839,12 +905,12 @@
         kind gtm/pool/a access read
         fields {
             alternate_mode {alternate-mode text 1 clear_alternate_mode {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             dynamic_ratio {dynamic-ratio text 1 clear_dynamic_ratio {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
-            fallback_ip {fallback-ip text 1 clear_fallback_ip {} {}}
+            fallback_ip {fallback-ip address 1 clear_fallback_ip {} {}}
             fallback_mode {fallback-mode text 1 clear_fallback_mode {} {}}
             limit_max_bps {limit-max-bps integer 1 clear_limit_max_bps {} {}}
             limit_max_bps_status {limit-max-bps-status text 1 clear_limit_max_bps_status {} {}}
@@ -855,8 +921,8 @@
             load_balancing_mode {load-balancing-mode text 1 clear_load_balancing_mode {} {}}
             manual_resume {manual-resume text 1 clear_manual_resume {} {}}
             max_answers_returned {max-answers-returned integer 1 clear_max_answers_returned {} {}}
-            monitor {monitor text 1 clear_monitor {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            monitor {monitor monitors 1 clear_monitor {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             qos_hit_ratio {qos-hit-ratio integer 1 clear_qos_hit_ratio {} {}}
             qos_hops {qos-hops integer 1 clear_qos_hops {} {}}
             qos_kilobytes_second {qos-kilobytes-second integer 1 clear_qos_kilobytes_second {} {}}
@@ -870,6 +936,12 @@
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
             members {members parts 1 clear_members ::bigip::model::gtm::PoolAMember {}}
+            from {from list 1 clear_from {} {}}
+            min {min integer 1 clear_min {} {}}
+            min_members_up_mode {min-members-up-mode text 1 clear_min_members_up_mode {} {}}
+            of {of list 1 clear_of {} {}}
+            ratio {ratio text 1 clear_ratio {} {}}
+            require {require integer 1 clear_require {} {}}
         }
     }
     PoolAMember {
@@ -886,12 +958,12 @@
         kind gtm/pool/aaaa access read
         fields {
             alternate_mode {alternate-mode text 1 clear_alternate_mode {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             dynamic_ratio {dynamic-ratio text 1 clear_dynamic_ratio {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
-            fallback_ip {fallback-ip text 1 clear_fallback_ip {} {}}
+            fallback_ip {fallback-ip address 1 clear_fallback_ip {} {}}
             fallback_mode {fallback-mode text 1 clear_fallback_mode {} {}}
             limit_max_bps {limit-max-bps integer 1 clear_limit_max_bps {} {}}
             limit_max_bps_status {limit-max-bps-status text 1 clear_limit_max_bps_status {} {}}
@@ -902,8 +974,8 @@
             load_balancing_mode {load-balancing-mode text 1 clear_load_balancing_mode {} {}}
             manual_resume {manual-resume text 1 clear_manual_resume {} {}}
             max_answers_returned {max-answers-returned integer 1 clear_max_answers_returned {} {}}
-            monitor {monitor text 1 clear_monitor {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            monitor {monitor monitors 1 clear_monitor {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             qos_hit_ratio {qos-hit-ratio integer 1 clear_qos_hit_ratio {} {}}
             qos_hops {qos-hops integer 1 clear_qos_hops {} {}}
             qos_kilobytes_second {qos-kilobytes-second integer 1 clear_qos_kilobytes_second {} {}}
@@ -917,6 +989,11 @@
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
             members {members parts 1 clear_members ::bigip::model::gtm::PoolAaaaMember {}}
+            from {from list 1 clear_from {} {}}
+            min {min integer 1 clear_min {} {}}
+            of {of list 1 clear_of {} {}}
+            ratio {ratio text 1 clear_ratio {} {}}
+            require {require integer 1 clear_require {} {}}
         }
     }
     PoolAaaaMember {
@@ -933,7 +1010,7 @@
         kind gtm/pool/cname access read
         fields {
             alternate_mode {alternate-mode text 1 clear_alternate_mode {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             dynamic_ratio {dynamic-ratio text 1 clear_dynamic_ratio {} {}}
@@ -941,7 +1018,7 @@
             fallback_mode {fallback-mode text 1 clear_fallback_mode {} {}}
             load_balancing_mode {load-balancing-mode text 1 clear_load_balancing_mode {} {}}
             manual_resume {manual-resume text 1 clear_manual_resume {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             qos_hit_ratio {qos-hit-ratio integer 1 clear_qos_hit_ratio {} {}}
             qos_hops {qos-hops integer 1 clear_qos_hops {} {}}
             qos_kilobytes_second {qos-kilobytes-second integer 1 clear_qos_kilobytes_second {} {}}
@@ -955,6 +1032,7 @@
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
             members {members parts 1 clear_members ::bigip::model::gtm::PoolCnameMember {}}
+            ratio {ratio text 1 clear_ratio {} {}}
         }
     }
     PoolCnameMember {
@@ -969,6 +1047,26 @@
     PoolHttps {
         kind gtm/pool/https access read
         fields {
+            alternate_mode {alternate-mode text 1 clear_alternate_mode {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            fallback_mode {fallback-mode text 1 clear_fallback_mode {} {}}
+            load_balancing_mode {load-balancing-mode text 1 clear_load_balancing_mode {} {}}
+            manual_resume {manual-resume text 1 clear_manual_resume {} {}}
+            max_answers_returned {max-answers-returned integer 1 clear_max_answers_returned {} {}}
+            min_members_up_mode {min-members-up-mode text 1 clear_min_members_up_mode {} {}}
+            qos_hit_ratio {qos-hit-ratio integer 1 clear_qos_hit_ratio {} {}}
+            qos_hops {qos-hops integer 1 clear_qos_hops {} {}}
+            qos_kilobytes_second {qos-kilobytes-second integer 1 clear_qos_kilobytes_second {} {}}
+            qos_lcs {qos-lcs integer 1 clear_qos_lcs {} {}}
+            qos_packet_rate {qos-packet-rate integer 1 clear_qos_packet_rate {} {}}
+            qos_rtt {qos-rtt integer 1 clear_qos_rtt {} {}}
+            qos_topology {qos-topology integer 1 clear_qos_topology {} {}}
+            qos_vs_capacity {qos-vs-capacity integer 1 clear_qos_vs_capacity {} {}}
+            qos_vs_score {qos-vs-score integer 1 clear_qos_vs_score {} {}}
+            ratio {ratio text 1 clear_ratio {} {}}
+            ttl {ttl integer 1 clear_ttl {} {}}
+            verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
             members {members parts 1 clear_members ::bigip::model::gtm::PoolHttpsMember {}}
         }
     }
@@ -985,7 +1083,7 @@
         kind gtm/pool/mx access read
         fields {
             alternate_mode {alternate-mode text 1 clear_alternate_mode {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             dynamic_ratio {dynamic-ratio text 1 clear_dynamic_ratio {} {}}
@@ -994,7 +1092,7 @@
             load_balancing_mode {load-balancing-mode text 1 clear_load_balancing_mode {} {}}
             manual_resume {manual-resume text 1 clear_manual_resume {} {}}
             max_answers_returned {max-answers-returned integer 1 clear_max_answers_returned {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             qos_hit_ratio {qos-hit-ratio integer 1 clear_qos_hit_ratio {} {}}
             qos_hops {qos-hops integer 1 clear_qos_hops {} {}}
             qos_kilobytes_second {qos-kilobytes-second integer 1 clear_qos_kilobytes_second {} {}}
@@ -1008,6 +1106,7 @@
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
             members {members parts 1 clear_members ::bigip::model::gtm::PoolMxMember {}}
+            ratio {ratio text 1 clear_ratio {} {}}
         }
     }
     PoolMxMember {
@@ -1023,7 +1122,7 @@
         kind gtm/pool/naptr access read
         fields {
             alternate_mode {alternate-mode text 1 clear_alternate_mode {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             dynamic_ratio {dynamic-ratio text 1 clear_dynamic_ratio {} {}}
@@ -1032,7 +1131,7 @@
             load_balancing_mode {load-balancing-mode text 1 clear_load_balancing_mode {} {}}
             manual_resume {manual-resume text 1 clear_manual_resume {} {}}
             max_answers_returned {max-answers-returned integer 1 clear_max_answers_returned {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             qos_hit_ratio {qos-hit-ratio integer 1 clear_qos_hit_ratio {} {}}
             qos_hops {qos-hops integer 1 clear_qos_hops {} {}}
             qos_kilobytes_second {qos-kilobytes-second integer 1 clear_qos_kilobytes_second {} {}}
@@ -1046,6 +1145,7 @@
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
             members {members parts 1 clear_members ::bigip::model::gtm::PoolNaptrMember {}}
+            ratio {ratio text 1 clear_ratio {} {}}
         }
     }
     PoolNaptrMember {
@@ -1061,7 +1161,7 @@
         kind gtm/pool/srv access read
         fields {
             alternate_mode {alternate-mode text 1 clear_alternate_mode {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             dynamic_ratio {dynamic-ratio text 1 clear_dynamic_ratio {} {}}
@@ -1070,7 +1170,7 @@
             load_balancing_mode {load-balancing-mode text 1 clear_load_balancing_mode {} {}}
             manual_resume {manual-resume text 1 clear_manual_resume {} {}}
             max_answers_returned {max-answers-returned integer 1 clear_max_answers_returned {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             qos_hit_ratio {qos-hit-ratio integer 1 clear_qos_hit_ratio {} {}}
             qos_hops {qos-hops integer 1 clear_qos_hops {} {}}
             qos_kilobytes_second {qos-kilobytes-second integer 1 clear_qos_kilobytes_second {} {}}
@@ -1084,6 +1184,7 @@
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
             members {members parts 1 clear_members ::bigip::model::gtm::PoolSrvMember {}}
+            ratio {ratio text 1 clear_ratio {} {}}
         }
     }
     PoolSrvMember {
@@ -1098,6 +1199,26 @@
     PoolSvcb {
         kind gtm/pool/svcb access read
         fields {
+            alternate_mode {alternate-mode text 1 clear_alternate_mode {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            fallback_mode {fallback-mode text 1 clear_fallback_mode {} {}}
+            load_balancing_mode {load-balancing-mode text 1 clear_load_balancing_mode {} {}}
+            manual_resume {manual-resume text 1 clear_manual_resume {} {}}
+            max_answers_returned {max-answers-returned integer 1 clear_max_answers_returned {} {}}
+            min_members_up_mode {min-members-up-mode text 1 clear_min_members_up_mode {} {}}
+            qos_hit_ratio {qos-hit-ratio integer 1 clear_qos_hit_ratio {} {}}
+            qos_hops {qos-hops integer 1 clear_qos_hops {} {}}
+            qos_kilobytes_second {qos-kilobytes-second integer 1 clear_qos_kilobytes_second {} {}}
+            qos_lcs {qos-lcs integer 1 clear_qos_lcs {} {}}
+            qos_packet_rate {qos-packet-rate integer 1 clear_qos_packet_rate {} {}}
+            qos_rtt {qos-rtt integer 1 clear_qos_rtt {} {}}
+            qos_topology {qos-topology integer 1 clear_qos_topology {} {}}
+            qos_vs_capacity {qos-vs-capacity integer 1 clear_qos_vs_capacity {} {}}
+            qos_vs_score {qos-vs-score integer 1 clear_qos_vs_score {} {}}
+            ratio {ratio text 1 clear_ratio {} {}}
+            ttl {ttl integer 1 clear_ttl {} {}}
+            verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
             members {members parts 1 clear_members ::bigip::model::gtm::PoolSvcbMember {}}
         }
     }
@@ -1113,7 +1234,7 @@
     ProberPool {
         kind gtm/prober-pool access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
@@ -1124,7 +1245,7 @@
     ProberPoolMember {
         kind gtm/prober-pool/members access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
@@ -1134,26 +1255,35 @@
     Region {
         kind gtm/region access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             db_type {db-type text 1 clear_db_type {} {}}
             description {description text 1 clear_description {} {}}
+            continent {continent text 1 clear_continent {} {}}
+            country {country text 1 clear_country {} {}}
+            datacenter {datacenter link 1 clear_datacenter {} {}}
+            geoip_isp {geoip-isp text 1 clear_geoip_isp {} {}}
+            isp {isp text 1 clear_isp {} {}}
+            not {not text 1 clear_not {} {}}
+            pool {pool link 1 clear_pool {} {}}
+            region_name {region-name link 1 clear_region_name {} {}}
+            state {state text 1 clear_state {} {}}
         }
     }
     Rule {
         kind gtm/rule access manage
         fields {
             definition {code code 1 clear_definition {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             check {check text 1 clear_check {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             when {when text 1 clear_when {} {}}
         }
     }
     Server {
         kind gtm/server access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            datacenter {datacenter text 1 clear_datacenter {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            datacenter {datacenter link 1 clear_datacenter {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
@@ -1172,14 +1302,20 @@
             limit_mem_avail {limit-mem-avail integer 1 clear_limit_mem_avail {} {}}
             limit_mem_avail_status {limit-mem-avail-status text 1 clear_limit_mem_avail_status {} {}}
             link_discovery {link-discovery text 1 clear_link_discovery {} {}}
-            monitor {monitor text 1 clear_monitor {} {}}
+            monitor {monitor monitors 1 clear_monitor {} {}}
             prober_fallback {prober-fallback text 1 clear_prober_fallback {} {}}
-            prober_pool {prober-pool text 1 clear_prober_pool {} {}}
+            prober_pool {prober-pool link 1 clear_prober_pool {} {}}
             prober_preference {prober-preference text 1 clear_prober_preference {} {}}
             product {product text 1 clear_product {} {}}
             virtual_server_discovery {virtual-server-discovery text 1 clear_virtual_server_discovery {} {}}
             devices {devices parts 1 clear_devices ::bigip::model::gtm::ServerDevice {}}
             virtual_servers {virtual-servers parts 1 clear_virtual_servers ::bigip::model::gtm::ServerVirtualServer {}}
+            from {from list 1 clear_from {} {}}
+            iquery_cipher_list {iquery-cipher-list text 1 clear_iquery_cipher_list {} {}}
+            iquery_minimum_tls_version {iquery-minimum-tls-version text 1 clear_iquery_minimum_tls_version {} {}}
+            min {min integer 1 clear_min {} {}}
+            of {of list 1 clear_of {} {}}
+            require {require integer 1 clear_require {} {}}
         }
     }
     ServerDevice {
@@ -1192,12 +1328,12 @@
     ServerVirtualServer {
         kind gtm/server/virtual-servers access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            destination {destination text 1 clear_destination {} {}}
+            destination {destination endpoint 1 clear_destination {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
-            explicit_link_name {explicit-link-name text 1 clear_explicit_link_name {} {}}
+            explicit_link_name {explicit-link-name link 1 clear_explicit_link_name {} {}}
             limit_max_bps {limit-max-bps integer 1 clear_limit_max_bps {} {}}
             limit_max_bps_status {limit-max-bps-status text 1 clear_limit_max_bps_status {} {}}
             limit_max_connections {limit-max-connections integer 1 clear_limit_max_connections {} {}}
@@ -1205,15 +1341,15 @@
             limit_max_pps {limit-max-pps integer 1 clear_limit_max_pps {} {}}
             limit_max_pps_status {limit-max-pps-status text 1 clear_limit_max_pps_status {} {}}
             ltm_name {ltm-name text 1 clear_ltm_name {} {}}
-            monitor {monitor text 1 clear_monitor {} {}}
-            translation_address {translation-address text 1 clear_translation_address {} {}}
+            monitor {monitor monitors 1 clear_monitor {} {}}
+            translation_address {translation-address address 1 clear_translation_address {} {}}
             translation_port {translation-port integer 1 clear_translation_port {} {}}
         }
     }
     Topology {
         kind gtm/topology access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             order {order integer 1 clear_order {} {}}
             score {score integer 1 clear_score {} {}}
@@ -1227,7 +1363,7 @@
     WideipA {
         kind gtm/wideip/a access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
@@ -1237,7 +1373,7 @@
             last_resort_pool {last-resort-pool text 1 clear_last_resort_pool {} {}}
             load_balancing_decision_log_verbosity {load-balancing-decision-log-verbosity text 1 clear_load_balancing_decision_log_verbosity {} {}}
             minimal_response {minimal-response text 1 clear_minimal_response {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             persist_cidr_ipv4 {persist-cidr-ipv4 integer 1 clear_persist_cidr_ipv4 {} {}}
             persist_cidr_ipv6 {persist-cidr-ipv6 integer 1 clear_persist_cidr_ipv6 {} {}}
             persistence {persistence text 1 clear_persistence {} {}}
@@ -1246,6 +1382,8 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            aliases {aliases text 1 clear_aliases {} {}}
+            topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet text 1 clear_topology_prefer_edns0_client_subnet {} {}}
             pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipAPool {}}
         }
     }
@@ -1259,7 +1397,7 @@
     WideipAaaa {
         kind gtm/wideip/aaaa access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
@@ -1269,7 +1407,7 @@
             last_resort_pool {last-resort-pool text 1 clear_last_resort_pool {} {}}
             load_balancing_decision_log_verbosity {load-balancing-decision-log-verbosity text 1 clear_load_balancing_decision_log_verbosity {} {}}
             minimal_response {minimal-response text 1 clear_minimal_response {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             persist_cidr_ipv4 {persist-cidr-ipv4 integer 1 clear_persist_cidr_ipv4 {} {}}
             persist_cidr_ipv6 {persist-cidr-ipv6 integer 1 clear_persist_cidr_ipv6 {} {}}
             persistence {persistence text 1 clear_persistence {} {}}
@@ -1278,6 +1416,8 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            aliases {aliases text 1 clear_aliases {} {}}
+            topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet text 1 clear_topology_prefer_edns0_client_subnet {} {}}
             pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipAaaaPool {}}
         }
     }
@@ -1291,7 +1431,7 @@
     WideipCname {
         kind gtm/wideip/cname access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
@@ -1301,7 +1441,7 @@
             last_resort_pool {last-resort-pool text 1 clear_last_resort_pool {} {}}
             load_balancing_decision_log_verbosity {load-balancing-decision-log-verbosity text 1 clear_load_balancing_decision_log_verbosity {} {}}
             minimal_response {minimal-response text 1 clear_minimal_response {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             persist_cidr_ipv4 {persist-cidr-ipv4 integer 1 clear_persist_cidr_ipv4 {} {}}
             persist_cidr_ipv6 {persist-cidr-ipv6 integer 1 clear_persist_cidr_ipv6 {} {}}
             persistence {persistence text 1 clear_persistence {} {}}
@@ -1310,6 +1450,8 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            aliases {aliases text 1 clear_aliases {} {}}
+            topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet text 1 clear_topology_prefer_edns0_client_subnet {} {}}
             pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipCnamePool {}}
         }
     }
@@ -1323,6 +1465,22 @@
     WideipHttps {
         kind gtm/wideip/https access read
         fields {
+            aliases {aliases text 1 clear_aliases {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            failure_rcode {failure-rcode text 1 clear_failure_rcode {} {}}
+            failure_rcode_response {failure-rcode-response text 1 clear_failure_rcode_response {} {}}
+            failure_rcode_ttl {failure-rcode-ttl integer 1 clear_failure_rcode_ttl {} {}}
+            last_resort_pool {last-resort-pool text 1 clear_last_resort_pool {} {}}
+            load_balancing_decision_log_verbosity {load-balancing-decision-log-verbosity text 1 clear_load_balancing_decision_log_verbosity {} {}}
+            minimal_response {minimal-response text 1 clear_minimal_response {} {}}
+            persist_cidr_ipv4 {persist-cidr-ipv4 integer 1 clear_persist_cidr_ipv4 {} {}}
+            persist_cidr_ipv6 {persist-cidr-ipv6 integer 1 clear_persist_cidr_ipv6 {} {}}
+            persistence {persistence text 1 clear_persistence {} {}}
+            pool_lb_mode {pool-lb-mode text 1 clear_pool_lb_mode {} {}}
+            rules {rules links 1 clear_rules {} {}}
+            topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet text 1 clear_topology_prefer_edns0_client_subnet {} {}}
+            ttl_persistence {ttl-persistence integer 1 clear_ttl_persistence {} {}}
             pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipHttpsPool {}}
         }
     }
@@ -1336,7 +1494,7 @@
     WideipMx {
         kind gtm/wideip/mx access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
@@ -1346,7 +1504,7 @@
             last_resort_pool {last-resort-pool text 1 clear_last_resort_pool {} {}}
             load_balancing_decision_log_verbosity {load-balancing-decision-log-verbosity text 1 clear_load_balancing_decision_log_verbosity {} {}}
             minimal_response {minimal-response text 1 clear_minimal_response {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             persist_cidr_ipv4 {persist-cidr-ipv4 integer 1 clear_persist_cidr_ipv4 {} {}}
             persist_cidr_ipv6 {persist-cidr-ipv6 integer 1 clear_persist_cidr_ipv6 {} {}}
             persistence {persistence text 1 clear_persistence {} {}}
@@ -1355,6 +1513,8 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            aliases {aliases text 1 clear_aliases {} {}}
+            topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet text 1 clear_topology_prefer_edns0_client_subnet {} {}}
             pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipMxPool {}}
         }
     }
@@ -1368,7 +1528,7 @@
     WideipNaptr {
         kind gtm/wideip/naptr access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
@@ -1378,7 +1538,7 @@
             last_resort_pool {last-resort-pool text 1 clear_last_resort_pool {} {}}
             load_balancing_decision_log_verbosity {load-balancing-decision-log-verbosity text 1 clear_load_balancing_decision_log_verbosity {} {}}
             minimal_response {minimal-response text 1 clear_minimal_response {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             persist_cidr_ipv4 {persist-cidr-ipv4 integer 1 clear_persist_cidr_ipv4 {} {}}
             persist_cidr_ipv6 {persist-cidr-ipv6 integer 1 clear_persist_cidr_ipv6 {} {}}
             persistence {persistence text 1 clear_persistence {} {}}
@@ -1387,6 +1547,8 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            aliases {aliases text 1 clear_aliases {} {}}
+            topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet text 1 clear_topology_prefer_edns0_client_subnet {} {}}
             pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipNaptrPool {}}
         }
     }
@@ -1400,7 +1562,7 @@
     WideipSrv {
         kind gtm/wideip/srv access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
             enabled {enabled flag 1 clear_enabled {} {}}
@@ -1410,7 +1572,7 @@
             last_resort_pool {last-resort-pool text 1 clear_last_resort_pool {} {}}
             load_balancing_decision_log_verbosity {load-balancing-decision-log-verbosity text 1 clear_load_balancing_decision_log_verbosity {} {}}
             minimal_response {minimal-response text 1 clear_minimal_response {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             persist_cidr_ipv4 {persist-cidr-ipv4 integer 1 clear_persist_cidr_ipv4 {} {}}
             persist_cidr_ipv6 {persist-cidr-ipv6 integer 1 clear_persist_cidr_ipv6 {} {}}
             persistence {persistence text 1 clear_persistence {} {}}
@@ -1419,6 +1581,8 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            aliases {aliases text 1 clear_aliases {} {}}
+            topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet text 1 clear_topology_prefer_edns0_client_subnet {} {}}
             pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipSrvPool {}}
         }
     }
@@ -1432,6 +1596,22 @@
     WideipSvcb {
         kind gtm/wideip/svcb access read
         fields {
+            aliases {aliases text 1 clear_aliases {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            failure_rcode {failure-rcode text 1 clear_failure_rcode {} {}}
+            failure_rcode_response {failure-rcode-response text 1 clear_failure_rcode_response {} {}}
+            failure_rcode_ttl {failure-rcode-ttl integer 1 clear_failure_rcode_ttl {} {}}
+            last_resort_pool {last-resort-pool text 1 clear_last_resort_pool {} {}}
+            load_balancing_decision_log_verbosity {load-balancing-decision-log-verbosity text 1 clear_load_balancing_decision_log_verbosity {} {}}
+            minimal_response {minimal-response text 1 clear_minimal_response {} {}}
+            persist_cidr_ipv4 {persist-cidr-ipv4 integer 1 clear_persist_cidr_ipv4 {} {}}
+            persist_cidr_ipv6 {persist-cidr-ipv6 integer 1 clear_persist_cidr_ipv6 {} {}}
+            persistence {persistence text 1 clear_persistence {} {}}
+            pool_lb_mode {pool-lb-mode text 1 clear_pool_lb_mode {} {}}
+            rules {rules links 1 clear_rules {} {}}
+            topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet text 1 clear_topology_prefer_edns0_client_subnet {} {}}
+            ttl_persistence {ttl-persistence integer 1 clear_ttl_persistence {} {}}
             pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipSvcbPool {}}
         }
     }

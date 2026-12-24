@@ -564,7 +564,7 @@ static inline bigip_got bigip_cm_device_get_alternate_ip(bigip_cm_device object,
                                                          const char **value) {
     return bigip_model_text(object.observation, "alternate-ip", value);
 }
-/** mgmt-unicast-mode. */
+/** mgmt-unicast-mode. Default: `both`. */
 static inline bigip_got bigip_cm_device_get_mgmt_unicast_mode(bigip_cm_device object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "mgmt-unicast-mode", value);
@@ -924,8 +924,8 @@ static inline bigip_got bigip_cm_trust_domain_get_ca_cert_bundle(bigip_cm_trust_
 }
 /** ca-devices. */
 static inline bigip_got bigip_cm_trust_domain_get_ca_devices(bigip_cm_trust_domain object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "ca-devices", value);
+                                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "ca-devices", value);
 }
 /** ca-key. */
 static inline bigip_got bigip_cm_trust_domain_get_ca_key(bigip_cm_trust_domain object,
@@ -954,8 +954,8 @@ static inline bigip_got bigip_cm_trust_domain_get_tm_name(bigip_cm_trust_domain 
 }
 /** non-ca-devices. */
 static inline bigip_got bigip_cm_trust_domain_get_non_ca_devices(bigip_cm_trust_domain object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "non-ca-devices", value);
+                                                                 bigip_names *value) {
+    return bigip_model_links(object.observation, "non-ca-devices", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_cm_trust_domain_get_tm_partition(bigip_cm_trust_domain object,
@@ -1001,6 +1001,11 @@ static inline bigip_got bigip_cm_trust_domain_get_trust_group(bigip_cm_trust_dom
 static inline bigip_got bigip_cm_trust_domain_get_username(bigip_cm_trust_domain object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "username", value);
+}
+/** delete. */
+static inline bigip_got bigip_cm_trust_domain_get_delete(bigip_cm_trust_domain object,
+                                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "delete", value);
 }
 
 // cm/watch-devicegroup-device

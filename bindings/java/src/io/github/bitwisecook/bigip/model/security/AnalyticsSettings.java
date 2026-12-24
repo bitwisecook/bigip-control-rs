@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -54,8 +55,8 @@ public final class AnalyticsSettings extends TypedObject implements Named<Analyt
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectedStatsExternalLogging() {
-        return readText("collected-stats-external-logging");
+    public Optional<Boolean> collectedStatsExternalLogging() {
+        return readFlag("collected-stats-external-logging");
     }
 
     /**
@@ -65,8 +66,8 @@ public final class AnalyticsSettings extends TypedObject implements Named<Analyt
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectedStatsInternalLogging() {
-        return readText("collected-stats-internal-logging");
+    public Optional<Boolean> collectedStatsInternalLogging() {
+        return readFlag("collected-stats-internal-logging");
     }
 
     /**
@@ -83,38 +84,73 @@ public final class AnalyticsSettings extends TypedObject implements Named<Analyt
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * publisher.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> publisher() {
-        return readText("publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> publisher() {
+        return publisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #publisher}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            publisherLink() {
+        return readLink(
+                "publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
      * smtp-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> smtpConfig() {
-        return readText("smtp-config");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfig() {
+        return smtpConfigLink().map(Link::get);
     }
 
     /**
-     * dns-collect-stats.
+     * The link of {@link #smtpConfig}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>> smtpConfigLink() {
+        return readLink("smtp-config", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
+    }
+
+    /**
+     * dns-collect-stats. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -125,7 +161,7 @@ public final class AnalyticsSettings extends TypedObject implements Named<Analyt
     }
 
     /**
-     * dosl3-collect-stats.
+     * dosl3-collect-stats. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -136,7 +172,7 @@ public final class AnalyticsSettings extends TypedObject implements Named<Analyt
     }
 
     /**
-     * fw-acl-collect-stats.
+     * fw-acl-collect-stats. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -147,7 +183,7 @@ public final class AnalyticsSettings extends TypedObject implements Named<Analyt
     }
 
     /**
-     * fw-drops-collect-stats.
+     * fw-drops-collect-stats. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -158,7 +194,7 @@ public final class AnalyticsSettings extends TypedObject implements Named<Analyt
     }
 
     /**
-     * ip-reputation-collect-stats.
+     * ip-reputation-collect-stats. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -169,7 +205,7 @@ public final class AnalyticsSettings extends TypedObject implements Named<Analyt
     }
 
     /**
-     * sip-collect-stats.
+     * sip-collect-stats. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

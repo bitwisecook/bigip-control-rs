@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * apm/sso/saml-sp-automation/metadata-urls.
  *
- * <p>Kind <code>apm/sso/saml-sp-automation/metadata-urls</code>. Access: refer.
+ * <p>Kind <code>apm/sso/saml-sp-automation/metadata-urls</code>. Access: read.
  */
 public final class SsoSamlSpAutomationMetadataUrl extends TypedObject
         implements Named<SsoSamlSpAutomationMetadataUrl> {
@@ -22,7 +24,7 @@ public final class SsoSamlSpAutomationMetadataUrl extends TypedObject
     public static final String KIND = "apm/sso/saml-sp-automation/metadata-urls";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,16 @@ public final class SsoSamlSpAutomationMetadataUrl extends TypedObject
      */
     public SsoSamlSpAutomationMetadataUrl(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * url-value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> urlValue() {
+        return readText("url-value");
     }
 }

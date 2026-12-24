@@ -10,6 +10,7 @@
 
 import * as $kinds from "./_kinds.mjs";
 import type * as $net from "./net.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * vcmp.
@@ -48,7 +49,9 @@ export class Guest extends $kinds.KindObject<
   /** allowed-slots. */
   get allowedSlots(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** assigned-slots. */
   get assignedSlots(): number | null;
   /** boot-priority. Default: `65535`. */
@@ -64,9 +67,11 @@ export class Guest extends $kinds.KindObject<
   /** management-gw. */
   get managementGw(): string | null;
   /** management-ip. */
-  get managementIp(): string | null;
+  get managementIp():
+    | $kinds.Word<"ip-address/netmask" | "ip-address/prefixlen">
+    | null;
   /** management-network. Default: `bridged`. */
-  get managementNetwork(): string | null;
+  get managementNetwork(): $kinds.Word<"bridged" | "isolated"> | null;
   /** min-slots. Default: `1`. */
   get minSlots(): number | null;
   /** preferred-slots. */
@@ -76,11 +81,17 @@ export class Guest extends $kinds.KindObject<
   /** ssl-mode. Default: `shared`. */
   get sslMode(): string | null;
   /** state. Default: `configured`. */
-  get state(): string | null;
-  /** sym-unit-key. */
-  get symUnitKey(): string | null;
+  get state(): $kinds.Word<"configured" | "provisioned" | "deployed"> | null;
+  /**
+   * sym-unit-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get symUnitKey(): never;
   /** traffic-profile. */
-  get trafficProfile(): string | null;
+  get trafficProfile(): TrafficProfile | null;
+  /** The full path that `trafficProfile` gives, also if the load did not read the object. */
+  get trafficProfileName(): string | null;
   /** virtual-disk. */
   get virtualDisk(): string | null;
   /** vlans. */
@@ -146,7 +157,9 @@ export class TrafficProfile extends $kinds.KindObject<
   static readonly KIND: "vcmp/traffic-profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** color-policer. */
   get colorPolicer(): string | null;
 }

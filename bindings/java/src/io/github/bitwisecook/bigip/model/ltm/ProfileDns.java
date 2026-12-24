@@ -8,8 +8,13 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -40,12 +45,25 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -62,23 +80,45 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
     /**
      * cache.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cache() {
-        return readText("cache");
+    public Optional<BigipObject> cache() {
+        return cacheLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #cache}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> cacheLink() {
+        return readLink("cache", BigipObject.class);
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileDns> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileDns>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileDns.class);
     }
 
     /**
@@ -95,12 +135,24 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
     /**
      * dns-security.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsSecurity() {
-        return readText("dns-security");
+    public Optional<io.github.bitwisecook.bigip.model.security.DnsProfile> dnsSecurity() {
+        return dnsSecurityLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dnsSecurity}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.security.DnsProfile>> dnsSecurityLink() {
+        return readLink(
+                "dns-security", io.github.bitwisecook.bigip.model.security.DnsProfile.class);
     }
 
     /**
@@ -110,8 +162,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dns64() {
-        return readText("dns64");
+    public Optional<Dns64> dns64() {
+        return readWord("dns64", Dns64.values());
     }
 
     /**
@@ -121,8 +173,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dns64AdditionalSectionRewrite() {
-        return readText("dns64-additional-section-rewrite");
+    public Optional<Dns64AdditionalSectionRewrite> dns64AdditionalSectionRewrite() {
+        return readWord("dns64-additional-section-rewrite", Dns64AdditionalSectionRewrite.values());
     }
 
     /**
@@ -132,8 +184,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dns64Prefix() {
-        return readText("dns64-prefix");
+    public Optional<Network> dns64Prefix() {
+        return readNetwork("dns64-prefix");
     }
 
     /**
@@ -143,8 +195,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableCache() {
-        return readText("enable-cache");
+    public Optional<Boolean> enableCache() {
+        return readFlag("enable-cache");
     }
 
     /**
@@ -154,8 +206,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableDnsExpress() {
-        return readText("enable-dns-express");
+    public Optional<Boolean> enableDnsExpress() {
+        return readFlag("enable-dns-express");
     }
 
     /**
@@ -165,8 +217,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableDnsFirewall() {
-        return readText("enable-dns-firewall");
+    public Optional<Boolean> enableDnsFirewall() {
+        return readFlag("enable-dns-firewall");
     }
 
     /**
@@ -176,8 +228,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableDnssec() {
-        return readText("enable-dnssec");
+    public Optional<Boolean> enableDnssec() {
+        return readFlag("enable-dnssec");
     }
 
     /**
@@ -187,8 +239,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableGtm() {
-        return readText("enable-gtm");
+    public Optional<Boolean> enableGtm() {
+        return readFlag("enable-gtm");
     }
 
     /**
@@ -198,8 +250,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableHardwareQueryValidation() {
-        return readText("enable-hardware-query-validation");
+    public Optional<Boolean> enableHardwareQueryValidation() {
+        return readFlag("enable-hardware-query-validation");
     }
 
     /**
@@ -209,8 +261,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableHardwareResponseCache() {
-        return readText("enable-hardware-response-cache");
+    public Optional<Boolean> enableHardwareResponseCache() {
+        return readFlag("enable-hardware-response-cache");
     }
 
     /**
@@ -220,8 +272,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableLogging() {
-        return readText("enable-logging");
+    public Optional<Boolean> enableLogging() {
+        return readFlag("enable-logging");
     }
 
     /**
@@ -231,30 +283,52 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableRapidResponse() {
-        return readText("enable-rapid-response");
+    public Optional<Boolean> enableRapidResponse() {
+        return readFlag("enable-rapid-response");
     }
 
     /**
      * log-profile.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logProfile() {
-        return readText("log-profile");
+    public Optional<ProfileDnsLogging> logProfile() {
+        return logProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #logProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileDnsLogging>> logProfileLink() {
+        return readLink("log-profile", ProfileDnsLogging.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -264,8 +338,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> processRd() {
-        return readText("process-rd");
+    public Optional<Boolean> processRd() {
+        return readFlag("process-rd");
     }
 
     /**
@@ -275,8 +349,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> processXfr() {
-        return readText("process-xfr");
+    public Optional<Boolean> processXfr() {
+        return readFlag("process-xfr");
     }
 
     /**
@@ -286,8 +360,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rapidResponseLastAction() {
-        return readText("rapid-response-last-action");
+    public Optional<ValueOrText<RapidResponseLastAction>> rapidResponseLastAction() {
+        return readOpenWord("rapid-response-last-action", RapidResponseLastAction.values());
     }
 
     /**
@@ -297,8 +371,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> unhandledQueryAction() {
-        return readText("unhandled-query-action");
+    public Optional<UnhandledQueryAction> unhandledQueryAction() {
+        return readWord("unhandled-query-action", UnhandledQueryAction.values());
     }
 
     /**
@@ -308,8 +382,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useLocalBind() {
-        return readText("use-local-bind");
+    public Optional<Boolean> useLocalBind() {
+        return readFlag("use-local-bind");
     }
 
     /**
@@ -319,8 +393,8 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> edns0ClientSubnetInsert() {
-        return readText("edns0-client-subnet-insert");
+    public Optional<Boolean> edns0ClientSubnetInsert() {
+        return readFlag("edns0-client-subnet-insert");
     }
 
     /**
@@ -330,7 +404,112 @@ public final class ProfileDns extends TypedObject implements Named<ProfileDns> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableOdoh() {
-        return readText("enable-odoh");
+    public Optional<Boolean> enableOdoh() {
+        return readFlag("enable-odoh");
+    }
+
+    /** The words of <code>dns64</code>. */
+    public enum Dns64 implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>secondary</code>. */
+        SECONDARY("secondary"),
+        /** <code>immediate</code>. */
+        IMMEDIATE("immediate"),
+        /** <code>v4-only</code>. */
+        V4_ONLY("v4-only"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Dns64(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>dns64-additional-section-rewrite</code>. */
+    public enum Dns64AdditionalSectionRewrite implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>v6-only</code>. */
+        V6_ONLY("v6-only"),
+        /** <code>v4-only</code>. */
+        V4_ONLY("v4-only"),
+        /** <code>any</code>. */
+        ANY("any"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Dns64AdditionalSectionRewrite(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>rapid-response-last-action</code>. */
+    public enum RapidResponseLastAction implements Word {
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>noerror</code>. */
+        NOERROR("noerror"),
+        /** <code>nxdomain</code>. */
+        NXDOMAIN("nxdomain"),
+        /** <code>refuse</code>. */
+        REFUSE("refuse"),
+        /** <code>truncate</code>. */
+        TRUNCATE("truncate"),
+        ;
+
+        private final String text;
+
+        RapidResponseLastAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>unhandled-query-action</code>. */
+    public enum UnhandledQueryAction implements Word {
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>hint</code>. */
+        HINT("hint"),
+        /** <code>noerror</code>. */
+        NOERROR("noerror"),
+        /** <code>reject</code>. */
+        REJECT("reject"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        UnhandledQueryAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,12 +44,25 @@ public final class IpsecManualSecurityAssociation extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -100,8 +116,8 @@ public final class IpsecManualSecurityAssociation extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> destinationAddress() {
-        return readText("destination-address");
+    public Optional<Address> destinationAddress() {
+        return readAddress("destination-address");
     }
 
     /**
@@ -111,8 +127,8 @@ public final class IpsecManualSecurityAssociation extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> encryptAlgorithm() {
-        return readText("encrypt-algorithm");
+    public Optional<EncryptAlgorithm> encryptAlgorithm() {
+        return readWord("encrypt-algorithm", EncryptAlgorithm.values());
     }
 
     /**
@@ -140,12 +156,23 @@ public final class IpsecManualSecurityAssociation extends TypedObject
     /**
      * ipsec-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipsecPolicy() {
-        return readText("ipsec-policy");
+    public Optional<IpsecIpsecPolicy> ipsecPolicy() {
+        return ipsecPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ipsecPolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<IpsecIpsecPolicy>> ipsecPolicyLink() {
+        return readLink("ipsec-policy", IpsecIpsecPolicy.class);
     }
 
     /**
@@ -166,8 +193,8 @@ public final class IpsecManualSecurityAssociation extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sourceAddress() {
-        return readText("source-address");
+    public Optional<Address> sourceAddress() {
+        return readAddress("source-address");
     }
 
     /**
@@ -179,5 +206,32 @@ public final class IpsecManualSecurityAssociation extends TypedObject
      */
     public OptionalLong spi() {
         return readInteger("spi");
+    }
+
+    /** The words of <code>encrypt-algorithm</code>. */
+    public enum EncryptAlgorithm implements Word {
+        /** <code>3des</code>. */
+        N3DES("3des"),
+        /** <code>aes128</code>. */
+        AES128("aes128"),
+        /** <code>aes192</code>. */
+        AES192("aes192"),
+        /** <code>aes256</code>. */
+        AES256("aes256"),
+        /** <code>null</code>. */
+        NULL("null"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        EncryptAlgorithm(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

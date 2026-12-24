@@ -22,8 +22,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ForwardingEndpointLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -32,22 +35,32 @@ module BigIP
         def endpoint_type: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # pool.
-        def pool: () -> String?
+        def pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # snat-pool.
-        def snat_pool: () -> String?
+        def snat_pool: () -> (::BigIP::Model::Ltm::Snatpool)?
 
         # source-port. Default: <tt>preserve</tt>.
-        def source_port: () -> String?
+        def source_port: () -> (:change | :preserve | :preserve_strict | String)?
 
         # translate-address. Default: <tt>disabled</tt>.
-        def translate_address: () -> String?
+        def translate_address: () -> bool?
+        def translate_address?: () -> bool
 
         # translate-service. Default: <tt>disabled</tt>.
-        def translate_service: () -> String?
+        def translate_service: () -> bool?
+        def translate_service?: () -> bool
+      end
+
+      # The state of each link of a <tt>pem/forwarding-endpoint</tt>.
+      class ForwardingEndpointLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def snat_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
       end
 
       # pem/global-settings/analytics.
@@ -58,34 +71,55 @@ module BigIP
         ACCESS: String
 
         # mode. Default: <tt>disabled</tt>.
-        def mode: () -> String?
+        def mode: () -> bool?
+        def mode?: () -> bool
 
         # subscriber-aware. Default: <tt>disabled</tt>.
-        def subscriber_aware: () -> String?
+        def subscriber_aware: () -> bool?
+        def subscriber_aware?: () -> bool
       end
 
       # pem/global-settings/gx.
       #
-      # Kind <tt>pem/global-settings/gx</tt>. Access: refer.
+      # Kind <tt>pem/global-settings/gx</tt>. Access: read.
       class GlobalSettingsGx < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # gx-immediate-reporting.
+        def gx_immediate_reporting: () -> bool?
+        def gx_immediate_reporting?: () -> bool
+
+        # gx-usage-record-merge.
+        def gx_usage_record_merge: () -> bool?
+        def gx_usage_record_merge?: () -> bool
       end
 
       # pem/global-settings/hsl-flow.
       #
-      # Kind <tt>pem/global-settings/hsl-flow</tt>. Access: refer.
+      # Kind <tt>pem/global-settings/hsl-flow</tt>. Access: read.
       class GlobalSettingsHslFlow < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # report-on-interim.
+        def report_on_interim: () -> bool?
+        def report_on_interim?: () -> bool
+
+        # report-on-start.
+        def report_on_start: () -> bool?
+        def report_on_start?: () -> bool
       end
 
       # pem/global-settings/hsl-report.
       #
-      # Kind <tt>pem/global-settings/hsl-report</tt>. Access: refer.
+      # Kind <tt>pem/global-settings/hsl-report</tt>. Access: read.
       class GlobalSettingsHslReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # format-version.
+        def format_version: () -> String?
       end
 
       # pem/global-settings/insert-content.
@@ -101,10 +135,17 @@ module BigIP
 
       # pem/global-settings/policy.
       #
-      # Kind <tt>pem/global-settings/policy</tt>. Access: refer.
+      # Kind <tt>pem/global-settings/policy</tt>. Access: read.
       class GlobalSettingsPolicy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # mandatory-action-list.
+        def mandatory_action_list: () -> String?
+
+        # single-rule-match-mode.
+        def single_rule_match_mode: () -> bool?
+        def single_rule_match_mode?: () -> bool
       end
 
       # pem/global-settings/quota-mgmt.
@@ -132,10 +173,16 @@ module BigIP
         ACCESS: String
 
         # clear-on-nas-reboot. Default: <tt>disabled</tt>.
-        def clear_on_nas_reboot: () -> String?
+        def clear_on_nas_reboot: () -> bool?
+        def clear_on_nas_reboot?: () -> bool
 
         # flow-term-on-sess-delete.
-        def flow_term_on_sess_delete: () -> String?
+        def flow_term_on_sess_delete: () -> bool?
+        def flow_term_on_sess_delete?: () -> bool
+
+        # mode.
+        def mode: () -> bool?
+        def mode?: () -> bool
       end
 
       # pem/global-settings/subscriber-activity-log.
@@ -152,7 +199,7 @@ module BigIP
         def tm_name: () -> String?
 
         # publisher.
-        def publisher: () -> String?
+        def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # static-subscriber-ids.
         def static_subscriber_ids: () -> ::BigIP::Model::Links[::BigIP::Model::Pem::Subscriber]
@@ -160,6 +207,7 @@ module BigIP
 
       # The state of each link of a <tt>pem/global-settings/subscriber-activity-log</tt>.
       class GlobalSettingsSubscriberActivityLogLinks < ::BigIP::Model::ObjectLinks
+        def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
         def static_subscriber_ids: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Subscriber]]
       end
 
@@ -170,17 +218,27 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> InterceptionEndpointLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # persistence. Default: <tt>disabled</tt>.
-        def persistence: () -> String?
+        def persistence: () -> (:destination_ip | :disabled | :source_ip | String)?
 
         # pool.
-        def pool: () -> String?
+        def pool: () -> (::BigIP::Model::Ltm::Pool)?
+      end
+
+      # The state of each link of a <tt>pem/interception-endpoint</tt>.
+      class InterceptionEndpointLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
       end
 
       # pem/irule.
@@ -190,8 +248,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IruleLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # check.
         def check: () -> String?
@@ -201,6 +262,11 @@ module BigIP
 
         # when.
         def when_: () -> String?
+      end
+
+      # The state of each link of a <tt>pem/irule</tt>.
+      class IruleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # pem/listener.
@@ -214,19 +280,19 @@ module BigIP
         def links: () -> ListenerLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # profile-spm.
-        def profile_spm: () -> String?
+        def profile_spm: () -> (::BigIP::Model::Pem::ProfileSpm)?
 
         # profile-subscriber-mgmt.
-        def profile_subscriber_mgmt: () -> String?
+        def profile_subscriber_mgmt: () -> (::BigIP::Model::Pem::ProfileSubscriberMgmt)?
 
         # virtual-servers.
         def virtual_servers: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Listener]
@@ -234,6 +300,10 @@ module BigIP
 
       # The state of each link of a <tt>pem/listener</tt>.
       class ListenerLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def profile_spm: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileSpm]
+        def profile_subscriber_mgmt: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileSubscriberMgmt]
         def virtual_servers: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Listener]]
       end
 
@@ -244,23 +314,34 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # status. Default: <tt>enabled</tt>.
-        def status: () -> String?
+        def status: () -> bool?
+        def status?: () -> bool
 
         # transactional. Default: <tt>disabled</tt>.
-        def transactional: () -> String?
+        def transactional: () -> bool?
+        def transactional?: () -> bool
 
         # rules.
         def rules: () -> String?
+      end
+
+      # The state of each link of a <tt>pem/policy</tt>.
+      class PolicyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # pem/policy/rules.
@@ -270,17 +351,21 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyRuleLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # dscp-marking-downlink. Default: <tt>64</tt>.
-        def dscp_marking_downlink: () -> String?
+        def dscp_marking_downlink: () -> Integer?
 
         # dscp-marking-uplink. Default: <tt>64</tt>.
-        def dscp_marking_uplink: () -> String?
+        def dscp_marking_uplink: () -> Integer?
 
         # gate-status. Default: <tt>enabled</tt>.
-        def gate_status: () -> String?
+        def gate_status: () -> bool?
+        def gate_status?: () -> bool
 
         # intercept.
         def intercept: () -> String?
@@ -289,10 +374,10 @@ module BigIP
         def irule: () -> String?
 
         # l2-marking-downlink. Default: <tt>8</tt>.
-        def l2_marking_downlink: () -> String?
+        def l2_marking_downlink: () -> Integer?
 
         # l2-marking-uplink. Default: <tt>8</tt>.
-        def l2_marking_uplink: () -> String?
+        def l2_marking_uplink: () -> Integer?
 
         # precedence.
         def precedence: () -> Integer?
@@ -310,7 +395,8 @@ module BigIP
         def tcl_filter: () -> String?
 
         # tcp-analytics-enable. Default: <tt>disabled</tt>.
-        def tcp_analytics_enable: () -> String?
+        def tcp_analytics_enable: () -> bool?
+        def tcp_analytics_enable?: () -> bool
 
         # tcp-optimization-downlink.
         def tcp_optimization_downlink: () -> String?
@@ -322,6 +408,11 @@ module BigIP
         def flow_info_filters: () -> String?
       end
 
+      # The state of each link of a <tt>pem/policy/rules</tt>.
+      class PolicyRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # pem/policy/rules/flow-info-filters.
       #
       # Kind <tt>pem/policy/rules/flow-info-filters</tt>. Access: read.
@@ -329,38 +420,51 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyRuleFlowInfoFilterLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # dscp-code. Default: <tt>64</tt>.
-        def dscp_code: () -> String?
+        def dscp_code: () -> Integer?
 
         # dst-ip-addr.
-        def dst_ip_addr: () -> String?
+        def dst_ip_addr: () -> ::BigIP::Network?
 
         # dst-port. Default: <tt>0</tt>.
         def dst_port: () -> Integer?
 
         # from-vlan.
-        def from_vlan: () -> String?
+        def from_vlan: () -> (::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup)?
 
         # ip-addr-type. Default: <tt>any</tt>.
         def ip_addr_type: () -> String?
 
         # l2-endpoint. Default: <tt>disabled</tt>.
-        def l2_endpoint: () -> String?
+        def l2_endpoint: () -> (:disabled | :vlan | String)?
 
         # operation. Default: <tt>match</tt>.
-        def operation: () -> String?
+        def operation: () -> (:match | :nomatch | String)?
 
         # proto. Default: <tt>any</tt>.
-        def proto: () -> String?
+        def proto: () -> (:tcp | :udp | :any | String)?
 
         # src-ip-addr.
-        def src_ip_addr: () -> String?
+        def src_ip_addr: () -> ::BigIP::Network?
 
         # src-port. Default: <tt>0</tt>.
         def src_port: () -> Integer?
+
+        # ecn-detection.
+        def ecn_detection: () -> bool?
+        def ecn_detection?: () -> bool
+      end
+
+      # The state of each link of a <tt>pem/policy/rules/flow-info-filters</tt>.
+      class PolicyRuleFlowInfoFilterLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def from_vlan: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
       end
 
       # pem/profile/diameter-endpoint.
@@ -370,8 +474,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileDiameterEndpointLinks
+
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Pem::ProfileDiameterEndpoint)?
 
         # destination-host.
         def destination_host: () -> String?
@@ -392,10 +499,10 @@ module BigIP
         def origin_realm: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # pem-protocol-profile-gx.
-        def pem_protocol_profile_gx: () -> String?
+        def pem_protocol_profile_gx: () -> (::BigIP::Model::Pem::ProtocolProfileGx)?
 
         # pem-protocol-profile-gy.
         def pem_protocol_profile_gy: () -> String?
@@ -404,7 +511,23 @@ module BigIP
         def product_name: () -> String?
 
         # supported-apps.
-        def supported_apps: () -> String?
+        def supported_apps: () -> (:gx | :gy | :sd | String)?
+
+        # gx-session-id-prefix.
+        def gx_session_id_prefix: () -> String?
+
+        # gy-session-id-prefix.
+        def gy_session_id_prefix: () -> String?
+
+        # sd-session-id-prefix.
+        def sd_session_id_prefix: () -> String?
+      end
+
+      # The state of each link of a <tt>pem/profile/diameter-endpoint</tt>.
+      class ProfileDiameterEndpointLinks < ::BigIP::Model::ObjectLinks
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileDiameterEndpoint]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def pem_protocol_profile_gx: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProtocolProfileGx]
       end
 
       # pem/profile/radius-aaa.
@@ -414,17 +537,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileRadiusAaaLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Pem::ProfileRadiusAaa)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -439,6 +565,13 @@ module BigIP
         def transaction_timeout: () -> Integer?
       end
 
+      # The state of each link of a <tt>pem/profile/radius-aaa</tt>.
+      class ProfileRadiusAaaLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileRadiusAaa]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # pem/profile/spm.
       #
       # Kind <tt>pem/profile/spm</tt>. Access: read.
@@ -450,10 +583,10 @@ module BigIP
         def links: () -> ProfileSpmLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Pem::ProfileSpm)?
 
         # description.
         def description: () -> String?
@@ -462,10 +595,10 @@ module BigIP
         def fast_pem: () -> String?
 
         # fast-vs-name.
-        def fast_vs_name: () -> String?
+        def fast_vs_name: () -> (::BigIP::Model::Ltm::Virtual)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # global-policies-high-precedence.
         def global_policies_high_precedence: () -> ::BigIP::Model::Links[::BigIP::Model::Pem::Policy]
@@ -479,6 +612,10 @@ module BigIP
 
       # The state of each link of a <tt>pem/profile/spm</tt>.
       class ProfileSpmLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileSpm]
+        def fast_vs_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def global_policies_high_precedence: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Policy]]
         def global_policies_low_precedence: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Policy]]
         def unknown_subscriber_policies: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Policy]]
@@ -491,23 +628,35 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileSubscriberMgmtLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # defaults-from.
-        def defaults_from: () -> String?
+        def defaults_from: () -> (::BigIP::Model::Pem::ProfileSubscriberMgmt)?
 
         # description.
         def description: () -> String?
 
         # drop-unknown-traffic-from-server-side.
-        def drop_unknown_traffic_from_server_side: () -> String?
+        def drop_unknown_traffic_from_server_side: () -> bool?
+        def drop_unknown_traffic_from_server_side?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # sess-creation-from-server-side. Default: <tt>enabled</tt>.
-        def sess_creation_from_server_side: () -> String?
+        def sess_creation_from_server_side: () -> bool?
+        def sess_creation_from_server_side?: () -> bool
+      end
+
+      # The state of each link of a <tt>pem/profile/subscriber-mgmt</tt>.
+      class ProfileSubscriberMgmtLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileSubscriberMgmt]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # pem/protocol/diameter-avp.
@@ -517,14 +666,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProtocolDiameterAvpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # avp-code. Default: <tt>1</tt>.
         def avp_code: () -> Integer?
 
         # data-type. Default: <tt>octetstring</tt>.
-        def data_type: () -> String?
+        def data_type: () -> (:enumerated | :float32 | :float64 | :grouped | :integer32 | :integer64 | :octetstring | :rat_type | :time | :unsigned32 | :unsigned64 | :utf8string | String)?
 
         # description.
         def description: () -> String?
@@ -536,10 +688,16 @@ module BigIP
         def parent_avp: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # vendor-id.
         def vendor_id: () -> Integer?
+      end
+
+      # The state of each link of a <tt>pem/protocol/diameter-avp</tt>.
+      class ProtocolDiameterAvpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # pem/protocol/profile/diameter.
@@ -557,14 +715,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProtocolProfileGxLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>pem/protocol/profile/gx</tt>.
+      class ProtocolProfileGxLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # pem/protocol/profile/radius.
@@ -574,17 +741,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProtocolProfileRadiusLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # subscriber-id-type. Default: <tt>e164</tt>.
-        def subscriber_id_type: () -> String?
+        def subscriber_id_type: () -> (:e164 | :imsi | :nai | :private | String)?
+      end
+
+      # The state of each link of a <tt>pem/protocol/profile/radius</tt>.
+      class ProtocolProfileRadiusLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # pem/protocol/radius-avp.
@@ -594,11 +770,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProtocolRadiusAvpLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # data-type. Default: <tt>string</tt>.
-        def data_type: () -> String?
+        def data_type: () -> (:n3gpp_rat_type | :n3gpp_user_location_info | :integer | :ipaddr | :ipv6addr | :ipv6prefix | :octet | :string | :time | String)?
 
         # description.
         def description: () -> String?
@@ -610,7 +789,7 @@ module BigIP
         def min_length: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # type. Default: <tt>1</tt>.
         def `type`: () -> Integer?
@@ -622,6 +801,12 @@ module BigIP
         def vendor_type: () -> Integer?
       end
 
+      # The state of each link of a <tt>pem/protocol/radius-avp</tt>.
+      class ProtocolRadiusAvpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # pem/quota-mgmt/rating-group.
       #
       # Kind <tt>pem/quota-mgmt/rating-group</tt>. Access: read.
@@ -629,8 +814,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> QuotaMgmtRatingGroupLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # default-forwarding-endpoint.
         def default_forwarding_endpoint: () -> String?
@@ -651,13 +839,23 @@ module BigIP
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # rating-group-id.
         def rating_group_id: () -> Integer?
 
         # request-on-install. Default: <tt>no</tt>.
-        def request_on_install: () -> String?
+        def request_on_install: () -> bool?
+        def request_on_install?: () -> bool
+
+        # default-breach-action.
+        def default_breach_action: () -> (:terminate | :allow | :redirect | String)?
+      end
+
+      # The state of each link of a <tt>pem/quota-mgmt/rating-group</tt>.
+      class QuotaMgmtRatingGroupLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # pem/reporting/format-script.
@@ -667,8 +865,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ReportingFormatScriptLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # definition.
         def definition: () -> String?
@@ -677,7 +878,13 @@ module BigIP
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>pem/reporting/format-script</tt>.
+      class ReportingFormatScriptLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # pem/service-chain-endpoint.
@@ -687,11 +894,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ServiceChainEndpointLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>pem/service-chain-endpoint</tt>.
+      class ServiceChainEndpointLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # pem/sessiondb.
@@ -904,16 +1120,16 @@ module BigIP
         def links: () -> SubscriberLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # ip-address-list.
-        def ip_address_list: () -> String?
+        def ip_address_list: () -> Array[::BigIP::Address | String]?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # subscriber-id-type. Default: <tt>imsi</tt>.
-        def subscriber_id_type: () -> String?
+        def subscriber_id_type: () -> (:dhcp | :dhcp_custom | :e164 | :imsi | :mac_address | :mac_dhcp | :nai | :private | String)?
 
         # policies.
         def policies: () -> ::BigIP::Model::Links[::BigIP::Model::Pem::Policy]
@@ -921,6 +1137,8 @@ module BigIP
 
       # The state of each link of a <tt>pem/subscriber</tt>.
       class SubscriberLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def policies: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Policy]]
       end
 
@@ -931,23 +1149,37 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SubscriberAttributeLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # export. Default: <tt>enabled</tt>.
-        def export: () -> String?
+        def export: () -> bool?
+        def export?: () -> bool
 
         # tm-import. Default: <tt>enabled</tt>.
         def tm_import: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # well-known-attr-id. Default: <tt>not-defined</tt>.
-        def well_known_attr_id: () -> String?
+        def well_known_attr_id: () -> (:called_station_id | :calling_station_id | :imeisv | :imsi | :ipaddr | :not_defined | :subs_id | :user_location_info | String)?
+
+        # import.
+        def import: () -> bool?
+        def import?: () -> bool
+      end
+
+      # The state of each link of a <tt>pem/subscriber-attribute</tt>.
+      class SubscriberAttributeLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # pem/subscribers.

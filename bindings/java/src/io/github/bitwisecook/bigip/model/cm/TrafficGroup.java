@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.cm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,12 +44,25 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -56,8 +72,8 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoFailbackEnabled() {
-        return readText("auto-failback-enabled");
+    public Optional<ValueOrText<AutoFailbackEnabled>> autoFailbackEnabled() {
+        return readOpenWord("auto-failback-enabled", AutoFailbackEnabled.values());
     }
 
     /**
@@ -100,19 +116,30 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> failoverMethod() {
-        return readText("failover-method");
+    public Optional<FailoverMethod> failoverMethod() {
+        return readWord("failover-method", FailoverMethod.values());
     }
 
     /**
      * ha-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> haGroup() {
-        return readText("ha-group");
+    public Optional<io.github.bitwisecook.bigip.model.sys.HaGroup> haGroup() {
+        return haGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #haGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.HaGroup>> haGroupLink() {
+        return readLink("ha-group", io.github.bitwisecook.bigip.model.sys.HaGroup.class);
     }
 
     /**
@@ -133,8 +160,8 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> isFloating() {
-        return readText("is-floating");
+    public Optional<ValueOrText<IsFloating>> isFloating() {
+        return readOpenWord("is-floating", IsFloating.values());
     }
 
     /**
@@ -151,12 +178,23 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -179,5 +217,68 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
      */
     public Links<DeviceObject> haOrder() {
         return readLinks("ha-order", null, DeviceObject.class);
+    }
+
+    /** The words of <code>auto-failback-enabled</code>. */
+    public enum AutoFailbackEnabled implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        AutoFailbackEnabled(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>failover-method</code>. */
+    public enum FailoverMethod implements Word {
+        /** <code>ha-score</code>. */
+        HA_SCORE("ha-score"),
+        /** <code>ha-order</code>. */
+        HA_ORDER("ha-order"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FailoverMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>is-floating</code>. */
+    public enum IsFloating implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        ;
+
+        private final String text;
+
+        IsFloating(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -66,8 +66,8 @@ public final class MulticastGlobals extends TypedObject implements Named<Multica
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rateLimit() {
-        return readText("rate-limit");
+    public Optional<Boolean> rateLimit() {
+        return readFlag("rate-limit");
     }
 
     /**

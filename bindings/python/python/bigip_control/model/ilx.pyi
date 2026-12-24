@@ -9,6 +9,8 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -27,6 +29,13 @@ class Ilx(Object):
     Kind ``ilx``. Access: refer.
     """
 
+class GlobalSettingsLinks(ObjectLinks):
+    """The state of each link of a ``ilx/global-settings``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
 class GlobalSettings(Object):
     """ilx/global-settings.
 
@@ -34,14 +43,36 @@ class GlobalSettings(Object):
     """
 
     @property
+    def links(self) -> GlobalSettingsLinks:
+        """Each link of the object with its state."""
+    @property
     def debug_port_blacklist(self) -> int | None:
         """debug-port-blacklist."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
 
 class NodeVersion(Object):
     """ilx/node-version.
 
     Kind ``ilx/node-version``. Access: refer.
     """
+
+class PluginLinks(ObjectLinks):
+    """The state of each link of a ``ilx/plugin``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def from_workspace(self) -> Link[Workspace]:
+        """from-workspace."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher. Default: ``/Common/local-db-publisher``."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class Plugin(Object):
     """ilx/plugin.
@@ -50,7 +81,10 @@ class Plugin(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PluginLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -68,13 +102,13 @@ class Plugin(Object):
     def enabled(self) -> bool | None:
         """enabled. Default: ``enabled``."""
     @property
-    def from_workspace(self) -> str | None:
+    def from_workspace(self) -> Workspace | None:
         """from-workspace."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher. Default: ``/Common/local-db-publisher``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def plugin_id(self) -> int | None:
@@ -89,6 +123,22 @@ class Plugin(Object):
     def extensions(self) -> str | None:
         """extensions."""
 
+class PluginExtensionConcurrencyMode(Word):
+    """The words of ``PluginExtension.concurrency_mode``."""
+
+    DEDICATED = "dedicated"
+    SINGLE = "single"
+
+class PluginExtensionLinks(ObjectLinks):
+    """The state of each link of a ``ilx/plugin/extensions``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
 class PluginExtension(Object):
     """ilx/plugin/extensions.
 
@@ -96,10 +146,13 @@ class PluginExtension(Object):
     """
 
     @property
+    def links(self) -> PluginExtensionLinks:
+        """Each link of the object with its state."""
+    @property
     def allowed_route_domains(self) -> str | None:
         """allowed-route-domains."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def command_arguments(self) -> str | None:
@@ -108,7 +161,7 @@ class PluginExtension(Object):
     def command_options(self) -> str | None:
         """command-options."""
     @property
-    def concurrency_mode(self) -> str | None:
+    def concurrency_mode(self) -> PluginExtensionConcurrencyMode | None:
         """concurrency-mode. Default: ``dedicated``."""
     @property
     def data_groups(self) -> str | None:
@@ -135,7 +188,7 @@ class PluginExtension(Object):
     def heartbeat_interval(self) -> int | None:
         """heartbeat-interval. Default: ``15``."""
     @property
-    def ilx_logging(self) -> str | None:
+    def ilx_logging(self) -> bool | None:
         """ilx-logging. Default: ``disabled``."""
     @property
     def max_restarts(self) -> int | None:
@@ -146,6 +199,25 @@ class PluginExtension(Object):
     @property
     def trace_level(self) -> int | None:
         """trace-level. Default: ``0``."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+
+class WorkspaceLinks(ObjectLinks):
+    """The state of each link of a ``ilx/workspace``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[_sys.FileSslCert]:
+        """ca-file."""
+    @property
+    def from_plugin(self) -> Link[Plugin]:
+        """from-plugin."""
+    @property
+    def from_workspace(self) -> Link[Workspace]:
+        """from-workspace."""
 
 class Workspace(Object):
     """ilx/workspace.
@@ -154,7 +226,10 @@ class Workspace(Object):
     """
 
     @property
-    def tm_partition(self) -> str | None:
+    def links(self) -> WorkspaceLinks:
+        """Each link of the object with its state."""
+    @property
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def staged_directory(self) -> str | None:
@@ -162,12 +237,50 @@ class Workspace(Object):
     @property
     def version(self) -> str | None:
         """version."""
+    @property
+    def archive(self) -> str | None:
+        """archive."""
+    @property
+    def ca_file(self) -> _sys.FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+    @property
+    def extension(self) -> str | None:
+        """extension."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def from_archive(self) -> str | None:
+        """from-archive."""
+    @property
+    def from_plugin(self) -> Plugin | None:
+        """from-plugin."""
+    @property
+    def from_uri(self) -> str | None:
+        """from-uri."""
+    @property
+    def from_workspace(self) -> Workspace | None:
+        """from-workspace."""
+    @property
+    def node_version(self) -> str | None:
+        """node-version."""
+    @property
+    def rule(self) -> str | None:
+        """rule."""
 
 __all__ = [
     "GlobalSettings",
+    "GlobalSettingsLinks",
     "Ilx",
     "NodeVersion",
     "Plugin",
     "PluginExtension",
+    "PluginExtensionConcurrencyMode",
+    "PluginExtensionLinks",
+    "PluginLinks",
     "Workspace",
+    "WorkspaceLinks",
 ]

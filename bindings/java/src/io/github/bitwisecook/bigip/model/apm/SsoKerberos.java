@@ -8,11 +8,13 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
-import java.util.OptionalLong;
 
 /**
  * apm/sso/kerberos.
@@ -62,23 +64,47 @@ public final class SsoKerberos extends TypedObject implements Named<SsoKerberos>
     /**
      * apm-log-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> apmLogConfig() {
-        return readText("apm-log-config");
+    public Optional<LogSetting> apmLogConfig() {
+        return apmLogConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #apmLogConfig}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<LogSetting>> apmLogConfigLink() {
+        return readLink("apm-log-config", LogSetting.class);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -99,8 +125,8 @@ public final class SsoKerberos extends TypedObject implements Named<SsoKerberos>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
@@ -117,12 +143,23 @@ public final class SsoKerberos extends TypedObject implements Named<SsoKerberos>
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -143,8 +180,8 @@ public final class SsoKerberos extends TypedObject implements Named<SsoKerberos>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sendAuthorization() {
-        return readText("send-authorization");
+    public Optional<SendAuthorization> sendAuthorization() {
+        return readWord("send-authorization", SendAuthorization.values());
     }
 
     /**
@@ -165,8 +202,8 @@ public final class SsoKerberos extends TypedObject implements Named<SsoKerberos>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public OptionalLong ticketLifetime() {
-        return readInteger("ticket-lifetime");
+    public Optional<NumberOrWord> ticketLifetime() {
+        return readNumberOrWord("ticket-lifetime");
     }
 
     /**
@@ -189,5 +226,37 @@ public final class SsoKerberos extends TypedObject implements Named<SsoKerberos>
      */
     public Optional<String> usernameSource() {
         return readText("username-source");
+    }
+
+    /**
+     * upn-support. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> upnSupport() {
+        return readFlag("upn-support");
+    }
+
+    /** The words of <code>send-authorization</code>. */
+    public enum SendAuthorization implements Word {
+        /** <code>401</code>. */
+        N401("401"),
+        /** <code>always</code>. */
+        ALWAYS("always"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SendAuthorization(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

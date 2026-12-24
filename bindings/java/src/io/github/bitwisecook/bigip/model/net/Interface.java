@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,8 +46,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> bundle() {
-        return readText("bundle");
+    public Optional<Bundle> bundle() {
+        return readWord("bundle", Bundle.values());
     }
 
     /**
@@ -55,8 +57,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> bundleSpeed() {
-        return readText("bundle-speed");
+    public Optional<BundleSpeed> bundleSpeed() {
+        return readWord("bundle-speed", BundleSpeed.values());
     }
 
     /**
@@ -99,8 +101,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> flowControl() {
-        return readText("flow-control");
+    public Optional<FlowControl> flowControl() {
+        return readWord("flow-control", FlowControl.values());
     }
 
     /**
@@ -110,8 +112,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> forceGigabitFiber() {
-        return readText("force-gigabit-fiber");
+    public Optional<Boolean> forceGigabitFiber() {
+        return readFlag("force-gigabit-fiber");
     }
 
     /**
@@ -121,8 +123,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> forwardErrorCorrection() {
-        return readText("forward-error-correction");
+    public Optional<ValueOrText<ForwardErrorCorrection>> forwardErrorCorrection() {
+        return readOpenWord("forward-error-correction", ForwardErrorCorrection.values());
     }
 
     /**
@@ -154,8 +156,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lldpAdmin() {
-        return readText("lldp-admin");
+    public Optional<LldpAdmin> lldpAdmin() {
+        return readWord("lldp-admin", LldpAdmin.values());
     }
 
     /**
@@ -209,8 +211,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mediaFixed() {
-        return readText("media-fixed");
+    public Optional<ValueOrText<MediaFixed>> mediaFixed() {
+        return readOpenWord("media-fixed", MediaFixed.values());
     }
 
     /**
@@ -231,8 +233,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mediaSfp() {
-        return readText("media-sfp");
+    public Optional<ValueOrText<MediaSfp>> mediaSfp() {
+        return readOpenWord("media-sfp", MediaSfp.values());
     }
 
     /**
@@ -264,8 +266,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> portFwdMode() {
-        return readText("port-fwd-mode");
+    public Optional<PortFwdMode> portFwdMode() {
+        return readWord("port-fwd-mode", PortFwdMode.values());
     }
 
     /**
@@ -275,8 +277,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> preferPort() {
-        return readText("prefer-port");
+    public Optional<PreferPort> preferPort() {
+        return readWord("prefer-port", PreferPort.values());
     }
 
     /**
@@ -308,8 +310,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> stp() {
-        return readText("stp");
+    public Optional<Boolean> stp() {
+        return readFlag("stp");
     }
 
     /**
@@ -319,8 +321,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> stpAutoEdgePort() {
-        return readText("stp-auto-edge-port");
+    public Optional<Boolean> stpAutoEdgePort() {
+        return readFlag("stp-auto-edge-port");
     }
 
     /**
@@ -330,8 +332,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> stpEdgePort() {
-        return readText("stp-edge-port");
+    public Optional<Boolean> stpEdgePort() {
+        return readFlag("stp-edge-port");
     }
 
     /**
@@ -341,8 +343,8 @@ public final class Interface extends TypedObject implements Named<Interface> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> stpLinkType() {
-        return readText("stp-link-type");
+    public Optional<StpLinkType> stpLinkType() {
+        return readWord("stp-link-type", StpLinkType.values());
     }
 
     /**
@@ -401,7 +403,7 @@ public final class Interface extends TypedObject implements Named<Interface> {
     }
 
     /**
-     * lacp-port-priority.
+     * lacp-port-priority. Default: <code>32786</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -412,13 +414,251 @@ public final class Interface extends TypedObject implements Named<Interface> {
     }
 
     /**
-     * link-traps-enabled.
+     * link-traps-enabled. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> linkTrapsEnabled() {
-        return readText("link-traps-enabled");
+    public Optional<Boolean> linkTrapsEnabled() {
+        return readFlag("link-traps-enabled");
+    }
+
+    /**
+     * span-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> spanMode() {
+        return readFlag("span-mode");
+    }
+
+    /** The words of <code>bundle</code>. */
+    public enum Bundle implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>not-supported</code>. */
+        NOT_SUPPORTED("not-supported"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Bundle(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>bundle-speed</code>. */
+    public enum BundleSpeed implements Word {
+        /** <code>100G</code>. */
+        N100G("100G"),
+        /** <code>40G</code>. */
+        N40G("40G"),
+        /** <code>not-supported</code>. */
+        NOT_SUPPORTED("not-supported"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        BundleSpeed(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>flow-control</code>. */
+    public enum FlowControl implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>rx</code>. */
+        RX("rx"),
+        /** <code>tx</code>. */
+        TX("tx"),
+        /** <code>tx-rx</code>. */
+        TX_RX("tx-rx"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FlowControl(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>forward-error-correction</code>. */
+    public enum ForwardErrorCorrection implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>not-supported</code>. */
+        NOT_SUPPORTED("not-supported"),
+        ;
+
+        private final String text;
+
+        ForwardErrorCorrection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>lldp-admin</code>. */
+    public enum LldpAdmin implements Word {
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        /** <code>rxonly</code>. */
+        RXONLY("rxonly"),
+        /** <code>txonly</code>. */
+        TXONLY("txonly"),
+        /** <code>txrx</code>. */
+        TXRX("txrx"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LldpAdmin(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>media-fixed</code>. */
+    public enum MediaFixed implements Word {
+        /** <code>auto</code>. */
+        AUTO("auto"),
+        /** <code>no-phy</code>. */
+        NO_PHY("no-phy"),
+        ;
+
+        private final String text;
+
+        MediaFixed(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>media-sfp</code>. */
+    public enum MediaSfp implements Word {
+        /** <code>auto</code>. */
+        AUTO("auto"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>no-phy</code>. */
+        NO_PHY("no-phy"),
+        ;
+
+        private final String text;
+
+        MediaSfp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>port-fwd-mode</code>. */
+    public enum PortFwdMode implements Word {
+        /** <code>l3</code>. */
+        L3("l3"),
+        /** <code>passive</code>. */
+        PASSIVE("passive"),
+        /** <code>virtual-wire</code>. */
+        VIRTUAL_WIRE("virtual-wire"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PortFwdMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>prefer-port</code>. */
+    public enum PreferPort implements Word {
+        /** <code>fixed</code>. */
+        FIXED("fixed"),
+        /** <code>sfp</code>. */
+        SFP("sfp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PreferPort(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>stp-link-type</code>. */
+    public enum StpLinkType implements Word {
+        /** <code>auto</code>. */
+        AUTO("auto"),
+        /** <code>p2p</code>. */
+        P2P("p2p"),
+        /** <code>shared</code>. */
+        SHARED("shared"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        StpLinkType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

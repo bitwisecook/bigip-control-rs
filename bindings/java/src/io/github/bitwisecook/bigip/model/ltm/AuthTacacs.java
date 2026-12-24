@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -44,19 +47,32 @@ public final class AuthTacacs extends TypedObject implements Named<AuthTacacs> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> accounting() {
-        return readText("accounting");
+    public Optional<Accounting> accounting() {
+        return readWord("accounting", Accounting.values());
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -66,8 +82,8 @@ public final class AuthTacacs extends TypedObject implements Named<AuthTacacs> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> authentication() {
-        return readText("authentication");
+    public Optional<Authentication> authentication() {
+        return readWord("authentication", Authentication.values());
     }
 
     /**
@@ -77,8 +93,8 @@ public final class AuthTacacs extends TypedObject implements Named<AuthTacacs> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> debug() {
-        return readText("debug");
+    public Optional<Boolean> debug() {
+        return readFlag("debug");
     }
 
     /**
@@ -99,19 +115,30 @@ public final class AuthTacacs extends TypedObject implements Named<AuthTacacs> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> encryption() {
-        return readText("encryption");
+    public Optional<Boolean> encryption() {
+        return readFlag("encryption");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -143,8 +170,8 @@ public final class AuthTacacs extends TypedObject implements Named<AuthTacacs> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> servers() {
-        return readText("servers");
+    public Optional<List<String>> servers() {
+        return readList("servers", text -> text);
     }
 
     /**
@@ -167,5 +194,47 @@ public final class AuthTacacs extends TypedObject implements Named<AuthTacacs> {
      */
     public OptionalLong timeout() {
         return readInteger("timeout");
+    }
+
+    /** The words of <code>accounting</code>. */
+    public enum Accounting implements Word {
+        /** <code>send-to-all-servers</code>. */
+        SEND_TO_ALL_SERVERS("send-to-all-servers"),
+        /** <code>send-to-first-server</code>. */
+        SEND_TO_FIRST_SERVER("send-to-first-server"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Accounting(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>authentication</code>. */
+    public enum Authentication implements Word {
+        /** <code>use-all-servers</code>. */
+        USE_ALL_SERVERS("use-all-servers"),
+        /** <code>use-first-server</code>. */
+        USE_FIRST_SERVER("use-first-server"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Authentication(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

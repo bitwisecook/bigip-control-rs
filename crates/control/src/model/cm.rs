@@ -134,7 +134,17 @@ impl<'v> Cert<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -270,7 +280,17 @@ impl<'v> Cert<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -374,7 +394,17 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -423,8 +453,8 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn chassis_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("chassis-type")
+    pub fn chassis_type(&self) -> Result<Option<DeviceChassisType>, Error> {
+        self.0.word("chassis-type")
     }
 
     /// comment.
@@ -439,8 +469,8 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn configsync_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("configsync-ip")
+    pub fn configsync_ip(&self) -> Result<Option<Address>, Error> {
+        self.0.address("configsync-ip")
     }
 
     /// contact.
@@ -471,8 +501,8 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn failover_state(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("failover-state")
+    pub fn failover_state(&self) -> Result<Option<DeviceFailoverState>, Error> {
+        self.0.word("failover-state")
     }
 
     /// ha-capacity. Default: `0`.
@@ -528,8 +558,8 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn management_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("management-ip")
+    pub fn management_ip(&self) -> Result<Option<Address>, Error> {
+        self.0.address("management-ip")
     }
 
     /// marketing-name.
@@ -544,16 +574,16 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn mirror_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mirror-ip")
+    pub fn mirror_ip(&self) -> Result<Option<Address>, Error> {
+        self.0.address("mirror-ip")
     }
 
     /// mirror-secondary-ip.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn mirror_secondary_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mirror-secondary-ip")
+    pub fn mirror_secondary_ip(&self) -> Result<Option<Address>, Error> {
+        self.0.address("mirror-secondary-ip")
     }
 
     /// multicast-interface.
@@ -568,8 +598,8 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn multicast_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("multicast-ip")
+    pub fn multicast_ip(&self) -> Result<Option<Address>, Error> {
+        self.0.address("multicast-ip")
     }
 
     /// multicast-port.
@@ -592,7 +622,17 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -616,8 +656,8 @@ impl<'v> DeviceObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn self_device(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("self-device")
+    pub fn self_device(&self) -> Result<Option<DeviceSelfDevice>, Error> {
+        self.0.word("self-device")
     }
 
     /// time-limited-modules.
@@ -660,12 +700,46 @@ impl<'v> DeviceObject<'v> {
         self.0.text("alternate-ip")
     }
 
-    /// mgmt-unicast-mode.
+    /// mgmt-unicast-mode. Default: `both`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn mgmt_unicast_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mgmt-unicast-mode")
+    pub fn mgmt_unicast_mode(&self) -> Result<Option<DeviceMgmtUnicastMode>, Error> {
+        self.0.word("mgmt-unicast-mode")
+    }
+}
+
+words! {
+    /// The words of `chassis-type` of `cm/device`.
+    DeviceChassisType {
+        Individual = "individual",
+        Viprion = "viprion",
+    }
+}
+
+words! {
+    /// The words of `failover-state` of `cm/device`.
+    DeviceFailoverState {
+        Active = "active",
+        Standby = "standby",
+        Unknown = "unknown",
+    }
+}
+
+words! {
+    /// The words of `self-device` of `cm/device`.
+    DeviceSelfDevice {
+        True = "true",
+        False = "false",
+    }
+}
+
+words! {
+    /// The words of `mgmt-unicast-mode` of `cm/device`.
+    DeviceMgmtUnicastMode {
+        Both = "both",
+        Ipv4 = "ipv4",
+        Ipv6 = "ipv6",
     }
 }
 
@@ -681,7 +755,17 @@ impl<'v> DeviceGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -689,16 +773,16 @@ impl<'v> DeviceGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn asm_sync(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("asm-sync")
+    pub fn asm_sync(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("asm-sync")
     }
 
     /// auto-sync. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn auto_sync(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("auto-sync")
+    pub fn auto_sync(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-sync")
     }
 
     /// description.
@@ -713,8 +797,8 @@ impl<'v> DeviceGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn full_load_on_sync(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("full-load-on-sync")
+    pub fn full_load_on_sync(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("full-load-on-sync")
     }
 
     /// hidden. Default: `false`.
@@ -737,15 +821,25 @@ impl<'v> DeviceGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn network_failover(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("network-failover")
+    pub fn network_failover(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("network-failover")
     }
 
     /// tm-partition.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -753,16 +847,16 @@ impl<'v> DeviceGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn save_on_auto_sync(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("save-on-auto-sync")
+    pub fn save_on_auto_sync(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("save-on-auto-sync")
     }
 
     /// type. Default: `sync-only`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    pub fn type_(&self) -> Result<Option<DeviceGroupType>, Error> {
+        self.0.word("type")
     }
 
     /// devices.
@@ -771,6 +865,14 @@ impl<'v> DeviceGroup<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn devices(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("devices")
+    }
+}
+
+words! {
+    /// The words of `type` of `cm/device-group`.
+    DeviceGroupType {
+        SyncOnly = "sync-only",
+        SyncFailover = "sync-failover",
     }
 }
 
@@ -810,7 +912,17 @@ impl<'v> KeyObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -874,8 +986,8 @@ impl<'v> KeyObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn key_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("key-type")
+    pub fn key_type(&self) -> Result<Option<KeyKeyType>, Error> {
+        self.0.word("key-type")
     }
 
     /// last-update-time.
@@ -898,7 +1010,17 @@ impl<'v> KeyObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -914,8 +1036,8 @@ impl<'v> KeyObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn security_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("security-type")
+    pub fn security_type(&self) -> Result<Option<KeySecurityType>, Error> {
+        self.0.word("security-type")
     }
 
     /// size.
@@ -948,6 +1070,24 @@ impl<'v> KeyObject<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn updated_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("updated-by")
+    }
+}
+
+words! {
+    /// The words of `key-type` of `cm/key`.
+    KeyKeyType {
+        RsaPrivate = "rsa-private",
+        DsaPrivate = "dsa-private",
+    }
+}
+
+words! {
+    /// The words of `security-type` of `cm/key`.
+    KeySecurityType {
+        Normal = "normal",
+        Fips = "fips",
+        Password = "password",
+        Nethsm = "nethsm",
     }
 }
 
@@ -1017,7 +1157,17 @@ impl<'v> TrafficGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -1025,8 +1175,8 @@ impl<'v> TrafficGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn auto_failback_enabled(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("auto-failback-enabled")
+    pub fn auto_failback_enabled(&self) -> Result<Option<TrafficGroupAutoFailbackEnabled>, Error> {
+        self.0.word("auto-failback-enabled")
     }
 
     /// auto-failback-time. Default: `60`.
@@ -1057,15 +1207,25 @@ impl<'v> TrafficGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn failover_method(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("failover-method")
+    pub fn failover_method(&self) -> Result<Option<TrafficGroupFailoverMethod>, Error> {
+        self.0.word("failover-method")
     }
 
     /// ha-group.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ha_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn ha_group(&self) -> Result<Option<super::sys::HaGroup<'v>>, Error> {
+        self.0.link("ha-group")
+    }
+
+    /// The full path of the target of [`ha_group`](Self::ha_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ha_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ha-group")
     }
 
@@ -1081,8 +1241,8 @@ impl<'v> TrafficGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn is_floating(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("is-floating")
+    pub fn is_floating(&self) -> Result<Option<TrafficGroupIsFloating>, Error> {
+        self.0.word("is-floating")
     }
 
     /// mac.
@@ -1097,7 +1257,17 @@ impl<'v> TrafficGroup<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -1118,6 +1288,31 @@ impl<'v> TrafficGroup<'v> {
     }
 }
 
+words! {
+    /// The words of `auto-failback-enabled` of `cm/traffic-group`.
+    TrafficGroupAutoFailbackEnabled {
+        Enabled = "enabled",
+        Disabled = "disabled",
+        False = "false",
+    }
+}
+
+words! {
+    /// The words of `failover-method` of `cm/traffic-group`.
+    TrafficGroupFailoverMethod {
+        HaScore = "ha-score",
+        HaOrder = "ha-order",
+    }
+}
+
+words! {
+    /// The words of `is-floating` of `cm/traffic-group`.
+    TrafficGroupIsFloating {
+        False = "false",
+        True = "true",
+    }
+}
+
 read_kind! {
     /// cm/trust-domain.
     ///
@@ -1130,7 +1325,17 @@ impl<'v> TrustDomain<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -1172,8 +1377,8 @@ impl<'v> TrustDomain<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ca_devices(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ca-devices")
+    pub fn ca_devices(&self) -> Result<Links<'v, DeviceObject<'v>>, Error> {
+        self.0.links("ca-devices")
     }
 
     /// ca-key.
@@ -1229,15 +1434,25 @@ impl<'v> TrustDomain<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn non_ca_devices(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("non-ca-devices")
+    pub fn non_ca_devices(&self) -> Result<Links<'v, DeviceObject<'v>>, Error> {
+        self.0.links("non-ca-devices")
     }
 
     /// tm-partition.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -1285,8 +1500,8 @@ impl<'v> TrustDomain<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<TrustDomainStatus>, Error> {
+        self.0.word("status")
     }
 
     /// trust-group.
@@ -1312,6 +1527,22 @@ impl<'v> TrustDomain<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
+    }
+
+    /// delete.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn delete(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("delete")
+    }
+}
+
+words! {
+    /// The words of `status` of `cm/trust-domain`.
+    TrustDomainStatus {
+        Initialized = "initialized",
+        NotSet = "not-set",
     }
 }
 

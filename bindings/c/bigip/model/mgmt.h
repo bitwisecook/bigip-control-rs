@@ -30,7 +30,7 @@ typedef struct bigip_mgmt {
 /**
  * mgmt/shared/settings/api-status/availability.
  *
- * Kind `mgmt/shared/settings/api-status/availability`. Access: refer.
+ * Kind `mgmt/shared/settings/api-status/availability`. Access: read.
  */
 typedef struct bigip_mgmt_shared_settings_api_status_availability {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -39,7 +39,7 @@ typedef struct bigip_mgmt_shared_settings_api_status_availability {
 /**
  * mgmt/shared/settings/api-status/log/resource.
  *
- * Kind `mgmt/shared/settings/api-status/log/resource`. Access: refer.
+ * Kind `mgmt/shared/settings/api-status/log/resource`. Access: read.
  */
 typedef struct bigip_mgmt_shared_settings_api_status_log_resource {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -48,7 +48,7 @@ typedef struct bigip_mgmt_shared_settings_api_status_log_resource {
 /**
  * mgmt/shared/settings/api-status/log/resource-property.
  *
- * Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: refer.
+ * Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: read.
  */
 typedef struct bigip_mgmt_shared_settings_api_status_log_resource_property {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -70,8 +70,8 @@ static inline bool bigip_mgmt_of(const bigip_observation *observation, bigip_mgm
 /** The kind `mgmt/shared/settings/api-status/availability`. */
 #define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_AVAILABILITY_KIND                                    \
     "mgmt/shared/settings/api-status/availability"
-/** The access to `mgmt/shared/settings/api-status/availability`: `refer`. */
-#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_AVAILABILITY_ACCESS "refer"
+/** The access to `mgmt/shared/settings/api-status/availability`: `read`. */
+#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_AVAILABILITY_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `mgmt/shared/settings/api-status/availability`. */
 static inline bool bigip_mgmt_shared_settings_api_status_availability_of(
@@ -80,14 +80,30 @@ static inline bool bigip_mgmt_shared_settings_api_status_availability_of(
     return bigip_model_of(observation, "mgmt/shared/settings/api-status/availability",
                           &object->observation);
 }
+/** deprecatedapiallowed. */
+static inline bigip_got bigip_mgmt_shared_settings_api_status_availability_get_deprecatedapiallowed(
+    bigip_mgmt_shared_settings_api_status_availability object, const char **value) {
+    return bigip_model_text(object.observation, "deprecatedapiallowed", value);
+}
+/** earlyaccessapiallowed. */
+static inline bigip_got
+bigip_mgmt_shared_settings_api_status_availability_get_earlyaccessapiallowed(
+    bigip_mgmt_shared_settings_api_status_availability object, const char **value) {
+    return bigip_model_text(object.observation, "earlyaccessapiallowed", value);
+}
+/** testonlyapiallowed. */
+static inline bigip_got bigip_mgmt_shared_settings_api_status_availability_get_testonlyapiallowed(
+    bigip_mgmt_shared_settings_api_status_availability object, const char **value) {
+    return bigip_model_text(object.observation, "testonlyapiallowed", value);
+}
 
 // mgmt/shared/settings/api-status/log/resource
 
 /** The kind `mgmt/shared/settings/api-status/log/resource`. */
 #define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_KIND                                    \
     "mgmt/shared/settings/api-status/log/resource"
-/** The access to `mgmt/shared/settings/api-status/log/resource`: `refer`. */
-#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_ACCESS "refer"
+/** The access to `mgmt/shared/settings/api-status/log/resource`: `read`. */
+#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `mgmt/shared/settings/api-status/log/resource`. */
 static inline bool bigip_mgmt_shared_settings_api_status_log_resource_of(
@@ -96,14 +112,30 @@ static inline bool bigip_mgmt_shared_settings_api_status_log_resource_of(
     return bigip_model_of(observation, "mgmt/shared/settings/api-status/log/resource",
                           &object->observation);
 }
+/** deprecatedapiallowed. */
+static inline bigip_got bigip_mgmt_shared_settings_api_status_log_resource_get_deprecatedapiallowed(
+    bigip_mgmt_shared_settings_api_status_log_resource object, const char **value) {
+    return bigip_model_text(object.observation, "deprecatedapiallowed", value);
+}
+/** earlyaccessapiallowed. */
+static inline bigip_got
+bigip_mgmt_shared_settings_api_status_log_resource_get_earlyaccessapiallowed(
+    bigip_mgmt_shared_settings_api_status_log_resource object, const char **value) {
+    return bigip_model_text(object.observation, "earlyaccessapiallowed", value);
+}
+/** testonlyapiallowed. */
+static inline bigip_got bigip_mgmt_shared_settings_api_status_log_resource_get_testonlyapiallowed(
+    bigip_mgmt_shared_settings_api_status_log_resource object, const char **value) {
+    return bigip_model_text(object.observation, "testonlyapiallowed", value);
+}
 
 // mgmt/shared/settings/api-status/log/resource-property
 
 /** The kind `mgmt/shared/settings/api-status/log/resource-property`. */
 #define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_PROPERTY_KIND                           \
     "mgmt/shared/settings/api-status/log/resource-property"
-/** The access to `mgmt/shared/settings/api-status/log/resource-property`: `refer`. */
-#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_PROPERTY_ACCESS "refer"
+/** The access to `mgmt/shared/settings/api-status/log/resource-property`: `read`. */
+#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_PROPERTY_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `mgmt/shared/settings/api-status/log/resource-property`. */
 static inline bool bigip_mgmt_shared_settings_api_status_log_resource_property_of(
@@ -111,6 +143,24 @@ static inline bool bigip_mgmt_shared_settings_api_status_log_resource_property_o
     bigip_mgmt_shared_settings_api_status_log_resource_property *object) {
     return bigip_model_of(observation, "mgmt/shared/settings/api-status/log/resource-property",
                           &object->observation);
+}
+/** deprecatedapiallowed. */
+static inline bigip_got
+bigip_mgmt_shared_settings_api_status_log_resource_property_get_deprecatedapiallowed(
+    bigip_mgmt_shared_settings_api_status_log_resource_property object, const char **value) {
+    return bigip_model_text(object.observation, "deprecatedapiallowed", value);
+}
+/** earlyaccessapiallowed. */
+static inline bigip_got
+bigip_mgmt_shared_settings_api_status_log_resource_property_get_earlyaccessapiallowed(
+    bigip_mgmt_shared_settings_api_status_log_resource_property object, const char **value) {
+    return bigip_model_text(object.observation, "earlyaccessapiallowed", value);
+}
+/** testonlyapiallowed. */
+static inline bigip_got
+bigip_mgmt_shared_settings_api_status_log_resource_property_get_testonlyapiallowed(
+    bigip_mgmt_shared_settings_api_status_log_resource_property object, const char **value) {
+    return bigip_model_text(object.observation, "testonlyapiallowed", value);
 }
 
 #ifdef __cplusplus

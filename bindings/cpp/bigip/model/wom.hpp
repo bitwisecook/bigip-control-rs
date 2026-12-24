@@ -14,6 +14,16 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
+namespace bigip::model::auth {
+class Partition;
+}
+namespace bigip::model::ltm {
+class ProfileServerSsl;
+}
+namespace bigip::model::sys {
+class ApplicationService;
+}
+
 /** The kinds of the module `wom`. */
 namespace bigip::model::wom {
 
@@ -48,6 +58,19 @@ class Wom : public ::bigip::model::Typed<Wom> {
         : ::bigip::model::Typed<Wom>(::std::move(view), observation) {}
 };
 
+/** The words of `origin` of `wom/advertised-route`. A field gives them as a bigip::model::Word. */
+enum class AdvertisedRouteOrigin {
+    configured,     /**< `configured` */
+    discovered,     /**< `discovered` */
+    manually_saved, /**< `manually-saved` */
+    persistable,    /**< `persistable` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(AdvertisedRouteOrigin) noexcept {
+    return {{"configured", "discovered", "manually-saved", "persistable"}};
+}
+
 /**
  * wom/advertised-route.
  *
@@ -63,20 +86,35 @@ class AdvertisedRoute : public ::bigip::model::Typed<AdvertisedRoute> {
     AdvertisedRoute(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AdvertisedRoute>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dest. */
-    ::std::optional<::std::string> dest() const { return text_("dest"); }
+    ::std::optional<::bigip::Network> dest() const { return network_("dest"); }
     /** include. Default: `enabled`. */
-    ::std::optional<::std::string> include() const { return text_("include"); }
+    ::std::optional<bool> include() const { return flag_("include"); }
     /** label. */
     ::std::optional<::std::string> label() const { return text_("label"); }
     /** metric. */
     ::std::optional<::std::int64_t> metric() const { return integer_("metric"); }
     /** origin. Default: `configured`. */
-    ::std::optional<::std::string> origin() const { return text_("origin"); }
+    ::std::optional<::bigip::model::Word<AdvertisedRouteOrigin>> origin() const {
+        return word_<AdvertisedRouteOrigin>("origin");
+    }
 };
+
+/** The words of `codec` of `wom/deduplication`. A field gives them as a bigip::model::Word. */
+enum class DeduplicationCodec {
+    sdd_v2,      /**< `sdd-v2` */
+    sdd_v3,      /**< `sdd-v3` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DeduplicationCodec) noexcept {
+    return {{"sdd-v2", "sdd-v3"}};
+}
 
 /**
  * wom/deduplication.
@@ -95,7 +133,9 @@ class Deduplication : public ::bigip::model::Typed<Deduplication> {
     /** active-codec. Default: `sdd-v2`. */
     ::std::optional<::std::string> active_codec() const { return text_("active-codec"); }
     /** codec. Default: `sdd-v2`. */
-    ::std::optional<::std::string> codec() const { return text_("codec"); }
+    ::std::optional<::bigip::model::Word<DeduplicationCodec>> codec() const {
+        return word_<DeduplicationCodec>("codec");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dictionary-size. Default: `128`. */
@@ -126,6 +166,19 @@ class DiagnoseConn : public ::bigip::model::Typed<DiagnoseConn> {
         : ::bigip::model::Typed<DiagnoseConn>(::std::move(view), observation) {}
 };
 
+/** The words of `mode` of `wom/endpoint-discovery`. A field gives them as a bigip::model::Word. */
+enum class EndpointDiscoveryMode {
+    disable,     /**< `disable` */
+    enable_all,  /**< `enable-all` */
+    enable_icmp, /**< `enable-icmp` */
+    enable_tcp,  /**< `enable-tcp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(EndpointDiscoveryMode) noexcept {
+    return {{"disable", "enable-all", "enable-icmp", "enable-tcp"}};
+}
+
 /**
  * wom/endpoint-discovery.
  *
@@ -141,13 +194,13 @@ class EndpointDiscovery : public ::bigip::model::Typed<EndpointDiscovery> {
     EndpointDiscovery(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<EndpointDiscovery>(::std::move(view), observation) {}
     /** auto-save. Default: `enabled`. */
-    ::std::optional<::std::string> auto_save() const { return text_("auto-save"); }
+    ::std::optional<bool> auto_save() const { return flag_("auto-save"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** discoverable. Default: `enabled`. */
-    ::std::optional<::std::string> discoverable() const { return text_("discoverable"); }
+    ::std::optional<bool> discoverable() const { return flag_("discoverable"); }
     /** discovered-endpoint. Default: `enabled`. */
-    ::std::optional<::std::string> discovered_endpoint() const { return text_("discovered-endpoint"); }
+    ::std::optional<bool> discovered_endpoint() const { return flag_("discovered-endpoint"); }
     /** icmp-max-requests. Default: `1024`. */
     ::std::optional<::std::int64_t> icmp_max_requests() const { return integer_("icmp-max-requests"); }
     /** icmp-min-backoff. Default: `5`. */
@@ -157,8 +210,46 @@ class EndpointDiscovery : public ::bigip::model::Typed<EndpointDiscovery> {
     /** max-endpoint-count. Default: `0`. */
     ::std::optional<::std::int64_t> max_endpoint_count() const { return integer_("max-endpoint-count"); }
     /** mode. Default: `enable-all`. */
-    ::std::optional<::std::string> mode() const { return text_("mode"); }
+    ::std::optional<::bigip::model::Word<EndpointDiscoveryMode>> mode() const {
+        return word_<EndpointDiscoveryMode>("mode");
+    }
 };
+
+/** The words of `ip-encap-type` of `wom/local-endpoint`. A field gives them as a bigip::model::Word. */
+enum class LocalEndpointIpEncapType {
+    gre,         /**< `gre` */
+    ipip,        /**< `ipip` */
+    ipsec,       /**< `ipsec` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(LocalEndpointIpEncapType) noexcept {
+    return {{"gre", "ipip", "ipsec", "none"}};
+}
+
+/** The words of `no-route` of `wom/local-endpoint`. A field gives them as a bigip::model::Word. */
+enum class LocalEndpointNoRoute {
+    drop,        /**< `drop` */
+    passthru,    /**< `passthru` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(LocalEndpointNoRoute) noexcept {
+    return {{"drop", "passthru"}};
+}
+
+/** The words of `snat` of `wom/local-endpoint`. A field gives them as a bigip::model::Word. */
+enum class LocalEndpointSnat {
+    local,       /**< `local` */
+    none,        /**< `none` */
+    remote,      /**< `remote` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(LocalEndpointSnat) noexcept {
+    return {{"local", "none", "remote"}};
+}
 
 /**
  * wom/local-endpoint.
@@ -175,27 +266,35 @@ class LocalEndpoint : public ::bigip::model::Typed<LocalEndpoint> {
     LocalEndpoint(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<LocalEndpoint>(::std::move(view), observation) {}
     /** addresses. */
-    ::std::optional<::std::string> addresses() const { return text_("addresses"); }
+    ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Address>>> addresses() const {
+        return list_<::bigip::model::ValueOrText<::bigip::Address>>("addresses");
+    }
     /** allow-nat. Default: `enabled`. */
-    ::std::optional<::std::string> allow_nat() const { return text_("allow-nat"); }
+    ::std::optional<bool> allow_nat() const { return flag_("allow-nat"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** endpoint. Default: `enabled`. */
-    ::std::optional<::std::string> endpoint() const { return text_("endpoint"); }
+    ::std::optional<bool> endpoint() const { return flag_("endpoint"); }
     /** internal-forwarding. Default: `disabled`. */
-    ::std::optional<::std::string> internal_forwarding() const { return text_("internal-forwarding"); }
+    ::std::optional<bool> internal_forwarding() const { return flag_("internal-forwarding"); }
     /** ip-encap-mtu. */
     ::std::optional<::std::int64_t> ip_encap_mtu() const { return integer_("ip-encap-mtu"); }
     /** ip-encap-profile. */
     ::std::optional<::std::string> ip_encap_profile() const { return text_("ip-encap-profile"); }
     /** ip-encap-type. Default: `none`. */
-    ::std::optional<::std::string> ip_encap_type() const { return text_("ip-encap-type"); }
+    ::std::optional<::bigip::model::Word<LocalEndpointIpEncapType>> ip_encap_type() const {
+        return word_<LocalEndpointIpEncapType>("ip-encap-type");
+    }
     /** no-route. Default: `passthru`. */
-    ::std::optional<::std::string> no_route() const { return text_("no-route"); }
+    ::std::optional<::bigip::model::Word<LocalEndpointNoRoute>> no_route() const {
+        return word_<LocalEndpointNoRoute>("no-route");
+    }
     /** server-ssl. */
-    ::std::optional<::std::string> server_ssl() const { return text_("server-ssl"); }
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> server_ssl() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("server-ssl");
+    }
     /** snat. Default: `none`. */
-    ::std::optional<::std::string> snat() const { return text_("snat"); }
+    ::std::optional<::bigip::model::Word<LocalEndpointSnat>> snat() const { return word_<LocalEndpointSnat>("snat"); }
     /** tunnel-port. Default: `443`. */
     ::std::optional<::std::int64_t> tunnel_port() const { return integer_("tunnel-port"); }
 };
@@ -215,26 +314,45 @@ class ProfileCifs : public ::bigip::model::Typed<ProfileCifs> {
     ProfileCifs(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileCifs>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::wom::ProfileCifs> defaults_from() const {
+        return link_<::bigip::model::wom::ProfileCifs>("defaults-from");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** fast-close. Default: `enabled`. */
-    ::std::optional<::std::string> fast_close() const { return text_("fast-close"); }
+    ::std::optional<bool> fast_close() const { return flag_("fast-close"); }
     /** fast-set-file-info. Default: `enabled`. */
-    ::std::optional<::std::string> fast_set_file_info() const { return text_("fast-set-file-info"); }
+    ::std::optional<bool> fast_set_file_info() const { return flag_("fast-set-file-info"); }
     /** office-2003-extended. Default: `enabled`. */
-    ::std::optional<::std::string> office_2003_extended() const { return text_("office-2003-extended"); }
+    ::std::optional<bool> office_2003_extended() const { return flag_("office-2003-extended"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** read-ahead. Default: `enabled`. */
-    ::std::optional<::std::string> read_ahead() const { return text_("read-ahead"); }
+    ::std::optional<bool> read_ahead() const { return flag_("read-ahead"); }
     /** record-replay. Default: `enabled`. */
-    ::std::optional<::std::string> record_replay() const { return text_("record-replay"); }
+    ::std::optional<bool> record_replay() const { return flag_("record-replay"); }
     /** write-behind. Default: `enabled`. */
-    ::std::optional<::std::string> write_behind() const { return text_("write-behind"); }
+    ::std::optional<bool> write_behind() const { return flag_("write-behind"); }
 };
+
+/** The words of `target-virtual` of `wom/profile/isession`. A field gives them as a bigip::model::Word. */
+enum class ProfileIsessionTargetVirtual {
+    none,                   /**< `none` */
+    host_match_all,         /**< `host-match-all` */
+    host_match_no_isession, /**< `host-match-no-isession` */
+    virtual_match_all,      /**< `virtual-match-all` */
+    unrecognised            /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileIsessionTargetVirtual) noexcept {
+    return {{"none", "host-match-all", "host-match-no-isession", "virtual-match-all"}};
+}
 
 /**
  * wom/profile/isession.
@@ -251,19 +369,21 @@ class ProfileIsession : public ::bigip::model::Typed<ProfileIsession> {
     ProfileIsession(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileIsession>(::std::move(view), observation) {}
     /** adaptive-compression. Default: `enabled`. */
-    ::std::optional<::std::string> adaptive_compression() const { return text_("adaptive-compression"); }
+    ::std::optional<bool> adaptive_compression() const { return flag_("adaptive-compression"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** compression. Default: `enabled`. */
-    ::std::optional<::std::string> compression() const { return text_("compression"); }
+    ::std::optional<bool> compression() const { return flag_("compression"); }
     /** compression-codecs. */
     ::std::optional<::std::vector<::std::string>> compression_codecs() const {
         return list_<::std::string>("compression-codecs");
     }
     /** data-encryption. Default: `disabled`. */
-    ::std::optional<::std::string> data_encryption() const { return text_("data-encryption"); }
+    ::std::optional<bool> data_encryption() const { return flag_("data-encryption"); }
     /** deduplication. Default: `enabled`. */
-    ::std::optional<::std::string> deduplication() const { return text_("deduplication"); }
+    ::std::optional<bool> deduplication() const { return flag_("deduplication"); }
     /** defaults-from. */
     ::bigip::model::Link<::bigip::model::wom::ProfileIsession> defaults_from() const {
         return link_<::bigip::model::wom::ProfileIsession>("defaults-from");
@@ -273,15 +393,19 @@ class ProfileIsession : public ::bigip::model::Typed<ProfileIsession> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** mode. Default: `enabled`. */
-    ::std::optional<::std::string> mode() const { return text_("mode"); }
+    ::std::optional<bool> mode() const { return flag_("mode"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** port-transparency. Default: `enabled`. */
-    ::std::optional<::std::string> port_transparency() const { return text_("port-transparency"); }
+    ::std::optional<bool> port_transparency() const { return flag_("port-transparency"); }
     /** reuse-connection. Default: `enabled`. */
-    ::std::optional<::std::string> reuse_connection() const { return text_("reuse-connection"); }
+    ::std::optional<bool> reuse_connection() const { return flag_("reuse-connection"); }
     /** target-virtual. Default: `virtual-match-all`. */
-    ::std::optional<::std::string> target_virtual() const { return text_("target-virtual"); }
+    ::std::optional<::bigip::model::Word<ProfileIsessionTargetVirtual>> target_virtual() const {
+        return word_<ProfileIsessionTargetVirtual>("target-virtual");
+    }
 };
 
 /**
@@ -299,17 +423,23 @@ class ProfileMapi : public ::bigip::model::Typed<ProfileMapi> {
     ProfileMapi(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileMapi>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** defaults-from. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
+    ::bigip::model::Link<::bigip::model::wom::ProfileMapi> defaults_from() const {
+        return link_<::bigip::model::wom::ProfileMapi>("defaults-from");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** discover-exchange-servers. Default: `disabled`. */
-    ::std::optional<::std::string> discover_exchange_servers() const { return text_("discover-exchange-servers"); }
+    ::std::optional<bool> discover_exchange_servers() const { return flag_("discover-exchange-servers"); }
     /** native-compression. Default: `disabled`. */
-    ::std::optional<::std::string> native_compression() const { return text_("native-compression"); }
+    ::std::optional<bool> native_compression() const { return flag_("native-compression"); }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -327,8 +457,84 @@ class ProfilePassthruWocPlugin : public ::bigip::model::Typed<ProfilePassthruWoc
     ProfilePassthruWocPlugin(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfilePassthruWocPlugin>(::std::move(view), observation) {}
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
+
+/** The words of `dedup-action` of `wom/remote-endpoint`. A field gives them as a bigip::model::Word. */
+enum class RemoteEndpointDedupAction {
+    none,          /**< `none` */
+    cache_refresh, /**< `cache-refresh` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RemoteEndpointDedupAction) noexcept {
+    return {{"none", "cache-refresh"}};
+}
+
+/** The words of `dedup-codec` of `wom/remote-endpoint`. A field gives them as a bigip::model::Word. */
+enum class RemoteEndpointDedupCodec {
+    sdd_v2,      /**< `sdd-v2` */
+    sdd_v3,      /**< `sdd-v3` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RemoteEndpointDedupCodec) noexcept {
+    return {{"sdd-v2", "sdd-v3"}};
+}
+
+/** The words of `internal-forwarding` of `wom/remote-endpoint`. A field gives them as a bigip::model::Word. */
+enum class RemoteEndpointInternalForwarding {
+    default_,    /**< `default` */
+    disabled,    /**< `disabled` */
+    enabled,     /**< `enabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(RemoteEndpointInternalForwarding) noexcept {
+    return {{"default", "disabled", "enabled"}};
+}
+
+/** The words of `ip-encap-type` of `wom/remote-endpoint`. A field gives them as a bigip::model::Word. */
+enum class RemoteEndpointIpEncapType {
+    default_,    /**< `default` */
+    gre,         /**< `gre` */
+    ipip,        /**< `ipip` */
+    ipsec,       /**< `ipsec` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(RemoteEndpointIpEncapType) noexcept {
+    return {{"default", "gre", "ipip", "ipsec", "none"}};
+}
+
+/** The words of `origin` of `wom/remote-endpoint`. A field gives them as a bigip::model::Word. */
+enum class RemoteEndpointOrigin {
+    configured,     /**< `configured` */
+    discovered,     /**< `discovered` */
+    manually_saved, /**< `manually-saved` */
+    persistable,    /**< `persistable` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(RemoteEndpointOrigin) noexcept {
+    return {{"configured", "discovered", "manually-saved", "persistable"}};
+}
+
+/** The words of `snat` of `wom/remote-endpoint`. A field gives them as a bigip::model::Word. */
+enum class RemoteEndpointSnat {
+    default_,    /**< `default` */
+    local,       /**< `local` */
+    none,        /**< `none` */
+    remote,      /**< `remote` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(RemoteEndpointSnat) noexcept {
+    return {{"default", "local", "none", "remote"}};
+}
 
 /**
  * wom/remote-endpoint.
@@ -345,35 +551,49 @@ class RemoteEndpoint : public ::bigip::model::Typed<RemoteEndpoint> {
     RemoteEndpoint(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RemoteEndpoint>(::std::move(view), observation) {}
     /** address. */
-    ::std::optional<::std::string> address() const { return text_("address"); }
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
     /** allow-routing. Default: `enabled`. */
-    ::std::optional<::std::string> allow_routing() const { return text_("allow-routing"); }
+    ::std::optional<bool> allow_routing() const { return flag_("allow-routing"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** dedup-action. */
-    ::std::optional<::std::string> dedup_action() const { return text_("dedup-action"); }
+    ::std::optional<::bigip::model::Word<RemoteEndpointDedupAction>> dedup_action() const {
+        return word_<RemoteEndpointDedupAction>("dedup-action");
+    }
     /** dedup-codec. Default: `sdd-v2`. */
-    ::std::optional<::std::string> dedup_codec() const { return text_("dedup-codec"); }
+    ::std::optional<::bigip::model::Word<RemoteEndpointDedupCodec>> dedup_codec() const {
+        return word_<RemoteEndpointDedupCodec>("dedup-codec");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** endpoint. Default: `enabled`. */
-    ::std::optional<::std::string> endpoint() const { return text_("endpoint"); }
+    ::std::optional<bool> endpoint() const { return flag_("endpoint"); }
     /** internal-forwarding. Default: `default`. */
-    ::std::optional<::std::string> internal_forwarding() const { return text_("internal-forwarding"); }
+    ::std::optional<::bigip::model::Word<RemoteEndpointInternalForwarding>> internal_forwarding() const {
+        return word_<RemoteEndpointInternalForwarding>("internal-forwarding");
+    }
     /** ip-encap-mtu. */
     ::std::optional<::std::int64_t> ip_encap_mtu() const { return integer_("ip-encap-mtu"); }
     /** ip-encap-profile. */
     ::std::optional<::std::string> ip_encap_profile() const { return text_("ip-encap-profile"); }
     /** ip-encap-type. Default: `default`. */
-    ::std::optional<::std::string> ip_encap_type() const { return text_("ip-encap-type"); }
+    ::std::optional<::bigip::model::Word<RemoteEndpointIpEncapType>> ip_encap_type() const {
+        return word_<RemoteEndpointIpEncapType>("ip-encap-type");
+    }
     /** origin. Default: `configured`. */
-    ::std::optional<::std::string> origin() const { return text_("origin"); }
+    ::std::optional<::bigip::model::Word<RemoteEndpointOrigin>> origin() const {
+        return word_<RemoteEndpointOrigin>("origin");
+    }
     /** server-ssl. */
-    ::std::optional<::std::string> server_ssl() const { return text_("server-ssl"); }
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> server_ssl() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("server-ssl");
+    }
     /** snat. Default: `default`. */
-    ::std::optional<::std::string> snat() const { return text_("snat"); }
+    ::std::optional<::bigip::model::Word<RemoteEndpointSnat>> snat() const { return word_<RemoteEndpointSnat>("snat"); }
     /** tunnel-encrypt. Default: `enabled`. */
-    ::std::optional<::std::string> tunnel_encrypt() const { return text_("tunnel-encrypt"); }
+    ::std::optional<bool> tunnel_encrypt() const { return flag_("tunnel-encrypt"); }
     /** tunnel-port. Default: `443`. */
     ::std::optional<::std::int64_t> tunnel_port() const { return integer_("tunnel-port"); }
 };
@@ -394,6 +614,29 @@ class RemoteRoute : public ::bigip::model::Typed<RemoteRoute> {
         : ::bigip::model::Typed<RemoteRoute>(::std::move(view), observation) {}
 };
 
+/** The words of `filter-mode` of `wom/server-discovery`. A field gives them as a bigip::model::Word. */
+enum class ServerDiscoveryFilterMode {
+    exclude,     /**< `exclude` */
+    include,     /**< `include` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ServerDiscoveryFilterMode) noexcept {
+    return {{"exclude", "include"}};
+}
+
+/** The words of `time-unit` of `wom/server-discovery`. A field gives them as a bigip::model::Word. */
+enum class ServerDiscoveryTimeUnit {
+    days,        /**< `days` */
+    hours,       /**< `hours` */
+    minutes,     /**< `minutes` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ServerDiscoveryTimeUnit) noexcept {
+    return {{"days", "hours", "minutes"}};
+}
+
 /**
  * wom/server-discovery.
  *
@@ -409,11 +652,13 @@ class ServerDiscovery : public ::bigip::model::Typed<ServerDiscovery> {
     ServerDiscovery(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ServerDiscovery>(::std::move(view), observation) {}
     /** auto-save. Default: `enabled`. */
-    ::std::optional<::std::string> auto_save() const { return text_("auto-save"); }
+    ::std::optional<bool> auto_save() const { return flag_("auto-save"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** filter-mode. Default: `exclude`. */
-    ::std::optional<::std::string> filter_mode() const { return text_("filter-mode"); }
+    ::std::optional<::bigip::model::Word<ServerDiscoveryFilterMode>> filter_mode() const {
+        return word_<ServerDiscoveryFilterMode>("filter-mode");
+    }
     /** idle-time-limit. Default: `0`. */
     ::std::optional<::std::int64_t> idle_time_limit() const { return integer_("idle-time-limit"); }
     /** ip-ttl-limit. Default: `5`. */
@@ -427,13 +672,17 @@ class ServerDiscovery : public ::bigip::model::Typed<ServerDiscovery> {
     /** min-prefix-length-ipv6. Default: `128`. */
     ::std::optional<::std::int64_t> min_prefix_length_ipv6() const { return integer_("min-prefix-length-ipv6"); }
     /** mode. Default: `enabled`. */
-    ::std::optional<::std::string> mode() const { return text_("mode"); }
+    ::std::optional<bool> mode() const { return flag_("mode"); }
     /** rtt-threshold. Default: `10`. */
     ::std::optional<::std::int64_t> rtt_threshold() const { return integer_("rtt-threshold"); }
     /** subnet-filter. */
-    ::std::optional<::std::string> subnet_filter() const { return text_("subnet-filter"); }
+    ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Network>>> subnet_filter() const {
+        return list_<::bigip::model::ValueOrText<::bigip::Network>>("subnet-filter");
+    }
     /** time-unit. Default: `days`. */
-    ::std::optional<::std::string> time_unit() const { return text_("time-unit"); }
+    ::std::optional<::bigip::model::Word<ServerDiscoveryTimeUnit>> time_unit() const {
+        return word_<ServerDiscoveryTimeUnit>("time-unit");
+    }
 };
 
 /**

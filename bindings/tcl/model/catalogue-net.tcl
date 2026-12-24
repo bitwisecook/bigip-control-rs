@@ -13,63 +13,71 @@
         }
     }
     AddressList {
-        kind net/address-list access refer
+        kind net/address-list access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            fqdns {fqdns list 1 clear_fqdns {} {}}
         }
     }
     Arp {
         kind net/arp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            ip_address {ip-address text 1 clear_ip_address {} {}}
+            ip_address {ip-address address 1 clear_ip_address {} {}}
             mac_address {mac-address text 1 clear_mac_address {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     BwcPolicy {
         kind net/bwc/policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             dynamic {dynamic text 1 clear_dynamic {} {}}
-            ip_tos {ip-tos text 1 clear_ip_tos {} {}}
-            link_qos {link-qos text 1 clear_link_qos {} {}}
+            ip_tos {ip-tos integer 1 clear_ip_tos {} {}}
+            link_qos {link-qos integer 1 clear_link_qos {} {}}
             log_period {log-period integer 1 clear_log_period {} {}}
-            log_publisher {log-publisher text 1 clear_log_publisher {} {}}
+            log_publisher {log-publisher link 1 clear_log_publisher {} {}}
             max_rate {max-rate integer 1 clear_max_rate {} {}}
             max_user_rate {max-user-rate integer 1 clear_max_user_rate {} {}}
             max_user_rate_pps {max-user-rate-pps integer 1 clear_max_user_rate_pps {} {}}
             measure {measure text 1 clear_measure {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             traffic_priority_map {traffic-priority-map text 1 clear_traffic_priority_map {} {}}
         }
     }
     BwcPriorityGroup {
         kind net/bwc/priority-group access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             priority_classes {priority-classes structure 1 clear_priority_classes {} {}}
         }
     }
     BwcPriorityGroupPriorityClass {
-        kind net/bwc/priority-group/priority-classes access refer
+        kind net/bwc/priority-group/priority-classes access read
         fields {
+            description {description text 1 clear_description {} {}}
+            weight_percentage {weight-percentage integer 1 clear_weight_percentage {} {}}
         }
     }
     BwcProbe {
         kind net/bwc/probe access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             flow_id {flow-id text 1 clear_flow_id {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     BwcTrafficGroup {
-        kind net/bwc/traffic-group access refer
+        kind net/bwc/traffic-group access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            dynamic {dynamic text 1 clear_dynamic {} {}}
         }
     }
     CloneStats {
@@ -93,9 +101,9 @@
     CosGlobalSettings {
         kind net/cos/global-settings access read
         fields {
-            default_map_8021p {default-map-8021p text 1 clear_default_map_8021p {} {}}
-            default_map_dscp {default-map-dscp text 1 clear_default_map_dscp {} {}}
-            default_traffic_priority {default-traffic-priority text 1 clear_default_traffic_priority {} {}}
+            default_map_8021p {default-map-8021p links 1 clear_default_map_8021p {} {}}
+            default_map_dscp {default-map-dscp links 1 clear_default_map_dscp {} {}}
+            default_traffic_priority {default-traffic-priority link 1 clear_default_traffic_priority {} {}}
             feature_disabled {feature-disabled flag 1 clear_feature_disabled {} {}}
             feature_enabled {feature-enabled flag 1 clear_feature_enabled {} {}}
             precedence {precedence text 1 clear_precedence {} {}}
@@ -104,24 +112,25 @@
     CosMap8021p {
         kind net/cos/map-8021p access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            traffic_priority {traffic-priority text 1 clear_traffic_priority {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            traffic_priority {traffic-priority link 1 clear_traffic_priority {} {}}
             value {value integer 1 clear_value {} {}}
         }
     }
     CosMapDscp {
         kind net/cos/map-dscp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            traffic_priority {traffic-priority text 1 clear_traffic_priority {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            traffic_priority {traffic-priority link 1 clear_traffic_priority {} {}}
             value {value integer 1 clear_value {} {}}
         }
     }
     CosTrafficPriority {
         kind net/cos/traffic-priority access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             weight {weight integer 1 clear_weight {} {}}
+            buffer {buffer text 1 clear_buffer {} {}}
         }
     }
     DagGlobals {
@@ -137,11 +146,11 @@
         kind net/dns-resolver access read
         fields {
             answer_default_zones {answer-default-zones text 1 clear_answer_default_zones {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_size {cache-size integer 1 clear_cache_size {} {}}
             description {description text 1 clear_description {} {}}
             idx {idx integer 1 clear_idx {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             randomize_query_name_case {randomize-query-name-case text 1 clear_randomize_query_name_case {} {}}
             route_domain {route-domain link 1 clear_route_domain {} {}}
             type {type text 1 clear_type {} {}}
@@ -149,6 +158,8 @@
             use_ipv6 {use-ipv6 text 1 clear_use_ipv6 {} {}}
             use_tcp {use-tcp text 1 clear_use_tcp {} {}}
             use_udp {use-udp text 1 clear_use_udp {} {}}
+            create {create text 1 clear_create {} {}}
+            modify {modify text 1 clear_modify {} {}}
             nameserver_min_rtt {nameserver-min-rtt integer 1 clear_nameserver_min_rtt {} {}}
             nameserver_ttl {nameserver-ttl integer 1 clear_nameserver_ttl {} {}}
             outbound_msg_retry {outbound-msg-retry integer 1 clear_outbound_msg_retry {} {}}
@@ -157,35 +168,58 @@
         }
     }
     DnsValidatingResolver {
-        kind net/dns-validating-resolver access refer
+        kind net/dns-validating-resolver access read
         fields {
+            answer_default_zones {answer-default-zones text 1 clear_answer_default_zones {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            cache_size {cache-size integer 1 clear_cache_size {} {}}
+            description {description text 1 clear_description {} {}}
+            forward_zones {forward-zones list 1 clear_forward_zones {} {}}
+            nameserver_min_rtt {nameserver-min-rtt integer 1 clear_nameserver_min_rtt {} {}}
+            nameserver_ttl {nameserver-ttl integer 1 clear_nameserver_ttl {} {}}
+            outbound_msg_retry {outbound-msg-retry integer 1 clear_outbound_msg_retry {} {}}
+            prefetch {prefetch text 1 clear_prefetch {} {}}
+            prefetch_key {prefetch-key text 1 clear_prefetch_key {} {}}
+            qname_minimisation {qname-minimisation text 1 clear_qname_minimisation {} {}}
+            randomize_query_name_case {randomize-query-name-case text 1 clear_randomize_query_name_case {} {}}
+            route_domain {route-domain text 1 clear_route_domain {} {}}
+            trust_anchors {trust-anchors list 1 clear_trust_anchors {} {}}
+            use_ipv4 {use-ipv4 text 1 clear_use_ipv4 {} {}}
+            use_ipv6 {use-ipv6 text 1 clear_use_ipv6 {} {}}
+            use_tcp {use-tcp text 1 clear_use_tcp {} {}}
+            use_udp {use-udp text 1 clear_use_udp {} {}}
         }
     }
     F5optics {
         kind net/f5optics access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             slot {slot text 1 clear_slot {} {}}
         }
     }
     FdbTunnel {
         kind net/fdb/tunnel access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             records {records structure 1 clear_records {} {}}
         }
     }
     FdbTunnelRecord {
-        kind net/fdb/tunnel/records access refer
+        kind net/fdb/tunnel/records access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            endpoint {endpoint address 1 clear_endpoint {} {}}
+            endpoints {endpoints list 1 clear_endpoints {} {}}
+            replicators {replicators list 1 clear_replicators {} {}}
         }
     }
     FdbVlan {
         kind net/fdb/vlan access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     IkeEvtStat {
@@ -236,6 +270,7 @@
             vendor_revision {vendor-revision text 1 clear_vendor_revision {} {}}
             lacp_port_priority {lacp-port-priority integer 1 clear_lacp_port_priority {} {}}
             link_traps_enabled {link-traps-enabled text 1 clear_link_traps_enabled {} {}}
+            span_mode {span-mode text 1 clear_span_mode {} {}}
         }
     }
     InterfaceCos {
@@ -254,8 +289,24 @@
         }
     }
     IpsecAccessIpsec {
-        kind net/ipsec/access-ipsec access refer
+        kind net/ipsec/access-ipsec access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            ike_phase2_auth_algorithm {ike-phase2-auth-algorithm list 1 clear_ike_phase2_auth_algorithm {} {}}
+            ike_phase2_encrypt_algorithm {ike-phase2-encrypt-algorithm list 1 clear_ike_phase2_encrypt_algorithm {} {}}
+            ike_phase2_lifetime {ike-phase2-lifetime integer 1 clear_ike_phase2_lifetime {} {}}
+            ike_phase2_lifetime_kilobytes {ike-phase2-lifetime-kilobytes integer 1 clear_ike_phase2_lifetime_kilobytes {} {}}
+            ipcomp {ipcomp text 1 clear_ipcomp {} {}}
+            lifetime {lifetime integer 1 clear_lifetime {} {}}
+            my_cert_file {my-cert-file text 1 clear_my_cert_file {} {}}
+            my_cert_key_file {my-cert-key-file text 1 clear_my_cert_key_file {} {}}
+            nat_traversal {nat-traversal text 1 clear_nat_traversal {} {}}
+            phase1_auth_method {phase1-auth-method text 1 clear_phase1_auth_method {} {}}
+            phase1_encrypt_algorithm {phase1-encrypt-algorithm list 1 clear_phase1_encrypt_algorithm {} {}}
+            phase1_hash_algorithm {phase1-hash-algorithm list 1 clear_phase1_hash_algorithm {} {}}
+            phase1_perfect_forward_secrecy {phase1-perfect-forward-secrecy list 1 clear_phase1_perfect_forward_secrecy {} {}}
+            phase1_prf {phase1-prf list 1 clear_phase1_prf {} {}}
         }
     }
     IpsecIkeDaemon {
@@ -272,9 +323,9 @@
     IpsecIkePeer {
         kind net/ipsec/ike-peer access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            ca_cert_file {ca-cert-file text 1 clear_ca_cert_file {} {}}
-            crl_file {crl-file text 1 clear_crl_file {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            ca_cert_file {ca-cert-file link 1 clear_ca_cert_file {} {}}
+            crl_file {crl-file link 1 clear_crl_file {} {}}
             description {description text 1 clear_description {} {}}
             dpd_delay {dpd-delay integer 1 clear_dpd_delay {} {}}
             generate_policy {generate-policy text 1 clear_generate_policy {} {}}
@@ -287,7 +338,7 @@
             my_id_value {my-id-value text 1 clear_my_id_value {} {}}
             nat_traversal {nat-traversal text 1 clear_nat_traversal {} {}}
             passive {passive text 1 clear_passive {} {}}
-            peers_cert_file {peers-cert-file text 1 clear_peers_cert_file {} {}}
+            peers_cert_file {peers-cert-file link 1 clear_peers_cert_file {} {}}
             peers_cert_type {peers-cert-type text 1 clear_peers_cert_type {} {}}
             peers_id_type {peers-id-type text 1 clear_peers_id_type {} {}}
             peers_id_value {peers-id-value text 1 clear_peers_id_value {} {}}
@@ -299,23 +350,28 @@
             preshared_key_encrypted {preshared-key-encrypted text 1 clear_preshared_key_encrypted {} {}}
             prf {prf text 1 clear_prf {} {}}
             proxy_support {proxy-support text 1 clear_proxy_support {} {}}
-            remote_address {remote-address text 1 clear_remote_address {} {}}
+            remote_address {remote-address address 1 clear_remote_address {} {}}
             replay_window_size {replay-window-size integer 1 clear_replay_window_size {} {}}
             state {state text 1 clear_state {} {}}
-            traffic_selector {traffic-selector text 1 clear_traffic_selector {} {}}
+            traffic_selector {traffic-selector links 1 clear_traffic_selector {} {}}
             verify_cert {verify-cert text 1 clear_verify_cert {} {}}
             version {version list 1 clear_version {} {}}
-            ip4_dhcp {ip4-dhcp text 1 clear_ip4_dhcp {} {}}
-            ip4_dns {ip4-dns text 1 clear_ip4_dns {} {}}
-            ip6_dhcp {ip6-dhcp text 1 clear_ip6_dhcp {} {}}
-            ip6_dns {ip6-dns text 1 clear_ip6_dns {} {}}
+            access_policy_template {access-policy-template text 1 clear_access_policy_template {} {}}
+            address_list {address-list text 1 clear_address_list {} {}}
+            debug_payloads {debug-payloads text 1 clear_debug_payloads {} {}}
+            ip_macro {ip-macro text 1 clear_ip_macro {} {}}
+            ip4_dhcp {ip4-dhcp address 1 clear_ip4_dhcp {} {}}
+            ip4_dns {ip4-dns address 1 clear_ip4_dns {} {}}
+            ip6_dhcp {ip6-dhcp address 1 clear_ip6_dhcp {} {}}
+            ip6_dns {ip6-dns address 1 clear_ip6_dns {} {}}
             is_access_ipsec {is-access-ipsec text 1 clear_is_access_ipsec {} {}}
             local_port {local-port integer 1 clear_local_port {} {}}
+            ocsp_cert_validator {ocsp-cert-validator text 1 clear_ocsp_cert_validator {} {}}
             ocsp_ha_reauth {ocsp-ha-reauth integer 1 clear_ocsp_ha_reauth {} {}}
             ocsp_jitter_percent {ocsp-jitter-percent integer 1 clear_ocsp_jitter_percent {} {}}
             ocsp_lifetime {ocsp-lifetime integer 1 clear_ocsp_lifetime {} {}}
             ocsp_reauth_fail_open {ocsp-reauth-fail-open text 1 clear_ocsp_reauth_fail_open {} {}}
-            peer_dynamic_ip {peer-dynamic-ip text 1 clear_peer_dynamic_ip {} {}}
+            peer_dynamic_ip {peer-dynamic-ip address 1 clear_peer_dynamic_ip {} {}}
             phase1_encrypt_algorithms {phase1-encrypt-algorithms list 1 clear_phase1_encrypt_algorithms {} {}}
             phase1_hash_algorithms {phase1-hash-algorithms list 1 clear_phase1_hash_algorithms {} {}}
             phase1_perfect_forward_secrecies {phase1-perfect-forward-secrecies list 1 clear_phase1_perfect_forward_secrecies {} {}}
@@ -329,13 +385,13 @@
             peer_ip {peer-ip text 1 clear_peer_ip {} {}}
             peer_name {peer-name text 1 clear_peer_name {} {}}
             route_domain {route-domain integer 1 clear_route_domain {} {}}
-            traffic_selector {traffic-selector text 1 clear_traffic_selector {} {}}
+            traffic_selector {traffic-selector link 1 clear_traffic_selector {} {}}
         }
     }
     IpsecIpsecPolicy {
         kind net/ipsec/ipsec-policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ike_phase2_auth_algorithm {ike-phase2-auth-algorithm text 1 clear_ike_phase2_auth_algorithm {} {}}
             ike_phase2_encrypt_algorithm {ike-phase2-encrypt-algorithm text 1 clear_ike_phase2_encrypt_algorithm {} {}}
@@ -344,10 +400,10 @@
             ike_phase2_perfect_forward_secrecy {ike-phase2-perfect-forward-secrecy text 1 clear_ike_phase2_perfect_forward_secrecy {} {}}
             ipcomp {ipcomp text 1 clear_ipcomp {} {}}
             mode {mode text 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             protocol {protocol text 1 clear_protocol {} {}}
-            tunnel_local_address {tunnel-local-address text 1 clear_tunnel_local_address {} {}}
-            tunnel_remote_address {tunnel-remote-address text 1 clear_tunnel_remote_address {} {}}
+            tunnel_local_address {tunnel-local-address address 1 clear_tunnel_local_address {} {}}
+            tunnel_remote_address {tunnel-remote-address address 1 clear_tunnel_remote_address {} {}}
             ike_phase2_auth_algorithms {ike-phase2-auth-algorithms list 1 clear_ike_phase2_auth_algorithms {} {}}
             ike_phase2_encrypt_algorithms {ike-phase2-encrypt-algorithms list 1 clear_ike_phase2_encrypt_algorithms {} {}}
             ike_phase2_perfect_forward_secrecies {ike-phase2-perfect-forward-secrecies list 1 clear_ike_phase2_perfect_forward_secrecies {} {}}
@@ -361,24 +417,24 @@
             route_domain {route-domain integer 1 clear_route_domain {} {}}
             spi {spi integer 1 clear_spi {} {}}
             src_addr {src-addr text 1 clear_src_addr {} {}}
-            traffic_selector {traffic-selector text 1 clear_traffic_selector {} {}}
+            traffic_selector {traffic-selector link 1 clear_traffic_selector {} {}}
         }
     }
     IpsecManualSecurityAssociation {
         kind net/ipsec/manual-security-association access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auth_algorithm {auth-algorithm text 1 clear_auth_algorithm {} {}}
             auth_key {auth-key text 1 clear_auth_key {} {}}
             auth_key_encrypted {auth-key-encrypted text 1 clear_auth_key_encrypted {} {}}
             description {description text 1 clear_description {} {}}
-            destination_address {destination-address text 1 clear_destination_address {} {}}
+            destination_address {destination-address address 1 clear_destination_address {} {}}
             encrypt_algorithm {encrypt-algorithm text 1 clear_encrypt_algorithm {} {}}
             encrypt_key {encrypt-key text 1 clear_encrypt_key {} {}}
             encrypt_key_encrypted {encrypt-key-encrypted text 1 clear_encrypt_key_encrypted {} {}}
-            ipsec_policy {ipsec-policy text 1 clear_ipsec_policy {} {}}
+            ipsec_policy {ipsec-policy link 1 clear_ipsec_policy {} {}}
             protocol {protocol text 1 clear_protocol {} {}}
-            source_address {source-address text 1 clear_source_address {} {}}
+            source_address {source-address address 1 clear_source_address {} {}}
             spi {spi integer 1 clear_spi {} {}}
         }
     }
@@ -386,16 +442,16 @@
         kind net/ipsec/traffic-selector access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            destination_address {destination-address text 1 clear_destination_address {} {}}
+            destination_address {destination-address network 1 clear_destination_address {} {}}
             destination_port {destination-port integer 1 clear_destination_port {} {}}
             direction {direction text 1 clear_direction {} {}}
             ip_protocol {ip-protocol integer 1 clear_ip_protocol {} {}}
             ipsec_policy {ipsec-policy link 1 clear_ipsec_policy {} {}}
             order {order integer 1 clear_order {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            source_address {source-address text 1 clear_source_address {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            source_address {source-address network 1 clear_source_address {} {}}
             source_port {source-port integer 1 clear_source_port {} {}}
             is_access_ipsec {is-access-ipsec text 1 clear_is_access_ipsec {} {}}
         }
@@ -406,13 +462,15 @@
         }
     }
     Ipv6SubscriberPrefixLength {
-        kind net/ipv6-subscriber-prefix-length access refer
+        kind net/ipv6-subscriber-prefix-length access read
         fields {
+            value {value text 1 clear_value {} {}}
         }
     }
     LacpGlobals {
-        kind net/lacp-globals access refer
+        kind net/lacp-globals access read
         fields {
+            system_priority {system-priority integer 1 clear_system_priority {} {}}
         }
     }
     LldpGlobals {
@@ -451,34 +509,34 @@
     Ndp {
         kind net/ndp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            ip_address {ip-address text 1 clear_ip_address {} {}}
+            ip_address {ip-address address 1 clear_ip_address {} {}}
             mac_address {mac-address text 1 clear_mac_address {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PacketFilter {
         kind net/packet-filter access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             bwc_policy {bwc-policy text 1 clear_bwc_policy {} {}}
             description {description text 1 clear_description {} {}}
             logging {logging text 1 clear_logging {} {}}
             order {order integer 1 clear_order {} {}}
-            rate_class {rate-class text 1 clear_rate_class {} {}}
+            rate_class {rate-class link 1 clear_rate_class {} {}}
             rule {rule text 1 clear_rule {} {}}
-            vlan {vlan text 1 clear_vlan {} {}}
+            vlan {vlan link 1 clear_vlan {} {}}
         }
     }
     PacketFilterTrusted {
         kind net/packet-filter-trusted access read
         fields {
             description {description text 1 clear_description {} {}}
-            ip_addresses {ip-addresses text 1 clear_ip_addresses {} {}}
-            mac_addresses {mac-addresses text 1 clear_mac_addresses {} {}}
-            vlans {vlans text 1 clear_vlans {} {}}
+            ip_addresses {ip-addresses list 1 clear_ip_addresses {} {}}
+            mac_addresses {mac-addresses list 1 clear_mac_addresses {} {}}
+            vlans {vlans links 1 clear_vlans {} {}}
         }
     }
     PacketTesterSecurity {
@@ -502,39 +560,41 @@
         }
     }
     PortList {
-        kind net/port-list access refer
+        kind net/port-list access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     PortMirror {
         kind net/port-mirror access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             interfaces {interfaces links 1 clear_interfaces {} {}}
         }
     }
     RateShapingClass {
         kind net/rate-shaping/class access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             ceiling {ceiling integer 1 clear_ceiling {} {}}
             ceiling_percentage {ceiling-percentage integer 1 clear_ceiling_percentage {} {}}
             description {description text 1 clear_description {} {}}
             direction {direction text 1 clear_direction {} {}}
             drop_policy {drop-policy text 1 clear_drop_policy {} {}}
             max_burst {max-burst integer 1 clear_max_burst {} {}}
-            parent_value {parent text 1 clear_parent {} {}}
+            parent_value {parent link 1 clear_parent {} {}}
             queue {queue text 1 clear_queue {} {}}
             rate {rate integer 1 clear_rate {} {}}
             rate_percentage {rate-percentage integer 1 clear_rate_percentage {} {}}
-            shaping_policy {shaping-policy text 1 clear_shaping_policy {} {}}
+            shaping_policy {shaping-policy link 1 clear_shaping_policy {} {}}
         }
     }
     RateShapingColorPolicer {
         kind net/rate-shaping/color-policer access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             committed_burst_size {committed-burst-size integer 1 clear_committed_burst_size {} {}}
             committed_information_rate {committed-information-rate integer 1 clear_committed_information_rate {} {}}
             description {description text 1 clear_description {} {}}
@@ -544,7 +604,7 @@
     RateShapingDropPolicy {
         kind net/rate-shaping/drop-policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             average_packet_size {average-packet-size integer 1 clear_average_packet_size {} {}}
             description {description text 1 clear_description {} {}}
             fred_max_active {fred-max-active integer 1 clear_fred_max_active {} {}}
@@ -561,7 +621,7 @@
     RateShapingQueue {
         kind net/rate-shaping/queue access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             pfifo_max_size {pfifo-max-size integer 1 clear_pfifo_max_size {} {}}
             pfifo_min_size {pfifo-min-size integer 1 clear_pfifo_min_size {} {}}
@@ -574,45 +634,46 @@
     RateShapingShapingPolicy {
         kind net/rate-shaping/shaping-policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             ceiling_percentage {ceiling-percentage integer 1 clear_ceiling_percentage {} {}}
             description {description text 1 clear_description {} {}}
-            drop_policy {drop-policy text 1 clear_drop_policy {} {}}
+            drop_policy {drop-policy link 1 clear_drop_policy {} {}}
             max_burst {max-burst integer 1 clear_max_burst {} {}}
-            queue {queue text 1 clear_queue {} {}}
+            queue {queue link 1 clear_queue {} {}}
             rate_percentage {rate-percentage integer 1 clear_rate_percentage {} {}}
         }
     }
     Route {
         kind net/route access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             blackhole {blackhole flag 1 clear_blackhole {} {}}
             description {description text 1 clear_description {} {}}
-            gw {gw text 1 clear_gw {} {}}
-            tm_interface {tm-interface text 1 clear_tm_interface {} {}}
+            gw {gw address 1 clear_gw {} {}}
+            tm_interface {tm-interface link 1 clear_tm_interface {} {}}
             mtu {mtu integer 1 clear_mtu {} {}}
-            network {network text 1 clear_network {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            network {network network 1 clear_network {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            pool {pool link 1 clear_pool {} {}}
+            interface {interface link 1 clear_interface {} {}}
         }
     }
     RouteDomain {
         kind net/route-domain access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            bwc_policy {bwc-policy text 1 clear_bwc_policy {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            bwc_policy {bwc-policy link 1 clear_bwc_policy {} {}}
             connection_limit {connection-limit integer 1 clear_connection_limit {} {}}
             description {description text 1 clear_description {} {}}
-            flow_eviction_policy {flow-eviction-policy text 1 clear_flow_eviction_policy {} {}}
-            fw_enforced_policy {fw-enforced-policy text 1 clear_fw_enforced_policy {} {}}
-            fw_staged_policy {fw-staged-policy text 1 clear_fw_staged_policy {} {}}
+            flow_eviction_policy {flow-eviction-policy link 1 clear_flow_eviction_policy {} {}}
+            fw_enforced_policy {fw-enforced-policy link 1 clear_fw_enforced_policy {} {}}
+            fw_staged_policy {fw-staged-policy link 1 clear_fw_staged_policy {} {}}
             id {id integer 1 clear_id {} {}}
-            ip_intelligence_policy {ip-intelligence-policy text 1 clear_ip_intelligence_policy {} {}}
-            parent_value {parent text 1 clear_parent {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            security_nat_policy {security-nat-policy text 1 clear_security_nat_policy {} {}}
-            service_policy {service-policy text 1 clear_service_policy {} {}}
+            ip_intelligence_policy {ip-intelligence-policy link 1 clear_ip_intelligence_policy {} {}}
+            parent_value {parent link 1 clear_parent {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            security_nat_policy {security-nat-policy link 1 clear_security_nat_policy {} {}}
+            service_policy {service-policy link 1 clear_service_policy {} {}}
             strict {strict text 1 clear_strict {} {}}
             throughput_capacity {throughput-capacity integer 1 clear_throughput_capacity {} {}}
             fw_active {fw-active structure 0 clear_fw_active {} {}}
@@ -621,13 +682,15 @@
             security_nat_rules {security-nat-rules structure 1 clear_security_nat_rules {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             vlans {vlans links 1 clear_vlans {} {}}
+            routing_protocol {routing-protocol list 1 clear_routing_protocol {} {}}
+            security_packet_filter_policy {security-packet-filter-policy text 1 clear_security_packet_filter_policy {} {}}
         }
     }
     RouteDomainFwActive {
         kind net/route-domain/fw-active access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
             irule {irule text 1 clear_irule {} {}}
@@ -646,7 +709,7 @@
         kind net/route-domain/fw-enforced-policy-rules access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
             irule {irule text 1 clear_irule {} {}}
@@ -665,7 +728,7 @@
         kind net/route-domain/fw-staged-policy-rules access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
             irule {irule text 1 clear_irule {} {}}
@@ -683,7 +746,7 @@
     RouteDomainSecurityNatRule {
         kind net/route-domain/security-nat-rules access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
             log_profile {log-profile text 1 clear_log_profile {} {}}
@@ -695,7 +758,7 @@
     RouterAdvertisement {
         kind net/router-advertisement access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             current_hop_limit {current-hop-limit integer 1 clear_current_hop_limit {} {}}
             description {description text 1 clear_description {} {}}
             disabled {disabled flag 1 clear_disabled {} {}}
@@ -706,123 +769,250 @@
             mtu {mtu integer 1 clear_mtu {} {}}
             no_other_config {no-other-config flag 1 clear_no_other_config {} {}}
             other_config {other-config flag 1 clear_other_config {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             reachable_time {reachable-time integer 1 clear_reachable_time {} {}}
             retransmit_timer {retransmit-timer integer 1 clear_retransmit_timer {} {}}
-            router_lifetime {router-lifetime text 1 clear_router_lifetime {} {}}
+            router_lifetime {router-lifetime integer 1 clear_router_lifetime {} {}}
             unmanaged {unmanaged flag 1 clear_unmanaged {} {}}
-            vlan {vlan text 1 clear_vlan {} {}}
+            vlan {vlan link 1 clear_vlan {} {}}
             prefixes {prefixes structure 1 clear_prefixes {} {}}
         }
     }
     RouterAdvertisementPrefix {
         kind net/router-advertisement/prefixes access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             autonomous {autonomous flag 1 clear_autonomous {} {}}
             description {description text 1 clear_description {} {}}
             not_autonomous {not-autonomous flag 1 clear_not_autonomous {} {}}
             not_on_link {not-on-link flag 1 clear_not_on_link {} {}}
             on_link {on-link flag 1 clear_on_link {} {}}
             preferred_lifetime {preferred-lifetime integer 1 clear_preferred_lifetime {} {}}
-            prefix {prefix text 1 clear_prefix {} {}}
+            prefix {prefix address 1 clear_prefix {} {}}
             prefix_length {prefix-length integer 1 clear_prefix_length {} {}}
             valid_lifetime {valid-lifetime integer 1 clear_valid_lifetime {} {}}
         }
     }
     RoutingAccessList {
-        kind net/routing/access-list access refer
+        kind net/routing/access-list access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            entries {entries parts 1 clear_entries ::bigip::model::net::RoutingAccessListEntry {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
         }
     }
     RoutingAccessListEntry {
-        kind net/routing/access-list/entries access refer
+        kind net/routing/access-list/entries access read
         fields {
+            action {action text 1 clear_action {} {}}
+            destination {destination address 1 clear_destination {} {}}
+            exact_match {exact-match text 1 clear_exact_match {} {}}
+            source {source address 1 clear_source {} {}}
         }
     }
     RoutingAsPath {
-        kind net/routing/as-path access refer
+        kind net/routing/as-path access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            entries {entries parts 1 clear_entries ::bigip::model::net::RoutingAsPathEntry {}}
+            route_domain {route-domain text 1 clear_route_domain {} {}}
         }
     }
     RoutingAsPathEntry {
-        kind net/routing/as-path/entries access refer
+        kind net/routing/as-path/entries access read
         fields {
+            action {action text 1 clear_action {} {}}
+            regex {regex text 1 clear_regex {} {}}
         }
     }
     RoutingBfd {
-        kind net/routing/bfd access refer
+        kind net/routing/bfd access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            gtsm {gtsm text 1 clear_gtsm {} {}}
+            gtsm_ttl {gtsm-ttl integer 1 clear_gtsm_ttl {} {}}
+            multihop_peer {multihop-peer parts 1 clear_multihop_peer ::bigip::model::net::RoutingBfdMultihopPeer {}}
+            notification {notification text 1 clear_notification {} {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
+            slow_timer {slow-timer integer 1 clear_slow_timer {} {}}
+            vlan {vlan parts 1 clear_vlan ::bigip::model::net::RoutingBfdVlan {}}
         }
     }
     RoutingBfdMultihopPeer {
-        kind net/routing/bfd/multihop-peer access refer
+        kind net/routing/bfd/multihop-peer access read
         fields {
+            interval {interval text 1 clear_interval {} {}}
+            minrx {minrx text 1 clear_minrx {} {}}
+            multiplier {multiplier text 1 clear_multiplier {} {}}
         }
     }
     RoutingBfdVlan {
-        kind net/routing/bfd/vlan access refer
+        kind net/routing/bfd/vlan access read
         fields {
+            enabled {enabled text 1 clear_enabled {} {}}
+            interval {interval text 1 clear_interval {} {}}
+            minrx {minrx text 1 clear_minrx {} {}}
+            multiplier {multiplier text 1 clear_multiplier {} {}}
         }
     }
     RoutingBgp {
-        kind net/routing/bgp access refer
+        kind net/routing/bgp access read
         fields {
+            allow_infinite_hold_time {allow-infinite-hold-time text 1 clear_allow_infinite_hold_time {} {}}
+            always_compare_med {always-compare-med text 1 clear_always_compare_med {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            client_to_client_reflection {client-to-client-reflection text 1 clear_client_to_client_reflection {} {}}
+            cluster_id {cluster-id integer 1 clear_cluster_id {} {}}
+            default_local_preference {default-local-preference integer 1 clear_default_local_preference {} {}}
+            description {description text 1 clear_description {} {}}
+            deterministic_med {deterministic-med text 1 clear_deterministic_med {} {}}
+            distance {distance parts 1 clear_distance ::bigip::model::net::RoutingBgpDistance {}}
+            enabled {enabled text 1 clear_enabled {} {}}
+            enforce_first_as {enforce-first-as text 1 clear_enforce_first_as {} {}}
+            fast_external_failover {fast-external-failover text 1 clear_fast_external_failover {} {}}
+            hold_time {hold-time integer 1 clear_hold_time {} {}}
+            keep_alive {keep-alive integer 1 clear_keep_alive {} {}}
+            local_as {local-as integer 1 clear_local_as {} {}}
+            log_neighbor_changes {log-neighbor-changes text 1 clear_log_neighbor_changes {} {}}
+            neighbor {neighbor parts 1 clear_neighbor ::bigip::model::net::RoutingBgpNeighbor {}}
+            network {network parts 1 clear_network ::bigip::model::net::RoutingBgpNetwork {}}
+            peer_group {peer-group parts 1 clear_peer_group ::bigip::model::net::RoutingBgpPeerGroup {}}
+            profile {profile text 1 clear_profile {} {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
+            router_id {router-id address 1 clear_router_id {} {}}
+            scan_time {scan-time integer 1 clear_scan_time {} {}}
+            synchronization {synchronization text 1 clear_synchronization {} {}}
+            update_delay {update-delay integer 1 clear_update_delay {} {}}
+            view_value {view text 1 clear_view {} {}}
         }
     }
     RoutingBgpDistance {
-        kind net/routing/bgp/distance access refer
+        kind net/routing/bgp/distance access read
         fields {
+            access_list {access-list link 1 clear_access_list {} {}}
+            distance {distance integer 1 clear_distance {} {}}
         }
     }
     RoutingBgpNeighbor {
-        kind net/routing/bgp/neighbor access refer
+        kind net/routing/bgp/neighbor access read
         fields {
+            advertisement_interval {advertisement-interval integer 1 clear_advertisement_interval {} {}}
+            allow_infinite_hold_time {allow-infinite-hold-time text 1 clear_allow_infinite_hold_time {} {}}
+            as_origination_interval {as-origination-interval integer 1 clear_as_origination_interval {} {}}
+            collide_established {collide-established text 1 clear_collide_established {} {}}
+            connect_timer {connect-timer integer 1 clear_connect_timer {} {}}
+            description {description text 1 clear_description {} {}}
+            ebgp_multihop {ebgp-multihop integer 1 clear_ebgp_multihop {} {}}
+            enabled {enabled text 1 clear_enabled {} {}}
+            enforce_multihop {enforce-multihop text 1 clear_enforce_multihop {} {}}
+            fall_over {fall-over text 1 clear_fall_over {} {}}
+            hold_time {hold-time integer 1 clear_hold_time {} {}}
+            keep_alive {keep-alive integer 1 clear_keep_alive {} {}}
+            local_as {local-as integer 1 clear_local_as {} {}}
+            passive {passive text 1 clear_passive {} {}}
+            peer_group {peer-group text 1 clear_peer_group {} {}}
+            port {port integer 1 clear_port {} {}}
+            remote_as {remote-as integer 1 clear_remote_as {} {}}
+            restart_time {restart-time integer 1 clear_restart_time {} {}}
+            update_source {update-source text 1 clear_update_source {} {}}
+            version {version integer 1 clear_version {} {}}
+            vlan {vlan link 1 clear_vlan {} {}}
         }
     }
     RoutingBgpNetwork {
-        kind net/routing/bgp/network access refer
+        kind net/routing/bgp/network access read
         fields {
+            backdoor {backdoor text 1 clear_backdoor {} {}}
+            route_map {route-map link 1 clear_route_map {} {}}
         }
     }
     RoutingBgpPeerGroup {
-        kind net/routing/bgp/peer-group access refer
+        kind net/routing/bgp/peer-group access read
         fields {
+            advertisement_interval {advertisement-interval integer 1 clear_advertisement_interval {} {}}
+            allow_infinite_hold_time {allow-infinite-hold-time text 1 clear_allow_infinite_hold_time {} {}}
+            as_origination_interval {as-origination-interval integer 1 clear_as_origination_interval {} {}}
+            collide_established {collide-established text 1 clear_collide_established {} {}}
+            connect_timer {connect-timer integer 1 clear_connect_timer {} {}}
+            description {description text 1 clear_description {} {}}
+            ebgp_multihop {ebgp-multihop integer 1 clear_ebgp_multihop {} {}}
+            enabled {enabled text 1 clear_enabled {} {}}
+            enforce_multihop {enforce-multihop text 1 clear_enforce_multihop {} {}}
+            fall_over {fall-over text 1 clear_fall_over {} {}}
+            hold_time {hold-time integer 1 clear_hold_time {} {}}
+            keep_alive {keep-alive integer 1 clear_keep_alive {} {}}
+            local_as {local-as integer 1 clear_local_as {} {}}
+            passive {passive text 1 clear_passive {} {}}
+            port {port integer 1 clear_port {} {}}
+            remote_as {remote-as integer 1 clear_remote_as {} {}}
+            restart_time {restart-time integer 1 clear_restart_time {} {}}
+            update_source {update-source text 1 clear_update_source {} {}}
+            version {version integer 1 clear_version {} {}}
         }
     }
     RoutingCommunityList {
-        kind net/routing/community-list access refer
+        kind net/routing/community-list access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            entries {entries parts 1 clear_entries ::bigip::model::net::RoutingCommunityListEntry {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
     RoutingCommunityListEntry {
-        kind net/routing/community-list/entries access refer
+        kind net/routing/community-list/entries access read
         fields {
+            action {action text 1 clear_action {} {}}
+            regex {regex text 1 clear_regex {} {}}
         }
     }
     RoutingDebug {
-        kind net/routing/debug access refer
+        kind net/routing/debug access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            bfd {bfd list 1 clear_bfd {} {}}
+            bgp {bgp list 1 clear_bgp {} {}}
+            nsm {nsm list 1 clear_nsm {} {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
         }
     }
     RoutingExtcommunityList {
-        kind net/routing/extcommunity-list access refer
+        kind net/routing/extcommunity-list access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            entries {entries parts 1 clear_entries ::bigip::model::net::RoutingExtcommunityListEntry {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
     RoutingExtcommunityListEntry {
-        kind net/routing/extcommunity-list/entries access refer
+        kind net/routing/extcommunity-list/entries access read
         fields {
+            action {action text 1 clear_action {} {}}
+            regex {regex text 1 clear_regex {} {}}
+            rt {rt text 1 clear_rt {} {}}
+            soo {soo text 1 clear_soo {} {}}
         }
     }
     RoutingPrefixList {
-        kind net/routing/prefix-list access refer
+        kind net/routing/prefix-list access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            entries {entries parts 1 clear_entries ::bigip::model::net::RoutingPrefixListEntry {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
         }
     }
     RoutingPrefixListEntry {
-        kind net/routing/prefix-list/entries access refer
+        kind net/routing/prefix-list/entries access read
         fields {
+            action {action text 1 clear_action {} {}}
+            prefix {prefix address 1 clear_prefix {} {}}
+            prefix_len_range {prefix-len-range text 1 clear_prefix_len_range {} {}}
         }
     }
     RoutingProfileBgp {
@@ -830,20 +1020,28 @@
         fields {
             adj_out {adj-out text 1 clear_adj_out {} {}}
             aggregate_nexthop_check {aggregate-nexthop-check text 1 clear_aggregate_nexthop_check {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             as_local_count {as-local-count integer 1 clear_as_local_count {} {}}
             bgp_multiple_instance {bgp-multiple-instance text 1 clear_bgp_multiple_instance {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
             extended_asn_cap {extended-asn-cap text 1 clear_extended_asn_cap {} {}}
-            router_id {router-id text 1 clear_router_id {} {}}
+            router_id {router-id address 1 clear_router_id {} {}}
         }
     }
     RoutingRouteMap {
-        kind net/routing/route-map access refer
+        kind net/routing/route-map access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            entries {entries parts 1 clear_entries ::bigip::model::net::RoutingRouteMapEntry {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
         }
     }
     RoutingRouteMapEntry {
-        kind net/routing/route-map/entries access refer
+        kind net/routing/route-map/entries access read
         fields {
+            action {action text 1 clear_action {} {}}
         }
     }
     RstCause {
@@ -854,16 +1052,16 @@
     Self {
         kind net/self access read
         fields {
-            address {address text 1 clear_address {} {}}
+            address {address network 1 clear_address {} {}}
             address_source {address-source text 1 clear_address_source {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             floating {floating text 1 clear_floating {} {}}
-            fw_enforced_policy {fw-enforced-policy text 1 clear_fw_enforced_policy {} {}}
-            fw_staged_policy {fw-staged-policy text 1 clear_fw_staged_policy {} {}}
+            fw_enforced_policy {fw-enforced-policy link 1 clear_fw_enforced_policy {} {}}
+            fw_staged_policy {fw-staged-policy link 1 clear_fw_staged_policy {} {}}
             inherited_traffic_group {inherited-traffic-group text 1 clear_inherited_traffic_group {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            service_policy {service-policy text 1 clear_service_policy {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            service_policy {service-policy link 1 clear_service_policy {} {}}
             traffic_group {traffic-group link 1 clear_traffic_group {} {}}
             unit {unit integer 1 clear_unit {} {}}
             vlan {vlan link 1 clear_vlan {} {}}
@@ -871,6 +1069,7 @@
             fw_enforced_policy_rules {fw-enforced-policy-rules structure 1 clear_fw_enforced_policy_rules {} {}}
             fw_staged_policy_rules {fw-staged-policy-rules structure 1 clear_fw_staged_policy_rules {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
+            allow_service {allow-service list 1 clear_allow_service {} {}}
         }
     }
     SelfAllow {
@@ -883,7 +1082,7 @@
         kind net/self/fw-active access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
             irule {irule text 1 clear_irule {} {}}
@@ -902,7 +1101,7 @@
         kind net/self/fw-enforced-policy-rules access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
             irule {irule text 1 clear_irule {} {}}
@@ -921,7 +1120,7 @@
         kind net/self/fw-staged-policy-rules access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
             irule {irule text 1 clear_irule {} {}}
@@ -939,11 +1138,11 @@
     ServicePolicy {
         kind net/service-policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            port_misuse_policy {port-misuse-policy text 1 clear_port_misuse_policy {} {}}
-            timer_policy {timer-policy text 1 clear_timer_policy {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            port_misuse_policy {port-misuse-policy link 1 clear_port_misuse_policy {} {}}
+            timer_policy {timer-policy link 1 clear_timer_policy {} {}}
         }
     }
     SfcStats {
@@ -952,29 +1151,58 @@
         }
     }
     SfcChain {
-        kind net/sfc/chain access refer
+        kind net/sfc/chain access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            chain_type {chain-type text 1 clear_chain_type {} {}}
+            description {description text 1 clear_description {} {}}
+            enabled {enabled flag 1 clear_enabled {} {}}
+            hops {hops parts 1 clear_hops ::bigip::model::net::SfcChainHop {}}
+            path_id {path-id integer 1 clear_path_id {} {}}
+            start_service_index {start-service-index integer 1 clear_start_service_index {} {}}
         }
     }
     SfcChainHop {
-        kind net/sfc/chain/hops access refer
+        kind net/sfc/chain/hops access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            hopkey {hopkey text 1 clear_hopkey {} {}}
+            nexthop_endpoint_ip {nexthop-endpoint-ip address 1 clear_nexthop_endpoint_ip {} {}}
+            nexthop_service {nexthop-service link 1 clear_nexthop_service {} {}}
+            service_index {service-index integer 1 clear_service_index {} {}}
+            source_interface {source-interface link 1 clear_source_interface {} {}}
         }
     }
     SfcHop {
-        kind net/sfc/hop access refer
+        kind net/sfc/hop access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            hopkey {hopkey text 1 clear_hopkey {} {}}
+            nexthop_endpoint_ip {nexthop-endpoint-ip text 1 clear_nexthop_endpoint_ip {} {}}
+            nexthop_service {nexthop-service text 1 clear_nexthop_service {} {}}
+            service_index {service-index integer 1 clear_service_index {} {}}
+            source_interface {source-interface text 1 clear_source_interface {} {}}
         }
     }
     SfcSf {
-        kind net/sfc/sf access refer
+        kind net/sfc/sf access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            egress_interface {egress-interface text 1 clear_egress_interface {} {}}
+            ingress_interface {ingress-interface text 1 clear_ingress_interface {} {}}
+            ip_address {ip-address address 1 clear_ip_address {} {}}
+            nsh_aware {nsh-aware text 1 clear_nsh_aware {} {}}
+            pool_name {pool-name link 1 clear_pool_name {} {}}
+            virtual_name {virtual-name link 1 clear_virtual_name {} {}}
         }
     }
     Stp {
         kind net/stp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             instance_id {instance-id integer 1 clear_instance_id {} {}}
             priority {priority integer 1 clear_priority {} {}}
@@ -998,15 +1226,15 @@
     TimerPolicy {
         kind net/timer-policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     Trunk {
         kind net/trunk access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             bandwidth {bandwidth integer 1 clear_bandwidth {} {}}
             cfg_mbr_count {cfg-mbr-count integer 1 clear_cfg_mbr_count {} {}}
             description {description text 1 clear_description {} {}}
@@ -1027,32 +1255,34 @@
         }
     }
     TunnelsEndpoint {
-        kind net/tunnels/endpoint access refer
+        kind net/tunnels/endpoint access read
         fields {
+            remote_address {remote-address text 1 clear_remote_address {} {}}
+            tunnel_name {tunnel-name text 1 clear_tunnel_name {} {}}
         }
     }
     TunnelsEtherip {
         kind net/tunnels/etherip access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     TunnelsFec {
         kind net/tunnels/fec access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             decode_idle_timeout {decode-idle-timeout integer 1 clear_decode_idle_timeout {} {}}
             decode_max_packets {decode-max-packets integer 1 clear_decode_max_packets {} {}}
             decode_queues {decode-queues integer 1 clear_decode_queues {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             encode_max_delay {encode-max-delay integer 1 clear_encode_max_delay {} {}}
             keepalive_interval {keepalive-interval integer 1 clear_keepalive_interval {} {}}
             lzo {lzo text 1 clear_lzo {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             repair_adaptive {repair-adaptive text 1 clear_repair_adaptive {} {}}
             repair_packets {repair-packets integer 1 clear_repair_packets {} {}}
             source_adaptive {source-adaptive text 1 clear_source_adaptive {} {}}
@@ -1068,23 +1298,23 @@
     TunnelsGeneve {
         kind net/tunnels/geneve access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             flooding_type {flooding-type text 1 clear_flooding_type {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             port {port integer 1 clear_port {} {}}
         }
     }
     TunnelsGre {
         kind net/tunnels/gre access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             encapsulation {encapsulation text 1 clear_encapsulation {} {}}
             flooding_type {flooding-type text 1 clear_flooding_type {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             rx_csum {rx-csum text 1 clear_rx_csum {} {}}
             tx_csum {tx-csum text 1 clear_tx_csum {} {}}
         }
@@ -1092,21 +1322,21 @@
     TunnelsIpip {
         kind net/tunnels/ipip access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             ds_lite {ds-lite text 1 clear_ds_lite {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             proto {proto text 1 clear_proto {} {}}
         }
     }
     TunnelsIpsec {
         kind net/tunnels/ipsec access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             traffic_selector {traffic-selector link 1 clear_traffic_selector {} {}}
         }
     }
@@ -1114,68 +1344,68 @@
         kind net/tunnels/lw4o6 access read
         fields {
             all_protocols_pass {all-protocols-pass text 1 clear_all_protocols_pass {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
-            lwtbl_file {lwtbl-file text 1 clear_lwtbl_file {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            lwtbl_file {lwtbl-file link 1 clear_lwtbl_file {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             psid_length {psid-length integer 1 clear_psid_length {} {}}
         }
     }
     TunnelsMap {
         kind net/tunnels/map access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             ea_bits_length {ea-bits-length integer 1 clear_ea_bits_length {} {}}
-            ip4_prefix {ip4-prefix text 1 clear_ip4_prefix {} {}}
-            ip6_prefix {ip6-prefix text 1 clear_ip6_prefix {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            ip4_prefix {ip4-prefix network 1 clear_ip4_prefix {} {}}
+            ip6_prefix {ip6-prefix network 1 clear_ip6_prefix {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             port_offset {port-offset integer 1 clear_port_offset {} {}}
         }
     }
     TunnelsPpp {
         kind net/tunnels/ppp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             ipcp {ipcp text 1 clear_ipcp {} {}}
             ipv6cp {ipv6cp text 1 clear_ipv6cp {} {}}
             lcp_echo_failure {lcp-echo-failure integer 1 clear_lcp_echo_failure {} {}}
             lcp_echo_interval {lcp-echo-interval integer 1 clear_lcp_echo_interval {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             vj {vj text 1 clear_vj {} {}}
         }
     }
     TunnelsTcpForward {
         kind net/tunnels/tcp-forward access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     TunnelsTunnel {
         kind net/tunnels/tunnel access manage
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auto_lasthop {auto-lasthop text 1 clear_auto_lasthop {} {}}
             description {description text 1 clear_description {} {}}
             idle_timeout {idle-timeout integer 1 clear_idle_timeout {} {}}
             if_index {if-index integer 1 clear_if_index {} {}}
             key_value {key integer 1 clear_key {} {}}
-            local_address {local-address text 1 clear_local_address {} {}}
+            local_address {local-address address 1 clear_local_address {} {}}
             mode {mode text 1 clear_mode {} {}}
             mtu {mtu integer 1 clear_mtu {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             profile {profile link 1 clear_profile {} {}}
-            remote_address {remote-address text 1 clear_remote_address {} {}}
-            secondary_address {secondary-address text 1 clear_secondary_address {} {}}
-            tos {tos text 1 clear_tos {} {}}
-            traffic_group {traffic-group text 1 clear_traffic_group {} {}}
+            remote_address {remote-address address 1 clear_remote_address {} {}}
+            secondary_address {secondary-address address 1 clear_secondary_address {} {}}
+            tos {tos integer 1 clear_tos {} {}}
+            traffic_group {traffic-group link 1 clear_traffic_group {} {}}
             transparent {transparent text 1 clear_transparent {} {}}
             use_pmtu {use-pmtu text 1 clear_use_pmtu {} {}}
         }
@@ -1183,35 +1413,35 @@
     TunnelsV6rd {
         kind net/tunnels/v6rd access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
-            ipv4prefix {ipv4prefix text 1 clear_ipv4prefix {} {}}
+            ipv4prefix {ipv4prefix address 1 clear_ipv4prefix {} {}}
             ipv4prefixlen {ipv4prefixlen integer 1 clear_ipv4prefixlen {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            v6rdprefix {v6rdprefix text 1 clear_v6rdprefix {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            v6rdprefix {v6rdprefix address 1 clear_v6rdprefix {} {}}
             v6rdprefixlen {v6rdprefixlen integer 1 clear_v6rdprefixlen {} {}}
         }
     }
     TunnelsVxlan {
         kind net/tunnels/vxlan access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             encapsulation_type {encapsulation-type text 1 clear_encapsulation_type {} {}}
             flooding_type {flooding-type text 1 clear_flooding_type {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             port {port integer 1 clear_port {} {}}
         }
     }
     TunnelsWccp {
         kind net/tunnels/wccp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             rx_csum {rx-csum text 1 clear_rx_csum {} {}}
             tx_csum {tx-csum text 1 clear_tx_csum {} {}}
             wccp_version {wccp-version text 1 clear_wccp_version {} {}}
@@ -1220,7 +1450,7 @@
     Vlan {
         kind net/vlan access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auto_lasthop {auto-lasthop text 1 clear_auto_lasthop {} {}}
             cmp_hash {cmp-hash text 1 clear_cmp_hash {} {}}
             customer_tag {customer-tag text 1 clear_customer_tag {} {}}
@@ -1234,7 +1464,7 @@
             if_index {if-index integer 1 clear_if_index {} {}}
             learning {learning text 1 clear_learning {} {}}
             mtu {mtu integer 1 clear_mtu {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             source_checking {source-checking text 1 clear_source_checking {} {}}
             syn_flood_rate_limit {syn-flood-rate-limit integer 1 clear_syn_flood_rate_limit {} {}}
             syncache_threshold {syncache-threshold integer 1 clear_syncache_threshold {} {}}
@@ -1254,7 +1484,7 @@
     VlanGroup {
         kind net/vlan-group access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auto_lasthop {auto-lasthop text 1 clear_auto_lasthop {} {}}
             bridge_in_standby {bridge-in-standby text 1 clear_bridge_in_standby {} {}}
             bridge_multicast {bridge-multicast text 1 clear_bridge_multicast {} {}}
@@ -1263,14 +1493,16 @@
             if_index {if-index integer 1 clear_if_index {} {}}
             migration_keepalive {migration-keepalive text 1 clear_migration_keepalive {} {}}
             mode {mode text 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             members {members links 1 clear_members {} {}}
+            proxy_excludes {proxy-excludes list 1 clear_proxy_excludes {} {}}
+            vwire_propagate_linkstatus {vwire-propagate-linkstatus text 1 clear_vwire_propagate_linkstatus {} {}}
         }
     }
     VlanInterface {
         kind net/vlan/interfaces access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             tag_mode {tag-mode text 1 clear_tag_mode {} {}}
             tagged {tagged flag 1 clear_tagged {} {}}
             untagged {untagged flag 1 clear_untagged {} {}}
@@ -1279,7 +1511,7 @@
     Wccp {
         kind net/wccp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_timeout {cache-timeout integer 1 clear_cache_timeout {} {}}
             description {description text 1 clear_description {} {}}
             services {services structure 1 clear_services {} {}}
@@ -1288,7 +1520,7 @@
     WccpService {
         kind net/wccp/services access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             hash_fields {hash-fields text 1 clear_hash_fields {} {}}
             password {password text 1 clear_password {} {}}
             port_type {port-type text 1 clear_port_type {} {}}
@@ -1297,11 +1529,13 @@
             protocol {protocol text 1 clear_protocol {} {}}
             redirection_method {redirection-method text 1 clear_redirection_method {} {}}
             return_method {return-method text 1 clear_return_method {} {}}
-            routers {routers text 1 clear_routers {} {}}
+            routers {routers list 1 clear_routers {} {}}
             traffic_assign {traffic-assign text 1 clear_traffic_assign {} {}}
-            tunnel_local_address {tunnel-local-address text 1 clear_tunnel_local_address {} {}}
-            tunnel_remote_addresses {tunnel-remote-addresses text 1 clear_tunnel_remote_addresses {} {}}
+            tunnel_local_address {tunnel-local-address address 1 clear_tunnel_local_address {} {}}
+            tunnel_remote_addresses {tunnel-remote-addresses list 1 clear_tunnel_remote_addresses {} {}}
             weight {weight integer 1 clear_weight {} {}}
+            alt_hash_fields {alt-hash-fields text 1 clear_alt_hash_fields {} {}}
+            custom_mask {custom-mask integer 1 clear_custom_mask {} {}}
         }
     }
 }

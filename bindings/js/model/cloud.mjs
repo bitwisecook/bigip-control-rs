@@ -24,7 +24,21 @@ export const {
   ["CmDeviceGroup", "cloud/cm/device-group", "refer", []],
   ["LtmNodeAddresses", "cloud/ltm/node-addresses", "refer", []],
   ["LtmPoolMembers", "cloud/ltm/pool-members", "refer", []],
-  ["LtmPools", "cloud/ltm/pools", "refer", []],
-  ["LtmVirtualServers", "cloud/ltm/virtual-servers", "refer", []],
+  ["LtmPools", "cloud/ltm/pools", "read", [
+    ["authPartition", "auth-partition", "link", { to: ["auth/partition"] }],
+    ["description", "description", "text"],
+    ["lastUpdateMicros", "last-update-micros", "integer"],
+    ["objectId", "object-id", "integer"],
+    ["poolMemberReferences", "pool-member-references", "links", { to: ["cloud/ltm/pool-members"] }],
+  ]],
+  ["LtmVirtualServers", "cloud/ltm/virtual-servers", "read", [
+    ["address", "address", "address"],
+    ["authPartition", "auth-partition", "link", { to: ["auth/partition"] }],
+    ["description", "description", "text"],
+    ["lastUpdateMicros", "last-update-micros", "integer"],
+    ["objectId", "object-id", "integer"],
+    ["poolReference", "pool-reference", "link", { to: ["cloud/ltm/pools"] }],
+    ["port", "port", "integer"],
+  ]],
   ["ServicesIapp", "cloud/services/iapp", "refer", []],
 ]);

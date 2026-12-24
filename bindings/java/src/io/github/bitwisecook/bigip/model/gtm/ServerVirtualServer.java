@@ -8,6 +8,10 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Endpoint;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.MonitorRule;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -40,12 +44,25 @@ public final class ServerVirtualServer extends TypedObject implements Named<Serv
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -66,8 +83,8 @@ public final class ServerVirtualServer extends TypedObject implements Named<Serv
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> destination() {
-        return readText("destination");
+    public Optional<Endpoint> destination() {
+        return readEndpoint("destination");
     }
 
     /**
@@ -95,12 +112,24 @@ public final class ServerVirtualServer extends TypedObject implements Named<Serv
     /**
      * explicit-link-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> explicitLinkName() {
-        return readText("explicit-link-name");
+    public Optional<LinkObject> explicitLinkName() {
+        return explicitLinkNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #explicitLinkName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<LinkObject>> explicitLinkNameLink() {
+        return readLink("explicit-link-name", LinkObject.class);
     }
 
     /**
@@ -121,8 +150,8 @@ public final class ServerVirtualServer extends TypedObject implements Named<Serv
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> limitMaxBpsStatus() {
-        return readText("limit-max-bps-status");
+    public Optional<Boolean> limitMaxBpsStatus() {
+        return readFlag("limit-max-bps-status");
     }
 
     /**
@@ -143,8 +172,8 @@ public final class ServerVirtualServer extends TypedObject implements Named<Serv
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> limitMaxConnectionsStatus() {
-        return readText("limit-max-connections-status");
+    public Optional<Boolean> limitMaxConnectionsStatus() {
+        return readFlag("limit-max-connections-status");
     }
 
     /**
@@ -165,8 +194,8 @@ public final class ServerVirtualServer extends TypedObject implements Named<Serv
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> limitMaxPpsStatus() {
-        return readText("limit-max-pps-status");
+    public Optional<Boolean> limitMaxPpsStatus() {
+        return readFlag("limit-max-pps-status");
     }
 
     /**
@@ -187,8 +216,8 @@ public final class ServerVirtualServer extends TypedObject implements Named<Serv
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> monitor() {
-        return readText("monitor");
+    public Optional<MonitorRule> monitor() {
+        return readMonitors("monitor");
     }
 
     /**
@@ -198,8 +227,8 @@ public final class ServerVirtualServer extends TypedObject implements Named<Serv
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> translationAddress() {
-        return readText("translation-address");
+    public Optional<Address> translationAddress() {
+        return readAddress("translation-address");
     }
 
     /**

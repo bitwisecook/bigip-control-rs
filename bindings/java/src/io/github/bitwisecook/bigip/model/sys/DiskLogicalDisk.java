@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,8 +46,8 @@ public final class DiskLogicalDisk extends TypedObject implements Named<DiskLogi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<ValueOrText<Mode>> mode() {
+        return readOpenWord("mode", Mode.values());
     }
 
     /**
@@ -90,5 +92,25 @@ public final class DiskLogicalDisk extends TypedObject implements Named<DiskLogi
      */
     public OptionalLong vgReserved() {
         return readInteger("vg-reserved");
+    }
+
+    /** The words of <code>mode</code>. */
+    public enum Mode implements Word {
+        /** <code>mixed</code>. */
+        MIXED("mixed"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

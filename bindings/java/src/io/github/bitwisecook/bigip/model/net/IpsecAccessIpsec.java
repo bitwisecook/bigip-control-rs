@@ -8,20 +8,25 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/ipsec/access-ipsec.
  *
- * <p>Kind <code>net/ipsec/access-ipsec</code>. Access: refer.
+ * <p>Kind <code>net/ipsec/access-ipsec</code>. Access: read.
  */
 public final class IpsecAccessIpsec extends TypedObject implements Named<IpsecAccessIpsec> {
     /** The kind. */
     public static final String KIND = "net/ipsec/access-ipsec";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +37,194 @@ public final class IpsecAccessIpsec extends TypedObject implements Named<IpsecAc
      */
     public IpsecAccessIpsec(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * ike-phase2-auth-algorithm.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ikePhase2AuthAlgorithm() {
+        return readList("ike-phase2-auth-algorithm", text -> text);
+    }
+
+    /**
+     * ike-phase2-encrypt-algorithm.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ikePhase2EncryptAlgorithm() {
+        return readList("ike-phase2-encrypt-algorithm", text -> text);
+    }
+
+    /**
+     * ike-phase2-lifetime. Default: <code>480</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ikePhase2Lifetime() {
+        return readInteger("ike-phase2-lifetime");
+    }
+
+    /**
+     * ike-phase2-lifetime-kilobytes. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ikePhase2LifetimeKilobytes() {
+        return readInteger("ike-phase2-lifetime-kilobytes");
+    }
+
+    /**
+     * ipcomp. Default: <code>none</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ipcomp() {
+        return readText("ipcomp");
+    }
+
+    /**
+     * lifetime. Default: <code>1440</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lifetime() {
+        return readInteger("lifetime");
+    }
+
+    /**
+     * my-cert-file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> myCertFile() {
+        return readText("my-cert-file");
+    }
+
+    /**
+     * my-cert-key-file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> myCertKeyFile() {
+        return readText("my-cert-key-file");
+    }
+
+    /**
+     * nat-traversal. Default: <code>force</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> natTraversal() {
+        return readText("nat-traversal");
+    }
+
+    /**
+     * phase1-auth-method. Default: <code>rsa-signature</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> phase1AuthMethod() {
+        return readText("phase1-auth-method");
+    }
+
+    /**
+     * phase1-encrypt-algorithm.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> phase1EncryptAlgorithm() {
+        return readList("phase1-encrypt-algorithm", text -> text);
+    }
+
+    /**
+     * phase1-hash-algorithm.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> phase1HashAlgorithm() {
+        return readList("phase1-hash-algorithm", text -> text);
+    }
+
+    /**
+     * phase1-perfect-forward-secrecy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> phase1PerfectForwardSecrecy() {
+        return readList("phase1-perfect-forward-secrecy", text -> text);
+    }
+
+    /**
+     * phase1-prf.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> phase1Prf() {
+        return readList("phase1-prf", text -> text);
     }
 }

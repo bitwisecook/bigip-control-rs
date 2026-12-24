@@ -13,18 +13,27 @@
         }
     }
     SharedSettingsApiStatusAvailability {
-        kind mgmt/shared/settings/api-status/availability access refer
+        kind mgmt/shared/settings/api-status/availability access read
         fields {
+            deprecatedapiallowed {deprecatedapiallowed text 1 clear_deprecatedapiallowed {} {}}
+            earlyaccessapiallowed {earlyaccessapiallowed text 1 clear_earlyaccessapiallowed {} {}}
+            testonlyapiallowed {testonlyapiallowed text 1 clear_testonlyapiallowed {} {}}
         }
     }
     SharedSettingsApiStatusLogResource {
-        kind mgmt/shared/settings/api-status/log/resource access refer
+        kind mgmt/shared/settings/api-status/log/resource access read
         fields {
+            deprecatedapiallowed {deprecatedapiallowed text 1 clear_deprecatedapiallowed {} {}}
+            earlyaccessapiallowed {earlyaccessapiallowed text 1 clear_earlyaccessapiallowed {} {}}
+            testonlyapiallowed {testonlyapiallowed text 1 clear_testonlyapiallowed {} {}}
         }
     }
     SharedSettingsApiStatusLogResourceProperty {
-        kind mgmt/shared/settings/api-status/log/resource-property access refer
+        kind mgmt/shared/settings/api-status/log/resource-property access read
         fields {
+            deprecatedapiallowed {deprecatedapiallowed text 1 clear_deprecatedapiallowed {} {}}
+            earlyaccessapiallowed {earlyaccessapiallowed text 1 clear_earlyaccessapiallowed {} {}}
+            testonlyapiallowed {testonlyapiallowed text 1 clear_testonlyapiallowed {} {}}
         }
     }
 }

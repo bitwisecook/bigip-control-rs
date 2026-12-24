@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -42,12 +44,25 @@ public final class WideipA extends TypedObject implements Named<WideipA> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -90,8 +105,8 @@ public final class WideipA extends TypedObject implements Named<WideipA> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> failureRcode() {
-        return readText("failure-rcode");
+    public Optional<FailureRcode> failureRcode() {
+        return readWord("failure-rcode", FailureRcode.values());
     }
 
     /**
@@ -101,8 +116,8 @@ public final class WideipA extends TypedObject implements Named<WideipA> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> failureRcodeResponse() {
-        return readText("failure-rcode-response");
+    public Optional<Boolean> failureRcodeResponse() {
+        return readFlag("failure-rcode-response");
     }
 
     /**
@@ -145,19 +160,30 @@ public final class WideipA extends TypedObject implements Named<WideipA> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> minimalResponse() {
-        return readText("minimal-response");
+    public Optional<Boolean> minimalResponse() {
+        return readFlag("minimal-response");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -189,8 +215,8 @@ public final class WideipA extends TypedObject implements Named<WideipA> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> persistence() {
-        return readText("persistence");
+    public Optional<Boolean> persistence() {
+        return readFlag("persistence");
     }
 
     /**
@@ -200,8 +226,8 @@ public final class WideipA extends TypedObject implements Named<WideipA> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> poolLbMode() {
-        return readText("pool-lb-mode");
+    public Optional<PoolLbMode> poolLbMode() {
+        return readWord("pool-lb-mode", PoolLbMode.values());
     }
 
     /**
@@ -249,6 +275,28 @@ public final class WideipA extends TypedObject implements Named<WideipA> {
     }
 
     /**
+     * aliases.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> aliases() {
+        return readText("aliases");
+    }
+
+    /**
+     * topology-prefer-edns0-client-subnet.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> topologyPreferEdns0ClientSubnet() {
+        return readFlag("topology-prefer-edns0-client-subnet");
+    }
+
+    /**
      * pools.
      *
      * @return each part by its name, in order
@@ -257,5 +305,59 @@ public final class WideipA extends TypedObject implements Named<WideipA> {
      */
     public Map<String, WideipAPool> pools() {
         return readParts("pools", WideipAPool.class);
+    }
+
+    /** The words of <code>failure-rcode</code>. */
+    public enum FailureRcode implements Word {
+        /** <code>formerr</code>. */
+        FORMERR("formerr"),
+        /** <code>noerror</code>. */
+        NOERROR("noerror"),
+        /** <code>notimpl</code>. */
+        NOTIMPL("notimpl"),
+        /** <code>nxdomain</code>. */
+        NXDOMAIN("nxdomain"),
+        /** <code>refused</code>. */
+        REFUSED("refused"),
+        /** <code>servfail</code>. */
+        SERVFAIL("servfail"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FailureRcode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>pool-lb-mode</code>. */
+    public enum PoolLbMode implements Word {
+        /** <code>global-availability</code>. */
+        GLOBAL_AVAILABILITY("global-availability"),
+        /** <code>ratio</code>. */
+        RATIO("ratio"),
+        /** <code>round-robin</code>. */
+        ROUND_ROBIN("round-robin"),
+        /** <code>topology</code>. */
+        TOPOLOGY("topology"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PoolLbMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.wom;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -40,12 +43,25 @@ public final class AdvertisedRoute extends TypedObject implements Named<Advertis
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -66,8 +82,8 @@ public final class AdvertisedRoute extends TypedObject implements Named<Advertis
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dest() {
-        return readText("dest");
+    public Optional<Network> dest() {
+        return readNetwork("dest");
     }
 
     /**
@@ -77,8 +93,8 @@ public final class AdvertisedRoute extends TypedObject implements Named<Advertis
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> include() {
-        return readText("include");
+    public Optional<Boolean> include() {
+        return readFlag("include");
     }
 
     /**
@@ -110,7 +126,32 @@ public final class AdvertisedRoute extends TypedObject implements Named<Advertis
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> origin() {
-        return readText("origin");
+    public Optional<Origin> origin() {
+        return readWord("origin", Origin.values());
+    }
+
+    /** The words of <code>origin</code>. */
+    public enum Origin implements Word {
+        /** <code>configured</code>. */
+        CONFIGURED("configured"),
+        /** <code>discovered</code>. */
+        DISCOVERED("discovered"),
+        /** <code>manually-saved</code>. */
+        MANUALLY_SAVED("manually-saved"),
+        /** <code>persistable</code>. */
+        PERSISTABLE("persistable"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Origin(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

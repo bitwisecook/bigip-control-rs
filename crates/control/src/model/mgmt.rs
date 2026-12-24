@@ -28,20 +28,98 @@ read_kind! {
 read_kind! {
     /// mgmt/shared/settings/api-status/availability.
     ///
-    /// Kind `mgmt/shared/settings/api-status/availability`. Access: refer.
-    SharedSettingsApiStatusAvailability, "mgmt/shared/settings/api-status/availability", Refer
+    /// Kind `mgmt/shared/settings/api-status/availability`. Access: read.
+    SharedSettingsApiStatusAvailability, "mgmt/shared/settings/api-status/availability", Read
+}
+
+impl SharedSettingsApiStatusAvailability<'_> {
+    /// deprecatedapiallowed.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn deprecatedapiallowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("deprecatedapiallowed")
+    }
+
+    /// earlyaccessapiallowed.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn earlyaccessapiallowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("earlyaccessapiallowed")
+    }
+
+    /// testonlyapiallowed.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn testonlyapiallowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("testonlyapiallowed")
+    }
 }
 
 read_kind! {
     /// mgmt/shared/settings/api-status/log/resource.
     ///
-    /// Kind `mgmt/shared/settings/api-status/log/resource`. Access: refer.
-    SharedSettingsApiStatusLogResource, "mgmt/shared/settings/api-status/log/resource", Refer
+    /// Kind `mgmt/shared/settings/api-status/log/resource`. Access: read.
+    SharedSettingsApiStatusLogResource, "mgmt/shared/settings/api-status/log/resource", Read
+}
+
+impl SharedSettingsApiStatusLogResource<'_> {
+    /// deprecatedapiallowed.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn deprecatedapiallowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("deprecatedapiallowed")
+    }
+
+    /// earlyaccessapiallowed.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn earlyaccessapiallowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("earlyaccessapiallowed")
+    }
+
+    /// testonlyapiallowed.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn testonlyapiallowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("testonlyapiallowed")
+    }
 }
 
 read_kind! {
     /// mgmt/shared/settings/api-status/log/resource-property.
     ///
-    /// Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: refer.
-    SharedSettingsApiStatusLogResourceProperty, "mgmt/shared/settings/api-status/log/resource-property", Refer
+    /// Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: read.
+    SharedSettingsApiStatusLogResourceProperty, "mgmt/shared/settings/api-status/log/resource-property", Read
+}
+
+impl SharedSettingsApiStatusLogResourceProperty<'_> {
+    /// deprecatedapiallowed.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn deprecatedapiallowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("deprecatedapiallowed")
+    }
+
+    /// earlyaccessapiallowed.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn earlyaccessapiallowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("earlyaccessapiallowed")
+    }
+
+    /// testonlyapiallowed.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn testonlyapiallowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("testonlyapiallowed")
+    }
 }

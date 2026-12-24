@@ -48,7 +48,7 @@ typedef struct bigip_api_protection_profile_apiprotection_black_white_list {
 /**
  * api-protection/profile/apiprotection/paths.
  *
- * Kind `api-protection/profile/apiprotection/paths`. Access: refer.
+ * Kind `api-protection/profile/apiprotection/paths`. Access: read.
  */
 typedef struct bigip_api_protection_profile_apiprotection_path {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -93,7 +93,7 @@ typedef struct bigip_api_protection_profile_apiprotection_server {
 /**
  * api-protection/rate-limiting-config.
  *
- * Kind `api-protection/rate-limiting-config`. Access: refer.
+ * Kind `api-protection/rate-limiting-config`. Access: read.
  */
 typedef struct bigip_api_protection_rate_limiting_config {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -111,7 +111,7 @@ typedef struct bigip_api_protection_rate_limiting_config_key {
 /**
  * api-protection/rate-limiting-key.
  *
- * Kind `api-protection/rate-limiting-key`. Access: refer.
+ * Kind `api-protection/rate-limiting-key`. Access: read.
  */
 typedef struct bigip_api_protection_rate_limiting_key {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -120,7 +120,7 @@ typedef struct bigip_api_protection_rate_limiting_key {
 /**
  * api-protection/response.
  *
- * Kind `api-protection/response`. Access: refer.
+ * Kind `api-protection/response`. Access: read.
  */
 typedef struct bigip_api_protection_response {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -129,7 +129,7 @@ typedef struct bigip_api_protection_response {
 /**
  * api-protection/response/headers.
  *
- * Kind `api-protection/response/headers`. Access: refer.
+ * Kind `api-protection/response/headers`. Access: read.
  */
 typedef struct bigip_api_protection_response_header {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -138,7 +138,7 @@ typedef struct bigip_api_protection_response_header {
 /**
  * api-protection/server.
  *
- * Kind `api-protection/server`. Access: refer.
+ * Kind `api-protection/server`. Access: read.
  */
 typedef struct bigip_api_protection_server {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -169,6 +169,21 @@ bigip_api_protection_profile_apiprotection_of(const bigip_observation *observati
     return bigip_model_of(observation, "api-protection/profile/apiprotection",
                           &object->observation);
 }
+/** access-profile. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_access_profile(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "access-profile", value);
+}
+/** app-service. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_app_service(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** base-path. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_base_path(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "base-path", value);
+}
 /** black-white-lists. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_api_protection_profile_apiprotection_get_black_white_lists(
     bigip_api_protection_profile_apiprotection object, const char *name,
@@ -190,10 +205,35 @@ static inline bigip_got bigip_api_protection_profile_apiprotection_get_create_se
     bigip_api_protection_profile_apiprotection object, const char **value) {
     return bigip_model_text(object.observation, "create-security-policy", value);
 }
+/** default-response. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_default_response(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "default-response", value);
+}
+/** default-server. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_default_server(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "default-server", value);
+}
+/** defaults-from. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_defaults_from(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "defaults-from", value);
+}
+/** description. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_description(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
 /** dns-mode. */
 static inline bigip_got bigip_api_protection_profile_apiprotection_get_dns_mode(
     bigip_api_protection_profile_apiprotection object, const char **value) {
     return bigip_model_text(object.observation, "dns-mode", value);
+}
+/** dns-resolver. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_dns_resolver(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "dns-resolver", value);
 }
 /** last-generated-path-id. */
 static inline bigip_got bigip_api_protection_profile_apiprotection_get_last_generated_path_id(
@@ -204,6 +244,11 @@ static inline bigip_got bigip_api_protection_profile_apiprotection_get_last_gene
 static inline bigip_got bigip_api_protection_profile_apiprotection_get_max_concurrent_subsessions(
     bigip_api_protection_profile_apiprotection object, int64_t *value) {
     return bigip_model_integer(object.observation, "max-concurrent-subsessions", value);
+}
+/** openapi-version. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_openapi_version(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "openapi-version", value);
 }
 /** paths. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_api_protection_profile_apiprotection_get_paths(
@@ -218,6 +263,11 @@ static inline bool bigip_api_protection_profile_apiprotection_next_paths(
     bigip_api_protection_profile_apiprotection_path *part) {
     return bigip_model_next_part(object.observation, "api-protection/profile/apiprotection/paths",
                                  cursor, name, &part->observation);
+}
+/** per-request-policy. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_per_request_policy(
+    bigip_api_protection_profile_apiprotection object, const char **value) {
+    return bigip_model_text(object.observation, "per-request-policy", value);
 }
 /** rate-limiting-configs. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none.
  */
@@ -315,14 +365,49 @@ static inline bool bigip_api_protection_profile_apiprotection_black_white_list_o
 /** The kind `api-protection/profile/apiprotection/paths`. */
 #define BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_PATH_KIND                                       \
     "api-protection/profile/apiprotection/paths"
-/** The access to `api-protection/profile/apiprotection/paths`: `refer`. */
-#define BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_PATH_ACCESS "refer"
+/** The access to `api-protection/profile/apiprotection/paths`: `read`. */
+#define BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_PATH_ACCESS "read"
 /** True, and the object, if the observation has the kind
  * `api-protection/profile/apiprotection/paths`. */
 static inline bool bigip_api_protection_profile_apiprotection_path_of(
     const bigip_observation *observation, bigip_api_protection_profile_apiprotection_path *object) {
     return bigip_model_of(observation, "api-protection/profile/apiprotection/paths",
                           &object->observation);
+}
+/** active. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_path_get_active(
+    bigip_api_protection_profile_apiprotection_path object, const char **value) {
+    return bigip_model_text(object.observation, "active", value);
+}
+/** app-service. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_path_get_app_service(
+    bigip_api_protection_profile_apiprotection_path object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_path_get_description(
+    bigip_api_protection_profile_apiprotection_path object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** method. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_path_get_method(
+    bigip_api_protection_profile_apiprotection_path object, const char **value) {
+    return bigip_model_text(object.observation, "method", value);
+}
+/** path-id. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_path_get_path_id(
+    bigip_api_protection_profile_apiprotection_path object, int64_t *value) {
+    return bigip_model_integer(object.observation, "path-id", value);
+}
+/** server. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_path_get_server(
+    bigip_api_protection_profile_apiprotection_path object, const char **value) {
+    return bigip_model_text(object.observation, "server", value);
+}
+/** uri. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_path_get_uri(
+    bigip_api_protection_profile_apiprotection_path object, const char **value) {
+    return bigip_model_text(object.observation, "uri", value);
 }
 
 // api-protection/profile/apiprotection/rate-limiting-configs
@@ -393,13 +478,67 @@ static inline bool bigip_api_protection_profile_apiprotection_server_of(
 
 /** The kind `api-protection/rate-limiting-config`. */
 #define BIGIP_API_PROTECTION_RATE_LIMITING_CONFIG_KIND "api-protection/rate-limiting-config"
-/** The access to `api-protection/rate-limiting-config`: `refer`. */
-#define BIGIP_API_PROTECTION_RATE_LIMITING_CONFIG_ACCESS "refer"
+/** The access to `api-protection/rate-limiting-config`: `read`. */
+#define BIGIP_API_PROTECTION_RATE_LIMITING_CONFIG_ACCESS "read"
 /** True, and the object, if the observation has the kind `api-protection/rate-limiting-config`. */
 static inline bool
 bigip_api_protection_rate_limiting_config_of(const bigip_observation *observation,
                                              bigip_api_protection_rate_limiting_config *object) {
     return bigip_model_of(observation, "api-protection/rate-limiting-config", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_api_protection_rate_limiting_config_get_app_service(
+    bigip_api_protection_rate_limiting_config object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_api_protection_rate_limiting_config_get_description(
+    bigip_api_protection_rate_limiting_config object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** enable-quota. Default: `true`. */
+static inline bigip_got bigip_api_protection_rate_limiting_config_get_enable_quota(
+    bigip_api_protection_rate_limiting_config object, const char **value) {
+    return bigip_model_text(object.observation, "enable-quota", value);
+}
+/** enable-spike-limit. Default: `true`. */
+static inline bigip_got bigip_api_protection_rate_limiting_config_get_enable_spike_limit(
+    bigip_api_protection_rate_limiting_config object, const char **value) {
+    return bigip_model_text(object.observation, "enable-spike-limit", value);
+}
+/** keys. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_api_protection_rate_limiting_config_get_keys(
+    bigip_api_protection_rate_limiting_config object, const char *name,
+    bigip_api_protection_rate_limiting_config_key *part) {
+    return bigip_model_part(object.observation, "api-protection/rate-limiting-config/keys", name,
+                            &part->observation);
+}
+/** The next part of `keys` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_api_protection_rate_limiting_config_next_keys(
+    bigip_api_protection_rate_limiting_config object, size_t *cursor, const char **name,
+    bigip_api_protection_rate_limiting_config_key *part) {
+    return bigip_model_next_part(object.observation, "api-protection/rate-limiting-config/keys",
+                                 cursor, name, &part->observation);
+}
+/** max-quota-requests. */
+static inline bigip_got bigip_api_protection_rate_limiting_config_get_max_quota_requests(
+    bigip_api_protection_rate_limiting_config object, const char **value) {
+    return bigip_model_text(object.observation, "max-quota-requests", value);
+}
+/** max-spike-requests. */
+static inline bigip_got bigip_api_protection_rate_limiting_config_get_max_spike_requests(
+    bigip_api_protection_rate_limiting_config object, const char **value) {
+    return bigip_model_text(object.observation, "max-spike-requests", value);
+}
+/** quota-interval. Default: `1`. */
+static inline bigip_got bigip_api_protection_rate_limiting_config_get_quota_interval(
+    bigip_api_protection_rate_limiting_config object, int64_t *value) {
+    return bigip_model_integer(object.observation, "quota-interval", value);
+}
+/** spike-interval. Default: `10`. */
+static inline bigip_got bigip_api_protection_rate_limiting_config_get_spike_interval(
+    bigip_api_protection_rate_limiting_config object, int64_t *value) {
+    return bigip_model_integer(object.observation, "spike-interval", value);
 }
 
 // api-protection/rate-limiting-config/keys
@@ -421,50 +560,157 @@ static inline bool bigip_api_protection_rate_limiting_config_key_of(
 
 /** The kind `api-protection/rate-limiting-key`. */
 #define BIGIP_API_PROTECTION_RATE_LIMITING_KEY_KIND "api-protection/rate-limiting-key"
-/** The access to `api-protection/rate-limiting-key`: `refer`. */
-#define BIGIP_API_PROTECTION_RATE_LIMITING_KEY_ACCESS "refer"
+/** The access to `api-protection/rate-limiting-key`: `read`. */
+#define BIGIP_API_PROTECTION_RATE_LIMITING_KEY_ACCESS "read"
 /** True, and the object, if the observation has the kind `api-protection/rate-limiting-key`. */
 static inline bool
 bigip_api_protection_rate_limiting_key_of(const bigip_observation *observation,
                                           bigip_api_protection_rate_limiting_key *object) {
     return bigip_model_of(observation, "api-protection/rate-limiting-key", &object->observation);
 }
+/** app-service. */
+static inline bigip_got bigip_api_protection_rate_limiting_key_get_app_service(
+    bigip_api_protection_rate_limiting_key object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_api_protection_rate_limiting_key_get_description(
+    bigip_api_protection_rate_limiting_key object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** key-name. */
+static inline bigip_got
+bigip_api_protection_rate_limiting_key_get_key_name(bigip_api_protection_rate_limiting_key object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "key-name", value);
+}
+/** key-value. */
+static inline bigip_got
+bigip_api_protection_rate_limiting_key_get_key_value(bigip_api_protection_rate_limiting_key object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "key-value", value);
+}
 
 // api-protection/response
 
 /** The kind `api-protection/response`. */
 #define BIGIP_API_PROTECTION_RESPONSE_KIND "api-protection/response"
-/** The access to `api-protection/response`: `refer`. */
-#define BIGIP_API_PROTECTION_RESPONSE_ACCESS "refer"
+/** The access to `api-protection/response`: `read`. */
+#define BIGIP_API_PROTECTION_RESPONSE_ACCESS "read"
 /** True, and the object, if the observation has the kind `api-protection/response`. */
 static inline bool bigip_api_protection_response_of(const bigip_observation *observation,
                                                     bigip_api_protection_response *object) {
     return bigip_model_of(observation, "api-protection/response", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_api_protection_response_get_app_service(bigip_api_protection_response object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** body. */
+static inline bigip_got bigip_api_protection_response_get_body(bigip_api_protection_response object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "body", value);
+}
+/** description. */
+static inline bigip_got
+bigip_api_protection_response_get_description(bigip_api_protection_response object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** headers. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_api_protection_response_get_headers(bigip_api_protection_response object, const char *name,
+                                          bigip_api_protection_response_header *part) {
+    return bigip_model_part(object.observation, "api-protection/response/headers", name,
+                            &part->observation);
+}
+/** The next part of `headers` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_api_protection_response_next_headers(bigip_api_protection_response object, size_t *cursor,
+                                           const char **name,
+                                           bigip_api_protection_response_header *part) {
+    return bigip_model_next_part(object.observation, "api-protection/response/headers", cursor,
+                                 name, &part->observation);
+}
+/** status-code. */
+static inline bigip_got
+bigip_api_protection_response_get_status_code(bigip_api_protection_response object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "status-code", value);
+}
+/** status-string. */
+static inline bigip_got
+bigip_api_protection_response_get_status_string(bigip_api_protection_response object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "status-string", value);
 }
 
 // api-protection/response/headers
 
 /** The kind `api-protection/response/headers`. */
 #define BIGIP_API_PROTECTION_RESPONSE_HEADER_KIND "api-protection/response/headers"
-/** The access to `api-protection/response/headers`: `refer`. */
-#define BIGIP_API_PROTECTION_RESPONSE_HEADER_ACCESS "refer"
+/** The access to `api-protection/response/headers`: `read`. */
+#define BIGIP_API_PROTECTION_RESPONSE_HEADER_ACCESS "read"
 /** True, and the object, if the observation has the kind `api-protection/response/headers`. */
 static inline bool
 bigip_api_protection_response_header_of(const bigip_observation *observation,
                                         bigip_api_protection_response_header *object) {
     return bigip_model_of(observation, "api-protection/response/headers", &object->observation);
 }
+/** app-service. */
+static inline bigip_got
+bigip_api_protection_response_header_get_app_service(bigip_api_protection_response_header object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** header-name. */
+static inline bigip_got
+bigip_api_protection_response_header_get_header_name(bigip_api_protection_response_header object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "header-name", value);
+}
+/** header-value. */
+static inline bigip_got
+bigip_api_protection_response_header_get_header_value(bigip_api_protection_response_header object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "header-value", value);
+}
 
 // api-protection/server
 
 /** The kind `api-protection/server`. */
 #define BIGIP_API_PROTECTION_SERVER_KIND "api-protection/server"
-/** The access to `api-protection/server`: `refer`. */
-#define BIGIP_API_PROTECTION_SERVER_ACCESS "refer"
+/** The access to `api-protection/server`: `read`. */
+#define BIGIP_API_PROTECTION_SERVER_ACCESS "read"
 /** True, and the object, if the observation has the kind `api-protection/server`. */
 static inline bool bigip_api_protection_server_of(const bigip_observation *observation,
                                                   bigip_api_protection_server *object) {
     return bigip_model_of(observation, "api-protection/server", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_api_protection_server_get_app_service(bigip_api_protection_server object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_api_protection_server_get_description(bigip_api_protection_server object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** serverssl-profile. */
+static inline bigip_got
+bigip_api_protection_server_get_serverssl_profile(bigip_api_protection_server object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "serverssl-profile", value);
+}
+/** url. */
+static inline bigip_got bigip_api_protection_server_get_url(bigip_api_protection_server object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "url", value);
 }
 
 #ifdef __cplusplus

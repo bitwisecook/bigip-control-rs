@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.auth;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.LinkOrWord;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -43,8 +46,8 @@ public final class RemoteUser extends TypedObject implements Named<RemoteUser> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultPartition() {
-        return readText("default-partition");
+    public Optional<LinkOrWord<Partition>> defaultPartition() {
+        return readLinkOrWord("default-partition", Partition.class);
     }
 
     /**
@@ -54,8 +57,8 @@ public final class RemoteUser extends TypedObject implements Named<RemoteUser> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultRole() {
-        return readText("default-role");
+    public Optional<ValueOrText<DefaultRole>> defaultRole() {
+        return readOpenWord("default-role", DefaultRole.values());
     }
 
     /**
@@ -76,7 +79,79 @@ public final class RemoteUser extends TypedObject implements Named<RemoteUser> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> remoteConsoleAccess() {
-        return readText("remote-console-access");
+    public Optional<RemoteConsoleAccess> remoteConsoleAccess() {
+        return readWord("remote-console-access", RemoteConsoleAccess.values());
+    }
+
+    /** The words of <code>default-role</code>. */
+    public enum DefaultRole implements Word {
+        /** <code>acceleration-policy-editor</code>. */
+        ACCELERATION_POLICY_EDITOR("acceleration-policy-editor"),
+        /** <code>admin</code>. */
+        ADMIN("admin"),
+        /** <code>fraud-protection-manager</code>. */
+        FRAUD_PROTECTION_MANAGER("fraud-protection-manager"),
+        /** <code>application-editor</code>. */
+        APPLICATION_EDITOR("application-editor"),
+        /** <code>auditor</code>. */
+        AUDITOR("auditor"),
+        /** <code>firewall-manager</code>. */
+        FIREWALL_MANAGER("firewall-manager"),
+        /** <code>guest</code>. */
+        GUEST("guest"),
+        /** <code>irule-manager</code>. */
+        IRULE_MANAGER("irule-manager"),
+        /** <code>log-manager</code>. */
+        LOG_MANAGER("log-manager"),
+        /** <code>manager</code>. */
+        MANAGER("manager"),
+        /** <code>no-access</code>. */
+        NO_ACCESS("no-access"),
+        /** <code>operator</code>. */
+        OPERATOR("operator"),
+        /** <code>resource-admin</code>. */
+        RESOURCE_ADMIN("resource-admin"),
+        /** <code>user-manager</code>. */
+        USER_MANAGER("user-manager"),
+        /** <code>web-application-security-administrator</code>. */
+        WEB_APPLICATION_SECURITY_ADMINISTRATOR("web-application-security-administrator"),
+        /** <code>web-application-security-editor</code>. */
+        WEB_APPLICATION_SECURITY_EDITOR("web-application-security-editor"),
+        /** <code>web-application-security-operations-administrator</code>. */
+        WEB_APPLICATION_SECURITY_OPERATIONS_ADMINISTRATOR(
+                "web-application-security-operations-administrator"),
+        ;
+
+        private final String text;
+
+        DefaultRole(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>remote-console-access</code>. */
+    public enum RemoteConsoleAccess implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>tmsh</code>. */
+        TMSH("tmsh"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RemoteConsoleAccess(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

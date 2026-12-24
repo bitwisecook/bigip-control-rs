@@ -172,6 +172,16 @@ static inline bigip_got bigip_cli_alias_private_get_user(bigip_cli_alias_private
                                                          const char **value) {
     return bigip_model_text(object.observation, "user", value);
 }
+/** app-service. */
+static inline bigip_got bigip_cli_alias_private_get_app_service(bigip_cli_alias_private object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** command. */
+static inline bigip_got bigip_cli_alias_private_get_command(bigip_cli_alias_private object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "command", value);
+}
 
 // cli/alias/shared
 
@@ -199,6 +209,16 @@ static inline bigip_got bigip_cli_alias_shared_get_tm_partition(bigip_cli_alias_
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
+/** app-service. */
+static inline bigip_got bigip_cli_alias_shared_get_app_service(bigip_cli_alias_shared object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** command. */
+static inline bigip_got bigip_cli_alias_shared_get_command(bigip_cli_alias_shared object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "command", value);
+}
 
 // cli/global-settings
 
@@ -223,8 +243,8 @@ static inline bigip_got bigip_cli_global_settings_get_description(bigip_cli_glob
 }
 /** idle-timeout. Default: `0`. */
 static inline bigip_got bigip_cli_global_settings_get_idle_timeout(bigip_cli_global_settings object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "idle-timeout", value);
+                                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "idle-timeout", value);
 }
 /** scf-backup-number. */
 static inline bigip_got
@@ -262,8 +282,8 @@ static inline bool bigip_cli_preference_of(const bigip_observation *observation,
 }
 /** alias-path. */
 static inline bigip_got bigip_cli_preference_get_alias_path(bigip_cli_preference object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "alias-path", value);
+                                                            bigip_names *value) {
+    return bigip_model_links(object.observation, "alias-path", value);
 }
 /** confirm-edit. Default: `enabled`. */
 static inline bigip_got bigip_cli_preference_get_confirm_edit(bigip_cli_preference object,
@@ -280,7 +300,7 @@ static inline bigip_got bigip_cli_preference_get_editor(bigip_cli_preference obj
                                                         const char **value) {
     return bigip_model_text(object.observation, "editor", value);
 }
-/** history-date-time. */
+/** history-date-time. Default: `disabled`. */
 static inline bigip_got bigip_cli_preference_get_history_date_time(bigip_cli_preference object,
                                                                    const char **value) {
     return bigip_model_text(object.observation, "history-date-time", value);
@@ -337,8 +357,8 @@ static inline bigip_got bigip_cli_preference_get_stat_units(bigip_cli_preference
 }
 /** suppress-warnings. Default: `none`. */
 static inline bigip_got bigip_cli_preference_get_suppress_warnings(bigip_cli_preference object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "suppress-warnings", value);
+                                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "suppress-warnings", value);
 }
 /** table-indent-width. Default: `2`. */
 static inline bigip_got bigip_cli_preference_get_table_indent_width(bigip_cli_preference object,
@@ -364,6 +384,11 @@ static inline bigip_got bigip_cli_preference_get_video(bigip_cli_preference obje
 static inline bigip_got bigip_cli_preference_get_warn(bigip_cli_preference object,
                                                       const char **value) {
     return bigip_model_text(object.observation, "warn", value);
+}
+/** app-service. */
+static inline bigip_got bigip_cli_preference_get_app_service(bigip_cli_preference object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 
 // cli/script
@@ -402,10 +427,25 @@ static inline bigip_got bigip_cli_script_get_verification_status(bigip_cli_scrip
                                                                  const char **value) {
     return bigip_model_text(object.observation, "verification-status", value);
 }
-/** app-service. */
+/** Application service. */
 static inline bigip_got bigip_cli_script_get_app_service(bigip_cli_script object,
                                                          const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
+}
+/** Checksum of the script. */
+static inline bigip_got bigip_cli_script_get_script_checksum(bigip_cli_script object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "script-checksum", value);
+}
+/** Signature of the script. */
+static inline bigip_got bigip_cli_script_get_script_signature(bigip_cli_script object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "script-signature", value);
+}
+/** Key that signed the script. The device sets it. */
+static inline bigip_got bigip_cli_script_get_signing_key(bigip_cli_script object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "signing-key", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_cli_script_get_tm_partition(bigip_cli_script object,
@@ -421,25 +461,10 @@ static inline bigip_got bigip_cli_script_get_public_cert(bigip_cli_script object
                                                          const char **value) {
     return bigip_model_text(object.observation, "public-cert", value);
 }
-/** script-checksum. */
-static inline bigip_got bigip_cli_script_get_script_checksum(bigip_cli_script object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "script-checksum", value);
-}
-/** script-signature. */
-static inline bigip_got bigip_cli_script_get_script_signature(bigip_cli_script object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "script-signature", value);
-}
 /** signing-action. Default: `none`. */
 static inline bigip_got bigip_cli_script_get_signing_action(bigip_cli_script object,
                                                             const char **value) {
     return bigip_model_text(object.observation, "signing-action", value);
-}
-/** signing-key. */
-static inline bigip_got bigip_cli_script_get_signing_key(bigip_cli_script object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "signing-key", value);
 }
 
 /** True, and the edit, if the key has the kind `cli/script`. The edit borrows the transaction and
@@ -491,6 +516,28 @@ static inline bigip_result bigip_cli_script_clear_app_service(bigip_cli_script_e
                                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "app-service", error);
 }
+/** Sets `script-checksum`. */
+static inline bigip_result bigip_cli_script_set_script_checksum(bigip_cli_script_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "script-checksum", value, error);
+}
+/** Gives `script-checksum` back its default. */
+static inline bigip_result bigip_cli_script_clear_script_checksum(bigip_cli_script_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "script-checksum", error);
+}
+/** Sets `script-signature`. */
+static inline bigip_result bigip_cli_script_set_script_signature(bigip_cli_script_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "script-signature", value, error);
+}
+/** Gives `script-signature` back its default. */
+static inline bigip_result bigip_cli_script_clear_script_signature(bigip_cli_script_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "script-signature", error);
+}
 /** Sets `tm-partition`. */
 static inline bigip_result bigip_cli_script_set_tm_partition(bigip_cli_script_edit edit,
                                                              const char *value,
@@ -523,28 +570,6 @@ static inline bigip_result bigip_cli_script_clear_public_cert(bigip_cli_script_e
                                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "public-cert", error);
 }
-/** Sets `script-checksum`. */
-static inline bigip_result bigip_cli_script_set_script_checksum(bigip_cli_script_edit edit,
-                                                                const char *value,
-                                                                bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "script-checksum", value, error);
-}
-/** Gives `script-checksum` back its default. */
-static inline bigip_result bigip_cli_script_clear_script_checksum(bigip_cli_script_edit edit,
-                                                                  bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "script-checksum", error);
-}
-/** Sets `script-signature`. */
-static inline bigip_result bigip_cli_script_set_script_signature(bigip_cli_script_edit edit,
-                                                                 const char *value,
-                                                                 bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "script-signature", value, error);
-}
-/** Gives `script-signature` back its default. */
-static inline bigip_result bigip_cli_script_clear_script_signature(bigip_cli_script_edit edit,
-                                                                   bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "script-signature", error);
-}
 /** Sets `signing-action`. */
 static inline bigip_result bigip_cli_script_set_signing_action(bigip_cli_script_edit edit,
                                                                const char *value,
@@ -555,17 +580,6 @@ static inline bigip_result bigip_cli_script_set_signing_action(bigip_cli_script_
 static inline bigip_result bigip_cli_script_clear_signing_action(bigip_cli_script_edit edit,
                                                                  bigip_error **error) {
     return bigip_model_clear(&edit.edit, "signing-action", error);
-}
-/** Sets `signing-key`. */
-static inline bigip_result bigip_cli_script_set_signing_key(bigip_cli_script_edit edit,
-                                                            const char *value,
-                                                            bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "signing-key", value, error);
-}
-/** Gives `signing-key` back its default. */
-static inline bigip_result bigip_cli_script_clear_signing_key(bigip_cli_script_edit edit,
-                                                              bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "signing-key", error);
 }
 
 // cli/transaction

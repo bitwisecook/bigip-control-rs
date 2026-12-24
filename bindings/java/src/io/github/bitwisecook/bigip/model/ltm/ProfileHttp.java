@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -45,19 +47,32 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> acceptXff() {
-        return readText("accept-xff");
+    public Optional<Boolean> acceptXff() {
+        return readFlag("accept-xff");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -74,12 +89,23 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileHttp> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileHttp>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileHttp.class);
     }
 
     /**
@@ -166,8 +192,8 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> insertXforwardedFor() {
-        return readText("insert-xforwarded-for");
+    public Optional<Boolean> insertXforwardedFor() {
+        return readFlag("insert-xforwarded-for");
     }
 
     /**
@@ -199,19 +225,30 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> oneconnectTransformations() {
-        return readText("oneconnect-transformations");
+    public Optional<Boolean> oneconnectTransformations() {
+        return readFlag("oneconnect-transformations");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -221,8 +258,8 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proxyType() {
-        return readText("proxy-type");
+    public Optional<ProxyType> proxyType() {
+        return readWord("proxy-type", ProxyType.values());
     }
 
     /**
@@ -232,8 +269,8 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> redirectRewrite() {
-        return readText("redirect-rewrite");
+    public Optional<RedirectRewrite> redirectRewrite() {
+        return readWord("redirect-rewrite", RedirectRewrite.values());
     }
 
     /**
@@ -298,8 +335,8 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viaRequest() {
-        return readText("via-request");
+    public Optional<ViaRequest> viaRequest() {
+        return readWord("via-request", ViaRequest.values());
     }
 
     /**
@@ -309,8 +346,8 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viaResponse() {
-        return readText("via-response");
+    public Optional<ViaResponse> viaResponse() {
+        return readWord("via-response", ViaResponse.values());
     }
 
     /**
@@ -335,14 +372,97 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
         return readText("oneconnect-status-reuse");
     }
 
-    /**
-     * oneconnect-status-reuse.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> oneconnectStatusReuse() {
-        return readText("oneconnect-status-reuse");
+    /** The words of <code>proxy-type</code>. */
+    public enum ProxyType implements Word {
+        /** <code>reverse</code>. */
+        REVERSE("reverse"),
+        /** <code>explicit</code>. */
+        EXPLICIT("explicit"),
+        /** <code>transparent</code>. */
+        TRANSPARENT("transparent"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ProxyType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>redirect-rewrite</code>. */
+    public enum RedirectRewrite implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>matching</code>. */
+        MATCHING("matching"),
+        /** <code>nodes</code>. */
+        NODES("nodes"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RedirectRewrite(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>via-request</code>. */
+    public enum ViaRequest implements Word {
+        /** <code>append</code>. */
+        APPEND("append"),
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>remove</code>. */
+        REMOVE("remove"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViaRequest(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>via-response</code>. */
+    public enum ViaResponse implements Word {
+        /** <code>append</code>. */
+        APPEND("append"),
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>remove</code>. */
+        REMOVE("remove"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViaResponse(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

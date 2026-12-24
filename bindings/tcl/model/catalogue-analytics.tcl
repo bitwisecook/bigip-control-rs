@@ -20,22 +20,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     AfmSweeperScheduledReport {
         kind analytics/afm-sweeper/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -45,14 +45,23 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     ApmApiProtectionScheduledReport {
-        kind analytics/apm-api-protection/scheduled-report access refer
+        kind analytics/apm-api-protection/scheduled-report access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
+            first_time {first-time text 1 clear_first_time {} {}}
+            frequency {frequency text 1 clear_frequency {} {}}
+            include_total {include-total text 1 clear_include_total {} {}}
+            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
         }
     }
     ApplicationSecurityAnomaliesReport {
@@ -62,23 +71,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     ApplicationSecurityAnomaliesScheduledReport {
         kind analytics/application-security-anomalies/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -88,9 +97,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     ApplicationSecurityIncidentsReport {
@@ -100,15 +110,15 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -119,23 +129,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     ApplicationSecurityNetworkScheduledReport {
         kind analytics/application-security-network/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -145,9 +155,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     ApplicationSecurityReport {
@@ -157,23 +168,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     ApplicationSecurityScheduledReport {
         kind analytics/application-security/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -183,9 +194,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     AsmBypassReport {
@@ -195,23 +207,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     AsmBypassScheduledReport {
         kind analytics/asm-bypass/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -221,9 +233,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     AsmCpuReport {
@@ -233,23 +246,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     AsmCpuScheduledReport {
         kind analytics/asm-cpu/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -259,9 +272,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     AsmEnforcedEntitiesReport {
@@ -271,15 +285,15 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -290,15 +304,15 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -309,23 +323,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     AsmMemoryScheduledReport {
         kind analytics/asm-memory/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -335,9 +349,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     AsmPolicyChangesReport {
@@ -347,31 +362,66 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     AsmViolationReport {
-        kind analytics/asm-violation/report access refer
+        kind analytics/asm-violation/report access read
         fields {
+            device {device text 1 clear_device {} {}}
+            device_group {device-group text 1 clear_device_group {} {}}
+            device_list {device-list text 1 clear_device_list {} {}}
+            displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
+            file {file text 1 clear_file {} {}}
+            format {format text 1 clear_format {} {}}
+            limit {limit integer 1 clear_limit {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
+            range {range text 1 clear_range {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
+            view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     AsmViolationScheduledReport {
-        kind analytics/asm-violation/scheduled-report access refer
+        kind analytics/asm-violation/scheduled-report access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
+            first_time {first-time text 1 clear_first_time {} {}}
+            frequency {frequency text 1 clear_frequency {} {}}
+            include_total {include-total text 1 clear_include_total {} {}}
+            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
         }
     }
     BotDefenseEventReport {
-        kind analytics/bot-defense-event/report access refer
+        kind analytics/bot-defense-event/report access read
         fields {
+            device {device text 1 clear_device {} {}}
+            device_group {device-group text 1 clear_device_group {} {}}
+            device_list {device-list text 1 clear_device_list {} {}}
+            displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
+            file {file text 1 clear_file {} {}}
+            format {format text 1 clear_format {} {}}
+            limit {limit integer 1 clear_limit {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
+            range {range text 1 clear_range {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
+            view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     CpuPerVipReport {
@@ -386,23 +436,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     CpuScheduledReport {
         kind analytics/cpu/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -412,9 +462,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     DeviceTrafficReport {
@@ -423,8 +474,14 @@
         }
     }
     DeviceTrafficScheduledReport {
-        kind analytics/device-traffic/scheduled-report access refer
+        kind analytics/device-traffic/scheduled-report access read
         fields {
+            device_group {device-group link 1 clear_device_group {} {}}
+            first_time {first-time text 1 clear_first_time {} {}}
+            frequency {frequency text 1 clear_frequency {} {}}
+            include_total {include-total text 1 clear_include_total {} {}}
+            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
         }
     }
     DiskInfoReport {
@@ -434,23 +491,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     DiskInfoScheduledReport {
         kind analytics/disk-info/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -460,9 +517,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     DnsCacheResolverReport {
@@ -473,14 +531,14 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -492,14 +550,14 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -511,14 +569,14 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -530,20 +588,26 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     DnsProtocolScheduledReport {
-        kind analytics/dns-protocol/scheduled-report access refer
+        kind analytics/dns-protocol/scheduled-report access read
         fields {
+            device_group {device-group link 1 clear_device_group {} {}}
+            first_time {first-time text 1 clear_first_time {} {}}
+            frequency {frequency text 1 clear_frequency {} {}}
+            include_total {include-total text 1 clear_include_total {} {}}
+            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
         }
     }
     DnsRpzReport {
@@ -559,22 +623,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     DnsScheduledReport {
         kind analytics/dns/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -584,9 +648,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     DosL3Report {
@@ -597,22 +662,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     DosL3ScheduledReport {
         kind analytics/dos-l3/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -622,9 +687,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     DosL7Report {
@@ -634,15 +700,15 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -653,15 +719,15 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -672,15 +738,15 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -691,15 +757,15 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -709,8 +775,14 @@
         }
     }
     FwNatScheduledReport {
-        kind analytics/fw-nat/scheduled-report access refer
+        kind analytics/fw-nat/scheduled-report access read
         fields {
+            device_group {device-group link 1 clear_device_group {} {}}
+            first_time {first-time text 1 clear_first_time {} {}}
+            frequency {frequency text 1 clear_frequency {} {}}
+            include_total {include-total text 1 clear_include_total {} {}}
+            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
         }
     }
     GlobalSettings {
@@ -723,13 +795,15 @@
             ecm_port {ecm-port integer 1 clear_ecm_port {} {}}
             external_logging_publisher {external-logging-publisher text 1 clear_external_logging_publisher {} {}}
             tm_name {tm-name text 1 clear_tm_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             use_ecm {use-ecm text 1 clear_use_ecm {} {}}
             use_hsl {use-hsl text 1 clear_use_hsl {} {}}
             use_offbox {use-offbox text 1 clear_use_offbox {} {}}
             enable_bigiq_configuration {enable-bigiq-configuration text 1 clear_enable_bigiq_configuration {} {}}
             offbox_protocol {offbox-protocol text 1 clear_offbox_protocol {} {}}
+            offbox_tcp_addresses {offbox-tcp-addresses list 1 clear_offbox_tcp_addresses {} {}}
             offbox_tcp_port {offbox-tcp-port integer 1 clear_offbox_tcp_port {} {}}
+            source_id {source-id text 1 clear_source_id {} {}}
             tenant_id {tenant-id text 1 clear_tenant_id {} {}}
             trigger_configuration_update {trigger-configuration-update text 1 clear_trigger_configuration_update {} {}}
         }
@@ -742,21 +816,21 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     GuiWidget {
         kind analytics/gui-widget access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cent_report_destination_id {cent-report-destination-id text 1 clear_cent_report_destination_id {} {}}
             cent_report_destination_type {cent-report-destination-type text 1 clear_cent_report_destination_type {} {}}
             drilldown_entities {drilldown-entities text 1 clear_drilldown_entities {} {}}
@@ -779,23 +853,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     HttpScheduledReport {
         kind analytics/http/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -805,9 +879,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     IpIntelligenceReport {
@@ -818,22 +893,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     IpIntelligenceScheduledReport {
         kind analytics/ip-intelligence/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -843,9 +918,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     IpLayerReport {
@@ -856,22 +932,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     IpLayerScheduledReport {
         kind analytics/ip-layer/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -881,9 +957,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     LsnPoolReport {
@@ -894,22 +971,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     LsnPoolScheduledReport {
         kind analytics/lsn-pool/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -919,9 +996,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     MemoryPerProcessReport {
@@ -936,23 +1014,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     MemoryScheduledReport {
         kind analytics/memory/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -962,9 +1040,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     NetworkReport {
@@ -975,22 +1054,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     NetworkScheduledReport {
         kind analytics/network/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1000,9 +1079,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     NetworkStaleRules {
@@ -1023,22 +1103,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     PemScheduledReport {
         kind analytics/pem/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1048,9 +1128,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     PoolTrafficReport {
@@ -1061,22 +1142,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     PoolTrafficScheduledReport {
         kind analytics/pool-traffic/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1086,16 +1167,17 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     PredefinedReport {
         kind analytics/predefined-report access read
         fields {
             absolute_time_range {absolute-time-range text 1 clear_absolute_time_range {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
             filters {filters text 1 clear_filters {} {}}
@@ -1107,7 +1189,7 @@
             module {module text 1 clear_module {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             relative_time_range {relative-time-range integer 1 clear_relative_time_range {} {}}
             request_type {request-type text 1 clear_request_type {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
@@ -1121,22 +1203,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     ProcCpuScheduledReport {
         kind analytics/proc-cpu/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1146,9 +1228,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     ProtocolInspectionReport {
@@ -1164,22 +1247,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     ProtocolSecurityHttpScheduledReport {
         kind analytics/protocol-security-http/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1189,9 +1272,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     ProtocolSecurityReport {
@@ -1201,23 +1285,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     ProtocolSecurityScheduledReport {
         kind analytics/protocol-security/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1227,9 +1311,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     Report {
@@ -1239,15 +1324,15 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -1259,22 +1344,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     SipDosScheduledReport {
         kind analytics/sip-dos/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1284,9 +1369,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     SipReport {
@@ -1297,22 +1383,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     SipScheduledReport {
         kind analytics/sip/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1322,9 +1408,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     SslOrchestratorServiceVirtualReport {
@@ -1333,8 +1420,14 @@
         }
     }
     SslOrchestratorServiceVirtualScheduledReport {
-        kind analytics/ssl-orchestrator-service-virtual/scheduled-report access refer
+        kind analytics/ssl-orchestrator-service-virtual/scheduled-report access read
         fields {
+            device_group {device-group link 1 clear_device_group {} {}}
+            first_time {first-time text 1 clear_first_time {} {}}
+            frequency {frequency text 1 clear_frequency {} {}}
+            include_total {include-total text 1 clear_include_total {} {}}
+            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
         }
     }
     SslOrchestratorReport {
@@ -1345,22 +1438,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     SslOrchestratorScheduledReport {
         kind analytics/ssl-orchestrator/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1370,9 +1463,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     SwgBlockedReport {
@@ -1382,23 +1476,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     SwgBlockedScheduledReport {
         kind analytics/swg-blocked/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1408,9 +1502,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     SwgReport {
@@ -1420,23 +1515,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     SwgScheduledReport {
         kind analytics/swg/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1446,9 +1541,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     SystemMonitorReport {
@@ -1458,15 +1554,15 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -1478,22 +1574,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     TcpAnalyticsScheduledReport {
         kind analytics/tcp-analytics/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1503,9 +1599,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     TcpReport {
@@ -1515,23 +1612,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     TcpScheduledReport {
         kind analytics/tcp/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1541,9 +1638,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     TmmDnsZoneReport {
@@ -1554,14 +1652,14 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
@@ -1572,23 +1670,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     TrafficClassificationScheduledReport {
         kind analytics/traffic-classification/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1598,9 +1696,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     UdpReport {
@@ -1611,22 +1710,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     UdpScheduledReport {
         kind analytics/udp/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1636,14 +1735,17 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     UriType {
-        kind analytics/uri-type access refer
+        kind analytics/uri-type access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            file_extensions {file-extensions list 1 clear_file_extensions {} {}}
         }
     }
     VcmpReport {
@@ -1654,22 +1756,22 @@
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
             drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
             measures {measures text 1 clear_measures {} {}}
             order_by {order-by text 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     VcmpScheduledReport {
         kind analytics/vcmp/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1679,9 +1781,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
     VirtualReport {
@@ -1691,23 +1794,23 @@
             device_group {device-group text 1 clear_device_group {} {}}
             device_list {device-list text 1 clear_device_list {} {}}
             displayed_measure {displayed-measure text 1 clear_displayed_measure {} {}}
-            drilldown {drilldown text 1 clear_drilldown {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            drilldown {drilldown list 1 clear_drilldown {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             file {file text 1 clear_file {} {}}
             format {format text 1 clear_format {} {}}
             limit {limit integer 1 clear_limit {} {}}
-            measures {measures text 1 clear_measures {} {}}
-            order_by {order-by text 1 clear_order_by {} {}}
+            measures {measures list 1 clear_measures {} {}}
+            order_by {order-by list 1 clear_order_by {} {}}
             range {range text 1 clear_range {} {}}
-            smtp_config_override {smtp-config-override text 1 clear_smtp_config_override {} {}}
+            smtp_config_override {smtp-config-override link 1 clear_smtp_config_override {} {}}
             view_by {view-by text 1 clear_view_by {} {}}
         }
     }
     VirtualScheduledReport {
         kind analytics/virtual/scheduled-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            email_addresses {email-addresses text 1 clear_email_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            email_addresses {email-addresses list 1 clear_email_addresses {} {}}
             first_time {first-time text 1 clear_first_time {} {}}
             frequency {frequency text 1 clear_frequency {} {}}
             include_total {include-total text 1 clear_include_total {} {}}
@@ -1717,9 +1820,10 @@
             last_sent_time {last-sent-time text 1 clear_last_sent_time {} {}}
             module_name {module-name text 1 clear_module_name {} {}}
             next_time {next-time text 1 clear_next_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            predefined_report_name {predefined-report-name text 1 clear_predefined_report_name {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            predefined_report_name {predefined-report-name link 1 clear_predefined_report_name {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
         }
     }
 }

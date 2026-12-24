@@ -21,14 +21,14 @@
         kind vcmp/guest access read
         fields {
             allowed_slots {allowed-slots integer 1 clear_allowed_slots {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             assigned_slots {assigned-slots integer 1 clear_assigned_slots {} {}}
             boot_priority {boot-priority integer 1 clear_boot_priority {} {}}
             cores_per_slot {cores-per-slot integer 1 clear_cores_per_slot {} {}}
             hostname {hostname text 1 clear_hostname {} {}}
             initial_hotfix {initial-hotfix text 1 clear_initial_hotfix {} {}}
             initial_image {initial-image text 1 clear_initial_image {} {}}
-            management_gw {management-gw text 1 clear_management_gw {} {}}
+            management_gw {management-gw address 1 clear_management_gw {} {}}
             management_ip {management-ip text 1 clear_management_ip {} {}}
             management_network {management-network text 1 clear_management_network {} {}}
             min_slots {min-slots integer 1 clear_min_slots {} {}}
@@ -37,7 +37,7 @@
             ssl_mode {ssl-mode text 1 clear_ssl_mode {} {}}
             state {state text 1 clear_state {} {}}
             sym_unit_key {sym-unit-key text 1 clear_sym_unit_key {} {}}
-            traffic_profile {traffic-profile text 1 clear_traffic_profile {} {}}
+            traffic_profile {traffic-profile link 1 clear_traffic_profile {} {}}
             virtual_disk {virtual-disk text 1 clear_virtual_disk {} {}}
             vlans {vlans links 1 clear_vlans {} {}}
         }
@@ -65,7 +65,7 @@
     TrafficProfile {
         kind vcmp/traffic-profile access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             color_policer {color-policer text 1 clear_color_policer {} {}}
         }
     }

@@ -15,9 +15,9 @@
     AdvertisedRoute {
         kind wom/advertised-route access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            dest {dest text 1 clear_dest {} {}}
+            dest {dest network 1 clear_dest {} {}}
             include {include text 1 clear_include {} {}}
             label {label text 1 clear_label {} {}}
             metric {metric integer 1 clear_metric {} {}}
@@ -59,7 +59,7 @@
     LocalEndpoint {
         kind wom/local-endpoint access read
         fields {
-            addresses {addresses text 1 clear_addresses {} {}}
+            addresses {addresses list 1 clear_addresses {} {}}
             allow_nat {allow-nat text 1 clear_allow_nat {} {}}
             description {description text 1 clear_description {} {}}
             endpoint {endpoint text 1 clear_endpoint {} {}}
@@ -68,7 +68,7 @@
             ip_encap_profile {ip-encap-profile text 1 clear_ip_encap_profile {} {}}
             ip_encap_type {ip-encap-type text 1 clear_ip_encap_type {} {}}
             no_route {no-route text 1 clear_no_route {} {}}
-            server_ssl {server-ssl text 1 clear_server_ssl {} {}}
+            server_ssl {server-ssl link 1 clear_server_ssl {} {}}
             snat {snat text 1 clear_snat {} {}}
             tunnel_port {tunnel-port integer 1 clear_tunnel_port {} {}}
         }
@@ -76,13 +76,13 @@
     ProfileCifs {
         kind wom/profile/cifs access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             fast_close {fast-close text 1 clear_fast_close {} {}}
             fast_set_file_info {fast-set-file-info text 1 clear_fast_set_file_info {} {}}
             office_2003_extended {office-2003-extended text 1 clear_office_2003_extended {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             read_ahead {read-ahead text 1 clear_read_ahead {} {}}
             record_replay {record-replay text 1 clear_record_replay {} {}}
             write_behind {write-behind text 1 clear_write_behind {} {}}
@@ -92,7 +92,7 @@
         kind wom/profile/isession access read
         fields {
             adaptive_compression {adaptive-compression text 1 clear_adaptive_compression {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             compression {compression text 1 clear_compression {} {}}
             compression_codecs {compression-codecs list 1 clear_compression_codecs {} {}}
             data_encryption {data-encryption text 1 clear_data_encryption {} {}}
@@ -101,7 +101,7 @@
             deflate_compression_level {deflate-compression-level integer 1 clear_deflate_compression_level {} {}}
             description {description text 1 clear_description {} {}}
             mode {mode text 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             port_transparency {port-transparency text 1 clear_port_transparency {} {}}
             reuse_connection {reuse-connection text 1 clear_reuse_connection {} {}}
             target_virtual {target-virtual text 1 clear_target_virtual {} {}}
@@ -110,26 +110,26 @@
     ProfileMapi {
         kind wom/profile/mapi access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             discover_exchange_servers {discover-exchange-servers text 1 clear_discover_exchange_servers {} {}}
             native_compression {native-compression text 1 clear_native_compression {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ProfilePassthruWocPlugin {
         kind wom/profile/passthru-woc-plugin access read
         fields {
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     RemoteEndpoint {
         kind wom/remote-endpoint access read
         fields {
-            address {address text 1 clear_address {} {}}
+            address {address address 1 clear_address {} {}}
             allow_routing {allow-routing text 1 clear_allow_routing {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             dedup_action {dedup-action text 1 clear_dedup_action {} {}}
             dedup_codec {dedup-codec text 1 clear_dedup_codec {} {}}
             description {description text 1 clear_description {} {}}
@@ -139,7 +139,7 @@
             ip_encap_profile {ip-encap-profile text 1 clear_ip_encap_profile {} {}}
             ip_encap_type {ip-encap-type text 1 clear_ip_encap_type {} {}}
             origin {origin text 1 clear_origin {} {}}
-            server_ssl {server-ssl text 1 clear_server_ssl {} {}}
+            server_ssl {server-ssl link 1 clear_server_ssl {} {}}
             snat {snat text 1 clear_snat {} {}}
             tunnel_encrypt {tunnel-encrypt text 1 clear_tunnel_encrypt {} {}}
             tunnel_port {tunnel-port integer 1 clear_tunnel_port {} {}}
@@ -164,7 +164,7 @@
             min_prefix_length_ipv6 {min-prefix-length-ipv6 integer 1 clear_min_prefix_length_ipv6 {} {}}
             mode {mode text 1 clear_mode {} {}}
             rtt_threshold {rtt-threshold integer 1 clear_rtt_threshold {} {}}
-            subnet_filter {subnet-filter text 1 clear_subnet_filter {} {}}
+            subnet_filter {subnet-filter list 1 clear_subnet_filter {} {}}
             time_unit {time-unit text 1 clear_time_unit {} {}}
         }
     }

@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,30 +46,54 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowCerts() {
-        return readText("allow-certs");
+    public Optional<Boolean> allowCerts() {
+        return readFlag("allow-certs");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * ca-file.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> caFile() {
-        return readText("ca-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> caFile() {
+        return caFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #caFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> caFileLink() {
+        return readLink("ca-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -88,8 +114,8 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> certIdDigest() {
-        return readText("cert-id-digest");
+    public Optional<CertIdDigest> certIdDigest() {
+        return readWord("cert-id-digest", CertIdDigest.values());
     }
 
     /**
@@ -99,8 +125,8 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> chain() {
-        return readText("chain");
+    public Optional<Boolean> chain() {
+        return readFlag("chain");
     }
 
     /**
@@ -110,8 +136,8 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> checkCerts() {
-        return readText("check-certs");
+    public Optional<Boolean> checkCerts() {
+        return readFlag("check-certs");
     }
 
     /**
@@ -132,8 +158,8 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> explicitOcsp() {
-        return readText("explicit-ocsp");
+    public Optional<Boolean> explicitOcsp() {
+        return readFlag("explicit-ocsp");
     }
 
     /**
@@ -143,8 +169,8 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreAia() {
-        return readText("ignore-aia");
+    public Optional<Boolean> ignoreAia() {
+        return readFlag("ignore-aia");
     }
 
     /**
@@ -154,8 +180,8 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> intern() {
-        return readText("intern");
+    public Optional<Boolean> intern() {
+        return readFlag("intern");
     }
 
     /**
@@ -165,8 +191,8 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
@@ -176,19 +202,30 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> nonce() {
-        return readText("nonce");
+    public Optional<Boolean> nonce() {
+        return readFlag("nonce");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -198,19 +235,30 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signDigest() {
-        return readText("sign-digest");
+    public Optional<SignDigest> signDigest() {
+        return readWord("sign-digest", SignDigest.values());
     }
 
     /**
      * sign-key.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signKey() {
-        return readText("sign-key");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> signKey() {
+        return signKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #signKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> signKeyLink() {
+        return readLink("sign-key", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
     }
 
     /**
@@ -227,23 +275,45 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
     /**
      * sign-other.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signOther() {
-        return readText("sign-other");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> signOther() {
+        return signOtherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #signOther}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> signOtherLink() {
+        return readLink("sign-other", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * signer.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signer() {
-        return readText("signer");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> signer() {
+        return signerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #signer}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> signerLink() {
+        return readLink("signer", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -264,8 +334,8 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trustOther() {
-        return readText("trust-other");
+    public Optional<Boolean> trustOther() {
+        return readFlag("trust-other");
     }
 
     /**
@@ -282,12 +352,23 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
     /**
      * va-file.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vaFile() {
-        return readText("va-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> vaFile() {
+        return vaFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #vaFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> vaFileLink() {
+        return readLink("va-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -308,8 +389,8 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> verify() {
-        return readText("verify");
+    public Optional<Boolean> verify() {
+        return readFlag("verify");
     }
 
     /**
@@ -319,19 +400,30 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> verifyCert() {
-        return readText("verify-cert");
+    public Optional<Boolean> verifyCert() {
+        return readFlag("verify-cert");
     }
 
     /**
      * verify-other.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> verifyOther() {
-        return readText("verify-other");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> verifyOther() {
+        return verifyOtherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #verifyOther}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> verifyOtherLink() {
+        return readLink("verify-other", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -341,7 +433,49 @@ public final class AaaOcsp extends TypedObject implements Named<AaaOcsp> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> verifySig() {
-        return readText("verify-sig");
+    public Optional<Boolean> verifySig() {
+        return readFlag("verify-sig");
+    }
+
+    /** The words of <code>cert-id-digest</code>. */
+    public enum CertIdDigest implements Word {
+        /** <code>sha1</code>. */
+        SHA1("sha1"),
+        /** <code>md5</code>. */
+        MD5("md5"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CertIdDigest(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>sign-digest</code>. */
+    public enum SignDigest implements Word {
+        /** <code>sha1</code>. */
+        SHA1("sha1"),
+        /** <code>md5</code>. */
+        MD5("md5"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SignDigest(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

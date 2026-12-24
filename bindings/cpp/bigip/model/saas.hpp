@@ -14,9 +14,15 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
+namespace bigip::model::ltm {
+class Pool;
+class ProfileServerSsl;
+class Rule;
+} // namespace bigip::model::ltm
 namespace bigip::model::sys {
+class ApplicationService;
 class LogConfigPublisher;
-}
+} // namespace bigip::model::sys
 
 /** The kinds of the module `saas`. */
 namespace bigip::model::saas {
@@ -48,6 +54,30 @@ class Saas : public ::bigip::model::Typed<Saas> {
         : ::bigip::model::Typed<Saas>(::std::move(view), observation) {}
 };
 
+/** The words of `js-inject-location` of `saas/ap-ai/profile`. A field gives them as a bigip::model::Word. */
+enum class ApAiProfileJsInjectLocation {
+    body,        /**< `body` */
+    head,        /**< `head` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ApAiProfileJsInjectLocation) noexcept {
+    return {{"body", "head"}};
+}
+
+/** The words of `js-inject-script-attribute` of `saas/ap-ai/profile`. A field gives them as a bigip::model::Word. */
+enum class ApAiProfileJsInjectScriptAttribute {
+    async,       /**< `async` */
+    async_defer, /**< `async-defer` */
+    defer,       /**< `defer` */
+    sync,        /**< `sync` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ApAiProfileJsInjectScriptAttribute) noexcept {
+    return {{"async", "async-defer", "defer", "sync"}};
+}
+
 /**
  * saas/ap-ai/profile.
  *
@@ -63,41 +93,77 @@ class ApAiProfile : public ::bigip::model::Typed<ApAiProfile> {
     ApAiProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApAiProfile>(::std::move(view), observation) {}
     /** account-protection. */
-    ::std::optional<::std::string> account_protection() const { return text_("account-protection"); }
+    ::std::optional<bool> account_protection() const { return flag_("account-protection"); }
     /** add-connecting-ip. */
-    ::std::optional<::std::string> add_connecting_ip() const { return text_("add-connecting-ip"); }
+    ::std::optional<bool> add_connecting_ip() const { return flag_("add-connecting-ip"); }
     /** ai-header-name. */
     ::std::optional<::std::string> ai_header_name() const { return text_("ai-header-name"); }
     /** ap-header-name. */
     ::std::optional<::std::string> ap_header_name() const { return text_("ap-header-name"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** authentication-intelligence. */
-    ::std::optional<::std::string> authentication_intelligence() const { return text_("authentication-intelligence"); }
+    ::std::optional<bool> authentication_intelligence() const { return flag_("authentication-intelligence"); }
     /** block-response-body. */
     ::std::optional<::std::string> block_response_body() const { return text_("block-response-body"); }
     /** block-response-code. */
-    ::std::optional<::std::int64_t> block_response_code() const { return integer_("block-response-code"); }
+    ::std::optional<::bigip::model::NumberOrWord> block_response_code() const { return number_("block-response-code"); }
     /** block-response-content-type. */
     ::std::optional<::std::string> block_response_content_type() const { return text_("block-response-content-type"); }
     /** connecting-ip-header. */
     ::std::optional<::std::string> connecting_ip_header() const { return text_("connecting-ip-header"); }
+    /** customer-id. */
+    ::std::optional<::std::string> customer_id() const { return text_("customer-id"); }
     /** decrypt-cookie. */
-    ::std::optional<::std::string> decrypt_cookie() const { return text_("decrypt-cookie"); }
+    ::std::optional<bool> decrypt_cookie() const { return flag_("decrypt-cookie"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::saas::ApAiProfile> defaults_from() const {
+        return link_<::bigip::model::saas::ApAiProfile>("defaults-from");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** domain-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> domain_pool() const {
+        return link_<::bigip::model::ltm::Pool>("domain-pool");
+    }
+    /** encryption-key. */
+    ::std::optional<::std::string> encryption_key() const { return text_("encryption-key"); }
     /** gui-advanced. */
     ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
     /** hostname. */
     ::std::optional<::std::string> hostname() const { return text_("hostname"); }
+    /** irules. */
+    ::bigip::model::Links<::bigip::model::ltm::Rule> irules() const {
+        return links_<::bigip::model::ltm::Rule>("irules");
+    }
+    /** ivs-ssl. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> ivs_ssl() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("ivs-ssl");
+    }
+    /** js-inject-exclude-paths. */
+    ::std::optional<::std::vector<::std::string>> js_inject_exclude_paths() const {
+        return list_<::std::string>("js-inject-exclude-paths");
+    }
     /** js-inject-exclude-paths-enable. */
-    ::std::optional<::std::string> js_inject_exclude_paths_enable() const {
-        return text_("js-inject-exclude-paths-enable");
+    ::std::optional<bool> js_inject_exclude_paths_enable() const { return flag_("js-inject-exclude-paths-enable"); }
+    /** js-inject-include-paths. */
+    ::std::optional<::std::vector<::std::string>> js_inject_include_paths() const {
+        return list_<::std::string>("js-inject-include-paths");
     }
     /** js-inject-include-paths-enable. */
-    ::std::optional<::std::string> js_inject_include_paths_enable() const {
-        return text_("js-inject-include-paths-enable");
-    }
+    ::std::optional<bool> js_inject_include_paths_enable() const { return flag_("js-inject-include-paths-enable"); }
     /** js-inject-location. */
-    ::std::optional<::std::string> js_inject_location() const { return text_("js-inject-location"); }
+    ::std::optional<::bigip::model::Word<ApAiProfileJsInjectLocation>> js_inject_location() const {
+        return word_<ApAiProfileJsInjectLocation>("js-inject-location");
+    }
     /** js-inject-script-attribute. */
-    ::std::optional<::std::string> js_inject_script_attribute() const { return text_("js-inject-script-attribute"); }
+    ::std::optional<::bigip::model::Word<ApAiProfileJsInjectScriptAttribute>> js_inject_script_attribute() const {
+        return word_<ApAiProfileJsInjectScriptAttribute>("js-inject-script-attribute");
+    }
+    /** js-path. */
+    ::std::optional<::std::string> js_path() const { return text_("js-path"); }
     /** protected-endpoints. */
     ::bigip::model::Parts<::bigip::model::saas::ApAiProfileProtectedEndpoint> protected_endpoints() const {
         return parts_<::bigip::model::saas::ApAiProfileProtectedEndpoint>("protected-endpoints",
@@ -105,33 +171,119 @@ class ApAiProfile : public ::bigip::model::Typed<ApAiProfile> {
     }
     /** proxy-destination. */
     ::std::optional<::std::string> proxy_destination() const { return text_("proxy-destination"); }
+    /** proxy-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> proxy_pool() const {
+        return link_<::bigip::model::ltm::Pool>("proxy-pool");
+    }
+    /** proxy-username. */
+    ::std::optional<::std::string> proxy_username() const { return text_("proxy-username"); }
     /** recommendation-cookie-name. */
     ::std::optional<::std::string> recommendation_cookie_name() const { return text_("recommendation-cookie-name"); }
+    /** redirect-path. */
+    ::std::optional<::std::string> redirect_path() const { return text_("redirect-path"); }
     /** redirect-response-code. */
-    ::std::optional<::std::int64_t> redirect_response_code() const { return integer_("redirect-response-code"); }
+    ::std::optional<::bigip::model::NumberOrWord> redirect_response_code() const {
+        return number_("redirect-response-code");
+    }
     /** telemetry-path. */
     ::std::optional<::std::string> telemetry_path() const { return text_("telemetry-path"); }
     /** use-proxy-server. */
-    ::std::optional<::std::string> use_proxy_server() const { return text_("use-proxy-server"); }
+    ::std::optional<bool> use_proxy_server() const { return flag_("use-proxy-server"); }
     /** use-sni. */
-    ::std::optional<::std::string> use_sni() const { return text_("use-sni"); }
+    ::std::optional<bool> use_sni() const { return flag_("use-sni"); }
 };
+
+/** The words of `enforcement-mode` of `saas/ap-ai/profile/protected-endpoints`. A field gives them as a
+ * bigip::model::Word. */
+enum class ApAiProfileProtectedEndpointEnforcementMode {
+    mitigate,    /**< `mitigate` */
+    monitor,     /**< `monitor` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ApAiProfileProtectedEndpointEnforcementMode) noexcept {
+    return {{"mitigate", "monitor"}};
+}
+
+/** The words of `mitigation-action` of `saas/ap-ai/profile/protected-endpoints`. A field gives them as a
+ * bigip::model::Word. */
+enum class ApAiProfileProtectedEndpointMitigationAction {
+    block,       /**< `block` */
+    redirect,    /**< `redirect` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ApAiProfileProtectedEndpointMitigationAction) noexcept {
+    return {{"block", "redirect"}};
+}
 
 /**
  * saas/ap-ai/profile/protected-endpoints.
  *
- * Kind `saas/ap-ai/profile/protected-endpoints`. Access: refer.
+ * Kind `saas/ap-ai/profile/protected-endpoints`. Access: read.
  */
 class ApAiProfileProtectedEndpoint : public ::bigip::model::Typed<ApAiProfileProtectedEndpoint> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/ap-ai/profile/protected-endpoints";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ApAiProfileProtectedEndpoint(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ApAiProfileProtectedEndpoint>(::std::move(view), observation) {}
+    /** ai-endpoint. */
+    ::std::optional<bool> ai_endpoint() const { return flag_("ai-endpoint"); }
+    /** ap-endpoint. */
+    ::std::optional<bool> ap_endpoint() const { return flag_("ap-endpoint"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** enforcement-mode. */
+    ::std::optional<::bigip::model::Word<ApAiProfileProtectedEndpointEnforcementMode>> enforcement_mode() const {
+        return word_<ApAiProfileProtectedEndpointEnforcementMode>("enforcement-mode");
+    }
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
+    /** max-cookie-age. */
+    ::std::optional<::bigip::model::NumberOrWord> max_cookie_age() const { return number_("max-cookie-age"); }
+    /** mitigate-malformed-cookie. */
+    ::std::optional<bool> mitigate_malformed_cookie() const { return flag_("mitigate-malformed-cookie"); }
+    /** mitigate-max-cookie-age. */
+    ::std::optional<bool> mitigate_max_cookie_age() const { return flag_("mitigate-max-cookie-age"); }
+    /** mitigate-missing-cookie. */
+    ::std::optional<bool> mitigate_missing_cookie() const { return flag_("mitigate-missing-cookie"); }
+    /** mitigation-action. */
+    ::std::optional<::bigip::model::Word<ApAiProfileProtectedEndpointMitigationAction>> mitigation_action() const {
+        return word_<ApAiProfileProtectedEndpointMitigationAction>("mitigation-action");
+    }
+    /** path. */
+    ::std::optional<::std::string> path() const { return text_("path"); }
 };
+
+/** The words of `js-inject-location` of `saas/ati/profile`. A field gives them as a bigip::model::Word. */
+enum class AtiProfileJsInjectLocation {
+    body,        /**< `body` */
+    head,        /**< `head` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AtiProfileJsInjectLocation) noexcept {
+    return {{"body", "head"}};
+}
+
+/** The words of `js-inject-script-attribute` of `saas/ati/profile`. A field gives them as a bigip::model::Word. */
+enum class AtiProfileJsInjectScriptAttribute {
+    async,       /**< `async` */
+    async_defer, /**< `async-defer` */
+    defer,       /**< `defer` */
+    sync,        /**< `sync` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(AtiProfileJsInjectScriptAttribute) noexcept {
+    return {{"async", "async-defer", "defer", "sync"}};
+}
 
 /**
  * saas/ati/profile.
@@ -148,44 +300,191 @@ class AtiProfile : public ::bigip::model::Typed<AtiProfile> {
     AtiProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AtiProfile>(::std::move(view), observation) {}
     /** api-svc-add-connecting-ip. */
-    ::std::optional<::std::string> api_svc_add_connecting_ip() const { return text_("api-svc-add-connecting-ip"); }
+    ::std::optional<bool> api_svc_add_connecting_ip() const { return flag_("api-svc-add-connecting-ip"); }
     /** api-svc-connecting-ip-header. */
     ::std::optional<::std::string> api_svc_connecting_ip_header() const {
         return text_("api-svc-connecting-ip-header");
     }
+    /** api-svc-domain-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> api_svc_domain_pool() const {
+        return link_<::bigip::model::ltm::Pool>("api-svc-domain-pool");
+    }
     /** api-svc-hostname. */
     ::std::optional<::std::string> api_svc_hostname() const { return text_("api-svc-hostname"); }
+    /** api-svc-ivs-ssl. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> api_svc_ivs_ssl() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("api-svc-ivs-ssl");
+    }
+    /** api-svc-js-path. */
+    ::std::optional<::std::string> api_svc_js_path() const { return text_("api-svc-js-path"); }
     /** api-svc-telemetry-path. */
     ::std::optional<::std::string> api_svc_telemetry_path() const { return text_("api-svc-telemetry-path"); }
     /** api-svc-use-sni. */
-    ::std::optional<::std::string> api_svc_use_sni() const { return text_("api-svc-use-sni"); }
+    ::std::optional<bool> api_svc_use_sni() const { return flag_("api-svc-use-sni"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** bas-domain-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> bas_domain_pool() const {
+        return link_<::bigip::model::ltm::Pool>("bas-domain-pool");
+    }
     /** bas-enable. */
-    ::std::optional<::std::string> bas_enable() const { return text_("bas-enable"); }
+    ::std::optional<bool> bas_enable() const { return flag_("bas-enable"); }
     /** bas-hostname. */
     ::std::optional<::std::string> bas_hostname() const { return text_("bas-hostname"); }
+    /** bas-ivs-ssl. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> bas_ivs_ssl() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("bas-ivs-ssl");
+    }
     /** bas-proxy-destination. */
     ::std::optional<::std::string> bas_proxy_destination() const { return text_("bas-proxy-destination"); }
     /** bas-telemetry-path. */
     ::std::optional<::std::string> bas_telemetry_path() const { return text_("bas-telemetry-path"); }
+    /** customer-id. */
+    ::std::optional<::std::string> customer_id() const { return text_("customer-id"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::saas::AtiProfile> defaults_from() const {
+        return link_<::bigip::model::saas::AtiProfile>("defaults-from");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
     /** gui-advanced. */
     ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
+    /** irules. */
+    ::bigip::model::Links<::bigip::model::ltm::Rule> irules() const {
+        return links_<::bigip::model::ltm::Rule>("irules");
+    }
+    /** js-inject-exclude-paths. */
+    ::std::optional<::std::vector<::std::string>> js_inject_exclude_paths() const {
+        return list_<::std::string>("js-inject-exclude-paths");
+    }
     /** js-inject-exclude-paths-enable. */
-    ::std::optional<::std::string> js_inject_exclude_paths_enable() const {
-        return text_("js-inject-exclude-paths-enable");
+    ::std::optional<bool> js_inject_exclude_paths_enable() const { return flag_("js-inject-exclude-paths-enable"); }
+    /** js-inject-include-paths. */
+    ::std::optional<::std::vector<::std::string>> js_inject_include_paths() const {
+        return list_<::std::string>("js-inject-include-paths");
     }
     /** js-inject-include-paths-enable. */
-    ::std::optional<::std::string> js_inject_include_paths_enable() const {
-        return text_("js-inject-include-paths-enable");
-    }
+    ::std::optional<bool> js_inject_include_paths_enable() const { return flag_("js-inject-include-paths-enable"); }
     /** js-inject-location. */
-    ::std::optional<::std::string> js_inject_location() const { return text_("js-inject-location"); }
+    ::std::optional<::bigip::model::Word<AtiProfileJsInjectLocation>> js_inject_location() const {
+        return word_<AtiProfileJsInjectLocation>("js-inject-location");
+    }
     /** js-inject-script-attribute. */
-    ::std::optional<::std::string> js_inject_script_attribute() const { return text_("js-inject-script-attribute"); }
+    ::std::optional<::bigip::model::Word<AtiProfileJsInjectScriptAttribute>> js_inject_script_attribute() const {
+        return word_<AtiProfileJsInjectScriptAttribute>("js-inject-script-attribute");
+    }
     /** proxy-destination. */
     ::std::optional<::std::string> proxy_destination() const { return text_("proxy-destination"); }
+    /** proxy-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> proxy_pool() const {
+        return link_<::bigip::model::ltm::Pool>("proxy-pool");
+    }
+    /** proxy-username. */
+    ::std::optional<::std::string> proxy_username() const { return text_("proxy-username"); }
     /** use-proxy-server. */
-    ::std::optional<::std::string> use_proxy_server() const { return text_("use-proxy-server"); }
+    ::std::optional<bool> use_proxy_server() const { return flag_("use-proxy-server"); }
 };
+
+/** The words of `deployment-environment` of `saas/bd/profile`. A field gives them as a bigip::model::Word. */
+enum class BdProfileDeploymentEnvironment {
+    pre_production, /**< `pre-production` */
+    production,     /**< `production` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(BdProfileDeploymentEnvironment) noexcept {
+    return {{"pre-production", "production"}};
+}
+
+/** The words of `js-mode` of `saas/bd/profile`. A field gives them as a bigip::model::Word. */
+enum class BdProfileJsMode {
+    async_no_caching,                 /**< `async-no-caching` */
+    async_with_caching,               /**< `async-with-caching` */
+    async_and_caching_with_defer_xhr, /**< `async-and-caching-with-defer-XHR` */
+    sync,                             /**< `sync` */
+    unrecognised                      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(BdProfileJsMode) noexcept {
+    return {{"async-no-caching", "async-with-caching", "async-and-caching-with-defer-XHR", "sync"}};
+}
+
+/** The words of `location-for-shape-js-injection` of `saas/bd/profile`. A field gives them as a bigip::model::Word. */
+enum class BdProfileLocationForShapeJsInjection {
+    after_head,    /**< `after-head` */
+    after_title,   /**< `after-title` */
+    before_script, /**< `before-script` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(BdProfileLocationForShapeJsInjection) noexcept {
+    return {{"after-head", "after-title", "before-script"}};
+}
+
+/** The words of `log-level` of `saas/bd/profile`. A field gives them as a bigip::model::Word. */
+enum class BdProfileLogLevel {
+    alert,         /**< `alert` */
+    crit,          /**< `crit` */
+    debug,         /**< `debug` */
+    default_value, /**< `default-value` */
+    emerg,         /**< `emerg` */
+    err,           /**< `err` */
+    info,          /**< `info` */
+    notice,        /**< `notice` */
+    warn,          /**< `warn` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 9> catalogue_words(BdProfileLogLevel) noexcept {
+    return {{"alert", "crit", "debug", "default-value", "emerg", "err", "info", "notice", "warn"}};
+}
+
+/** The words of `mitigation-handler` of `saas/bd/profile`. A field gives them as a bigip::model::Word. */
+enum class BdProfileMitigationHandler {
+    bigip,        /**< `bigip` */
+    shape_policy, /**< `shape-policy` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(BdProfileMitigationHandler) noexcept {
+    return {{"bigip", "shape-policy"}};
+}
+
+/** The words of `mobile-mitigation-handler` of `saas/bd/profile`. A field gives them as a bigip::model::Word. */
+enum class BdProfileMobileMitigationHandler {
+    bigip,        /**< `bigip` */
+    shape_policy, /**< `shape-policy` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(BdProfileMobileMitigationHandler) noexcept {
+    return {{"bigip", "shape-policy"}};
+}
+
+/** The words of `service-level` of `saas/bd/profile`. A field gives them as a bigip::model::Word. */
+enum class BdProfileServiceLevel {
+    standard,    /**< `standard` */
+    enterprise,  /**< `enterprise` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(BdProfileServiceLevel) noexcept {
+    return {{"standard", "enterprise"}};
+}
+
+/** The words of `source-of-client-ip-address` of `saas/bd/profile`. A field gives them as a bigip::model::Word. */
+enum class BdProfileSourceOfClientIpAddress {
+    connecting_ip,   /**< `connecting-ip` */
+    custom,          /**< `custom` */
+    x_forwarded_for, /**< `x-forwarded-for` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(BdProfileSourceOfClientIpAddress) noexcept {
+    return {{"connecting-ip", "custom", "x-forwarded-for"}};
+}
 
 /**
  * saas/bd/profile.
@@ -201,14 +500,32 @@ class BdProfile : public ::bigip::model::Typed<BdProfile> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BdProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BdProfile>(::std::move(view), observation) {}
+    /** allow-headers. */
+    ::std::optional<::std::vector<::std::string>> allow_headers() const {
+        return list_<::std::string>("allow-headers");
+    }
+    /** allow-ip-addresses. */
+    ::std::optional<::std::vector<::std::string>> allow_ip_addresses() const {
+        return list_<::std::string>("allow-ip-addresses");
+    }
+    /** api-auth-key. */
+    ::std::optional<::std::string> api_auth_key() const { return text_("api-auth-key"); }
     /** api-hostname. */
     ::std::optional<::std::string> api_hostname() const { return text_("api-hostname"); }
+    /** api-key. */
+    ::std::optional<::std::string> api_key() const { return text_("api-key"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** application-id. */
+    ::std::optional<::std::string> application_id() const { return text_("application-id"); }
     /** bigip-handles-js-injections. */
-    ::std::optional<::std::string> bigip_handles_js_injections() const { return text_("bigip-handles-js-injections"); }
+    ::std::optional<bool> bigip_handles_js_injections() const { return flag_("bigip-handles-js-injections"); }
     /** block-response-body. */
     ::std::optional<::std::string> block_response_body() const { return text_("block-response-body"); }
     /** block-response-code. */
-    ::std::optional<::std::int64_t> block_response_code() const { return integer_("block-response-code"); }
+    ::std::optional<::bigip::model::NumberOrWord> block_response_code() const { return number_("block-response-code"); }
     /** block-response-content-type. */
     ::std::optional<::std::string> block_response_content_type() const { return text_("block-response-content-type"); }
     /** block-responses. */
@@ -217,59 +534,102 @@ class BdProfile : public ::bigip::model::Typed<BdProfile> {
                                                                     "saas/bd/profile/block-responses");
     }
     /** cors-support. */
-    ::std::optional<::std::string> cors_support() const { return text_("cors-support"); }
-    /** deployment-environment. */
-    ::std::optional<::std::string> deployment_environment() const { return text_("deployment-environment"); }
-    /** exclude-js-injection-from-specific-url. */
-    ::std::optional<::std::string> exclude_js_injection_from_specific_url() const {
-        return text_("exclude-js-injection-from-specific-url");
+    ::std::optional<bool> cors_support() const { return flag_("cors-support"); }
+    /** custom-client-ip. */
+    ::std::optional<::std::string> custom_client_ip() const { return text_("custom-client-ip"); }
+    /** dashboard-link. */
+    ::std::optional<::std::string> dashboard_link() const { return text_("dashboard-link"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::saas::BdProfile> defaults_from() const {
+        return link_<::bigip::model::saas::BdProfile>("defaults-from");
     }
+    /** deployment-environment. */
+    ::std::optional<::bigip::model::Word<BdProfileDeploymentEnvironment>> deployment_environment() const {
+        return word_<BdProfileDeploymentEnvironment>("deployment-environment");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** exclude-js-injection-from-specific-url. */
+    ::std::optional<bool> exclude_js_injection_from_specific_url() const {
+        return flag_("exclude-js-injection-from-specific-url");
+    }
+    /** header-name. */
+    ::std::optional<::std::string> header_name() const { return text_("header-name"); }
+    /** header-value. */
+    ::std::optional<::std::string> header_value() const { return text_("header-value"); }
     /** include-post-body. */
-    ::std::optional<::std::string> include_post_body() const { return text_("include-post-body"); }
+    ::std::optional<bool> include_post_body() const { return flag_("include-post-body"); }
     /** inject-js-in-specific-url. */
-    ::std::optional<::std::string> inject_js_in_specific_url() const { return text_("inject-js-in-specific-url"); }
+    ::std::optional<bool> inject_js_in_specific_url() const { return flag_("inject-js-in-specific-url"); }
     /** inject-telemetry-js-in-body-tag. */
-    ::std::optional<::std::string> inject_telemetry_js_in_body_tag() const {
-        return text_("inject-telemetry-js-in-body-tag");
+    ::std::optional<bool> inject_telemetry_js_in_body_tag() const { return flag_("inject-telemetry-js-in-body-tag"); }
+    /** irules. */
+    ::bigip::model::Links<::bigip::model::ltm::Rule> irules() const {
+        return links_<::bigip::model::ltm::Rule>("irules");
+    }
+    /** js-inject-exclude-paths. */
+    ::std::optional<::std::vector<::std::string>> js_inject_exclude_paths() const {
+        return list_<::std::string>("js-inject-exclude-paths");
+    }
+    /** js-inject-include-paths. */
+    ::std::optional<::std::vector<::std::string>> js_inject_include_paths() const {
+        return list_<::std::string>("js-inject-include-paths");
     }
     /** js-mode. */
-    ::std::optional<::std::string> js_mode() const { return text_("js-mode"); }
+    ::std::optional<::bigip::model::Word<BdProfileJsMode>> js_mode() const { return word_<BdProfileJsMode>("js-mode"); }
     /** location-for-shape-js-injection. */
-    ::std::optional<::std::string> location_for_shape_js_injection() const {
-        return text_("location-for-shape-js-injection");
+    ::std::optional<::bigip::model::Word<BdProfileLocationForShapeJsInjection>>
+    location_for_shape_js_injection() const {
+        return word_<BdProfileLocationForShapeJsInjection>("location-for-shape-js-injection");
     }
     /** log-level. */
-    ::std::optional<::std::string> log_level() const { return text_("log-level"); }
+    ::std::optional<::bigip::model::Word<BdProfileLogLevel>> log_level() const {
+        return word_<BdProfileLogLevel>("log-level");
+    }
     /** log-publisher. */
     ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
         return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
     }
     /** mitigation-handler. */
-    ::std::optional<::std::string> mitigation_handler() const { return text_("mitigation-handler"); }
+    ::std::optional<::bigip::model::Word<BdProfileMitigationHandler>> mitigation_handler() const {
+        return word_<BdProfileMitigationHandler>("mitigation-handler");
+    }
     /** mobile-api-hostname. */
     ::std::optional<::std::string> mobile_api_hostname() const { return text_("mobile-api-hostname"); }
     /** mobile-applications-in-scope. */
-    ::std::optional<::std::string> mobile_applications_in_scope() const {
-        return text_("mobile-applications-in-scope");
-    }
+    ::std::optional<bool> mobile_applications_in_scope() const { return flag_("mobile-applications-in-scope"); }
     /** mobile-block-response-body. */
     ::std::optional<::std::string> mobile_block_response_body() const { return text_("mobile-block-response-body"); }
     /** mobile-block-response-code. */
-    ::std::optional<::std::int64_t> mobile_block_response_code() const {
-        return integer_("mobile-block-response-code");
+    ::std::optional<::bigip::model::NumberOrWord> mobile_block_response_code() const {
+        return number_("mobile-block-response-code");
     }
     /** mobile-block-response-content-type. */
     ::std::optional<::std::string> mobile_block_response_content_type() const {
         return text_("mobile-block-response-content-type");
     }
+    /** mobile-identifier-body-keywords. */
+    ::std::optional<::std::vector<::std::string>> mobile_identifier_body_keywords() const {
+        return list_<::std::string>("mobile-identifier-body-keywords");
+    }
+    /** mobile-identifier-request-headers. */
+    ::std::optional<::std::vector<::std::string>> mobile_identifier_request_headers() const {
+        return list_<::std::string>("mobile-identifier-request-headers");
+    }
     /** mobile-include-post-body. */
-    ::std::optional<::std::string> mobile_include_post_body() const { return text_("mobile-include-post-body"); }
+    ::std::optional<bool> mobile_include_post_body() const { return flag_("mobile-include-post-body"); }
     /** mobile-mitigation-handler. */
-    ::std::optional<::std::string> mobile_mitigation_handler() const { return text_("mobile-mitigation-handler"); }
+    ::std::optional<::bigip::model::Word<BdProfileMobileMitigationHandler>> mobile_mitigation_handler() const {
+        return word_<BdProfileMobileMitigationHandler>("mobile-mitigation-handler");
+    }
     /** mobile-protected-endpoints. */
     ::bigip::model::Parts<::bigip::model::saas::BdProfileMobileProtectedEndpoint> mobile_protected_endpoints() const {
         return parts_<::bigip::model::saas::BdProfileMobileProtectedEndpoint>(
             "mobile-protected-endpoints", "saas/bd/profile/mobile-protected-endpoints");
+    }
+    /** mobile-proxy-shape-endpoint-url. */
+    ::std::optional<::std::string> mobile_proxy_shape_endpoint_url() const {
+        return text_("mobile-proxy-shape-endpoint-url");
     }
     /** mobile-sdk-config-fetch-url-android. */
     ::std::optional<::std::string> mobile_sdk_config_fetch_url_android() const {
@@ -279,109 +639,291 @@ class BdProfile : public ::bigip::model::Typed<BdProfile> {
     ::std::optional<::std::string> mobile_sdk_config_fetch_url_ios() const {
         return text_("mobile-sdk-config-fetch-url-ios");
     }
+    /** mobile-sdk-reload-header-name. */
+    ::std::optional<::std::string> mobile_sdk_reload_header_name() const {
+        return text_("mobile-sdk-reload-header-name");
+    }
+    /** mobile-shape-protection-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> mobile_shape_protection_pool() const {
+        return link_<::bigip::model::ltm::Pool>("mobile-shape-protection-pool");
+    }
+    /** mobile-telemetry-header-prefix. */
+    ::std::optional<::std::string> mobile_telemetry_header_prefix() const {
+        return text_("mobile-telemetry-header-prefix");
+    }
+    /** pool-cookie-persistence. */
+    ::std::optional<bool> pool_cookie_persistence() const { return flag_("pool-cookie-persistence"); }
     /** protected-endpoints. */
     ::bigip::model::Parts<::bigip::model::saas::BdProfileProtectedEndpoint> protected_endpoints() const {
         return parts_<::bigip::model::saas::BdProfileProtectedEndpoint>("protected-endpoints",
                                                                         "saas/bd/profile/protected-endpoints");
     }
+    /** proxy-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> proxy_pool() const {
+        return link_<::bigip::model::ltm::Pool>("proxy-pool");
+    }
+    /** proxy-shape-endpoint-url. */
+    ::std::optional<::std::string> proxy_shape_endpoint_url() const { return text_("proxy-shape-endpoint-url"); }
+    /** proxy-username. */
+    ::std::optional<::std::string> proxy_username() const { return text_("proxy-username"); }
+    /** redirect-path. */
+    ::std::optional<::std::string> redirect_path() const { return text_("redirect-path"); }
     /** redirect-response-code. */
-    ::std::optional<::std::int64_t> redirect_response_code() const { return integer_("redirect-response-code"); }
+    ::std::optional<::bigip::model::NumberOrWord> redirect_response_code() const {
+        return number_("redirect-response-code");
+    }
     /** redirect-responses. */
     ::bigip::model::Parts<::bigip::model::saas::BdProfileRedirectResponse> redirect_responses() const {
         return parts_<::bigip::model::saas::BdProfileRedirectResponse>("redirect-responses",
                                                                        "saas/bd/profile/redirect-responses");
     }
     /** report-transaction-result. */
-    ::std::optional<::std::string> report_transaction_result() const { return text_("report-transaction-result"); }
-    /** service-level. */
-    ::std::optional<::std::string> service_level() const { return text_("service-level"); }
-    /** shape-api-response-timeout. */
-    ::std::optional<::std::int64_t> shape_api_response_timeout() const {
-        return integer_("shape-api-response-timeout");
+    ::std::optional<bool> report_transaction_result() const { return flag_("report-transaction-result"); }
+    /** rewrite-xff-header-with-connecting-ip. */
+    ::std::optional<bool> rewrite_xff_header_with_connecting_ip() const {
+        return flag_("rewrite-xff-header-with-connecting-ip");
     }
+    /** service-level. */
+    ::std::optional<::bigip::model::Word<BdProfileServiceLevel>> service_level() const {
+        return word_<BdProfileServiceLevel>("service-level");
+    }
+    /** shape-api-response-timeout. */
+    ::std::optional<::bigip::model::NumberOrWord> shape_api_response_timeout() const {
+        return number_("shape-api-response-timeout");
+    }
+    /** shape-inference-header. */
+    ::std::optional<::std::string> shape_inference_header() const { return text_("shape-inference-header"); }
     /** shape-js-url-or-path. */
     ::std::optional<::std::string> shape_js_url_or_path() const { return text_("shape-js-url-or-path"); }
+    /** shape-protection-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> shape_protection_pool() const {
+        return link_<::bigip::model::ltm::Pool>("shape-protection-pool");
+    }
     /** source-of-client-ip-address. */
-    ::std::optional<::std::string> source_of_client_ip_address() const { return text_("source-of-client-ip-address"); }
+    ::std::optional<::bigip::model::Word<BdProfileSourceOfClientIpAddress>> source_of_client_ip_address() const {
+        return word_<BdProfileSourceOfClientIpAddress>("source-of-client-ip-address");
+    }
+    /** ssl-profile. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> ssl_profile() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("ssl-profile");
+    }
     /** telemetry-header-prefix. */
     ::std::optional<::std::string> telemetry_header_prefix() const { return text_("telemetry-header-prefix"); }
     /** telemetry-request-body-size. */
-    ::std::optional<::std::int64_t> telemetry_request_body_size() const {
-        return integer_("telemetry-request-body-size");
+    ::std::optional<::bigip::model::NumberOrWord> telemetry_request_body_size() const {
+        return number_("telemetry-request-body-size");
     }
+    /** tenant-id. */
+    ::std::optional<::std::string> tenant_id() const { return text_("tenant-id"); }
     /** tls-fingerprint. */
-    ::std::optional<::std::string> tls_fingerprint() const { return text_("tls-fingerprint"); }
+    ::std::optional<bool> tls_fingerprint() const { return flag_("tls-fingerprint"); }
     /** use-proxy. */
-    ::std::optional<::std::string> use_proxy() const { return text_("use-proxy"); }
+    ::std::optional<bool> use_proxy() const { return flag_("use-proxy"); }
     /** use-sni. */
-    ::std::optional<::std::string> use_sni() const { return text_("use-sni"); }
+    ::std::optional<bool> use_sni() const { return flag_("use-sni"); }
     /** web-applications-in-scope. */
-    ::std::optional<::std::string> web_applications_in_scope() const { return text_("web-applications-in-scope"); }
+    ::std::optional<bool> web_applications_in_scope() const { return flag_("web-applications-in-scope"); }
 };
 
 /**
  * saas/bd/profile/block-responses.
  *
- * Kind `saas/bd/profile/block-responses`. Access: refer.
+ * Kind `saas/bd/profile/block-responses`. Access: read.
  */
 class BdProfileBlockResponse : public ::bigip::model::Typed<BdProfileBlockResponse> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/block-responses";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BdProfileBlockResponse(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BdProfileBlockResponse>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** block-response-body. */
+    ::std::optional<::std::string> block_response_body() const { return text_("block-response-body"); }
+    /** block-response-code. */
+    ::std::optional<::bigip::model::NumberOrWord> block_response_code() const { return number_("block-response-code"); }
+    /** block-response-content-type. */
+    ::std::optional<::std::string> block_response_content_type() const { return text_("block-response-content-type"); }
 };
+
+/** The words of `check-mobile-request-identifier` of `saas/bd/profile/mobile-protected-endpoints`. A field gives them
+ * as a bigip::model::Word. */
+enum class BdProfileMobileProtectedEndpointCheckMobileRequestIdentifier {
+    body,        /**< `body` */
+    header,      /**< `header` */
+    skip,        /**< `skip` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(BdProfileMobileProtectedEndpointCheckMobileRequestIdentifier) noexcept {
+    return {{"body", "header", "skip"}};
+}
+
+/** The words of `mitigation-action` of `saas/bd/profile/mobile-protected-endpoints`. A field gives them as a
+ * bigip::model::Word. */
+enum class BdProfileMobileProtectedEndpointMitigationAction {
+    block,       /**< `block` */
+    continue_,   /**< `continue` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(BdProfileMobileProtectedEndpointMitigationAction) noexcept {
+    return {{"block", "continue"}};
+}
 
 /**
  * saas/bd/profile/mobile-protected-endpoints.
  *
- * Kind `saas/bd/profile/mobile-protected-endpoints`. Access: refer.
+ * Kind `saas/bd/profile/mobile-protected-endpoints`. Access: read.
  */
 class BdProfileMobileProtectedEndpoint : public ::bigip::model::Typed<BdProfileMobileProtectedEndpoint> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/mobile-protected-endpoints";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BdProfileMobileProtectedEndpoint(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BdProfileMobileProtectedEndpoint>(::std::move(view), observation) {}
+    /** any-method. */
+    ::std::optional<bool> any_method() const { return flag_("any-method"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** block-response-name. */
+    ::std::optional<::std::string> block_response_name() const { return text_("block-response-name"); }
+    /** check-mobile-request-identifier. */
+    ::std::optional<::bigip::model::Word<BdProfileMobileProtectedEndpointCheckMobileRequestIdentifier>>
+    check_mobile_request_identifier() const {
+        return word_<BdProfileMobileProtectedEndpointCheckMobileRequestIdentifier>("check-mobile-request-identifier");
+    }
+    /** endpoint. */
+    ::std::optional<::std::string> endpoint() const { return text_("endpoint"); }
+    /** get. */
+    ::std::optional<bool> get() const { return flag_("get"); }
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
+    /** mitigation-action. */
+    ::std::optional<::bigip::model::Word<BdProfileMobileProtectedEndpointMitigationAction>> mitigation_action() const {
+        return word_<BdProfileMobileProtectedEndpointMitigationAction>("mitigation-action");
+    }
+    /** post. */
+    ::std::optional<bool> post() const { return flag_("post"); }
 };
+
+/** The words of `mitigation-action` of `saas/bd/profile/protected-endpoints`. A field gives them as a
+ * bigip::model::Word. */
+enum class BdProfileProtectedEndpointMitigationAction {
+    block,       /**< `block` */
+    continue_,   /**< `continue` */
+    drop,        /**< `drop` */
+    redirect,    /**< `redirect` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(BdProfileProtectedEndpointMitigationAction) noexcept {
+    return {{"block", "continue", "drop", "redirect"}};
+}
 
 /**
  * saas/bd/profile/protected-endpoints.
  *
- * Kind `saas/bd/profile/protected-endpoints`. Access: refer.
+ * Kind `saas/bd/profile/protected-endpoints`. Access: read.
  */
 class BdProfileProtectedEndpoint : public ::bigip::model::Typed<BdProfileProtectedEndpoint> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/protected-endpoints";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BdProfileProtectedEndpoint(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BdProfileProtectedEndpoint>(::std::move(view), observation) {}
+    /** any-method. */
+    ::std::optional<bool> any_method() const { return flag_("any-method"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** block-response-name. */
+    ::std::optional<::std::string> block_response_name() const { return text_("block-response-name"); }
+    /** endpoint. */
+    ::std::optional<::std::string> endpoint() const { return text_("endpoint"); }
+    /** get-document. */
+    ::std::optional<bool> get_document() const { return flag_("get-document"); }
+    /** get-xhr-or-fetch. */
+    ::std::optional<bool> get_xhr_or_fetch() const { return flag_("get-xhr-or-fetch"); }
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
+    /** mitigation-action. */
+    ::std::optional<::bigip::model::Word<BdProfileProtectedEndpointMitigationAction>> mitigation_action() const {
+        return word_<BdProfileProtectedEndpointMitigationAction>("mitigation-action");
+    }
+    /** post. */
+    ::std::optional<bool> post() const { return flag_("post"); }
+    /** put. */
+    ::std::optional<bool> put() const { return flag_("put"); }
+    /** redirect-response-name. */
+    ::std::optional<::std::string> redirect_response_name() const { return text_("redirect-response-name"); }
 };
 
 /**
  * saas/bd/profile/redirect-responses.
  *
- * Kind `saas/bd/profile/redirect-responses`. Access: refer.
+ * Kind `saas/bd/profile/redirect-responses`. Access: read.
  */
 class BdProfileRedirectResponse : public ::bigip::model::Typed<BdProfileRedirectResponse> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "saas/bd/profile/redirect-responses";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     BdProfileRedirectResponse(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<BdProfileRedirectResponse>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** redirect-path. */
+    ::std::optional<::std::string> redirect_path() const { return text_("redirect-path"); }
+    /** redirect-response-code. */
+    ::std::optional<::bigip::model::NumberOrWord> redirect_response_code() const {
+        return number_("redirect-response-code");
+    }
 };
+
+/** The words of `js-inject-location` of `saas/csd/profile`. A field gives them as a bigip::model::Word. */
+enum class CsdProfileJsInjectLocation {
+    body,        /**< `body` */
+    head,        /**< `head` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(CsdProfileJsInjectLocation) noexcept {
+    return {{"body", "head"}};
+}
+
+/** The words of `js-inject-script-attribute` of `saas/csd/profile`. A field gives them as a bigip::model::Word. */
+enum class CsdProfileJsInjectScriptAttribute {
+    async,       /**< `async` */
+    async_defer, /**< `async-defer` */
+    defer,       /**< `defer` */
+    sync,        /**< `sync` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(CsdProfileJsInjectScriptAttribute) noexcept {
+    return {{"async", "async-defer", "defer", "sync"}};
+}
 
 /**
  * saas/csd/profile.
@@ -398,37 +940,85 @@ class CsdProfile : public ::bigip::model::Typed<CsdProfile> {
     CsdProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<CsdProfile>(::std::move(view), observation) {}
     /** add-connecting-ip. */
-    ::std::optional<::std::string> add_connecting_ip() const { return text_("add-connecting-ip"); }
+    ::std::optional<bool> add_connecting_ip() const { return flag_("add-connecting-ip"); }
+    /** api-domain-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> api_domain_pool() const {
+        return link_<::bigip::model::ltm::Pool>("api-domain-pool");
+    }
     /** api-hostname. */
     ::std::optional<::std::string> api_hostname() const { return text_("api-hostname"); }
+    /** api-ivs-ssl. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> api_ivs_ssl() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("api-ivs-ssl");
+    }
+    /** api-js-path. */
+    ::std::optional<::std::string> api_js_path() const { return text_("api-js-path"); }
     /** api-proxy-destination. */
     ::std::optional<::std::string> api_proxy_destination() const { return text_("api-proxy-destination"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** connecting-ip-header. */
     ::std::optional<::std::string> connecting_ip_header() const { return text_("connecting-ip-header"); }
+    /** customer-id. */
+    ::std::optional<::std::string> customer_id() const { return text_("customer-id"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::saas::CsdProfile> defaults_from() const {
+        return link_<::bigip::model::saas::CsdProfile>("defaults-from");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
     /** gui-advanced. */
     ::std::optional<::std::string> gui_advanced() const { return text_("gui-advanced"); }
+    /** irules. */
+    ::bigip::model::Links<::bigip::model::ltm::Rule> irules() const {
+        return links_<::bigip::model::ltm::Rule>("irules");
+    }
+    /** js-inject-exclude-paths. */
+    ::std::optional<::std::vector<::std::string>> js_inject_exclude_paths() const {
+        return list_<::std::string>("js-inject-exclude-paths");
+    }
     /** js-inject-exclude-paths-enable. */
-    ::std::optional<::std::string> js_inject_exclude_paths_enable() const {
-        return text_("js-inject-exclude-paths-enable");
+    ::std::optional<bool> js_inject_exclude_paths_enable() const { return flag_("js-inject-exclude-paths-enable"); }
+    /** js-inject-include-paths. */
+    ::std::optional<::std::vector<::std::string>> js_inject_include_paths() const {
+        return list_<::std::string>("js-inject-include-paths");
     }
     /** js-inject-include-paths-enable. */
-    ::std::optional<::std::string> js_inject_include_paths_enable() const {
-        return text_("js-inject-include-paths-enable");
-    }
+    ::std::optional<bool> js_inject_include_paths_enable() const { return flag_("js-inject-include-paths-enable"); }
     /** js-inject-location. */
-    ::std::optional<::std::string> js_inject_location() const { return text_("js-inject-location"); }
+    ::std::optional<::bigip::model::Word<CsdProfileJsInjectLocation>> js_inject_location() const {
+        return word_<CsdProfileJsInjectLocation>("js-inject-location");
+    }
     /** js-inject-script-attribute. */
-    ::std::optional<::std::string> js_inject_script_attribute() const { return text_("js-inject-script-attribute"); }
+    ::std::optional<::bigip::model::Word<CsdProfileJsInjectScriptAttribute>> js_inject_script_attribute() const {
+        return word_<CsdProfileJsInjectScriptAttribute>("js-inject-script-attribute");
+    }
+    /** proxy-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> proxy_pool() const {
+        return link_<::bigip::model::ltm::Pool>("proxy-pool");
+    }
+    /** proxy-username. */
+    ::std::optional<::std::string> proxy_username() const { return text_("proxy-username"); }
+    /** telemetry-domain-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> telemetry_domain_pool() const {
+        return link_<::bigip::model::ltm::Pool>("telemetry-domain-pool");
+    }
     /** telemetry-hostname. */
     ::std::optional<::std::string> telemetry_hostname() const { return text_("telemetry-hostname"); }
+    /** telemetry-ivs-ssl. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> telemetry_ivs_ssl() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("telemetry-ivs-ssl");
+    }
     /** telemetry-path. */
     ::std::optional<::std::string> telemetry_path() const { return text_("telemetry-path"); }
     /** telemetry-proxy-destination. */
     ::std::optional<::std::string> telemetry_proxy_destination() const { return text_("telemetry-proxy-destination"); }
     /** use-proxy-server. */
-    ::std::optional<::std::string> use_proxy_server() const { return text_("use-proxy-server"); }
+    ::std::optional<bool> use_proxy_server() const { return flag_("use-proxy-server"); }
     /** use-sni. */
-    ::std::optional<::std::string> use_sni() const { return text_("use-sni"); }
+    ::std::optional<bool> use_sni() const { return flag_("use-sni"); }
 };
 
 } // namespace bigip::model::saas

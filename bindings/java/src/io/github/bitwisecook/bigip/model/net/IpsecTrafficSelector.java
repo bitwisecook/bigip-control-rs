@@ -10,7 +10,9 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -52,12 +54,25 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -78,8 +93,8 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> destinationAddress() {
-        return readText("destination-address");
+    public Optional<Network> destinationAddress() {
+        return readNetwork("destination-address");
     }
 
     /**
@@ -100,8 +115,8 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> direction() {
-        return readText("direction");
+    public Optional<Direction> direction() {
+        return readWord("direction", Direction.values());
     }
 
     /**
@@ -151,12 +166,23 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -166,8 +192,8 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sourceAddress() {
-        return readText("source-address");
+    public Optional<Network> sourceAddress() {
+        return readNetwork("source-address");
     }
 
     /**
@@ -182,7 +208,7 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
     }
 
     /**
-     * is-access-ipsec.
+     * is-access-ipsec. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -190,5 +216,28 @@ public final class IpsecTrafficSelector extends TypedObject implements Named<Ips
      */
     public Optional<String> isAccessIpsec() {
         return readText("is-access-ipsec");
+    }
+
+    /** The words of <code>direction</code>. */
+    public enum Direction implements Word {
+        /** <code>both</code>. */
+        BOTH("both"),
+        /** <code>in</code>. */
+        IN("in"),
+        /** <code>out</code>. */
+        OUT("out"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Direction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

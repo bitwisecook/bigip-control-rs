@@ -17,7 +17,7 @@
         fields {
             admin_encrypted_password {admin-encrypted-password text 1 clear_admin_encrypted_password {} {}}
             admin_name {admin-name text 1 clear_admin_name {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cleanup_cache {cleanup-cache text 1 clear_cleanup_cache {} {}}
             description {description text 1 clear_description {} {}}
             domain {domain text 1 clear_domain {} {}}
@@ -26,19 +26,22 @@
             kdc_lockout_duration {kdc-lockout-duration integer 1 clear_kdc_lockout_duration {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             padata {padata text 1 clear_padata {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            pool {pool link 1 clear_pool {} {}}
             pso_cache_ttl {pso-cache-ttl integer 1 clear_pso_cache_ttl {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
             use_pool {use-pool text 1 clear_use_pool {} {}}
+            kdc_validation {kdc-validation text 1 clear_kdc_validation {} {}}
+            keytab_file_obj {keytab-file-obj text 1 clear_keytab_file_obj {} {}}
+            service_name {service-name text 1 clear_service_name {} {}}
         }
     }
     AaaActiveDirectoryTrustedDomains {
         kind apm/aaa/active-directory-trusted-domains access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             root_domain {root-domain text 1 clear_root_domain {} {}}
             trusted_domains {trusted-domains links 1 clear_trusted_domains {} {}}
         }
@@ -46,62 +49,80 @@
     AaaCrldp {
         kind apm/aaa/crldp access read
         fields {
-            address {address text 1 clear_address {} {}}
+            address {address address 1 clear_address {} {}}
             allow_nullcrl {allow-nullcrl text 1 clear_allow_nullcrl {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             base_dn {base-dn text 1 clear_base_dn {} {}}
             cache_expire {cache-expire integer 1 clear_cache_expire {} {}}
             connection_timeout {connection-timeout integer 1 clear_connection_timeout {} {}}
             description {description text 1 clear_description {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            pool {pool link 1 clear_pool {} {}}
             port {port integer 1 clear_port {} {}}
             reverse_dn {reverse-dn text 1 clear_reverse_dn {} {}}
             update_interval {update-interval integer 1 clear_update_interval {} {}}
             use_issuer {use-issuer text 1 clear_use_issuer {} {}}
             use_pool {use-pool text 1 clear_use_pool {} {}}
             verify_sig {verify-sig text 1 clear_verify_sig {} {}}
+            max_cache_size {max-cache-size integer 1 clear_max_cache_size {} {}}
         }
     }
     AaaEndpointManagementSystem {
         kind apm/aaa/endpoint-management-system access read
         fields {
             access_key {access-key text 1 clear_access_key {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             app_version {app-version text 1 clear_app_version {} {}}
             application_id {application-id text 1 clear_application_id {} {}}
             billing_id {billing-id text 1 clear_billing_id {} {}}
             description {description text 1 clear_description {} {}}
             fqdn {fqdn text 1 clear_fqdn {} {}}
-            localdb {localdb text 1 clear_localdb {} {}}
+            localdb {localdb link 1 clear_localdb {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             mdm_token {mdm-token text 1 clear_mdm_token {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             platform {platform text 1 clear_platform {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            pool {pool link 1 clear_pool {} {}}
             port {port integer 1 clear_port {} {}}
-            serverssl_profile {serverssl-profile text 1 clear_serverssl_profile {} {}}
+            serverssl_profile {serverssl-profile link 1 clear_serverssl_profile {} {}}
             sync_interval {sync-interval integer 1 clear_sync_interval {} {}}
             type {type text 1 clear_type {} {}}
             username {username text 1 clear_username {} {}}
+            auth_url {auth-url text 1 clear_auth_url {} {}}
+            client_id {client-id text 1 clear_client_id {} {}}
+            dns_resolver {dns-resolver link 1 clear_dns_resolver {} {}}
+            graph_url {graph-url text 1 clear_graph_url {} {}}
+            tenant_id {tenant-id text 1 clear_tenant_id {} {}}
         }
     }
     AaaF5MfaConfiguration {
-        kind apm/aaa/f5-mfa-configuration access refer
+        kind apm/aaa/f5-mfa-configuration access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            f5_service_connector {f5-service-connector link 1 clear_f5_service_connector {} {}}
+            max_mobile_devices_per_user {max-mobile-devices-per-user integer 1 clear_max_mobile_devices_per_user {} {}}
+            permitted_devices_types {permitted-devices-types list 1 clear_permitted_devices_types {} {}}
+            registration_sms_template {registration-sms-template text 1 clear_registration_sms_template {} {}}
+            require_biometric {require-biometric text 1 clear_require_biometric {} {}}
         }
     }
     AaaF5ServiceConnector {
-        kind apm/aaa/f5-service-connector access refer
+        kind apm/aaa/f5-service-connector access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            customer_id {customer-id text 1 clear_customer_id {} {}}
+            customer_key {customer-key text 1 clear_customer_key {} {}}
+            dns_resolver {dns-resolver link 1 clear_dns_resolver {} {}}
+            serverssl_profile {serverssl-profile link 1 clear_serverssl_profile {} {}}
+            service_url {service-url text 1 clear_service_url {} {}}
         }
     }
     AaaHttp {
         kind apm/aaa/http access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auth_type {auth-type text 1 clear_auth_type {} {}}
             content_type {content-type text 1 clear_content_type {} {}}
             custom_body {custom-body text 1 clear_custom_body {} {}}
@@ -113,37 +134,59 @@
             form_password {form-password text 1 clear_form_password {} {}}
             form_username {form-username text 1 clear_form_username {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             start_uri {start-uri text 1 clear_start_uri {} {}}
             success_match_type {success-match-type text 1 clear_success_match_type {} {}}
             success_match_value {success-match-value text 1 clear_success_match_value {} {}}
+            connection_timeout {connection-timeout integer 1 clear_connection_timeout {} {}}
+            form_params {form-params text 1 clear_form_params {} {}}
+            request_timeout {request-timeout integer 1 clear_request_timeout {} {}}
         }
     }
     AaaHttpConnectorRequest {
-        kind apm/aaa/http-connector-request access refer
+        kind apm/aaa/http-connector-request access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            auth {auth text 1 clear_auth {} {}}
+            method {method text 1 clear_method {} {}}
+            request_body {request-body text 1 clear_request_body {} {}}
+            request_headers {request-headers text 1 clear_request_headers {} {}}
+            response_action {response-action text 1 clear_response_action {} {}}
+            response_headers {response-headers text 1 clear_response_headers {} {}}
+            secure_variables {secure-variables list 1 clear_secure_variables {} {}}
+            transport {transport link 1 clear_transport {} {}}
+            url {url text 1 clear_url {} {}}
+            username {username text 1 clear_username {} {}}
         }
     }
     AaaHttpConnectorTransport {
-        kind apm/aaa/http-connector-transport access refer
+        kind apm/aaa/http-connector-transport access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            dns_resolver {dns-resolver link 1 clear_dns_resolver {} {}}
+            max_response_size {max-response-size integer 1 clear_max_response_size {} {}}
+            ssl_profile {ssl-profile link 1 clear_ssl_profile {} {}}
+            target_vs {target-vs text 1 clear_target_vs {} {}}
+            timeout {timeout integer 1 clear_timeout {} {}}
         }
     }
     AaaKerberos {
         kind apm/aaa/kerberos access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auth_realm {auth-realm text 1 clear_auth_realm {} {}}
-            keytab_file_obj {keytab-file-obj text 1 clear_keytab_file_obj {} {}}
+            keytab_file_obj {keytab-file-obj link 1 clear_keytab_file_obj {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             service_name {service-name text 1 clear_service_name {} {}}
+            spn {spn text 1 clear_spn {} {}}
+            spn_format {spn-format text 1 clear_spn_format {} {}}
         }
     }
     AaaKerberosKeytabFile {
         kind apm/aaa/kerberos-keytab-file access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             checksum {checksum text 1 clear_checksum {} {}}
             create_time {create-time text 1 clear_create_time {} {}}
@@ -151,31 +194,33 @@
             last_update_time {last-update-time text 1 clear_last_update_time {} {}}
             local_path {local-path text 1 clear_local_path {} {}}
             mode {mode integer 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             revision {revision integer 1 clear_revision {} {}}
             size {size integer 1 clear_size {} {}}
             source_path {source-path text 1 clear_source_path {} {}}
             system_path {system-path text 1 clear_system_path {} {}}
             updated_by {updated-by text 1 clear_updated_by {} {}}
+            ca_file {ca-file link 1 clear_ca_file {} {}}
+            certificate_verification {certificate-verification text 1 clear_certificate_verification {} {}}
         }
     }
     AaaLdap {
         kind apm/aaa/ldap access read
         fields {
-            address {address text 1 clear_address {} {}}
+            address {address address 1 clear_address {} {}}
             admin_dn {admin-dn text 1 clear_admin_dn {} {}}
             admin_encrypted_password {admin-encrypted-password text 1 clear_admin_encrypted_password {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             base_dn {base-dn text 1 clear_base_dn {} {}}
             cleanup_cache {cleanup-cache text 1 clear_cleanup_cache {} {}}
             description {description text 1 clear_description {} {}}
             group_cache_ttl {group-cache-ttl integer 1 clear_group_cache_ttl {} {}}
             is_ldaps {is-ldaps text 1 clear_is_ldaps {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            pool {pool link 1 clear_pool {} {}}
             port {port integer 1 clear_port {} {}}
-            serverssl_profile {serverssl-profile text 1 clear_serverssl_profile {} {}}
+            serverssl_profile {serverssl-profile link 1 clear_serverssl_profile {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
             use_pool {use-pool text 1 clear_use_pool {} {}}
         }
@@ -183,11 +228,11 @@
     AaaLocaldb {
         kind apm/aaa/localdb access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auto_dynamic_remove_interval {auto-dynamic-remove-interval integer 1 clear_auto_dynamic_remove_interval {} {}}
             auto_unlock_interval {auto-unlock-interval integer 1 clear_auto_unlock_interval {} {}}
             lockout_threshold {lockout-threshold integer 1 clear_lockout_threshold {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     AaaOam {
@@ -202,12 +247,12 @@
             action {action text 1 clear_action {} {}}
             admin_id {admin-id text 1 clear_admin_id {} {}}
             admin_password {admin-password text 1 clear_admin_password {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             enable {enable text 1 clear_enable {} {}}
             global_access_protocol_passphrase {global-access-protocol-passphrase text 1 clear_global_access_protocol_passphrase {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             transport_security_mode {transport-security-mode text 1 clear_transport_security_mode {} {}}
             accessgates {accessgates structure 1 clear_accessgates {} {}}
         }
@@ -220,22 +265,25 @@
     AaaOauthProvider {
         kind apm/aaa/oauth-provider access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             authentication_uri {authentication-uri text 1 clear_authentication_uri {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             token_uri {token-uri text 1 clear_token_uri {} {}}
             token_validation_scope_uri {token-validation-scope-uri text 1 clear_token_validation_scope_uri {} {}}
             type {type text 1 clear_type {} {}}
             allow_self_signed_jwk_cert {allow-self-signed-jwk-cert text 1 clear_allow_self_signed_jwk_cert {} {}}
+            auto_jwt_config_name {auto-jwt-config-name link 1 clear_auto_jwt_config_name {} {}}
             discovery_interval {discovery-interval integer 1 clear_discovery_interval {} {}}
             ignore_expired_cert {ignore-expired-cert text 1 clear_ignore_expired_cert {} {}}
             introspect {introspect text 1 clear_introspect {} {}}
             last_discovery_time {last-discovery-time text 1 clear_last_discovery_time {} {}}
+            manual_jwt_config_name {manual-jwt-config-name link 1 clear_manual_jwt_config_name {} {}}
             max_json_nesting_layers {max-json-nesting-layers integer 1 clear_max_json_nesting_layers {} {}}
             max_response_size {max-response-size integer 1 clear_max_response_size {} {}}
             openid_cfg_uri {openid-cfg-uri text 1 clear_openid_cfg_uri {} {}}
             save_json_payload {save-json-payload text 1 clear_save_json_payload {} {}}
+            trusted_ca_bundle {trusted-ca-bundle link 1 clear_trusted_ca_bundle {} {}}
             use_auto_jwt_config {use-auto-jwt-config text 1 clear_use_auto_jwt_config {} {}}
             userinfo_request_uri {userinfo-request-uri text 1 clear_userinfo_request_uri {} {}}
         }
@@ -243,10 +291,10 @@
     AaaOauthRequest {
         kind apm/aaa/oauth-request access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             method {method text 1 clear_method {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
             uri {uri text 1 clear_uri {} {}}
         }
@@ -254,27 +302,29 @@
     AaaOauthServer {
         kind apm/aaa/oauth-server access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             client_id {client-id text 1 clear_client_id {} {}}
             client_secret {client-secret text 1 clear_client_secret {} {}}
-            client_serverssl_profile_name {client-serverssl-profile-name text 1 clear_client_serverssl_profile_name {} {}}
-            dns_resolver_name {dns-resolver-name text 1 clear_dns_resolver_name {} {}}
+            client_serverssl_profile_name {client-serverssl-profile-name link 1 clear_client_serverssl_profile_name {} {}}
+            dns_resolver_name {dns-resolver-name link 1 clear_dns_resolver_name {} {}}
             mode {mode text 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            provider_name {provider-name text 1 clear_provider_name {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            provider_name {provider-name link 1 clear_provider_name {} {}}
             resource_server_id {resource-server-id text 1 clear_resource_server_id {} {}}
             resource_server_secret {resource-server-secret text 1 clear_resource_server_secret {} {}}
-            resource_serverssl_profile_name {resource-serverssl-profile-name text 1 clear_resource_serverssl_profile_name {} {}}
+            resource_serverssl_profile_name {resource-serverssl-profile-name link 1 clear_resource_serverssl_profile_name {} {}}
             token_validation_interval {token-validation-interval integer 1 clear_token_validation_interval {} {}}
             rules {rules links 1 clear_rules {} {}}
+            client_jwe_key {client-jwe-key text 1 clear_client_jwe_key {} {}}
+            route_domain {route-domain text 1 clear_route_domain {} {}}
         }
     }
     AaaOcsp {
         kind apm/aaa/ocsp access read
         fields {
             allow_certs {allow-certs text 1 clear_allow_certs {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            ca_file {ca-file text 1 clear_ca_file {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            ca_file {ca-file link 1 clear_ca_file {} {}}
             ca_path {ca-path text 1 clear_ca_path {} {}}
             cert_id_digest {cert-id-digest text 1 clear_cert_id_digest {} {}}
             chain {chain text 1 clear_chain {} {}}
@@ -285,32 +335,35 @@
             intern {intern text 1 clear_intern {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             nonce {nonce text 1 clear_nonce {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             sign_digest {sign-digest text 1 clear_sign_digest {} {}}
-            sign_key {sign-key text 1 clear_sign_key {} {}}
+            sign_key {sign-key link 1 clear_sign_key {} {}}
             sign_key_passphrase {sign-key-passphrase text 1 clear_sign_key_passphrase {} {}}
-            sign_other {sign-other text 1 clear_sign_other {} {}}
-            signer {signer text 1 clear_signer {} {}}
+            sign_other {sign-other link 1 clear_sign_other {} {}}
+            signer {signer link 1 clear_signer {} {}}
             status_age {status-age integer 1 clear_status_age {} {}}
             trust_other {trust-other text 1 clear_trust_other {} {}}
             url {url text 1 clear_url {} {}}
-            va_file {va-file text 1 clear_va_file {} {}}
+            va_file {va-file link 1 clear_va_file {} {}}
             validity_period {validity-period integer 1 clear_validity_period {} {}}
             verify {verify text 1 clear_verify {} {}}
             verify_cert {verify-cert text 1 clear_verify_cert {} {}}
-            verify_other {verify-other text 1 clear_verify_other {} {}}
+            verify_other {verify-other link 1 clear_verify_other {} {}}
             verify_sig {verify-sig text 1 clear_verify_sig {} {}}
         }
     }
     AaaOktaConnector {
-        kind apm/aaa/okta-connector access refer
+        kind apm/aaa/okta-connector access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            domain {domain text 1 clear_domain {} {}}
+            transport {transport text 1 clear_transport {} {}}
         }
     }
     AaaPingAccessPropertiesFile {
         kind apm/aaa/ping-access-properties-file access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             checksum {checksum text 1 clear_checksum {} {}}
             create_time {create-time text 1 clear_create_time {} {}}
@@ -318,7 +371,7 @@
             last_update_time {last-update-time text 1 clear_last_update_time {} {}}
             local_path {local-path text 1 clear_local_path {} {}}
             mode {mode integer 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             revision {revision integer 1 clear_revision {} {}}
             size {size integer 1 clear_size {} {}}
             source_path {source-path text 1 clear_source_path {} {}}
@@ -330,17 +383,17 @@
         kind apm/aaa/radius access read
         fields {
             acct_port {acct-port integer 1 clear_acct_port {} {}}
-            address {address text 1 clear_address {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            address {address address 1 clear_address {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auth_port {auth-port integer 1 clear_auth_port {} {}}
             description {description text 1 clear_description {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             mode {mode text 1 clear_mode {} {}}
             nas_identifier {nas-identifier text 1 clear_nas_identifier {} {}}
-            nas_ip_address {nas-ip-address text 1 clear_nas_ip_address {} {}}
-            nas_ipv6_address {nas-ipv6-address text 1 clear_nas_ipv6_address {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            nas_ip_address {nas-ip-address address 1 clear_nas_ip_address {} {}}
+            nas_ipv6_address {nas-ipv6-address address 1 clear_nas_ipv6_address {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            pool {pool link 1 clear_pool {} {}}
             radius_charset {radius-charset text 1 clear_radius_charset {} {}}
             retries {retries integer 1 clear_retries {} {}}
             secret {secret text 1 clear_secret {} {}}
@@ -352,67 +405,69 @@
     AaaRsaAa {
         kind apm/aaa/rsa-aa access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             caller_id {caller-id text 1 clear_caller_id {} {}}
             caller_password {caller-password text 1 clear_caller_password {} {}}
             description {description text 1 clear_description {} {}}
             organization {organization text 1 clear_organization {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             soap_endpoint_url {soap-endpoint-url text 1 clear_soap_endpoint_url {} {}}
         }
     }
     AaaSaml {
         kind apm/aaa/saml access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            artifact_resolution_service_name {artifact-resolution-service-name text 1 clear_artifact_resolution_service_name {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            artifact_resolution_service_name {artifact-resolution-service-name link 1 clear_artifact_resolution_service_name {} {}}
             assertion_consumer_binding {assertion-consumer-binding text 1 clear_assertion_consumer_binding {} {}}
-            auth_context_class_list {auth-context-class-list text 1 clear_auth_context_class_list {} {}}
+            auth_context_class_list {auth-context-class-list link 1 clear_auth_context_class_list {} {}}
             auth_context_comparison_method {auth-context-comparison-method text 1 clear_auth_context_comparison_method {} {}}
-            auth_context_methods {auth-context-methods text 1 clear_auth_context_methods {} {}}
+            auth_context_methods {auth-context-methods list 1 clear_auth_context_methods {} {}}
             description {description text 1 clear_description {} {}}
             entity_id {entity-id text 1 clear_entity_id {} {}}
             export_metadata {export-metadata text 1 clear_export_metadata {} {}}
             force_authn {force-authn text 1 clear_force_authn {} {}}
             is_authn_request_signed {is-authn-request-signed text 1 clear_is_authn_request_signed {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            metadata_cert {metadata-cert text 1 clear_metadata_cert {} {}}
+            metadata_cert {metadata-cert link 1 clear_metadata_cert {} {}}
             metadata_file {metadata-file text 1 clear_metadata_file {} {}}
-            metadata_signkey {metadata-signkey text 1 clear_metadata_signkey {} {}}
+            metadata_signkey {metadata-signkey link 1 clear_metadata_signkey {} {}}
             name_id_policy_allow_create {name-id-policy-allow-create text 1 clear_name_id_policy_allow_create {} {}}
             name_id_policy_format {name-id-policy-format text 1 clear_name_id_policy_format {} {}}
             name_id_policy_sp_name_qualifier {name-id-policy-sp-name-qualifier text 1 clear_name_id_policy_sp_name_qualifier {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             relay_state {relay-state text 1 clear_relay_state {} {}}
-            sp_certificate {sp-certificate text 1 clear_sp_certificate {} {}}
+            sp_certificate {sp-certificate link 1 clear_sp_certificate {} {}}
             sp_decryption_cert {sp-decryption-cert text 1 clear_sp_decryption_cert {} {}}
             sp_decryption_key {sp-decryption-key text 1 clear_sp_decryption_key {} {}}
             sp_host {sp-host text 1 clear_sp_host {} {}}
             sp_scheme {sp-scheme text 1 clear_sp_scheme {} {}}
-            sp_signkey {sp-signkey text 1 clear_sp_signkey {} {}}
+            sp_signkey {sp-signkey link 1 clear_sp_signkey {} {}}
             want_assertion_encrypted {want-assertion-encrypted text 1 clear_want_assertion_encrypted {} {}}
             want_assertion_signed {want-assertion-signed text 1 clear_want_assertion_signed {} {}}
+            default_attribute_consuming_service {default-attribute-consuming-service link 1 clear_default_attribute_consuming_service {} {}}
+            provider_name {provider-name text 1 clear_provider_name {} {}}
         }
     }
     AaaSamlIdpAutomation {
         kind apm/aaa/saml-idp-automation access read
         fields {
-            aaa_saml_server {aaa-saml-server text 1 clear_aaa_saml_server {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            aaa_saml_server {aaa-saml-server link 1 clear_aaa_saml_server {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             frequency {frequency integer 1 clear_frequency {} {}}
             idp_matching_source {idp-matching-source text 1 clear_idp_matching_source {} {}}
             idp_obj_name_tag {idp-obj-name-tag text 1 clear_idp_obj_name_tag {} {}}
             metadata_matching_tag {metadata-matching-tag text 1 clear_metadata_matching_tag {} {}}
-            metadata_urls {metadata-urls text 1 clear_metadata_urls {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            metadata_urls {metadata-urls list 1 clear_metadata_urls {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     AaaSamlIdpConnector {
         kind apm/aaa/saml-idp-connector access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            artifact_resolution_service_addr {artifact-resolution-service-addr text 1 clear_artifact_resolution_service_addr {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            artifact_resolution_service_addr {artifact-resolution-service-addr address 1 clear_artifact_resolution_service_addr {} {}}
             artifact_resolution_service_port {artifact-resolution-service-port integer 1 clear_artifact_resolution_service_port {} {}}
             artifact_resolution_service_url {artifact-resolution-service-url text 1 clear_artifact_resolution_service_url {} {}}
             automation_object {automation-object text 1 clear_automation_object {} {}}
@@ -423,13 +478,13 @@
             entity_id {entity-id text 1 clear_entity_id {} {}}
             identity_location {identity-location text 1 clear_identity_location {} {}}
             identity_location_attribute {identity-location-attribute text 1 clear_identity_location_attribute {} {}}
-            idp_certificate {idp-certificate text 1 clear_idp_certificate {} {}}
+            idp_certificate {idp-certificate link 1 clear_idp_certificate {} {}}
             import_metadata {import-metadata text 1 clear_import_metadata {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            metadata_cert {metadata-cert text 1 clear_metadata_cert {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            metadata_cert {metadata-cert link 1 clear_metadata_cert {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             secondary_idp_certificate {secondary-idp-certificate text 1 clear_secondary_idp_certificate {} {}}
-            serverssl_profile_name {serverssl-profile-name text 1 clear_serverssl_profile_name {} {}}
+            serverssl_profile_name {serverssl-profile-name link 1 clear_serverssl_profile_name {} {}}
             sign_artifact_resolution_rq {sign-artifact-resolution-rq text 1 clear_sign_artifact_resolution_rq {} {}}
             signature_type {signature-type text 1 clear_signature_type {} {}}
             single_logout_binding {single-logout-binding text 1 clear_single_logout_binding {} {}}
@@ -439,16 +494,17 @@
             sso_uri {sso-uri text 1 clear_sso_uri {} {}}
             want_authn_request_signed {want-authn-request-signed text 1 clear_want_authn_request_signed {} {}}
             want_detached_signature {want-detached-signature text 1 clear_want_detached_signature {} {}}
+            name_qualifier {name-qualifier text 1 clear_name_qualifier {} {}}
         }
     }
     AaaSecurid {
         kind apm/aaa/securid access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            source_ip {source-ip text 1 clear_source_ip {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            source_ip {source-ip address 1 clear_source_ip {} {}}
             config_files {config-files structure 1 clear_config_files {} {}}
         }
     }
@@ -460,15 +516,15 @@
     AaaTacacsplus {
         kind apm/aaa/tacacsplus access read
         fields {
-            address {address text 1 clear_address {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            address {address address 1 clear_address {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auth_service {auth-service text 1 clear_auth_service {} {}}
             auth_type {auth-type text 1 clear_auth_type {} {}}
             description {description text 1 clear_description {} {}}
             encrypt {encrypt text 1 clear_encrypt {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            pool {pool link 1 clear_pool {} {}}
             port {port integer 1 clear_port {} {}}
             priv_lvl {priv-lvl text 1 clear_priv_lvl {} {}}
             protocol {protocol text 1 clear_protocol {} {}}
@@ -488,11 +544,11 @@
         kind apm/acl access read
         fields {
             acl_order {acl-order integer 1 clear_acl_order {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            entries {entries text 1 clear_entries {} {}}
+            entries {entries list 1 clear_entries {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             path_match_case {path-match-case text 1 clear_path_match_case {} {}}
             type {type text 1 clear_type {} {}}
         }
@@ -500,10 +556,10 @@
     ApmAvrConfig {
         kind apm/apm-avr-config access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             avr_collect_data {avr-collect-data text 1 clear_avr_collect_data {} {}}
             avr_sampling {avr-sampling text 1 clear_avr_sampling {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     Application {
@@ -511,39 +567,39 @@
         fields {
             app_family {app-family link 1 clear_app_family {} {}}
             app_family_id {app-family-id integer 1 clear_app_family_id {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             default_action {default-action text 1 clear_default_action {} {}}
             description {description text 1 clear_description {} {}}
             id {id integer 1 clear_id {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ApplicationFamily {
         kind apm/application-family access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             id {id integer 1 clear_id {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ApplicationFilter {
         kind apm/application-filter access read
         fields {
-            allowed_applications {allowed-applications text 1 clear_allowed_applications {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            blocked_applications {blocked-applications text 1 clear_blocked_applications {} {}}
+            allowed_applications {allowed-applications links 1 clear_allowed_applications {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            blocked_applications {blocked-applications links 1 clear_blocked_applications {} {}}
             description {description text 1 clear_description {} {}}
             int_allowed_applications {int-allowed-applications integer 1 clear_int_allowed_applications {} {}}
             int_blocked_applications {int-blocked-applications integer 1 clear_int_blocked_applications {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ClientPackaging {
         kind apm/client-packaging access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ClientImage {
@@ -558,7 +614,7 @@
     ConfigurationCaptcha {
         kind apm/configuration/captcha access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             captcha_data_size {captcha-data-size text 1 clear_captcha_data_size {} {}}
             captcha_data_theme {captcha-data-theme text 1 clear_captcha_data_theme {} {}}
             captcha_data_type {captcha-data-type text 1 clear_captcha_data_type {} {}}
@@ -567,7 +623,7 @@
             description {description text 1 clear_description {} {}}
             exposition_threshold {exposition-threshold integer 1 clear_exposition_threshold {} {}}
             noscript_url {noscript-url text 1 clear_noscript_url {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             private_key {private-key text 1 clear_private_key {} {}}
             proceed_on_verification_error {proceed-on-verification-error text 1 clear_proceed_on_verification_error {} {}}
             public_key {public-key text 1 clear_public_key {} {}}
@@ -579,23 +635,51 @@
         }
     }
     EphemeralAuthAccessConfig {
-        kind apm/ephemeral-auth/access-config access refer
+        kind apm/ephemeral-auth/access-config access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            ephemeral_auth_auth_config {ephemeral-auth-auth-config text 1 clear_ephemeral_auth_auth_config {} {}}
+            ephemeral_auth_ssh_security_config {ephemeral-auth-ssh-security-config text 1 clear_ephemeral_auth_ssh_security_config {} {}}
+            max_length {max-length integer 1 clear_max_length {} {}}
+            min_digits {min-digits integer 1 clear_min_digits {} {}}
+            min_length {min-length integer 1 clear_min_length {} {}}
+            min_lower_chars {min-lower-chars integer 1 clear_min_lower_chars {} {}}
+            min_special_chars {min-special-chars integer 1 clear_min_special_chars {} {}}
+            min_upper_chars {min-upper-chars integer 1 clear_min_upper_chars {} {}}
+            special_chars {special-chars text 1 clear_special_chars {} {}}
+            user_ldap_dn_sess_var {user-ldap-dn-sess-var text 1 clear_user_ldap_dn_sess_var {} {}}
         }
     }
     EphemeralAuthAuthConfig {
-        kind apm/ephemeral-auth/auth-config access refer
+        kind apm/ephemeral-auth/auth-config access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            enforce_ldap_auth {enforce-ldap-auth text 1 clear_enforce_ldap_auth {} {}}
+            enforce_radius_auth {enforce-radius-auth text 1 clear_enforce_radius_auth {} {}}
+            expiry {expiry integer 1 clear_expiry {} {}}
+            one_time_usage {one-time-usage text 1 clear_one_time_usage {} {}}
         }
     }
     EphemeralAuthLdapAuthProfile {
-        kind apm/ephemeral-auth/ldap-auth/profile access refer
+        kind apm/ephemeral-auth/ldap-auth/profile access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            bypass_user_list {bypass-user-list list 1 clear_bypass_user_list {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            deny_user_list {deny-user-list list 1 clear_deny_user_list {} {}}
+            description {description text 1 clear_description {} {}}
+            proxy_user_dn {proxy-user-dn text 1 clear_proxy_user_dn {} {}}
         }
     }
     EphemeralAuthRadiusAuthClient {
-        kind apm/ephemeral-auth/radius-auth/client access refer
+        kind apm/ephemeral-auth/radius-auth/client access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            nas_ip {nas-ip text 1 clear_nas_ip {} {}}
+            vendor_name {vendor-name text 1 clear_vendor_name {} {}}
         }
     }
     EphemeralAuthRadiusAuthClientHostGroup {
@@ -606,7 +690,12 @@
     EphemeralAuthRadiusAuthProfile {
         kind apm/ephemeral-auth/radius-auth/profile access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            bypass_user_list {bypass-user-list list 1 clear_bypass_user_list {} {}}
             clients {clients parts 1 clear_clients ::bigip::model::apm::EphemeralAuthRadiusAuthProfileClient {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            deny_user_list {deny-user-list list 1 clear_deny_user_list {} {}}
+            description {description text 1 clear_description {} {}}
             enable_radius_attributes {enable-radius-attributes text 1 clear_enable_radius_attributes {} {}}
             radius_user_groups_sess_var {radius-user-groups-sess-var text 1 clear_radius_user_groups_sess_var {} {}}
         }
@@ -617,40 +706,48 @@
         }
     }
     EphemeralAuthSshSecurityConfig {
-        kind apm/ephemeral-auth/ssh-security-config access refer
+        kind apm/ephemeral-auth/ssh-security-config access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     EpsecEpsecPackage {
         kind apm/epsec/epsec-package access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             checksum {checksum text 1 clear_checksum {} {}}
             create_time {create-time text 1 clear_create_time {} {}}
             created_by {created-by text 1 clear_created_by {} {}}
-            device_group {device-group text 1 clear_device_group {} {}}
+            device_group {device-group link 1 clear_device_group {} {}}
             last_update_time {last-update-time text 1 clear_last_update_time {} {}}
             local_path {local-path text 1 clear_local_path {} {}}
             mode {mode integer 1 clear_mode {} {}}
             oesis_version {oesis-version text 1 clear_oesis_version {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             revision {revision integer 1 clear_revision {} {}}
             size {size integer 1 clear_size {} {}}
             system_package {system-package text 1 clear_system_package {} {}}
             updated_by {updated-by text 1 clear_updated_by {} {}}
             version {version text 1 clear_version {} {}}
+            server {server text 1 clear_server {} {}}
         }
     }
     EpsecSoftwareStatus {
         kind apm/epsec/software-status access read
         fields {
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     KerberosKerberosAuth {
-        kind apm/kerberos/kerberos-auth access refer
+        kind apm/kerberos/kerberos-auth access read
         fields {
+            aaa_kerberos_server {aaa-kerberos-server text 1 clear_aaa_kerberos_server {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            extract_group_sids {extract-group-sids text 1 clear_extract_group_sids {} {}}
+            group_sids_sess_var {group-sids-sess-var text 1 clear_group_sids_sess_var {} {}}
+            max_logon_attempt {max-logon-attempt integer 1 clear_max_logon_attempt {} {}}
         }
     }
     License {
@@ -661,9 +758,9 @@
     LogSetting {
         kind apm/log-setting access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     NtlmMachineAccount {
@@ -672,45 +769,79 @@
             action {action text 1 clear_action {} {}}
             administrator_name {administrator-name text 1 clear_administrator_name {} {}}
             administrator_password {administrator-password text 1 clear_administrator_password {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             domain_controller_fqdn {domain-controller-fqdn text 1 clear_domain_controller_fqdn {} {}}
             domain_fqdn {domain-fqdn text 1 clear_domain_fqdn {} {}}
             last_password_update_time {last-password-update-time text 1 clear_last_password_update_time {} {}}
             machine_account_name {machine-account-name text 1 clear_machine_account_name {} {}}
             machine_account_password {machine-account-password text 1 clear_machine_account_password {} {}}
             netbios_domain_name {netbios-domain-name text 1 clear_netbios_domain_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     NtlmNtlmAuth {
         kind apm/ntlm/ntlm-auth access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            dc_fqdn_list {dc-fqdn-list text 1 clear_dc_fqdn_list {} {}}
-            machine_account_name {machine-account-name text 1 clear_machine_account_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            dc_fqdn_list {dc-fqdn-list list 1 clear_dc_fqdn_list {} {}}
+            machine_account_name {machine-account-name link 1 clear_machine_account_name {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             service_id {service-id integer 1 clear_service_id {} {}}
         }
     }
     OauthDbInstance {
         kind apm/oauth/db-instance access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             purge_frequency {purge-frequency text 1 clear_purge_frequency {} {}}
             purge_now {purge-now flag 1 clear_purge_now {} {}}
             purge_time {purge-time text 1 clear_purge_time {} {}}
         }
     }
     OauthJwkConfig {
-        kind apm/oauth/jwk-config access refer
+        kind apm/oauth/jwk-config access read
         fields {
+            alg_type {alg-type text 1 clear_alg_type {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            auto_generated {auto-generated text 1 clear_auto_generated {} {}}
+            cert {cert link 1 clear_cert {} {}}
+            cert_chain {cert-chain link 1 clear_cert_chain {} {}}
+            cert_key {cert-key link 1 clear_cert_key {} {}}
+            cert_thumbprint_sha1 {cert-thumbprint-sha1 text 1 clear_cert_thumbprint_sha1 {} {}}
+            cert_thumbprint_sha256 {cert-thumbprint-sha256 text 1 clear_cert_thumbprint_sha256 {} {}}
+            content_encryption_algorithm {content-encryption-algorithm text 1 clear_content_encryption_algorithm {} {}}
+            curve {curve text 1 clear_curve {} {}}
+            include_x5c {include-x5c text 1 clear_include_x5c {} {}}
+            jwk_config {jwk-config text 1 clear_jwk_config {} {}}
+            jwt_type {jwt-type text 1 clear_jwt_type {} {}}
+            key_encryption_algorithm {key-encryption-algorithm text 1 clear_key_encryption_algorithm {} {}}
+            key_id {key-id text 1 clear_key_id {} {}}
+            key_type {key-type text 1 clear_key_type {} {}}
+            key_use {key-use text 1 clear_key_use {} {}}
+            modulus {modulus text 1 clear_modulus {} {}}
+            public_exponent {public-exponent text 1 clear_public_exponent {} {}}
+            use_client_secret {use-client-secret text 1 clear_use_client_secret {} {}}
+            x_coordinate {x-coordinate text 1 clear_x_coordinate {} {}}
+            y_coordinate {y-coordinate text 1 clear_y_coordinate {} {}}
         }
     }
     OauthJwtConfig {
-        kind apm/oauth/jwt-config access refer
+        kind apm/oauth/jwt-config access read
         fields {
+            access_token_expires_in {access-token-expires-in integer 1 clear_access_token_expires_in {} {}}
+            allowed_keys {allowed-keys parts 1 clear_allowed_keys ::bigip::model::apm::OauthJwtConfigAllowedKey {}}
+            allowed_signing_algorithms {allowed-signing-algorithms list 1 clear_allowed_signing_algorithms {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            audience {audience list 1 clear_audience {} {}}
+            auto_generated {auto-generated text 1 clear_auto_generated {} {}}
+            blocked_keys {blocked-keys parts 1 clear_blocked_keys ::bigip::model::apm::OauthJwtConfigBlockedKey {}}
+            blocked_signing_algorithms {blocked-signing-algorithms list 1 clear_blocked_signing_algorithms {} {}}
+            issuer {issuer text 1 clear_issuer {} {}}
+            jwks_uri {jwks-uri text 1 clear_jwks_uri {} {}}
+            jwt_config {jwt-config text 1 clear_jwt_config {} {}}
+            use_jwt_provider_list_settings {use-jwt-provider-list-settings text 1 clear_use_jwt_provider_list_settings {} {}}
         }
     }
     OauthJwtConfigAllowedKey {
@@ -724,8 +855,12 @@
         }
     }
     OauthJwtProviderList {
-        kind apm/oauth/jwt-provider-list access refer
+        kind apm/oauth/jwt-provider-list access read
         fields {
+            access_token_expires_in {access-token-expires-in integer 1 clear_access_token_expires_in {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            jwt_provider_list {jwt-provider-list text 1 clear_jwt_provider_list {} {}}
+            providers {providers parts 1 clear_providers ::bigip::model::apm::OauthJwtProviderListProvider {}}
         }
     }
     OauthJwtProviderListProvider {
@@ -734,8 +869,13 @@
         }
     }
     OauthOauthClaim {
-        kind apm/oauth/oauth-claim access refer
+        kind apm/oauth/oauth-claim access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            claim_description {claim-description text 1 clear_claim_description {} {}}
+            claim_name {claim-name text 1 clear_claim_name {} {}}
+            claim_type {claim-type text 1 clear_claim_type {} {}}
+            claim_value {claim-value text 1 clear_claim_value {} {}}
         }
     }
     OauthOauthClientApp {
@@ -744,21 +884,21 @@
             access_token_lifetime {access-token-lifetime integer 1 clear_access_token_lifetime {} {}}
             app_description {app-description text 1 clear_app_description {} {}}
             app_name {app-name text 1 clear_app_name {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auth_code_lifetime {auth-code-lifetime integer 1 clear_auth_code_lifetime {} {}}
             auth_type {auth-type text 1 clear_auth_type {} {}}
             client_cert_dn {client-cert-dn text 1 clear_client_cert_dn {} {}}
             client_id {client-id text 1 clear_client_id {} {}}
             client_secret {client-secret text 1 clear_client_secret {} {}}
             contact {contact text 1 clear_contact {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             generate_refresh_token {generate-refresh-token text 1 clear_generate_refresh_token {} {}}
             grant_code {grant-code text 1 clear_grant_code {} {}}
             grant_password {grant-password text 1 clear_grant_password {} {}}
             grant_token {grant-token text 1 clear_grant_token {} {}}
             logo_url {logo-url text 1 clear_logo_url {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            redirect_uris {redirect-uris text 1 clear_redirect_uris {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            redirect_uris {redirect-uris list 1 clear_redirect_uris {} {}}
             refresh_token_lifetime {refresh-token-lifetime integer 1 clear_refresh_token_lifetime {} {}}
             refresh_token_usage_limit {refresh-token-usage-limit integer 1 clear_refresh_token_usage_limit {} {}}
             regenerate_client_secret {regenerate-client-secret flag 1 clear_regenerate_client_secret {} {}}
@@ -769,6 +909,21 @@
             use_profile_token_mgmt_settings {use-profile-token-mgmt-settings text 1 clear_use_profile_token_mgmt_settings {} {}}
             website_url {website-url text 1 clear_website_url {} {}}
             scopes {scopes links 1 clear_scopes {} {}}
+            allow_plain_code_challenge {allow-plain-code-challenge text 1 clear_allow_plain_code_challenge {} {}}
+            audience {audience list 1 clear_audience {} {}}
+            generate_jwt_refresh_token {generate-jwt-refresh-token text 1 clear_generate_jwt_refresh_token {} {}}
+            id_token_claims {id-token-claims parts 1 clear_id_token_claims ::bigip::model::apm::OauthOauthClientAppIdTokenClaim {}}
+            id_token_lifetime {id-token-lifetime integer 1 clear_id_token_lifetime {} {}}
+            jwt_access_token_claims {jwt-access-token-claims parts 1 clear_jwt_access_token_claims ::bigip::model::apm::OauthOauthClientAppJwtAccessTokenClaim {}}
+            jwt_access_token_lifetime {jwt-access-token-lifetime integer 1 clear_jwt_access_token_lifetime {} {}}
+            jwt_refresh_token_lifetime {jwt-refresh-token-lifetime integer 1 clear_jwt_refresh_token_lifetime {} {}}
+            openid_connect {openid-connect text 1 clear_openid_connect {} {}}
+            policy_url {policy-url text 1 clear_policy_url {} {}}
+            require_pkce {require-pkce text 1 clear_require_pkce {} {}}
+            software_id {software-id text 1 clear_software_id {} {}}
+            software_version {software-version text 1 clear_software_version {} {}}
+            tos_url {tos-url text 1 clear_tos_url {} {}}
+            userinfo_claims {userinfo-claims parts 1 clear_userinfo_claims ::bigip::model::apm::OauthOauthClientAppUserinfoClaim {}}
         }
     }
     OauthOauthClientAppIdTokenClaim {
@@ -794,10 +949,10 @@
     OauthOauthResourceServer {
         kind apm/oauth/oauth-resource-server access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auth_type {auth-type text 1 clear_auth_type {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             regenerate_resource_server_secret {regenerate-resource-server-secret flag 1 clear_regenerate_resource_server_secret {} {}}
             resource_server_cert_dn {resource-server-cert-dn text 1 clear_resource_server_cert_dn {} {}}
             resource_server_id {resource-server-id text 1 clear_resource_server_id {} {}}
@@ -809,9 +964,9 @@
     OauthOauthScope {
         kind apm/oauth/oauth-scope access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             scope_description {scope-description text 1 clear_scope_description {} {}}
             scope_name {scope-name text 1 clear_scope_name {} {}}
             scope_value {scope-value text 1 clear_scope_value {} {}}
@@ -848,91 +1003,100 @@
             start_item {start-item link 1 clear_start_item {} {}}
             default_ending {default-ending link 1 clear_default_ending {} {}}
             caption {caption text 1 clear_caption {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            macros {macros text 1 clear_macros {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            macros {macros list 1 clear_macros {} {}}
             max_macro_loop_count {max-macro-loop-count integer 1 clear_max_macro_loop_count {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
         }
     }
     PolicyAgentAaaActiveDirectory {
         kind apm/policy/agent/aaa-active-directory access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auth_max_logon_attempt {auth-max-logon-attempt integer 1 clear_auth_max_logon_attempt {} {}}
             fetch_nested_groups {fetch-nested-groups text 1 clear_fetch_nested_groups {} {}}
             fetch_primary_group {fetch-primary-group text 1 clear_fetch_primary_group {} {}}
             hints {hints text 1 clear_hints {} {}}
             max_pwd_reset_attempt {max-pwd-reset-attempt integer 1 clear_max_pwd_reset_attempt {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             pwd_complexity_check {pwd-complexity-check text 1 clear_pwd_complexity_check {} {}}
             pwd_expiry_warn_days {pwd-expiry-warn-days integer 1 clear_pwd_expiry_warn_days {} {}}
-            query_attrname {query-attrname text 1 clear_query_attrname {} {}}
+            query_attrname {query-attrname list 1 clear_query_attrname {} {}}
             query_filter {query-filter text 1 clear_query_filter {} {}}
-            server {server text 1 clear_server {} {}}
+            server {server link 1 clear_server {} {}}
             show_extended_error {show-extended-error text 1 clear_show_extended_error {} {}}
             trusted_domains {trusted-domains text 1 clear_trusted_domains {} {}}
             type {type text 1 clear_type {} {}}
             upn {upn text 1 clear_upn {} {}}
+            fetch_primary_groups {fetch-primary-groups text 1 clear_fetch_primary_groups {} {}}
+            group_names_sess_var {group-names-sess-var text 1 clear_group_names_sess_var {} {}}
+            group_sids_sess_var {group-sids-sess-var text 1 clear_group_sids_sess_var {} {}}
         }
     }
     PolicyAgentAaaClientCert {
         kind apm/policy/agent/aaa-client-cert access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             mode {mode text 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentAaaCrldp {
         kind apm/policy/agent/aaa-crldp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            server {server text 1 clear_server {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            server {server link 1 clear_server {} {}}
         }
     }
     PolicyAgentAaaF5MfaDeviceRegistration {
-        kind apm/policy/agent/aaa-f5-mfa-device-registration access refer
+        kind apm/policy/agent/aaa-f5-mfa-device-registration access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
+            f5_mfa_configuration {f5-mfa-configuration text 1 clear_f5_mfa_configuration {} {}}
         }
     }
     PolicyAgentAaaF5MfaUserVerification {
-        kind apm/policy/agent/aaa-f5-mfa-user-verification access refer
+        kind apm/policy/agent/aaa-f5-mfa-user-verification access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
+            f5_mfa_configuration {f5-mfa-configuration text 1 clear_f5_mfa_configuration {} {}}
         }
     }
     PolicyAgentAaaHttp {
         kind apm/policy/agent/aaa-http access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             max_logon_attempt {max-logon-attempt integer 1 clear_max_logon_attempt {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            server {server text 1 clear_server {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            server {server link 1 clear_server {} {}}
         }
     }
     PolicyAgentAaaIdentity {
         kind apm/policy/agent/aaa-identity access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentAaaLdap {
         kind apm/policy/agent/aaa-ldap access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            attr_name {attr-name text 1 clear_attr_name {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            attr_name {attr-name list 1 clear_attr_name {} {}}
             filter {filter text 1 clear_filter {} {}}
             group_member_scope {group-member-scope text 1 clear_group_member_scope {} {}}
             group_membership_scope {group-membership-scope text 1 clear_group_membership_scope {} {}}
             max_logon_attempt {max-logon-attempt integer 1 clear_max_logon_attempt {} {}}
             max_pwd_reset_attempt {max-pwd-reset-attempt integer 1 clear_max_pwd_reset_attempt {} {}}
             modify_type {modify-type text 1 clear_modify_type {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             pwd_complexity_check {pwd-complexity-check text 1 clear_pwd_complexity_check {} {}}
             search_dn {search-dn text 1 clear_search_dn {} {}}
-            server {server text 1 clear_server {} {}}
+            server {server link 1 clear_server {} {}}
             show_extended_error {show-extended-error text 1 clear_show_extended_error {} {}}
             type {type text 1 clear_type {} {}}
             user_dn {user-dn text 1 clear_user_dn {} {}}
@@ -941,38 +1105,38 @@
     PolicyAgentAaaLocaldb {
         kind apm/policy/agent/aaa-localdb access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            localdb_instance {localdb-instance text 1 clear_localdb_instance {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            localdb_instance {localdb-instance link 1 clear_localdb_instance {} {}}
             max_logon_attempt {max-logon-attempt integer 1 clear_max_logon_attempt {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentAaaMadm {
         kind apm/policy/agent/aaa-madm access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             server {server text 1 clear_server {} {}}
         }
     }
     PolicyAgentAaaManagedEndpointNotification {
         kind apm/policy/agent/aaa-managed-endpoint-notification access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             message {message text 1 clear_message {} {}}
             message_title {message-title text 1 clear_message_title {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             server {server text 1 clear_server {} {}}
         }
     }
     PolicyAgentAaaManagedEndpointQuery {
         kind apm/policy/agent/aaa-managed-endpoint-query access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             apps_info {apps-info text 1 clear_apps_info {} {}}
             location_info {location-info text 1 clear_location_info {} {}}
             network_info {network-info text 1 clear_network_info {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             security_info {security-info text 1 clear_security_info {} {}}
             server {server text 1 clear_server {} {}}
             user_info {user-info text 1 clear_user_info {} {}}
@@ -981,51 +1145,61 @@
     PolicyAgentAaaManagedEndpointStatus {
         kind apm/policy/agent/aaa-managed-endpoint-status access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             server {server text 1 clear_server {} {}}
         }
     }
     PolicyAgentAaaOauth {
         kind apm/policy/agent/aaa-oauth access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            auth_redirect_request {auth-redirect-request text 1 clear_auth_redirect_request {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            auth_redirect_request {auth-redirect-request link 1 clear_auth_redirect_request {} {}}
             grant_type {grant-type text 1 clear_grant_type {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             redirection_uri {redirection-uri text 1 clear_redirection_uri {} {}}
             scope {scope text 1 clear_scope {} {}}
-            server {server text 1 clear_server {} {}}
-            token_refresh_request {token-refresh-request text 1 clear_token_refresh_request {} {}}
-            token_request {token-request text 1 clear_token_request {} {}}
+            server {server link 1 clear_server {} {}}
+            token_refresh_request {token-refresh-request link 1 clear_token_refresh_request {} {}}
+            token_request {token-request link 1 clear_token_request {} {}}
             type {type text 1 clear_type {} {}}
-            validation_scopes_request {validation-scopes-request text 1 clear_validation_scopes_request {} {}}
+            validation_scopes_request {validation-scopes-request link 1 clear_validation_scopes_request {} {}}
+            dynamicserver {dynamicserver text 1 clear_dynamicserver {} {}}
+            jwt_provider_list {jwt-provider-list text 1 clear_jwt_provider_list {} {}}
+            openid_connect {openid-connect text 1 clear_openid_connect {} {}}
+            openid_flow_type {openid-flow-type text 1 clear_openid_flow_type {} {}}
+            openid_hybrid_response_type {openid-hybrid-response-type text 1 clear_openid_hybrid_response_type {} {}}
+            openid_userinfo_request {openid-userinfo-request text 1 clear_openid_userinfo_request {} {}}
+            response {response text 1 clear_response {} {}}
+            token_validation_mode {token-validation-mode text 1 clear_token_validation_mode {} {}}
+            using_dynamic_server {using-dynamic-server text 1 clear_using_dynamic_server {} {}}
         }
     }
     PolicyAgentAaaOcsp {
         kind apm/policy/agent/aaa-ocsp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             certificate_type {certificate-type text 1 clear_certificate_type {} {}}
-            ocsp_responder {ocsp-responder text 1 clear_ocsp_responder {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            ocsp_responder {ocsp-responder link 1 clear_ocsp_responder {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentAaaRadius {
         kind apm/policy/agent/aaa-radius access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             max_logon_attempt {max-logon-attempt integer 1 clear_max_logon_attempt {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            server {server text 1 clear_server {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            server {server link 1 clear_server {} {}}
             show_extended_error {show-extended-error text 1 clear_show_extended_error {} {}}
+            username_source {username-source text 1 clear_username_source {} {}}
         }
     }
     PolicyAgentAaaRsaAa {
         kind apm/policy/agent/aaa-rsa-aa access read
         fields {
             answer_complexity_check {answer-complexity-check text 1 clear_answer_complexity_check {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             device_auth_option {device-auth-option text 1 clear_device_auth_option {} {}}
             device_auth_option_remember_me {device-auth-option-remember-me text 1 clear_device_auth_option_remember_me {} {}}
             enroll_action {enroll-action text 1 clear_enroll_action {} {}}
@@ -1039,7 +1213,7 @@
             out_of_band_phone_max_phone_num {out-of-band-phone-max-phone-num integer 1 clear_out_of_band_phone_max_phone_num {} {}}
             out_of_band_phone_max_retries {out-of-band-phone-max-retries integer 1 clear_out_of_band_phone_max_retries {} {}}
             out_of_band_phone_min_phone_num {out-of-band-phone-min-phone-num integer 1 clear_out_of_band_phone_min_phone_num {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             security_question {security-question text 1 clear_security_question {} {}}
             security_question_challenge_num {security-question-challenge-num integer 1 clear_security_question_challenge_num {} {}}
             security_question_collect_num {security-question-collect-num integer 1 clear_security_question_collect_num {} {}}
@@ -1056,157 +1230,178 @@
     PolicyAgentAaaSaml {
         kind apm/policy/agent/aaa-saml access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            server {server text 1 clear_server {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            server {server link 1 clear_server {} {}}
+            attr_consuming_service_session_var {attr-consuming-service-session-var text 1 clear_attr_consuming_service_session_var {} {}}
+            attribute_consuming_service {attribute-consuming-service link 1 clear_attribute_consuming_service {} {}}
+            force_authn {force-authn text 1 clear_force_authn {} {}}
+            force_authn_session_var {force-authn-session-var text 1 clear_force_authn_session_var {} {}}
         }
     }
     PolicyAgentAaaSecurid {
         kind apm/policy/agent/aaa-securid access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             max_logon_attempt {max-logon-attempt integer 1 clear_max_logon_attempt {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            server {server text 1 clear_server {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            server {server link 1 clear_server {} {}}
             show_extended_error {show-extended-error text 1 clear_show_extended_error {} {}}
+            username_source {username-source text 1 clear_username_source {} {}}
         }
     }
     PolicyAgentAcctRadius {
         kind apm/policy/agent/acct-radius access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            server {server text 1 clear_server {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            server {server link 1 clear_server {} {}}
+            username_source {username-source text 1 clear_username_source {} {}}
         }
     }
     PolicyAgentAcctTacacsplus {
         kind apm/policy/agent/acct-tacacsplus access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            server {server text 1 clear_server {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            server {server link 1 clear_server {} {}}
         }
     }
     PolicyAgentApiAuthentication {
-        kind apm/policy/agent/api-authentication access refer
+        kind apm/policy/agent/api-authentication access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     PolicyAgentApiRateLimiting {
-        kind apm/policy/agent/api-rate-limiting access refer
+        kind apm/policy/agent/api-rate-limiting access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            enable_blacklist {enable-blacklist text 1 clear_enable_blacklist {} {}}
+            enable_whitelist {enable-whitelist text 1 clear_enable_whitelist {} {}}
+            rate_limiting_configs {rate-limiting-configs list 1 clear_rate_limiting_configs {} {}}
+            response {response text 1 clear_response {} {}}
         }
     }
     PolicyAgentApiServerSelection {
-        kind apm/policy/agent/api-server-selection access refer
+        kind apm/policy/agent/api-server-selection access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            server {server link 1 clear_server {} {}}
         }
     }
     PolicyAgentApplicationFilterLookup {
         kind apm/policy/agent/application-filter-lookup access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             filter_name {filter-name text 1 clear_filter_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentApplicationLookup {
         kind apm/policy/agent/application-lookup access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentCategoryLookup {
         kind apm/policy/agent/category-lookup access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             input {input text 1 clear_input {} {}}
             lookup_type {lookup-type text 1 clear_lookup_type {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             reset_on_failure {reset-on-failure text 1 clear_reset_on_failure {} {}}
             safe_search {safe-search text 1 clear_safe_search {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
     PolicyAgentClientInformation {
-        kind apm/policy/agent/client-information access refer
+        kind apm/policy/agent/client-information access read
         fields {
+            allow_unsigned_client_info {allow-unsigned-client-info text 1 clear_allow_unsigned_client_info {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            certificate_file {certificate-file text 1 clear_certificate_file {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
     PolicyAgentDecisionBox {
         kind apm/policy/agent/decision-box access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
         }
     }
     PolicyAgentDynamicAcl {
         kind apm/policy/agent/dynamic-acl access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEmail {
         kind apm/policy/agent/email access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             email_body {email-body text 1 clear_email_body {} {}}
             email_cc {email-cc text 1 clear_email_cc {} {}}
             email_from {email-from text 1 clear_email_from {} {}}
             email_rcpt {email-rcpt text 1 clear_email_rcpt {} {}}
             email_subject {email-subject text 1 clear_email_subject {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             smtp_config_name {smtp-config-name text 1 clear_smtp_config_name {} {}}
         }
     }
     PolicyAgentEndingAbort {
-        kind apm/policy/agent/ending-abort access refer
+        kind apm/policy/agent/ending-abort access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     PolicyAgentEndingAllow {
         kind apm/policy/agent/ending-allow access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndingDeny {
         kind apm/policy/agent/ending-deny access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             customization_group {customization-group link 1 clear_customization_group {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndingRedirect {
         kind apm/policy/agent/ending-redirect access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             close_session {close-session text 1 clear_close_session {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             url {url text 1 clear_url {} {}}
         }
     }
     PolicyAgentEndingReject {
         kind apm/policy/agent/ending-reject access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            response {response text 1 clear_response {} {}}
         }
     }
     PolicyAgentEndpointCheckMachineCert {
         kind apm/policy/agent/endpoint-check-machine-cert access read
         fields {
             allow_elevation {allow-elevation text 1 clear_allow_elevation {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            ca_profile_name {ca-profile-name text 1 clear_ca_profile_name {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            ca_profile_name {ca-profile-name link 1 clear_ca_profile_name {} {}}
             issuer {issuer text 1 clear_issuer {} {}}
-            ocsp_responder_name {ocsp-responder-name text 1 clear_ocsp_responder_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            ocsp_responder_name {ocsp-responder-name link 1 clear_ocsp_responder_name {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             save_cert {save-cert text 1 clear_save_cert {} {}}
             serial_number {serial-number text 1 clear_serial_number {} {}}
             store_location {store-location text 1 clear_store_location {} {}}
@@ -1218,11 +1413,11 @@
     PolicyAgentEndpointCheckSoftware {
         kind apm/policy/agent/endpoint-check-software access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             check_list_type {check-list-type text 1 clear_check_list_type {} {}}
             collect {collect text 1 clear_collect {} {}}
             continuous_check {continuous-check text 1 clear_continuous_check {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
             items {items structure 1 clear_items {} {}}
         }
@@ -1235,50 +1430,50 @@
     PolicyAgentEndpointLinuxCheckFile {
         kind apm/policy/agent/endpoint-linux-check-file access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             continuous_check {continuous-check text 1 clear_continuous_check {} {}}
-            files {files text 1 clear_files {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            files {files list 1 clear_files {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndpointLinuxCheckProcess {
         kind apm/policy/agent/endpoint-linux-check-process access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             continuous_check {continuous-check text 1 clear_continuous_check {} {}}
             expression {expression text 1 clear_expression {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndpointMacCheckFile {
         kind apm/policy/agent/endpoint-mac-check-file access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             continuous_check {continuous-check text 1 clear_continuous_check {} {}}
-            files {files text 1 clear_files {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            files {files list 1 clear_files {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndpointMacCheckProcess {
         kind apm/policy/agent/endpoint-mac-check-process access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             continuous_check {continuous-check text 1 clear_continuous_check {} {}}
             expression {expression text 1 clear_expression {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndpointMachineInfo {
         kind apm/policy/agent/endpoint-machine-info access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndpointWindowsBrowserCacheCleaner {
         kind apm/policy/agent/endpoint-windows-browser-cache-cleaner access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_clean_type {cache-clean-type text 1 clear_cache_clean_type {} {}}
             clean_passwords {clean-passwords text 1 clear_clean_passwords {} {}}
             empty_recycle_bin {empty-recycle-bin text 1 clear_empty_recycle_bin {} {}}
@@ -1286,47 +1481,49 @@
             idle_timeout {idle-timeout integer 1 clear_idle_timeout {} {}}
             idle_timeout_screen_lock {idle-timeout-screen-lock integer 1 clear_idle_timeout_screen_lock {} {}}
             monitor_webtop {monitor-webtop text 1 clear_monitor_webtop {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             remove_connection_entry {remove-connection-entry text 1 clear_remove_connection_entry {} {}}
         }
     }
     PolicyAgentEndpointWindowsCheckFile {
         kind apm/policy/agent/endpoint-windows-check-file access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             continuous_check {continuous-check text 1 clear_continuous_check {} {}}
-            files {files text 1 clear_files {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            files {files list 1 clear_files {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndpointWindowsCheckProcess {
         kind apm/policy/agent/endpoint-windows-check-process access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             continuous_check {continuous-check text 1 clear_continuous_check {} {}}
             expression {expression text 1 clear_expression {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndpointWindowsCheckRegistry {
         kind apm/policy/agent/endpoint-windows-check-registry access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             continuous_check {continuous-check text 1 clear_continuous_check {} {}}
             expression {expression text 1 clear_expression {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndpointWindowsGroupPolicy {
-        kind apm/policy/agent/endpoint-windows-group-policy access refer
+        kind apm/policy/agent/endpoint-windows-group-policy access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            policy_file {policy-file list 1 clear_policy_file {} {}}
         }
     }
     PolicyAgentEndpointWindowsInfoOs {
         kind apm/policy/agent/endpoint-windows-info-os access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentEndpointWindowsProtectedWorkspace {
@@ -1335,11 +1532,11 @@
             allow_burn_cid {allow-burn-cid text 1 clear_allow_burn_cid {} {}}
             allow_printer_use {allow-printer-use text 1 clear_allow_printer_use {} {}}
             allow_user_switch {allow-user-switch text 1 clear_allow_user_switch {} {}}
-            allowed_network_shares {allowed-network-shares text 1 clear_allowed_network_shares {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            allowed_network_shares {allowed-network-shares list 1 clear_allowed_network_shares {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             clean_memory_on_exit {clean-memory-on-exit text 1 clear_clean_memory_on_exit {} {}}
             close_google_desktop_search {close-google-desktop-search text 1 clear_close_google_desktop_search {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             server_group_name {server-group-name text 1 clear_server_group_name {} {}}
             storage_location_selection {storage-location-selection text 1 clear_storage_location_selection {} {}}
             storage_password_protection {storage-password-protection text 1 clear_storage_password_protection {} {}}
@@ -1348,90 +1545,102 @@
         }
     }
     PolicyAgentEventWait {
-        kind apm/policy/agent/event-wait access refer
+        kind apm/policy/agent/event-wait access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            event_name {event-name text 1 clear_event_name {} {}}
         }
     }
     PolicyAgentExternalLogonPage {
         kind apm/policy/agent/external-logon-page access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             split_username {split-username text 1 clear_split_username {} {}}
             uri {uri text 1 clear_uri {} {}}
         }
     }
     PolicyAgentHttpConnector {
-        kind apm/policy/agent/http-connector access refer
+        kind apm/policy/agent/http-connector access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            request_name {request-name text 1 clear_request_name {} {}}
         }
     }
     PolicyAgentHttpHeaderModify {
         kind apm/policy/agent/http-header-modify access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentIpGeolocationLookup {
-        kind apm/policy/agent/ip-geolocation-lookup access refer
+        kind apm/policy/agent/ip-geolocation-lookup access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            input {input text 1 clear_input {} {}}
+            reset_on_failure {reset-on-failure text 1 clear_reset_on_failure {} {}}
         }
     }
     PolicyAgentIpReputationLookup {
-        kind apm/policy/agent/ip-reputation-lookup access refer
+        kind apm/policy/agent/ip-reputation-lookup access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            input {input text 1 clear_input {} {}}
+            reset_on_failure {reset-on-failure text 1 clear_reset_on_failure {} {}}
         }
     }
     PolicyAgentIruleEvent {
         kind apm/policy/agent/irule-event access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             id {id text 1 clear_id {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            expect_data {expect-data text 1 clear_expect_data {} {}}
         }
     }
     PolicyAgentKerberos {
         kind apm/policy/agent/kerberos access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             max_logon_attempt {max-logon-attempt integer 1 clear_max_logon_attempt {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             request_based_auth {request-based-auth text 1 clear_request_based_auth {} {}}
-            server {server text 1 clear_server {} {}}
+            server {server link 1 clear_server {} {}}
             extract_group_sids {extract-group-sids text 1 clear_extract_group_sids {} {}}
             group_sids_sess_var {group-sids-sess-var text 1 clear_group_sids_sess_var {} {}}
         }
     }
     PolicyAgentL7ProtocolLookup {
-        kind apm/policy/agent/l7-protocol-lookup access refer
+        kind apm/policy/agent/l7-protocol-lookup access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     PolicyAgentLocaldb {
         kind apm/policy/agent/localdb access read
         fields {
             allow_create_user {allow-create-user text 1 clear_allow_create_user {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            localdb_instance {localdb-instance text 1 clear_localdb_instance {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            localdb_instance {localdb-instance link 1 clear_localdb_instance {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             user_name {user-name text 1 clear_user_name {} {}}
         }
     }
     PolicyAgentLogging {
         kind apm/policy/agent/logging access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             log_message {log-message text 1 clear_log_message {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            variables {variables text 1 clear_variables {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            variables {variables list 1 clear_variables {} {}}
         }
     }
     PolicyAgentLogonPage {
         kind apm/policy/agent/logon-page access read
         fields {
-            aaa_captcha_configuration {aaa-captcha-configuration text 1 clear_aaa_captcha_configuration {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            aaa_captcha_configuration {aaa-captcha-configuration link 1 clear_aaa_captcha_configuration {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             basic_auth_realm {basic-auth-realm text 1 clear_basic_auth_realm {} {}}
             citrix_client_auth_type {citrix-client-auth-type text 1 clear_citrix_client_auth_type {} {}}
             clean_sess_var1 {clean-sess-var1 text 1 clear_clean_sess_var1 {} {}}
@@ -1439,7 +1648,7 @@
             clean_sess_var3 {clean-sess-var3 text 1 clear_clean_sess_var3 {} {}}
             clean_sess_var4 {clean-sess-var4 text 1 clear_clean_sess_var4 {} {}}
             clean_sess_var5 {clean-sess-var5 text 1 clear_clean_sess_var5 {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             field_modifiable1 {field-modifiable1 text 1 clear_field_modifiable1 {} {}}
             field_modifiable2 {field-modifiable2 text 1 clear_field_modifiable2 {} {}}
             field_modifiable3 {field-modifiable3 text 1 clear_field_modifiable3 {} {}}
@@ -1451,7 +1660,7 @@
             field_type5 {field-type5 text 1 clear_field_type5 {} {}}
             fieldtype1 {fieldtype1 text 1 clear_fieldtype1 {} {}}
             http_401_auth_level {http-401-auth-level text 1 clear_http_401_auth_level {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             post_var_name1 {post-var-name1 text 1 clear_post_var_name1 {} {}}
             post_var_name2 {post-var-name2 text 1 clear_post_var_name2 {} {}}
             post_var_name3 {post-var-name3 text 1 clear_post_var_name3 {} {}}
@@ -1472,24 +1681,30 @@
             vmware_view_auth_label {vmware-view-auth-label text 1 clear_vmware_view_auth_label {} {}}
             vmware_view_domains {vmware-view-domains text 1 clear_vmware_view_domains {} {}}
             vmware_view_logon_screen {vmware-view-logon-screen text 1 clear_vmware_view_logon_screen {} {}}
+            aaa_kerberos_server {aaa-kerberos-server text 1 clear_aaa_kerberos_server {} {}}
+            session_var_name1 {session-var-name1 integer 1 clear_session_var_name1 {} {}}
+            session_var_name2 {session-var-name2 integer 1 clear_session_var_name2 {} {}}
+            session_var_name3 {session-var-name3 integer 1 clear_session_var_name3 {} {}}
+            session_var_name4 {session-var-name4 integer 1 clear_session_var_name4 {} {}}
+            session_var_name5 {session-var-name5 integer 1 clear_session_var_name5 {} {}}
         }
     }
     PolicyAgentMessageBox {
         kind apm/policy/agent/message-box access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentOam {
         kind apm/policy/agent/oam access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             max_logon_attempt {max-logon-attempt integer 1 clear_max_logon_attempt {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            server {server text 1 clear_server {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            server {server link 1 clear_server {} {}}
             show_extended_error {show-extended-error text 1 clear_show_extended_error {} {}}
             url {url text 1 clear_url {} {}}
         }
@@ -1497,63 +1712,71 @@
     PolicyAgentOauthAuthz {
         kind apm/policy/agent/oauth-authz access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             prompt_for_authorization {prompt-for-authorization text 1 clear_prompt_for_authorization {} {}}
+            audience {audience list 1 clear_audience {} {}}
+            subject {subject text 1 clear_subject {} {}}
         }
     }
     PolicyAgentOktaMfa {
-        kind apm/policy/agent/okta-mfa access refer
+        kind apm/policy/agent/okta-mfa access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            connector {connector text 1 clear_connector {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
         }
     }
     PolicyAgentOtpGenerate {
         kind apm/policy/agent/otp-generate access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             otp_length {otp-length integer 1 clear_otp_length {} {}}
             otp_timeout {otp-timeout integer 1 clear_otp_timeout {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentOtpVerify {
         kind apm/policy/agent/otp-verify access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             max_logon_attempt {max-logon-attempt integer 1 clear_max_logon_attempt {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            otp_source {otp-source text 1 clear_otp_source {} {}}
         }
     }
     PolicyAgentProtocolLookup {
         kind apm/policy/agent/protocol-lookup access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentProxySelect {
         kind apm/policy/agent/proxy-select access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            pool {pool link 1 clear_pool {} {}}
             upstream_proxy_mode {upstream-proxy-mode text 1 clear_upstream_proxy_mode {} {}}
             username {username text 1 clear_username {} {}}
+            header_entries {header-entries list 1 clear_header_entries {} {}}
         }
     }
     PolicyAgentRequestClassification {
-        kind apm/policy/agent/request-classification access refer
+        kind apm/policy/agent/request-classification access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     PolicyAgentResourceAssign {
         kind apm/policy/agent/resource-assign access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            rules {rules text 1 clear_rules {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            rules {rules list 1 clear_rules {} {}}
             type {type text 1 clear_type {} {}}
         }
     }
@@ -1562,107 +1785,118 @@
         fields {
             analytics_max_buffer_size {analytics-max-buffer-size integer 1 clear_analytics_max_buffer_size {} {}}
             analytics_max_buffer_time {analytics-max-buffer-time integer 1 clear_analytics_max_buffer_time {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            excluded_content_types {excluded-content-types text 1 clear_excluded_content_types {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            excluded_content_types {excluded-content-types list 1 clear_excluded_content_types {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             reset_on_failure {reset-on-failure text 1 clear_reset_on_failure {} {}}
             type {type text 1 clear_type {} {}}
         }
     }
     PolicyAgentResponseSelection {
-        kind apm/policy/agent/response-selection access refer
+        kind apm/policy/agent/response-selection access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            response {response link 1 clear_response {} {}}
         }
     }
     PolicyAgentRouteDomainSelection {
         kind apm/policy/agent/route-domain-selection access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            route_domain {route-domain text 1 clear_route_domain {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            route_domain {route-domain integer 1 clear_route_domain {} {}}
             snat {snat text 1 clear_snat {} {}}
-            snatpool {snatpool text 1 clear_snatpool {} {}}
+            snatpool {snatpool link 1 clear_snatpool {} {}}
         }
     }
     PolicyAgentServerCertResponseControl {
-        kind apm/policy/agent/server-cert-response-control access refer
+        kind apm/policy/agent/server-cert-response-control access read
         fields {
+            action {action text 1 clear_action {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     PolicyAgentServerCertStatus {
-        kind apm/policy/agent/server-cert-status access refer
+        kind apm/policy/agent/server-cert-status access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     PolicyAgentServiceConnect {
-        kind apm/policy/agent/service-connect access refer
+        kind apm/policy/agent/service-connect access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            connector_profile {connector-profile text 1 clear_connector_profile {} {}}
         }
     }
     PolicyAgentSessionCheck {
-        kind apm/policy/agent/session-check access refer
+        kind apm/policy/agent/session-check access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     PolicyAgentSslBypassLookup {
         kind apm/policy/agent/ssl-bypass-lookup access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentSslBypassSet {
         kind apm/policy/agent/ssl-bypass-set access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            bypass_on_ssl_client_hello {bypass-on-ssl-client-hello text 1 clear_bypass_on_ssl_client_hello {} {}}
+            incomplete_action {incomplete-action text 1 clear_incomplete_action {} {}}
         }
     }
     PolicyAgentSslCheck {
-        kind apm/policy/agent/ssl-check access refer
+        kind apm/policy/agent/ssl-check access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     PolicyAgentSsoConfigurationSelect {
         kind apm/policy/agent/sso-configuration-select access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             sso_name {sso-name text 1 clear_sso_name {} {}}
         }
     }
     PolicyAgentTacacsplus {
         kind apm/policy/agent/tacacsplus access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             max_logon_attempt {max-logon-attempt integer 1 clear_max_logon_attempt {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            server {server text 1 clear_server {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            server {server link 1 clear_server {} {}}
         }
     }
     PolicyAgentUrlFilterLookup {
         kind apm/policy/agent/url-filter-lookup access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             filter_name {filter-name text 1 clear_filter_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyAgentVariableAssign {
         kind apm/policy/agent/variable-assign access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
-            variables {variables text 1 clear_variables {} {}}
+            variables {variables list 1 clear_variables {} {}}
         }
     }
     PolicyCustomizationGroup {
         kind apm/policy/customization-group access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             checksum {checksum text 1 clear_checksum {} {}}
             create_time {create-time text 1 clear_create_time {} {}}
@@ -1670,7 +1904,7 @@
             last_update_time {last-update-time text 1 clear_last_update_time {} {}}
             local_path {local-path text 1 clear_local_path {} {}}
             mode {mode integer 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             revision {revision integer 1 clear_revision {} {}}
             size {size integer 1 clear_size {} {}}
             type {type text 1 clear_type {} {}}
@@ -1680,8 +1914,17 @@
         }
     }
     PolicyCustomizationGroupSet {
-        kind apm/policy/customization-group-set access refer
+        kind apm/policy/customization-group-set access read
         fields {
+            accept_languages {accept-languages list 1 clear_accept_languages {} {}}
+            access_policy {access-policy text 1 clear_access_policy {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
+            default_language {default-language text 1 clear_default_language {} {}}
+            eps_group {eps-group text 1 clear_eps_group {} {}}
+            errormap_group {errormap-group text 1 clear_errormap_group {} {}}
+            framework_installation_group {framework-installation-group text 1 clear_framework_installation_group {} {}}
+            general_ui_group {general-ui-group text 1 clear_general_ui_group {} {}}
         }
     }
     PolicyCustomizationGroupTemplate {
@@ -1693,18 +1936,19 @@
         kind apm/policy/customization-languages access read
         fields {
             available {available text 1 clear_available {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PolicyCustomizationSource {
-        kind apm/policy/customization-source access refer
+        kind apm/policy/customization-source access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     PolicyImageFile {
         kind apm/policy/image-file access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             checksum {checksum text 1 clear_checksum {} {}}
             create_time {create-time text 1 clear_create_time {} {}}
@@ -1713,7 +1957,7 @@
             last_update_time {last-update-time text 1 clear_last_update_time {} {}}
             local_path {local-path text 1 clear_local_path {} {}}
             mode {mode integer 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             revision {revision integer 1 clear_revision {} {}}
             size {size integer 1 clear_size {} {}}
             source_path {source-path text 1 clear_source_path {} {}}
@@ -1728,10 +1972,10 @@
             color {color integer 1 clear_color {} {}}
             item_type {item-type text 1 clear_item_type {} {}}
             agents {agents links 1 clear_agents {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             loop {loop text 1 clear_loop {} {}}
             macro {macro text 1 clear_macro {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             rules {rules text 1 clear_rules {} {}}
         }
     }
@@ -1742,8 +1986,8 @@
             created_by_psync_mgr {created-by-psync-mgr text 1 clear_created_by_psync_mgr {} {}}
             device_group {device-group text 1 clear_device_group {} {}}
             has_location_specific {has-location-specific text 1 clear_has_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            psync_data_file {psync-data-file text 1 clear_psync_data_file {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            psync_data_file {psync-data-file link 1 clear_psync_data_file {} {}}
             psync_objdef_file {psync-objdef-file text 1 clear_psync_objdef_file {} {}}
             psync_objlist_file {psync-objlist-file text 1 clear_psync_objlist_file {} {}}
             source_device {source-device text 1 clear_source_device {} {}}
@@ -1753,7 +1997,7 @@
     PolicyPsyncDataFile {
         kind apm/policy/psync-data-file access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             checksum {checksum text 1 clear_checksum {} {}}
             create_time {create-time text 1 clear_create_time {} {}}
@@ -1761,7 +2005,7 @@
             last_update_time {last-update-time text 1 clear_last_update_time {} {}}
             local_path {local-path text 1 clear_local_path {} {}}
             mode {mode integer 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             revision {revision integer 1 clear_revision {} {}}
             size {size integer 1 clear_size {} {}}
             updated_by {updated-by text 1 clear_updated_by {} {}}
@@ -1770,8 +2014,8 @@
     PolicyPsyncDynamicResource {
         kind apm/policy/psync-dynamic-resource access read
         fields {
-            access_profile {access-profile text 1 clear_access_profile {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            access_profile {access-profile link 1 clear_access_profile {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             resource_name {resource-name text 1 clear_resource_name {} {}}
             resource_type {resource-type text 1 clear_resource_type {} {}}
         }
@@ -1782,9 +2026,9 @@
             access_profile {access-profile text 1 clear_access_profile {} {}}
             create_time {create-time text 1 clear_create_time {} {}}
             device_group {device-group text 1 clear_device_group {} {}}
-            lso_def_false_obj_list {lso-def-false-obj-list text 1 clear_lso_def_false_obj_list {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            psync_data_file {psync-data-file text 1 clear_psync_data_file {} {}}
+            lso_def_false_obj_list {lso-def-false-obj-list list 1 clear_lso_def_false_obj_list {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            psync_data_file {psync-data-file link 1 clear_psync_data_file {} {}}
             psync_objdef_file {psync-objdef-file text 1 clear_psync_objdef_file {} {}}
             psync_objlist_file {psync-objlist-file text 1 clear_psync_objlist_file {} {}}
             source_device {source-device text 1 clear_source_device {} {}}
@@ -1799,7 +2043,7 @@
         fields {
             access_profile {access-profile text 1 clear_access_profile {} {}}
             create_time {create-time text 1 clear_create_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             source_device {source-device text 1 clear_source_device {} {}}
             sync_description {sync-description text 1 clear_sync_description {} {}}
             sync_status {sync-status text 1 clear_sync_status {} {}}
@@ -1820,8 +2064,8 @@
             inactivity_timeout {inactivity-timeout integer 1 clear_inactivity_timeout {} {}}
             access_policy_timeout {access-policy-timeout integer 1 clear_access_policy_timeout {} {}}
             max_session_timeout {max-session-timeout integer 1 clear_max_session_timeout {} {}}
-            accept_languages {accept-languages text 1 clear_accept_languages {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            accept_languages {accept-languages list 1 clear_accept_languages {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             customization_group {customization-group link 1 clear_customization_group {} {}}
             default_language {default-language text 1 clear_default_language {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
@@ -1829,12 +2073,12 @@
             domain_mode {domain-mode text 1 clear_domain_mode {} {}}
             eps_group {eps-group link 1 clear_eps_group {} {}}
             errormap_group {errormap-group link 1 clear_errormap_group {} {}}
-            exchange_profile {exchange-profile text 1 clear_exchange_profile {} {}}
+            exchange_profile {exchange-profile link 1 clear_exchange_profile {} {}}
             framework_installation_group {framework-installation-group link 1 clear_framework_installation_group {} {}}
             general_ui_group {general-ui-group link 1 clear_general_ui_group {} {}}
             generation_action {generation-action text 1 clear_generation_action {} {}}
             httponly_cookie {httponly-cookie text 1 clear_httponly_cookie {} {}}
-            logout_uri_include {logout-uri-include text 1 clear_logout_uri_include {} {}}
+            logout_uri_include {logout-uri-include list 1 clear_logout_uri_include {} {}}
             logout_uri_timeout {logout-uri-timeout integer 1 clear_logout_uri_timeout {} {}}
             max_concurrent_sessions {max-concurrent-sessions integer 1 clear_max_concurrent_sessions {} {}}
             max_concurrent_users {max-concurrent-users integer 1 clear_max_concurrent_users {} {}}
@@ -1842,15 +2086,15 @@
             max_in_progress_sessions {max-in-progress-sessions integer 1 clear_max_in_progress_sessions {} {}}
             min_failure_delay {min-failure-delay integer 1 clear_min_failure_delay {} {}}
             modified_since_last_policy_sync {modified-since-last-policy-sync text 1 clear_modified_since_last_policy_sync {} {}}
-            ntlm_auth_name {ntlm-auth-name text 1 clear_ntlm_auth_name {} {}}
-            oauth_profile {oauth-profile text 1 clear_oauth_profile {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            ntlm_auth_name {ntlm-auth-name link 1 clear_ntlm_auth_name {} {}}
+            oauth_profile {oauth-profile link 1 clear_oauth_profile {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             persistent_cookie {persistent-cookie text 1 clear_persistent_cookie {} {}}
             primary_auth_service {primary-auth-service text 1 clear_primary_auth_service {} {}}
             restrict_to_single_client_ip {restrict-to-single-client-ip text 1 clear_restrict_to_single_client_ip {} {}}
             scope {scope text 1 clear_scope {} {}}
             secure_cookie {secure-cookie text 1 clear_secure_cookie {} {}}
-            sso_name {sso-name text 1 clear_sso_name {} {}}
+            sso_name {sso-name link 1 clear_sso_name {} {}}
             type {type text 1 clear_type {} {}}
             use_http_503_on_error {use-http-503-on-error text 1 clear_use_http_503_on_error {} {}}
             user_identity_method {user-identity-method text 1 clear_user_identity_method {} {}}
@@ -1867,7 +2111,7 @@
         kind apm/profile/connectivity access read
         fields {
             adaptive_compression {adaptive-compression text 1 clear_adaptive_compression {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             citrix_client_bundle {citrix-client-bundle link 1 clear_citrix_client_bundle {} {}}
             compress_buffer_size {compress-buffer-size integer 1 clear_compress_buffer_size {} {}}
             compress_cpu_saver {compress-cpu-saver text 1 clear_compress_cpu_saver {} {}}
@@ -1880,17 +2124,18 @@
             compress_preferred_method {compress-preferred-method text 1 clear_compress_preferred_method {} {}}
             compression {compression text 1 clear_compression {} {}}
             compression_codecs {compression-codecs list 1 clear_compression_codecs {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             deflate_compression_level {deflate-compression-level integer 1 clear_deflate_compression_level {} {}}
             description {description text 1 clear_description {} {}}
             fec_name {fec-name text 1 clear_fec_name {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            tunnel_name {tunnel-name text 1 clear_tunnel_name {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            tunnel_name {tunnel-name link 1 clear_tunnel_name {} {}}
             client_policy {client-policy structure 1 clear_client_policy {} {}}
             allow_tls_fallback {allow-tls-fallback text 1 clear_allow_tls_fallback {} {}}
             apm_clients_log_level {apm-clients-log-level text 1 clear_apm_clients_log_level {} {}}
+            from {from text 1 clear_from {} {}}
             vpn_profile_type {vpn-profile-type text 1 clear_vpn_profile_type {} {}}
         }
     }
@@ -1903,33 +2148,33 @@
     ProfileEca {
         kind apm/profile/eca access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ProfileExchange {
         kind apm/profile/exchange access read
         fields {
             active_sync_auth_type {active-sync-auth-type text 1 clear_active_sync_auth_type {} {}}
-            active_sync_sso_config {active-sync-sso-config text 1 clear_active_sync_sso_config {} {}}
+            active_sync_sso_config {active-sync-sso-config link 1 clear_active_sync_sso_config {} {}}
             active_sync_url {active-sync-url text 1 clear_active_sync_url {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auto_discover_auth_type {auto-discover-auth-type text 1 clear_auto_discover_auth_type {} {}}
-            auto_discover_sso_config {auto-discover-sso-config text 1 clear_auto_discover_sso_config {} {}}
+            auto_discover_sso_config {auto-discover-sso-config link 1 clear_auto_discover_sso_config {} {}}
             auto_discover_url {auto-discover-url text 1 clear_auto_discover_url {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
-            ntlm_auth_name {ntlm-auth-name text 1 clear_ntlm_auth_name {} {}}
+            ntlm_auth_name {ntlm-auth-name link 1 clear_ntlm_auth_name {} {}}
             offline_address_book_auth_type {offline-address-book-auth-type text 1 clear_offline_address_book_auth_type {} {}}
-            offline_address_book_sso_config {offline-address-book-sso-config text 1 clear_offline_address_book_sso_config {} {}}
+            offline_address_book_sso_config {offline-address-book-sso-config link 1 clear_offline_address_book_sso_config {} {}}
             offline_address_book_url {offline-address-book-url text 1 clear_offline_address_book_url {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             rpc_over_http_auth_type {rpc-over-http-auth-type text 1 clear_rpc_over_http_auth_type {} {}}
-            rpc_over_http_sso_config {rpc-over-http-sso-config text 1 clear_rpc_over_http_sso_config {} {}}
+            rpc_over_http_sso_config {rpc-over-http-sso-config link 1 clear_rpc_over_http_sso_config {} {}}
             rpc_over_http_url {rpc-over-http-url text 1 clear_rpc_over_http_url {} {}}
             user_agent_pattern_for_utf8 {user-agent-pattern-for-utf8 text 1 clear_user_agent_pattern_for_utf8 {} {}}
             web_service_auth_type {web-service-auth-type text 1 clear_web_service_auth_type {} {}}
-            web_service_sso_config {web-service-sso-config text 1 clear_web_service_sso_config {} {}}
+            web_service_sso_config {web-service-sso-config link 1 clear_web_service_sso_config {} {}}
             web_service_url {web-service-url text 1 clear_web_service_url {} {}}
         }
     }
@@ -1937,13 +2182,13 @@
         kind apm/profile/oauth access read
         fields {
             access_token_lifetime {access-token-lifetime integer 1 clear_access_token_lifetime {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auth_code_lifetime {auth-code-lifetime integer 1 clear_auth_code_lifetime {} {}}
             auth_url {auth-url text 1 clear_auth_url {} {}}
             db_instance {db-instance link 1 clear_db_instance {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             generate_refresh_token {generate-refresh-token text 1 clear_generate_refresh_token {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             per_user_token_limit {per-user-token-limit integer 1 clear_per_user_token_limit {} {}}
             refresh_token_lifetime {refresh-token-lifetime integer 1 clear_refresh_token_lifetime {} {}}
             refresh_token_usage_limit {refresh-token-usage-limit integer 1 clear_refresh_token_usage_limit {} {}}
@@ -1955,6 +2200,7 @@
             client_apps {client-apps links 1 clear_client_apps {} {}}
             resource_servers {resource-servers links 1 clear_resource_servers {} {}}
             allow_plain_code_challenge {allow-plain-code-challenge text 1 clear_allow_plain_code_challenge {} {}}
+            audience {audience list 1 clear_audience {} {}}
             client_registration_url {client-registration-url text 1 clear_client_registration_url {} {}}
             dynamic_client_auth_type_cert {dynamic-client-auth-type-cert text 1 clear_dynamic_client_auth_type_cert {} {}}
             dynamic_client_auth_type_none {dynamic-client-auth-type-none text 1 clear_dynamic_client_auth_type_none {} {}}
@@ -1963,22 +2209,31 @@
             dynamic_client_registration {dynamic-client-registration text 1 clear_dynamic_client_registration {} {}}
             dynamic_client_scopes {dynamic-client-scopes parts 1 clear_dynamic_client_scopes ::bigip::model::apm::ProfileOauthDynamicClientScope {}}
             dynamic_client_secret_expires_in {dynamic-client-secret-expires-in integer 1 clear_dynamic_client_secret_expires_in {} {}}
+            generate_jwt_refresh_token {generate-jwt-refresh-token text 1 clear_generate_jwt_refresh_token {} {}}
             iat_client_apps {iat-client-apps parts 1 clear_iat_client_apps ::bigip::model::apm::ProfileOauthIatClientApp {}}
             id_token_claims {id-token-claims parts 1 clear_id_token_claims ::bigip::model::apm::ProfileOauthIdTokenClaim {}}
             id_token_lifetime {id-token-lifetime integer 1 clear_id_token_lifetime {} {}}
+            id_token_primary_key {id-token-primary-key link 1 clear_id_token_primary_key {} {}}
             ignore_expired_cert {ignore-expired-cert text 1 clear_ignore_expired_cert {} {}}
+            issuer {issuer text 1 clear_issuer {} {}}
             jwks_url {jwks-url text 1 clear_jwks_url {} {}}
             jwt_access_token_claims {jwt-access-token-claims parts 1 clear_jwt_access_token_claims ::bigip::model::apm::ProfileOauthJwtAccessTokenClaim {}}
             jwt_access_token_lifetime {jwt-access-token-lifetime integer 1 clear_jwt_access_token_lifetime {} {}}
             jwt_ec_signature_format {jwt-ec-signature-format text 1 clear_jwt_ec_signature_format {} {}}
+            jwt_refresh_token_enc_key {jwt-refresh-token-enc-key text 1 clear_jwt_refresh_token_enc_key {} {}}
             jwt_refresh_token_lifetime {jwt-refresh-token-lifetime integer 1 clear_jwt_refresh_token_lifetime {} {}}
+            jwt_token {jwt-token text 1 clear_jwt_token {} {}}
             jwt_type {jwt-type text 1 clear_jwt_type {} {}}
+            opaque_token {opaque-token text 1 clear_opaque_token {} {}}
             openid_cfg_url {openid-cfg-url text 1 clear_openid_cfg_url {} {}}
             openid_connect {openid-connect text 1 clear_openid_connect {} {}}
+            primary_key {primary-key link 1 clear_primary_key {} {}}
             require_pkce {require-pkce text 1 clear_require_pkce {} {}}
             rotation_keys {rotation-keys parts 1 clear_rotation_keys ::bigip::model::apm::ProfileOauthRotationKey {}}
             subject {subject text 1 clear_subject {} {}}
+            trusted_ca_bundle {trusted-ca-bundle link 1 clear_trusted_ca_bundle {} {}}
             userinfo_claims {userinfo-claims parts 1 clear_userinfo_claims ::bigip::model::apm::ProfileOauthUserinfoClaim {}}
+            userinfo_primary_key {userinfo-primary-key link 1 clear_userinfo_primary_key {} {}}
             userinfo_url {userinfo-url text 1 clear_userinfo_url {} {}}
         }
     }
@@ -2025,17 +2280,17 @@
     ProfileOauthplugin {
         kind apm/profile/oauthplugin access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ProfilePingAccess {
         kind apm/profile/ping-access access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             ping_access_properties {ping-access-properties text 1 clear_ping_access_properties {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            pool {pool link 1 clear_pool {} {}}
             serverssl_profile {serverssl-profile text 1 clear_serverssl_profile {} {}}
             use_https {use-https text 1 clear_use_https {} {}}
         }
@@ -2043,54 +2298,56 @@
     ProfileRemoteDesktop {
         kind apm/profile/remote-desktop access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ProfileVdi {
         kind apm/profile/vdi access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             citrix_storefront_replacement {citrix-storefront-replacement text 1 clear_citrix_storefront_replacement {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
-            msrdp_ntlm_auth_name {msrdp-ntlm-auth-name text 1 clear_msrdp_ntlm_auth_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            msrdp_ntlm_auth_name {msrdp-ntlm-auth-name link 1 clear_msrdp_ntlm_auth_name {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             vmware_view_udp_transport {vmware-view-udp-transport text 1 clear_vmware_view_udp_transport {} {}}
         }
     }
     ProfileVmwareView {
         kind apm/profile/vmware-view access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ProfileWebssh {
-        kind apm/profile/webssh access refer
+        kind apm/profile/webssh access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
         }
     }
     ReportCustomReport {
         kind apm/report/custom-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            constraints {constraints text 1 clear_constraints {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            constraints {constraints list 1 clear_constraints {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ReportCustomReportField {
         kind apm/report/custom-report-field access read
         fields {
             alias {alias text 1 clear_alias {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             field_id {field-id integer 1 clear_field_id {} {}}
             field_position {field-position integer 1 clear_field_position {} {}}
             tm_name {tm-name text 1 clear_tm_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            report_name {report-name text 1 clear_report_name {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            report_name {report-name link 1 clear_report_name {} {}}
             sort_direction {sort-direction text 1 clear_sort_direction {} {}}
             sort_order {sort-order integer 1 clear_sort_order {} {}}
         }
@@ -2098,8 +2355,8 @@
     ReportDefaultReport {
         kind apm/report/default-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             report_name {report-name text 1 clear_report_name {} {}}
             user {user text 1 clear_user {} {}}
         }
@@ -2107,8 +2364,8 @@
     ReportFavoriteReport {
         kind apm/report/favorite-report access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             report_name {report-name text 1 clear_report_name {} {}}
             report_type {report-type text 1 clear_report_type {} {}}
             source {source text 1 clear_source {} {}}
@@ -2118,6 +2375,8 @@
     ResourceAddressSpace {
         kind apm/resource/address-space access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            cfg_uri {cfg-uri text 1 clear_cfg_uri {} {}}
             description {description text 1 clear_description {} {}}
             discovery_interval {discovery-interval integer 1 clear_discovery_interval {} {}}
             dns {dns list 1 clear_dns {} {}}
@@ -2125,6 +2384,7 @@
             ipv6 {ipv6 list 1 clear_ipv6 {} {}}
             last_discovery_time {last-discovery-time text 1 clear_last_discovery_time {} {}}
             max_response_size {max-response-size integer 1 clear_max_response_size {} {}}
+            trusted_ca_bundle {trusted-ca-bundle link 1 clear_trusted_ca_bundle {} {}}
             type {type text 1 clear_type {} {}}
         }
     }
@@ -2132,13 +2392,13 @@
         kind apm/resource/app-tunnel access read
         fields {
             acl_order {acl-order integer 1 clear_acl_order {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             application_launch_warning {application-launch-warning text 1 clear_application_launch_warning {} {}}
             customization_group {customization-group text 1 clear_customization_group {} {}}
             description {description text 1 clear_description {} {}}
             java_tunnel {java-tunnel text 1 clear_java_tunnel {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
             apps {apps structure 1 clear_apps {} {}}
         }
@@ -2151,14 +2411,14 @@
     ResourceClientRateClass {
         kind apm/resource/client-rate-class access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             burst {burst integer 1 clear_burst {} {}}
             ceiling {ceiling integer 1 clear_ceiling {} {}}
             description {description text 1 clear_description {} {}}
             dscp {dscp integer 1 clear_dscp {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             mode {mode text 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             rate {rate integer 1 clear_rate {} {}}
             type {type text 1 clear_type {} {}}
         }
@@ -2166,104 +2426,115 @@
     ResourceClientTrafficClassifier {
         kind apm/resource/client-traffic-classifier access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             entries {entries structure 1 clear_entries {} {}}
         }
     }
     ResourceClientTrafficClassifierEntry {
-        kind apm/resource/client-traffic-classifier/entries access refer
+        kind apm/resource/client-traffic-classifier/entries access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            client_rate_class {client-rate-class link 1 clear_client_rate_class {} {}}
+            dst_ip {dst-ip address 1 clear_dst_ip {} {}}
+            dst_mask {dst-mask integer 1 clear_dst_mask {} {}}
+            dst_port {dst-port integer 1 clear_dst_port {} {}}
+            protocol {protocol integer 1 clear_protocol {} {}}
+            src_ip {src-ip address 1 clear_src_ip {} {}}
+            src_mask {src-mask integer 1 clear_src_mask {} {}}
+            src_port {src-port integer 1 clear_src_port {} {}}
         }
     }
     ResourceIpv6Leasepool {
         kind apm/resource/ipv6-leasepool access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ResourceLeasepool {
         kind apm/resource/leasepool access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ResourceNetworkAccess {
         kind apm/resource/network-access access read
         fields {
             address_space_dhcp_requests_excluded {address-space-dhcp-requests-excluded text 1 clear_address_space_dhcp_requests_excluded {} {}}
-            address_space_exclude_dns_name {address-space-exclude-dns-name text 1 clear_address_space_exclude_dns_name {} {}}
-            address_space_exclude_subnet {address-space-exclude-subnet text 1 clear_address_space_exclude_subnet {} {}}
-            address_space_include_dns_name {address-space-include-dns-name text 1 clear_address_space_include_dns_name {} {}}
-            address_space_include_subnet {address-space-include-subnet text 1 clear_address_space_include_subnet {} {}}
+            address_space_exclude_dns_name {address-space-exclude-dns-name list 1 clear_address_space_exclude_dns_name {} {}}
+            address_space_exclude_subnet {address-space-exclude-subnet list 1 clear_address_space_exclude_subnet {} {}}
+            address_space_include_dns_name {address-space-include-dns-name list 1 clear_address_space_include_dns_name {} {}}
+            address_space_include_subnet {address-space-include-subnet list 1 clear_address_space_include_subnet {} {}}
             address_space_loc_dns_servers_excluded {address-space-loc-dns-servers-excluded text 1 clear_address_space_loc_dns_servers_excluded {} {}}
             address_space_local_subnets_excluded {address-space-local-subnets-excluded text 1 clear_address_space_local_subnets_excluded {} {}}
             address_space_protect {address-space-protect text 1 clear_address_space_protect {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            application_launch {application-launch text 1 clear_application_launch {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            application_launch {application-launch list 1 clear_application_launch {} {}}
             application_launch_warning {application-launch-warning text 1 clear_application_launch_warning {} {}}
             auto_launch {auto-launch text 1 clear_auto_launch {} {}}
             client_interface_speed {client-interface-speed integer 1 clear_client_interface_speed {} {}}
             client_ip_filter_engine {client-ip-filter-engine text 1 clear_client_ip_filter_engine {} {}}
             client_power_management {client-power-management text 1 clear_client_power_management {} {}}
             client_proxy {client-proxy text 1 clear_client_proxy {} {}}
-            client_proxy_address {client-proxy-address text 1 clear_client_proxy_address {} {}}
+            client_proxy_address {client-proxy-address address 1 clear_client_proxy_address {} {}}
             client_proxy_enforce_subnets {client-proxy-enforce-subnets text 1 clear_client_proxy_enforce_subnets {} {}}
-            client_proxy_exclusion_list {client-proxy-exclusion-list text 1 clear_client_proxy_exclusion_list {} {}}
+            client_proxy_exclusion_list {client-proxy-exclusion-list list 1 clear_client_proxy_exclusion_list {} {}}
             client_proxy_ignore_auto_config_error {client-proxy-ignore-auto-config-error text 1 clear_client_proxy_ignore_auto_config_error {} {}}
             client_proxy_local_bypass {client-proxy-local-bypass text 1 clear_client_proxy_local_bypass {} {}}
             client_proxy_port {client-proxy-port integer 1 clear_client_proxy_port {} {}}
             client_proxy_script {client-proxy-script text 1 clear_client_proxy_script {} {}}
             client_proxy_use_http_pac {client-proxy-use-http-pac text 1 clear_client_proxy_use_http_pac {} {}}
             client_proxy_use_local_proxy {client-proxy-use-local-proxy text 1 clear_client_proxy_use_local_proxy {} {}}
-            client_traffic_classifier {client-traffic-classifier text 1 clear_client_traffic_classifier {} {}}
+            client_traffic_classifier {client-traffic-classifier link 1 clear_client_traffic_classifier {} {}}
             client_tray_icon {client-tray-icon text 1 clear_client_tray_icon {} {}}
             compression {compression text 1 clear_compression {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             description {description text 1 clear_description {} {}}
             dns_enforce_search_order {dns-enforce-search-order text 1 clear_dns_enforce_search_order {} {}}
-            dns_primary {dns-primary text 1 clear_dns_primary {} {}}
+            dns_primary {dns-primary address 1 clear_dns_primary {} {}}
             dns_register_connection {dns-register-connection text 1 clear_dns_register_connection {} {}}
-            dns_secondary {dns-secondary text 1 clear_dns_secondary {} {}}
+            dns_secondary {dns-secondary address 1 clear_dns_secondary {} {}}
             dns_suffix {dns-suffix text 1 clear_dns_suffix {} {}}
             dns_use_dns_suffix_for_registration {dns-use-dns-suffix-for-registration text 1 clear_dns_use_dns_suffix_for_registration {} {}}
-            drive_mapping {drive-mapping text 1 clear_drive_mapping {} {}}
+            drive_mapping {drive-mapping list 1 clear_drive_mapping {} {}}
             dtls {dtls text 1 clear_dtls {} {}}
             dtls_port {dtls-port integer 1 clear_dtls_port {} {}}
             execute_logoff_scripts {execute-logoff-scripts text 1 clear_execute_logoff_scripts {} {}}
             idle_timeout_threshold {idle-timeout-threshold integer 1 clear_idle_timeout_threshold {} {}}
             idle_timeout_window {idle-timeout-window integer 1 clear_idle_timeout_window {} {}}
-            ipv6_address_space_exclude_subnet {ipv6-address-space-exclude-subnet text 1 clear_ipv6_address_space_exclude_subnet {} {}}
-            ipv6_address_space_include_subnet {ipv6-address-space-include-subnet text 1 clear_ipv6_address_space_include_subnet {} {}}
-            ipv6_dns_primary {ipv6-dns-primary text 1 clear_ipv6_dns_primary {} {}}
-            ipv6_dns_secondary {ipv6-dns-secondary text 1 clear_ipv6_dns_secondary {} {}}
-            ipv6_leasepool_name {ipv6-leasepool-name text 1 clear_ipv6_leasepool_name {} {}}
-            leasepool_name {leasepool-name text 1 clear_leasepool_name {} {}}
+            ipv6_address_space_exclude_subnet {ipv6-address-space-exclude-subnet list 1 clear_ipv6_address_space_exclude_subnet {} {}}
+            ipv6_address_space_include_subnet {ipv6-address-space-include-subnet list 1 clear_ipv6_address_space_include_subnet {} {}}
+            ipv6_dns_primary {ipv6-dns-primary address 1 clear_ipv6_dns_primary {} {}}
+            ipv6_dns_secondary {ipv6-dns-secondary address 1 clear_ipv6_dns_secondary {} {}}
+            ipv6_leasepool_name {ipv6-leasepool-name link 1 clear_ipv6_leasepool_name {} {}}
+            leasepool_name {leasepool-name link 1 clear_leasepool_name {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             microsoft_network_client {microsoft-network-client text 1 clear_microsoft_network_client {} {}}
             microsoft_network_server {microsoft-network-server text 1 clear_microsoft_network_server {} {}}
             network_tunnel {network-tunnel text 1 clear_network_tunnel {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             preserve_source_port_strict {preserve-source-port-strict text 1 clear_preserve_source_port_strict {} {}}
             provide_client_cert {provide-client-cert text 1 clear_provide_client_cert {} {}}
             proxy_arp {proxy-arp text 1 clear_proxy_arp {} {}}
             snat {snat text 1 clear_snat {} {}}
-            snatpool {snatpool text 1 clear_snatpool {} {}}
+            snatpool {snatpool link 1 clear_snatpool {} {}}
             split_tunneling {split-tunneling text 1 clear_split_tunneling {} {}}
-            static_host {static-host text 1 clear_static_host {} {}}
+            static_host {static-host list 1 clear_static_host {} {}}
             supported_ip_version {supported-ip-version text 1 clear_supported_ip_version {} {}}
             sync_with_active_directory {sync-with-active-directory text 1 clear_sync_with_active_directory {} {}}
             type {type text 1 clear_type {} {}}
-            wins_primary {wins-primary text 1 clear_wins_primary {} {}}
-            wins_secondary {wins-secondary text 1 clear_wins_secondary {} {}}
+            wins_primary {wins-primary address 1 clear_wins_primary {} {}}
+            wins_secondary {wins-secondary address 1 clear_wins_secondary {} {}}
             optimized_app {optimized-app structure 1 clear_optimized_app {} {}}
+            address_space_exclude {address-space-exclude parts 1 clear_address_space_exclude ::bigip::model::apm::ResourceNetworkAccessAddressSpaceExclude {}}
+            address_space_include {address-space-include parts 1 clear_address_space_include ::bigip::model::apm::ResourceNetworkAccessAddressSpaceInclude {}}
         }
     }
     ResourceNetworkAccessAddressSpaceExclude {
@@ -2285,10 +2556,10 @@
         kind apm/resource/portal-access access read
         fields {
             acl_order {acl-order integer 1 clear_acl_order {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             application_uri {application-uri text 1 clear_application_uri {} {}}
             css_patching {css-patching text 1 clear_css_patching {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             description {description text 1 clear_description {} {}}
             flash_patching {flash-patching text 1 clear_flash_patching {} {}}
             host_replace_string {host-replace-string text 1 clear_host_replace_string {} {}}
@@ -2298,7 +2569,7 @@
             javascript_patching {javascript-patching text 1 clear_javascript_patching {} {}}
             link_type {link-type text 1 clear_link_type {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             patching_type {patching-type text 1 clear_patching_type {} {}}
             path_match_case {path-match-case text 1 clear_path_match_case {} {}}
             proxy_host {proxy-host text 1 clear_proxy_host {} {}}
@@ -2307,6 +2578,7 @@
             sandbox_file {sandbox-file text 1 clear_sandbox_file {} {}}
             scheme_patching {scheme-patching text 1 clear_scheme_patching {} {}}
             items {items structure 1 clear_items {} {}}
+            ephemeral_auth {ephemeral-auth text 1 clear_ephemeral_auth {} {}}
         }
     }
     ResourcePortalAccessItem {
@@ -2318,22 +2590,22 @@
         kind apm/resource/remote-desktop/citrix access read
         fields {
             acl_order {acl-order integer 1 clear_acl_order {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auto_launch {auto-launch text 1 clear_auto_launch {} {}}
             auto_logon {auto-logon text 1 clear_auto_logon {} {}}
             broker_auth {broker-auth text 1 clear_broker_auth {} {}}
             custom_parameters {custom-parameters text 1 clear_custom_parameters {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             description {description text 1 clear_description {} {}}
             domain_source {domain-source text 1 clear_domain_source {} {}}
             enable_serverside_ssl {enable-serverside-ssl text 1 clear_enable_serverside_ssl {} {}}
             host {host text 1 clear_host {} {}}
-            ip {ip text 1 clear_ip {} {}}
+            ip {ip address 1 clear_ip {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             log {log text 1 clear_log {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password_source {password-source text 1 clear_password_source {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            pool {pool link 1 clear_pool {} {}}
             port {port integer 1 clear_port {} {}}
             sso_config_name {sso-config-name text 1 clear_sso_config_name {} {}}
             terminal_type {terminal-type text 1 clear_terminal_type {} {}}
@@ -2343,46 +2615,63 @@
     ResourceRemoteDesktopCitrixClientBundle {
         kind apm/resource/remote-desktop/citrix-client-bundle access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             download_url {download-url text 1 clear_download_url {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             sb_windows_package {sb-windows-package text 1 clear_sb_windows_package {} {}}
             windows_download_url {windows-download-url text 1 clear_windows_download_url {} {}}
             windows_min_version {windows-min-version text 1 clear_windows_min_version {} {}}
+            packages {packages text 1 clear_packages {} {}}
+            windows_package {windows-package text 1 clear_windows_package {} {}}
         }
     }
     ResourceRemoteDesktopCitrixClientPackageFile {
-        kind apm/resource/remote-desktop/citrix-client-package-file access refer
+        kind apm/resource/remote-desktop/citrix-client-package-file access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            location_specific {location-specific text 1 clear_location_specific {} {}}
+            original_file_name {original-file-name text 1 clear_original_file_name {} {}}
+            source_path {source-path text 1 clear_source_path {} {}}
         }
     }
     ResourceRemoteDesktopQuest {
-        kind apm/resource/remote-desktop/quest access refer
+        kind apm/resource/remote-desktop/quest access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            auto_logon {auto-logon text 1 clear_auto_logon {} {}}
+            description {description text 1 clear_description {} {}}
+            domain_source {domain-source text 1 clear_domain_source {} {}}
+            enable_serverside_ssl {enable-serverside-ssl text 1 clear_enable_serverside_ssl {} {}}
+            host {host text 1 clear_host {} {}}
+            ip {ip address 1 clear_ip {} {}}
+            location_specific {location-specific text 1 clear_location_specific {} {}}
+            pool {pool link 1 clear_pool {} {}}
+            port {port text 1 clear_port {} {}}
+            username_source {username-source text 1 clear_username_source {} {}}
         }
     }
     ResourceRemoteDesktopRdp {
         kind apm/resource/remote-desktop/rdp access read
         fields {
             acl_order {acl-order integer 1 clear_acl_order {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             application {application text 1 clear_application {} {}}
             auto_logon {auto-logon text 1 clear_auto_logon {} {}}
             color_depth {color-depth text 1 clear_color_depth {} {}}
             custom_parameters {custom-parameters text 1 clear_custom_parameters {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             description {description text 1 clear_description {} {}}
             domain_source {domain-source text 1 clear_domain_source {} {}}
             enable_serverside_ssl {enable-serverside-ssl text 1 clear_enable_serverside_ssl {} {}}
             host {host text 1 clear_host {} {}}
-            ip {ip text 1 clear_ip {} {}}
+            ip {ip address 1 clear_ip {} {}}
             java_client {java-client text 1 clear_java_client {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             log {log text 1 clear_log {} {}}
             native_client {native-client text 1 clear_native_client {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password_source {password-source text 1 clear_password_source {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            pool {pool link 1 clear_pool {} {}}
             port {port integer 1 clear_port {} {}}
             rdp_cache_bitmaps {rdp-cache-bitmaps text 1 clear_rdp_cache_bitmaps {} {}}
             rdp_plugins {rdp-plugins text 1 clear_rdp_plugins {} {}}
@@ -2411,23 +2700,23 @@
         kind apm/resource/remote-desktop/vmware-view access read
         fields {
             acl_order {acl-order integer 1 clear_acl_order {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auto_logon {auto-logon text 1 clear_auto_logon {} {}}
             broker_auth {broker-auth text 1 clear_broker_auth {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             description {description text 1 clear_description {} {}}
             domain_source {domain-source text 1 clear_domain_source {} {}}
             enable_serverside_ssl {enable-serverside-ssl text 1 clear_enable_serverside_ssl {} {}}
             host {host text 1 clear_host {} {}}
-            ip {ip text 1 clear_ip {} {}}
+            ip {ip address 1 clear_ip {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             log {log text 1 clear_log {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password_source {password-source text 1 clear_password_source {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            pool {pool link 1 clear_pool {} {}}
             port {port integer 1 clear_port {} {}}
             sso_config_name {sso-config-name text 1 clear_sso_config_name {} {}}
-            sso_saml_resource {sso-saml-resource text 1 clear_sso_saml_resource {} {}}
+            sso_saml_resource {sso-saml-resource link 1 clear_sso_saml_resource {} {}}
             terminal_type {terminal-type text 1 clear_terminal_type {} {}}
             username_source {username-source text 1 clear_username_source {} {}}
         }
@@ -2439,31 +2728,45 @@
             description {description text 1 clear_description {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             max_size {max-size integer 1 clear_max_size {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             files {files structure 1 clear_files {} {}}
         }
     }
     ResourceSandboxFile {
-        kind apm/resource/sandbox/files access refer
+        kind apm/resource/sandbox/files access read
         fields {
+            content_type {content-type text 1 clear_content_type {} {}}
+            file_type {file-type text 1 clear_file_type {} {}}
+            filename {filename text 1 clear_filename {} {}}
+            folder {folder text 1 clear_folder {} {}}
+            local_path {local-path text 1 clear_local_path {} {}}
         }
     }
     ResourceWebsshResource {
-        kind apm/resource/webssh-resource access refer
+        kind apm/resource/webssh-resource access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
+            description {description text 1 clear_description {} {}}
+            host {host text 1 clear_host {} {}}
+            ip {ip text 1 clear_ip {} {}}
+            location_specific {location-specific text 1 clear_location_specific {} {}}
+            port {port integer 1 clear_port {} {}}
+            pua_auth_name {pua-auth-name text 1 clear_pua_auth_name {} {}}
+            publish_on_webtop {publish-on-webtop text 1 clear_publish_on_webtop {} {}}
         }
     }
     ResourceWebtop {
         kind apm/resource/webtop access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             description {description text 1 clear_description {} {}}
             fallback_section_initial_state {fallback-section-initial-state text 1 clear_fallback_section_initial_state {} {}}
             link_type {link-type text 1 clear_link_type {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             minimize_to_tray {minimize-to-tray text 1 clear_minimize_to_tray {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             portal_access_start_uri {portal-access-start-uri text 1 clear_portal_access_start_uri {} {}}
             sandbox_file {sandbox-file text 1 clear_sandbox_file {} {}}
             show_search {show-search text 1 clear_show_search {} {}}
@@ -2475,41 +2778,42 @@
     ResourceWebtopLink {
         kind apm/resource/webtop-link access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             application_uri {application-uri text 1 clear_application_uri {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             description {description text 1 clear_description {} {}}
             link_type {link-type text 1 clear_link_type {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             sandbox_file {sandbox-file text 1 clear_sandbox_file {} {}}
+            ephemeral_auth {ephemeral-auth text 1 clear_ephemeral_auth {} {}}
         }
     }
     ResourceWebtopSection {
         kind apm/resource/webtop-section access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             description {description text 1 clear_description {} {}}
             display_order {display-order integer 1 clear_display_order {} {}}
             initial_state {initial-state text 1 clear_initial_state {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             sort_resources {sort-resources text 1 clear_sort_resources {} {}}
         }
     }
     RiskClass {
         kind apm/risk-class access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             categories {categories integer 1 clear_categories {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     SamlArtifactResolutionService {
         kind apm/saml/artifact-resolution-service access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             artifact_resolution_service_host {artifact-resolution-service-host text 1 clear_artifact_resolution_service_host {} {}}
             artifact_resolution_service_port {artifact-resolution-service-port integer 1 clear_artifact_resolution_service_port {} {}}
             artifact_send_method {artifact-send-method text 1 clear_artifact_send_method {} {}}
@@ -2518,28 +2822,37 @@
             basic_auth_username {basic-auth-username text 1 clear_basic_auth_username {} {}}
             description {description text 1 clear_description {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            virtual_server_name {virtual-server-name text 1 clear_virtual_server_name {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            virtual_server_name {virtual-server-name link 1 clear_virtual_server_name {} {}}
             want_artifact_resolution_rq_encrypted {want-artifact-resolution-rq-encrypted text 1 clear_want_artifact_resolution_rq_encrypted {} {}}
             want_artifact_resolution_rq_signed {want-artifact-resolution-rq-signed text 1 clear_want_artifact_resolution_rq_signed {} {}}
         }
     }
     SamlAttributeConsumingService {
-        kind apm/saml/attribute-consuming-service access refer
+        kind apm/saml/attribute-consuming-service access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            attributes {attributes parts 1 clear_attributes ::bigip::model::apm::SamlAttributeConsumingServiceAttribute {}}
+            service_description {service-description text 1 clear_service_description {} {}}
+            service_name {service-name text 1 clear_service_name {} {}}
         }
     }
     SamlAttributeConsumingServiceAttribute {
-        kind apm/saml/attribute-consuming-service/attributes access refer
+        kind apm/saml/attribute-consuming-service/attributes access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            attribute_name {attribute-name text 1 clear_attribute_name {} {}}
+            friendly_name {friendly-name text 1 clear_friendly_name {} {}}
+            is_required {is-required text 1 clear_is_required {} {}}
+            name_format {name-format text 1 clear_name_format {} {}}
         }
     }
     SamlAuthContextClassList {
         kind apm/saml/auth-context-class-list access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     Session {
@@ -2550,54 +2863,58 @@
     SsoBasic {
         kind apm/sso/basic access read
         fields {
-            apm_log_config {apm-log-config text 1 clear_apm_log_config {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            apm_log_config {apm-log-config link 1 clear_apm_log_config {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             external_access_management {external-access-management text 1 clear_external_access_management {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             method {method text 1 clear_method {} {}}
-            oam_server {oam-server text 1 clear_oam_server {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            oam_server {oam-server link 1 clear_oam_server {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password_source {password-source text 1 clear_password_source {} {}}
             username_conversion {username-conversion text 1 clear_username_conversion {} {}}
             username_source {username-source text 1 clear_username_source {} {}}
+            ephemeral_auth_auth_config {ephemeral-auth-auth-config text 1 clear_ephemeral_auth_auth_config {} {}}
         }
     }
     SsoFormBased {
         kind apm/sso/form-based access read
         fields {
-            apm_log_config {apm-log-config text 1 clear_apm_log_config {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            apm_log_config {apm-log-config link 1 clear_apm_log_config {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             form_action {form-action text 1 clear_form_action {} {}}
             form_field {form-field text 1 clear_form_field {} {}}
             form_method {form-method text 1 clear_form_method {} {}}
             form_password {form-password text 1 clear_form_password {} {}}
             form_username {form-username text 1 clear_form_username {} {}}
             method {method text 1 clear_method {} {}}
-            oam_server {oam-server text 1 clear_oam_server {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            oam_server {oam-server link 1 clear_oam_server {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             passthru {passthru text 1 clear_passthru {} {}}
             password_source {password-source text 1 clear_password_source {} {}}
             start_uri {start-uri text 1 clear_start_uri {} {}}
             success_match_type {success-match-type text 1 clear_success_match_type {} {}}
             success_match_value {success-match-value text 1 clear_success_match_value {} {}}
             username_source {username-source text 1 clear_username_source {} {}}
+            ephemeral_auth_auth_config {ephemeral-auth-auth-config text 1 clear_ephemeral_auth_auth_config {} {}}
+            external_access_management {external-access-management text 1 clear_external_access_management {} {}}
         }
     }
     SsoFormBasedv2 {
         kind apm/sso/form-basedv2 access read
         fields {
-            apm_log_config {apm-log-config text 1 clear_apm_log_config {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            apm_log_config {apm-log-config link 1 clear_apm_log_config {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             log_level {log-level text 1 clear_log_level {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             passthrough_mode {passthrough-mode text 1 clear_passthrough_mode {} {}}
             forms {forms structure 1 clear_forms {} {}}
         }
     }
     SsoFormBasedv2Form {
-        kind apm/sso/form-basedv2/forms access refer
+        kind apm/sso/form-basedv2/forms access read
         fields {
+            request_value {request-value text 1 clear_request_value {} {}}
         }
     }
     SsoKerberos {
@@ -2605,32 +2922,33 @@
         fields {
             account_name {account-name text 1 clear_account_name {} {}}
             account_password {account-password text 1 clear_account_password {} {}}
-            apm_log_config {apm-log-config text 1 clear_apm_log_config {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            apm_log_config {apm-log-config link 1 clear_apm_log_config {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             kdc {kdc text 1 clear_kdc {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             method {method text 1 clear_method {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             realm {realm text 1 clear_realm {} {}}
             send_authorization {send-authorization text 1 clear_send_authorization {} {}}
             spn_pattern {spn-pattern text 1 clear_spn_pattern {} {}}
             ticket_lifetime {ticket-lifetime integer 1 clear_ticket_lifetime {} {}}
             user_realm_source {user-realm-source text 1 clear_user_realm_source {} {}}
             username_source {username-source text 1 clear_username_source {} {}}
+            upn_support {upn-support text 1 clear_upn_support {} {}}
         }
     }
     SsoNtlmv1 {
         kind apm/sso/ntlmv1 access read
         fields {
-            apm_log_config {apm-log-config text 1 clear_apm_log_config {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            apm_log_config {apm-log-config link 1 clear_apm_log_config {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             domain_source {domain-source text 1 clear_domain_source {} {}}
             external_access_management {external-access-management text 1 clear_external_access_management {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             method {method text 1 clear_method {} {}}
             ntlm_domain {ntlm-domain text 1 clear_ntlm_domain {} {}}
-            oam_server {oam-server text 1 clear_oam_server {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            oam_server {oam-server link 1 clear_oam_server {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password_source {password-source text 1 clear_password_source {} {}}
             username_conversion {username-conversion text 1 clear_username_conversion {} {}}
             username_source {username-source text 1 clear_username_source {} {}}
@@ -2639,15 +2957,15 @@
     SsoNtlmv2 {
         kind apm/sso/ntlmv2 access read
         fields {
-            apm_log_config {apm-log-config text 1 clear_apm_log_config {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            apm_log_config {apm-log-config link 1 clear_apm_log_config {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             domain_source {domain-source text 1 clear_domain_source {} {}}
             external_access_management {external-access-management text 1 clear_external_access_management {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             method {method text 1 clear_method {} {}}
             ntlm_domain {ntlm-domain text 1 clear_ntlm_domain {} {}}
-            oam_server {oam-server text 1 clear_oam_server {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            oam_server {oam-server link 1 clear_oam_server {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password_source {password-source text 1 clear_password_source {} {}}
             username_conversion {username-conversion text 1 clear_username_conversion {} {}}
             username_source {username-source text 1 clear_username_source {} {}}
@@ -2656,11 +2974,28 @@
     SsoOauthBearer {
         kind apm/sso/oauth-bearer access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             method {method text 1 clear_method {} {}}
-            oauth_server {oauth-server text 1 clear_oauth_server {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            oauth_server {oauth-server link 1 clear_oauth_server {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            apm_log_config {apm-log-config text 1 clear_apm_log_config {} {}}
+            audience {audience list 1 clear_audience {} {}}
+            enable_token_cache {enable-token-cache text 1 clear_enable_token_cache {} {}}
+            ignore_expired_cert {ignore-expired-cert text 1 clear_ignore_expired_cert {} {}}
+            issuer {issuer text 1 clear_issuer {} {}}
+            jwt_access_token_lifetime {jwt-access-token-lifetime integer 1 clear_jwt_access_token_lifetime {} {}}
+            jwt_provider_list {jwt-provider-list text 1 clear_jwt_provider_list {} {}}
+            jwt_type {jwt-type text 1 clear_jwt_type {} {}}
+            scope {scope text 1 clear_scope {} {}}
+            send_token_always {send-token-always text 1 clear_send_token_always {} {}}
+            send_token_on_400 {send-token-on-400 text 1 clear_send_token_on_400 {} {}}
+            send_token_on_401 {send-token-on-401 text 1 clear_send_token_on_401 {} {}}
+            send_token_on_403 {send-token-on-403 text 1 clear_send_token_on_403 {} {}}
+            signing_key {signing-key text 1 clear_signing_key {} {}}
+            subject {subject text 1 clear_subject {} {}}
+            token_source {token-source text 1 clear_token_source {} {}}
+            token_validation_mode {token-validation-mode text 1 clear_token_validation_mode {} {}}
         }
     }
     SsoOauthBearerJwtAccessTokenClaim {
@@ -2671,62 +3006,74 @@
     SsoSaml {
         kind apm/sso/saml access read
         fields {
-            apm_log_config {apm-log-config text 1 clear_apm_log_config {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            artifact_resolution_service_name {artifact-resolution-service-name text 1 clear_artifact_resolution_service_name {} {}}
+            apm_log_config {apm-log-config link 1 clear_apm_log_config {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            artifact_resolution_service_name {artifact-resolution-service-name link 1 clear_artifact_resolution_service_name {} {}}
             assertion_validity {assertion-validity integer 1 clear_assertion_validity {} {}}
-            attributes {attributes text 1 clear_attributes {} {}}
-            auth_context_class_list {auth-context-class-list text 1 clear_auth_context_class_list {} {}}
+            attributes {attributes list 1 clear_attributes {} {}}
+            auth_context_class_list {auth-context-class-list link 1 clear_auth_context_class_list {} {}}
             auth_context_method {auth-context-method text 1 clear_auth_context_method {} {}}
             description {description text 1 clear_description {} {}}
             encrypt_subject {encrypt-subject text 1 clear_encrypt_subject {} {}}
             encryption_type_subject {encryption-type-subject text 1 clear_encryption_type_subject {} {}}
             entity_id {entity-id text 1 clear_entity_id {} {}}
             export_metadata {export-metadata text 1 clear_export_metadata {} {}}
-            idp_certificate {idp-certificate text 1 clear_idp_certificate {} {}}
+            idp_certificate {idp-certificate link 1 clear_idp_certificate {} {}}
             idp_host {idp-host text 1 clear_idp_host {} {}}
             idp_scheme {idp-scheme text 1 clear_idp_scheme {} {}}
-            idp_signkey {idp-signkey text 1 clear_idp_signkey {} {}}
+            idp_signkey {idp-signkey link 1 clear_idp_signkey {} {}}
             key_transport_algorithm {key-transport-algorithm text 1 clear_key_transport_algorithm {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
             log_level {log-level text 1 clear_log_level {} {}}
-            metadata_cert {metadata-cert text 1 clear_metadata_cert {} {}}
+            metadata_cert {metadata-cert link 1 clear_metadata_cert {} {}}
             metadata_file {metadata-file text 1 clear_metadata_file {} {}}
-            metadata_signkey {metadata-signkey text 1 clear_metadata_signkey {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            saml_profiles {saml-profiles text 1 clear_saml_profiles {} {}}
+            metadata_signkey {metadata-signkey link 1 clear_metadata_signkey {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            saml_profiles {saml-profiles list 1 clear_saml_profiles {} {}}
             sso_service_binding {sso-service-binding text 1 clear_sso_service_binding {} {}}
             subject_type {subject-type text 1 clear_subject_type {} {}}
             subject_value {subject-value text 1 clear_subject_value {} {}}
             sp_connectors {sp-connectors links 1 clear_sp_connectors {} {}}
+            idp_certificate_session_var {idp-certificate-session-var text 1 clear_idp_certificate_session_var {} {}}
+            idp_signkey_session_var {idp-signkey-session-var text 1 clear_idp_signkey_session_var {} {}}
+            name_qualifier {name-qualifier text 1 clear_name_qualifier {} {}}
         }
     }
     SsoSamlResource {
         kind apm/sso/saml-resource access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            customization_group {customization-group text 1 clear_customization_group {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            customization_group {customization-group link 1 clear_customization_group {} {}}
             description {description text 1 clear_description {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             publish_on_webtop {publish-on-webtop text 1 clear_publish_on_webtop {} {}}
-            sso_config_saml {sso-config-saml text 1 clear_sso_config_saml {} {}}
+            sso_config_saml {sso-config-saml link 1 clear_sso_config_saml {} {}}
         }
     }
     SsoSamlSpAutomation {
-        kind apm/sso/saml-sp-automation access refer
+        kind apm/sso/saml-sp-automation access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            dns_resolver_name {dns-resolver-name link 1 clear_dns_resolver_name {} {}}
+            frequency {frequency integer 1 clear_frequency {} {}}
+            metadata_urls {metadata-urls parts 1 clear_metadata_urls ::bigip::model::apm::SsoSamlSpAutomationMetadataUrl {}}
+            serverssl_profile_name {serverssl-profile-name link 1 clear_serverssl_profile_name {} {}}
+            sp_obj_name_tag {sp-obj-name-tag text 1 clear_sp_obj_name_tag {} {}}
+            sso_config_saml {sso-config-saml link 1 clear_sso_config_saml {} {}}
         }
     }
     SsoSamlSpAutomationMetadataUrl {
-        kind apm/sso/saml-sp-automation/metadata-urls access refer
+        kind apm/sso/saml-sp-automation/metadata-urls access read
         fields {
+            url_value {url-value text 1 clear_url_value {} {}}
         }
     }
     SsoSamlSpConnector {
         kind apm/sso/saml-sp-connector access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             artifact_resolution_service_addr {artifact-resolution-service-addr text 1 clear_artifact_resolution_service_addr {} {}}
             artifact_resolution_service_port {artifact-resolution-service-port integer 1 clear_artifact_resolution_service_port {} {}}
             artifact_resolution_service_url {artifact-resolution-service-url text 1 clear_artifact_resolution_service_url {} {}}
@@ -2742,8 +3089,8 @@
             import_metadata {import-metadata text 1 clear_import_metadata {} {}}
             is_authn_request_signed {is-authn-request-signed text 1 clear_is_authn_request_signed {} {}}
             location_specific {location-specific text 1 clear_location_specific {} {}}
-            metadata_cert {metadata-cert text 1 clear_metadata_cert {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            metadata_cert {metadata-cert link 1 clear_metadata_cert {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             relay_state {relay-state text 1 clear_relay_state {} {}}
             serverssl_profile_name {serverssl-profile-name text 1 clear_serverssl_profile_name {} {}}
             sign_artifact_resolution_rq {sign-artifact-resolution-rq text 1 clear_sign_artifact_resolution_rq {} {}}
@@ -2751,32 +3098,35 @@
             single_logout_binding {single-logout-binding text 1 clear_single_logout_binding {} {}}
             single_logout_response_uri {single-logout-response-uri text 1 clear_single_logout_response_uri {} {}}
             single_logout_uri {single-logout-uri text 1 clear_single_logout_uri {} {}}
-            sp_certificate {sp-certificate text 1 clear_sp_certificate {} {}}
+            sp_certificate {sp-certificate link 1 clear_sp_certificate {} {}}
             sp_encryption_certificate {sp-encryption-certificate text 1 clear_sp_encryption_certificate {} {}}
             want_assertion_encrypted {want-assertion-encrypted text 1 clear_want_assertion_encrypted {} {}}
             want_assertion_signed {want-assertion-signed text 1 clear_want_assertion_signed {} {}}
             want_response_signed {want-response-signed text 1 clear_want_response_signed {} {}}
+            automation_object {automation-object text 1 clear_automation_object {} {}}
+            multi_domain_location {multi-domain-location text 1 clear_multi_domain_location {} {}}
             single_logout_uri_path {single-logout-uri-path text 1 clear_single_logout_uri_path {} {}}
             sp_location {sp-location text 1 clear_sp_location {} {}}
+            sp_name_qualifier {sp-name-qualifier text 1 clear_sp_name_qualifier {} {}}
         }
     }
     SwgContentType {
         kind apm/swg-content-type access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     SwgScheme {
         kind apm/swg-scheme access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             content_scanning {content-scanning text 1 clear_content_scanning {} {}}
             content_scanning_max_buffer_size {content-scanning-max-buffer-size integer 1 clear_content_scanning_max_buffer_size {} {}}
             content_scanning_max_buffer_time {content-scanning-max-buffer-time integer 1 clear_content_scanning_max_buffer_time {} {}}
             description {description text 1 clear_description {} {}}
             excluded_content_types {excluded-content-types text 1 clear_excluded_content_types {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             safe_search {safe-search text 1 clear_safe_search {} {}}
             swg_service_failure_action {swg-service-failure-action text 1 clear_swg_service_failure_action {} {}}
         }
@@ -2784,15 +3134,15 @@
     UrlFilter {
         kind apm/url-filter access read
         fields {
-            allowed_categories {allowed-categories text 1 clear_allowed_categories {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            blocked_categories {blocked-categories text 1 clear_blocked_categories {} {}}
-            confirmed_categories {confirmed-categories text 1 clear_confirmed_categories {} {}}
+            allowed_categories {allowed-categories list 1 clear_allowed_categories {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            blocked_categories {blocked-categories list 1 clear_blocked_categories {} {}}
+            confirmed_categories {confirmed-categories list 1 clear_confirmed_categories {} {}}
             description {description text 1 clear_description {} {}}
             int_allowed_cats {int-allowed-cats integer 1 clear_int_allowed_cats {} {}}
             int_blocked_cats {int-blocked-cats integer 1 clear_int_blocked_cats {} {}}
             int_confirmed_cats {int-confirmed-cats integer 1 clear_int_confirmed_cats {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             url_filter_type {url-filter-type text 1 clear_url_filter_type {} {}}
         }
     }

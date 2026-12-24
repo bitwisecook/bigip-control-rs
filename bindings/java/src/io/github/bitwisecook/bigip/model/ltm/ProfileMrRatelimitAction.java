@@ -8,13 +8,17 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * ltm/profile/mr-ratelimit-action.
  *
- * <p>Kind <code>ltm/profile/mr-ratelimit-action</code>. Access: refer.
+ * <p>Kind <code>ltm/profile/mr-ratelimit-action</code>. Access: read.
  */
 public final class ProfileMrRatelimitAction extends TypedObject
         implements Named<ProfileMrRatelimitAction> {
@@ -22,7 +26,7 @@ public final class ProfileMrRatelimitAction extends TypedObject
     public static final String KIND = "ltm/profile/mr-ratelimit-action";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +37,230 @@ public final class ProfileMrRatelimitAction extends TypedObject
      */
     public ProfileMrRatelimitAction(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileMrRatelimitAction> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileMrRatelimitAction>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileMrRatelimitAction.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * priority-1.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Priority1> priority1() {
+        return readWord("priority-1", Priority1.values());
+    }
+
+    /**
+     * priority-2.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Priority2> priority2() {
+        return readWord("priority-2", Priority2.values());
+    }
+
+    /**
+     * priority-3.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Priority3> priority3() {
+        return readWord("priority-3", Priority3.values());
+    }
+
+    /**
+     * priority-4.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Priority4> priority4() {
+        return readWord("priority-4", Priority4.values());
+    }
+
+    /** The words of <code>priority-1</code>. */
+    public enum Priority1 implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>delay-25</code>. */
+        DELAY_25("delay-25"),
+        /** <code>delay-50</code>. */
+        DELAY_50("delay-50"),
+        /** <code>delay-100</code>. */
+        DELAY_100("delay-100"),
+        /** <code>return-25</code>. */
+        RETURN_25("return-25"),
+        /** <code>return-50</code>. */
+        RETURN_50("return-50"),
+        /** <code>return-100</code>. */
+        RETURN_100("return-100"),
+        /** <code>drop-25</code>. */
+        DROP_25("drop-25"),
+        /** <code>drop-50</code>. */
+        DROP_50("drop-50"),
+        /** <code>drop-100</code>. */
+        DROP_100("drop-100"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Priority1(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>priority-2</code>. */
+    public enum Priority2 implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>delay-25</code>. */
+        DELAY_25("delay-25"),
+        /** <code>delay-50</code>. */
+        DELAY_50("delay-50"),
+        /** <code>delay-100</code>. */
+        DELAY_100("delay-100"),
+        /** <code>return-25</code>. */
+        RETURN_25("return-25"),
+        /** <code>return-50</code>. */
+        RETURN_50("return-50"),
+        /** <code>return-100</code>. */
+        RETURN_100("return-100"),
+        /** <code>drop-25</code>. */
+        DROP_25("drop-25"),
+        /** <code>drop-50</code>. */
+        DROP_50("drop-50"),
+        /** <code>drop-100</code>. */
+        DROP_100("drop-100"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Priority2(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>priority-3</code>. */
+    public enum Priority3 implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>delay-25</code>. */
+        DELAY_25("delay-25"),
+        /** <code>delay-50</code>. */
+        DELAY_50("delay-50"),
+        /** <code>delay-100</code>. */
+        DELAY_100("delay-100"),
+        /** <code>return-25</code>. */
+        RETURN_25("return-25"),
+        /** <code>return-50</code>. */
+        RETURN_50("return-50"),
+        /** <code>return-100</code>. */
+        RETURN_100("return-100"),
+        /** <code>drop-25</code>. */
+        DROP_25("drop-25"),
+        /** <code>drop-50</code>. */
+        DROP_50("drop-50"),
+        /** <code>drop-100</code>. */
+        DROP_100("drop-100"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Priority3(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>priority-4</code>. */
+    public enum Priority4 implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>delay-25</code>. */
+        DELAY_25("delay-25"),
+        /** <code>delay-50</code>. */
+        DELAY_50("delay-50"),
+        /** <code>delay-100</code>. */
+        DELAY_100("delay-100"),
+        /** <code>return-25</code>. */
+        RETURN_25("return-25"),
+        /** <code>return-50</code>. */
+        RETURN_50("return-50"),
+        /** <code>return-100</code>. */
+        RETURN_100("return-100"),
+        /** <code>drop-25</code>. */
+        DROP_25("drop-25"),
+        /** <code>drop-50</code>. */
+        DROP_50("drop-50"),
+        /** <code>drop-100</code>. */
+        DROP_100("drop-100"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Priority4(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

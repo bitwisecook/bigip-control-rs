@@ -15,7 +15,7 @@
     AdminPartitions {
         kind cli/admin-partitions access read
         fields {
-            update_partition {update-partition text 1 clear_update_partition {} {}}
+            update_partition {update-partition link 1 clear_update_partition {} {}}
         }
     }
     AliasPrivate {
@@ -23,8 +23,10 @@
         fields {
             tm_command {tm-command text 1 clear_tm_command {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             user {user text 1 clear_user {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            command {command text 1 clear_command {} {}}
         }
     }
     AliasShared {
@@ -32,7 +34,9 @@
         fields {
             tm_command {tm-command text 1 clear_tm_command {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            command {command text 1 clear_command {} {}}
         }
     }
     GlobalSettings {
@@ -40,7 +44,7 @@
         fields {
             audit {audit text 1 clear_audit {} {}}
             description {description text 1 clear_description {} {}}
-            idle_timeout {idle-timeout text 1 clear_idle_timeout {} {}}
+            idle_timeout {idle-timeout integer 1 clear_idle_timeout {} {}}
             scf_backup_number {scf-backup-number integer 1 clear_scf_backup_number {} {}}
             service {service text 1 clear_service {} {}}
         }
@@ -53,7 +57,7 @@
     Preference {
         kind cli/preference access read
         fields {
-            alias_path {alias-path text 1 clear_alias_path {} {}}
+            alias_path {alias-path links 1 clear_alias_path {} {}}
             confirm_edit {confirm-edit text 1 clear_confirm_edit {} {}}
             display_threshold {display-threshold integer 1 clear_display_threshold {} {}}
             editor {editor text 1 clear_editor {} {}}
@@ -63,17 +67,18 @@
             keymap {keymap text 1 clear_keymap {} {}}
             list_all_properties {list-all-properties text 1 clear_list_all_properties {} {}}
             pager {pager text 1 clear_pager {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             prompt {prompt list 1 clear_prompt {} {}}
             show_aliases {show-aliases text 1 clear_show_aliases {} {}}
             show_imported_versions {show-imported-versions text 1 clear_show_imported_versions {} {}}
             stat_units {stat-units text 1 clear_stat_units {} {}}
-            suppress_warnings {suppress-warnings text 1 clear_suppress_warnings {} {}}
+            suppress_warnings {suppress-warnings list 1 clear_suppress_warnings {} {}}
             table_indent_width {table-indent-width integer 1 clear_table_indent_width {} {}}
             tcl_syntax_highlighting {tcl-syntax-highlighting text 1 clear_tcl_syntax_highlighting {} {}}
             user {user text 1 clear_user {} {}}
             video {video text 1 clear_video {} {}}
             warn {warn text 1 clear_warn {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     Script {
@@ -84,14 +89,14 @@
             ignore_verification {ignore-verification text 1 clear_ignore_verification {} {}}
             total_signing_status {total-signing-status text 0 clear_total_signing_status {} {}}
             verification_status {verification-status text 0 clear_verification_status {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            proc {proc text 1 clear_proc {} {}}
-            public_cert {public-cert text 1 clear_public_cert {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             script_checksum {script-checksum text 1 clear_script_checksum {} {}}
             script_signature {script-signature text 1 clear_script_signature {} {}}
+            signing_key {signing-key link 0 clear_signing_key {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            proc {proc text 1 clear_proc {} {}}
+            public_cert {public-cert text 1 clear_public_cert {} {}}
             signing_action {signing-action text 1 clear_signing_action {} {}}
-            signing_key {signing-key link 1 clear_signing_key {} {}}
         }
     }
     TransactionObject {

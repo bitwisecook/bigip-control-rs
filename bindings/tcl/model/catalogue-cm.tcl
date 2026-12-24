@@ -31,7 +31,7 @@
     Cert {
         kind cm/cert access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             certificate_key_size {certificate-key-size integer 1 clear_certificate_key_size {} {}}
             certificate_text {certificate-text text 1 clear_certificate_text {} {}}
@@ -48,7 +48,7 @@
             key_type {key-type text 1 clear_key_type {} {}}
             last_update_time {last-update-time text 1 clear_last_update_time {} {}}
             mode {mode integer 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             revision {revision integer 1 clear_revision {} {}}
             serial_number {serial-number text 1 clear_serial_number {} {}}
             size {size integer 1 clear_size {} {}}
@@ -69,14 +69,14 @@
         kind cm/device access read
         fields {
             active_modules {active-modules list 1 clear_active_modules {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             base_mac {base-mac text 1 clear_base_mac {} {}}
             build {build text 1 clear_build {} {}}
             cert {cert link 1 clear_cert {} {}}
             chassis_id {chassis-id text 1 clear_chassis_id {} {}}
             chassis_type {chassis-type text 1 clear_chassis_type {} {}}
             comment {comment text 1 clear_comment {} {}}
-            configsync_ip {configsync-ip text 1 clear_configsync_ip {} {}}
+            configsync_ip {configsync-ip address 1 clear_configsync_ip {} {}}
             contact {contact text 1 clear_contact {} {}}
             description {description text 1 clear_description {} {}}
             edition {edition text 1 clear_edition {} {}}
@@ -86,15 +86,15 @@
             inactive_modules {inactive-modules text 1 clear_inactive_modules {} {}}
             key_value {key link 1 clear_key {} {}}
             location {location text 1 clear_location {} {}}
-            management_ip {management-ip text 1 clear_management_ip {} {}}
+            management_ip {management-ip address 1 clear_management_ip {} {}}
             marketing_name {marketing-name text 1 clear_marketing_name {} {}}
-            mirror_ip {mirror-ip text 1 clear_mirror_ip {} {}}
-            mirror_secondary_ip {mirror-secondary-ip text 1 clear_mirror_secondary_ip {} {}}
+            mirror_ip {mirror-ip address 1 clear_mirror_ip {} {}}
+            mirror_secondary_ip {mirror-secondary-ip address 1 clear_mirror_secondary_ip {} {}}
             multicast_interface {multicast-interface text 1 clear_multicast_interface {} {}}
-            multicast_ip {multicast-ip text 1 clear_multicast_ip {} {}}
+            multicast_ip {multicast-ip address 1 clear_multicast_ip {} {}}
             multicast_port {multicast-port integer 1 clear_multicast_port {} {}}
             optional_modules {optional-modules list 1 clear_optional_modules {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             platform_id {platform-id text 1 clear_platform_id {} {}}
             product {product text 1 clear_product {} {}}
             self_device {self-device text 1 clear_self_device {} {}}
@@ -109,7 +109,7 @@
     DeviceGroup {
         kind cm/device-group access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             asm_sync {asm-sync text 1 clear_asm_sync {} {}}
             auto_sync {auto-sync text 1 clear_auto_sync {} {}}
             description {description text 1 clear_description {} {}}
@@ -117,7 +117,7 @@
             hidden {hidden text 1 clear_hidden {} {}}
             incremental_config_sync_size_max {incremental-config-sync-size-max integer 1 clear_incremental_config_sync_size_max {} {}}
             network_failover {network-failover text 1 clear_network_failover {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             save_on_auto_sync {save-on-auto-sync text 1 clear_save_on_auto_sync {} {}}
             type {type text 1 clear_type {} {}}
             devices {devices structure 1 clear_devices {} {}}
@@ -137,7 +137,7 @@
     KeyObject {
         kind cm/key access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             certificate_text {certificate-text text 1 clear_certificate_text {} {}}
             checksum {checksum text 1 clear_checksum {} {}}
@@ -148,7 +148,7 @@
             key_type {key-type text 1 clear_key_type {} {}}
             last_update_time {last-update-time text 1 clear_last_update_time {} {}}
             mode {mode integer 1 clear_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             revision {revision integer 1 clear_revision {} {}}
             security_type {security-type text 1 clear_security_type {} {}}
             size {size integer 1 clear_size {} {}}
@@ -183,17 +183,17 @@
     TrafficGroup {
         kind cm/traffic-group access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             auto_failback_enabled {auto-failback-enabled text 1 clear_auto_failback_enabled {} {}}
             auto_failback_time {auto-failback-time integer 1 clear_auto_failback_time {} {}}
             default_device {default-device text 1 clear_default_device {} {}}
             description {description text 1 clear_description {} {}}
             failover_method {failover-method text 1 clear_failover_method {} {}}
-            ha_group {ha-group text 1 clear_ha_group {} {}}
+            ha_group {ha-group link 1 clear_ha_group {} {}}
             ha_load_factor {ha-load-factor integer 1 clear_ha_load_factor {} {}}
             is_floating {is-floating text 1 clear_is_floating {} {}}
             mac {mac text 1 clear_mac {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             unit_id {unit-id integer 1 clear_unit_id {} {}}
             ha_order {ha-order links 1 clear_ha_order {} {}}
         }
@@ -201,17 +201,17 @@
     TrustDomain {
         kind cm/trust-domain access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             ca_cert {ca-cert link 1 clear_ca_cert {} {}}
             ca_cert_bundle {ca-cert-bundle link 1 clear_ca_cert_bundle {} {}}
-            ca_devices {ca-devices text 1 clear_ca_devices {} {}}
+            ca_devices {ca-devices links 1 clear_ca_devices {} {}}
             ca_key {ca-key link 1 clear_ca_key {} {}}
             devices {devices text 1 clear_devices {} {}}
             guid {guid text 1 clear_guid {} {}}
             md5_fingerprint {md5-fingerprint text 1 clear_md5_fingerprint {} {}}
             tm_name {tm-name text 1 clear_tm_name {} {}}
-            non_ca_devices {non-ca-devices text 1 clear_non_ca_devices {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            non_ca_devices {non-ca-devices links 1 clear_non_ca_devices {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             remove_device {remove-device text 1 clear_remove_device {} {}}
             serial {serial text 1 clear_serial {} {}}
@@ -220,6 +220,7 @@
             status {status text 1 clear_status {} {}}
             trust_group {trust-group link 1 clear_trust_group {} {}}
             username {username text 1 clear_username {} {}}
+            delete {delete list 1 clear_delete {} {}}
         }
     }
     WatchDevicegroupDevice {

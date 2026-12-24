@@ -8,10 +8,13 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/persistence/universal.
@@ -39,23 +42,47 @@ public final class PersistenceUniversal extends TypedObject implements Named<Per
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<PersistenceUniversal> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PersistenceUniversal>> defaultsFromLink() {
+        return readLink("defaults-from", PersistenceUniversal.class);
     }
 
     /**
@@ -76,8 +103,8 @@ public final class PersistenceUniversal extends TypedObject implements Named<Per
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> matchAcrossPools() {
-        return readText("match-across-pools");
+    public Optional<Boolean> matchAcrossPools() {
+        return readFlag("match-across-pools");
     }
 
     /**
@@ -87,8 +114,8 @@ public final class PersistenceUniversal extends TypedObject implements Named<Per
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> matchAcrossServices() {
-        return readText("match-across-services");
+    public Optional<Boolean> matchAcrossServices() {
+        return readFlag("match-across-services");
     }
 
     /**
@@ -98,8 +125,8 @@ public final class PersistenceUniversal extends TypedObject implements Named<Per
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> matchAcrossVirtuals() {
-        return readText("match-across-virtuals");
+    public Optional<Boolean> matchAcrossVirtuals() {
+        return readFlag("match-across-virtuals");
     }
 
     /**
@@ -109,8 +136,8 @@ public final class PersistenceUniversal extends TypedObject implements Named<Per
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mirror() {
-        return readText("mirror");
+    public Optional<Boolean> mirror() {
+        return readFlag("mirror");
     }
 
     /**
@@ -131,30 +158,52 @@ public final class PersistenceUniversal extends TypedObject implements Named<Per
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> overrideConnectionLimit() {
-        return readText("override-connection-limit");
+    public Optional<Boolean> overrideConnectionLimit() {
+        return readFlag("override-connection-limit");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * rule.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rule() {
-        return readText("rule");
+    public Optional<Rule> rule() {
+        return ruleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #rule}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Rule>> ruleLink() {
+        return readLink("rule", Rule.class);
     }
 
     /**
@@ -164,7 +213,43 @@ public final class PersistenceUniversal extends TypedObject implements Named<Per
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> timeout() {
-        return readText("timeout");
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
+
+    /**
+     * method.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Method> method() {
+        return readWord("method", Method.values());
+    }
+
+    /** The words of <code>method</code>. */
+    public enum Method implements Word {
+        /** <code>hash</code>. */
+        HASH("hash"),
+        /** <code>insert</code>. */
+        INSERT("insert"),
+        /** <code>passive</code>. */
+        PASSIVE("passive"),
+        /** <code>rewrite</code>. */
+        REWRITE("rewrite"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Method(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

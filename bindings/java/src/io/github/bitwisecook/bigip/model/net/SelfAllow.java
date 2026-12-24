@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +46,25 @@ public final class SelfAllow extends TypedObject implements Named<SelfAllow> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> defaults() {
-        return readList("defaults", text -> text);
+    public Optional<List<ValueOrText<Defaults>>> defaults() {
+        return readList("defaults", text -> openWord(text, Defaults.values()));
+    }
+
+    /** The words of <code>defaults</code>. */
+    public enum Defaults implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        ;
+
+        private final String text;
+
+        Defaults(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }
