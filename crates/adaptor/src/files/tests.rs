@@ -31,6 +31,8 @@ struct Disk {
     corrupt: std::sync::atomic::AtomicBool,
     /// Overrides the initial size to simulate a file changing before the read.
     stat_size: Mutex<Option<usize>>,
+    /// The target of each link. The shell follows it, but for `rm` and a `stat` without `-L`.
+    links: Mutex<BTreeMap<String, String>>,
     /// The tmsh input that the device got.
     inputs: Mutex<Vec<(String, bool)>>,
     /// The part of a file for one shell command, if not the default.
@@ -189,7 +191,7 @@ impl Disk {
 
     fn shell_reply(&self, request: &ShellRequest) -> Result<ShellReply, Problem> {
         let command = request.command.as_str();
-        let path = quoted(command).to_owned();
+        let mut path = quoted(command).to_owned();
         if let Some(list) = command.strip_prefix("tmsh -q -c '") {
             let reply = self.db_text(list.trim_end_matches('\''));
             return Ok(ShellReply {
@@ -197,6 +199,14 @@ impl Disk {
                 stderr: reply.stderr.into(),
                 exit: reply.exit,
             });
+        }
+        if let Some(target) = self.links.lock().unwrap().get(&path)
+            && !command.starts_with("rm ")
+        {
+            if command.starts_with("stat -c ") {
+                return ok(&format!("{}\n", target.len()));
+            }
+            path.clone_from(target);
         }
         let mut files = self.files.lock().unwrap();
         let digest = |bytes: &[u8]| hex::encode(<Sha256 as sha2::Digest>::digest(bytes));
@@ -210,7 +220,7 @@ impl Disk {
             }
             files.entry(path).or_default().extend_from_slice(&part);
             ok("")
-        } else if command.starts_with("stat -c %s -- ") {
+        } else if command.starts_with("stat -L -c %s -- ") {
             match files.get(&path) {
                 Some(file) if command.contains("sha256sum") => {
                     ok(&format!("{}\n{}  {path}\n", file.len(), digest(file)))
@@ -1268,8 +1278,19 @@ fn only_a_device_shell_gives_the_descriptions_of_the_variables() {
     });
     let text =
         "# Rule\n\n#\n#  One of the lab.\n#\n[Lab.One]\nrealm=Common\n\n[Lab.Two]\ntype=string\n";
-    let path = "/defaults/BigDB.dat".to_owned();
-    disk.files.lock().unwrap().insert(path, text.into());
+    // The device has a link there, which is shorter than the file.
+    let (link, target) = (
+        "/defaults/BigDB.dat",
+        "/usr/share/defaults/BigDB.dat.virtual",
+    );
+    disk.links
+        .lock()
+        .unwrap()
+        .insert(link.into(), target.into());
+    disk.files
+        .lock()
+        .unwrap()
+        .insert(target.into(), text.into());
     let call = Call::default();
 
     let found = every_carrier(&disk, &admin_tmsh())
@@ -1284,4 +1305,36 @@ fn only_a_device_shell_gives_the_descriptions_of_the_variables() {
     let refused = every_carrier(&disk, &manager()).variable_descriptions(&call);
     assert_eq!(refused.unwrap_err().class, Class::Denied);
     assert_eq!(disk.shell.lock().unwrap().len(), sent);
+}
+
+#[test]
+fn the_size_and_the_limit_of_a_link_are_those_of_its_file() {
+    let disk = Arc::new(Disk::default());
+    let access = admin_tmsh();
+    let transfer = Transfer::new(&access).with_shell(disk.clone(), &access);
+    let file = transfer
+        .file(&Area::new("ucs"), &FileName::new("latest.ucs").unwrap())
+        .unwrap();
+    let (target, content) = ("/var/local/ucs/a.ucs", vec![7; 100]);
+    disk.links
+        .lock()
+        .unwrap()
+        .insert(file.path.to_string(), target.into());
+    disk.files
+        .lock()
+        .unwrap()
+        .insert(target.into(), content.clone());
+    let call = Call::default();
+
+    let digest = Digest::of(&content);
+    assert_eq!(transfer.describe(&call, &file).unwrap(), (100, digest));
+    assert_eq!(transfer.download(&call, &file, 100).unwrap().bytes, content);
+    let refused = transfer.download(&call, &file, 99).unwrap_err();
+    assert_eq!(refused.code, "bigip.file.limit");
+    transfer.remove(&call, &file).unwrap();
+    assert!(disk.files.lock().unwrap().contains_key(target));
+
+    disk.files.lock().unwrap().remove(target);
+    assert!(transfer.download(&call, &file, 100).is_err());
+    assert!(transfer.describe(&call, &file).is_err());
 }
