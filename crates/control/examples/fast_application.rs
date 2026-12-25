@@ -63,7 +63,10 @@ fn run() -> Result<(), Box<dyn Error>> {
     // Show each object that AS3 makes, changes or deletes.
     for review in change.tenant_reviews().values() {
         for object in &review.changes {
+            // No comparison shows if a secret is another one,
+            // because AS3 encrypts it again for each request.
             let effect = match object.effect {
+                _ if object.is_only_secrets() => "can't compare the secret of",
                 Effect::Create => "make",
                 Effect::Change => "change",
                 Effect::Delete => "delete",
