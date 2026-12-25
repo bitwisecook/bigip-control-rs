@@ -2614,13 +2614,18 @@ pub fn in_switch(unit: &Unit) -> bool {
 /// The digest of the facts of a whole scope, as every source reads them:
 /// the presence, each field that a schema describes, and each part. It
 /// leaves out the revision and the origin of a value, which differ between
-/// sources.
+/// sources, and a field whose write is not proven, which some sources leave out.
 #[must_use]
 pub fn scope_digest(object: Option<&Observation>) -> String {
     fn feed(hash: &mut Sha256, object: &Observation) {
         hash.update(object.key.to_string());
         hash.update(format!("|{:?}|", object.presence));
-        for (name, state) in &object.fields {
+        let known = crate::schema().get(&object.key.kind);
+        let is_unproven = |name: &str| {
+            let field = known.and_then(|known| known.get(name));
+            field.is_some_and(|field| field.unproven_write)
+        };
+        for (name, state) in object.fields.iter().filter(|(name, _)| !is_unproven(name)) {
             let text = match state {
                 FieldState::Known { value, .. } => format!("={value}"),
                 FieldState::ExplicitNull => "null".into(),
@@ -2670,6 +2675,28 @@ pub fn scope_fence_at(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// REST gives the delay of a member, and the text of tmsh can leave it out.
+    #[test]
+    fn the_fence_has_no_field_that_only_some_sources_give() {
+        let provenance = bigip_object::Provenance {
+            source: "rest".into(),
+            revision: None,
+            complete: true,
+        };
+        let key = ObjectRef::new("ltm/pool", "/P/web").part("ltm/pool/members", "/P/web1:80");
+        let mut member = Observation::present("a", key.clone(), provenance);
+        let set = |member: &mut Observation, field: &str, value: i64| {
+            let value = FieldState::explicit(bigip_object::Value::Integer(value));
+            member.fields.insert(field.into(), value);
+        };
+        set(&mut member, "ratio", 1);
+        let by_text = scope_fence(&key, Some(&member), 1);
+        set(&mut member, "delay-timeout", 0);
+        assert_eq!(by_text, scope_fence(&key, Some(&member), 1));
+        set(&mut member, "ratio", 2);
+        assert_ne!(by_text, scope_fence(&key, Some(&member), 1));
+    }
 
     #[test]
     fn the_result_of_a_monitor_is_no_part_of_the_baseline() {
