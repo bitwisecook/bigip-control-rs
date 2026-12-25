@@ -968,6 +968,8 @@ apm/aaa/ocsp#signer	link	sys/file/ssl-cert
 apm/aaa/ocsp#va-file	link	sys/file/ssl-cert
 apm/aaa/ocsp#verify-other	link	sys/file/ssl-cert
 apm/aaa/okta-connector#transport	link	apm/aaa/http-connector-transport
+apm/aaa/radius#nas-ip-address	default	any6
+apm/aaa/radius#nas-ipv6-address	default	any6
 apm/aaa/radius#radius-charset	open	cp1252 utf8
 apm/aaa/radius#service-type	open	default login framed callback-login callback-framed outbound administrative nas-prompt authenticate-only callback-nas-prompt call-check callback-administrative
 apm/aaa/saml#artifact-resolution-service-name	link	apm/saml/artifact-resolution-service
@@ -980,6 +982,8 @@ apm/aaa/saml#sp-decryption-cert	link	sys/file/ssl-cert
 apm/aaa/saml#sp-decryption-key	link	sys/file/ssl-key
 apm/aaa/saml#sp-signkey	link	sys/file/ssl-key
 apm/aaa/saml-idp-automation#aaa-saml-server	link	apm/aaa/saml
+apm/aaa/saml-idp-connector#artifact-resolution-service-addr	default	any6
+apm/aaa/saml-idp-connector#artifact-resolution-service-port	default	0
 apm/aaa/saml-idp-connector#idp-certificate	link	sys/file/ssl-cert
 apm/aaa/saml-idp-connector#metadata-cert	link	sys/file/ssl-cert
 apm/aaa/saml-idp-connector#secondary-idp-certificate	link	sys/file/ssl-cert
@@ -1137,6 +1141,7 @@ apm/policy/agent/ip-reputation-lookup#input	open	client server
 apm/policy/agent/ip-reputation-lookup#reset-on-failure	open	enable disable
 apm/policy/agent/irule-event#expect-data	open	http client-accepted ssl-cert-available ssl-client-hello
 apm/policy/agent/kerberos#extract-group-sids	closed	true false
+apm/policy/agent/kerberos#group-sids-sess-var	default	session.kerberos.last.groupsids
 apm/policy/agent/kerberos#request-based-auth	closed	true false
 apm/policy/agent/kerberos#server	link	apm/aaa/kerberos
 apm/policy/agent/localdb#allow-create-user	closed	true false
@@ -1219,14 +1224,64 @@ apm/profile/connectivity#defaults-from	link	apm/profile/connectivity
 apm/profile/connectivity#fec-name	link	net/tunnels/fec
 apm/profile/connectivity#tunnel-name	link	net/tunnels/tunnel
 apm/profile/connectivity#vpn-profile-type	open	ipsec
+apm/profile/connectivity/client-policy#android-ec/enable-mobilesafe	default	false
+apm/profile/connectivity/client-policy#android-ec/enforce-device-lock	default	true
+apm/profile/connectivity/client-policy#android-ec/enforce-logon-mode	default	false
+apm/profile/connectivity/client-policy#android-ec/logon-mode	default	native
+apm/profile/connectivity/client-policy#android-ec/max-inactivity-time	default	5
+apm/profile/connectivity/client-policy#android-ec/min-passcode-length	default	4
 apm/profile/connectivity/client-policy#android-ec/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#android-ec/require-device-auth	default	false
+apm/profile/connectivity/client-policy#android-ec/save-password	default	false
+apm/profile/connectivity/client-policy#android-ec/save-password-method	default	disk
+apm/profile/connectivity/client-policy#android-ec/save-password-timeout	default	240
+apm/profile/connectivity/client-policy#android-ep/enable-mobilesafe	default	false
+apm/profile/connectivity/client-policy#android-ep/enforce-device-lock	default	true
+apm/profile/connectivity/client-policy#android-ep/enforce-logon-mode	default	false
+apm/profile/connectivity/client-policy#android-ep/logon-mode	default	native
+apm/profile/connectivity/client-policy#android-ep/max-inactivity-time	default	5
+apm/profile/connectivity/client-policy#android-ep/min-passcode-length	default	4
 apm/profile/connectivity/client-policy#android-ep/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#android-ep/save-password	default	false
+apm/profile/connectivity/client-policy#android-ep/save-password-method	default	disk
+apm/profile/connectivity/client-policy#android-ep/save-password-timeout	default	240
+apm/profile/connectivity/client-policy#chromeos-ec/enforce-logon-mode	default	false
+apm/profile/connectivity/client-policy#chromeos-ec/logon-mode	default	native
+apm/profile/connectivity/client-policy#chromeos-ec/save-password	default	false
+apm/profile/connectivity/client-policy#chromeos-ec/save-password-method	default	disk
+apm/profile/connectivity/client-policy#chromeos-ec/save-password-timeout	default	240
 apm/profile/connectivity/client-policy#ec/enable-system-browser	closed	true false
+apm/profile/connectivity/client-policy#ec/reuse-winlogon-creds	default	false
+apm/profile/connectivity/client-policy#ec/reuse-winlogon-session	default	false
 apm/profile/connectivity/client-policy#ec/run-logoff-script	closed	true false
+apm/profile/connectivity/client-policy#ec/save-password	default	false
+apm/profile/connectivity/client-policy#ec/save-password-method	default	disk
+apm/profile/connectivity/client-policy#ec/save-password-timeout	default	240
+apm/profile/connectivity/client-policy#ec/save-servers-on-exit	default	true
 apm/profile/connectivity/client-policy#ec/warn-before-script-launch	closed	true false
+apm/profile/connectivity/client-policy#ios-ec/enable-mobilesafe	default	false
+apm/profile/connectivity/client-policy#ios-ec/enforce-logon-mode	default	false
+apm/profile/connectivity/client-policy#ios-ec/logon-mode	default	native
 apm/profile/connectivity/client-policy#ios-ec/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#ios-ec/require-device-auth	default	false
+apm/profile/connectivity/client-policy#ios-ec/save-password	default	false
+apm/profile/connectivity/client-policy#ios-ec/save-password-method	default	disk
+apm/profile/connectivity/client-policy#ios-ec/save-password-timeout	default	240
+apm/profile/connectivity/client-policy#ios-ep/enable-mobilesafe	default	false
+apm/profile/connectivity/client-policy#ios-ep/enforce-logon-mode	default	false
+apm/profile/connectivity/client-policy#ios-ep/enforce-pin-lock	default	true
+apm/profile/connectivity/client-policy#ios-ep/logon-mode	default	native
+apm/profile/connectivity/client-policy#ios-ep/max-grace-period	default	2
 apm/profile/connectivity/client-policy#ios-ep/mobilesafe-server	text	
+apm/profile/connectivity/client-policy#ios-ep/save-password	default	false
+apm/profile/connectivity/client-policy#ios-ep/save-password-method	default	disk
+apm/profile/connectivity/client-policy#ios-ep/save-password-timeout	default	240
 apm/profile/connectivity/client-policy#location-specific	closed	true false
+apm/profile/connectivity/client-policy#macos-ec/enforce-logon-mode	default	false
+apm/profile/connectivity/client-policy#macos-ec/logon-mode	default	native
+apm/profile/connectivity/client-policy#macos-ec/save-password	default	false
+apm/profile/connectivity/client-policy#macos-ec/save-password-method	default	disk
+apm/profile/connectivity/client-policy#macos-ec/save-password-timeout	default	240
 apm/profile/exchange#active-sync-sso-config	link	apm/sso/*
 apm/profile/exchange#auto-discover-sso-config	link	apm/sso/*
 apm/profile/exchange#defaults-from	link	apm/profile/exchange
@@ -1278,17 +1333,25 @@ apm/resource/app-tunnel/apps#protocol	open	exch-comm exch-imap exch-ldap exch-mt
 apm/resource/client-traffic-classifier#location-specific	closed	true false
 apm/resource/client-traffic-classifier/entries#client-rate-class	link	apm/resource/client-rate-class
 apm/resource/client-traffic-classifier/entries#interface	open	all local vpn
+apm/resource/network-access#client-proxy-address	default	any6
+apm/resource/network-access#client-proxy-port	default	0
 apm/resource/network-access#client-traffic-classifier	link	apm/resource/client-traffic-classifier
 apm/resource/network-access#client-tray-icon	closed	true false
 apm/resource/network-access#dns-enforce-search-order	closed	true false
+apm/resource/network-access#dns-primary	default	any6
 apm/resource/network-access#dns-register-connection	closed	true false
+apm/resource/network-access#dns-secondary	default	any6
 apm/resource/network-access#dns-use-dns-suffix-for-registration	closed	true false
+apm/resource/network-access#ipv6-dns-primary	default	any6
+apm/resource/network-access#ipv6-dns-secondary	default	any6
 apm/resource/network-access#ipv6-leasepool-name	link	apm/resource/ipv6-leasepool
 apm/resource/network-access#leasepool-name	link	apm/resource/leasepool
 apm/resource/network-access#preserve-source-port-strict	open	none all
 apm/resource/network-access#snat	open	automap none
 apm/resource/network-access#snatpool	link	ltm/snatpool
 apm/resource/network-access#type	open	network-access app-tunnel last remote-desktop web-application saml webssh
+apm/resource/network-access#wins-primary	default	any6
+apm/resource/network-access#wins-secondary	default	any6
 apm/resource/network-access/optimized-app#compression-adaptive	open	true
 apm/resource/network-access/optimized-app#compression-bzip2	open	true
 apm/resource/network-access/optimized-app#compression-deflate	open	true
@@ -1300,6 +1363,7 @@ apm/resource/network-access/optimized-app#port-range	text
 apm/resource/portal-access#ephemeral-auth	closed	true false
 apm/resource/portal-access#java-patching	closed	true false
 apm/resource/portal-access#link-type	open	uri hosted-content
+apm/resource/portal-access#proxy-port	default	0
 apm/resource/portal-access/items#client-caching-type	open	cache-all default no-cache
 apm/resource/portal-access/items#compression-type	open	gzip none
 apm/resource/portal-access/items#home-tab	closed	true false
@@ -1491,6 +1555,10 @@ asm/policies/graphql-profiles#defense-attributes/maximum-total-length	integer
 asm/policies/graphql-profiles#defense-attributes/maximum-total-length	open	any
 asm/policies/graphql-profiles#defense-attributes/maximum-value-length	integer	
 asm/policies/graphql-profiles#defense-attributes/maximum-value-length	open	any
+asm/policies/gwt-profiles#defense-attributes/maximum-total-length-of-g-w-t-data	integer	
+asm/policies/gwt-profiles#defense-attributes/maximum-total-length-of-g-w-t-data	open	any
+asm/policies/gwt-profiles#defense-attributes/maximum-value-length	integer	
+asm/policies/gwt-profiles#defense-attributes/maximum-value-length	open	any
 asm/policies/history-revisions#activated-at-datetime	device	
 asm/policies/history-revisions#activated-at-datetime	time	
 asm/policies/history-revisions#active-until-datetime	device	
@@ -1894,11 +1962,30 @@ cloud/ltm/virtual-servers#stats-context/stats/name	text
 cloud/ltm/virtual-servers#stats-context/stats/update-type	open	BASIC
 cloud/ltm/virtual-servers#stats-context/stats/value	text	
 cm/cert#app-service	link	sys/application/service
+cm/cert#certificate-key-size	device	
+cm/cert#checksum	device	
 cm/cert#create-time	device	
 cm/cert#create-time	time	
+cm/cert#email	device	
+cm/cert#email	text	
+cm/cert#expiration-date	device	
+cm/cert#expiration-string	device	
+cm/cert#is-bundle	device	
 cm/cert#is-bundle	open	false
+cm/cert#issuer	device	
+cm/cert#key-type	device	
 cm/cert#last-update-time	device	
 cm/cert#last-update-time	time	
+cm/cert#mode	device	
+cm/cert#revision	device	
+cm/cert#serial-number	device	
+cm/cert#size	device	
+cm/cert#subject	device	
+cm/cert#subject-alternative-name	device	
+cm/cert#subject-alternative-name	text	
+cm/cert#system-path	device	
+cm/cert#system-path	text	
+cm/cert#version	device	
 cm/device#app-service	link	sys/application/service
 cm/device#chassis-type	open	individual viprion
 cm/device#configsync-ip	address	
@@ -1907,7 +1994,10 @@ cm/device#management-ip	address
 cm/device#mgmt-unicast-mode	closed	both ipv4 ipv6
 cm/device#mirror-ip	address	
 cm/device#mirror-secondary-ip	address	
+cm/device#mirror-secondary-ip	default	any6
 cm/device#multicast-ip	address	
+cm/device#multicast-ip	default	any6
+cm/device#multicast-port	default	0
 cm/device#self-device	open	true false
 cm/device#unicast-address/effective-ip	address	
 cm/device#unicast-address/ip	address	
@@ -1919,13 +2009,23 @@ cm/device-group#network-failover	closed	enabled disabled
 cm/device-group#save-on-auto-sync	closed	true false
 cm/device-group#type	closed	sync-only sync-failover
 cm/key#app-service	link	sys/application/service
+cm/key#checksum	device	
 cm/key#create-time	device	
 cm/key#create-time	time	
+cm/key#key-size	device	
+cm/key#key-type	device	
 cm/key#key-type	open	rsa-private dsa-private
 cm/key#last-update-time	device	
 cm/key#last-update-time	time	
+cm/key#mode	device	
+cm/key#revision	device	
+cm/key#security-type	device	
 cm/key#security-type	open	normal fips password nethsm
+cm/key#size	device	
+cm/key#system-path	device	
+cm/key#system-path	text	
 cm/traffic-group#app-service	link	sys/application/service
+cm/traffic-group#auto-failback-enabled	default	false
 cm/traffic-group#auto-failback-enabled	open	enabled disabled false
 cm/traffic-group#failover-method	closed	ha-score ha-order
 cm/traffic-group#ha-group	link	sys/ha-group
@@ -2423,16 +2523,26 @@ ltm/policy#draft-copy	link	ltm/policy
 ltm/policy#published-copy	link	ltm/policy
 ltm/policy-strategy#strategy	open	first-match all-match best-match
 ltm/policy/rules/actions#clone-pool	link	ltm/pool
+ltm/policy/rules/actions#expiry-secs	default	0
+ltm/policy/rules/actions#expiry-secs	integer	
 ltm/policy/rules/actions#ifile	link	ltm/ifile
 ltm/policy/rules/actions#internal-virtual	link	ltm/virtual
 ltm/policy/rules/actions#nexthop	address	
 ltm/policy/rules/actions#node	address	
 ltm/policy/rules/actions#pool	link	ltm/pool
+ltm/policy/rules/actions#port	default	0
+ltm/policy/rules/actions#port	integer	
 ltm/policy/rules/actions#rateclass	link	net/rate-shaping/class
 ltm/policy/rules/actions#snatpool	link	ltm/snatpool
+ltm/policy/rules/actions#status	default	0
+ltm/policy/rules/actions#status	integer	
 ltm/policy/rules/actions#virtual	link	ltm/virtual
 ltm/policy/rules/actions#vlan	link	net/tunnels/tunnel net/vlan net/vlan-group
+ltm/policy/rules/actions#vlan-id	default	0
+ltm/policy/rules/actions#vlan-id	integer	
 ltm/policy/rules/conditions#datagroup	link	ltm/data-group/external ltm/data-group/internal
+ltm/policy/rules/conditions#index	default	0
+ltm/policy/rules/conditions#index	integer	
 ltm/pool#ignore-persisted-weight	open	
 ltm/pool#ip-tos-to-client	reviewed	
 ltm/pool#ip-tos-to-server	reviewed	
@@ -2737,6 +2847,7 @@ ltm/traffic-matching-criteria#source-address-inline	network
 ltm/traffic-matching-criteria#source-address-list	link	net/address-list
 ltm/traffic-matching-criteria#source-port-list	link	net/port-list
 ltm/virtual#auto-discovery	closed	enabled disabled
+ltm/virtual#auto-discovery	default	disabled
 ltm/virtual#bwc-policy	link	net/bwc/policy
 ltm/virtual#clone-pools/name	link	ltm/pool
 ltm/virtual#creation-time	device	
@@ -2756,8 +2867,11 @@ ltm/virtual#security-nat-policy/policy	link	security/nat/policy
 ltm/virtual#snatpool	link	ltm/snatpool
 ltm/virtual#source-address-translation/pool	link	ltm/lsn-pool ltm/snatpool
 ltm/virtual-address#address	address	
+ltm/virtual-address#floating	device	
 ltm/virtual-address#icmp-echo	open	
+ltm/virtual-address#inherited-traffic-group	device	
 ltm/virtual-address#mask	address	
+ltm/virtual-address#unit	device	
 ltm/virtual/fw-active#destination	block	
 ltm/virtual/fw-active#destination/addresses	blocks	
 ltm/virtual/fw-active#destination/fqdns	blocks	
@@ -2903,6 +3017,7 @@ net/interface#force-gigabit-fiber	closed	enabled disabled
 net/interface#forward-error-correction	open	enabled disabled not-supported
 net/interface#link-traps-enabled	closed	true false
 net/interface#lldp-admin	closed	disable rxonly txonly txrx
+net/interface#mac-address	device	
 net/interface#mac-address	text	
 net/interface#media	open	auto no-phy
 net/interface#media-fixed	open	auto no-phy
@@ -3290,11 +3405,14 @@ net/self#address	network
 net/self#address-source	closed	from-management from-user
 net/self#allow-service	list	
 net/self#app-service	link	sys/application/service
+net/self#floating	device	
 net/self#floating	open	disabled
 net/self#fw-enforced-policy	link	security/firewall/policy
 net/self#fw-staged-policy	link	security/firewall/policy
+net/self#inherited-traffic-group	device	
 net/self#inherited-traffic-group	open	false
 net/self#service-policy	link	net/service-policy
+net/self#unit	device	
 net/self-allow#defaults	open	all
 net/self/fw-active#app-service	link	sys/application/service
 net/self/fw-active#destination	block	
@@ -3420,9 +3538,12 @@ net/tunnels/tcp-forward#defaults-from	link	net/tunnels/tcp-forward
 net/tunnels/tunnel#app-service	link	sys/application/service
 net/tunnels/tunnel#auto-lasthop	closed	default enabled disabled
 net/tunnels/tunnel#local-address	address	
+net/tunnels/tunnel#local-address	default	any6
 net/tunnels/tunnel#mode	closed	bidirectional inbound outbound
 net/tunnels/tunnel#remote-address	address	
+net/tunnels/tunnel#remote-address	default	any6
 net/tunnels/tunnel#secondary-address	address	
+net/tunnels/tunnel#secondary-address	default	any6
 net/tunnels/tunnel#traffic-group	link	cm/traffic-group
 net/tunnels/tunnel#transparent	closed	enabled disabled
 net/tunnels/tunnel#use-pmtu	closed	enabled disabled
@@ -3453,6 +3574,7 @@ net/vlan#dag-tunnel	closed	outer inner
 net/vlan#failsafe	closed	enabled disabled
 net/vlan#failsafe-action	closed	failover failover-restart-tm reboot restart-all
 net/vlan#fwd-mode	closed	l3 passive virtual-wire none
+net/vlan#fwd-mode	device	
 net/vlan#hardware-syncookie	closed	enabled disabled
 net/vlan#learning	closed	disable-drop disable-forward enable-forward
 net/vlan#sflow/poll-interval-global	closed	no yes
@@ -3929,6 +4051,7 @@ sys/folder#hidden	open	false
 sys/folder#inherited-devicegroup	open	false true
 sys/folder#inherited-traffic-group	open	false true
 sys/folder#no-ref-check	closed	false true
+sys/folder#no-ref-check	default	false
 sys/folder#traffic-group	link	cm/traffic-group
 sys/fpga/firmware-config#type	open	l4-performance-fpga l7-intelligent-fpga standard-balanced-fpga traffic-acceleration-fpga
 sys/fpga/info#app-service	link	sys/application/service

@@ -18,8 +18,98 @@ facts = { to = ["sys/application/service"] }
 [[record]]
 part = "model"
 record = "field"
+id = "cm/cert#certificate-key-size"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#checksum"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#email"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#expiration-date"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#expiration-string"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "cm/cert#is-bundle"
-facts = { keywords = ["false"] }
+facts = { keywords = ["false"], device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#issuer"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#key-type"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#mode"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#revision"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#serial-number"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#size"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#subject"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#subject-alternative-name"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#system-path"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#version"
+facts = { device = "true" }
 
 [[record]]
 part = "model"
@@ -97,13 +187,19 @@ facts = { form = "address" }
 part = "model"
 record = "field"
 id = "cm/device#mirror-secondary-ip"
-facts = { keywords = ["any6"], form = "address" }
+facts = { keywords = ["any6"], default = "any6", form = "address" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "cm/device#multicast-ip"
-facts = { keywords = ["any6"], form = "address" }
+facts = { default = "any6", keywords = ["any6"], form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#multicast-port"
+facts = { default = "0" }
 
 [[record]]
 part = "model"
@@ -228,14 +324,50 @@ facts = { to = ["sys/application/service"] }
 [[record]]
 part = "model"
 record = "field"
+id = "cm/key#checksum"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#key-size"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "cm/key#key-type"
-facts = { keywords = ["rsa-private", "dsa-private"] }
+facts = { keywords = ["rsa-private", "dsa-private"], device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#mode"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#revision"
+facts = { device = "true" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "cm/key#security-type"
-facts = { keywords = ["normal", "fips", "password", "nethsm"] }
+facts = { keywords = ["normal", "fips", "password", "nethsm"], device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#size"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#system-path"
+facts = { device = "true" }
 
 [[record]]
 part = "model"
@@ -247,7 +379,7 @@ facts = { to = ["sys/application/service"] }
 part = "model"
 record = "field"
 id = "cm/traffic-group#auto-failback-enabled"
-facts = { keywords = ["enabled", "disabled", "false"] }
+facts = { keywords = ["enabled", "disabled", "false"], default = "false" }
 
 [[record]]
 part = "model"

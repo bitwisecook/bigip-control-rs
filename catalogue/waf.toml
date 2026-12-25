@@ -142,12 +142,14 @@ display = "Behavioural enforcement"
 name = "maximum-cookie-header-length"
 form = "text"
 rest = "cookie-settings/maximumCookieHeaderLength"
+keywords = ["any"]
 display = "Maximum cookie header length"
 
 [[kind.field]]
 name = "maximum-http-header-length"
 form = "text"
 rest = "header-settings/maximumHttpHeaderLength"
+keywords = ["any"]
 display = "Maximum HTTP header length"
 
 [[kind.field]]

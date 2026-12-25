@@ -5017,7 +5017,7 @@ facts = { name = "defenseAttributes" }
 part = "model"
 record = "member"
 id = "asm/policies/gwt-profiles#defense-attributes/maximum-total-length-of-g-w-t-data"
-facts = { form = "integer" }
+facts = { form = "integer", keywords = ["any"] }
 
 [[record]]
 part = "rest"
@@ -5029,7 +5029,7 @@ facts = { name = "maximumTotalLengthOfGWTData" }
 part = "model"
 record = "member"
 id = "asm/policies/gwt-profiles#defense-attributes/maximum-value-length"
-facts = { form = "integer" }
+facts = { form = "integer", keywords = ["any"] }
 
 [[record]]
 part = "rest"
