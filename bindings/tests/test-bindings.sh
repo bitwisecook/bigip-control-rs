@@ -98,6 +98,8 @@ for language in "$@"; do
             "${compiler[@]}" "bindings/$language/tests/adaptor/as3_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/as3-test"
             "$scratch/as3-test" fixtures/as3-deployment >&2
             "${compiler[@]}" "bindings/$language/examples/adaptor/as3_tenant.$extension" "$library" -lpthread -ldl -lm -o "$scratch/as3-tenant"
+            "${compiler[@]}" "bindings/$language/tests/adaptor/cache_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/cache-test"
+            "$scratch/cache-test" >&2
             "${compiler[@]}" "bindings/$language/tests/errors/errors_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/errors-test"
             python3 bindings/tests/test_errors.py "$language" -- "$scratch/errors-test" >&2
             "${compiler[@]}" "bindings/$language/tests/driver/error_matrix.$extension" "$library" -lpthread -ldl -lm -o "$scratch/error-matrix"
@@ -116,6 +118,8 @@ for language in "$@"; do
             "$scratch/variables-test" fixtures/variables/backup.ucs >&2
             "${compiler[@]}" "bindings/$language/examples/adaptor/certificate_path.$extension" "$library" -lpthread -ldl -lm -o "$scratch/certificate-path"
             "$scratch/certificate-path" fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'
+            "${compiler[@]}" "bindings/$language/examples/adaptor/cached_drivers.$extension" "$library" -lpthread -ldl -lm -o "$scratch/cached-drivers"
+            python3 bindings/tests/test_cached_drivers.py -- "$scratch/cached-drivers" >&2
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
             "${compiler[@]}" "bindings/$language/examples/adaptor/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"
@@ -128,6 +132,8 @@ for language in "$@"; do
             (cd bindings/go && CGO_LDFLAGS="-L$scratch" go build -o "$scratch/error-matrix" ./internal/test/errormatrix >&2)
             python3 bindings/tests/test_error_matrix.py go -- "$scratch/error-matrix" >&2
             (cd bindings/go/examples && go run ./document/as3-service "$root/fixtures/documents/as3.json" | grep -Fxq '  certificate /shop/web/certificate, with its key')
+            (cd bindings/go/examples && go build -o "$scratch/cached-drivers" ./adaptor/cached-drivers)
+            python3 bindings/tests/test_cached_drivers.py -- "$scratch/cached-drivers" >&2
             (cd bindings/go/examples && go run . "${requests[@]}")
             ;;
         java)
@@ -338,7 +344,10 @@ for language in "$@"; do
                 -Djava.library.path="$scratch/jni" \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-faults:$kotlin_lib/kotlin-stdlib.jar:$coroutines" ErrorMatrixKt >&2
             ;;
-        python) python3 bindings/python/examples/layers.py "${requests[@]}" ;;
+        python)
+            python3 bindings/tests/test_cached_drivers.py -- python3 bindings/python/examples/adaptor/cached_drivers.py >&2
+            python3 bindings/python/examples/layers.py "${requests[@]}"
+            ;;
         *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;
     esac > "$scratch/$language.jsonl"
 

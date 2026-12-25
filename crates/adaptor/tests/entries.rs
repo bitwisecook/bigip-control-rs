@@ -1213,3 +1213,54 @@ fn an_entry_of_snmp_is_changed_on_its_own() {
         ]
     );
 }
+
+/// A new community has its secret in the command that adds it, and an existing
+/// user gets its two secrets in two commands.
+#[test]
+fn a_secret_of_an_snmp_entry_has_its_own_command() {
+    let device =
+        "sys snmp {\n    users {\n        reader {\n            access ro\n        }\n    }\n}\n";
+    let entry = |list: &str, name: &str| {
+        ObjectRef::new("sys/snmp", "").part(&*format!("sys/snmp/{list}"), name)
+    };
+    let secret = |key: ObjectRef, field: &str| Edit::Secret {
+        key,
+        path: FieldPath::new([field]),
+        token: bigip_call::secret::SecretToken::new("t1").unwrap(),
+        recorded: None,
+    };
+    let steps = |edits: &[Edit]| {
+        let baselines = baselines_of(device, edits);
+        let plan = plan(&baselines, edits);
+        assert_eq!(plan.blockers, []);
+        let change = ChangeSet {
+            baselines: baselines.into_values().collect(),
+            operations: plan.operations,
+        };
+        let units = units(&change)?;
+        let steps = units.into_iter().flat_map(|unit| unit.steps);
+        Ok::<_, bigip_call::Problem>(steps.map(|step| step.native()).collect::<Vec<_>>())
+    };
+    let new = entry("communities", "/Common/two");
+    let reader = entry("users", "/Common/reader");
+    let edits = [
+        add(new.clone(), &[("source", "192.0.2.92".into())]),
+        secret(new, "community-name"),
+        secret(reader.clone(), "auth-password"),
+        secret(reader, "privacy-password"),
+    ];
+    assert_eq!(
+        steps(&edits).unwrap(),
+        [
+            "modify sys snmp users modify { /Common/reader { auth-password <secret t1> } }",
+            "modify sys snmp users modify { /Common/reader { privacy-password <secret t1> } }",
+            "modify sys snmp communities add { /Common/two { source 192.0.2.92 \
+             community-name <secret t1> } }",
+        ]
+    );
+    for name in ["two", "/two", "/P/two", "/Common/a/two"] {
+        let new = add(entry("traps", name), &[("host", "192.0.2.9".into())]);
+        let refused = steps(&[new]).unwrap_err();
+        assert_eq!(refused.code, "bigip.units.field", "{name}: {refused:?}");
+    }
+}

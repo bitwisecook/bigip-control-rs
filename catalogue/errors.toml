@@ -765,6 +765,12 @@ facts = { class = "unsupported", advice = "never", template = "a copy of an acce
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.copy.followed"
+facts = { class = "invalid", advice = "never", template = "a change of {key} goes to {copy}, the copy of it that traffic uses" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.copy.kept"
 facts = { class = "invalid", advice = "never", template = "" }
 

@@ -22,6 +22,7 @@ pub(crate) mod node;
 pub(crate) mod onboarding;
 pub mod rest;
 pub(crate) mod script;
+pub(crate) mod snmp;
 pub(crate) mod ssl;
 pub mod tmsh;
 pub mod tmui;
@@ -367,8 +368,14 @@ pub(crate) fn bare_names(input: &mut Input, folder: &str) {
             names.into_iter().flatten().for_each(bare);
         }
     }
-    for part in &mut input.parts {
-        bare_names(part, folder);
+    // An entry of a list can have the name of another object.
+    let key = known.and_then(|known| known.get(known.key.as_deref()?));
+    if key.is_some_and(|field| in_no_folder(field.form.targets())) {
+        input.name.iter_mut().for_each(bare);
+    }
+    let blocks = input.blocks.values_mut().flatten();
+    for inner in input.parts.iter_mut().chain(blocks) {
+        bare_names(inner, folder);
     }
 }
 
@@ -398,9 +405,12 @@ pub(crate) fn writable<'a>(kind: &Kind, field: &str, value: &'a Value) -> Cow<'a
 /// The kind that the capability record of an operation names: the object that
 /// the device stores. The records for the entries of a virtual server came from
 /// its profiles, so an LTM policy there needs a record of its own. So does a rule
-/// of an LTM policy.
+/// of an LTM policy, and so does each nested block.
 pub(crate) fn recorded_kind(op: &bigip_planner::Operation) -> String {
     let entry = &op.target.kind;
+    if blocks::is_member(op) {
+        return entry.path();
+    }
     if matches!(
         entry.path().as_str(),
         listener::POLICIES | bigip_planner::policy_text::RULE

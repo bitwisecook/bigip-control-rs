@@ -598,6 +598,20 @@ fn a_refused_save_is_an_error_without_the_passphrase() {
 }
 
 #[test]
+fn a_copied_ucs_stays_with_the_caller_when_it_cannot_be_read() {
+    let device = Device::default();
+    let (connection, _hosts) = device.serve();
+    let name = "snapshot".parse().unwrap();
+    let error = fetch(&connection, Collect::Ucs, &name, None, None).unwrap_err();
+    assert!(!format!("{error:?}").contains("117, 99, 115"), "{error:?}");
+    let SshError::Archive { copy, .. } = error else {
+        panic!("{error:?}");
+    };
+    assert_eq!(copy.0, b"ucs/snapshot.ucs");
+    assert_eq!(device.files(), [""; 0]);
+}
+
+#[test]
 fn a_save_that_fails_leaves_no_file() {
     let device = Device::default();
     device.state().fault = Some(Fault::PartialSave);

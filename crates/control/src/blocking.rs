@@ -867,11 +867,13 @@ impl Device {
             run: None,
             irreversible: Irreversible::Refuse,
             ordered: false,
+            follow_copies: false,
             hold_limit: HOLD_LIMIT,
             owner: stored["owner"].as_str().map(str::to_owned),
             typed_intent,
             creation_claims,
             claimed: vec![],
+            is_repeat: false,
             partitions: bigip_adaptor::As3Partitions::default(),
             facts: bigip_adaptor::Facts::default(),
             audit: stored["audit"]
@@ -1214,6 +1216,29 @@ impl Device {
     /// Loads objects past each cache, for work that leads to a write.
     fn load_live(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
         Ok(self.adaptor.appliance(&self.authority)?.load(call, read)?)
+    }
+
+    /// The copy that traffic uses in the place of a WAF policy or an access
+    /// profile, after a change through a copy. `None` when traffic uses the object
+    /// itself, or neither.
+    ///
+    /// # Errors
+    /// The problem of the source, or `invalid`, code `bigip.copy.superseded`, when
+    /// the records of the SDK do not name the one copy that traffic uses.
+    pub fn present_copy(
+        &self,
+        call: &Call,
+        original: &ObjectRef,
+    ) -> Result<Option<PresentCopy>, Error> {
+        use bigip_adaptor::copy::successor;
+
+        let group = successor::generations(original);
+        let view = self.load_live(call, &[original.clone(), group])?;
+        let copy = successor::present_copy(view.observations(), original)?;
+        Ok(copy.and_then(|key| {
+            let version = bigip_adaptor::port::baseline_digest(view.observation(&key)?);
+            Some(PresentCopy { key, version })
+        }))
     }
 
     /// Creates a device transaction for a single module's provisioning level.
@@ -2237,11 +2262,13 @@ impl Device {
             run: None,
             irreversible: Irreversible::Refuse,
             ordered: false,
+            follow_copies: false,
             hold_limit: HOLD_LIMIT,
             typed_intent: None,
             creation_claims: None,
             owner: None,
             claimed: vec![],
+            is_repeat: false,
             partitions: bigip_adaptor::As3Partitions::default(),
             facts: bigip_adaptor::Facts::default(),
             audit: AuditPolicy::OnRecovery,
@@ -2316,10 +2343,10 @@ impl Device {
                 })?;
             let digest = bigip_adaptor::port::baseline_digest(observation);
             if let Some(view) = expected {
-                let reviewed = view
-                    .observation(key)
-                    .map(bigip_adaptor::port::baseline_digest);
-                if reviewed.as_deref() != Some(digest.as_str()) {
+                let is_same = |reviewed: &bigip_object::Observation| {
+                    bigip_adaptor::port::same_baseline(reviewed, observation)
+                };
+                if !view.observation(key).is_some_and(is_same) {
                     return Err(Problem::new(
                         Class::Stale,
                         "bigip.adopt.changed",
@@ -2606,7 +2633,8 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Pro
     let mut path = Vec::new();
     if op.target != *owner && !whole {
         path.push(parts_field(owner, &op.target)?.into());
-        path.push(op.target.name.clone().unwrap_or_default());
+        // One nested block has no name.
+        path.extend(op.target.name.clone());
     }
     if let Some(field) = &op.field {
         path.push(field.clone());
@@ -2715,6 +2743,8 @@ pub struct Transaction {
     irreversible: Irreversible,
     /// True when the program accepts an ordered plan.
     ordered: bool,
+    /// True when an edit of an original goes to the copy in its place.
+    follow_copies: bool,
     /// How long a prepared run waits for the program before it aborts.
     hold_limit: Duration,
     /// The owner that the transaction changes objects for.
@@ -2726,10 +2756,22 @@ pub struct Transaction {
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
     claimed: Vec<Problem>,
+    /// True when the last load found a run of this request, or the run that it
+    /// reverts.
+    is_repeat: bool,
     /// What AS3 on the device means for the native changes.
     partitions: bigip_adaptor::As3Partitions,
     /// What the last load read for the preview besides the baseline.
     facts: bigip_adaptor::Facts,
+}
+
+/// The copy in the place of an original, from [`Device::present_copy`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PresentCopy {
+    /// The copy.
+    pub key: ObjectRef,
+    /// The digest of its state, which changes with each change of the copy.
+    pub version: String,
 }
 
 /// The hold limit of a prepared transaction when the program sets none.
@@ -2758,6 +2800,7 @@ impl Irreversible {
 impl Transaction {
     fn copy_draft_from(&mut self, draft: &Self) {
         self.edits.clone_from(&draft.edits);
+        self.follow_copies = draft.follow_copies;
         self.approved.clone_from(&draft.approved);
         self.baseline = None;
         self.claimed.clear();
@@ -2931,6 +2974,17 @@ impl Transaction {
         });
     }
 
+    /// Lets an edit of an original change the copy that a switch put in its place.
+    /// Off by default: such a change is then the blocker `bigip.copy.superseded`.
+    /// [`Self::load`] gives the edits the names of the copy, and the preview names
+    /// both objects in the warning `bigip.copy.followed`. It refuses the change
+    /// unless the records of the SDK name the one copy that traffic uses, and the
+    /// commit checks this again. The setting has no effect on a typed workload. No
+    /// I/O.
+    pub fn follow_copies(&mut self) {
+        self.follow_copies = true;
+    }
+
     /// Makes the edits that give each managed field its desired value, as a
     /// host states the whole object.
     pub fn converge(
@@ -2969,9 +3023,21 @@ impl Transaction {
         keys.extend(bigip_planner::baseline::extensions::workload_read(
             &self.edits,
         ));
+        keys.extend(bigip_adaptor::copy::successor::records(&self.edits));
         keys.sort();
         keys.dedup();
         self.baseline = Some(self.device.load_live(call, &keys)?);
+        // A second read has the objects that the copies need.
+        if self.follow_copies
+            && self.typed_intent.is_none()
+            && self.approved.is_none()
+            && let Some(baseline) = &self.baseline
+            && let Some(edits) =
+                bigip_adaptor::copy::successor::on_copies(&self.edits, baseline.observations())
+        {
+            self.edits = edits;
+            return self.load(call);
+        }
         // The evidence of each secret: the token that the journal says this
         // library last wrote to the field, if the object did not change after
         // that write. The device never gives the value, and the `$M$` text
@@ -3013,6 +3079,7 @@ impl Transaction {
                 .map(|record| record.token);
             }
         }
+        self.is_repeat = bigip_execution::is_repeat(store.as_ref(), &self.request_id)?;
         let appliance = self.device.adaptor.appliance(&self.device.authority)?;
         self.facts = bigip_adaptor::Facts::default();
         if let Some(baseline) = &self.baseline {
@@ -3119,6 +3186,8 @@ impl Transaction {
                     preview
                         .warnings
                         .extend(self.partitions.warnings.iter().cloned());
+                    let absent = self.absent_deletes(&preview);
+                    preview.blockers.extend(absent);
                     if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
                         let units = preview.units_for_execution();
                         let unclaimed = bigip_execution::unclaimable(units, &self.edits);
@@ -3139,6 +3208,21 @@ impl Transaction {
             }
         };
         self.attach_intent(preview)
+    }
+
+    /// One blocker for each object or entry that the program deletes and that the
+    /// read does not show. The retirement of an application and a revert can find
+    /// that nothing is left to do.
+    fn absent_deletes(&self, preview: &Preview) -> Vec<Problem> {
+        if self.is_repeat || self.typed_intent.is_some() {
+            return vec![];
+        }
+        let absent = bigip_execution::absent_deletes(preview, &self.edits);
+        let blocker = |key: &&ObjectRef| {
+            let text = format!("{key} is not present");
+            Problem::new(Class::NotFound, "bigip.preview.absent", text).target(key.to_string())
+        };
+        absent.iter().map(blocker).collect()
     }
 
     /// Reads the footprint again, and checks the capability, the baseline and
@@ -3169,7 +3253,10 @@ impl Transaction {
         // change, `preview()` gives the new preview from that read.
         self.load(call)?;
         match appliance.qualify(call, &stored, &self.edits) {
-            Ok(fresh) => Ok(self.attach_intent(fresh)),
+            Ok(fresh) => match self.absent_deletes(&fresh).pop() {
+                Some(problem) => Err(problem.into()),
+                None => Ok(self.attach_intent(fresh)),
+            },
             Err(problem) => {
                 if problem.class == Class::Stale {
                     self.approved = None;

@@ -833,6 +833,8 @@ fn observe(
             {
                 continue;
             }
+            // A reply without a number does not say that the object has none.
+            Form::Integer if !given && codec::is_unstated(&input.kind, name) => continue,
             // The source does not give the field, such as a field that the
             // device sets, in a saved configuration.
             _ if !given && input.not_given.contains(name) => {
@@ -860,6 +862,9 @@ fn observe(
                 // No source gives it: the name of the object has it.
                 None if name == codec::listener::PARTITION => partition(input),
                 None => match &field.omitted {
+                    Some(default) if field.form == Form::Time && is_no_time(default) => {
+                        FieldState::Unset
+                    }
                     Some(default) => FieldState::default_value(field.form.read(default), PACK),
                     None => FieldState::Unset,
                 },
@@ -1025,6 +1030,12 @@ fn collection(stated: Option<usize>, names: &BTreeSet<&str>, unique: bool) -> Fi
     }
 }
 
+/// Whether a source says that a time is not set. REST gives `epoch` for it, and
+/// `0` and `-1` are the defaults of the catalogue.
+fn is_no_time(text: &str) -> bool {
+    matches!(text, "epoch" | "0" | "-1" | "none" | "")
+}
+
 /// The state of a field from the text that a source wrote. Text that does not
 /// fit the form of the field stays as it was, as an opaque value.
 ///
@@ -1034,6 +1045,7 @@ fn collection(stated: Option<usize>, names: &BTreeSet<&str>, unique: bool) -> Fi
 /// word, because REST writes it too.
 fn state_of(field: &Field, text: &str) -> FieldState {
     match &field.form {
+        Form::Time if is_no_time(text) => FieldState::Unset,
         // A word that the field takes, such as `none` for a cipher group that
         // a profile clears.
         _ if field.keywords.iter().any(|word| **word == *text) => {

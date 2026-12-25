@@ -4,9 +4,45 @@
 //! Options of a profile and of a virtual server that the catalogue does not
 //! describe as they are, in the forms that a create takes. Lab runs on 21.1.0.4 show each one.
 
-use bigip_object::{Kind, Value};
-use bigip_planner::Change;
+use bigip_call::{Class, Problem};
+use bigip_object::{Field, Form, Kind, ObjectRef, Value};
+use bigip_planner::{Change, Operation};
 use serde_json::Value as Json;
+
+/// The field of an object that has the target as its one nested block, such as
+/// `hsts` of an HTTP profile. A list of blocks is not here.
+pub(crate) fn field_of(target: &ObjectRef) -> Option<&'static Field> {
+    if target.name.is_some() {
+        return None;
+    }
+    let owner = crate::schema().get(&target.parent.as_deref()?.kind)?;
+    let is_it = |field: &&Field| matches!(&field.form, Form::Block(kind) if *kind == target.kind);
+    owner.fields.iter().find(is_it)
+}
+
+/// Whether the operation changes one member of a nested block. The device keeps
+/// the members that a request leaves out.
+pub(crate) fn is_member(op: &Operation) -> bool {
+    field_of(&op.target).is_some()
+}
+
+/// Refuses the change of a member in the draft that makes or deletes the object.
+pub(crate) fn check(key: &ObjectRef, ops: &[&Operation]) -> Result<(), Problem> {
+    let whole = |op: &&Operation| op.field.is_none() && op.target == *key;
+    if !ops.iter().any(whole) || !ops.iter().any(|op| is_member(op)) {
+        return Ok(());
+    }
+    let text = "a nested block takes a change only when the object is there and stays";
+    Err(Problem::new(Class::Unsupported, "bigip.units.field", text).target(key.to_string()))
+}
+
+/// What the operation writes, such as `/P/web.hsts.maximum-age`.
+pub(crate) fn footprint(op: &Operation) -> Option<String> {
+    let block = field_of(&op.target)?;
+    let owner = op.owner().name.as_deref().unwrap_or_default();
+    let member = op.field.as_deref().unwrap_or_default();
+    Some(format!("{owner}.{}.{member}", block.name))
+}
 
 fn is_ssl(kind: &Kind) -> bool {
     matches!(
@@ -327,5 +363,106 @@ mod tests {
         }
         let other = way_back("ltm/profile/server-ssl", "/P/web", "new-option text/html");
         assert!(other.unwrap().contains(&"new-option text/html".to_owned()));
+    }
+
+    /// A change of a member sends that member and no other one, and the revert
+    /// gives its earlier value back.
+    #[test]
+    fn a_member_of_a_block_is_changed_on_its_own() {
+        use crate::port::{ChangeSet, Step, shows};
+        use bigip_planner::{Edit, FieldPath, plan_with};
+        let profile = "ltm profile http /P/web {\n    hsts {\n        include-subdomains enabled\n        \
+                       maximum-age 100\n        mode enabled\n        preload enabled\n    }\n}\n";
+        let server = "ltm virtual /P/web {\n    destination /P/192.0.2.1:443\n    security-nat-policy {\n        \
+                      policy /P/nat\n        use-device-policy no\n        use-route-domain-policy yes\n    }\n}\n";
+        let cases = [
+            (
+                "ltm/profile/http",
+                profile,
+                [
+                    ("hsts", "maximum-age", Value::Integer(200)),
+                    ("hsts", "preload", "disabled".into()),
+                ],
+                "modify ltm profile http /P/web { hsts { maximum-age 200 preload disabled } }",
+                serde_json::json!({"hsts": {"maximumAge": 200, "preload": "disabled"}}),
+            ),
+            (
+                "ltm/virtual",
+                server,
+                [
+                    ("security-nat-policy", "use-device-policy", "yes".into()),
+                    (
+                        "security-nat-policy",
+                        "use-route-domain-policy",
+                        "no".into(),
+                    ),
+                ],
+                "modify ltm virtual /P/web { security-nat-policy { use-device-policy yes use-route-domain-policy no } }",
+                serde_json::json!({"securityNatPolicy": {"useDevicePolicy": "yes", "useRouteDomainPolicy": "no"}}),
+            ),
+        ];
+        for (kind, text, members, command, body) in cases {
+            let key = ObjectRef::new(kind, "/P/web");
+            let read = crate::ReadPlan {
+                names: vec![key.clone()],
+                ..crate::ReadPlan::default()
+            };
+            let batch = tmsh::read_text(text, "/", &read, "tmsh");
+            let view = crate::assemble("east", batch, &crate::Read::key(key.clone())).unwrap();
+            let object = view.observation(&key).unwrap().clone();
+            let baselines = [(key.clone(), object.clone())].into();
+            let edits = members.map(|(block, member, value)| Edit::Set {
+                key: key.clone(),
+                path: FieldPath::new([block, member]),
+                value,
+            });
+            let plan = plan_with(&baselines, &edits, Some(crate::schema()));
+            assert_eq!((plan.blockers, plan.irreversible), (vec![], vec![]));
+            assert_eq!(plan.operations.len(), 2);
+            let change = ChangeSet {
+                baselines: vec![object.clone()],
+                operations: plan.operations,
+            };
+            let [over_rest] = &crate::codec::rest::units(&change).unwrap()[..] else {
+                panic!("one unit")
+            };
+            let [
+                Step::Rest {
+                    method, body: sent, ..
+                },
+            ] = &over_rest.steps[..]
+            else {
+                panic!("one step: {:?}", over_rest.steps)
+            };
+            assert_eq!((method.as_ref(), sent), ("PATCH", &body));
+            let [over_tmsh] = &tmsh::units(&change).unwrap()[..] else {
+                panic!("one unit")
+            };
+            let wanted = Step::Tmsh {
+                command: command.into(),
+            };
+            assert_eq!(over_tmsh.steps, [wanted]);
+            let first = change.operations[0].field.as_deref().unwrap();
+            assert!(over_rest.footprint[0].ends_with(&format!(".{first}")));
+            assert_eq!(over_rest.footprint, over_tmsh.footprint);
+            for need in over_rest.needs.iter().chain(&over_tmsh.needs) {
+                assert_eq!(need.operation, "set-block-field");
+                let known = crate::appliance::capabilities();
+                assert!(
+                    known
+                        .iter()
+                        .any(|one| one.kind == need.kind && one.route == need.route)
+                );
+            }
+            // The read before the change shows the old values, and not the new ones.
+            for (new, op) in over_rest.expect.iter().zip(&change.operations) {
+                assert!(!shows(Some(&object), new));
+                let old = Operation {
+                    change: op.inverse.clone(),
+                    ..op.clone()
+                };
+                assert!(shows(Some(&object), &crate::port::expect(&old)));
+            }
+        }
     }
 }

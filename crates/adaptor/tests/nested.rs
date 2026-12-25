@@ -16,6 +16,23 @@ use bigip_object::{Field, Form, Kind, KindSchema, ObjectRef, Observation};
 use bigip_transport_file::Bytes;
 use serde_json::{Map, Value, json};
 
+/// The name of an object that a link of these kinds leads to. An object that is in
+/// no partition has a bare name.
+fn target(kinds: &[Kind], name: &str) -> String {
+    let bare = [
+        "asm/server-technologies",
+        "auth/partition",
+        "auth/user",
+        "net/interface",
+        "net/trunk",
+    ];
+    if !kinds.is_empty() && kinds.iter().all(|kind| bare.contains(&&*kind.path())) {
+        name.to_owned()
+    } else {
+        format!("/Common/{name}")
+    }
+}
+
 /// One value of a field as text and as JSON.
 fn value(field: &Field) -> Option<(String, Value)> {
     let word = |text: &str| Some((text.to_owned(), json!(text)));
@@ -30,11 +47,12 @@ fn value(field: &Field) -> Option<(String, Value)> {
         Form::Network => word("192.0.2.0/24"),
         Form::Target => word("*:80"),
         Form::Endpoint(_) => word("192.0.2.1:80"),
-        Form::Monitors(_) | Form::Link(_) => word("/Common/one"),
-        Form::Links(_) => Some((
-            "{ /Common/one /Common/two }".into(),
-            json!(["/Common/one", "/Common/two"]),
-        )),
+        Form::Monitors(_) => word("/Common/one"),
+        Form::Link(kinds) => word(&target(kinds, "one")),
+        Form::Links(kinds) => {
+            let [one, two] = ["one", "two"].map(|name| target(kinds, name));
+            Some((format!("{{ {one} {two} }}"), json!([one, two])))
+        }
         Form::List(_) => Some(("{ 1 2 }".into(), json!(["1", "2"]))),
         Form::Block(kind) => {
             let (text, value) = body(schema().get(kind)?, None);
@@ -48,7 +66,7 @@ fn value(field: &Field) -> Option<(String, Value)> {
                 let key = known.key.as_deref().and_then(|key| known.get(key));
                 let name = match key.map(|key| &key.form) {
                     None => at.to_string(),
-                    Some(Form::Link(_)) => format!("/Common/key{at}"),
+                    Some(Form::Link(kinds)) => target(kinds, &format!("key{at}")),
                     Some(Form::Integer) => (at + 10).to_string(),
                     Some(_) => format!("key{at}"),
                 };

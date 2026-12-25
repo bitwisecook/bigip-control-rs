@@ -14,6 +14,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::thread;
+use std::time::Duration;
 
 use bigip_control::Call;
 use bigip_control::Error as CoreError;
@@ -21,6 +22,7 @@ use bigip_control::blocking;
 use bigip_control::logout;
 use pyo3::prelude::*;
 
+use crate::cache::PyCacheStatus;
 use crate::connection::{PyProviders, drivers_of};
 use crate::device::{PyClaim, read_of};
 use crate::error::{core, raise};
@@ -255,7 +257,7 @@ impl AsyncDevice {
     }
 
     /// Loads objects into an immutable view, as `Device.load` does.
-    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, partial = false))]
+    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, partial = false, max_age = None))]
     #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
     fn load<'py>(
         &self,
@@ -266,14 +268,39 @@ impl AsyncDevice {
         follow: Vec<String>,
         whole: bool,
         partial: bool,
+        max_age: Option<Duration>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let read = read_of(py, &self.0, kind, name, keys, follow, whole, partial)?;
         let device = self.0.clone();
         spawn(
             py,
-            move |call| device.load(call, read),
+            move |call| device.load_kept(call, read, max_age.unwrap_or(Duration::MAX)),
             |py, view| object(py, PyView(view)),
         )
+    }
+
+    /// The key of each object of a kind, as `Device.names` does.
+    fn names<'py>(&self, py: Python<'py>, kind: KindName) -> PyResult<Bound<'py, PyAny>> {
+        let device = self.0.clone();
+        spawn(
+            py,
+            move |call| device.names(call, &kind.0),
+            |py, keys| {
+                let keys = keys.into_iter().map(PyKey).collect::<Vec<_>>();
+                Ok(keys.into_pyobject(py)?.unbind())
+            },
+        )
+    }
+
+    /// As `Device.caches`. It does no I/O, so it is not a coroutine.
+    fn caches(&self, py: Python<'_>) -> PyResult<Vec<PyCacheStatus>> {
+        let caches = core(py, self.0.caches())?;
+        Ok(caches.into_iter().map(PyCacheStatus::from).collect())
+    }
+
+    /// As `Device.clear_caches`. It does no I/O, so it is not a coroutine.
+    fn clear_caches(&self, py: Python<'_>) -> PyResult<()> {
+        core(py, self.0.clear_caches())
     }
 
     /// Reads one statistics kind against the supplied view.

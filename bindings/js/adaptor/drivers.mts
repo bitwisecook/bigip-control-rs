@@ -3,6 +3,8 @@
 
 // The drivers of Adaptor.open: their types, their form for the native module, and the raw operations of a driver.
 
+import { CachedDriver, DriverList } from "../transport/composed.mjs";
+import type { AnyDriver } from "../transport/composed.mjs";
 import { connectionOf } from "../transport/options.mjs";
 import type { ConnectedDriver, TmctlDriver } from "../transport/options.mjs";
 import { specOf } from "../transport/connection.mjs";
@@ -16,8 +18,9 @@ import type { HostFunction, RawConnection, RawDriver } from "./host.mjs";
 import { fixtureHandle } from "./fixture.mjs";
 import type { DriverOptions, SyncOptions } from "./run.mjs";
 
-/** A driver over a `Connection`, for `Adaptor.open`. */
-export type AdaptorDriver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver;
+/** A driver for `Adaptor.open`: over a `Connection`, or a cache or a list of such drivers. */
+export type AdaptorDriver =
+  | RestDriver | TmshDriver | TmctlDriver | ArchiveDriver | CachedDriver<AdaptorDriver> | DriverList<AdaptorDriver>;
 
 /**
  * Drivers keyed by authority: one driver, or a list in order. A read uses the next driver only when the one before it
@@ -64,15 +67,22 @@ function nativeConnection(connection: Connection, sync: boolean): RawConnection 
   }
 }
 
-function nativeDriver(driver: ConnectedDriver, sync: boolean): RawDriver {
+function nativeDriver(driver: AnyDriver, sync: boolean): RawDriver {
+  // The constructors checked the drivers in a cache and in a list.
+  if (driver instanceof CachedDriver) {
+    return ["cached", nativeDriver(driver.driver as AnyDriver, sync), driver.maxAge, driver.maxBytes ?? 0];
+  }
+  if (driver instanceof DriverList) {
+    return ["list", driver.drivers.map(each => nativeDriver(each as AnyDriver, sync))];
+  }
   const over = connectionOf(driver);
-  if (over === undefined) throw argumentError("a driver is a RestDriver, TmshDriver, TmctlDriver or ArchiveDriver");
+  if (over === undefined) throw argumentError("a driver is a RestDriver, TmshDriver, TmctlDriver, ArchiveDriver, CachedDriver or DriverList");
   if (over.kind === "tmui") throw argumentError("a TmuiDriver is the tmui option of a RestDriver or a TmshDriver");
   const optional = (connection: Connection | null): RawConnection | null =>
     (connection === null ? null : nativeConnection(connection, sync));
   return [over.kind, nativeConnection(over.connection, sync), optional(over.tmui?.connection ?? null),
     optional(over.asm), optional(over.shell), over.format, over.passphrase?.secret ?? null,
-    over.passphrase?.source ?? null, over.passphrase?.version ?? null];
+    over.passphrase?.source ?? null, over.passphrase?.version ?? null, over.name];
 }
 
 /** The names of the settings that each call over a driver takes. */
@@ -98,17 +108,17 @@ export function nativeSettings(
 }
 
 /** Drivers by authority, of either entry. */
-export type DriversBy<D extends ConnectedDriver> =
+export type DriversBy<D extends AnyDriver> =
   | Readonly<Record<string, D | readonly D[]>> | ReadonlyMap<string, D | readonly D[]>;
 
 /** The drivers of `Adaptor.open`: `[authority, driver]` for each driver, in order. */
 export function nativeDrivers(
-  drivers: DriversBy<ConnectedDriver>, sync: boolean,
+  drivers: DriversBy<AnyDriver>, sync: boolean,
 ): readonly (readonly [string, RawDriver])[] {
-  const entries: Iterable<[string, ConnectedDriver | readonly ConnectedDriver[]]> =
+  const entries: Iterable<[string, AnyDriver | readonly AnyDriver[]]> =
     drivers instanceof Map ? drivers : Object.entries(drivers ?? {});
   return [...entries].flatMap(([authority, value]) => {
-    const list = Array.isArray(value) ? value as readonly ConnectedDriver[] : [value as ConnectedDriver];
+    const list = Array.isArray(value) ? value as readonly AnyDriver[] : [value as AnyDriver];
     if (list.length === 0) throw localError("invalid", "bigip.adaptor.drivers", `${authority} has no driver`);
     return list.map(driver => [String(authority), nativeDriver(driver, sync)] as const);
   });

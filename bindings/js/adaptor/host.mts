@@ -4,6 +4,7 @@
 // What the native module gives: its functions, and the values as they come from it. The package does not export this
 // module.
 
+import type { CacheStatus } from "./cache.mjs";
 import type { NativeError } from "./errors.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
@@ -75,6 +76,8 @@ export interface RawVariableRange {
 export interface RawView {
   readonly handle?: ViewHandle;
   readonly authority: string;
+  /** Milliseconds since 1970. */
+  readonly readAt?: number | null;
   readonly observations: readonly RawObject[];
   readonly differences?: readonly RawDifference[] | null;
 }
@@ -146,10 +149,15 @@ export type HostFunction = (...args: never[]) => void;
 /** A connection as the native module reads it. */
 export type RawConnection = readonly [kind: string, ...parts: unknown[]];
 
-export type RawDriver = readonly [
+export type RawDriver =
+  | readonly ["cached", driver: RawDriver, maxAge: number, maxBytes: number]
+  | readonly ["list", drivers: readonly RawDriver[]]
+  | RawConnected;
+
+type RawConnected = readonly [
   kind: string, connection: RawConnection, tmui: RawConnection | null, asm: RawConnection | null,
   shell: RawConnection | null, format: string | null, secret: string | null, source: string | null,
-  version: string | null,
+  version: string | null, name: string | null,
 ];
 
 type Io<Args extends readonly unknown[], T> = (sync: boolean, call: CallHandle | null, ...args: Args) => Started<T>;
@@ -169,7 +177,10 @@ export interface Native {
   driversInvoke: Io<[drivers: readonly (readonly [string, RawDriver])[], ...DriverSettingsRaw], string>;
   deviceKey(device: DeviceHandle, key: readonly [kind: string, path: string]): Result<RawKey>;
   deviceLoad: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
-    whole: boolean], RawView>;
+    whole: boolean, maxAge: number | null], RawView>;
+  deviceNames: Io<[DeviceHandle, kind: string], readonly RawKey[]>;
+  deviceCaches(device: DeviceHandle): Result<readonly CacheStatus[]>;
+  deviceClearCaches(device: DeviceHandle): Result<null>;
   deviceStatistics: Io<[DeviceHandle, ViewHandle, kind: string], string>;
   deviceTransaction(device: DeviceHandle, requestId: string | null): Result<RawDraft>;
   deviceDraft(device: DeviceHandle, name: string, texts: readonly string[], generation: number | bigint | null,
