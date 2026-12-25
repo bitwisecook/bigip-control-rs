@@ -182,6 +182,15 @@ pub enum Edit {
         /// The object.
         key: ObjectRef,
     },
+    /// The edits of the copy were given under the name of the original. The
+    /// records of the SDK must name this copy, and traffic must use it. It
+    /// changes no field.
+    UseCopy {
+        /// The original.
+        key: ObjectRef,
+        /// The copy in effect.
+        copy: ObjectRef,
+    },
 }
 
 /// How the change of the owner of an apply cycle goes into effect.
@@ -233,6 +242,28 @@ impl Edit {
             | Self::Ensure { key, .. }
             | Self::RequireLink { key, .. }
             | Self::AsNamed { key }
+            | Self::UseCopy { key, .. }
+            | Self::RequirePresent { key } => key,
+        }
+    }
+
+    /// As [`Self::key`], to change the object.
+    pub fn key_mut(&mut self) -> &mut ObjectRef {
+        match self {
+            Self::Set { key, .. }
+            | Self::Pending { key, .. }
+            | Self::Clear { key, .. }
+            | Self::Add { key, .. }
+            | Self::Restore { key, .. }
+            | Self::Delete { key }
+            | Self::Secret { key, .. }
+            | Self::Converge { key, .. }
+            | Self::Activation { key, .. }
+            | Self::SwitchBack { key, .. }
+            | Self::Ensure { key, .. }
+            | Self::RequireLink { key, .. }
+            | Self::AsNamed { key }
+            | Self::UseCopy { key, .. }
             | Self::RequirePresent { key } => key,
         }
     }
@@ -701,7 +732,7 @@ impl Planner<'_> {
             }
             Edit::RequireLink { field, name, .. } => self.link(baseline, field, name),
             // The adaptor reads it when it arranges the units.
-            Edit::Activation { .. } | Edit::AsNamed { .. } => {}
+            Edit::Activation { .. } | Edit::AsNamed { .. } | Edit::UseCopy { .. } => {}
         }
     }
 

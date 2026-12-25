@@ -1129,6 +1129,9 @@ pub fn edit_json(edit: &Edit) -> Json {
         Edit::SwitchBack { key, copy } => {
             serde_json::json!({"op": "switch-back", "key": key_json(key), "copy": key_json(copy)})
         }
+        Edit::UseCopy { key, copy } => {
+            serde_json::json!({"op": "use-copy", "key": key_json(key), "copy": key_json(copy)})
+        }
         Edit::AsNamed { key } => serde_json::json!({"op": "as-named", "key": key_json(key)}),
         Edit::Activation { key, mode } => {
             serde_json::json!({"op": "activation", "key": key_json(key), "mode": mode.as_str()})
@@ -1194,6 +1197,10 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
             },
         },
         "switch-back" => Edit::SwitchBack {
+            key,
+            copy: json_key(&value["copy"])?,
+        },
+        "use-copy" => Edit::UseCopy {
             key,
             copy: json_key(&value["copy"])?,
         },

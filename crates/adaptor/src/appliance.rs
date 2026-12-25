@@ -1523,6 +1523,7 @@ impl Appliance {
             )
             .chain(edits.iter().map(|edit| edit.read_key().clone()))
             .chain(bigip_planner::baseline::extensions::workload_read(edits))
+            .chain(crate::copy::successor::records(edits))
             .collect();
         keys.sort();
         keys.dedup();
@@ -1877,6 +1878,9 @@ fn planned(
     crate::new_secrets::refuse_missing(&mut plan, baselines);
     let mut warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
     warnings.extend(kept.warnings);
+    warnings.extend(crate::copy::successor::check_used(
+        &mut plan, baselines, &edits,
+    ));
     warnings.extend(protected_inputs(&plan.operations, baselines));
     warnings.extend(crate::codec::ssl::unchecked_names(
         &plan.operations,

@@ -101,6 +101,173 @@ pub fn to_read(baselines: &Baselines, names: &[ObjectRef]) -> Vec<ObjectRef> {
     out.into_iter().collect()
 }
 
+/// The data group with the generations of `original`, and the copies that the edits
+/// need: [`check_used`] compares them.
+#[must_use]
+pub fn records(edits: &[Edit]) -> Vec<ObjectRef> {
+    let mut out = Vec::new();
+    for edit in edits {
+        if let Edit::UseCopy { key, copy } = edit {
+            out.extend([generations(key), copy.clone()]);
+        }
+    }
+    out
+}
+
+/// The data group that records the generations of an object.
+#[must_use]
+pub fn generations(key: &ObjectRef) -> ObjectRef {
+    let partition = crate::lock::partition(key);
+    let group = super::generation_group(key);
+    ObjectRef::new("ltm/data-group/internal", &format!("/{partition}/{group}"))
+}
+
+/// The copy that the records name as the one in effect.
+fn recorded(baselines: &Baselines, original: &ObjectRef) -> Option<Box<str>> {
+    let records = &baselines.get(&generations(original))?.parts;
+    let mut records = records.values();
+    let current = records.find(|one| one.key.name.as_deref() == Some("current"))?;
+    match current.field("data").value()? {
+        Value::Text(text) => Some(text.clone()),
+        _ => None,
+    }
+}
+
+/// The one copy that traffic uses in the place of `original`, if the records name it
+/// and the device has it. `None` when traffic uses the original, or nothing uses
+/// either.
+///
+/// # Errors
+/// `invalid`, code `bigip.copy.superseded`, when traffic uses a copy and the records do
+/// not name exactly that one.
+pub fn present_copy(
+    baselines: &Baselines,
+    original: &ObjectRef,
+) -> Result<Option<ObjectRef>, Problem> {
+    let copies = successors(baselines, original);
+    let recorded = recorded(baselines, original);
+    match &copies[..] {
+        [] => Ok(None),
+        [copy]
+            if recorded.is_some()
+                && copy.name == recorded
+                && baselines
+                    .get(copy)
+                    .is_some_and(|seen| seen.presence == Presence::Present) =>
+        {
+            Ok(Some(copy.clone()))
+        }
+        copies => {
+            let names: Vec<&str> = copies.iter().filter_map(|c| c.name.as_deref()).collect();
+            let text = format!(
+                "traffic uses {} in the place of {original}, and the records of the SDK name {} as its copy: name the object to change",
+                names.join(", "),
+                recorded.as_deref().unwrap_or("none")
+            );
+            Err(Problem::new(Class::Invalid, "bigip.copy.superseded", text)
+                .target(original.to_string()))
+        }
+    }
+}
+
+/// The edits, where each one of an original that a copy replaced names the copy.
+/// `None` when there is no such edit. Each copy comes with an
+/// [`Edit::UseCopy`], so each later plan checks that it is still the one in effect.
+#[must_use]
+pub fn on_copies(edits: &[Edit], baselines: &Baselines) -> Option<Vec<Edit>> {
+    let mut out = edits.to_vec();
+    let mut used: BTreeMap<ObjectRef, ObjectRef> = BTreeMap::new();
+    for edit in &mut out {
+        let original = root(edit.key()).clone();
+        if matches!(
+            edit,
+            Edit::UseCopy { .. } | Edit::SwitchBack { .. } | Edit::AsNamed { .. }
+        ) {
+            continue;
+        }
+        // More than one copy stays under the name of the original, and `settle`
+        // refuses the change.
+        let [copy] = &in_effect(baselines, &original, &SwitchBack::new())[..] else {
+            continue;
+        };
+        let owner = super::logical(copy);
+        let name = original.name.as_deref().unwrap_or_default();
+        if renamed(name, copy) == name {
+            continue;
+        }
+        on_copy(edit, copy, baselines);
+        used.insert(owner, copy.clone());
+    }
+    if used.is_empty() {
+        return None;
+    }
+    out.retain(|edit| !matches!(edit, Edit::UseCopy { key, .. } if used.contains_key(key)));
+    let used = used.into_iter();
+    out.extend(used.map(|(key, copy)| Edit::UseCopy { key, copy }));
+    Some(out)
+}
+
+/// The edit on the object of the copy. A value that names an object of the
+/// original names that of the copy.
+fn on_copy(edit: &mut Edit, copy: &ObjectRef, baselines: &Baselines) {
+    let names: BTreeSet<&str> = baselines
+        .keys()
+        .filter_map(|key| key.name.as_deref())
+        .collect();
+    let of_copy = |name: &str| {
+        let new = renamed(name, copy);
+        (name.starts_with('/') && new != name && names.contains(&*new)).then_some(new)
+    };
+    match edit {
+        Edit::Set { value, .. } => rename(value, &of_copy),
+        Edit::Add { fields, .. } | Edit::Ensure { fields, .. } | Edit::Restore { fields, .. } => {
+            for value in fields.values_mut() {
+                rename(value, &of_copy);
+            }
+        }
+        Edit::Converge { desired, .. } => {
+            for one in desired.values_mut() {
+                if let Desired::Value(value) = one {
+                    rename(value, &of_copy);
+                }
+            }
+        }
+        _ => {}
+    }
+    let key = edit.key_mut();
+    *key = counterpart(key, copy);
+}
+
+/// Refuses each change of a copy that was asked for under the name of the original,
+/// unless the copy is still the one in effect. The warnings name both.
+pub fn check_used(plan: &mut Plan, baselines: &Baselines, edits: &[Edit]) -> Vec<Problem> {
+    let mut warnings = Vec::new();
+    for edit in edits {
+        let Edit::UseCopy { key, copy } = edit else {
+            continue;
+        };
+        match present_copy(baselines, key) {
+            Ok(Some(now)) if now == *copy => {
+                let text = format!(
+                    "a change of {key} goes to {copy}, the copy of it that traffic uses"
+                );
+                let one = Problem::new(Class::Invalid, "bigip.copy.followed", text);
+                warnings.push(one.target(key.to_string()).operation("adaptor.preview"));
+            }
+            Ok(_) => plan.blockers.push(
+                Problem::new(
+                    Class::Stale,
+                    "bigip.copy.superseded",
+                    format!("traffic no longer uses {copy} in the place of {key}: start a new transaction"),
+                )
+                .target(key.to_string()),
+            ),
+            Err(problem) => plan.blockers.push(problem),
+        }
+    }
+    warnings
+}
+
 /// The rule whose actions the edit gives, and the text of them.
 fn given_actions(edit: &mut Edit) -> Option<(ObjectRef, &mut Value)> {
     let is_rule = |key: &ObjectRef| key.kind.path() == RULE;
