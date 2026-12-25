@@ -604,7 +604,8 @@ def with_default(facts: dict, default: object) -> dict:
         return unread
     if facts.get("closed") and text not in facts["keywords"]:
         return unread
-    if facts["form"] not in ("text", "integer", "flag"):
+    is_word = text in facts.get("keywords", [])
+    if facts["form"] not in ("text", "integer", "flag") and not is_word:
         return unread
     return facts | {"default": text}
 

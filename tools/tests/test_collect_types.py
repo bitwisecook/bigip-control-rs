@@ -286,3 +286,9 @@ def test_a_mention_is_a_link_that_does_not_hold_its_object(tmp_path: Path) -> No
 def test_a_date_with_a_time_is_a_point_in_time() -> None:
     assert tool.shape_facts({"date-time", "none"}, set()) == {"form": "time"}
     assert tool.shape_facts({"date-time", "text"}, set()) == {}
+
+
+def test_a_word_beside_an_address_can_be_the_default() -> None:
+    facts = {"form": "address", "keywords": ["any6"]}
+    assert tool.with_default(facts, "any6")["default"] == "any6"
+    assert tool.with_default(facts, "192.0.2.1")["unstated"] == "unread"
