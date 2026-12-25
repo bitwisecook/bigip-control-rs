@@ -74,13 +74,22 @@ fn field<'v>(view: &'v View, key: &ObjectRef, path: &[&str]) -> &'v FieldState {
     &observation.fields[*last]
 }
 
-/// The object without the fields that only the device sets. A saved
-/// configuration does not have them.
-fn configured(object: &Observation) -> Observation {
+/// The object without the fields that only the device sets, and without those
+/// that `text`, a saved configuration, leaves out.
+fn configured(object: &Observation, text: &Observation) -> Observation {
     let mut object = object.clone();
     let known = bigip_adaptor::schema().get(&object.key.kind).unwrap();
     let is_set_by_device = |name: &str| known.get(name).is_some_and(|field| field.device);
-    object.fields.retain(|name, _| !is_set_by_device(name));
+    // Text leaves out a field with its default, and here no source says which.
+    let is_unstated = |name: &str| matches!(text.field(name), FieldState::Unread(_));
+    object
+        .fields
+        .retain(|name, _| !is_set_by_device(name) && !is_unstated(name));
+    for (name, part) in &mut object.parts {
+        if let Some(text) = text.parts.get(name) {
+            *part = configured(part, text);
+        }
+    }
     object
 }
 
@@ -136,7 +145,7 @@ fn an_archive_and_rest_give_the_same_view_of_the_five_kinds() {
             archive.observation(&key).unwrap(),
             rest.observation(&key).unwrap(),
         );
-        let same = configured(a).same_facts(&configured(r));
+        let same = configured(a, a).same_facts(&configured(r, a));
         assert!(same, "{key}\narchive {a:#?}\nrest {r:#?}");
     }
 }
