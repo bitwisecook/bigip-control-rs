@@ -177,12 +177,19 @@ fn addressed(mut declaration: Value, tenant: &str, attempt: &str, lock_key: Opti
     request("deploy", &declaration)
 }
 
-/// The request that removes a tenant, with each object in its partition. The
-/// path of the request names the tenant. AS3 refuses a declaration here, so no
-/// ID of the attempt finds the task after a lost reply.
+/// The request that removes a tenant, with each object in its partition.
+///
+/// It deploys the tenant without an application. Never send `action: remove`
+/// for one tenant: AS3 does not read the tenant from the path of a `POST`, and
+/// removes every tenant. A `DELETE` saves the configuration of the device.
 #[must_use]
-pub fn removal() -> Value {
-    json!({"class": "AS3", "action": "remove", "persist": false})
+pub fn removal(tenant: &str, attempt: &str, lock_key: Option<&str>) -> Value {
+    let declaration = json!({
+        "class": "ADC",
+        "schemaVersion": "3.0.0",
+        tenant: {"class": "Tenant"},
+    });
+    addressed(selective(&declaration), tenant, attempt, lock_key)
 }
 
 fn request(action: &str, declaration: &Value) -> Value {

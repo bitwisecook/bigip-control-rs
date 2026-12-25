@@ -86,12 +86,29 @@ fn a_dry_run_asks_for_the_difference_and_keeps_the_other_controls() {
 
 #[test]
 fn each_request_follows_the_types_of_as3() {
-    for mut request in [shop().dry_run(), shop().deploy("run-1", None), removal()] {
-        let own = request["action"] != "remove";
+    for mut request in [
+        shop().dry_run(),
+        shop().deploy("run-1", None),
+        removal("shop", "run-1", None),
+    ] {
+        let own = request["declaration"]["shop"]["web"].is_object();
         let filled = |protected| fill(&mut request, protected, b"abc");
         assert_eq!(shop().protected().iter().all(filled), own);
         assert_eq!(Schema::as3().check(&request), []);
     }
+}
+
+/// AS3 removes every tenant for `action: remove`, also with a tenant in the path.
+#[test]
+fn a_removal_names_its_tenant_and_leaves_the_others() {
+    let request = removal("shop", "run-1", Some("key"));
+    assert_eq!(
+        request,
+        json!({"class": "AS3", "action": "deploy", "persist": false, "declaration": {
+            "class": "ADC", "schemaVersion": "3.0.0", "id": "run-1", "updateMode": "selective",
+            "shop": {"class": "Tenant", "optimisticLockKey": "key"},
+        }})
+    );
 }
 
 #[test]
