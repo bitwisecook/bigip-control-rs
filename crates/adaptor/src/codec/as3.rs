@@ -28,6 +28,7 @@ use serde_json::Value as Json;
 
 use super::AS3_ROUTE as ROUTE;
 use super::rest::RestCodec;
+use crate::audit::{Audit, FieldAudit, Standing, Verdict};
 use crate::port::{
     ChangeSet, Evidence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Unit,
     baseline_digest, next_check,
@@ -40,6 +41,8 @@ const TASKS: &str = "/mgmt/shared/appsvcs/task";
 const PARTITIONS: &str = "/mgmt/tm/auth/partition";
 /// How long a recovery waits for the requests of other programs.
 const OTHER_TASKS: Duration = Duration::from_mins(5);
+/// How long a change that AS3 started can go on after AS3 stopped.
+const LATE_CHANGE: Duration = Duration::from_mins(10);
 
 /// The document of a request, with its tokens.
 enum Document {
@@ -539,10 +542,12 @@ impl<E: HttpExchange> RestCodec<E> {
         };
         let names = file_names(&request);
         let before = (!names.is_empty()).then(|| self.files_before(call, &names));
+        let at = bigip_call::clock::since_epoch().as_secs();
         let receipt = |task| Receipt::As3 {
             task,
             device: Some(device.clone()),
             sent: true,
+            at: Some(at),
             partitions: Some(partitions.clone()),
             before: before.clone(),
             files: vec![],
@@ -639,6 +644,7 @@ impl<E: HttpExchange> RestCodec<E> {
             task,
             device,
             sent: true,
+            at,
             partitions,
             before: Some(before),
             files,
@@ -660,6 +666,7 @@ impl<E: HttpExchange> RestCodec<E> {
             task: task.clone(),
             device: device.clone(),
             sent: true,
+            at: *at,
             partitions: partitions.clone(),
             before: Some(before.clone()),
             files,
@@ -725,10 +732,12 @@ impl<E: HttpExchange> RestCodec<E> {
             return Some(Reason::InDoubt);
         };
         let is_own = |one: &Task| {
-            task == Some(one.id.as_str())
+            // A comparison writes no file, and a recovery makes one.
+            one.dry_run
+                || task == Some(one.id.as_str())
                 || (task.is_none() && one.attempt.as_deref() == Some(attempt))
         };
-        if !tasks.iter().any(is_own) {
+        if !tasks.iter().any(|one| !one.dry_run && is_own(one)) {
             return Some(Reason::InDoubt);
         }
         let mut others = tasks.iter().filter(|one| !is_own(one));
@@ -846,13 +855,13 @@ impl<E: HttpExchange> RestCodec<E> {
             }
             // AS3 stopped in the middle, so only the device shows what it did.
             Some((TaskState::Finished, task)) if recovery && is_unknown(task) => {
-                self.as3_compared(call, request, receipt)
+                self.as3_compared(call, request, attempt, receipt)
             }
             Some((TaskState::Finished, task)) => {
                 self.as3_finished(call, request, attempt, task, receipt)
             }
             Some((TaskState::Cancelled, _)) | None if recovery => {
-                self.as3_compared(call, request, receipt)
+                self.as3_compared(call, request, attempt, receipt)
             }
             Some((TaskState::Cancelled, _)) | None => in_doubt(
                 Some(receipt),
@@ -953,14 +962,39 @@ impl<E: HttpExchange> RestCodec<E> {
         }
     }
 
-    /// Settles an attempt without a task by what the device has.
-    fn as3_compared(&self, call: &Call, request: &Checked<'_>, receipt: &Receipt) -> Outcome {
+    /// Whether the device differs from the stored declaration only as before.
+    fn as3_is_as_before(&self, call: &Call, request: &Checked<'_>) -> bool {
+        let Ok(Some(stored)) = self.as3_declaration(call, request.tenant) else {
+            return false;
+        };
+        let stored = Document::Stored(Box::new(stored));
+        self.as3_dry_run(call, request.tenant, &stored)
+            .is_ok_and(|drift| drift == request.review.drift)
+    }
+
+    /// Settles an attempt without a result by what the device has.
+    fn as3_compared(
+        &self,
+        call: &Call,
+        request: &Checked<'_>,
+        attempt: &str,
+        receipt: &Receipt,
+    ) -> Outcome {
         let doubt = |problem| in_doubt(Some(receipt), problem);
         let Some(document) = &request.document else {
             return match self.has_partition(call, request.tenant) {
                 Ok(false) => Outcome::Satisfied {
                     readback: evidence(vec![]),
                 },
+                Ok(true)
+                    if time_left(receipt) == Some(Duration::ZERO)
+                        && self.as3_is_as_before(call, request) =>
+                {
+                    Outcome::Refused {
+                        step: None,
+                        problem: without_effect(request.tenant),
+                    }
+                }
                 Ok(true) => doubt(partition_stays(request.tenant)),
                 Err(problem) => doubt(problem),
             };
@@ -970,7 +1004,21 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) => return doubt(problem.delivered(Delivery::MaybeDelivered)),
         };
         if let Some(problem) = unsettled(&request.review, &changes) {
-            return doubt(problem);
+            // One script makes all changes, so if each one is open, none was made.
+            let shows_effect = changes.iter().any(|one| !one.is_only_secrets());
+            let is_as_before = shows_effect && changes == request.review.changes;
+            return match time_left(receipt) {
+                Some(Duration::ZERO) if is_as_before => Outcome::Refused {
+                    step: None,
+                    problem: without_effect(request.tenant),
+                },
+                Some(left) if is_as_before => doubt(unknown(&format!(
+                    "{}. The change can still come, so recover the run again after {} seconds",
+                    problem.message,
+                    left.as_secs()
+                ))),
+                _ => doubt(problem),
+            };
         }
         let mut open: Vec<_> = changes.iter().flat_map(properties).collect();
         // A restart before AS3 stored the declaration. A removal then leaves the
@@ -980,9 +1028,60 @@ impl<E: HttpExchange> RestCodec<E> {
             Ok(None) => open.push(format!("/{} stored declaration", request.tenant)),
             Err(problem) => return doubt(problem),
         }
+        let audit = model::key(request.tenant)
+            .filter(|_| !open.is_empty())
+            .map(|key| incomplete(key, attempt, &open));
         Outcome::Satisfied {
-            readback: evidence(open),
+            readback: Evidence {
+                audit,
+                ..evidence(open)
+            },
         }
+    }
+}
+
+/// How long a change of the attempt can still come. `None` if nothing shows
+/// that AS3 took the request.
+fn time_left(receipt: &Receipt) -> Option<Duration> {
+    let Receipt::As3 {
+        task: Some(_),
+        at: Some(at),
+        ..
+    } = receipt
+    else {
+        return None;
+    };
+    let end = Duration::from_secs(*at) + LATE_CHANGE;
+    Some(end.saturating_sub(bigip_call::clock::since_epoch()))
+}
+
+fn without_effect(tenant: &str) -> Problem {
+    Problem::new(
+        Class::Refused,
+        "bigip.commit.failed",
+        format!("AS3 stopped, and it changed nothing of {tenant}"),
+    )
+    .delivered(Delivery::Answered)
+    .source("codec:as3")
+}
+
+/// What the program sees of the parts that the comparison leaves open.
+fn incomplete(key: ObjectRef, attempt: &str, open: &[String]) -> Audit {
+    let field = |path: &String| FieldAudit {
+        path: path.clone(),
+        baseline: String::new(),
+        after: String::new(),
+        current: String::new(),
+        standing: Standing::NotProven,
+    };
+    Audit {
+        key,
+        attempt: attempt.into(),
+        verdict: Verdict::Incomplete,
+        source: "as3".into(),
+        revision: None,
+        fence_generation: None,
+        fields: open.iter().map(field).collect(),
     }
 }
 

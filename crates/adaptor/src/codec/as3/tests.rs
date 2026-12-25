@@ -142,13 +142,14 @@ impl State {
         }
         let id = declaration["id"].as_str().unwrap_or("1798145754556");
         let mut message = "success";
-        if is_removal {
+        let is_lost = self.fault == Fault::RestartBefore;
+        if is_removal && !is_lost {
             if self.stored.take().is_some() {
                 self.device = None;
             } else {
                 message = "no change";
             }
-        } else if self.fault != Fault::RestartBefore {
+        } else if !is_lost {
             let mut tenant = declaration[TENANT].clone();
             tenant.as_object_mut().unwrap().remove("optimisticLockKey");
             self.device = Some(tenant.clone());
@@ -462,6 +463,90 @@ fn a_difference_after_a_restart_names_the_objects_and_stays_in_doubt() {
     assert!(cause.message.contains("ltm pool /Shop/A1/web"));
 }
 
+/// The receipts of a request that AS3 took a long time ago.
+fn long_ago(receipts: &Receipts) {
+    for receipt in receipts.0.lock().unwrap().iter_mut() {
+        if let Receipt::As3 { at: Some(at), .. } = receipt {
+            *at -= LATE_CHANGE.as_secs();
+        }
+    }
+}
+
+#[test]
+fn a_run_without_an_effect_ends_when_no_late_change_can_come() {
+    let first = (Device::default(), action(80, false));
+    let change = (deployed(false), action(81, false));
+    let removal = (deployed(false), Action::Remove);
+    for (device, action) in [first, change, removal] {
+        let unit = unit(&device, action);
+        device.edit(|state| {
+            state.fault = Fault::RestartBefore;
+            state.tasks.clear();
+        });
+        let (_, receipts) = submit(&device, &unit);
+        cause(recover(&device, &unit, &receipts));
+        long_ago(&receipts);
+        let outcome = recover(&device, &unit, &receipts);
+        assert!(matches!(outcome, Outcome::Refused { .. }), "{outcome:?}");
+    }
+
+    // A comparison always shows a secret, so it proves nothing.
+    let device = deployed(true);
+    let unit = unit(&device, action(80, true));
+    device.edit(|state| {
+        state.fault = Fault::RestartBefore;
+        state.tasks.clear();
+    });
+    let (_, receipts) = submit(&device, &unit);
+    long_ago(&receipts);
+    cause(recover(&device, &unit, &receipts));
+}
+
+#[test]
+fn a_recovery_after_a_restart_removes_its_files_and_names_what_is_open() {
+    let device = Device::default();
+    let unit = unit(&device, action_with_files());
+    device.edit(|state| state.fault = Fault::Restart);
+    let (_, receipts) = submit(&device, &unit);
+    let outcome = recover(&device, &unit, &receipts);
+    // The stored declaration is there, but AS3 did not store this one.
+    device.edit(|state| {
+        let result = |dry_run| json!({"code": 200, "message": "success", "dryRun": dry_run, "tenant": TENANT});
+        state.tasks = vec![
+            json!({"id": "by-hand", "results": [{"code": "ECONNRESET", "message": "failed"}]}),
+            json!({"id": "compared", "results": [result(true)]}),
+            json!({"id": TASK, "results": [{"code": 0, "message": "task cancelled", "tenant": ""}]}),
+        ];
+    });
+    let Outcome::Satisfied { readback } = &outcome else {
+        panic!("{outcome:?}");
+    };
+    let audit = readback.audit.as_ref().unwrap();
+    assert_eq!(audit.verdict, Verdict::Incomplete);
+    assert_eq!(audit.fields[0].path, "/Shop stored declaration");
+
+    // The odd task was there before the request.
+    let mut receipt = receipts.0.lock().unwrap().last().unwrap().clone();
+    if let Receipt::As3 {
+        before: Some(before),
+        ..
+    } = &mut receipt
+    {
+        before.tasks.insert("by-hand".into());
+    }
+    let tidied = codec(&device).tidy(&Call::new(), &unit, "attempt-1", &receipt, &outcome);
+    let Some(Receipt::As3 { files, .. }) = tidied else {
+        panic!("{tidied:?}");
+    };
+    assert_eq!(
+        files
+            .iter()
+            .filter(|one| one.state == FileState::Removed)
+            .count(),
+        2
+    );
+}
+
 #[test]
 fn a_restart_leaves_a_secret_open_or_the_run_in_doubt() {
     // The first deployment of the tenant has a pool, which is there now.
@@ -551,6 +636,7 @@ fn a_removal_is_done_when_the_partition_is_gone() {
         task: Some(TASK.into()),
         device: None,
         sent: true,
+        at: None,
         partitions: None,
         before: None,
         files: vec![],
