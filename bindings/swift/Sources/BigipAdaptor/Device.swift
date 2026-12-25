@@ -1,6 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+import BigipDriver
 import BigipErrors
 import BigipSecret
 import BigipTransport
@@ -38,10 +39,14 @@ public final class Device: Sendable {
     /// - Parameter whole: The account sees every partition, so a missing object is absent.
     /// - Parameter partial: A kind that the device refuses does not fail the load, and
     ///   `View.refused` has it.
+    /// - Parameter maxAge: The greatest age of an answer from a cache. Nil is the limit of the cache, and
+    ///   zero makes the device answer.
     public func load(
-        kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false, partial: Bool = false
+        kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false, partial: Bool = false,
+        maxAge: Duration? = nil
     ) async throws -> View {
         let handle = self.handle
+        let limit = try maxAge.map(milliseconds) ?? .max
         let keyHandles = try keyHandles(keys)
         return try await offThePool { call in
             let arena = Arena()
@@ -57,7 +62,7 @@ public final class Device: Sendable {
             options.partial = partial
             options.call = call
             let view = try withExtendedLifetime((arena, keyHandles)) { () throws(BigipError) in
-                try make { bigip_device_load(handle.pointer, &options, $0, $1) }
+                try make { bigip_device_load_kept(handle.pointer, &options, limit, $0, $1) }
             }
             return View(taking: view)
         }

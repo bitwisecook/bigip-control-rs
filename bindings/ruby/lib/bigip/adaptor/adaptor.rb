@@ -44,6 +44,7 @@ module BigIP
     # the one before it did not send. A write goes through the first driver that carries the whole
     # change. When no driver carries it, it runs as ordered groups, which need
     # Transaction#accept_ordered. A live Array may include TmctlDriver alongside REST and tmsh drivers.
+    # A CachedDriver and a DriverList are drivers too.
     # Two keys with the same name raise InvalidError,
     # code bigip.adaptor.duplicate. Without providers, the journal is in memory. Raises LoadError
     # if the gem has no native module for this Ruby.
@@ -68,22 +69,10 @@ module BigIP
         list = value.is_a?(Array) ? value : [value]
         raise ArgumentError, "give #{name} a driver" if list.empty?
 
-        [name, list.map { |driver| native_driver(driver) }]
+        [name, list.map { |driver| DriverSpec.driver(driver) }]
       end
       native_open(entries, providers&.to_native)
     end
-
-    def self.native_driver(driver)
-      case driver
-      when RestDriver, TmshDriver, TmctlDriver, ArchiveDriver then driver.to_native
-      when TmuiDriver
-        raise TypeError, "a TmuiDriver goes to the tmui: option of RestDriver or TmshDriver"
-      else
-        raise TypeError, "an authority takes a RestDriver, TmshDriver, TmctlDriver, ArchiveDriver or an Array of them, " \
-                         "not #{driver.class}"
-      end
-    end
-    private_class_method :native_driver
 
     # The Device of an authority. No I/O.
     def device(authority)

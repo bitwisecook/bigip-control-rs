@@ -7,7 +7,8 @@ oo::class create ::bigip::adaptor::Adaptor {
     variable devices
 
     # Opens an adaptor. `drivers` is a dictionary from an authority to its driver, or to a list of
-    # drivers in order: a ::bigip::RestDriver, a ::bigip::TmshDriver or a ::bigip::ArchiveDriver.
+    # drivers in order: a ::bigip::RestDriver, a ::bigip::TmshDriver or a ::bigip::ArchiveDriver, or a
+    # ::bigip::CachedDriver or a ::bigip::DriverList of them.
     # A read uses the next driver only when the one before it did not send. A write goes through
     # the first driver that carries the whole change. When no driver does, it runs as ordered
     # groups, which need accept_ordered. More than one driver for an authority must all be REST

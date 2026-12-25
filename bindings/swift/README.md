@@ -12,7 +12,7 @@ The package has one target and one library for each layer:
 | `BigipErrors` | errors | `BigipError`, `ErrorDetail` and `ErrorOutcome` |
 | `BigipTransport` | transport | `Connection`, `Exchange`, `Request`, `Response`, `Header` and `FixtureDevice` |
 | `BigipSecret` | secret | `SecretToken`, `SecretLookup` and `SecretResolver` |
-| `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `ArchiveFormat`, `TmuiDriver` and `DriverOrder` |
+| `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `ArchiveFormat`, `CachedDriver`, `DriverList`, `TmuiDriver` and `DriverOrder` |
 | `BigipAdaptor` | adaptor | `Adaptor`, `Device`, `Transaction`, `Run`, the views and the values |
 | `BigipModel` | model | The generated structs of each kind |
 
@@ -106,6 +106,7 @@ device:
 cd bindings/swift/Examples/Consumer
 swift run Consumer
 swift run CertificatePath ../../../../fixtures/tls-path/backup.ucs /Shop/checkout
+swift run CachedDrivers
 ```
 
 ## API
@@ -113,7 +114,7 @@ swift run CertificatePath ../../../../fixtures/tls-path/backup.ucs /Shop/checkou
 | Type | Contents |
 | --- | --- |
 | `Adaptor` | `open(_:providers:) async throws`, with one driver or a list of drivers for each authority, `device(_:)`, `run(_:) async throws`, `recover() async throws` |
-| `Device` | `authority`, `load(_:follow:whole:partial:)` with structs or names, `load(kinds:keys:follow:whole:partial:)`, `identity()`, `access()`, all `async throws`, `key(kind:path:)`, `statistics(_:kind:) async throws`, `transaction(requestID:owner:)`, `restore(_:)`. Ownership: `adopt(_:owner:managed:actor:approval:expected:)`, `claims(_:)`, `relinquish(_:owner:actor:approval:)`, all `async throws`. |
+| `Device` | `authority`, `load(_:follow:whole:partial:maxAge:)` with structs or names, `load(kinds:keys:follow:whole:partial:maxAge:)`, `names(_:)`, `names(kind:)`, `identity()`, `access()`, all `async throws`, `caches()`, `clearCaches()`, `key(kind:path:)`, `statistics(_:kind:) async throws`, `transaction(requestID:owner:)`, `restore(_:)`. Ownership: `adopt(_:owner:managed:actor:approval:expected:)`, `claims(_:)`, `relinquish(_:owner:actor:approval:)`, all `async throws`. |
 | `Key` | `kind`, `name`, `parent`, `part(kind:name:)`, which gives the key of a part, such as a member of a pool, for `add` and `delete`. No I/O. |
 | `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `activation(_:_:)`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
 | `Prepared` | `run`, `preview`, `commit()`, `stop()`, both `async throws`. Commit or stop uses it up. |
@@ -123,8 +124,9 @@ swift run CertificatePath ../../../../fixtures/tls-path/backup.ucs /Shop/checkou
 | `Value`, `Field.State`, `Desired` | Enums with associated values. `Value` and `Desired` accept literals. |
 | `Connection` | The transport to one authority. It holds no password. `.https(_:account:verifyTLS:)`, `.https(_:account:ca:)`, `.ssh(_:account:knownHosts:)`, `.shellOverRest(_:)`, `.asmShell(_:)`, `.file(_:)`, `.bytes(name:content:)`, `.fixture(_:)`, `.exchange(_:)`, `.exchange(verifiesTLS:_:)`, `withAccount(_:)`. All throw. |
 | `CaCertificates` | Your own certificate authorities for `.https(_:account:ca:)`: `.file(_:)` or `.pem(_:)`. Without them, the certificate of a device must come from a public authority. The certificate must have the name or the address that you connect to in its subject alternative name. The certificate that a new BIG-IP makes for itself normally does not have it. |
-| `RestDriver`, `TmshDriver`, `ArchiveDriver` | Drivers of the adaptor over a connection: `RestDriver(_:tmui:)`, `TmshDriver(_:tmui:asm:shell:)`, `ArchiveDriver(_:format:passphrase:)`. The passphrase is the `SecretToken` of an encrypted UCS, and the resolver of the providers gives its value when the first read opens the file. The base class is `Driver`. |
-| `TmctlDriver` | `TmctlDriver(_:)` over a shell connection. Pair with a REST or tmsh configuration driver. |
+| `RestDriver`, `TmshDriver`, `ArchiveDriver` | Drivers of the adaptor over a connection: `RestDriver(_:tmui:name:)`, `TmshDriver(_:tmui:asm:shell:name:)`, `ArchiveDriver(_:format:passphrase:name:)`. The passphrase is the `SecretToken` of an encrypted UCS, and the resolver of the providers gives its value when the first read opens the file. The base class is `ConnectedDriver`, a `Driver`. |
+| `TmctlDriver` | `TmctlDriver(_:name:)` over a shell connection. Pair with a REST or tmsh configuration driver. |
+| `CachedDriver`, `DriverList` | Drivers over [other drivers](#use-a-cache-and-a-list-of-drivers): `CachedDriver(_:maxAge:maxBytes:)` and `DriverList(_:)`. `CacheStatus` has `entries`, `bytes`, `hits`, `misses` and `writes`. |
 | `TmuiDriver` | `TmuiDriver(_:)` over HTTPS. It is only the `tmui` option of a REST or tmsh driver. |
 | `Providers` | `.inMemory`, `.journal(_:)`, `secrets(_:)`, `credentials(_:)` |
 | `Exchange`, `SecretResolver` | `Sendable` protocols. A function also makes one. |
@@ -271,6 +273,55 @@ The tests [`LinksTests`](Tests/BigipModelTests/LinksTests.swift) and
 [`KindsTests`](Tests/BigipModelTests/KindsTests.swift) show each call. After a change of the
 catalogue, `bigip-control-generate swift bindings/swift/Sources/BigipModel` writes the sources
 again. Do not edit them.
+
+## Use a cache and a list of drivers
+
+A cache and a list are drivers too, so they nest in any order:
+
+| Tree | Use |
+| --- | --- |
+| `DriverList([rest, tmsh])` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
+| `CachedDriver(driver, maxAge: .seconds(300))` | `load` and `names` can give an answer that the cache kept. |
+| `DriverList([CachedDriver(rest, maxAge: age), tmsh])` | Only the answers of iControl REST are kept. |
+| `CachedDriver(DriverList([rest, tmsh]), maxAge: age)` | The joined answers are kept. |
+
+The example [`CachedDrivers`](Examples/Consumer/Sources/CachedDrivers/main.swift) puts a cache in
+front of a list, and shows the pools of a device from the cache and then from the device. In short:
+
+```swift
+// Keep the answers of the two drivers for a maximum of five minutes.
+let driver = try CachedDriver(DriverList([rest, tmsh]), maxAge: .seconds(300))
+let device = try await Adaptor.open(["site": driver], providers: providers).device("site")
+
+// This load can use the cache. The time of the data is in the view.
+let view = try await device.load(Ltm.Pool.self)
+print(view.readAt ?? .now)
+
+// Let the device answer when the age of the data is important.
+let fresh = try await device.load(Ltm.Pool.self, maxAge: .zero)
+```
+
+- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
+  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
+  in it.
+- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
+  read from the device. Each write, file transfer and ConfigSync push of this adaptor
+  empties the caches of all its devices. While a write runs or is in doubt, the caches of
+  its device give nothing.
+- **A cache does not see a change by another program,** such as the Configuration utility
+  or a ConfigSync that starts on a peer. Give `load` a shorter
+  `maxAge`, or `.zero` for an answer of the device. `clearCaches()` empties the caches.
+- **A view can have answers of different ages.** `View.readAt` gives the time of the oldest one.
+- **An archive does not go into a cache.** The driver opens the file one time, so open a
+  new adaptor for a file that changed.
+- **All drivers of a list must reach one device.** The list compares the version, the build
+  and the base MAC before it uses a second driver, and before each write. If they are
+  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
+  see the base MAC, that driver cannot write in a list. The code is
+  `bigip.device.identity-unknown`.
+- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
+  each change. Give a second driver of the same type a name with `name:`. A recovery uses
+  the driver with that name. A cache and a list have no name.
 
 ## Deploy an AS3 tenant or an application of FAST
 

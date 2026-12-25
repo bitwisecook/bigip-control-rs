@@ -3,6 +3,7 @@
 package io.github.bitwisecook.bigip;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Objects;
 
 /** Changes text to and from the UTF-8 bytes of the native library. Only the packages of this binding use it. */
@@ -33,5 +34,21 @@ public final class NativeText {
      */
     public static String decode(byte[] bytes) {
         return new String(bytes, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Returns an age in milliseconds. A part of a millisecond counts as one, so that only zero is zero.
+     *
+     * @param age age
+     * @return milliseconds
+     * @throws IllegalArgumentException if the age is negative
+     */
+    public static long milliseconds(Duration age) {
+        if (age.isNegative()) throw new IllegalArgumentException("The age must not be negative");
+        try {
+            return age.plusNanos(999_999).toMillis();
+        } catch (ArithmeticException tooLong) {
+            return Long.MAX_VALUE;
+        }
     }
 }

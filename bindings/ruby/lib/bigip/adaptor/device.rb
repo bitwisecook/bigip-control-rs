@@ -29,6 +29,15 @@ module BigIP
     end
   end
 
+  # What a cache of a device holds now. Device#caches gives it.
+  #
+  # +entries+:: the answers that it keeps
+  # +bytes+:: their approximate size
+  # +hits+:: the answers that it gave
+  # +misses+:: the questions that it asked the device
+  # +writes+:: the writes that run or are in doubt. If there is one, each read goes to the device
+  CacheStatus = Struct.new(:entries, :bytes, :hits, :misses, :writes)
+
   # One device of an adaptor. Adaptor#device gives it.
   class Device
     attr_reader :authority
@@ -49,16 +58,35 @@ module BigIP
     # The view also has each object that a link path of +follow+ reaches: the names of the
     # methods, with a point between them. With +whole+, the account sees every partition, so a
     # missing object is absent. With +partial+, a kind that the device refuses does not fail the
-    # load, and View#refused has it.
-    def load(*targets, follow: [], whole: false, partial: false, timeout: nil)
+    # load, and View#refused has it. +max_age+ is the greatest age, in seconds, of an answer from a
+    # cache: nil is the limit of the cache, and 0 makes the device answer.
+    def load(*targets, follow: [], whole: false, partial: false, max_age: nil, timeout: nil)
       kinds, keys = targets.flatten.partition { |target| target.is_a?(Class) || target.is_a?(String) }
       kinds = kinds.map { |kind| kind.is_a?(Class) ? kind::KIND : kind }
       keys = keys.map { |target| Model::Kinds.key_of(target) }
       follow = Array(follow).map { |path| path.to_s.tr("_", "-") }
       authority, observations, differences, handle =
         native_load(kinds, keys, follow, whole ? true : false, partial ? true : false,
-                    AdaptorNative.milliseconds(timeout))
+                    AdaptorNative.age(max_age), AdaptorNative.milliseconds(timeout))
       View.__send__(:new, authority, observations, differences, handle)
+    end
+
+    # Reads the Key of each object of a class or a kind, without its settings. A cache can answer.
+    #
+    #   device.names(BigIP::Model::Ltm::Pool).each { |pool| puts pool.name }
+    def names(kind, timeout: nil)
+      native_names(kind.is_a?(Class) ? kind::KIND : kind, AdaptorNative.milliseconds(timeout))
+    end
+
+    # The CacheStatus of each cache in the driver, an inner cache before the outer one. No I/O.
+    def caches
+      native_caches.map { |numbers| CacheStatus.new(*numbers).freeze }.freeze
+    end
+
+    # Empties each cache of the device, for example after a change in the Configuration utility.
+    def clear_caches
+      native_clear_caches
+      self
     end
 
     # Reads the version and the build, as a DeviceIdentity with no member. It is one small read, so it also shows if

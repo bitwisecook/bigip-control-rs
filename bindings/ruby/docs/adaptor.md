@@ -56,10 +56,12 @@ certificate first.
 | `BigIP::Connection.fixture(device)` | The `FixtureDevice` in memory, for tests: iControl REST and tmsh |
 | `BigIP::Connection.exchange(mine = nil, verifies_tls: nil) { \|request\| ... }` | iControl REST through your exchange: an `Exchange`, an object with `call`, or the block |
 | `connection.with_account(account)` | A copy for another account |
-| `BigIP::RestDriver.new(connection, tmui: nil)` | The iControl REST driver, for reads and writes |
-| `BigIP::TmshDriver.new(connection, tmui: nil, asm: nil, shell: nil)` | The tmsh driver, for reads and writes. `shell:` is for ZoneRunner. |
-| `BigIP::TmctlDriver.new(shell)` | Reads statistics over a shell. Pair it with a REST or tmsh configuration driver. |
-| `BigIP::ArchiveDriver.new(connection, format: nil, passphrase: nil)` | The archive driver. Read-only. `format:` is `:scf`, `:ucs` or `:qkview`, and without one the driver infers it. `passphrase:` is the `SecretToken` of an encrypted UCS. |
+| `BigIP::RestDriver.new(connection, tmui: nil, name: nil)` | The iControl REST driver, for reads and writes |
+| `BigIP::TmshDriver.new(connection, tmui: nil, asm: nil, shell: nil, name: nil)` | The tmsh driver, for reads and writes. `shell:` is for ZoneRunner. |
+| `BigIP::TmctlDriver.new(shell, name: nil)` | Reads statistics over a shell. Pair it with a REST or tmsh configuration driver. |
+| `BigIP::ArchiveDriver.new(connection, format: nil, passphrase: nil, name: nil)` | The archive driver. Read-only. `format:` is `:scf`, `:ucs` or `:qkview`, and without one the driver infers it. `passphrase:` is the `SecretToken` of an encrypted UCS. |
+| `BigIP::CachedDriver.new(driver, max_age:, max_bytes: 64 << 20)` | A [cache](#use-a-cache-and-a-list-of-drivers) in front of any driver. `max_age:` is in seconds. |
+| `BigIP::DriverList.new(*drivers)` | One driver from a [list](#use-a-cache-and-a-list-of-drivers) of drivers that reach the same device |
 | `BigIP::TmuiDriver.new(connection)` | The tmui driver over HTTPS. Only for `tmui:` of a REST or tmsh driver. |
 
 ## Providers
@@ -93,7 +95,9 @@ field with different values, the view keeps the value of the first driver.
 | `device.authority` | The authority |
 | `device.key(kind, path)`, `Ltm::Pool.ref(path)` | A `Key`. No I/O. Two keys with the same kind, name and parent are equal. |
 | `key.part(kind, name)`, `key.parent` | The `Key` of a part, such as `pool.part("ltm/pool/members", "/Common/web1:80")`, for `tx.add` and `tx.delete`. The `Key` of its object |
-| `device.load(*targets, follow: [], whole: false, partial: false, timeout: nil)` | A `View`. A target is a class or a kind for every object of it, or a `Key` or an object. `follow` has link paths, such as `"default_pool.monitor"`. With `partial`, `view.refused` has each kind that the device refused. |
+| `device.load(*targets, follow: [], whole: false, partial: false, max_age: nil, timeout: nil)` | A `View`. A target is a class or a kind for every object of it, or a `Key` or an object. `follow` has link paths, such as `"default_pool.monitor"`. With `partial`, `view.refused` has each kind that the device refused. |
+| `device.names(kind, timeout: nil)` | The `Key` of each object of a class or a kind, without its settings |
+| `device.caches`, `device.clear_caches` | The `CacheStatus` of each cache in the driver, with `entries`, `bytes`, `hits`, `misses` and `writes`. The second empties them. |
 | `device.identity`, `device.access` | A `DeviceIdentity` with `version` and `build`. An `AccountAccess` with `account`, `shell`, `roles` and `sees_all_partitions?`, or `nil` for an archive |
 | `device.statistics(view, kind, timeout: nil)` | A `Hash` with `authority`, `samples`, `unjoined` rows and `refused` fields. Requires a `View` from a load of that device. |
 | `device.transaction(request_id: nil, owner: nil)` | A `Transaction`. No I/O. With an owner, a claim of another owner is the blocker `bigip.ownership.other`. With no owner, only unclaimed objects change. |
@@ -119,6 +123,44 @@ field with different values, the view keeps the value of the first driver.
 A statistics sample includes the full object key, source, and values by statistic ID. Ruby keeps
 large integer counters exact. Unknown `time_unix_ns` and `epoch` are `nil`. A known time is decimal
 text containing the signed Unix nanoseconds.
+
+## Use a cache and a list of drivers
+
+A cache and a list are drivers too, so they nest in any order:
+
+| Tree | Use |
+| --- | --- |
+| `BigIP::DriverList.new(rest, tmsh)` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
+| `BigIP::CachedDriver.new(driver, max_age: 300)` | `device.load` and `device.names` can give an answer that the cache kept. |
+| `BigIP::DriverList.new(BigIP::CachedDriver.new(rest, max_age: age), tmsh)` | Only the answers of iControl REST are kept. |
+| `BigIP::CachedDriver.new(BigIP::DriverList.new(rest, tmsh), max_age: age)` | The joined answers are kept. |
+
+This program puts a cache in front of a list:
+
+<!-- example: source bindings/ruby/examples/adaptor/cached_drivers.rb -->
+
+- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
+  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
+  in it.
+- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
+  read from the device. Each write, file transfer and ConfigSync push of this adaptor
+  empties the caches of all its devices. While a write runs or is in doubt, the caches of
+  its device give nothing.
+- **A cache does not see a change by another program,** such as the Configuration utility
+  or a ConfigSync that starts on a peer. Give `load` a
+  shorter `max_age:` in seconds, or 0 for an answer of the device. `device.clear_caches` empties the
+  caches.
+- **A view can have answers of different ages.** `view.read_at` gives the time of the oldest one.
+- **An archive does not go into a cache.** The driver opens the file one time, so open a
+  new adaptor for a file that changed.
+- **All drivers of a list must reach one device.** The list compares the version, the build
+  and the base MAC before it uses a second driver, and before each write. If they are
+  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
+  see the base MAC, that driver cannot write in a list. The code is
+  `bigip.device.identity-unknown`.
+- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
+  each change. Give a second driver of the same type a name with `name:`. A recovery uses
+  the driver with that name. A cache and a list have no name.
 
 ## Transaction
 

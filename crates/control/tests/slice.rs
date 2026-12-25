@@ -772,6 +772,7 @@ impl bigip_control::ObservationSource for Inventory {
                         ("connection-limit".into(), FieldState::explicit(0)),
                         ("rate-limit".into(), text("disabled")),
                         ("address".into(), FieldState::Opaque(address.into())),
+                        ("delay-timeout".into(), FieldState::Unset),
                         ("description".into(), FieldState::Unset),
                         ("fqdn".into(), text("none")),
                         ("fqdn-autopopulate".into(), text("disabled")),

@@ -89,11 +89,11 @@ static jobject difference_tree(const jni_context *c, const bigip_difference *dif
     return keep(c, tree);
 }
 
-/* Object[]{authority, Object[] observations, Object[] differences, Long view}. The load puts the
- * pointer of the native view in the last entry. */
+/* Object[]{authority, Object[] observations, Object[] differences, Long view, Long time or null}.
+ * The load puts the pointer of the native view in the entry before the last. */
 static jobject view_tree(const jni_context *c, const bigip_view *view) {
     if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 4);
+    jobjectArray tree = objects(c, 5);
     put(c, tree, 0, text(c, bigip_view_authority(view)));
     const size_t count = bigip_view_count(view);
     jobjectArray items = objects(c, count);
@@ -105,6 +105,9 @@ static jobject view_tree(const jni_context *c, const bigip_view *view) {
         put(c, differences, i, difference_tree(c, bigip_view_difference_at(view, i)));
     }
     put(c, tree, 2, differences);
+    int64_t unix_ms = 0;
+    if (bigip_view_read_at(view, &unix_ms))
+        put(c, tree, 4, box(c, unix_ms));
     return keep(c, tree);
 }
 
@@ -130,7 +133,7 @@ JNIEXPORT jobjectArray NATIVE(deviceKey)(JNIEnv *env, jclass type, jlong device,
 
 JNIEXPORT jobjectArray NATIVE(deviceLoad)(JNIEnv *env, jclass type, jlong device, jobjectArray kinds,
                                           jobjectArray key_texts, jobjectArray follow,
-                                          jboolean whole, jboolean partial, jlong call) {
+                                          jboolean whole, jboolean partial, jlong max_age, jlong call) {
     (void)type;
     arena a = {0};
     jobject tree = NULL;
@@ -160,7 +163,8 @@ JNIEXPORT jobjectArray NATIVE(deviceLoad)(JNIEnv *env, jclass type, jlong device
     bigip_view *view = NULL;
     bigip_error *error = NULL;
     jni_context c;
-    if (bigip_device_load(POINTER(bigip_device, device), &options, &view, &error) != BIGIP_SUCCEEDED) {
+    if (bigip_device_load_kept(POINTER(bigip_device, device), &options,
+                               max_age < 0 ? BIGIP_ANY_AGE : (uint64_t)max_age, &view, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
     } else if (context_init(env, &c)) {
         tree = view_tree(&c, view);

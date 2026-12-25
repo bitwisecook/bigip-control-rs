@@ -13,8 +13,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 import io.github.bitwisecook.bigip.Json;
 import io.github.bitwisecook.bigip.NativeText;
+import io.github.bitwisecook.bigip.model.Kinds;
+import io.github.bitwisecook.bigip.model.Ref;
 import io.github.bitwisecook.bigip.model.Target;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -64,8 +67,10 @@ public final class AsyncDevice {
         var texts = ToNative.keys(options.keys());
         var follow = ToNative.texts(options.follow(), "link path");
         boolean whole = options.whole(), partial = options.partial();
+        long maxAge = options.maxAge().map(NativeText::milliseconds).orElse(-1L);
         return NativeCall.start(executor, call -> FromNative.ownedView(
-            handle.use(pointer -> Native.deviceLoad(pointer, kinds, texts, follow, whole, partial, call))));
+            handle.use(pointer -> Native.deviceLoad(pointer, kinds, texts, follow, whole, partial, maxAge,
+                call))));
     }
 
     /**
@@ -101,6 +106,52 @@ public final class AsyncDevice {
      */
     public BigipFuture<View> load(Target... targets) {
         return load(LoadOptions.keys(Arrays.stream(targets).map(Target::ref).toList()));
+    }
+
+    /**
+     * Reads the name of each object of a class, without its settings. A cache can answer.
+     *
+     * @param <T> the class
+     * @param type class, such as {@code Pool.class}
+     * @return the names, in key order
+     */
+    public <T extends TypedObject> BigipFuture<List<Ref<T>>> names(Class<T> type) {
+        return names(Kinds.of(type), Ref<T>::new);
+    }
+
+    /**
+     * Reads the key of each object of a kind, without its settings. A cache can answer.
+     *
+     * @param kind catalogue kind, such as {@code ltm/pool}
+     * @return the keys, in key order
+     */
+    public BigipFuture<List<Key>> names(String kind) { return names(kind, Function.identity()); }
+
+    private <T> BigipFuture<List<T>> names(String kind, Function<Key, T> make) {
+        var text = NativeText.encode(kind, "kind");
+        return NativeCall.start(executor, call -> {
+            try {
+                Object[] keys = handle.use(pointer -> Native.deviceNames(pointer, text, call));
+                return Arrays.stream(keys).map(FromNative::key).map(make).toList();
+            } finally {
+                Reference.reachabilityFence(this);
+            }
+        });
+    }
+
+    /** {@return the status of each cache in the driver, an inner cache before the outer one. No I/O} */
+    public List<CacheStatus> caches() {
+        var numbers = handle.use(Native::deviceCaches);
+        return IntStream.range(0, numbers.length / 5).map(i -> 5 * i).mapToObj(i ->
+            new CacheStatus(numbers[i], numbers[i + 1], numbers[i + 2], numbers[i + 3], numbers[i + 4])).toList();
+    }
+
+    /** Empties each cache of the device, for example after a change in the Configuration utility. */
+    public void clearCaches() {
+        handle.use(pointer -> {
+            Native.deviceClearCaches(pointer);
+            return null;
+        });
     }
 
     @FunctionalInterface

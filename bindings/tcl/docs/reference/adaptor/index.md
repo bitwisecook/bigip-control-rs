@@ -3,6 +3,7 @@
 [Tcl API reference](../index.md)
 
 - [Front door: adaptor, device, view and transaction](adaptor.md)
+- [Cache and list of drivers](adaptor.md#use-a-cache-and-a-list-of-drivers)
 - [REST routes: `$driver route`](rest-inspect.md)
 - [Secret fields in a transaction](../../index.md#use-secrets)
 - [iControl REST driver](rest.md)

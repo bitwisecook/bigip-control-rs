@@ -113,8 +113,9 @@ module BigIP
   class RestDriver
     attr_reader connection: Connection
     attr_reader tmui: TmuiDriver?
+    attr_reader name: String?
 
-    def initialize: (Connection connection, ?tmui: TmuiDriver?) -> void
+    def initialize: (Connection connection, ?tmui: TmuiDriver?, ?name: String?) -> void
     def route: (String template, *untyped parameters, ?providers: Providers?, ?timeout: Numeric?) -> RestRoute
     def sample_rule_timing: (String | ObjectPath path, ?providers: Providers?, ?timeout: Numeric?) -> TimingSample
     def sample_connections: (Integer listener_port, ?providers: Providers?, ?timeout: Numeric?) -> ConnectionSample
@@ -129,8 +130,9 @@ module BigIP
     attr_reader tmui: TmuiDriver?
     attr_reader asm: Connection?
     attr_reader shell: Connection?
+    attr_reader name: String?
 
-    def initialize: (Connection connection, ?tmui: TmuiDriver?, ?asm: Connection?, ?shell: Connection?) -> void
+    def initialize: (Connection connection, ?tmui: TmuiDriver?, ?asm: Connection?, ?shell: Connection?, ?name: String?) -> void
     def read: (TmshQuery query, ?providers: Providers?, ?timeout: Numeric?) -> TmshOutput
     def writer: (?limit: Numeric, ?providers: Providers?) -> TmshWriter
   end
@@ -140,18 +142,38 @@ module BigIP
     attr_reader connection: Connection
     attr_reader format: (Symbol | String)?
     attr_reader passphrase: SecretToken?
+    attr_reader name: String?
 
-    def initialize: (Connection connection, ?format: (Symbol | String)?, ?passphrase: SecretToken?) -> void
+    def initialize: (Connection connection, ?format: (Symbol | String)?, ?passphrase: SecretToken?, ?name: String?) -> void
   end
 
   # The tmctl statistics driver over a shell connection.
   class TmctlDriver
     attr_reader connection: Connection
+    attr_reader name: String?
 
-    def initialize: (Connection connection) -> void
+    def initialize: (Connection connection, ?name: String?) -> void
   end
 
-  type driver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver
+  # Keeps the answers of a driver, in memory only.
+  class CachedDriver
+    DEFAULT_MAX_BYTES: Integer
+
+    attr_reader driver: driver
+    attr_reader max_age: Numeric
+    attr_reader max_bytes: Integer
+
+    def initialize: (driver driver, max_age: Numeric, ?max_bytes: Integer) -> void
+  end
+
+  # One driver from drivers that reach the same device, in order.
+  class DriverList
+    attr_reader drivers: Array[driver]
+
+    def initialize: (*(driver | Array[driver]) drivers) -> void
+  end
+
+  type driver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver | CachedDriver | DriverList
 
   class Providers
     attr_reader journal: String?
@@ -182,11 +204,22 @@ module BigIP
 
   type load_target = singleton(Model::KindObject) | String | Model::target
 
+  class CacheStatus
+    attr_reader entries: Integer
+    attr_reader bytes: Integer
+    attr_reader hits: Integer
+    attr_reader misses: Integer
+    attr_reader writes: Integer
+  end
+
   class Device
     attr_reader authority: String
 
     def key: (String | singleton(Model::KindObject) kind, ?String name) -> Key
-    def load: (*(load_target | Array[load_target]) targets, ?follow: (String | Symbol | Array[String | Symbol]), ?whole: bool, ?partial: bool, ?timeout: Numeric?) -> View
+    def load: (*(load_target | Array[load_target]) targets, ?follow: (String | Symbol | Array[String | Symbol]), ?whole: bool, ?partial: bool, ?max_age: Numeric?, ?timeout: Numeric?) -> View
+    def names: (String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Array[Key]
+    def caches: () -> Array[CacheStatus]
+    def clear_caches: () -> self
     def identity: (?timeout: Numeric?) -> DeviceIdentity
     def access: (?timeout: Numeric?) -> AccountAccess?
     def statistics: (View view, String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Hash[String, untyped]
@@ -279,6 +312,7 @@ module BigIP
              | [T, U] (Model::_Kind[T] type, ?String name) { () -> U } -> (T | U)
     def observation: (Model::target target) -> Observation?
     def refused: () -> Hash[String, Error]
+    def read_at: () -> Time?
     def each: () { (Model::KindObject object) -> void } -> self
             | () -> Enumerator[Model::KindObject, self]
     def size: () -> Integer

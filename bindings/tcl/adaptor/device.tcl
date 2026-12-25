@@ -20,17 +20,35 @@ oo::class create ::bigip::adaptor::Device {
     #             objects at the end of each link on the path.
     #   -partial  1 keeps the load if the device refuses a kind. See the method refused of the view.
     #   -whole    1 says that the account sees every partition, so a missing object is absent.
+    #   -max_age  The age in seconds that a kept answer of a ::bigip::CachedDriver can have. With 0 the
+    #             device answers. Without it, the limit is the one of the cache.
     #   -timeout  The limit of the wait in milliseconds.
     method load {args} {
         set options [::bigip::_options $args \
-            {-kinds {} -keys {} -follow {} -partial 0 -whole 0 -timeout 0}]
+            {-kinds {} -keys {} -follow {} -partial 0 -whole 0 -max_age Inf -timeout 0}]
         foreach option {-partial -whole} {
             if {![string is boolean -strict [dict get $options $option]]} {::bigip::_invalid "$option takes a Boolean"}
         }
         return [my own ::bigip::adaptor::View [my Native load \
             [lmap name [dict get $options -kinds] {::bigip::model::kind $name}] \
             [my Refs [dict get $options -keys]] [string map {_ -} [dict get $options -follow]] \
-            [dict get $options -whole] [dict get $options -partial] [dict get $options -timeout]]]
+            [dict get $options -whole] [dict get $options -partial] \
+            [::bigip::_age [dict get $options -max_age]] [dict get $options -timeout]]]
+    }
+
+    # The refs of every object of a class or a kind, without their settings. A cache can answer.
+    method names {class args} {
+        return [my Native names [::bigip::model::kind $class] [my Timeout $args]]
+    }
+
+    # The status of each cache in the driver, with an inner cache before the outer one: a list of
+    # dictionaries with entries, bytes, hits, misses and writes, the writes that run or are in doubt.
+    method caches {} {return [my Native caches]}
+
+    # Empties each cache of the device, for example after a change in the Configuration utility.
+    method clear_caches {} {
+        my Native clear_caches
+        return
     }
 
     method Refs {objects} {

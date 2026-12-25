@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: MIT
 
 require_relative "../transport/connection"
+require_relative "cache"
 
 module BigIP
-  # The drivers over a Connection, for Adaptor.open. Each driver is frozen, and raises InvalidError
+  # The drivers for Adaptor.open: those over a Connection here, and those over other drivers in cache.rb. Each driver is frozen, and raises InvalidError
   # or UnsupportedError when it cannot use its connection.
   module DriverSpec # :nodoc:
     def self.connection(value, what = "the connection")
@@ -24,16 +25,37 @@ module BigIP
       value.to_native
     end
 
-    def self.make(kind, connection, tmui: nil, asm: nil, shell: nil, archive: nil)
-      spec = [kind, connection.to_native, tmui, asm, shell, archive].freeze
+    def self.make(kind, connection, tmui: nil, asm: nil, shell: nil, archive: nil, name: nil)
+      check([kind, connection.to_native, tmui, asm, shell, archive, name].freeze)
+    end
+
+    def self.name(value)
+      value.nil? ? nil : value.to_s.dup.freeze
+    end
+
+    def self.check(spec)
       AdaptorNative.native_check(:driver, spec)
       spec
+    end
+
+    # The native form of any driver of an authority.
+    def self.driver(value)
+      case value
+      when RestDriver, TmshDriver, TmctlDriver, ArchiveDriver, CachedDriver, DriverList then value.to_native
+      when TmuiDriver
+        raise TypeError, "a TmuiDriver goes to the tmui: option of RestDriver or TmshDriver"
+      else
+        raise TypeError, "an authority takes a RestDriver, TmshDriver, TmctlDriver, ArchiveDriver, CachedDriver, " \
+                         "DriverList or an Array of them, not #{value.class}"
+      end
     end
   end
   private_constant :DriverSpec
 
   # The iControl REST driver over a connection, for reads and writes. +tmui:+ is the TmuiDriver of
-  # the same device, for the items that only the Configuration utility writes.
+  # the same device, for the items that only the Configuration utility writes. +name:+ replaces the
+  # name "rest", for a second driver of this type. A device cannot have two drivers with one name. The
+  # name is the source of each fact, and the journal keeps it for a recovery.
   #
   # A program can also use the driver alone, without an Adaptor:
   #
@@ -45,12 +67,13 @@ module BigIP
   # account, and +timeout:+, the limit of the wait in seconds. It raises BindingError if a request
   # fails or the device changes during the read. After the limit it raises WaitTimeoutError.
   class RestDriver
-    attr_reader :connection, :tmui
+    attr_reader :connection, :tmui, :name
 
-    def initialize(connection, tmui: nil)
+    def initialize(connection, tmui: nil, name: nil)
       @connection = DriverSpec.connection(connection)
       @tmui = tmui
-      @spec = DriverSpec.make(:rest, connection, tmui: DriverSpec.tmui(tmui))
+      @name = DriverSpec.name(name)
+      @spec = DriverSpec.make(:rest, connection, tmui: DriverSpec.tmui(tmui), name: @name)
       freeze
     end
 
@@ -108,21 +131,22 @@ module BigIP
 
   # The tmsh driver over a connection, for reads and writes. +asm:+ carries the /mgmt/tm/asm
   # routes, such as Connection.asm_shell(shell). +shell:+ is a shell of the same device, for
-  # ZoneRunner. +tmui:+ is as for RestDriver.
+  # ZoneRunner. +tmui:+ and +name:+ are as for RestDriver.
   #
   # A program can also use the driver alone, over a Connection.ssh or a Connection.shell_over_rest:
   # #read reads any component, and #writer changes the device. The Providers are as for RestDriver.
   class TmshDriver
-    attr_reader :connection, :tmui, :asm, :shell
+    attr_reader :connection, :tmui, :asm, :shell, :name
 
-    def initialize(connection, tmui: nil, asm: nil, shell: nil)
+    def initialize(connection, tmui: nil, asm: nil, shell: nil, name: nil)
       @connection = DriverSpec.connection(connection)
       @tmui = tmui
       @asm = asm
       @shell = shell
+      @name = DriverSpec.name(name)
       @spec = DriverSpec.make(:tmsh, connection, tmui: DriverSpec.tmui(tmui),
                                                  asm: DriverSpec.optional(asm, "asm"),
-                                                 shell: DriverSpec.optional(shell, "shell"))
+                                                 shell: DriverSpec.optional(shell, "shell"), name: @name)
       freeze
     end
 
@@ -152,12 +176,14 @@ module BigIP
   end
 
   # The tmctl statistics driver over a shell connection. Use with a REST or tmsh configuration driver.
+  # +name:+ is as for RestDriver.
   class TmctlDriver
-    attr_reader :connection
+    attr_reader :connection, :name
 
-    def initialize(connection)
+    def initialize(connection, name: nil)
       @connection = DriverSpec.connection(connection)
-      @spec = DriverSpec.make(:tmctl, connection)
+      @name = DriverSpec.name(name)
+      @spec = DriverSpec.make(:tmctl, connection, name: @name)
       freeze
     end
 
@@ -173,11 +199,11 @@ module BigIP
   # The archive driver over a connection, such as Connection.file(path): UCS, SCF or QKView. It is
   # read-only. +format:+ is :scf, :ucs or :qkview, and without one the driver infers the format.
   # +passphrase:+ is the SecretToken of an encrypted UCS. The resolver of the Providers gives its
-  # value when the first read opens the file.
+  # value when the first read opens the file. +name:+ is as for RestDriver.
   class ArchiveDriver
-    attr_reader :connection, :format, :passphrase
+    attr_reader :connection, :format, :passphrase, :name
 
-    def initialize(connection, format: nil, passphrase: nil)
+    def initialize(connection, format: nil, passphrase: nil, name: nil)
       unless passphrase.nil? || passphrase.is_a?(SecretToken)
         raise TypeError, "the passphrase is a BigIP::SecretToken, not #{passphrase.class}"
       end
@@ -185,8 +211,9 @@ module BigIP
       @connection = DriverSpec.connection(connection)
       @format = format
       @passphrase = passphrase
+      @name = DriverSpec.name(name)
       token = passphrase && [passphrase.secret, passphrase.source, passphrase.version].freeze
-      @spec = DriverSpec.make(:archive, connection, archive: [format, token].freeze)
+      @spec = DriverSpec.make(:archive, connection, archive: [format, token].freeze, name: @name)
       freeze
     end
 

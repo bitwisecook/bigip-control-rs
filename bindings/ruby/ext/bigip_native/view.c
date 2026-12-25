@@ -342,6 +342,14 @@ view_permits(VALUE self, VALUE key)
     return rb_ensure(permits_body, (VALUE) variable, variable_free, (VALUE) variable);
 }
 
+/* The milliseconds since 1970 of the oldest answer, or nil for an archive. */
+static VALUE
+view_read_at(VALUE self)
+{
+    int64_t unix_ms = 0;
+    return bigip_view_read_at(unwrap(self, &view_type, "BigIP::View::Handle")->pointer, &unix_ms) ? LL2NUM(unix_ms) : Qnil;
+}
+
 void
 define_view_methods(void)
 {
@@ -353,6 +361,7 @@ define_view_methods(void)
     rb_define_method(cViewHandle, "check_object", view_check_object, 2);
     rb_define_method(cViewHandle, "pair?", view_is_pair, 3);
     rb_define_method(cViewHandle, "refused", view_refused, 0);
+    rb_define_method(cViewHandle, "read_at", view_read_at, 0);
     rb_define_method(cViewHandle, "variable", view_variable, 2);
     rb_define_method(cViewHandle, "permits", view_permits, 1);
 }
