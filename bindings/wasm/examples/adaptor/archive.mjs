@@ -54,7 +54,7 @@ export async function readTopology(file, format, folder = "/Tenant/App") {
     // The steps after it use the view.
     const view = load("ltm/virtual", `${folder}/checkout`, ["default-pool.monitor", "rules"]);
     const find = (kind, name) => {
-      const found = view.get(objectKey({ kind, name }));
+      const found = view.observation(objectKey({ kind, name }));
       if (found?.presence !== "present") throw new Error(`the archive has no ${kind} ${name}`);
       return found;
     };

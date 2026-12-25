@@ -17,7 +17,7 @@ async function loaded(t, connection, format) {
   const adaptor = await Adaptor.open({ saved: new ArchiveDriver(connection, { format }) });
   t.after(() => adaptor.close());
   const view = await adaptor.device("saved").load({ kind: "sys/db" });
-  return name => sys.Db.find(view, name);
+  return name => view.get(sys.Db, name);
 }
 
 test("a database variable has its own type, its default and its range", async t => {

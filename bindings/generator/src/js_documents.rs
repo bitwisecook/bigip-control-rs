@@ -711,7 +711,7 @@ impl Types<'_> {
             return self.set_type(class, member);
         }
         let Some(kind) = native_kind(class) else {
-            let doc = "The objects of the document as a view, for `ltm.Virtual.allIn(view)` for example. It has no device.\n\
+            let doc = "The objects of the document as a view, for `view.all(ltm.Virtual)` for example. It has no device.\n\
                        The document can have more objects than this view: one of an unknown kind is not in it.";
             return format!("{}  get {member}(): $documents.View;\n", comment(doc));
         };

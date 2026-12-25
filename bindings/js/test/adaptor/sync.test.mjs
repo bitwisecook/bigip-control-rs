@@ -46,7 +46,7 @@ test("the sync entry gives the same preview and outcome as the main entry", { sk
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view = device.load({ keys: [pool] });
-  assert.equal(view.get(pool).presence, "present");
+  assert.equal(view.observation(pool).presence, "present");
   const tx = device.transaction({ requestId: "r-1" });
   tx.set(pool, ["members", WEB1, "ratio"], 5n);
   assert.equal(tx.load(), undefined);
@@ -184,7 +184,7 @@ test("a sync list of drivers reads and writes through its first driver", { skip 
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view = device.load({ keys: [pool] });
-  const observed = view.get(pool);
+  const observed = view.observation(pool);
   assert.equal(observed.source, "tmsh");
   assert.equal(observed.sourceOf("members"), "tmsh");
   assert.equal(observed.sources.size, 0);

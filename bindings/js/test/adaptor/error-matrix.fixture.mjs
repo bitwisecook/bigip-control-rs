@@ -50,7 +50,7 @@ async function read(adaptor) {
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   try {
-    return { result: (await device.load({ keys: [pool] })).get(pool).presence };
+    return { result: (await device.load({ keys: [pool] })).observation(pool).presence };
   } catch (error) {
     return { result: shown(error) };
   }

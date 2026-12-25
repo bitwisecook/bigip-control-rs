@@ -25,7 +25,7 @@ const view = await device.load({
   kind: "ltm/virtual",
   follow: ["profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"],
 });
-const server = ltm.Virtual.find(view, name);
+const server = view.get(ltm.Virtual, name);
 if (server === undefined) throw new Error(`the archive has no virtual server ${name}`);
 
 // A virtual server can have many profiles, for example TCP and HTTP.

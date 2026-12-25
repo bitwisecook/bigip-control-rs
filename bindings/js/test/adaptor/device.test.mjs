@@ -21,7 +21,7 @@ test("a load gives a typed view", { skip }, async () => {
   const view = await device.load({ keys: [pool] });
   assert.equal(view.size, 1);
   assert.ok(Object.isFrozen(view));
-  const observed = view.get(pool);
+  const observed = view.observation(pool);
   assert.equal(observed.presence, "present");
   assert.equal(observed.source, "rest");
   assert.ok(observed.key.equals(pool));

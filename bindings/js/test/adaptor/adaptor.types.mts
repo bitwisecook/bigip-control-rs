@@ -92,7 +92,7 @@ function composedDrivers(
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view: View = await device.load({ keys: [pool], signal: AbortSignal.timeout(10_000) });
-  check(ratioOf(view.get(pool)) === 2n, "the view has the ratio");
+  check(ratioOf(view.observation(pool)) === 2n, "the view has the ratio");
   await using tx = device.transaction({ requestId: "typed" });
   tx.set(pool, ["members", WEB1, "ratio"], 4n);
   const steps: readonly IrreversibleStep[] = tx.preview().irreversible;
@@ -195,7 +195,7 @@ function composedDrivers(
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view: View = await device.load({ keys: [pool] });
-  const observed: ObservedObject | undefined = view.get(pool);
+  const observed: ObservedObject | undefined = view.observation(pool);
   const source: string | undefined = observed?.sourceOf("members");
   const sources: ReadonlyMap<string, string> | undefined = observed?.sources;
   const values: readonly SourceValue[] | undefined = observed?.differences.get("members");
