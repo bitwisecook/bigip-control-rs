@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Barrier, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use bigip_adaptor::appliance::Writes;
 use bigip_adaptor::codec::rest::RestCodec;
@@ -16,6 +16,7 @@ use bigip_adaptor::{
     Appliance, Batch, Bound, CacheOptions, Cached, Changes, DeviceIdentity, Joined, Native, Reach,
     Read, ReadPlan, Source, View,
 };
+use bigip_call::clock::Instant;
 use bigip_call::clock::Moment;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_object::{Input, Kind, ObjectRef};
@@ -269,7 +270,7 @@ fn only_a_call_that_accepts_kept_answers_gets_them() {
     let source = cached(device.clone(), minutes(5), &Changes::default());
     let all = Read::kind(POOL);
     let first = load(&kept(), &source, &all);
-    let after = Some(std::time::SystemTime::now());
+    let after = Some(bigip_call::clock::wall_time());
     device.set("/P/p00", "second");
     assert_eq!(device.reads(), ["all"]);
     let again = load(&kept(), &source, &all);
@@ -444,7 +445,7 @@ fn a_write_through_one_driver_empties_every_cache_of_the_device() {
     // In doubt: the change can still come, so nothing is kept.
     *rest.outcome.lock().unwrap() = Some(Outcome::InDoubt {
         receipt: None,
-        next_check: std::time::SystemTime::now(),
+        next_check: bigip_call::clock::wall_time(),
         cause: unavailable(),
     });
     submit("two");
@@ -511,7 +512,7 @@ fn a_kind_that_the_device_refuses_is_not_kept_as_empty() {
 fn many_threads_make_one_read() {
     let device = Device::new("rest", 5);
     *device.during.lock().unwrap() = Some(Box::new(|| {
-        std::thread::sleep(Duration::from_millis(50));
+        bigip_call::clock::sleep(Duration::from_millis(50)).unwrap();
     }));
     let source = cached(device.clone(), minutes(5), &Changes::default());
     let start = Barrier::new(8);

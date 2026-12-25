@@ -621,6 +621,12 @@ facts = { class = "deadline", advice = "never", template = "the deadline of the 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.call.no-wait"
+facts = { class = "unsupported", advice = "after-delay", template = "the call has to wait, and a browser cannot: call again later" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.call.irreversible"
 facts = { class = "invalid", advice = "never", template = "the call forbids a step that cannot be undone" }
 

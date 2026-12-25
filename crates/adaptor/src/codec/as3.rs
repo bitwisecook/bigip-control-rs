@@ -197,7 +197,7 @@ impl Checked<'_> {
         }) = document
         {
             let fast = &mut body["declaration"][self.tenant][name]["constants"]["fast"];
-            let now = crate::stats::rest::utc(std::time::SystemTime::now());
+            let now = crate::stats::rest::utc(bigip_call::clock::wall_time());
             // The page of FAST shows this time. A plan does not have it.
             if let (Some(fast), Some(now)) = (fast.as_object_mut(), now) {
                 fast.insert("lastModified".into(), now.into());
