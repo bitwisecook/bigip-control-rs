@@ -711,18 +711,21 @@ mod tests {
 
     #[test]
     fn each_managed_kind_is_a_resource_or_a_block_and_each_default_fits() {
-        fn reach(block: &Block, kinds: &mut BTreeSet<Box<str>>) {
-            for nested in block.blocks.iter().filter(|b| !b.computed) {
+        fn reach(block: &Block, kinds: &mut BTreeSet<Box<str>>, computed: &mut BTreeSet<Box<str>>) {
+            for nested in &block.blocks {
                 kinds.insert(nested.kind.clone());
-                reach(&nested.block, kinds);
+                if nested.computed {
+                    computed.insert(nested.kind.clone());
+                }
+                reach(&nested.block, kinds, computed);
             }
         }
         let interface = Interface::built().unwrap();
         let schema = built();
-        let mut kinds = BTreeSet::new();
+        let (mut kinds, mut computed) = (BTreeSet::new(), BTreeSet::new());
         for resource in &schema.resources {
             kinds.insert(resource.kind.clone());
-            reach(&resource.block, &mut kinds);
+            reach(&resource.block, &mut kinds, &mut computed);
         }
         let managed: BTreeSet<Box<str>> = interface
             .modules
@@ -737,7 +740,13 @@ mod tests {
                 "ltm/profile/client-ssl/cert-key-chain".into(),
             ])
             .collect();
-        assert_eq!(kinds, managed);
+        assert_eq!(managed.difference(&kinds).next(), None);
+        // A kind that can only be read is a computed block.
+        assert!(
+            kinds
+                .difference(&managed)
+                .all(|kind| computed.contains(kind))
+        );
         assert_eq!(schema.unfit, []);
     }
 
