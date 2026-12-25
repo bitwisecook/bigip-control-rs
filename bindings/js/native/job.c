@@ -27,7 +27,7 @@ enum {
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
-    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE
+    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE, OP_NAMES
 };
 
 /*
@@ -57,7 +57,8 @@ typedef struct {
     char *request;
     /* OP_LOAD */
     bigip_load_options load;
-    const char *kind;
+    uint64_t max_age;
+    const char *kind; /* also of OP_NAMES */
     bigip_key **keys;
     size_t key_count;
     /* OP_RUN has a run ID, OP_RUN_FOR_REQUEST has a request ID, and OP_DO_TASK has a task ID. */
@@ -149,7 +150,10 @@ static void execute(job *self) {
         break;
     }
     case OP_LOAD:
-        self->result = bigip_device_load(subject, &self->load, (bigip_view **)&self->out, error);
+        self->result = bigip_device_load_kept(subject, &self->load, self->max_age, (bigip_view **)&self->out, error);
+        break;
+    case OP_NAMES:
+        self->result = bigip_device_names(subject, self->kind, call, (bigip_keys **)&self->out, error);
         break;
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
@@ -308,6 +312,15 @@ static napi_value job_value(napi_env env, job *self) {
         value = view_value(env, out);
         napi_value kept = wrap(env, H_VIEW, out);
         if (kept != NULL) napi_set_named_property(env, value, "handle", kept);
+        break;
+    }
+    case OP_NAMES: {
+        const size_t count = bigip_keys_count(out);
+        napi_create_array_with_length(env, count, &value);
+        for (size_t i = 0; i < count; ++i) {
+            napi_set_element(env, value, (uint32_t)i, key_value(env, bigip_keys_at(out, i)));
+        }
+        bigip_keys_free(out);
         break;
     }
     case OP_ADOPT:

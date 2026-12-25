@@ -5,6 +5,7 @@ import "./native.mjs";
 
 export { Adaptor } from "./adaptor.mjs";
 export type { AdaptorOptions } from "./adaptor.mjs";
+export type { CacheStatus } from "./cache.mjs";
 export { Claim } from "./claim.mjs";
 export type { AdoptOptions, RelinquishOptions } from "./claim.mjs";
 export { Device } from "./device.mjs";

@@ -430,6 +430,42 @@ try {
   of its block. TypeScript and Node.js from 24 have this syntax. JavaScript on Node.js 22
   does not, so the examples use `close()`. A close before a submit discards the draft.
 
+### Use a cache and a list of drivers
+
+A cache and a list are drivers too, so they nest in any order:
+
+| Tree | Use |
+| --- | --- |
+| `[rest, tmsh]` or `new DriverList([rest, tmsh])` | One device through two drivers, in this order. |
+| `new CachedDriver(rest, { maxAge: 300_000 })` | `device.load` and `device.names` can give an answer that the cache kept. |
+| `new DriverList([new CachedDriver(rest, { maxAge }), tmsh])` | Only the answers of iControl REST are kept. |
+| `new CachedDriver(new DriverList([rest, tmsh]), { maxAge })` | The joined answers are kept. |
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. Then run
+`node bindings/js/examples/adaptor/cached_drivers.mjs`. It puts a cache in front of a list:
+
+<!-- example: source bindings/js/examples/adaptor/cached_drivers.mjs -->
+
+- **A cache is your choice.** Without one, nothing is kept. You give `maxAge` in milliseconds, and
+  `maxBytes` if 64 MiB is not right. The data is in memory only, and secret values are not in it.
+- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery read
+  from the device. Each write of this adaptor empties the caches of all its devices. While a write
+  runs or is in doubt, the caches of its device give nothing.
+- **A cache does not see a change by another program,** such as the Configuration utility. Give
+  `device.load` a shorter `maxAge`, or 0 for an answer of the device. `device.clearCaches()` empties
+  the caches.
+- **A view can have answers of different ages.** `view.readAt` is the time of the oldest one, as a
+  `Date`, or null if the source does not tell it.
+- **An archive does not go into a cache.** The driver opens the file one time, so open a new
+  adaptor for a file that changed.
+- **All drivers of a list must reach one device.**
+- `await device.names("ltm/pool")` gives the key of each pool, without its settings.
+  `device.caches()` gives the `entries`, `bytes`, `hits`, `misses` and `writes` of each cache, an
+  inner cache before the outer one.
+- `new RestDriver(https, { name: "main" })` gives a driver another name, for the source of a field,
+  errors and the journal. Two drivers of a device cannot have the same name. A recovery needs the
+  name that the run had. A cache and a list have no name.
+
 ### Continue after a crash
 
 A program can stop after it sent a change and before it got the answer. Make

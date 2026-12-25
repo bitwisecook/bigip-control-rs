@@ -21,6 +21,7 @@ import type { ObjectPath } from "../model/index.mjs";
 import { connectionSampleOf, timingSampleOf } from "../profile/profile.mjs";
 import type { ConnectionSample, TimingSample } from "../profile/profile.mjs";
 import type { FoundSecret, SecretLookup } from "../secret/index.mjs";
+import type { CachedDriver, DriverList } from "../transport/composed.mjs";
 import { Connection as AnyConnection } from "../transport/connection.mjs";
 import type { RestAnswer, RestRequest } from "../transport/exchange.mjs";
 import { ConnectedDriver } from "../transport/options.mjs";
@@ -193,8 +194,9 @@ export class TmshDriver extends ConnectedDriver {
   writer(options?: SyncDriverSettings & WriterOptions): TmshWriter { return writerOf(this, options); }
 }
 
-/** A driver over a `Connection`, for `Adaptor.open`. */
-export type AdaptorDriver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver;
+/** A driver for `Adaptor.open`: over a `Connection`, or a cache or a list of such drivers. */
+export type AdaptorDriver =
+  | RestDriver | TmshDriver | TmctlDriver | ArchiveDriver | CachedDriver<AdaptorDriver> | DriverList<AdaptorDriver>;
 
 /** Drivers by authority, in order. A live list can include tmctl alongside REST and tmsh. */
 export type Drivers =

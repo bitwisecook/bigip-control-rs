@@ -4,9 +4,11 @@
 // A device of an adaptor and its facets, for the sync entry.
 
 import { block, blockJournal } from "../adaptor/call.mjs";
+import { cachesOf, clearCaches } from "../adaptor/cache.mjs";
+import type { CacheStatus } from "../adaptor/cache.mjs";
 import { claimsOf, heldOf } from "../adaptor/claim.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
-import { calls, keyOn, names, newTransaction, restored } from "../adaptor/device.mjs";
+import { calls, keyOn, names, namesOf, newTransaction, restored } from "../adaptor/device.mjs";
 import type { LoadOptions } from "../adaptor/device.mjs";
 import { draftsOn } from "../adaptor/draft.mjs";
 import type { DeviceHandle } from "../adaptor/host.mjs";
@@ -143,6 +145,17 @@ export class Device {
   load(options: LoadOptions & SyncOptions): View {
     return block(options, calls.load(this.#handle, options), viewOf, names.load);
   }
+
+  /** Reads the key of each object of a kind, without its settings. A cache can give the answer. */
+  names<K extends KindName>(kind: K, options?: SyncOptions): readonly Key<K>[] {
+    return block(options, calls.names(this.#handle, kind), namesOf<K>);
+  }
+
+  /** The status of each cache in the drivers of the device, an inner cache before the outer one. No I/O. */
+  caches(): readonly CacheStatus[] { return cachesOf(this.#handle); }
+
+  /** Empties each cache of the device, for example after a change in the Configuration utility. No I/O. */
+  clearCaches(): void { clearCaches(this.#handle); }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   statistics(view: View, kind: KindName, options?: SyncOptions): Statistics {

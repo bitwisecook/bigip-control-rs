@@ -22,10 +22,10 @@ import type { ConnectionSample, TimingSample } from "../profile/profile.mjs";
 import type { SecretToken } from "../secret/index.mjs";
 import type { Connection } from "./connection.mjs";
 import { ConnectedDriver } from "./options.mjs";
-import type { ArchiveFormat, TmuiDriver } from "./options.mjs";
+import type { ArchiveFormat, NameOption, TmuiDriver } from "./options.mjs";
 
 /** The options of a `TmshDriver` over a connection. */
-export interface TmshOptions {
+export interface TmshOptions extends NameOption {
   /** The tmui driver of the same device, for the items that only the Configuration utility writes. */
   tmui?: TmuiDriver | null | undefined;
   /** A carrier of the `/mgmt/tm/asm` routes, such as `Connection.asmShell(shell)`. */
@@ -35,7 +35,7 @@ export interface TmshOptions {
 }
 
 /** The options of an `ArchiveDriver`. */
-export interface ArchiveOptions {
+export interface ArchiveOptions extends NameOption {
   /** Expected format. Without it, the driver infers the format. */
   format?: ArchiveFormat | undefined;
   /** Token of an encrypted UCS. The resolver in `secrets` gives its value for each read that needs it. */
@@ -43,13 +43,13 @@ export interface ArchiveOptions {
 }
 
 /** The options of a `RestDriver`. */
-export interface RestOptions {
+export interface RestOptions extends NameOption {
   /** The tmui driver of the same device, for the items that only the Configuration utility writes. */
   tmui?: TmuiDriver | null | undefined;
 }
 
-export const restOptions = (options: RestOptions | undefined) => optionsOf(options, ["tmui"]);
-export const tmshOptions = (options: TmshOptions | undefined) => optionsOf(options, ["tmui", "asm", "shell"]);
+export const restOptions = (options: RestOptions | undefined) => optionsOf(options, ["name", "tmui"]);
+export const tmshOptions = (options: TmshOptions | undefined) => optionsOf(options, ["name", "tmui", "asm", "shell"]);
 
 export function portOf(port: number): number {
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
@@ -61,7 +61,7 @@ export function portOf(port: number): number {
 /** Read-only driver of an archive (UCS, SCF or QKView) over a `Connection.file` or a `Connection.bytes`. */
 export class ArchiveDriver extends ConnectedDriver {
   constructor(connection: Connection, options?: ArchiveOptions) {
-    super("archive", connection, optionsOf(options, ["format", "passphrase"]));
+    super("archive", connection, optionsOf(options, ["name", "format", "passphrase"]));
   }
 }
 
