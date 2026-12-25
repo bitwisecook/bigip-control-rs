@@ -122,12 +122,23 @@ public final class AaaHttpConnectorTransport extends TypedObject
     /**
      * target-vs.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> targetVs() {
-        return readText("target-vs");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Virtual> targetVs() {
+        return targetVsLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #targetVs}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Virtual>> targetVsLink() {
+        return readLink("target-vs", io.github.bitwisecook.bigip.model.ltm.Virtual.class);
     }
 
     /**

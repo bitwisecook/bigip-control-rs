@@ -137,7 +137,7 @@
         dns_resolver {dns-resolver link 1 net/dns-resolver {} 0 {}}
         max_response_size {max-response-size integer 1 {} {} 0 {}}
         ssl_profile {ssl-profile link 1 ltm/profile/server-ssl {} 0 {}}
-        target_vs {target-vs text 1 {} {} 0 {}}
+        target_vs {target-vs link 1 ltm/virtual {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
     }}
     AaaKerberos {read {
@@ -226,8 +226,8 @@
         auto_jwt_config_name {auto-jwt-config-name link 1 apm/oauth/jwt-config {} 0 {}}
         discovery_interval {discovery-interval integer 1 {} {} 0 {}}
         ignore_expired_cert {ignore-expired-cert words 1 {} {true false} 0 {}}
-        introspect {introspect text 1 {} {} 0 {}}
-        last_discovery_time {last-discovery-time text 1 {} {} 0 {}}
+        introspect {introspect text 1 {} {supported unsupported} 0 {}}
+        last_discovery_time {last-discovery-time time 0 {} {} 0 {}}
         manual_jwt_config_name {manual-jwt-config-name link 1 apm/oauth/jwt-config {} 0 {}}
         max_json_nesting_layers {max-json-nesting-layers integer 1 {} {} 0 {}}
         max_response_size {max-response-size integer 1 {} {} 0 {}}
@@ -407,7 +407,7 @@
         serverssl_profile_name {serverssl-profile-name link 1 ltm/profile/server-ssl {} 0 {}}
         sign_artifact_resolution_rq {sign-artifact-resolution-rq switch 1 {} {true false} 1 {}}
         signature_type {signature-type words 1 {} {rsa-sha1 rsa-sha384 rsa-sha512} 0 {}}
-        single_logout_binding {single-logout-binding text 1 {} {} 0 {}}
+        single_logout_binding {single-logout-binding text 1 {} http-post 0 {}}
         single_logout_response_uri {single-logout-response-uri text 1 {} {} 0 {}}
         single_logout_uri {single-logout-uri text 1 {} {} 0 {}}
         sso_binding {sso-binding words 1 {} {http-post http-redirect} 1 {}}
@@ -550,7 +550,7 @@
     EphemeralAuthRadiusAuthClient {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        nas_ip {nas-ip text 1 {} {} 0 {}}
+        nas_ip {nas-ip address 1 {} any6 0 {}}
         vendor_name {vendor-name words 1 {} {cisco bluecoat f5 juniper paloalto} 0 {}}
     }}
     EphemeralAuthRadiusAuthClientHostGroup {read {
@@ -1540,13 +1540,13 @@
     }}
     PolicyPsyncStatus {read {
         access_profile {access-profile text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         source_device {source-device text 1 {} {} 0 {}}
         sync_description {sync-description text 1 {} {} 0 {}}
         sync_status {sync-status text 1 {} {} 0 {}}
         target_device {target-device text 1 {} {} 0 {}}
-        update_time {update-time text 1 {} {} 0 {}}
+        update_time {update-time time 0 {} {} 0 {}}
     }}
     PolicyWindowsGroupPolicyFile {refer {
     }}
@@ -1809,7 +1809,7 @@
         dns {dns texts 1 {} {} 0 {}}
         ipv4 {ipv4 networks 1 {} {} 0 {}}
         ipv6 {ipv6 networks 1 {} {} 0 {}}
-        last_discovery_time {last-discovery-time text 1 {} {} 0 {}}
+        last_discovery_time {last-discovery-time time 0 {} {} 0 {}}
         max_response_size {max-response-size integer 1 {} {} 0 {}}
         trusted_ca_bundle {trusted-ca-bundle link 1 sys/file/ssl-cert {} 0 {}}
         type {type words 1 {} {custom microsoft zoom} 0 {}}
@@ -1818,7 +1818,7 @@
         acl_order {acl-order integer 1 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         application_launch_warning {application-launch-warning switch 1 {} {true false} 1 {}}
-        customization_group {customization-group text 1 {} {} 0 {}}
+        customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         description {description text 1 {} {} 0 {}}
         java_tunnel {java-tunnel text 1 {} {} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
@@ -2153,7 +2153,7 @@
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         description {description text 1 {} {} 0 {}}
         host {host text 1 {} {} 0 {}}
-        ip {ip text 1 {} {} 0 {}}
+        ip {ip address 1 {} any6 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         port {port integer 1 {} {} 0 {}}
         pua_auth_name {pua-auth-name link 1 apm/ephemeral-auth/auth-config {} 0 {}}
@@ -2442,7 +2442,7 @@
         serverssl_profile_name {serverssl-profile-name text 1 {} {} 0 {}}
         sign_artifact_resolution_rq {sign-artifact-resolution-rq text 1 {} {} 0 {}}
         signature_type {signature-type words 1 {} {rsa-sha1 rsa-sha256 rsa-sha384 rsa-sha512} 1 {}}
-        single_logout_binding {single-logout-binding text 1 {} {} 0 {}}
+        single_logout_binding {single-logout-binding text 1 {} http-post 0 {}}
         single_logout_response_uri {single-logout-response-uri text 1 {} {} 0 {}}
         single_logout_uri {single-logout-uri text 1 {} {} 0 {}}
         sp_certificate {sp-certificate link 1 sys/file/ssl-cert {} 0 {}}
@@ -2472,7 +2472,7 @@
         swg_service_failure_action {swg-service-failure-action text 1 {} {} 0 {}}
     }}
     UrlFilter {read {
-        allowed_categories {allowed-categories texts 1 {} {} 0 {}}
+        allowed_categories {allowed-categories links 1 ltm/classification/category {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         blocked_categories {blocked-categories texts 1 {} {} 0 {}}
         confirmed_categories {confirmed-categories links 1 ltm/classification/category {} 0 {}}

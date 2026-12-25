@@ -1286,8 +1286,8 @@ class ClassificationSignatureDefinition(Object):
     def last_attempt_automatic_mode(self) -> str | None:
         """last-attempt-automatic-mode."""
     @property
-    def last_attempt_datetime(self) -> str | None:
-        """last-attempt-datetime."""
+    def last_attempt_datetime(self) -> datetime | None:
+        """last-attempt-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def last_attempt_user(self) -> str | None:
         """last-attempt-user."""
@@ -1295,8 +1295,8 @@ class ClassificationSignatureDefinition(Object):
     def last_update_automatic_mode(self) -> str | None:
         """last-update-automatic-mode."""
     @property
-    def last_update_datetime(self) -> str | None:
-        """last-update-datetime."""
+    def last_update_datetime(self) -> datetime | None:
+        """last-update-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def last_update_user(self) -> _auth.User | None:
         """last-update-user. The device sets it."""
@@ -1392,8 +1392,8 @@ class ClassificationSignatureVersion(Object):
     def qm_protocols_version(self) -> str | None:
         """qm-protocols-version."""
     @property
-    def updated_time(self) -> str | None:
-        """updated-time."""
+    def updated_time(self) -> datetime | None:
+        """updated-time. Unit: seconds since 1970. The device sets it."""
 
 class ClassificationSignatures(Object):
     """ltm/classification/signatures.
@@ -20735,8 +20735,8 @@ class TacdbLicenseddb(Object):
     def links(self) -> TacdbLicenseddbLinks:
         """Each link of the object with its state."""
     @property
-    def last_sync_datetime(self) -> str | None:
-        """last-sync-datetime."""
+    def last_sync_datetime(self) -> datetime | None:
+        """last-sync-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -20888,7 +20888,7 @@ class TrafficMatchingCriteriaLinks(ObjectLinks):
         """destination-port-list."""
     @property
     def route_domain(self) -> Link[_net.RouteDomain]:
-        """route-domain."""
+        """route-domain. Default: ``any``."""
     @property
     def source_address_list(self) -> Link[_net.AddressList]:
         """source-address-list."""
@@ -20928,7 +20928,7 @@ class TrafficMatchingCriteria(Object):
         """protocol. Default: ``any``."""
     @property
     def route_domain(self) -> _net.RouteDomain | str | None:
-        """route-domain."""
+        """route-domain. Default: ``any``."""
     @property
     def source_address_inline(self) -> addresses.Network | None:
         """source-address-inline."""
@@ -21307,11 +21307,11 @@ class Virtual(Object):
     def traffic_classes(self) -> Links[TrafficClass]:
         """traffic-classes."""
     @property
-    def creation_time(self) -> str | None:
-        """creation-time. The device sets it."""
+    def creation_time(self) -> datetime | None:
+        """creation-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def last_modified_time(self) -> str | None:
-        """last-modified-time. The device sets it."""
+    def last_modified_time(self) -> datetime | None:
+        """last-modified-time. Unit: seconds since 1970. The device sets it."""
     def _edit(self) -> VirtualEdit: ...
 
 class VirtualEdit(Edit):

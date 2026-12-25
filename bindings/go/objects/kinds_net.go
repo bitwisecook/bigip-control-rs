@@ -2246,16 +2246,16 @@ func (o NetIpsecIkePeer) DebugPayloads() (string, error) { return text(o.node, "
 // IPMacro returns ip-macro. ip-macro.
 func (o NetIpsecIkePeer) IPMacro() (string, error) { return text(o.node, "ip-macro") }
 
-// Ip4DHCP returns ip4-dhcp. ip4-dhcp.
+// Ip4DHCP returns ip4-dhcp. ip4-dhcp. Default: any6.
 func (o NetIpsecIkePeer) Ip4DHCP() (model.Address, error) { return address(o.node, "ip4-dhcp") }
 
-// Ip4DNS returns ip4-dns. ip4-dns.
+// Ip4DNS returns ip4-dns. ip4-dns. Default: any6.
 func (o NetIpsecIkePeer) Ip4DNS() (model.Address, error) { return address(o.node, "ip4-dns") }
 
-// Ip6DHCP returns ip6-dhcp. ip6-dhcp.
+// Ip6DHCP returns ip6-dhcp. ip6-dhcp. Default: any6.
 func (o NetIpsecIkePeer) Ip6DHCP() (model.Address, error) { return address(o.node, "ip6-dhcp") }
 
-// Ip6DNS returns ip6-dns. ip6-dns.
+// Ip6DNS returns ip6-dns. ip6-dns. Default: any6.
 func (o NetIpsecIkePeer) Ip6DNS() (model.Address, error) { return address(o.node, "ip6-dns") }
 
 // IsAccessIpsec returns is-access-ipsec. is-access-ipsec. Default: false.
@@ -2290,7 +2290,7 @@ func (o NetIpsecIkePeer) OCSPReauthFailOpen() (bool, error) {
 	return flag(o.node, "ocsp-reauth-fail-open")
 }
 
-// PeerDynamicIP returns peer-dynamic-ip. peer-dynamic-ip.
+// PeerDynamicIP returns peer-dynamic-ip. peer-dynamic-ip. Default: any6.
 func (o NetIpsecIkePeer) PeerDynamicIP() (model.Address, error) {
 	return address(o.node, "peer-dynamic-ip")
 }
@@ -4867,7 +4867,7 @@ func (o NetRoutingBGP) RouteDomainLink() Link[NetRouteDomain] {
 // RouteDomain follows the link route-domain. route-domain.
 func (o NetRoutingBGP) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
-// RouterID returns router-id. router-id.
+// RouterID returns router-id. router-id. Default: any6.
 func (o NetRoutingBGP) RouterID() (model.Address, error) { return address(o.node, "router-id") }
 
 // ScanTime returns scan-time. scan-time. Default: 60.
@@ -6380,7 +6380,7 @@ func (o NetSfcSf) EgressInterface() (string, error) { return text(o.node, "egres
 // IngressInterface returns ingress-interface. ingress-interface.
 func (o NetSfcSf) IngressInterface() (string, error) { return text(o.node, "ingress-interface") }
 
-// IPAddress returns ip-address. ip-address.
+// IPAddress returns ip-address. ip-address. Default: any6.
 func (o NetSfcSf) IPAddress() (model.Address, error) { return address(o.node, "ip-address") }
 
 // NshAware returns nsh-aware. nsh-aware. Default: disabled.

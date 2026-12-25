@@ -100,8 +100,8 @@ export class AfmSweeperScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -114,18 +114,18 @@ export class AfmSweeperScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -244,8 +244,8 @@ export class ApplicationSecurityAnomaliesScheduledReport
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -258,18 +258,18 @@ export class ApplicationSecurityAnomaliesScheduledReport
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -404,8 +404,8 @@ export class ApplicationSecurityNetworkScheduledReport
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -418,18 +418,18 @@ export class ApplicationSecurityNetworkScheduledReport
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -529,8 +529,8 @@ export class ApplicationSecurityScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -543,18 +543,18 @@ export class ApplicationSecurityScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -637,8 +637,8 @@ export class AsmBypassScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -651,18 +651,18 @@ export class AsmBypassScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -743,8 +743,8 @@ export class AsmCpuScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -757,18 +757,18 @@ export class AsmCpuScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -953,8 +953,8 @@ export class AsmMemoryScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -967,18 +967,18 @@ export class AsmMemoryScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -1113,8 +1113,8 @@ export class AsmViolationScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -1282,8 +1282,8 @@ export class CpuScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -1296,18 +1296,18 @@ export class CpuScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -1388,8 +1388,8 @@ export class DeviceTrafficScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -1482,8 +1482,8 @@ export class DiskInfoScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -1496,18 +1496,18 @@ export class DiskInfoScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -1758,8 +1758,8 @@ export class DnsProtocolScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -1890,8 +1890,8 @@ export class DnsScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -1904,18 +1904,18 @@ export class DnsScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -2026,8 +2026,8 @@ export class DosL3ScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -2040,18 +2040,18 @@ export class DosL3ScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -2475,8 +2475,8 @@ export class FwNatScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -2778,8 +2778,8 @@ export class HttpScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -2792,18 +2792,18 @@ export class HttpScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -2896,8 +2896,8 @@ export class IpIntelligenceScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -2910,18 +2910,18 @@ export class IpIntelligenceScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -3018,8 +3018,8 @@ export class IpLayerScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -3032,18 +3032,18 @@ export class IpLayerScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -3141,8 +3141,8 @@ export class LsnPoolScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -3155,18 +3155,18 @@ export class LsnPoolScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -3275,8 +3275,8 @@ export class MemoryScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -3289,18 +3289,18 @@ export class MemoryScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -3426,8 +3426,8 @@ export class NetworkScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -3440,18 +3440,18 @@ export class NetworkScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -3583,8 +3583,8 @@ export class PemScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -3597,18 +3597,18 @@ export class PemScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -3697,8 +3697,8 @@ export class PoolTrafficScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -3711,18 +3711,18 @@ export class PoolTrafficScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -3851,8 +3851,8 @@ export class ProcCpuScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -3865,18 +3865,18 @@ export class ProcCpuScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -4019,8 +4019,8 @@ export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -4033,18 +4033,18 @@ export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -4132,8 +4132,8 @@ export class ProtocolSecurityScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -4146,18 +4146,18 @@ export class ProtocolSecurityScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -4377,8 +4377,8 @@ export class SipDosScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -4391,18 +4391,18 @@ export class SipDosScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -4505,8 +4505,8 @@ export class SipScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -4519,18 +4519,18 @@ export class SipScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -4603,8 +4603,8 @@ export class SslOrchestratorServiceVirtualScheduledReport
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -4717,8 +4717,8 @@ export class SslOrchestratorScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -4731,18 +4731,18 @@ export class SslOrchestratorScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -4833,8 +4833,8 @@ export class SwgBlockedScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -4847,18 +4847,18 @@ export class SwgBlockedScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -4949,8 +4949,8 @@ export class SwgScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -4963,18 +4963,18 @@ export class SwgScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -5157,8 +5157,8 @@ export class TcpAnalyticsScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -5171,18 +5171,18 @@ export class TcpAnalyticsScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -5281,8 +5281,8 @@ export class TcpScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -5295,18 +5295,18 @@ export class TcpScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -5478,8 +5478,8 @@ export class TrafficClassificationScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -5492,18 +5492,18 @@ export class TrafficClassificationScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -5598,8 +5598,8 @@ export class UdpScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -5612,18 +5612,18 @@ export class UdpScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -5777,8 +5777,8 @@ export class VcmpScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -5791,18 +5791,18 @@ export class VcmpScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -5903,8 +5903,8 @@ export class VirtualScheduledReport extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
   get frequency():
     | $kinds.Word<
@@ -5917,18 +5917,18 @@ export class VirtualScheduledReport extends $kinds.KindObject<
     | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): boolean | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */

@@ -9013,9 +9013,9 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// first-occurrence. Default: `0`.
-        public var firstOccurrence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("first-occurrence") }
+        /// first-occurrence. Unit: seconds since 1970. Default: `0`.
+        public var firstOccurrence: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("first-occurrence") }
         }
 
         /// interval. Default: `1`.
@@ -9023,9 +9023,9 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _integer("interval") }
         }
 
-        /// last-occurrence. Default: `-1`.
-        public var lastOccurrence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-occurrence") }
+        /// last-occurrence. Unit: seconds since 1970. Default: `-1`.
+        public var lastOccurrence: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-occurrence") }
         }
 
         /// script.

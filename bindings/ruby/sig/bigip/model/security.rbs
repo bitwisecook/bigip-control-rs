@@ -93,8 +93,8 @@ module BigIP
         # file.
         def file: () -> String?
 
-        # install-datetime.
-        def install_datetime: () -> String?
+        # install-datetime. Unit: seconds since 1970. The device sets it.
+        def install_datetime: () -> Time?
 
         # install-user. The device sets it.
         def install_user: () -> (::BigIP::Model::Auth::User)?
@@ -111,8 +111,8 @@ module BigIP
         # progress-status. Default: <tt>none</tt>.
         def progress_status: () -> String?
 
-        # progress-status-datetime.
-        def progress_status_datetime: () -> String?
+        # progress-status-datetime. Unit: seconds since 1970. The device sets it.
+        def progress_status_datetime: () -> Time?
 
         # readme.
         def readme: () -> String?
@@ -390,8 +390,8 @@ module BigIP
         # file.
         def file: () -> String?
 
-        # install-datetime.
-        def install_datetime: () -> String?
+        # install-datetime. Unit: seconds since 1970. The device sets it.
+        def install_datetime: () -> Time?
 
         # install-user. The device sets it.
         def install_user: () -> (::BigIP::Model::Auth::User)?
@@ -408,8 +408,8 @@ module BigIP
         # progress-status. Default: <tt>none</tt>.
         def progress_status: () -> String?
 
-        # progress-status-datetime.
-        def progress_status_datetime: () -> String?
+        # progress-status-datetime. Unit: seconds since 1970. The device sets it.
+        def progress_status_datetime: () -> Time?
 
         # readme.
         def readme: () -> String?
@@ -1527,8 +1527,8 @@ module BigIP
         # original-create-device.
         def original_create_device: () -> String?
 
-        # original-create-time.
-        def original_create_time: () -> String?
+        # original-create-time. Unit: seconds since 1970. The device sets it.
+        def original_create_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -1601,7 +1601,7 @@ module BigIP
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
-        # collect.
+        # collect. Default: <tt>enabled</tt>.
         def collect: () -> Array[:enabled | :disabled | String]?
 
         # id. Default: <tt>0</tt>.
@@ -2173,8 +2173,8 @@ module BigIP
         # creation-time.
         def creation_time: () -> String?
 
-        # creation-user.
-        def creation_user: () -> String?
+        # creation-user. The device sets it.
+        def creation_user: () -> (::BigIP::Model::Auth::User)?
 
         # custom-signatures.
         def custom_signatures: () -> Hash[String, ::BigIP::Model::Security::DosProfileCustomSignature]
@@ -2182,8 +2182,8 @@ module BigIP
         # last-modified-time.
         def last_modified_time: () -> String?
 
-        # modify-user.
-        def modify_user: () -> String?
+        # modify-user. The device sets it.
+        def modify_user: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>security/dos/profile</tt>.
@@ -2192,6 +2192,8 @@ module BigIP
         def http_whitelist: () -> ::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def whitelist: () -> ::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+        def creation_user: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
+        def modify_user: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # security/dos/profile/application.
@@ -4817,8 +4819,8 @@ module BigIP
         # id.
         def id: () -> Integer?
 
-        # last-updated.
-        def last_updated: () -> String?
+        # last-updated. Unit: seconds since 1970.
+        def last_updated: () -> Time?
 
         # log.
         def log: () -> bool?

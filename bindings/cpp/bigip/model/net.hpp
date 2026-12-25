@@ -1697,13 +1697,13 @@ class IpsecIkePeer : public ::bigip::model::Typed<IpsecIkePeer> {
     ::std::optional<::std::string> debug_payloads() const { return text_("debug-payloads"); }
     /** ip-macro. */
     ::std::optional<::std::string> ip_macro() const { return text_("ip-macro"); }
-    /** ip4-dhcp. */
+    /** ip4-dhcp. Default: `any6`. */
     ::std::optional<::bigip::Address> ip4_dhcp() const { return address_("ip4-dhcp"); }
-    /** ip4-dns. */
+    /** ip4-dns. Default: `any6`. */
     ::std::optional<::bigip::Address> ip4_dns() const { return address_("ip4-dns"); }
-    /** ip6-dhcp. */
+    /** ip6-dhcp. Default: `any6`. */
     ::std::optional<::bigip::Address> ip6_dhcp() const { return address_("ip6-dhcp"); }
-    /** ip6-dns. */
+    /** ip6-dns. Default: `any6`. */
     ::std::optional<::bigip::Address> ip6_dns() const { return address_("ip6-dns"); }
     /** is-access-ipsec. Default: `false`. */
     ::std::optional<::bigip::model::Word<IpsecIkePeerIsAccessIpsec>> is_access_ipsec() const {
@@ -1723,7 +1723,7 @@ class IpsecIkePeer : public ::bigip::model::Typed<IpsecIkePeer> {
     ::std::optional<::std::int64_t> ocsp_lifetime() const { return integer_("ocsp-lifetime"); }
     /** ocsp-reauth-fail-open. Default: `false`. */
     ::std::optional<bool> ocsp_reauth_fail_open() const { return flag_("ocsp-reauth-fail-open"); }
-    /** peer-dynamic-ip. */
+    /** peer-dynamic-ip. Default: `any6`. */
     ::std::optional<::bigip::Address> peer_dynamic_ip() const { return address_("peer-dynamic-ip"); }
     /** phase1-encrypt-algorithms. */
     ::std::optional<::std::vector<::std::string>> phase1_encrypt_algorithms() const {
@@ -3406,7 +3406,7 @@ class RoutingBgp : public ::bigip::model::Typed<RoutingBgp> {
     ::bigip::model::Link<::bigip::model::net::RouteDomain> route_domain() const {
         return link_<::bigip::model::net::RouteDomain>("route-domain");
     }
-    /** router-id. */
+    /** router-id. Default: `any6`. */
     ::std::optional<::bigip::Address> router_id() const { return address_("router-id"); }
     /** scan-time. Default: `60`. */
     ::std::optional<::std::int64_t> scan_time() const { return integer_("scan-time"); }
@@ -4429,7 +4429,7 @@ class SfcSf : public ::bigip::model::Typed<SfcSf> {
     ::std::optional<::std::string> egress_interface() const { return text_("egress-interface"); }
     /** ingress-interface. */
     ::std::optional<::std::string> ingress_interface() const { return text_("ingress-interface"); }
-    /** ip-address. */
+    /** ip-address. Default: `any6`. */
     ::std::optional<::bigip::Address> ip_address() const { return address_("ip-address"); }
     /** nsh-aware. Default: `disabled`. */
     ::std::optional<bool> nsh_aware() const { return flag_("nsh-aware"); }

@@ -2627,22 +2627,22 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("ip-macro") }
         }
 
-        /// ip4-dhcp.
+        /// ip4-dhcp. Default: `any6`.
         public var ip4Dhcp: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("ip4-dhcp") }
         }
 
-        /// ip4-dns.
+        /// ip4-dns. Default: `any6`.
         public var ip4Dns: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("ip4-dns") }
         }
 
-        /// ip6-dhcp.
+        /// ip6-dhcp. Default: `any6`.
         public var ip6Dhcp: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("ip6-dhcp") }
         }
 
-        /// ip6-dns.
+        /// ip6-dns. Default: `any6`.
         public var ip6Dns: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("ip6-dns") }
         }
@@ -2687,7 +2687,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _flag("ocsp-reauth-fail-open") }
         }
 
-        /// peer-dynamic-ip.
+        /// peer-dynamic-ip. Default: `any6`.
         public var peerDynamicIp: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("peer-dynamic-ip") }
         }
@@ -6406,7 +6406,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _link("route-domain") }
         }
 
-        /// router-id.
+        /// router-id. Default: `any6`.
         public var routerId: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("router-id") }
         }
@@ -8329,7 +8329,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("ingress-interface") }
         }
 
-        /// ip-address.
+        /// ip-address. Default: `any6`.
         public var ipAddress: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("ip-address") }
         }

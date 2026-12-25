@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -72,14 +73,14 @@ public final class AntiFraudEngineUpdate extends TypedObject
     }
 
     /**
-     * install-datetime.
+     * install-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> installDatetime() {
-        return readText("install-datetime");
+    public Optional<Instant> installDatetime() {
+        return readTime("install-datetime");
     }
 
     /**
@@ -160,14 +161,14 @@ public final class AntiFraudEngineUpdate extends TypedObject
     }
 
     /**
-     * progress-status-datetime.
+     * progress-status-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> progressStatusDatetime() {
-        return readText("progress-status-datetime");
+    public Optional<Instant> progressStatusDatetime() {
+        return readTime("progress-status-datetime");
     }
 
     /**

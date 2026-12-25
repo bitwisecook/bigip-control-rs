@@ -375,9 +375,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
-        /// install-datetime.
-        public var installDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("install-datetime") }
+        /// install-datetime. Unit: seconds since 1970. The device sets it.
+        public var installDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("install-datetime") }
         }
 
         /// install-user. The device sets it.
@@ -415,9 +415,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("progress-status") }
         }
 
-        /// progress-status-datetime.
-        public var progressStatusDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("progress-status-datetime") }
+        /// progress-status-datetime. Unit: seconds since 1970. The device sets it.
+        public var progressStatusDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("progress-status-datetime") }
         }
 
         /// readme.
@@ -1026,9 +1026,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("file") }
         }
 
-        /// install-datetime.
-        public var installDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("install-datetime") }
+        /// install-datetime. Unit: seconds since 1970. The device sets it.
+        public var installDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("install-datetime") }
         }
 
         /// install-user. The device sets it.
@@ -1066,9 +1066,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("progress-status") }
         }
 
-        /// progress-status-datetime.
-        public var progressStatusDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("progress-status-datetime") }
+        /// progress-status-datetime. Unit: seconds since 1970. The device sets it.
+        public var progressStatusDatetime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("progress-status-datetime") }
         }
 
         /// readme.
@@ -3590,9 +3590,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("original-create-device") }
         }
 
-        /// original-create-time.
-        public var originalCreateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("original-create-time") }
+        /// original-create-time. Unit: seconds since 1970. The device sets it.
+        public var originalCreateTime: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("original-create-time") }
         }
 
         /// tm-partition.
@@ -3719,7 +3719,7 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
-        /// collect.
+        /// collect. Default: `enabled`.
         public var collect: [Collect]? {
             get throws(BigipErrors.BigipError) { try _words("collect") }
         }
@@ -5096,9 +5096,14 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("creation-time") }
         }
 
-        /// creation-user.
-        public var creationUser: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("creation-user") }
+        /// creation-user. The device sets it.
+        public var creationUser: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try creationUserLink?.target }
+        }
+
+        /// The link of `creationUser`, with the name of its target. It does not follow the link.
+        public var creationUserLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("creation-user") }
         }
 
         /// custom-signatures.
@@ -5111,9 +5116,14 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("last-modified-time") }
         }
 
-        /// modify-user.
-        public var modifyUser: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("modify-user") }
+        /// modify-user. The device sets it.
+        public var modifyUser: BigipModel.Auth.User? {
+            get throws(BigipErrors.BigipError) { try modifyUserLink?.target }
+        }
+
+        /// The link of `modifyUser`, with the name of its target. It does not follow the link.
+        public var modifyUserLink: BigipModel.Link<BigipModel.Auth.User>? {
+            get throws(BigipErrors.BigipError) { try _link("modify-user") }
         }
 
         /// The words of `threshold-sensitivity`.
@@ -10718,9 +10728,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _integer("id") }
         }
 
-        /// last-updated.
-        public var lastUpdated: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-updated") }
+        /// last-updated. Unit: seconds since 1970.
+        public var lastUpdated: Foundation.Date? {
+            get throws(BigipErrors.BigipError) { try _time("last-updated") }
         }
 
         /// log.

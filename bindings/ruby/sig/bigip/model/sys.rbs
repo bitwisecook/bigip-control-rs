@@ -3820,14 +3820,14 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # first-occurrence. Default: <tt>0</tt>.
-        def first_occurrence: () -> String?
+        # first-occurrence. Unit: seconds since 1970. Default: <tt>0</tt>.
+        def first_occurrence: () -> Time?
 
         # interval. Default: <tt>1</tt>.
         def interval: () -> Integer?
 
-        # last-occurrence. Default: <tt>-1</tt>.
-        def last_occurrence: () -> String?
+        # last-occurrence. Unit: seconds since 1970. Default: <tt>-1</tt>.
+        def last_occurrence: () -> Time?
 
         # script.
         def script: () -> (::BigIP::Model::Sys::IcallScript)?

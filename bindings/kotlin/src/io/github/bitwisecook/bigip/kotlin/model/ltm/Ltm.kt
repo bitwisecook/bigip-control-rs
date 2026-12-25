@@ -1408,9 +1408,9 @@ val ClassificationCe.policies: Links<Policy>
 val ClassificationSignatureDefinition.lastAttemptAutomaticMode: String?
     get() = lastAttemptAutomaticMode().orElse(null)
 
-/** last-attempt-datetime. */
-val ClassificationSignatureDefinition.lastAttemptDatetime: String?
-    get() = lastAttemptDatetime().orElse(null)
+/** last-attempt-datetime. Unit: seconds since 1970. The device sets it. */
+val ClassificationSignatureDefinition.lastAttemptDatetime: Instant?
+    get() = lastAttemptDatetime().orNull()
 
 /** last-attempt-user. */
 val ClassificationSignatureDefinition.lastAttemptUser: String?
@@ -1420,9 +1420,9 @@ val ClassificationSignatureDefinition.lastAttemptUser: String?
 val ClassificationSignatureDefinition.lastUpdateAutomaticMode: String?
     get() = lastUpdateAutomaticMode().orElse(null)
 
-/** last-update-datetime. */
-val ClassificationSignatureDefinition.lastUpdateDatetime: String?
-    get() = lastUpdateDatetime().orElse(null)
+/** last-update-datetime. Unit: seconds since 1970. The device sets it. */
+val ClassificationSignatureDefinition.lastUpdateDatetime: Instant?
+    get() = lastUpdateDatetime().orNull()
 
 /** last-update-user. The device sets it. */
 val ClassificationSignatureDefinition.lastUpdateUser: io.github.bitwisecook.bigip.model.auth.User?
@@ -1515,9 +1515,9 @@ val ClassificationSignatureVersion.qmProtocolsFilename: String?
 val ClassificationSignatureVersion.qmProtocolsVersion: String?
     get() = qmProtocolsVersion().orElse(null)
 
-/** updated-time. */
-val ClassificationSignatureVersion.updatedTime: String?
-    get() = updatedTime().orElse(null)
+/** updated-time. Unit: seconds since 1970. The device sets it. */
+val ClassificationSignatureVersion.updatedTime: Instant?
+    get() = updatedTime().orNull()
 
 /** file. */
 val ClassificationUpdateSignatures.file: String?
@@ -20198,9 +20198,9 @@ val TacdbCustomdbFile.caFileLink: Link<io.github.bitwisecook.bigip.model.sys.Fil
 val TacdbCustomdbFile.certificateVerification: Boolean?
     get() = certificateVerification().orElse(null)
 
-/** last-sync-datetime. */
-val TacdbLicenseddb.lastSyncDatetime: String?
-    get() = lastSyncDatetime().orElse(null)
+/** last-sync-datetime. Unit: seconds since 1970. The device sets it. */
+val TacdbLicenseddb.lastSyncDatetime: Instant?
+    get() = lastSyncDatetime().orNull()
 
 /** tm-partition. */
 val TacdbLicenseddb.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -20389,7 +20389,7 @@ val TrafficMatchingCriteria.destinationPortListLink:
 val TrafficMatchingCriteria.protocol: String?
     get() = protocol().orElse(null)
 
-/** route-domain. */
+/** route-domain. Default: `any`. */
 val TrafficMatchingCriteria.routeDomain:
     LinkOrWord<io.github.bitwisecook.bigip.model.net.RouteDomain>?
     get() = routeDomain().orElse(null)
@@ -20837,13 +20837,13 @@ val Virtual.securityLogProfiles: Links<io.github.bitwisecook.bigip.model.securit
 val Virtual.trafficClasses: Links<TrafficClass>
     get() = trafficClasses()
 
-/** creation-time. The device sets it. */
-val Virtual.creationTime: String?
-    get() = creationTime().orElse(null)
+/** creation-time. Unit: seconds since 1970. The device sets it. */
+val Virtual.creationTime: Instant?
+    get() = creationTime().orNull()
 
-/** last-modified-time. The device sets it. */
-val Virtual.lastModifiedTime: String?
-    get() = lastModifiedTime().orElse(null)
+/** last-modified-time. Unit: seconds since 1970. The device sets it. */
+val Virtual.lastModifiedTime: Instant?
+    get() = lastModifiedTime().orNull()
 
 /**
  * Edits a `ltm/virtual` in this transaction, in a block or with the edit that it returns. No I/O.

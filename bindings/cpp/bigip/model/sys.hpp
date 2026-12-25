@@ -5043,12 +5043,12 @@ class IcallHandlerPeriodic : public ::bigip::model::Typed<IcallHandlerPeriodic> 
     ::std::optional<::std::string> arguments() const { return text_("arguments"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** first-occurrence. Default: `0`. */
-    ::std::optional<::std::string> first_occurrence() const { return text_("first-occurrence"); }
+    /** first-occurrence. Unit: seconds since 1970. Default: `0`. */
+    ::std::optional<::bigip::model::Time> first_occurrence() const { return time_("first-occurrence"); }
     /** interval. Default: `1`. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** last-occurrence. Default: `-1`. */
-    ::std::optional<::std::string> last_occurrence() const { return text_("last-occurrence"); }
+    /** last-occurrence. Unit: seconds since 1970. Default: `-1`. */
+    ::std::optional<::bigip::model::Time> last_occurrence() const { return time_("last-occurrence"); }
     /** script. */
     ::bigip::model::Link<::bigip::model::sys::IcallScript> script() const {
         return link_<::bigip::model::sys::IcallScript>("script");

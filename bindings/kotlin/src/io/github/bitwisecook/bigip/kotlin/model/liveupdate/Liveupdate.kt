@@ -21,6 +21,7 @@ import io.github.bitwisecook.bigip.model.liveupdate.BrowserChallengesInstallatio
 import io.github.bitwisecook.bigip.model.liveupdate.BrowserChallengesUpdateFiles
 import io.github.bitwisecook.bigip.model.liveupdate.ServerTechnologiesInstallations
 import io.github.bitwisecook.bigip.model.liveupdate.ServerTechnologiesUpdateFiles
+import kotlin.time.Instant
 
 /** id. */
 val AsmAttackSignaturesInstallations.id: String?
@@ -30,17 +31,17 @@ val AsmAttackSignaturesInstallations.id: String?
 val AsmAttackSignaturesInstallations.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** load-date-time. */
-val AsmAttackSignaturesInstallations.loadDateTime: String?
-    get() = loadDateTime().orElse(null)
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
+val AsmAttackSignaturesInstallations.loadDateTime: Instant?
+    get() = loadDateTime().orNull()
 
 /** status. */
 val AsmAttackSignaturesInstallations.status: String?
     get() = status().orElse(null)
 
-/** create-date-time. */
-val AsmAttackSignaturesUpdateFiles.createDateTime: String?
-    get() = createDateTime().orElse(null)
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
+val AsmAttackSignaturesUpdateFiles.createDateTime: Instant?
+    get() = createDateTime().orNull()
 
 /** filename. */
 val AsmAttackSignaturesUpdateFiles.filename: String?
@@ -74,17 +75,17 @@ val BehavioralWafInstallations.id: String?
 val BehavioralWafInstallations.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** load-date-time. */
-val BehavioralWafInstallations.loadDateTime: String?
-    get() = loadDateTime().orElse(null)
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
+val BehavioralWafInstallations.loadDateTime: Instant?
+    get() = loadDateTime().orNull()
 
 /** status. */
 val BehavioralWafInstallations.status: String?
     get() = status().orElse(null)
 
-/** create-date-time. */
-val BehavioralWafUpdateFiles.createDateTime: String?
-    get() = createDateTime().orElse(null)
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
+val BehavioralWafUpdateFiles.createDateTime: Instant?
+    get() = createDateTime().orNull()
 
 /** filename. */
 val BehavioralWafUpdateFiles.filename: String?
@@ -118,17 +119,17 @@ val BotSignaturesInstallations.id: String?
 val BotSignaturesInstallations.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** load-date-time. */
-val BotSignaturesInstallations.loadDateTime: String?
-    get() = loadDateTime().orElse(null)
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
+val BotSignaturesInstallations.loadDateTime: Instant?
+    get() = loadDateTime().orNull()
 
 /** status. */
 val BotSignaturesInstallations.status: String?
     get() = status().orElse(null)
 
-/** create-date-time. */
-val BotSignaturesUpdateFiles.createDateTime: String?
-    get() = createDateTime().orElse(null)
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
+val BotSignaturesUpdateFiles.createDateTime: Instant?
+    get() = createDateTime().orNull()
 
 /** filename. */
 val BotSignaturesUpdateFiles.filename: String?
@@ -162,17 +163,17 @@ val BrowserChallengesInstallations.id: String?
 val BrowserChallengesInstallations.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** load-date-time. */
-val BrowserChallengesInstallations.loadDateTime: String?
-    get() = loadDateTime().orElse(null)
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
+val BrowserChallengesInstallations.loadDateTime: Instant?
+    get() = loadDateTime().orNull()
 
 /** status. */
 val BrowserChallengesInstallations.status: String?
     get() = status().orElse(null)
 
-/** create-date-time. */
-val BrowserChallengesUpdateFiles.createDateTime: String?
-    get() = createDateTime().orElse(null)
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
+val BrowserChallengesUpdateFiles.createDateTime: Instant?
+    get() = createDateTime().orNull()
 
 /** filename. */
 val BrowserChallengesUpdateFiles.filename: String?
@@ -206,17 +207,17 @@ val ServerTechnologiesInstallations.id: String?
 val ServerTechnologiesInstallations.lastUpdateMicros: Long?
     get() = lastUpdateMicros().orNull()
 
-/** load-date-time. */
-val ServerTechnologiesInstallations.loadDateTime: String?
-    get() = loadDateTime().orElse(null)
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
+val ServerTechnologiesInstallations.loadDateTime: Instant?
+    get() = loadDateTime().orNull()
 
 /** status. */
 val ServerTechnologiesInstallations.status: String?
     get() = status().orElse(null)
 
-/** create-date-time. */
-val ServerTechnologiesUpdateFiles.createDateTime: String?
-    get() = createDateTime().orElse(null)
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
+val ServerTechnologiesUpdateFiles.createDateTime: Instant?
+    get() = createDateTime().orNull()
 
 /** filename. */
 val ServerTechnologiesUpdateFiles.filename: String?

@@ -2490,7 +2490,7 @@ impl<'v> IpsecIkePeer<'v> {
         self.0.text("ip-macro")
     }
 
-    /// ip4-dhcp.
+    /// ip4-dhcp. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -2498,7 +2498,7 @@ impl<'v> IpsecIkePeer<'v> {
         self.0.address("ip4-dhcp")
     }
 
-    /// ip4-dns.
+    /// ip4-dns. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -2506,7 +2506,7 @@ impl<'v> IpsecIkePeer<'v> {
         self.0.address("ip4-dns")
     }
 
-    /// ip6-dhcp.
+    /// ip6-dhcp. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -2514,7 +2514,7 @@ impl<'v> IpsecIkePeer<'v> {
         self.0.address("ip6-dhcp")
     }
 
-    /// ip6-dns.
+    /// ip6-dns. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -2587,7 +2587,7 @@ impl<'v> IpsecIkePeer<'v> {
         self.0.flag("ocsp-reauth-fail-open")
     }
 
-    /// peer-dynamic-ip.
+    /// peer-dynamic-ip. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -6330,7 +6330,7 @@ impl<'v> RoutingBgp<'v> {
         self.0.text("route-domain")
     }
 
-    /// router-id.
+    /// router-id. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8455,7 +8455,7 @@ impl<'v> SfcSf<'v> {
         self.0.text("ingress-interface")
     }
 
-    /// ip-address.
+    /// ip-address. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

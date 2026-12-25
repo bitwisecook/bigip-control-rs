@@ -115,6 +115,7 @@ import io.github.bitwisecook.bigip.model.analytics.VcmpReport
 import io.github.bitwisecook.bigip.model.analytics.VcmpScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.VirtualReport
 import io.github.bitwisecook.bigip.model.analytics.VirtualScheduledReport
+import kotlin.time.Instant
 
 /** device. */
 val AfmSweeperReport.device: String?
@@ -189,9 +190,9 @@ val AfmSweeperScheduledReport.appServiceLink:
 val AfmSweeperScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val AfmSweeperScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val AfmSweeperScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val AfmSweeperScheduledReport.frequency: AfmSweeperScheduledReport.Frequency?
@@ -201,9 +202,9 @@ val AfmSweeperScheduledReport.frequency: AfmSweeperScheduledReport.Frequency?
 val AfmSweeperScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val AfmSweeperScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val AfmSweeperScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val AfmSweeperScheduledReport.lastRunErrorMessage: String?
@@ -213,17 +214,17 @@ val AfmSweeperScheduledReport.lastRunErrorMessage: String?
 val AfmSweeperScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val AfmSweeperScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val AfmSweeperScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val AfmSweeperScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val AfmSweeperScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val AfmSweeperScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val AfmSweeperScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -380,9 +381,9 @@ val ApplicationSecurityAnomaliesScheduledReport.appServiceLink:
 val ApplicationSecurityAnomaliesScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val ApplicationSecurityAnomaliesScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val ApplicationSecurityAnomaliesScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val ApplicationSecurityAnomaliesScheduledReport.frequency:
@@ -393,9 +394,9 @@ val ApplicationSecurityAnomaliesScheduledReport.frequency:
 val ApplicationSecurityAnomaliesScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val ApplicationSecurityAnomaliesScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ApplicationSecurityAnomaliesScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val ApplicationSecurityAnomaliesScheduledReport.lastRunErrorMessage: String?
@@ -405,17 +406,17 @@ val ApplicationSecurityAnomaliesScheduledReport.lastRunErrorMessage: String?
 val ApplicationSecurityAnomaliesScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val ApplicationSecurityAnomaliesScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ApplicationSecurityAnomaliesScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val ApplicationSecurityAnomaliesScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val ApplicationSecurityAnomaliesScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val ApplicationSecurityAnomaliesScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val ApplicationSecurityAnomaliesScheduledReport.tmPartition:
@@ -595,9 +596,9 @@ val ApplicationSecurityNetworkScheduledReport.appServiceLink:
 val ApplicationSecurityNetworkScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val ApplicationSecurityNetworkScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val ApplicationSecurityNetworkScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val ApplicationSecurityNetworkScheduledReport.frequency:
@@ -608,9 +609,9 @@ val ApplicationSecurityNetworkScheduledReport.frequency:
 val ApplicationSecurityNetworkScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val ApplicationSecurityNetworkScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ApplicationSecurityNetworkScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val ApplicationSecurityNetworkScheduledReport.lastRunErrorMessage: String?
@@ -620,17 +621,17 @@ val ApplicationSecurityNetworkScheduledReport.lastRunErrorMessage: String?
 val ApplicationSecurityNetworkScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val ApplicationSecurityNetworkScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ApplicationSecurityNetworkScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val ApplicationSecurityNetworkScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val ApplicationSecurityNetworkScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val ApplicationSecurityNetworkScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val ApplicationSecurityNetworkScheduledReport.tmPartition:
@@ -745,9 +746,9 @@ val ApplicationSecurityScheduledReport.appServiceLink:
 val ApplicationSecurityScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val ApplicationSecurityScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val ApplicationSecurityScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val ApplicationSecurityScheduledReport.frequency: ApplicationSecurityScheduledReport.Frequency?
@@ -757,9 +758,9 @@ val ApplicationSecurityScheduledReport.frequency: ApplicationSecurityScheduledRe
 val ApplicationSecurityScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val ApplicationSecurityScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ApplicationSecurityScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val ApplicationSecurityScheduledReport.lastRunErrorMessage: String?
@@ -769,17 +770,17 @@ val ApplicationSecurityScheduledReport.lastRunErrorMessage: String?
 val ApplicationSecurityScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val ApplicationSecurityScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ApplicationSecurityScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val ApplicationSecurityScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val ApplicationSecurityScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val ApplicationSecurityScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val ApplicationSecurityScheduledReport.tmPartition:
@@ -891,9 +892,9 @@ val AsmBypassScheduledReport.appServiceLink:
 val AsmBypassScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val AsmBypassScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val AsmBypassScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val AsmBypassScheduledReport.frequency: AsmBypassScheduledReport.Frequency?
@@ -903,9 +904,9 @@ val AsmBypassScheduledReport.frequency: AsmBypassScheduledReport.Frequency?
 val AsmBypassScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val AsmBypassScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val AsmBypassScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val AsmBypassScheduledReport.lastRunErrorMessage: String?
@@ -915,17 +916,17 @@ val AsmBypassScheduledReport.lastRunErrorMessage: String?
 val AsmBypassScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val AsmBypassScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val AsmBypassScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val AsmBypassScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val AsmBypassScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val AsmBypassScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val AsmBypassScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -1034,9 +1035,9 @@ val AsmCpuScheduledReport.appServiceLink:
 val AsmCpuScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val AsmCpuScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val AsmCpuScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val AsmCpuScheduledReport.frequency: AsmCpuScheduledReport.Frequency?
@@ -1046,9 +1047,9 @@ val AsmCpuScheduledReport.frequency: AsmCpuScheduledReport.Frequency?
 val AsmCpuScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val AsmCpuScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val AsmCpuScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val AsmCpuScheduledReport.lastRunErrorMessage: String?
@@ -1058,17 +1059,17 @@ val AsmCpuScheduledReport.lastRunErrorMessage: String?
 val AsmCpuScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val AsmCpuScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val AsmCpuScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val AsmCpuScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val AsmCpuScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val AsmCpuScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val AsmCpuScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -1298,9 +1299,9 @@ val AsmMemoryScheduledReport.appServiceLink:
 val AsmMemoryScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val AsmMemoryScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val AsmMemoryScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val AsmMemoryScheduledReport.frequency: AsmMemoryScheduledReport.Frequency?
@@ -1310,9 +1311,9 @@ val AsmMemoryScheduledReport.frequency: AsmMemoryScheduledReport.Frequency?
 val AsmMemoryScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val AsmMemoryScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val AsmMemoryScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val AsmMemoryScheduledReport.lastRunErrorMessage: String?
@@ -1322,17 +1323,17 @@ val AsmMemoryScheduledReport.lastRunErrorMessage: String?
 val AsmMemoryScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val AsmMemoryScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val AsmMemoryScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val AsmMemoryScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val AsmMemoryScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val AsmMemoryScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val AsmMemoryScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -1501,9 +1502,9 @@ val AsmViolationScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
-/** first-time. */
-val AsmViolationScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val AsmViolationScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val AsmViolationScheduledReport.frequency: AsmViolationScheduledReport.Frequency?
@@ -1684,9 +1685,9 @@ val CpuScheduledReport.appServiceLink:
 val CpuScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val CpuScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val CpuScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val CpuScheduledReport.frequency: CpuScheduledReport.Frequency?
@@ -1696,9 +1697,9 @@ val CpuScheduledReport.frequency: CpuScheduledReport.Frequency?
 val CpuScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val CpuScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val CpuScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val CpuScheduledReport.lastRunErrorMessage: String?
@@ -1708,17 +1709,17 @@ val CpuScheduledReport.lastRunErrorMessage: String?
 val CpuScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val CpuScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val CpuScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val CpuScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val CpuScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val CpuScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val CpuScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -1793,9 +1794,9 @@ val DeviceTrafficScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
-/** first-time. */
-val DeviceTrafficScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val DeviceTrafficScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val DeviceTrafficScheduledReport.frequency: DeviceTrafficScheduledReport.Frequency?
@@ -1891,9 +1892,9 @@ val DiskInfoScheduledReport.appServiceLink:
 val DiskInfoScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val DiskInfoScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val DiskInfoScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val DiskInfoScheduledReport.frequency: DiskInfoScheduledReport.Frequency?
@@ -1903,9 +1904,9 @@ val DiskInfoScheduledReport.frequency: DiskInfoScheduledReport.Frequency?
 val DiskInfoScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val DiskInfoScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val DiskInfoScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val DiskInfoScheduledReport.lastRunErrorMessage: String?
@@ -1915,17 +1916,17 @@ val DiskInfoScheduledReport.lastRunErrorMessage: String?
 val DiskInfoScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val DiskInfoScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val DiskInfoScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val DiskInfoScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val DiskInfoScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val DiskInfoScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val DiskInfoScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -2210,9 +2211,9 @@ val DnsProtocolScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
-/** first-time. */
-val DnsProtocolScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val DnsProtocolScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val DnsProtocolScheduledReport.frequency: DnsProtocolScheduledReport.Frequency?
@@ -2340,9 +2341,9 @@ val DnsScheduledReport.appServiceLink:
 val DnsScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val DnsScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val DnsScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val DnsScheduledReport.frequency: DnsScheduledReport.Frequency?
@@ -2352,9 +2353,9 @@ val DnsScheduledReport.frequency: DnsScheduledReport.Frequency?
 val DnsScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val DnsScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val DnsScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val DnsScheduledReport.lastRunErrorMessage: String?
@@ -2364,17 +2365,17 @@ val DnsScheduledReport.lastRunErrorMessage: String?
 val DnsScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val DnsScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val DnsScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val DnsScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val DnsScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val DnsScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val DnsScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -2481,9 +2482,9 @@ val DosL3ScheduledReport.appServiceLink:
 val DosL3ScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val DosL3ScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val DosL3ScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val DosL3ScheduledReport.frequency: DosL3ScheduledReport.Frequency?
@@ -2493,9 +2494,9 @@ val DosL3ScheduledReport.frequency: DosL3ScheduledReport.Frequency?
 val DosL3ScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val DosL3ScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val DosL3ScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val DosL3ScheduledReport.lastRunErrorMessage: String?
@@ -2505,17 +2506,17 @@ val DosL3ScheduledReport.lastRunErrorMessage: String?
 val DosL3ScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val DosL3ScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val DosL3ScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val DosL3ScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val DosL3ScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val DosL3ScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val DosL3ScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -2831,9 +2832,9 @@ val FwNatScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Devic
 val FwNatScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
-/** first-time. */
-val FwNatScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val FwNatScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val FwNatScheduledReport.frequency: FwNatScheduledReport.Frequency?
@@ -3124,9 +3125,9 @@ val HttpScheduledReport.appServiceLink:
 val HttpScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val HttpScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val HttpScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val HttpScheduledReport.frequency: HttpScheduledReport.Frequency?
@@ -3136,9 +3137,9 @@ val HttpScheduledReport.frequency: HttpScheduledReport.Frequency?
 val HttpScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val HttpScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val HttpScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val HttpScheduledReport.lastRunErrorMessage: String?
@@ -3148,17 +3149,17 @@ val HttpScheduledReport.lastRunErrorMessage: String?
 val HttpScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val HttpScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val HttpScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val HttpScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val HttpScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val HttpScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val HttpScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -3267,9 +3268,9 @@ val IpIntelligenceScheduledReport.appServiceLink:
 val IpIntelligenceScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val IpIntelligenceScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val IpIntelligenceScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val IpIntelligenceScheduledReport.frequency: IpIntelligenceScheduledReport.Frequency?
@@ -3279,9 +3280,9 @@ val IpIntelligenceScheduledReport.frequency: IpIntelligenceScheduledReport.Frequ
 val IpIntelligenceScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val IpIntelligenceScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val IpIntelligenceScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val IpIntelligenceScheduledReport.lastRunErrorMessage: String?
@@ -3291,17 +3292,17 @@ val IpIntelligenceScheduledReport.lastRunErrorMessage: String?
 val IpIntelligenceScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val IpIntelligenceScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val IpIntelligenceScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val IpIntelligenceScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val IpIntelligenceScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val IpIntelligenceScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val IpIntelligenceScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -3411,9 +3412,9 @@ val IpLayerScheduledReport.appServiceLink:
 val IpLayerScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val IpLayerScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val IpLayerScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val IpLayerScheduledReport.frequency: IpLayerScheduledReport.Frequency?
@@ -3423,9 +3424,9 @@ val IpLayerScheduledReport.frequency: IpLayerScheduledReport.Frequency?
 val IpLayerScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val IpLayerScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val IpLayerScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val IpLayerScheduledReport.lastRunErrorMessage: String?
@@ -3435,17 +3436,17 @@ val IpLayerScheduledReport.lastRunErrorMessage: String?
 val IpLayerScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val IpLayerScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val IpLayerScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val IpLayerScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val IpLayerScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val IpLayerScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val IpLayerScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -3552,9 +3553,9 @@ val LsnPoolScheduledReport.appServiceLink:
 val LsnPoolScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val LsnPoolScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val LsnPoolScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val LsnPoolScheduledReport.frequency: LsnPoolScheduledReport.Frequency?
@@ -3564,9 +3565,9 @@ val LsnPoolScheduledReport.frequency: LsnPoolScheduledReport.Frequency?
 val LsnPoolScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val LsnPoolScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val LsnPoolScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val LsnPoolScheduledReport.lastRunErrorMessage: String?
@@ -3576,17 +3577,17 @@ val LsnPoolScheduledReport.lastRunErrorMessage: String?
 val LsnPoolScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val LsnPoolScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val LsnPoolScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val LsnPoolScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val LsnPoolScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val LsnPoolScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val LsnPoolScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -3725,9 +3726,9 @@ val MemoryScheduledReport.appServiceLink:
 val MemoryScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val MemoryScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val MemoryScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val MemoryScheduledReport.frequency: MemoryScheduledReport.Frequency?
@@ -3737,9 +3738,9 @@ val MemoryScheduledReport.frequency: MemoryScheduledReport.Frequency?
 val MemoryScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val MemoryScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val MemoryScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val MemoryScheduledReport.lastRunErrorMessage: String?
@@ -3749,17 +3750,17 @@ val MemoryScheduledReport.lastRunErrorMessage: String?
 val MemoryScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val MemoryScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val MemoryScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val MemoryScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val MemoryScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val MemoryScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val MemoryScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -3866,9 +3867,9 @@ val NetworkScheduledReport.appServiceLink:
 val NetworkScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val NetworkScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val NetworkScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val NetworkScheduledReport.frequency: NetworkScheduledReport.Frequency?
@@ -3878,9 +3879,9 @@ val NetworkScheduledReport.frequency: NetworkScheduledReport.Frequency?
 val NetworkScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val NetworkScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val NetworkScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val NetworkScheduledReport.lastRunErrorMessage: String?
@@ -3890,17 +3891,17 @@ val NetworkScheduledReport.lastRunErrorMessage: String?
 val NetworkScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val NetworkScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val NetworkScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val NetworkScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val NetworkScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val NetworkScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val NetworkScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -4027,9 +4028,9 @@ val PemScheduledReport.appServiceLink:
 val PemScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val PemScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val PemScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val PemScheduledReport.frequency: PemScheduledReport.Frequency?
@@ -4039,9 +4040,9 @@ val PemScheduledReport.frequency: PemScheduledReport.Frequency?
 val PemScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val PemScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val PemScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val PemScheduledReport.lastRunErrorMessage: String?
@@ -4051,17 +4052,17 @@ val PemScheduledReport.lastRunErrorMessage: String?
 val PemScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val PemScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val PemScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val PemScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val PemScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val PemScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val PemScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -4169,9 +4170,9 @@ val PoolTrafficScheduledReport.appServiceLink:
 val PoolTrafficScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val PoolTrafficScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val PoolTrafficScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val PoolTrafficScheduledReport.frequency: PoolTrafficScheduledReport.Frequency?
@@ -4181,9 +4182,9 @@ val PoolTrafficScheduledReport.frequency: PoolTrafficScheduledReport.Frequency?
 val PoolTrafficScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val PoolTrafficScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val PoolTrafficScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val PoolTrafficScheduledReport.lastRunErrorMessage: String?
@@ -4193,17 +4194,17 @@ val PoolTrafficScheduledReport.lastRunErrorMessage: String?
 val PoolTrafficScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val PoolTrafficScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val PoolTrafficScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val PoolTrafficScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val PoolTrafficScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val PoolTrafficScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val PoolTrafficScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -4389,9 +4390,9 @@ val ProcCpuScheduledReport.appServiceLink:
 val ProcCpuScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val ProcCpuScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val ProcCpuScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val ProcCpuScheduledReport.frequency: ProcCpuScheduledReport.Frequency?
@@ -4401,9 +4402,9 @@ val ProcCpuScheduledReport.frequency: ProcCpuScheduledReport.Frequency?
 val ProcCpuScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val ProcCpuScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ProcCpuScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val ProcCpuScheduledReport.lastRunErrorMessage: String?
@@ -4413,17 +4414,17 @@ val ProcCpuScheduledReport.lastRunErrorMessage: String?
 val ProcCpuScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val ProcCpuScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ProcCpuScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val ProcCpuScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val ProcCpuScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val ProcCpuScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val ProcCpuScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -4564,9 +4565,9 @@ val ProtocolSecurityHttpScheduledReport.appServiceLink:
 val ProtocolSecurityHttpScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val ProtocolSecurityHttpScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val ProtocolSecurityHttpScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val ProtocolSecurityHttpScheduledReport.frequency: ProtocolSecurityHttpScheduledReport.Frequency?
@@ -4576,9 +4577,9 @@ val ProtocolSecurityHttpScheduledReport.frequency: ProtocolSecurityHttpScheduled
 val ProtocolSecurityHttpScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val ProtocolSecurityHttpScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ProtocolSecurityHttpScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val ProtocolSecurityHttpScheduledReport.lastRunErrorMessage: String?
@@ -4588,17 +4589,17 @@ val ProtocolSecurityHttpScheduledReport.lastRunErrorMessage: String?
 val ProtocolSecurityHttpScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val ProtocolSecurityHttpScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ProtocolSecurityHttpScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val ProtocolSecurityHttpScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val ProtocolSecurityHttpScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val ProtocolSecurityHttpScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val ProtocolSecurityHttpScheduledReport.tmPartition:
@@ -4713,9 +4714,9 @@ val ProtocolSecurityScheduledReport.appServiceLink:
 val ProtocolSecurityScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val ProtocolSecurityScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val ProtocolSecurityScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val ProtocolSecurityScheduledReport.frequency: ProtocolSecurityScheduledReport.Frequency?
@@ -4725,9 +4726,9 @@ val ProtocolSecurityScheduledReport.frequency: ProtocolSecurityScheduledReport.F
 val ProtocolSecurityScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val ProtocolSecurityScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ProtocolSecurityScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val ProtocolSecurityScheduledReport.lastRunErrorMessage: String?
@@ -4737,17 +4738,17 @@ val ProtocolSecurityScheduledReport.lastRunErrorMessage: String?
 val ProtocolSecurityScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val ProtocolSecurityScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val ProtocolSecurityScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val ProtocolSecurityScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val ProtocolSecurityScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val ProtocolSecurityScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val ProtocolSecurityScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -4917,9 +4918,9 @@ val SipDosScheduledReport.appServiceLink:
 val SipDosScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val SipDosScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val SipDosScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val SipDosScheduledReport.frequency: SipDosScheduledReport.Frequency?
@@ -4929,9 +4930,9 @@ val SipDosScheduledReport.frequency: SipDosScheduledReport.Frequency?
 val SipDosScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val SipDosScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val SipDosScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val SipDosScheduledReport.lastRunErrorMessage: String?
@@ -4941,17 +4942,17 @@ val SipDosScheduledReport.lastRunErrorMessage: String?
 val SipDosScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val SipDosScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val SipDosScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val SipDosScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val SipDosScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val SipDosScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val SipDosScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -5058,9 +5059,9 @@ val SipScheduledReport.appServiceLink:
 val SipScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val SipScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val SipScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val SipScheduledReport.frequency: SipScheduledReport.Frequency?
@@ -5070,9 +5071,9 @@ val SipScheduledReport.frequency: SipScheduledReport.Frequency?
 val SipScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val SipScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val SipScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val SipScheduledReport.lastRunErrorMessage: String?
@@ -5082,17 +5083,17 @@ val SipScheduledReport.lastRunErrorMessage: String?
 val SipScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val SipScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val SipScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val SipScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val SipScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val SipScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val SipScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -5169,9 +5170,9 @@ val SslOrchestratorServiceVirtualScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
-/** first-time. */
-val SslOrchestratorServiceVirtualScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val SslOrchestratorServiceVirtualScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val SslOrchestratorServiceVirtualScheduledReport.frequency:
@@ -5271,9 +5272,9 @@ val SslOrchestratorScheduledReport.appServiceLink:
 val SslOrchestratorScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val SslOrchestratorScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val SslOrchestratorScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val SslOrchestratorScheduledReport.frequency: SslOrchestratorScheduledReport.Frequency?
@@ -5283,9 +5284,9 @@ val SslOrchestratorScheduledReport.frequency: SslOrchestratorScheduledReport.Fre
 val SslOrchestratorScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val SslOrchestratorScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val SslOrchestratorScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val SslOrchestratorScheduledReport.lastRunErrorMessage: String?
@@ -5295,17 +5296,17 @@ val SslOrchestratorScheduledReport.lastRunErrorMessage: String?
 val SslOrchestratorScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val SslOrchestratorScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val SslOrchestratorScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val SslOrchestratorScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val SslOrchestratorScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val SslOrchestratorScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val SslOrchestratorScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -5415,9 +5416,9 @@ val SwgBlockedScheduledReport.appServiceLink:
 val SwgBlockedScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val SwgBlockedScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val SwgBlockedScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val SwgBlockedScheduledReport.frequency: SwgBlockedScheduledReport.Frequency?
@@ -5427,9 +5428,9 @@ val SwgBlockedScheduledReport.frequency: SwgBlockedScheduledReport.Frequency?
 val SwgBlockedScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val SwgBlockedScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val SwgBlockedScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val SwgBlockedScheduledReport.lastRunErrorMessage: String?
@@ -5439,17 +5440,17 @@ val SwgBlockedScheduledReport.lastRunErrorMessage: String?
 val SwgBlockedScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val SwgBlockedScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val SwgBlockedScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val SwgBlockedScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val SwgBlockedScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val SwgBlockedScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val SwgBlockedScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -5559,9 +5560,9 @@ val SwgScheduledReport.appServiceLink:
 val SwgScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val SwgScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val SwgScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val SwgScheduledReport.frequency: SwgScheduledReport.Frequency?
@@ -5571,9 +5572,9 @@ val SwgScheduledReport.frequency: SwgScheduledReport.Frequency?
 val SwgScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val SwgScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val SwgScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val SwgScheduledReport.lastRunErrorMessage: String?
@@ -5583,17 +5584,17 @@ val SwgScheduledReport.lastRunErrorMessage: String?
 val SwgScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val SwgScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val SwgScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val SwgScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val SwgScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val SwgScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val SwgScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -5763,9 +5764,9 @@ val TcpAnalyticsScheduledReport.appServiceLink:
 val TcpAnalyticsScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val TcpAnalyticsScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val TcpAnalyticsScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val TcpAnalyticsScheduledReport.frequency: TcpAnalyticsScheduledReport.Frequency?
@@ -5775,9 +5776,9 @@ val TcpAnalyticsScheduledReport.frequency: TcpAnalyticsScheduledReport.Frequency
 val TcpAnalyticsScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val TcpAnalyticsScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val TcpAnalyticsScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val TcpAnalyticsScheduledReport.lastRunErrorMessage: String?
@@ -5787,17 +5788,17 @@ val TcpAnalyticsScheduledReport.lastRunErrorMessage: String?
 val TcpAnalyticsScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val TcpAnalyticsScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val TcpAnalyticsScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val TcpAnalyticsScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val TcpAnalyticsScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val TcpAnalyticsScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val TcpAnalyticsScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -5907,9 +5908,9 @@ val TcpScheduledReport.appServiceLink:
 val TcpScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val TcpScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val TcpScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val TcpScheduledReport.frequency: TcpScheduledReport.Frequency?
@@ -5919,9 +5920,9 @@ val TcpScheduledReport.frequency: TcpScheduledReport.Frequency?
 val TcpScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val TcpScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val TcpScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val TcpScheduledReport.lastRunErrorMessage: String?
@@ -5931,17 +5932,17 @@ val TcpScheduledReport.lastRunErrorMessage: String?
 val TcpScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val TcpScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val TcpScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val TcpScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val TcpScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val TcpScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val TcpScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -6111,9 +6112,9 @@ val TrafficClassificationScheduledReport.appServiceLink:
 val TrafficClassificationScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val TrafficClassificationScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val TrafficClassificationScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val TrafficClassificationScheduledReport.frequency: TrafficClassificationScheduledReport.Frequency?
@@ -6123,9 +6124,9 @@ val TrafficClassificationScheduledReport.frequency: TrafficClassificationSchedul
 val TrafficClassificationScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val TrafficClassificationScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val TrafficClassificationScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val TrafficClassificationScheduledReport.lastRunErrorMessage: String?
@@ -6135,17 +6136,17 @@ val TrafficClassificationScheduledReport.lastRunErrorMessage: String?
 val TrafficClassificationScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val TrafficClassificationScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val TrafficClassificationScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val TrafficClassificationScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val TrafficClassificationScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val TrafficClassificationScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val TrafficClassificationScheduledReport.tmPartition:
@@ -6258,9 +6259,9 @@ val UdpScheduledReport.appServiceLink:
 val UdpScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val UdpScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val UdpScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val UdpScheduledReport.frequency: UdpScheduledReport.Frequency?
@@ -6270,9 +6271,9 @@ val UdpScheduledReport.frequency: UdpScheduledReport.Frequency?
 val UdpScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val UdpScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val UdpScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val UdpScheduledReport.lastRunErrorMessage: String?
@@ -6282,17 +6283,17 @@ val UdpScheduledReport.lastRunErrorMessage: String?
 val UdpScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val UdpScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val UdpScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val UdpScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val UdpScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val UdpScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val UdpScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -6411,9 +6412,9 @@ val VcmpScheduledReport.appServiceLink:
 val VcmpScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val VcmpScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val VcmpScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val VcmpScheduledReport.frequency: VcmpScheduledReport.Frequency?
@@ -6423,9 +6424,9 @@ val VcmpScheduledReport.frequency: VcmpScheduledReport.Frequency?
 val VcmpScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val VcmpScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val VcmpScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val VcmpScheduledReport.lastRunErrorMessage: String?
@@ -6435,17 +6436,17 @@ val VcmpScheduledReport.lastRunErrorMessage: String?
 val VcmpScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val VcmpScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val VcmpScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val VcmpScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val VcmpScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val VcmpScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val VcmpScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
@@ -6552,9 +6553,9 @@ val VirtualScheduledReport.appServiceLink:
 val VirtualScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
-/** first-time. */
-val VirtualScheduledReport.firstTime: String?
-    get() = firstTime().orElse(null)
+/** first-time. Unit: seconds since 1970. */
+val VirtualScheduledReport.firstTime: Instant?
+    get() = firstTime().orNull()
 
 /** frequency. */
 val VirtualScheduledReport.frequency: VirtualScheduledReport.Frequency?
@@ -6564,9 +6565,9 @@ val VirtualScheduledReport.frequency: VirtualScheduledReport.Frequency?
 val VirtualScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
-/** last-failure-time. Default: `0`. */
-val VirtualScheduledReport.lastFailureTime: String?
-    get() = lastFailureTime().orElse(null)
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val VirtualScheduledReport.lastFailureTime: Instant?
+    get() = lastFailureTime().orNull()
 
 /** last-run-error-message. */
 val VirtualScheduledReport.lastRunErrorMessage: String?
@@ -6576,17 +6577,17 @@ val VirtualScheduledReport.lastRunErrorMessage: String?
 val VirtualScheduledReport.lastRunStatus: String?
     get() = lastRunStatus().orElse(null)
 
-/** last-sent-time. Default: `0`. */
-val VirtualScheduledReport.lastSentTime: String?
-    get() = lastSentTime().orElse(null)
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+val VirtualScheduledReport.lastSentTime: Instant?
+    get() = lastSentTime().orNull()
 
 /** module-name. */
 val VirtualScheduledReport.moduleName: String?
     get() = moduleName().orElse(null)
 
-/** next-time. */
-val VirtualScheduledReport.nextTime: String?
-    get() = nextTime().orElse(null)
+/** next-time. Unit: seconds since 1970. The device sets it. */
+val VirtualScheduledReport.nextTime: Instant?
+    get() = nextTime().orNull()
 
 /** tm-partition. */
 val VirtualScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?

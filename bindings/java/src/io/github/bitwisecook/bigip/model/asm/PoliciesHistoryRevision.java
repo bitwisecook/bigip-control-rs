@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -39,25 +41,25 @@ public final class PoliciesHistoryRevision extends TypedObject
     }
 
     /**
-     * activated-at-datetime.
+     * activated-at-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> activatedAtDatetime() {
-        return readText("activated-at-datetime");
+    public Optional<Instant> activatedAtDatetime() {
+        return readTime("activated-at-datetime");
     }
 
     /**
-     * active-until-datetime.
+     * active-until-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> activeUntilDatetime() {
-        return readText("active-until-datetime");
+    public Optional<Instant> activeUntilDatetime() {
+        return readTime("active-until-datetime");
     }
 
     /**
@@ -116,14 +118,25 @@ public final class PoliciesHistoryRevision extends TypedObject
     }
 
     /**
-     * username.
+     * username. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> username() {
-        return readText("username");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> username() {
+        return usernameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #username}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> usernameLink() {
+        return readLink("username", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /**
@@ -138,13 +151,13 @@ public final class PoliciesHistoryRevision extends TypedObject
     }
 
     /**
-     * version-datetime.
+     * version-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> versionDatetime() {
-        return readText("version-datetime");
+    public Optional<Instant> versionDatetime() {
+        return readTime("version-datetime");
     }
 }

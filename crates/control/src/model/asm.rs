@@ -33,12 +33,12 @@ read_kind! {
 }
 
 impl<'v> ActionItems<'v> {
-    /// created-date-time.
+    /// created-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn created_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("created-date-time")
+    pub fn created_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("created-date-time")
     }
 
     /// id.
@@ -252,12 +252,12 @@ impl<'v> Certificates<'v> {
         self.0.text("contents")
     }
 
-    /// expiration-datetime.
+    /// expiration-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn expiration_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("expiration-datetime")
+    pub fn expiration_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("expiration-datetime")
     }
 
     /// id.
@@ -716,12 +716,12 @@ impl<'v> EventsBotDefenseEvents<'v> {
         self.0.text("previous-initiated-action-status")
     }
 
-    /// previous-request-datetime.
+    /// previous-request-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn previous_request_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("previous-request-datetime")
+    pub fn previous_request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("previous-request-datetime")
     }
 
     /// previous-support-id.
@@ -756,12 +756,12 @@ impl<'v> EventsBotDefenseEvents<'v> {
         self.0.text("reason")
     }
 
-    /// request-datetime.
+    /// request-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn request_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("request-datetime")
+    pub fn request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("request-datetime")
     }
 
     /// request-status.
@@ -933,12 +933,12 @@ impl<'v> EventsBotIncidents<'v> {
         self.0.integer("duration-in-seconds")
     }
 
-    /// first-request-datetime.
+    /// first-request-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_request_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-request-datetime")
+    pub fn first_request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-request-datetime")
     }
 
     /// id.
@@ -957,12 +957,12 @@ impl<'v> EventsBotIncidents<'v> {
         self.0.text("incident-name")
     }
 
-    /// last-request-datetime.
+    /// last-request-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_request_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-request-datetime")
+    pub fn last_request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-request-datetime")
     }
 
     /// request-count. Default: `0`.
@@ -1134,20 +1134,20 @@ impl<'v> EventsBruteForceAttacks<'v> {
         self.0.text("login-page-url")
     }
 
-    /// mitigation-end-time.
+    /// mitigation-end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn mitigation_end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mitigation-end-time")
+    pub fn mitigation_end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("mitigation-end-time")
     }
 
-    /// mitigation-start-time.
+    /// mitigation-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn mitigation_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mitigation-start-time")
+    pub fn mitigation_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("mitigation-start-time")
     }
 
     /// normal-failed-logins. Default: `0`.
@@ -1288,12 +1288,12 @@ impl<'v> EventsIncidents<'v> {
         self.0.integer("duration-in-seconds")
     }
 
-    /// first-request-datetime.
+    /// first-request-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_request_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-request-datetime")
+    pub fn first_request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-request-datetime")
     }
 
     /// geolocation-country-code.
@@ -1360,12 +1360,12 @@ impl<'v> EventsIncidents<'v> {
         self.0.flag("is-read")
     }
 
-    /// last-request-datetime.
+    /// last-request-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_request_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-request-datetime")
+    pub fn last_request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-request-datetime")
     }
 
     /// request-count. Default: `0`.
@@ -1777,12 +1777,12 @@ impl<'v> EventsRequests<'v> {
         self.0.text("request-content-type")
     }
 
-    /// request-datetime.
+    /// request-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn request_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("request-datetime")
+    pub fn request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("request-datetime")
     }
 
     /// request-status. Default: `legal`.
@@ -1817,12 +1817,12 @@ impl<'v> EventsRequests<'v> {
         self.0.text("response-content-type")
     }
 
-    /// response-datetime.
+    /// response-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn response_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("response-datetime")
+    pub fn response_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("response-datetime")
     }
 
     /// schema. Default: `http`.
@@ -2379,12 +2379,12 @@ read_kind! {
 }
 
 impl<'v> PoliciesActionItem<'v> {
-    /// created-date-time.
+    /// created-date-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn created_date_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("created-date-time")
+    pub fn created_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("created-date-time")
     }
 
     /// id.
@@ -2500,11 +2500,21 @@ impl<'v> PoliciesAuditLog<'v> {
         self.0.text("id")
     }
 
-    /// username.
+    /// username. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn username(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("username")
+    }
+
+    /// The full path of the target of [`username`](Self::username), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn username_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
 
@@ -3019,20 +3029,20 @@ read_kind! {
 }
 
 impl<'v> PoliciesHistoryRevision<'v> {
-    /// activated-at-datetime.
+    /// activated-at-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn activated_at_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("activated-at-datetime")
+    pub fn activated_at_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("activated-at-datetime")
     }
 
-    /// active-until-datetime.
+    /// active-until-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn active_until_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("active-until-datetime")
+    pub fn active_until_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("active-until-datetime")
     }
 
     /// id.
@@ -3075,11 +3085,21 @@ impl<'v> PoliciesHistoryRevision<'v> {
         self.0.text("source-policy-name")
     }
 
-    /// username.
+    /// username. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn username(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("username")
+    }
+
+    /// The full path of the target of [`username`](Self::username), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn username_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
 
@@ -3091,12 +3111,12 @@ impl<'v> PoliciesHistoryRevision<'v> {
         self.0.text("validation-errors")
     }
 
-    /// version-datetime.
+    /// version-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn version_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("version-datetime")
+    pub fn version_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("version-datetime")
     }
 }
 
@@ -13437,12 +13457,12 @@ impl<'v> SignatureStatuses<'v> {
         self.0.flag("is-user-defined")
     }
 
-    /// load-time.
+    /// load-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn load_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("load-time")
+    pub fn load_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("load-time")
     }
 
     /// modified-signatures.
@@ -13549,12 +13569,12 @@ impl<'v> SignatureStatuses<'v> {
         self.0.text("tag-policy")
     }
 
-    /// timestamp.
+    /// timestamp. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn timestamp(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("timestamp")
+    pub fn timestamp(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("timestamp")
     }
 
     /// update-mode. Default: `Scheduled`.
@@ -14066,20 +14086,20 @@ read_kind! {
 }
 
 impl<'v> TasksApiProtectionProfileConfig<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -14106,12 +14126,12 @@ impl<'v> TasksApiProtectionProfileConfig<'v> {
         self.0.text("policy-name")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -14148,20 +14168,20 @@ read_kind! {
 }
 
 impl<'v> TasksApplyPolicy<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -14172,12 +14192,12 @@ impl<'v> TasksApplyPolicy<'v> {
         self.0.text("id")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -14214,20 +14234,20 @@ read_kind! {
 }
 
 impl<'v> TasksApplyServerTechnologies<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// get-messages-only. Default: `false`.
@@ -14270,12 +14290,12 @@ impl<'v> TasksApplyServerTechnologies<'v> {
         self.0.list("server-technology-references")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -14312,20 +14332,20 @@ read_kind! {
 }
 
 impl<'v> TasksAssociateIdlFilesToGraphqlProfile<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -14344,12 +14364,12 @@ impl<'v> TasksAssociateIdlFilesToGraphqlProfile<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -14386,20 +14406,20 @@ read_kind! {
 }
 
 impl<'v> TasksAssociateJsonValidationFilesToJsonProfile<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// follow-schema-links. Default: `true`.
@@ -14434,12 +14454,12 @@ impl<'v> TasksAssociateJsonValidationFilesToJsonProfile<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -14478,20 +14498,20 @@ read_kind! {
 }
 
 impl<'v> TasksAssociateXmlValidationFilesToXmlProfile<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// follow-schema-links. Default: `true`.
@@ -14518,12 +14538,12 @@ impl<'v> TasksAssociateXmlValidationFilesToXmlProfile<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -14586,12 +14606,12 @@ impl<'v> TasksBulk<'v> {
         self.0.text("bulk-deploy-file")
     }
 
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
     /// errors.
@@ -14602,12 +14622,12 @@ impl<'v> TasksBulk<'v> {
         self.0.list("errors")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -14618,12 +14638,12 @@ impl<'v> TasksBulk<'v> {
         self.0.text("id")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -14676,20 +14696,20 @@ read_kind! {
 }
 
 impl<'v> TasksCheckSignatures<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -14708,12 +14728,12 @@ impl<'v> TasksCheckSignatures<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -14750,20 +14770,20 @@ read_kind! {
 }
 
 impl<'v> TasksCheckThreatCampaigns<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -14782,12 +14802,12 @@ impl<'v> TasksCheckThreatCampaigns<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -14824,20 +14844,20 @@ read_kind! {
 }
 
 impl<'v> TasksExportDataProtection<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// filename.
@@ -14872,12 +14892,12 @@ impl<'v> TasksExportDataProtection<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -14914,20 +14934,20 @@ read_kind! {
 }
 
 impl<'v> TasksExportPolicy<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// export-suggestions. Default: `false`.
@@ -15013,12 +15033,12 @@ impl<'v> TasksExportPolicy<'v> {
         self.0.flag("minimal")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -15055,20 +15075,20 @@ read_kind! {
 }
 
 impl<'v> TasksExportPolicyTemplate<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// filename.
@@ -15111,12 +15131,12 @@ impl<'v> TasksExportPolicyTemplate<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -15153,20 +15173,20 @@ read_kind! {
 }
 
 impl<'v> TasksExportRequests<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// filename.
@@ -15225,12 +15245,12 @@ impl<'v> TasksExportRequests<'v> {
         self.0.text("order-by")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -15267,20 +15287,20 @@ read_kind! {
 }
 
 impl<'v> TasksExportSignatures<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// filename.
@@ -15347,12 +15367,12 @@ impl<'v> TasksExportSignatures<'v> {
         self.0.text("signatures-filter")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -15397,12 +15417,12 @@ read_kind! {
 }
 
 impl<'v> TasksExportSuggestions<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
     /// filename.
@@ -15445,12 +15465,12 @@ impl<'v> TasksExportSuggestions<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -15487,20 +15507,20 @@ read_kind! {
 }
 
 impl<'v> TasksExportToFile<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// filename.
@@ -15575,12 +15595,12 @@ impl<'v> TasksExportToFile<'v> {
         self.0.list("rest-path-enums")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -15617,20 +15637,20 @@ read_kind! {
 }
 
 impl<'v> TasksGetVulnerabilityAssessmentSubscriptions<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -15649,12 +15669,12 @@ impl<'v> TasksGetVulnerabilityAssessmentSubscriptions<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -15717,20 +15737,20 @@ impl<'v> TasksImportCertificate<'v> {
         self.0.list("certificate-type-enums")
     }
 
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// file.
@@ -15773,12 +15793,12 @@ impl<'v> TasksImportCertificate<'v> {
         self.0.flag("save-expired-or-untrusted-certificate")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -15823,20 +15843,20 @@ impl<'v> TasksImportDataProtection<'v> {
         self.0.list("algorithm-selection")
     }
 
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// file.
@@ -15895,12 +15915,12 @@ impl<'v> TasksImportDataProtection<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -15985,20 +16005,20 @@ impl<'v> TasksImportOpenApi<'v> {
         self.0.list("application-language-enums")
     }
 
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// file.
@@ -16057,12 +16077,12 @@ impl<'v> TasksImportOpenApi<'v> {
         self.0.text("policy-name")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -16115,20 +16135,20 @@ impl<'v> TasksImportPolicy<'v> {
         self.0.list("application-language-enums")
     }
 
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// file.
@@ -16211,12 +16231,12 @@ impl<'v> TasksImportPolicy<'v> {
         self.0.flag("retain-inheritance-settings")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -16261,20 +16281,20 @@ impl<'v> TasksImportPolicyTemplate<'v> {
         self.0.text("description")
     }
 
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// file.
@@ -16317,12 +16337,12 @@ impl<'v> TasksImportPolicyTemplate<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -16375,20 +16395,20 @@ impl<'v> TasksImportVulnerabilities<'v> {
         self.0.list("domain-names")
     }
 
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// file.
@@ -16455,12 +16475,12 @@ impl<'v> TasksImportVulnerabilities<'v> {
         self.0.text("scan-id")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -16505,20 +16525,20 @@ read_kind! {
 }
 
 impl<'v> TasksInitiateVulnerabilityAssessment<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -16537,12 +16557,12 @@ impl<'v> TasksInitiateVulnerabilityAssessment<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -16587,20 +16607,20 @@ read_kind! {
 }
 
 impl<'v> TasksPolicyDiff<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -16619,12 +16639,12 @@ impl<'v> TasksPolicyDiff<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -16677,20 +16697,20 @@ impl<'v> TasksPolicyMerge<'v> {
         self.0.flag("add-missing-entities-to-second")
     }
 
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// handle-common-entities. Default: `ignore`.
@@ -16733,12 +16753,12 @@ impl<'v> TasksPolicyMerge<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -16775,20 +16795,20 @@ read_kind! {
 }
 
 impl<'v> TasksResolveVulnerabilities<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// get-pre-resolve-messages. Default: `false`.
@@ -16823,12 +16843,12 @@ impl<'v> TasksResolveVulnerabilities<'v> {
         self.0.flag("stage-vulnerabilities")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -16873,20 +16893,20 @@ read_kind! {
 }
 
 impl<'v> TasksTerminateVulnerabilityAssessment<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -16905,12 +16925,12 @@ impl<'v> TasksTerminateVulnerabilityAssessment<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -16947,20 +16967,20 @@ read_kind! {
 }
 
 impl<'v> TasksUpdateEnforcer<'v> {
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// id.
@@ -16979,12 +16999,12 @@ impl<'v> TasksUpdateEnforcer<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -17029,20 +17049,20 @@ impl<'v> TasksUpdateSignatures<'v> {
         self.0.flag("allow-older-timestamp")
     }
 
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// file.
@@ -17093,12 +17113,12 @@ impl<'v> TasksUpdateSignatures<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -17143,20 +17163,20 @@ impl<'v> TasksUpdateThreatCampaigns<'v> {
         self.0.flag("allow-older-timestamp")
     }
 
-    /// end-time.
+    /// end-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("end-time")
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
     }
 
-    /// execution-start-time.
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn execution_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("execution-start-time")
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
     }
 
     /// file.
@@ -17199,12 +17219,12 @@ impl<'v> TasksUpdateThreatCampaigns<'v> {
         self.0.integer("last-update-micros")
     }
 
-    /// start-time.
+    /// start-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-time")
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
     }
 
     /// status. Default: `NEW`.
@@ -17249,12 +17269,12 @@ impl<'v> ThreatCampaignStatuses<'v> {
         self.0.text("id")
     }
 
-    /// load-time.
+    /// load-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn load_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("load-time")
+    pub fn load_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("load-time")
     }
 
     /// modified-threat-campaigns.
@@ -17297,12 +17317,12 @@ impl<'v> ThreatCampaignStatuses<'v> {
         self.0.integer("threat-campaigns-updated")
     }
 
-    /// timestamp.
+    /// timestamp. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn timestamp(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("timestamp")
+    pub fn timestamp(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("timestamp")
     }
 
     /// update-mode. Default: `Scheduled`.
@@ -17362,12 +17382,12 @@ impl<'v> ThreatCampaigns<'v> {
         self.0.text("display-name")
     }
 
-    /// first-observed.
+    /// first-observed. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_observed(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-observed")
+    pub fn first_observed(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-observed")
     }
 
     /// id.
@@ -17386,12 +17406,12 @@ impl<'v> ThreatCampaigns<'v> {
         self.0.text("intent")
     }
 
-    /// last-observed.
+    /// last-observed. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_observed(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-observed")
+    pub fn last_observed(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-observed")
     }
 
     /// last-update-micros. Default: `0`.
@@ -17466,12 +17486,12 @@ impl<'v> ThreatCampaigns<'v> {
         self.0.list("risk-enums")
     }
 
-    /// source-datetime.
+    /// source-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn source_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("source-datetime")
+    pub fn source_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("source-datetime")
     }
 
     /// status. Default: `active`.
@@ -17555,12 +17575,12 @@ impl<'v> Violations<'v> {
         self.0.flag("allow-violation-access")
     }
 
-    /// deleted-datetime.
+    /// deleted-datetime. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn deleted_datetime(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("deleted-datetime")
+    pub fn deleted_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("deleted-datetime")
     }
 
     /// description.

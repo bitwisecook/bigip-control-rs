@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,25 +42,25 @@ public final class TasksExportPolicy extends TypedObject implements Named<TasksE
     }
 
     /**
-     * end-time.
+     * end-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> endTime() {
-        return readText("end-time");
+    public Optional<Instant> endTime() {
+        return readTime("end-time");
     }
 
     /**
-     * execution-start-time.
+     * execution-start-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> executionStartTime() {
-        return readText("execution-start-time");
+    public Optional<Instant> executionStartTime() {
+        return readTime("execution-start-time");
     }
 
     /**
@@ -173,14 +174,14 @@ public final class TasksExportPolicy extends TypedObject implements Named<TasksE
     }
 
     /**
-     * start-time.
+     * start-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> startTime() {
-        return readText("start-time");
+    public Optional<Instant> startTime() {
+        return readTime("start-time");
     }
 
     /**

@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -72,14 +73,14 @@ public final class ThreatCampaigns extends TypedObject implements Named<ThreatCa
     }
 
     /**
-     * first-observed.
+     * first-observed. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> firstObserved() {
-        return readText("first-observed");
+    public Optional<Instant> firstObserved() {
+        return readTime("first-observed");
     }
 
     /**
@@ -105,14 +106,14 @@ public final class ThreatCampaigns extends TypedObject implements Named<ThreatCa
     }
 
     /**
-     * last-observed.
+     * last-observed. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lastObserved() {
-        return readText("last-observed");
+    public Optional<Instant> lastObserved() {
+        return readTime("last-observed");
     }
 
     /**
@@ -215,14 +216,14 @@ public final class ThreatCampaigns extends TypedObject implements Named<ThreatCa
     }
 
     /**
-     * source-datetime.
+     * source-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sourceDatetime() {
-        return readText("source-datetime");
+    public Optional<Instant> sourceDatetime() {
+        return readTime("source-datetime");
     }
 
     /**

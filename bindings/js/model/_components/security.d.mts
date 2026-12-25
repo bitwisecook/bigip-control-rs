@@ -58,8 +58,6 @@ export type AntiFraudEngineUpdateSpec<S extends $.Scope = $.Scope> = {
   readonly "download-available"?: $.Value<S, string>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
-  /** install-datetime. */
-  readonly "install-datetime"?: $.Value<S, string>;
   /** message. */
   readonly "message"?: $.Value<S, string>;
   /** tm-name. */
@@ -68,8 +66,6 @@ export type AntiFraudEngineUpdateSpec<S extends $.Scope = $.Scope> = {
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** progress-status. Default: `none`. */
   readonly "progress-status"?: $.Value<S, string>;
-  /** progress-status-datetime. */
-  readonly "progress-status-datetime"?: $.Value<S, string>;
   /** readme. */
   readonly "readme"?: $.Value<S, string>;
 };
@@ -165,8 +161,6 @@ export type AntiFraudSignaturesUpdateSpec<S extends $.Scope = $.Scope> = {
   readonly "download-available"?: $.Value<S, string>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
-  /** install-datetime. */
-  readonly "install-datetime"?: $.Value<S, string>;
   /** message. */
   readonly "message"?: $.Value<S, string>;
   /** tm-name. */
@@ -175,8 +169,6 @@ export type AntiFraudSignaturesUpdateSpec<S extends $.Scope = $.Scope> = {
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** progress-status. Default: `none`. */
   readonly "progress-status"?: $.Value<S, string>;
-  /** progress-status-datetime. */
-  readonly "progress-status-datetime"?: $.Value<S, string>;
   /** readme. */
   readonly "readme"?: $.Value<S, string>;
   /** update-automatically. Default: `disabled`. */
@@ -683,8 +675,6 @@ export type DatasyncUpdateFileSpec<S extends $.Scope = $.Scope> = {
   readonly "original-create-comment"?: $.Value<S, string>;
   /** original-create-device. */
   readonly "original-create-device"?: $.Value<S, string>;
-  /** original-create-time. */
-  readonly "original-create-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** revision. Default: `0`. */
@@ -715,7 +705,7 @@ export type DebugRegisterSpec<S extends $.Scope = $.Scope> = {
 export type DeviceIdAttributeSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
-  /** collect. */
+  /** collect. Default: `enabled`. */
   readonly "collect"?: $.Value<S, readonly ("enabled" | "disabled")[]>;
   /** id. Default: `0`. */
   readonly "id"?: $.Value<S, number>;
@@ -1066,12 +1056,8 @@ export type DosProfileSpec<S extends $.Scope = $.Scope> = {
   >;
   /** creation-time. */
   readonly "creation-time"?: $.Value<S, string>;
-  /** creation-user. */
-  readonly "creation-user"?: $.Value<S, string>;
   /** last-modified-time. */
   readonly "last-modified-time"?: $.Value<S, string>;
-  /** modify-user. */
-  readonly "modify-user"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `security/dos/profile` uses. */
@@ -2088,8 +2074,8 @@ export type ProtocolInspectionSignatureSpec<S extends $.Scope = $.Scope> = {
   readonly "documentation"?: $.Value<S, string>;
   /** id. */
   readonly "id"?: $.Value<S, number>;
-  /** last-updated. */
-  readonly "last-updated"?: $.Value<S, string>;
+  /** last-updated. Unit: seconds since 1970. */
+  readonly "last-updated"?: $.Value<S, number | string>;
   /** log. */
   readonly "log"?: $.Value<S, "yes" | "no">;
   /** performance-impact. */

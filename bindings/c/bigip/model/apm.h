@@ -7353,10 +7353,14 @@ static inline bigip_got bigip_apm_aaa_http_connector_transport_get_ssl_profile_n
     return bigip_model_link_name(object.object, "ssl-profile", value, error);
 }
 /** target-vs. */
-static inline bigip_got
-bigip_apm_aaa_http_connector_transport_get_target_vs(bigip_apm_aaa_http_connector_transport object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "target-vs", value, error);
+static inline bigip_got bigip_apm_aaa_http_connector_transport_get_target_vs(
+    bigip_apm_aaa_http_connector_transport object, bigip_ltm_virtual *target, bigip_error **error) {
+    return bigip_model_link(object.object, "target-vs", &target->object, error);
+}
+/** The full path that `target-vs` gives. */
+static inline bigip_got bigip_apm_aaa_http_connector_transport_get_target_vs_name(
+    bigip_apm_aaa_http_connector_transport object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "target-vs", value, error);
 }
 /** timeout. Default: `5`. */
 static inline bigip_got
@@ -8130,11 +8134,11 @@ bigip_apm_aaa_oauth_provider_get_introspect(bigip_apm_aaa_oauth_provider object,
                                             bigip_error **error) {
     return bigip_model_text(object.object, "introspect", value, error);
 }
-/** last-discovery-time. */
+/** last-discovery-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_apm_aaa_oauth_provider_get_last_discovery_time(bigip_apm_aaa_oauth_provider object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-discovery-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-discovery-time", value, error);
 }
 /** manual-jwt-config-name. */
 static inline bigip_got bigip_apm_aaa_oauth_provider_get_manual_jwt_config_name(
@@ -11114,8 +11118,9 @@ static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_client_get_descript
 }
 /** nas-ip. Default: `any6`. */
 static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_client_get_nas_ip(
-    bigip_apm_ephemeral_auth_radius_auth_client object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "nas-ip", value, error);
+    bigip_apm_ephemeral_auth_radius_auth_client object, const bigip_endpoint **value,
+    bigip_error **error) {
+    return bigip_model_address(object.object, "nas-ip", value, error);
 }
 /** The word of `vendor-name`, also one that this version does not know. */
 static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_client_get_vendor_name_text(
@@ -21592,11 +21597,11 @@ bigip_apm_policy_psync_status_get_access_profile(bigip_apm_policy_psync_status o
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "access-profile", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_apm_policy_psync_status_get_create_time(bigip_apm_policy_psync_status object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+bigip_apm_policy_psync_status_get_create_time(bigip_apm_policy_psync_status object, time_t *value,
+                                              bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -21634,11 +21639,11 @@ bigip_apm_policy_psync_status_get_target_device(bigip_apm_policy_psync_status ob
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "target-device", value, error);
 }
-/** update-time. */
+/** update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_apm_policy_psync_status_get_update_time(bigip_apm_policy_psync_status object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "update-time", value, error);
+bigip_apm_policy_psync_status_get_update_time(bigip_apm_policy_psync_status object, time_t *value,
+                                              bigip_error **error) {
+    return bigip_model_time(object.object, "update-time", value, error);
 }
 
 // apm/policy/windows-group-policy-file
@@ -24647,11 +24652,11 @@ bigip_apm_resource_address_space_get_ipv6(bigip_apm_resource_address_space objec
                                           bigip_networks *value, bigip_error **error) {
     return bigip_model_networks(object.object, "ipv6", value, error);
 }
-/** last-discovery-time. */
+/** last-discovery-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_apm_resource_address_space_get_last_discovery_time(bigip_apm_resource_address_space object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-discovery-time", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-discovery-time", value, error);
 }
 /** max-response-size. Default: `131072`. */
 static inline bigip_got
@@ -24740,8 +24745,14 @@ bigip_apm_resource_app_tunnel_get_application_launch_warning(bigip_apm_resource_
 /** customization-group. */
 static inline bigip_got
 bigip_apm_resource_app_tunnel_get_customization_group(bigip_apm_resource_app_tunnel object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "customization-group", value, error);
+                                                      bigip_apm_policy_customization_group *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "customization-group", &target->object, error);
+}
+/** The full path that `customization-group` gives. */
+static inline bigip_got bigip_apm_resource_app_tunnel_get_customization_group_name(
+    bigip_apm_resource_app_tunnel object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "customization-group", value, error);
 }
 /** description. */
 static inline bigip_got
@@ -27619,8 +27630,8 @@ bigip_apm_resource_webssh_resource_get_host(bigip_apm_resource_webssh_resource o
 /** ip. Default: `any6`. */
 static inline bigip_got
 bigip_apm_resource_webssh_resource_get_ip(bigip_apm_resource_webssh_resource object,
-                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "ip", value, error);
+                                          const bigip_endpoint **value, bigip_error **error) {
+    return bigip_model_address(object.object, "ip", value, error);
 }
 /** location-specific. Default: `true`. */
 static inline bigip_got
@@ -30734,11 +30745,21 @@ static inline bigip_got bigip_apm_url_filter_next(const bigip_view *view, size_t
                                                   bigip_error **error) {
     return bigip_model_next(view, "apm/url-filter", cursor, &object->object, error);
 }
-/** allowed-categories. */
+/** allowed-categories. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
 static inline bigip_got bigip_apm_url_filter_get_allowed_categories(bigip_apm_url_filter object,
-                                                                    bigip_texts *value,
+                                                                    const bigip_links **value,
                                                                     bigip_error **error) {
-    return bigip_model_texts(object.object, "allowed-categories", value, error);
+    return bigip_model_links(object.object, "allowed-categories", NULL, value, error);
+}
+/** The next target of `allowed-categories`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got
+bigip_apm_url_filter_next_allowed_categories(bigip_apm_url_filter object, size_t *cursor,
+                                             bigip_ltm_classification_category *target,
+                                             bigip_error **error) {
+    return bigip_model_next_link(object.object, "allowed-categories", NULL, NULL, cursor,
+                                 &target->object, error);
 }
 /** app-service. */
 static inline bigip_got bigip_apm_url_filter_get_app_service(bigip_apm_url_filter object,

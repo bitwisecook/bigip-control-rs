@@ -209,7 +209,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/bigip {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -219,7 +219,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/bigip-link {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -230,7 +230,7 @@
         args {args text 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/external {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -245,7 +245,7 @@
         concurrency_limit {concurrency-limit integer 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/firepass {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         max_load_average {max-load-average text 1 {} {} 0 {}}
@@ -260,7 +260,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/ftp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
@@ -275,7 +275,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/gateway-icmp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -289,7 +289,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/gtp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -303,7 +303,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/http {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -324,7 +324,7 @@
         compatibility {compatibility switch 1 {} {enabled disabled} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/https {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         key {key link 1 sys/file/ssl-key {} 0 {}}
@@ -345,7 +345,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/imap {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         folder {folder text 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
@@ -363,7 +363,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/ldap {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         filter {filter text 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
@@ -382,7 +382,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/mssql {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -402,7 +402,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/mysql {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -420,7 +420,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/nntp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         newsgroup {newsgroup text 1 {} {} 0 {}}
@@ -433,7 +433,7 @@
     MonitorNone {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/none {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response words 1 {} {enabled disabled} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -449,7 +449,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/oracle {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -467,7 +467,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/pop3 {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -483,7 +483,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/postgresql {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -501,7 +501,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/radius {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         nas_ip_address {nas-ip-address address 1 {} none 0 {}}
@@ -517,7 +517,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/radius-accounting {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response text 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         nas_ip_address {nas-ip-address address 1 {} {} 0 {}}
@@ -536,7 +536,7 @@
         tm_command {tm-command text 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/real-server {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         method {method text 1 {} {} 0 {}}
@@ -550,7 +550,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/scripted {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         filename {filename text 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
@@ -566,7 +566,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/sip {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         filter {filter words 1 {} {any none status} 1 {}}
         filter_neg {filter-neg words 1 {} {any none status} 1 {}}
         headers {headers text 1 {} {} 0 {}}
@@ -585,7 +585,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/smtp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         domain {domain text 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
@@ -598,7 +598,7 @@
         community {community secret 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/snmp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -615,7 +615,7 @@
         community {community secret 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/snmp-link {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -632,7 +632,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/soap {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         expect_fault {expect-fault switch 1 {} {yes no} 1 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
@@ -656,7 +656,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/tcp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -671,7 +671,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/tcp-half-open {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -686,7 +686,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/udp {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -707,7 +707,7 @@
         debug {debug switch 1 {} {yes no} 1 {}}
         defaults_from {defaults-from link 1 gtm/monitor/wap {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         framed_address {framed-address address 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
@@ -727,7 +727,7 @@
         tm_command {tm-command text 1 {} {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/wmi {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        destination {destination text 1 {} {} 0 {}}
+        destination {destination target 1 {} {} 0 {}}
         ignore_down_response {ignore-down-response switch 1 {} {enabled disabled} 1 {}}
         interval {interval integer 1 {} {} 0 {}}
         method {method text 1 {} {} 0 {}}

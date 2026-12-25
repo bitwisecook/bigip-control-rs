@@ -520,7 +520,7 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
     }
 
     /**
-     * ip4-dhcp.
+     * ip4-dhcp. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -531,7 +531,7 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
     }
 
     /**
-     * ip4-dns.
+     * ip4-dns. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -542,7 +542,7 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
     }
 
     /**
-     * ip6-dhcp.
+     * ip6-dhcp. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -553,7 +553,7 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
     }
 
     /**
-     * ip6-dns.
+     * ip6-dns. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -653,7 +653,7 @@ public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePee
     }
 
     /**
-     * peer-dynamic-ip.
+     * peer-dynamic-ip. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

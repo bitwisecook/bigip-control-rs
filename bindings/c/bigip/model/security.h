@@ -2616,10 +2616,10 @@ bigip_security_anti_fraud_engine_update_get_file(bigip_security_anti_fraud_engin
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** install-datetime. */
+/** install-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_engine_update_get_install_datetime(
-    bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "install-datetime", value, error);
+    bigip_security_anti_fraud_engine_update object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "install-datetime", value, error);
 }
 /** install-user. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_engine_update_get_install_user(
@@ -2659,10 +2659,10 @@ static inline bigip_got bigip_security_anti_fraud_engine_update_get_progress_sta
     bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "progress-status", value, error);
 }
-/** progress-status-datetime. */
+/** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_engine_update_get_progress_status_datetime(
-    bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "progress-status-datetime", value, error);
+    bigip_security_anti_fraud_engine_update object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "progress-status-datetime", value, error);
 }
 /** readme. */
 static inline bigip_got
@@ -3251,10 +3251,10 @@ static inline bigip_got bigip_security_anti_fraud_signatures_update_get_file(
     bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "file", value, error);
 }
-/** install-datetime. */
+/** install-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_install_datetime(
-    bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "install-datetime", value, error);
+    bigip_security_anti_fraud_signatures_update object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "install-datetime", value, error);
 }
 /** install-user. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_install_user(
@@ -3293,10 +3293,10 @@ static inline bigip_got bigip_security_anti_fraud_signatures_update_get_progress
     bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "progress-status", value, error);
 }
-/** progress-status-datetime. */
+/** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_progress_status_datetime(
-    bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "progress-status-datetime", value, error);
+    bigip_security_anti_fraud_signatures_update object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "progress-status-datetime", value, error);
 }
 /** readme. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_readme(
@@ -5994,10 +5994,10 @@ static inline bigip_got bigip_security_datasync_update_file_get_original_create_
     bigip_security_datasync_update_file object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "original-create-device", value, error);
 }
-/** original-create-time. */
+/** original-create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_security_datasync_update_file_get_original_create_time(
-    bigip_security_datasync_update_file object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "original-create-time", value, error);
+    bigip_security_datasync_update_file object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "original-create-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_security_datasync_update_file_get_tm_partition(
@@ -6182,7 +6182,8 @@ bigip_security_device_id_attribute_get_app_service_name(bigip_security_device_id
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
-/** collect. `bigip_security_device_id_attribute_collect_from()` gives the value of each word. */
+/** collect. Default: `enabled`. `bigip_security_device_id_attribute_collect_from()` gives the value
+ * of each word. */
 static inline bigip_got
 bigip_security_device_id_attribute_get_collect(bigip_security_device_id_attribute object,
                                                bigip_texts *value, bigip_error **error) {
@@ -7696,11 +7697,17 @@ bigip_security_dos_profile_get_creation_time(bigip_security_dos_profile object, 
                                              bigip_error **error) {
     return bigip_model_text(object.object, "creation-time", value, error);
 }
-/** creation-user. */
+/** creation-user. The device sets it. */
 static inline bigip_got
-bigip_security_dos_profile_get_creation_user(bigip_security_dos_profile object, const char **value,
-                                             bigip_error **error) {
-    return bigip_model_text(object.object, "creation-user", value, error);
+bigip_security_dos_profile_get_creation_user(bigip_security_dos_profile object,
+                                             bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "creation-user", &target->object, error);
+}
+/** The full path that `creation-user` gives. */
+static inline bigip_got
+bigip_security_dos_profile_get_creation_user_name(bigip_security_dos_profile object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "creation-user", value, error);
 }
 /** custom-signatures. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_security_dos_profile_get_custom_signatures(
@@ -7725,11 +7732,17 @@ bigip_security_dos_profile_get_last_modified_time(bigip_security_dos_profile obj
                                                   const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-modified-time", value, error);
 }
-/** modify-user. */
+/** modify-user. The device sets it. */
 static inline bigip_got
-bigip_security_dos_profile_get_modify_user(bigip_security_dos_profile object, const char **value,
-                                           bigip_error **error) {
-    return bigip_model_text(object.object, "modify-user", value, error);
+bigip_security_dos_profile_get_modify_user(bigip_security_dos_profile object,
+                                           bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "modify-user", &target->object, error);
+}
+/** The full path that `modify-user` gives. */
+static inline bigip_got
+bigip_security_dos_profile_get_modify_user_name(bigip_security_dos_profile object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "modify-user", value, error);
 }
 
 // security/dos/profile/application
@@ -14399,10 +14412,10 @@ static inline bigip_got bigip_security_protocol_inspection_signature_get_id(
     bigip_security_protocol_inspection_signature object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "id", value, error);
 }
-/** last-updated. */
+/** last-updated. Unit: seconds since 1970. */
 static inline bigip_got bigip_security_protocol_inspection_signature_get_last_updated(
-    bigip_security_protocol_inspection_signature object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-updated", value, error);
+    bigip_security_protocol_inspection_signature object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-updated", value, error);
 }
 /** log. */
 static inline bigip_got bigip_security_protocol_inspection_signature_get_log(

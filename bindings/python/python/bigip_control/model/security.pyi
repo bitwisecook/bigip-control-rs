@@ -124,8 +124,8 @@ class AntiFraudEngineUpdate(Object):
     def file(self) -> str | None:
         """file."""
     @property
-    def install_datetime(self) -> str | None:
-        """install-datetime."""
+    def install_datetime(self) -> datetime | None:
+        """install-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def install_user(self) -> _auth.User | None:
         """install-user. The device sets it."""
@@ -142,8 +142,8 @@ class AntiFraudEngineUpdate(Object):
     def progress_status(self) -> str | None:
         """progress-status. Default: ``none``."""
     @property
-    def progress_status_datetime(self) -> str | None:
-        """progress-status-datetime."""
+    def progress_status_datetime(self) -> datetime | None:
+        """progress-status-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def readme(self) -> str | None:
         """readme."""
@@ -467,8 +467,8 @@ class AntiFraudSignaturesUpdate(Object):
     def file(self) -> str | None:
         """file."""
     @property
-    def install_datetime(self) -> str | None:
-        """install-datetime."""
+    def install_datetime(self) -> datetime | None:
+        """install-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def install_user(self) -> _auth.User | None:
         """install-user. The device sets it."""
@@ -485,8 +485,8 @@ class AntiFraudSignaturesUpdate(Object):
     def progress_status(self) -> str | None:
         """progress-status. Default: ``none``."""
     @property
-    def progress_status_datetime(self) -> str | None:
-        """progress-status-datetime."""
+    def progress_status_datetime(self) -> datetime | None:
+        """progress-status-datetime. Unit: seconds since 1970. The device sets it."""
     @property
     def readme(self) -> str | None:
         """readme."""
@@ -1768,8 +1768,8 @@ class DatasyncUpdateFile(Object):
     def original_create_device(self) -> str | None:
         """original-create-device."""
     @property
-    def original_create_time(self) -> str | None:
-        """original-create-time."""
+    def original_create_time(self) -> datetime | None:
+        """original-create-time. Unit: seconds since 1970. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -1841,7 +1841,7 @@ class DeviceIdAttribute(Object):
         """app-service."""
     @property
     def collect(self) -> tuple[DeviceIdAttributeCollect, ...] | None:
-        """collect."""
+        """collect. Default: ``enabled``."""
     @property
     def id(self) -> int | None:
         """id. Default: ``0``."""
@@ -2477,6 +2477,12 @@ class DosProfileLinks(ObjectLinks):
     @property
     def whitelist(self) -> Link[_net.AddressList | FirewallAddressList]:
         """whitelist."""
+    @property
+    def creation_user(self) -> Link[_auth.User]:
+        """creation-user. The device sets it."""
+    @property
+    def modify_user(self) -> Link[_auth.User]:
+        """modify-user. The device sets it."""
 
 class DosProfile(Object):
     """security/dos/profile.
@@ -2521,8 +2527,8 @@ class DosProfile(Object):
     def creation_time(self) -> str | None:
         """creation-time."""
     @property
-    def creation_user(self) -> str | None:
-        """creation-user."""
+    def creation_user(self) -> _auth.User | None:
+        """creation-user. The device sets it."""
     @property
     def custom_signatures(self) -> Mapping[str, DosProfileCustomSignature]:
         """custom-signatures."""
@@ -2530,8 +2536,8 @@ class DosProfile(Object):
     def last_modified_time(self) -> str | None:
         """last-modified-time."""
     @property
-    def modify_user(self) -> str | None:
-        """modify-user."""
+    def modify_user(self) -> _auth.User | None:
+        """modify-user. The device sets it."""
 
 class DosProfileApplicationLinks(ObjectLinks):
     """The state of each link of a ``security/dos/profile/application``."""
@@ -5545,8 +5551,8 @@ class ProtocolInspectionSignature(Object):
     def id(self) -> int | None:
         """id."""
     @property
-    def last_updated(self) -> str | None:
-        """last-updated."""
+    def last_updated(self) -> datetime | None:
+        """last-updated. Unit: seconds since 1970."""
     @property
     def log(self) -> bool | None:
         """log."""

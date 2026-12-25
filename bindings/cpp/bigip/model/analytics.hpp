@@ -277,26 +277,26 @@ class AfmSweeperScheduledReport : public ::bigip::model::Typed<AfmSweeperSchedul
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<AfmSweeperScheduledReportFrequency>> frequency() const {
         return word_<AfmSweeperScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -486,26 +486,26 @@ class ApplicationSecurityAnomaliesScheduledReport
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<ApplicationSecurityAnomaliesScheduledReportFrequency>> frequency() const {
         return word_<ApplicationSecurityAnomaliesScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -751,26 +751,26 @@ class ApplicationSecurityNetworkScheduledReport
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<ApplicationSecurityNetworkScheduledReportFrequency>> frequency() const {
         return word_<ApplicationSecurityNetworkScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -932,26 +932,26 @@ class ApplicationSecurityScheduledReport : public ::bigip::model::Typed<Applicat
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<ApplicationSecurityScheduledReportFrequency>> frequency() const {
         return word_<ApplicationSecurityScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -1095,26 +1095,26 @@ class AsmBypassScheduledReport : public ::bigip::model::Typed<AsmBypassScheduled
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<AsmBypassScheduledReportFrequency>> frequency() const {
         return word_<AsmBypassScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -1257,26 +1257,26 @@ class AsmCpuScheduledReport : public ::bigip::model::Typed<AsmCpuScheduledReport
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<AsmCpuScheduledReportFrequency>> frequency() const {
         return word_<AsmCpuScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -1562,26 +1562,26 @@ class AsmMemoryScheduledReport : public ::bigip::model::Typed<AsmMemoryScheduled
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<AsmMemoryScheduledReportFrequency>> frequency() const {
         return word_<AsmMemoryScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -1818,8 +1818,8 @@ class AsmViolationScheduledReport : public ::bigip::model::Typed<AsmViolationSch
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<AsmViolationScheduledReportFrequency>> frequency() const {
         return word_<AsmViolationScheduledReportFrequency>("frequency");
@@ -2123,26 +2123,26 @@ class CpuScheduledReport : public ::bigip::model::Typed<CpuScheduledReport> {
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<CpuScheduledReportFrequency>> frequency() const {
         return word_<CpuScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -2284,8 +2284,8 @@ class DeviceTrafficScheduledReport : public ::bigip::model::Typed<DeviceTrafficS
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<DeviceTrafficScheduledReportFrequency>> frequency() const {
         return word_<DeviceTrafficScheduledReportFrequency>("frequency");
@@ -2419,26 +2419,26 @@ class DiskInfoScheduledReport : public ::bigip::model::Typed<DiskInfoScheduledRe
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<DiskInfoScheduledReportFrequency>> frequency() const {
         return word_<DiskInfoScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -2832,8 +2832,8 @@ class DnsProtocolScheduledReport : public ::bigip::model::Typed<DnsProtocolSched
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<DnsProtocolScheduledReportFrequency>> frequency() const {
         return word_<DnsProtocolScheduledReportFrequency>("frequency");
@@ -3045,26 +3045,26 @@ class DnsScheduledReport : public ::bigip::model::Typed<DnsScheduledReport> {
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<DnsScheduledReportFrequency>> frequency() const {
         return word_<DnsScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -3232,26 +3232,26 @@ class DosL3ScheduledReport : public ::bigip::model::Typed<DosL3ScheduledReport> 
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<DosL3ScheduledReportFrequency>> frequency() const {
         return word_<DosL3ScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -3957,8 +3957,8 @@ class FwNatScheduledReport : public ::bigip::model::Typed<FwNatScheduledReport> 
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<FwNatScheduledReportFrequency>> frequency() const {
         return word_<FwNatScheduledReportFrequency>("frequency");
@@ -4414,26 +4414,26 @@ class HttpScheduledReport : public ::bigip::model::Typed<HttpScheduledReport> {
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<HttpScheduledReportFrequency>> frequency() const {
         return word_<HttpScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -4585,26 +4585,26 @@ class IpIntelligenceScheduledReport : public ::bigip::model::Typed<IpIntelligenc
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<IpIntelligenceScheduledReportFrequency>> frequency() const {
         return word_<IpIntelligenceScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -4749,26 +4749,26 @@ class IpLayerScheduledReport : public ::bigip::model::Typed<IpLayerScheduledRepo
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<IpLayerScheduledReportFrequency>> frequency() const {
         return word_<IpLayerScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -4915,26 +4915,26 @@ class LsnPoolScheduledReport : public ::bigip::model::Typed<LsnPoolScheduledRepo
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<LsnPoolScheduledReportFrequency>> frequency() const {
         return word_<LsnPoolScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -5126,26 +5126,26 @@ class MemoryScheduledReport : public ::bigip::model::Typed<MemoryScheduledReport
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<MemoryScheduledReportFrequency>> frequency() const {
         return word_<MemoryScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -5373,26 +5373,26 @@ class NetworkScheduledReport : public ::bigip::model::Typed<NetworkScheduledRepo
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<NetworkScheduledReportFrequency>> frequency() const {
         return word_<NetworkScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -5581,26 +5581,26 @@ class PemScheduledReport : public ::bigip::model::Typed<PemScheduledReport> {
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<PemScheduledReportFrequency>> frequency() const {
         return word_<PemScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -5750,26 +5750,26 @@ class PoolTrafficScheduledReport : public ::bigip::model::Typed<PoolTrafficSched
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<PoolTrafficScheduledReportFrequency>> frequency() const {
         return word_<PoolTrafficScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -5968,26 +5968,26 @@ class ProcCpuScheduledReport : public ::bigip::model::Typed<ProcCpuScheduledRepo
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<ProcCpuScheduledReportFrequency>> frequency() const {
         return word_<ProcCpuScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -6231,26 +6231,26 @@ class ProtocolSecurityHttpScheduledReport : public ::bigip::model::Typed<Protoco
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<ProtocolSecurityHttpScheduledReportFrequency>> frequency() const {
         return word_<ProtocolSecurityHttpScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -6398,26 +6398,26 @@ class ProtocolSecurityScheduledReport : public ::bigip::model::Typed<ProtocolSec
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<ProtocolSecurityScheduledReportFrequency>> frequency() const {
         return word_<ProtocolSecurityScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -6790,26 +6790,26 @@ class SipDosScheduledReport : public ::bigip::model::Typed<SipDosScheduledReport
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<SipDosScheduledReportFrequency>> frequency() const {
         return word_<SipDosScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -6966,26 +6966,26 @@ class SipScheduledReport : public ::bigip::model::Typed<SipScheduledReport> {
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<SipScheduledReportFrequency>> frequency() const {
         return word_<SipScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -7106,8 +7106,8 @@ class SslOrchestratorServiceVirtualScheduledReport
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<SslOrchestratorServiceVirtualScheduledReportFrequency>> frequency() const {
         return word_<SslOrchestratorServiceVirtualScheduledReportFrequency>("frequency");
@@ -7273,26 +7273,26 @@ class SslOrchestratorScheduledReport : public ::bigip::model::Typed<SslOrchestra
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<SslOrchestratorScheduledReportFrequency>> frequency() const {
         return word_<SslOrchestratorScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -7442,26 +7442,26 @@ class SwgBlockedScheduledReport : public ::bigip::model::Typed<SwgBlockedSchedul
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<SwgBlockedScheduledReportFrequency>> frequency() const {
         return word_<SwgBlockedScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -7607,26 +7607,26 @@ class SwgScheduledReport : public ::bigip::model::Typed<SwgScheduledReport> {
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<SwgScheduledReportFrequency>> frequency() const {
         return word_<SwgScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -7921,26 +7921,26 @@ class TcpAnalyticsScheduledReport : public ::bigip::model::Typed<TcpAnalyticsSch
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<TcpAnalyticsScheduledReportFrequency>> frequency() const {
         return word_<TcpAnalyticsScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -8095,26 +8095,26 @@ class TcpScheduledReport : public ::bigip::model::Typed<TcpScheduledReport> {
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<TcpScheduledReportFrequency>> frequency() const {
         return word_<TcpScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -8372,26 +8372,26 @@ class TrafficClassificationScheduledReport : public ::bigip::model::Typed<Traffi
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<TrafficClassificationScheduledReportFrequency>> frequency() const {
         return word_<TrafficClassificationScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -8542,26 +8542,26 @@ class UdpScheduledReport : public ::bigip::model::Typed<UdpScheduledReport> {
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<UdpScheduledReportFrequency>> frequency() const {
         return word_<UdpScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -8829,26 +8829,26 @@ class VcmpScheduledReport : public ::bigip::model::Typed<VcmpScheduledReport> {
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<VcmpScheduledReportFrequency>> frequency() const {
         return word_<VcmpScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -9000,26 +9000,26 @@ class VirtualScheduledReport : public ::bigip::model::Typed<VirtualScheduledRepo
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
     }
-    /** first-time. */
-    ::std::optional<::std::string> first_time() const { return text_("first-time"); }
+    /** first-time. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> first_time() const { return time_("first-time"); }
     /** frequency. */
     ::std::optional<::bigip::model::Word<VirtualScheduledReportFrequency>> frequency() const {
         return word_<VirtualScheduledReportFrequency>("frequency");
     }
     /** include-total. Default: `disabled`. */
     ::std::optional<bool> include_total() const { return flag_("include-total"); }
-    /** last-failure-time. Default: `0`. */
-    ::std::optional<::std::string> last_failure_time() const { return text_("last-failure-time"); }
+    /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_failure_time() const { return time_("last-failure-time"); }
     /** last-run-error-message. */
     ::std::optional<::std::string> last_run_error_message() const { return text_("last-run-error-message"); }
     /** last-run-status. Default: `none`. */
     ::std::optional<::std::string> last_run_status() const { return text_("last-run-status"); }
-    /** last-sent-time. Default: `0`. */
-    ::std::optional<::std::string> last_sent_time() const { return text_("last-sent-time"); }
+    /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_sent_time() const { return time_("last-sent-time"); }
     /** module-name. */
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
-    /** next-time. */
-    ::std::optional<::std::string> next_time() const { return text_("next-time"); }
+    /** next-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> next_time() const { return time_("next-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");

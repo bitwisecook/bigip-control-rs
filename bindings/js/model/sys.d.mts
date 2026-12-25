@@ -3501,12 +3501,12 @@ export class IcallHandlerPeriodic extends $kinds.KindObject<
   get arguments(): string | null;
   /** description. */
   get description(): string | null;
-  /** first-occurrence. Default: `0`. */
-  get firstOccurrence(): string | null;
+  /** first-occurrence. Unit: seconds since 1970. Default: `0`. */
+  get firstOccurrence(): Date | null;
   /** interval. Default: `1`. */
   get interval(): number | null;
-  /** last-occurrence. Default: `-1`. */
-  get lastOccurrence(): string | null;
+  /** last-occurrence. Unit: seconds since 1970. Default: `-1`. */
+  get lastOccurrence(): Date | null;
   /** script. */
   get script(): IcallScript | null;
   /** The full path that `script` gives, also if the load did not read the object. */

@@ -3944,17 +3944,17 @@ val IcallHandlerPeriodic.arguments: String?
 val IcallHandlerPeriodic.description: String?
     get() = description().orElse(null)
 
-/** first-occurrence. Default: `0`. */
-val IcallHandlerPeriodic.firstOccurrence: String?
-    get() = firstOccurrence().orElse(null)
+/** first-occurrence. Unit: seconds since 1970. Default: `0`. */
+val IcallHandlerPeriodic.firstOccurrence: Instant?
+    get() = firstOccurrence().orNull()
 
 /** interval. Default: `1`. */
 val IcallHandlerPeriodic.interval: Long?
     get() = interval().orNull()
 
-/** last-occurrence. Default: `-1`. */
-val IcallHandlerPeriodic.lastOccurrence: String?
-    get() = lastOccurrence().orElse(null)
+/** last-occurrence. Unit: seconds since 1970. Default: `-1`. */
+val IcallHandlerPeriodic.lastOccurrence: Instant?
+    get() = lastOccurrence().orNull()
 
 /** script. */
 val IcallHandlerPeriodic.script: IcallScript?

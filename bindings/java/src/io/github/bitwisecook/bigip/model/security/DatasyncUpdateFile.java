@@ -152,14 +152,14 @@ public final class DatasyncUpdateFile extends TypedObject implements Named<Datas
     }
 
     /**
-     * original-create-time.
+     * original-create-time. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> originalCreateTime() {
-        return readText("original-create-time");
+    public Optional<Instant> originalCreateTime() {
+        return readTime("original-create-time");
     }
 
     /**

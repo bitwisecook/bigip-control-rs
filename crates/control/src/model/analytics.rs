@@ -220,12 +220,12 @@ impl<'v> AfmSweeperScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -244,12 +244,12 @@ impl<'v> AfmSweeperScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -268,12 +268,12 @@ impl<'v> AfmSweeperScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -284,12 +284,12 @@ impl<'v> AfmSweeperScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -663,12 +663,12 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -689,12 +689,12 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -713,12 +713,12 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -729,12 +729,12 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -1174,12 +1174,12 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -1200,12 +1200,12 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -1224,12 +1224,12 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -1240,12 +1240,12 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -1537,12 +1537,12 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -1561,12 +1561,12 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -1585,12 +1585,12 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -1601,12 +1601,12 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -1883,12 +1883,12 @@ impl<'v> AsmBypassScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -1907,12 +1907,12 @@ impl<'v> AsmBypassScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -1931,12 +1931,12 @@ impl<'v> AsmBypassScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -1947,12 +1947,12 @@ impl<'v> AsmBypassScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -2228,12 +2228,12 @@ impl<'v> AsmCpuScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -2252,12 +2252,12 @@ impl<'v> AsmCpuScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -2276,12 +2276,12 @@ impl<'v> AsmCpuScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -2292,12 +2292,12 @@ impl<'v> AsmCpuScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -2865,12 +2865,12 @@ impl<'v> AsmMemoryScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -2889,12 +2889,12 @@ impl<'v> AsmMemoryScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -2913,12 +2913,12 @@ impl<'v> AsmMemoryScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -2929,12 +2929,12 @@ impl<'v> AsmMemoryScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -3368,12 +3368,12 @@ impl<'v> AsmViolationScheduledReport<'v> {
         self.0.text("device-group")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -3869,12 +3869,12 @@ impl<'v> CpuScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -3893,12 +3893,12 @@ impl<'v> CpuScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -3917,12 +3917,12 @@ impl<'v> CpuScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -3933,12 +3933,12 @@ impl<'v> CpuScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -4161,12 +4161,12 @@ impl<'v> DeviceTrafficScheduledReport<'v> {
         self.0.text("device-group")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -4412,12 +4412,12 @@ impl<'v> DiskInfoScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -4436,12 +4436,12 @@ impl<'v> DiskInfoScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -4460,12 +4460,12 @@ impl<'v> DiskInfoScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -4476,12 +4476,12 @@ impl<'v> DiskInfoScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -5200,12 +5200,12 @@ impl<'v> DnsProtocolScheduledReport<'v> {
         self.0.text("device-group")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -5556,12 +5556,12 @@ impl<'v> DnsScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -5580,12 +5580,12 @@ impl<'v> DnsScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -5604,12 +5604,12 @@ impl<'v> DnsScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -5620,12 +5620,12 @@ impl<'v> DnsScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -5923,12 +5923,12 @@ impl<'v> DosL3ScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -5947,12 +5947,12 @@ impl<'v> DosL3ScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -5971,12 +5971,12 @@ impl<'v> DosL3ScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -5987,12 +5987,12 @@ impl<'v> DosL3ScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -6955,12 +6955,12 @@ impl<'v> FwNatScheduledReport<'v> {
         self.0.text("device-group")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -7719,12 +7719,12 @@ impl<'v> HttpScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -7743,12 +7743,12 @@ impl<'v> HttpScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -7767,12 +7767,12 @@ impl<'v> HttpScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -7783,12 +7783,12 @@ impl<'v> HttpScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -8071,12 +8071,12 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -8095,12 +8095,12 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -8119,12 +8119,12 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -8135,12 +8135,12 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -8421,12 +8421,12 @@ impl<'v> IpLayerScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -8445,12 +8445,12 @@ impl<'v> IpLayerScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -8469,12 +8469,12 @@ impl<'v> IpLayerScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -8485,12 +8485,12 @@ impl<'v> IpLayerScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -8772,12 +8772,12 @@ impl<'v> LsnPoolScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -8796,12 +8796,12 @@ impl<'v> LsnPoolScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -8820,12 +8820,12 @@ impl<'v> LsnPoolScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -8836,12 +8836,12 @@ impl<'v> LsnPoolScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -9200,12 +9200,12 @@ impl<'v> MemoryScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -9224,12 +9224,12 @@ impl<'v> MemoryScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -9248,12 +9248,12 @@ impl<'v> MemoryScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -9264,12 +9264,12 @@ impl<'v> MemoryScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -9587,12 +9587,12 @@ impl<'v> NetworkScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -9611,12 +9611,12 @@ impl<'v> NetworkScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -9635,12 +9635,12 @@ impl<'v> NetworkScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -9651,12 +9651,12 @@ impl<'v> NetworkScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -10002,12 +10002,12 @@ impl<'v> PemScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -10026,12 +10026,12 @@ impl<'v> PemScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -10050,12 +10050,12 @@ impl<'v> PemScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -10066,12 +10066,12 @@ impl<'v> PemScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -10352,12 +10352,12 @@ impl<'v> PoolTrafficScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -10376,12 +10376,12 @@ impl<'v> PoolTrafficScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -10400,12 +10400,12 @@ impl<'v> PoolTrafficScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -10416,12 +10416,12 @@ impl<'v> PoolTrafficScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -10862,12 +10862,12 @@ impl<'v> ProcCpuScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -10886,12 +10886,12 @@ impl<'v> ProcCpuScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -10910,12 +10910,12 @@ impl<'v> ProcCpuScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -10926,12 +10926,12 @@ impl<'v> ProcCpuScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -11329,12 +11329,12 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -11353,12 +11353,12 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -11377,12 +11377,12 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -11393,12 +11393,12 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -11678,12 +11678,12 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -11702,12 +11702,12 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -11726,12 +11726,12 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -11742,12 +11742,12 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -12258,12 +12258,12 @@ impl<'v> SipDosScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -12282,12 +12282,12 @@ impl<'v> SipDosScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -12306,12 +12306,12 @@ impl<'v> SipDosScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -12322,12 +12322,12 @@ impl<'v> SipDosScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -12619,12 +12619,12 @@ impl<'v> SipScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -12643,12 +12643,12 @@ impl<'v> SipScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -12667,12 +12667,12 @@ impl<'v> SipScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -12683,12 +12683,12 @@ impl<'v> SipScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -12895,12 +12895,12 @@ impl<'v> SslOrchestratorServiceVirtualScheduledReport<'v> {
         self.0.text("device-group")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -13171,12 +13171,12 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -13195,12 +13195,12 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -13219,12 +13219,12 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -13235,12 +13235,12 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -13522,12 +13522,12 @@ impl<'v> SwgBlockedScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -13546,12 +13546,12 @@ impl<'v> SwgBlockedScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -13570,12 +13570,12 @@ impl<'v> SwgBlockedScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -13586,12 +13586,12 @@ impl<'v> SwgBlockedScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -13873,12 +13873,12 @@ impl<'v> SwgScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -13897,12 +13897,12 @@ impl<'v> SwgScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -13921,12 +13921,12 @@ impl<'v> SwgScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -13937,12 +13937,12 @@ impl<'v> SwgScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -14411,12 +14411,12 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -14435,12 +14435,12 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -14459,12 +14459,12 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -14475,12 +14475,12 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -14771,12 +14771,12 @@ impl<'v> TcpScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -14795,12 +14795,12 @@ impl<'v> TcpScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -14819,12 +14819,12 @@ impl<'v> TcpScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -14835,12 +14835,12 @@ impl<'v> TcpScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -15298,12 +15298,12 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -15324,12 +15324,12 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -15348,12 +15348,12 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -15364,12 +15364,12 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -15656,12 +15656,12 @@ impl<'v> UdpScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -15680,12 +15680,12 @@ impl<'v> UdpScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -15704,12 +15704,12 @@ impl<'v> UdpScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -15720,12 +15720,12 @@ impl<'v> UdpScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -16088,12 +16088,12 @@ impl<'v> VcmpScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -16112,12 +16112,12 @@ impl<'v> VcmpScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -16136,12 +16136,12 @@ impl<'v> VcmpScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -16152,12 +16152,12 @@ impl<'v> VcmpScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
@@ -16442,12 +16442,12 @@ impl<'v> VirtualScheduledReport<'v> {
         self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
@@ -16466,12 +16466,12 @@ impl<'v> VirtualScheduledReport<'v> {
         self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
@@ -16490,12 +16490,12 @@ impl<'v> VirtualScheduledReport<'v> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
@@ -16506,12 +16506,12 @@ impl<'v> VirtualScheduledReport<'v> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.

@@ -13012,11 +13012,11 @@ bigip_sys_icall_handler_periodic_get_description(bigip_sys_icall_handler_periodi
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** first-occurrence. Default: `0`. */
+/** first-occurrence. Unit: seconds since 1970. Default: `0`. */
 static inline bigip_got
 bigip_sys_icall_handler_periodic_get_first_occurrence(bigip_sys_icall_handler_periodic object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-occurrence", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-occurrence", value, error);
 }
 /** interval. Default: `1`. */
 static inline bigip_got
@@ -13024,11 +13024,11 @@ bigip_sys_icall_handler_periodic_get_interval(bigip_sys_icall_handler_periodic o
                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "interval", value, error);
 }
-/** last-occurrence. Default: `-1`. */
+/** last-occurrence. Unit: seconds since 1970. Default: `-1`. */
 static inline bigip_got
 bigip_sys_icall_handler_periodic_get_last_occurrence(bigip_sys_icall_handler_periodic object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-occurrence", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-occurrence", value, error);
 }
 /** script. */
 static inline bigip_got

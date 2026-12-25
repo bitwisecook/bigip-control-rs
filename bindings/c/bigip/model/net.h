@@ -5200,25 +5200,25 @@ static inline bigip_got bigip_net_ipsec_ike_peer_get_ip_macro(bigip_net_ipsec_ik
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "ip-macro", value, error);
 }
-/** ip4-dhcp. */
+/** ip4-dhcp. Default: `any6`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ip4_dhcp(bigip_net_ipsec_ike_peer object,
                                                               const bigip_endpoint **value,
                                                               bigip_error **error) {
     return bigip_model_address(object.object, "ip4-dhcp", value, error);
 }
-/** ip4-dns. */
+/** ip4-dns. Default: `any6`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ip4_dns(bigip_net_ipsec_ike_peer object,
                                                              const bigip_endpoint **value,
                                                              bigip_error **error) {
     return bigip_model_address(object.object, "ip4-dns", value, error);
 }
-/** ip6-dhcp. */
+/** ip6-dhcp. Default: `any6`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ip6_dhcp(bigip_net_ipsec_ike_peer object,
                                                               const bigip_endpoint **value,
                                                               bigip_error **error) {
     return bigip_model_address(object.object, "ip6-dhcp", value, error);
 }
-/** ip6-dns. */
+/** ip6-dns. Default: `any6`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ip6_dns(bigip_net_ipsec_ike_peer object,
                                                              const bigip_endpoint **value,
                                                              bigip_error **error) {
@@ -5283,7 +5283,7 @@ bigip_net_ipsec_ike_peer_get_ocsp_reauth_fail_open(bigip_net_ipsec_ike_peer obje
                                                    bigip_error **error) {
     return bigip_model_flag(object.object, "ocsp-reauth-fail-open", value, error);
 }
-/** peer-dynamic-ip. */
+/** peer-dynamic-ip. Default: `any6`. */
 static inline bigip_got
 bigip_net_ipsec_ike_peer_get_peer_dynamic_ip(bigip_net_ipsec_ike_peer object,
                                              const bigip_endpoint **value, bigip_error **error) {
@@ -8638,7 +8638,7 @@ static inline bigip_got bigip_net_routing_bgp_get_route_domain_name(bigip_net_ro
                                                                     bigip_error **error) {
     return bigip_model_link_name(object.object, "route-domain", value, error);
 }
-/** router-id. */
+/** router-id. Default: `any6`. */
 static inline bigip_got bigip_net_routing_bgp_get_router_id(bigip_net_routing_bgp object,
                                                             const bigip_endpoint **value,
                                                             bigip_error **error) {
@@ -10525,7 +10525,7 @@ static inline bigip_got bigip_net_sfc_sf_get_ingress_interface(bigip_net_sfc_sf 
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "ingress-interface", value, error);
 }
-/** ip-address. */
+/** ip-address. Default: `any6`. */
 static inline bigip_got bigip_net_sfc_sf_get_ip_address(bigip_net_sfc_sf object,
                                                         const bigip_endpoint **value,
                                                         bigip_error **error) {

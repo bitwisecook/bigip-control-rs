@@ -1024,9 +1024,9 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         arguments {arguments text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        first_occurrence {first-occurrence text 1 {} {} 0 {}}
+        first_occurrence {first-occurrence time 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
-        last_occurrence {last-occurrence text 1 {} {} 0 {}}
+        last_occurrence {last-occurrence time 1 {} {} 0 {}}
         script {script link 1 sys/icall/script {} 0 {}}
         status {status words 1 {} {active inactive} 1 {}}
     }}
