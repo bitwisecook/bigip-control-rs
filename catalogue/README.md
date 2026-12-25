@@ -31,6 +31,8 @@ change which routes are available and the shapes of the fields.
   types that a profile compresses.
 - `times.toml` names the fields that hold a point in time.
 - `accounts.toml` names the fields that say which account did something.
+- `policy-rules.toml` gives forms to the conditions and the actions of a rule of
+  an LTM policy.
 - `statistics.toml` is the tmstat part. For each kind with statistics, it
   gives the rows: the REST route, the tmsh command and the tmctl table, with
   the key columns that join a row to an object. For each statistic, it gives
@@ -67,8 +69,10 @@ change which routes are available and the shapes of the fields.
   syntax of the reference, `tools/type-links.toml` gives the kinds that an
   option names, and `tools/type-facts.tsv` has the corrections. A `reviewed` row
   there lets in a new property of a kind that a reviewed pack describes, after
-  its owner compared it with the page and the lab. A type in these packs is
-  for reading, and permits no write. A field with `unstated = "unread"` has no
+  its owner compared it with the page and the lab. Without that row, a property
+  that the REST tables give has `unproven-write`: programs can read it, and the
+  preview refuses a change. A type in these packs is for reading, and permits no
+  write. A field with `unstated = "unread"` has no
   known default, so a configuration text that does not state it does not prove
   its value. `closed` stands only where the page gives all the words, and the
   default and each word that the lab shows are in them. A `member` record has a

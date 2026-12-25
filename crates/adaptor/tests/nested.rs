@@ -19,7 +19,13 @@ use serde_json::{Map, Value, json};
 /// The name of an object that a link of these kinds leads to. An object that is in
 /// no partition has a bare name.
 fn target(kinds: &[Kind], name: &str) -> String {
-    let bare = ["auth/partition", "auth/user", "net/interface", "net/trunk"];
+    let bare = [
+        "asm/server-technologies",
+        "auth/partition",
+        "auth/user",
+        "net/interface",
+        "net/trunk",
+    ];
     if !kinds.is_empty() && kinds.iter().all(|kind| bare.contains(&&*kind.path())) {
         name.to_owned()
     } else {

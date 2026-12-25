@@ -2621,9 +2621,10 @@ pub fn material(old: &Unit, new: &Unit) -> bool {
             .any(|(a, b)| material(a, b))
 }
 
-/// The targets that a revert deletes and that the device no longer shows. An
-/// object stands for its parts.
-fn gone(preview: &Preview, edits: &[Edit]) -> Vec<String> {
+/// The targets that the edits delete and that the read does not show. An object
+/// stands for its parts.
+#[must_use]
+pub fn absent_deletes<'e>(preview: &Preview, edits: &'e [Edit]) -> Vec<&'e ObjectRef> {
     let absent = |key: &ObjectRef| {
         preview.differences.iter().any(|one| {
             one.key == *key
@@ -2642,9 +2643,26 @@ fn gone(preview: &Preview, edits: &[Edit]) -> Vec<String> {
         let owners = std::iter::successors(key.parent.as_deref(), |key| key.parent.as_deref());
         owners.into_iter().any(|owner| keys.contains(&owner))
     };
+    keys.iter().filter(|key| !in_other(key)).copied().collect()
+}
+
+/// The targets that a revert deletes and that the device no longer shows.
+fn gone(preview: &Preview, edits: &[Edit]) -> Vec<String> {
+    let keys = absent_deletes(preview, edits);
     // The inverse has the last entry of the run first.
-    let named = keys.iter().rev().filter(|key| !in_other(key));
-    named.map(ToString::to_string).collect()
+    keys.iter().rev().map(ToString::to_string).collect()
+}
+
+/// Whether the request reverts a run of the journal, or has a run already. An
+/// object that such a request deletes can be absent.
+///
+/// # Errors
+/// The problem of the store.
+pub fn is_repeat(store: &dyn Store, request: &str) -> Result<bool, Problem> {
+    if store.get(&run_id(request))?.is_some() {
+        return Ok(true);
+    }
+    reverted_run(request).map_or(Ok(false), |run| Ok(store.get(run)?.is_some()))
 }
 
 /// What a revert that ended well did not find, as a problem for the program.

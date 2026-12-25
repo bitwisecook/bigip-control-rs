@@ -42,6 +42,7 @@ from bigip_control._native import (
     EstateSnapshot,
     EstateStatus,
     EstateTransaction,
+    FastApplication,
     FieldState,
     Key,
     Observation,
@@ -57,6 +58,9 @@ from bigip_control._native import (
     ServingPath,
     SourceDifference,
     Stage,
+    TemporaryFile,
+    TenantChange,
+    TenantReview,
     Transaction,
     TmctlDriver,
     Statistics,
@@ -95,6 +99,10 @@ def invoke(operation: str, input_data: object) -> dict[str, object]:
 
 
 __all__ = [
+    "TenantReview",
+    "TenantChange",
+    "TemporaryFile",
+    "FastApplication",
     "Access",
     "Adaptor",
     "Allocations",

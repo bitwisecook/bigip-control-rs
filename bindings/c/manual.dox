@@ -28,7 +28,7 @@
  * @ref c_rest_example and @ref c_rest_target_example.
  *
  * bigip.h includes all the headers of the typed API. Each layer has its own header in the
- * folder bigip: model.h, secret.h, transport.h, driver.h, control.h, profile.h,
+ * folder bigip: model.h, secret.h, transport.h, driver.h, control.h, cache.h, profile.h,
  * application.h and estate.h. call.h has the types that all the layers use. The examples
  * are in folders with the same names as the layers.
  */
@@ -352,6 +352,23 @@
  * of the certificate. It never shows the key.
  *
  * @include certificate_path.c
+ */
+
+/**
+ * @page c_cached_drivers_example Use a cache and a list of drivers
+ *
+ * The program shows the pools of a device from a cache, and then from the device. It changes
+ * nothing. Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS. From the Unix
+ * SDK folder, compile the program and run it:
+ * @code{.sh}
+ * cc -std=c11 -Iinclude c/examples/adaptor/cached_drivers.c lib/libbigip-control.a -lpthread -ldl -lm -o c_cached_drivers
+ * ./c_cached_drivers
+ * @endcode
+ *
+ * bigip_driver_list() joins the drivers of one device, and bigip_driver_cached() keeps the
+ * answers. A write never uses a kept answer.
+ *
+ * @include cached_drivers.c
  */
 
 /**

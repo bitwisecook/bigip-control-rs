@@ -9689,6 +9689,18 @@ facts = { to = ["net/tunnels/*"] }
 
 [[record]]
 part = "model"
+record = "field"
+id = "ltm/pool/members#delay-timeout"
+facts = { form = "integer", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/pool/members#delay-timeout"
+facts = { name = "delayTimeout" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "ltm/pool/members#fqdn"
 facts = { form = "block" }
@@ -10658,6 +10670,18 @@ part = "rest"
 record = "member"
 id = "ltm/profile/client-ssl#cert-key-chain/usage"
 facts = { name = "usage" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#crl"
+facts = { form = "text", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/client-ssl#crl"
+facts = { name = "crl" }
 
 [[record]]
 part = "model"
@@ -15876,6 +15900,18 @@ facts = { name = "c3dCacheForgedCert" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/server-ssl#c3d-cert-lifespan"
+facts = { form = "integer", unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#c3d-cert-lifespan"
+facts = { name = "c3dCertLifespan" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/server-ssl#c3d-override-cert-start-date"
 facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread", reviewed = "true" }
 
@@ -15888,8 +15924,32 @@ facts = { name = "c3dOverrideCertStartDate" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/server-ssl#crl"
+facts = { form = "link", to = ["sys/crypto/cert-validator/crl"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#crl"
+facts = { name = "crl" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/server-ssl#crl-file"
 facts = { to = ["sys/file/ssl-crl"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/server-ssl#data-0rtt"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/server-ssl#data-0rtt"
+facts = { name = "data_0rtt" }
 
 [[record]]
 part = "model"
@@ -18036,6 +18096,30 @@ facts = { name = "vlans" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/virtual#app-cloud-security-services"
+facts = { form = "list", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/virtual#app-cloud-security-services"
+facts = { name = "appCloudSecurityServices" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual#auto-discovery"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/virtual#auto-discovery"
+facts = { name = "autoDiscovery" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/virtual#bwc-policy"
 facts = { to = ["net/bwc/policy"], form = "link" }
 
@@ -18086,6 +18170,18 @@ part = "rest"
 record = "field"
 id = "ltm/virtual#creation-time"
 facts = { name = "creationTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual#ephemeral-auth-access-config"
+facts = { form = "link", to = ["apm/ephemeral-auth/access-config"], reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/virtual#ephemeral-auth-access-config"
+facts = { name = "ephemeralAuthAccessConfig" }
 
 [[record]]
 part = "model"
@@ -18176,6 +18272,18 @@ part = "model"
 record = "field"
 id = "ltm/virtual#mobile-app-tunnel"
 facts = { closed = true, keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual#parent-name"
+facts = { form = "text", reviewed = "true", unproven-write = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/virtual#parent-name"
+facts = { name = "parentName" }
 
 [[record]]
 part = "model"

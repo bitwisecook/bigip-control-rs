@@ -10,6 +10,7 @@
 #include "bigip/secret.hpp"
 #include "bigip/transport.hpp"
 #include "bigip/control.hpp"
+#include "bigip/as3.hpp"
 #include "bigip/driver.hpp"
 #include "bigip/profile.hpp"
 #include "bigip/application.hpp"

@@ -12,7 +12,7 @@ use bigip_object::name::{candidates_in_code, split_port, with_port};
 use bigip_object::{Form, Input, Kind, ObjectRef, View};
 use serde_json::{Map, Value as Json, json};
 
-use crate::codec::{in_no_folder, rest, ssl, text_entries};
+use crate::codec::{in_no_folder, read_entries, rest, ssl, text_entries};
 use crate::{Batch, Joined, Native, Reach, Read, in_kinds};
 
 /// The source of the observations in a [`DeclaredView`].
@@ -310,18 +310,13 @@ pub(crate) fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
             _ => None,
         })
         .collect();
-    for (word, part) in text_entries(kind) {
+    for (word, part) in text_entries(kind).chain(read_entries(kind)) {
         let rest = match word {
             "virtual-servers" => "virtualServers",
             ssl::ENTRIES => ssl::PROPERTY,
             word => word,
         };
         parts.insert(rest.into(), part);
-    }
-    if kind.path() == "ltm/policy/rules" {
-        for word in ["actions", "conditions"] {
-            parts.insert(word.into(), Kind::new(&format!("ltm/policy/rules/{word}")));
-        }
     }
     parts
 }

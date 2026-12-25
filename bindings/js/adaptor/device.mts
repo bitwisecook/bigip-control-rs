@@ -7,8 +7,11 @@ import { baselineOf } from "../baseline/baseline.mjs";
 import type { Baseline } from "../baseline/baseline.mjs";
 import { made, onlyLibrary, optionsOf } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
+import { ageOf } from "../transport/composed.mjs";
 import { workloadsOf } from "../workload/workload.mjs";
 import type { Workloads } from "../workload/workload.mjs";
+import { cachesOf, clearCaches } from "./cache.mjs";
+import type { CacheStatus } from "./cache.mjs";
 import { native, path, unwrap, wait } from "./call.mjs";
 import type { Start } from "./call.mjs";
 import { claimsOf, heldOf } from "./claim.mjs";
@@ -31,6 +34,11 @@ export interface LoadScope {
   follow?: FieldPath | undefined;
   /** The account sees every partition, so a missing object is absent. */
   whole?: boolean | undefined;
+  /**
+   * Longest age of an answer that a cache kept, in milliseconds. With 0 the device answers, and the caches keep the new
+   * answer. Without it, the limit of each cache applies.
+   */
+  maxAge?: number | undefined;
 }
 
 /** What a load reads: every object of `kind`, or the `keys`. It must have one of them. */
@@ -49,10 +57,14 @@ function handleOf(view: unknown, what: string): ViewHandle {
 /** The calls of a device, which each entry waits for in its form. */
 export const calls = {
   load(device: DeviceHandle, options: LoadOptions): Start<RawView> {
-    const { kind, keys, follow, whole } = options ?? {};
+    const { kind, keys, follow, whole, maxAge } = options ?? {};
     const names = keysOf(keys ?? []);
+    const age = maxAge == null ? null : ageOf(maxAge);
     return (sync, call) =>
-      native().deviceLoad(sync, call, device, kind ?? null, names, path(follow ?? []), whole === true);
+      native().deviceLoad(sync, call, device, kind ?? null, names, path(follow ?? []), whole === true, age);
+  },
+  names(device: DeviceHandle, kind: KindName): Start<readonly RawKey[]> {
+    return (sync, call) => native().deviceNames(sync, call, device, String(kind));
   },
   statistics(device: DeviceHandle, view: View, kind: KindName): Start<string> {
     const handle = handleOf(view, "statistics takes");
@@ -78,10 +90,14 @@ export const calls = {
 
 /** The names of the options of each call. */
 export const names = {
-  load: ["kind", "keys", "follow", "whole"],
+  load: ["kind", "keys", "follow", "whole", "maxAge"],
   adopt: ["owner", "actor", "approval", "managed", "expected"],
   relinquish: ["owner", "actor", "approval"],
 };
+
+/** The keys of the objects of one kind. */
+export const namesOf = <K extends KindName>(raw: readonly RawKey[]): readonly Key<K>[] =>
+  Object.freeze(raw.map(key => keyFrom(key as RawKey & { readonly kind: K })));
 
 export const keyOn = <K extends KindName>(device: DeviceHandle, kind: K, path: string): Key<K> =>
   keyFrom(unwrap(native().deviceKey(device, [String(kind), String(path)])) as RawKey & { readonly kind: K });
@@ -131,6 +147,17 @@ export class Device {
   async load(options: LoadOptions & WaitOptions): Promise<View> {
     return wait(options, calls.load(this.#handle, options), viewOf, names.load);
   }
+
+  /** Reads the key of each object of a kind, without its settings. A cache can give the answer. */
+  async names<K extends KindName>(kind: K, options?: WaitOptions): Promise<readonly Key<K>[]> {
+    return wait(options, calls.names(this.#handle, kind), namesOf<K>);
+  }
+
+  /** The status of each cache in the drivers of the device, an inner cache before the outer one. No I/O. */
+  caches(): readonly CacheStatus[] { return cachesOf(this.#handle); }
+
+  /** Empties each cache of the device, for example after a change in the Configuration utility. No I/O. */
+  clearCaches(): void { clearCaches(this.#handle); }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   async statistics(view: View, kind: KindName, options?: WaitOptions): Promise<Statistics> {

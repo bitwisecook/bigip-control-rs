@@ -4,6 +4,7 @@
 // What the native module gives: its functions, and the values as they come from it. The package does not export this
 // module.
 
+import type { CacheStatus } from "./cache.mjs";
 import type { NativeError } from "./errors.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
@@ -18,6 +19,7 @@ export type AdaptorHandle = Handle<"adaptor">;
 export type CallHandle = Handle<"call">;
 export type DeviceHandle = Handle<"device">;
 export type DraftHandle = Handle<"draft">;
+export type FastHandle = Handle<"fast">;
 export type FixtureHandle = Handle<"fixture">;
 export type OutcomeHandle = Handle<"outcome">;
 export type PreparedHandle = Handle<"prepared">;
@@ -74,6 +76,8 @@ export interface RawVariableRange {
 export interface RawView {
   readonly handle?: ViewHandle;
   readonly authority: string;
+  /** Milliseconds since 1970. */
+  readonly readAt?: number | null;
   readonly observations: readonly RawObject[];
   readonly differences?: readonly RawDifference[] | null;
 }
@@ -91,6 +95,10 @@ export type RawRun = readonly [handle: RunHandle, id: string];
 export type RawOutcome = readonly [handle: OutcomeHandle, committed: boolean, attempt: string | null];
 export type RawPrepared = readonly [handle: PreparedHandle, run: RawRun, preview: RawPreview];
 export type RawDraft = readonly [handle: DraftHandle, requestId: string];
+
+export type RawFastApplication = readonly [
+  handle: FastHandle, template: string, tenant: string, name: string, declaration: string,
+];
 
 export interface RawStatus {
   readonly id: string;
@@ -141,10 +149,15 @@ export type HostFunction = (...args: never[]) => void;
 /** A connection as the native module reads it. */
 export type RawConnection = readonly [kind: string, ...parts: unknown[]];
 
-export type RawDriver = readonly [
+export type RawDriver =
+  | readonly ["cached", driver: RawDriver, maxAge: number, maxBytes: number]
+  | readonly ["list", drivers: readonly RawDriver[]]
+  | RawConnected;
+
+type RawConnected = readonly [
   kind: string, connection: RawConnection, tmui: RawConnection | null, asm: RawConnection | null,
   shell: RawConnection | null, format: string | null, secret: string | null, source: string | null,
-  version: string | null,
+  version: string | null, name: string | null,
 ];
 
 type Io<Args extends readonly unknown[], T> = (sync: boolean, call: CallHandle | null, ...args: Args) => Started<T>;
@@ -164,12 +177,17 @@ export interface Native {
   driversInvoke: Io<[drivers: readonly (readonly [string, RawDriver])[], ...DriverSettingsRaw], string>;
   deviceKey(device: DeviceHandle, key: readonly [kind: string, path: string]): Result<RawKey>;
   deviceLoad: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
-    whole: boolean], RawView>;
+    whole: boolean, maxAge: number | null], RawView>;
+  deviceNames: Io<[DeviceHandle, kind: string], readonly RawKey[]>;
+  deviceCaches(device: DeviceHandle): Result<readonly CacheStatus[]>;
+  deviceClearCaches(device: DeviceHandle): Result<null>;
   deviceStatistics: Io<[DeviceHandle, ViewHandle, kind: string], string>;
   deviceTransaction(device: DeviceHandle, requestId: string | null): Result<RawDraft>;
   deviceDraft(device: DeviceHandle, name: string, texts: readonly string[], generation: number | bigint | null,
     tokens: readonly TokenTexts[]): Result<RawDraft>;
   deviceWorkloadStatus: Io<[DeviceHandle, document: string, placement: string], string>;
+  deviceFastRender: Io<[DeviceHandle, request: string], RawFastApplication>;
+  deviceFastDraft(device: DeviceHandle, application: FastHandle, owner: string, requestId: string): Result<RawDraft>;
   deviceBaseline: Io<[DeviceHandle, name: string, argument: string | TokenTexts | null], string>;
   deviceRestore(device: DeviceHandle, stored: string): Result<RawDraft>;
   deviceAdopt: Io<[DeviceHandle, keys: readonly KeyTexts[], owner: string, managed: readonly string[], actor: string,
@@ -192,6 +210,8 @@ export interface Native {
   txCheck(tx: DraftHandle): Result<readonly NativeError[]>;
   txRun(tx: DraftHandle): RawRun | null;
   txLoad: Io<[DraftHandle], unknown>;
+  txCompare: Io<[DraftHandle], unknown>;
+  txTenantReviews(tx: DraftHandle): Result<string>;
   txQualify: Io<[DraftHandle], RawPreview>;
   txFindRun: Io<[DraftHandle], RawRun | null>;
   txSubmit: Io<[DraftHandle], RawRun>;
@@ -207,6 +227,7 @@ export interface Native {
   runOutcome: Io<[RunHandle], RawOutcome>;
   runStop: Io<[RunHandle], RawStatus>;
   runReview: Io<[RunHandle], string>;
+  runTemporaryFiles: Io<[RunHandle], string>;
   runClose: Io<[RunHandle, digest: string, actor: string, reason: string], RawStatus>;
   outcomeRevert: Io<[OutcomeHandle], RawOutcome>;
   outcomeRun(outcome: OutcomeHandle): RawRun;

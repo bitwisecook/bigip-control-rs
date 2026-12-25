@@ -5,6 +5,7 @@ use pyo3::prelude::*;
 
 mod adaptor;
 mod aio;
+mod as3;
 mod call;
 mod connection;
 mod device;
@@ -89,6 +90,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<transaction::PyPrepared>()?;
     module.add_class::<run::PyCommitOutcome>()?;
     aio::register(module)?;
+    as3::register(module)?;
     estate::register(module)?;
     Ok(())
 }

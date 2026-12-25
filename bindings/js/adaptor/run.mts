@@ -4,6 +4,8 @@
 // A durable run, its status and its outcome, and the options of each call.
 
 import { made, onlyLibrary, optionsOf } from "../internal.mjs";
+import { temporaryFilesOf } from "./as3.mjs";
+import type { TemporaryFile } from "./as3.mjs";
 import { native, wait } from "./call.mjs";
 import type { DriverSettings } from "./drivers.mjs";
 import { argumentError, makeError } from "./errors.mjs";
@@ -141,6 +143,14 @@ export class Run {
   /** Asks the core to stop the run at the next safe point. */
   async stop(options?: WaitOptions): Promise<RunStatus> {
     return wait(options, (sync, call) => native().runStop(sync, call, this.#handle), statusOf);
+  }
+
+  /**
+   * The temporary files that the AS3 deployment made. The list is empty while the run has no result. It reads only
+   * the journal.
+   */
+  async temporaryFiles(options?: WaitOptions): Promise<readonly TemporaryFile[]> {
+    return wait(options, (sync, call) => native().runTemporaryFiles(sync, call, this.#handle), temporaryFilesOf);
   }
 
   /**

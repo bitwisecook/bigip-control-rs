@@ -17,6 +17,11 @@ fn the_account_that_did_something_is_a_link_that_holds_nothing() {
     let mut checked = 0;
     for known in schema().kinds() {
         for field in known.fields.iter().filter(|field| field.mention) {
+            // An event of the WAF only mentions its virtual server.
+            if field.form == Form::Link(vec![Kind::new("ltm/virtual")]) {
+                assert!(known.kind.path().starts_with("asm/events/"));
+                continue;
+            }
             checked += 1;
             let kind = &known.kind;
             let what = format!("{kind} {}", field.name);

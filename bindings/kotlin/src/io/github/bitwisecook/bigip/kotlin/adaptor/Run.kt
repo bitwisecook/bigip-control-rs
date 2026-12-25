@@ -6,6 +6,7 @@ package io.github.bitwisecook.bigip.kotlin.adaptor
 import io.github.bitwisecook.bigip.adaptor.AsyncOutcome
 import io.github.bitwisecook.bigip.adaptor.AsyncRun
 import io.github.bitwisecook.bigip.adaptor.RunStatus
+import io.github.bitwisecook.bigip.adaptor.TemporaryFile
 import kotlinx.coroutines.future.await
 
 /** A durable run. */
@@ -21,6 +22,9 @@ class Run internal constructor(private val run: AsyncRun) {
 
     /** Asks the core to stop the run at the next safe point. */
     suspend fun stop(): RunStatus = run.stop().await()
+
+    /** The temporary files that the AS3 deployment made. Empty while the run has no result. Journal only. */
+    suspend fun temporaryFiles(): List<TemporaryFile> = run.temporaryFiles().await()
 
     override fun toString(): String = "Run[$id]"
 }
