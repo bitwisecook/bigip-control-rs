@@ -1,0 +1,180 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The variables that a monitor gives to its program, each with a name and a value.
+# tmsh and a saved file write a line for each one, `user-defined NAME value`. REST
+# gives `"apiRawValues": {"userDefined NAME": "value"}`.
+
+[source]
+name = "monitor-variables"
+origin = "The public tmsh reference of 21.1.0 gives the syntax of user-defined; a lab read of an external monitor of 21.1.0.4 gives the REST form"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/monitor/external#user-defined"
+facts = { form = "structure" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/monitor/external#user-defined"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/monitor/external#user-defined"
+facts = { name = "userDefined" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/monitor/external#user-defined/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/monitor/external#user-defined/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/monitor/external#user-defined/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/monitor/external#user-defined/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/external#user-defined"
+facts = { form = "structure" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/monitor/external#user-defined"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/monitor/external#user-defined"
+facts = { name = "userDefined" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/monitor/external#user-defined/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/monitor/external#user-defined/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/monitor/external#user-defined/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/monitor/external#user-defined/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/snmp-dca#user-defined"
+facts = { form = "structure" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/monitor/snmp-dca#user-defined"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/monitor/snmp-dca#user-defined"
+facts = { name = "userDefined" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/monitor/snmp-dca#user-defined/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/monitor/snmp-dca#user-defined/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/monitor/snmp-dca#user-defined/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/monitor/snmp-dca#user-defined/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/monitor/snmp-dca-base#user-defined"
+facts = { form = "structure" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/monitor/snmp-dca-base#user-defined"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/monitor/snmp-dca-base#user-defined"
+facts = { name = "userDefined" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/monitor/snmp-dca-base#user-defined/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/monitor/snmp-dca-base#user-defined/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/monitor/snmp-dca-base#user-defined/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/monitor/snmp-dca-base#user-defined/value"
+facts = { name = "value" }

@@ -89,6 +89,8 @@ fn read_fields(
                 && let Some(blocks) = read_blocks(inner, value, schema, many)?
             {
                 input.blocks.insert((*field.name).into(), blocks);
+            } else if many && let Some(entries) = raw_entries(inner, field, fields, schema) {
+                input.blocks.insert((*field.name).into(), entries);
             }
             continue;
         }
@@ -120,6 +122,34 @@ fn read_fields(
         }
     }
     Ok(())
+}
+
+/// Reads the entries that REST gives with a key for each one, such as
+/// `"apiRawValues": {"userDefined NAME": "value"}` of an external monitor.
+fn raw_entries(
+    kind: &Kind,
+    field: &Field,
+    fields: &Map<String, Value>,
+    schema: &Schema,
+) -> Option<Vec<Input>> {
+    let known = schema.get(kind)?;
+    let key = known.key.as_deref()?;
+    let mut others = known.fields.iter().filter(|field| *field.name != *key);
+    let (Some(other), None) = (others.next(), others.next()) else {
+        return None;
+    };
+    let mut entries = vec![];
+    for (raw, value) in fields.get("apiRawValues")?.as_object()? {
+        let name = raw.strip_prefix(&*field.rest);
+        let Some(name) = name.and_then(|name| name.strip_prefix(' ')) else {
+            continue;
+        };
+        let mut entry = Input::new(kind.clone(), name);
+        entry.words.insert(key.into(), name.into());
+        entry.words.insert((*other.name).into(), word(value)?);
+        entries.push(entry);
+    }
+    (!entries.is_empty()).then_some(entries)
 }
 
 /// Reads the nested blocks in a value. `None` if the value does not have the
