@@ -122,7 +122,7 @@ pub enum Step {
         /// for an entry ends in the open block of the entry.
         command: String,
         /// The other settings of the command. Only a create of an object that
-        /// must have the secret has them.
+        /// must have the secret, or of an entry with one, has them.
         settings: String,
         /// The option of tmsh for the field.
         option: String,
@@ -161,10 +161,10 @@ pub enum Step {
 
 /// The text of a [`Step::TmshSecret`] with a value.
 pub(crate) fn secret_command(command: &str, settings: &str, option: &str, value: &str) -> String {
-    if command.ends_with('{') {
-        return format!("{command} {option} {value} }} }}");
-    }
     let space = if settings.is_empty() { "" } else { " " };
+    if command.ends_with('{') {
+        return format!("{command} {settings}{space}{option} {value} }} }}");
+    }
     format!("{command} {{ {settings}{space}{option} {value} }}")
 }
 
@@ -2752,6 +2752,17 @@ mod tests {
             of_entry
                 .native()
                 .ends_with("{ rsa { passphrase <secret probe-v1> } }")
+        );
+        let new_entry = Step::TmshSecret {
+            command: "modify sys snmp communities add { /Common/x {".into(),
+            settings: "source 192.0.2.9".into(),
+            option: "community-name".into(),
+            token: bigip_call::secret::SecretToken::new("probe-v1").unwrap(),
+        };
+        assert_eq!(
+            new_entry.native(),
+            "modify sys snmp communities add { /Common/x { source 192.0.2.9 community-name \
+             <secret probe-v1> } }"
         );
         let new = Step::TmshSecret {
             command: "create ltm auth radius-server /P/x".into(),

@@ -22,7 +22,7 @@ use std::fmt::Write as _;
 
 use bigip_conf_tree::objects::{ReadObjects, quote, quote_field, read_objects};
 use bigip_conf_tree::tmsh;
-use bigip_driver_tmsh::{Listing, TmshDriver};
+use bigip_driver_tmsh::{Listing, TmshDriver, list_folder};
 use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value, unescape};
 use bigip_planner::{Change, Operation};
 use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
@@ -562,7 +562,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
         let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
         let kind = key.kind.as_str();
         let listing = match key.name.as_deref() {
-            Some("") => self.driver.list(call, kind, "").map(Listing::from),
+            Some("") => self.driver.list(call, kind, "").map(|text| Listing {
+                text,
+                folder: list_folder(kind).into(),
+            }),
             Some(name) => self
                 .driver
                 .list(call, kind, &quote(name))
@@ -1614,12 +1617,19 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
 /// command for each secret field. tmsh writes the whole line of a command
 /// that it cannot read to its logs, so no other setting shares the line. The
 /// one exception is a new object that must have the secret, because tmsh
-/// refuses its create without one.
+/// refuses its create without one. A new entry of SNMP has its secret too,
+/// because the lab showed only this form.
 fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
     let (secret, plain): (Vec<&Operation>, Vec<&Operation>) = ops
         .iter()
         .copied()
         .partition(|op| matches!(op.change, Change::Secret(_)));
+    let (mut with_secret, plain): (Vec<&Operation>, Vec<&Operation>) =
+        plain.into_iter().partition(|op| {
+            crate::codec::snmp::is_entry(&op.target.kind)
+                && matches!(op.change, Change::Create(_))
+                && secret.iter().any(|secret| secret.target == op.target)
+        });
     let key = &object.key;
     let mut steps: Vec<Step> = commands(object, &plain)?
         .into_iter()
@@ -1640,18 +1650,25 @@ fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, P
         })?;
         let mut step = (format!("modify {subject}"), String::new());
         if op.target.parent.is_some() {
-            if !crate::codec::ssl::is_entry(kind) {
+            let is_snmp = crate::codec::snmp::is_entry(kind);
+            if !is_snmp && !crate::codec::ssl::is_entry(kind) {
                 return Err(unsupported(
                     key,
                     format!("no tmsh command writes a secret of {}", kind.path()),
                 ));
             }
+            // The first secret of a new entry goes with its other settings.
+            let new = with_secret.iter().position(|new| new.target == op.target);
+            let mut verb = "modify";
+            if let Some(new) = new.map(|at| with_secret.remove(at)) {
+                crate::codec::snmp::check(new)?;
+                verb = "add";
+                step.1 = entry_settings(new)?.join(" ");
+            }
+            let path = kind.path();
+            let word = path.rsplit('/').next().unwrap_or_default();
             let entry = quote(op.target.name.as_deref().unwrap_or_default());
-            let _ = write!(
-                step.0,
-                " {} modify {{ {entry} {{",
-                crate::codec::ssl::ENTRIES
-            );
+            let _ = write!(step.0, " {word} {verb} {{ {entry} {{");
         } else if crate::new_secrets::needs(&kind.path(), name)
             && let Some(at) = steps.iter().position(
                 |step| matches!(step, Step::Tmsh { command } if command.starts_with("create ")),
@@ -1782,15 +1799,8 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
         let kind = &op.target.kind;
         let name = op.target.name.as_deref().unwrap_or_default();
         let (verb, settings) = match (&op.change, op.field.as_deref()) {
-            (Change::Create(fields), _) => {
-                let settings = fields
-                    .iter()
-                    .filter(|(field, value)| !crate::codec::ssl::needless(kind, field, value))
-                    .map(|(field, value)| {
-                        entry_setting(kind, &op.target, field, &Change::Set(value.clone()), true)
-                    })
-                    .collect::<Result<_, _>>()?;
-                let settings = crate::codec::node::joined(kind, settings);
+            (Change::Create(_), _) => {
+                let settings = entry_settings(op)?;
                 // The entry of the parent goes away with the first own one.
                 let verb =
                     if crate::codec::ssl::inherits(object) && crate::codec::ssl::is_entry(kind) {
@@ -1819,12 +1829,10 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
         };
         let path = kind.path();
         crate::codec::firewall::check_entry(op)?;
+        crate::codec::snmp::check(op)?;
         let supported = path == crate::MEMBER
             || crate::codec::firewall::is_rule(kind)
-            || matches!(
-                &*path,
-                "sys/snmp/communities" | "sys/snmp/traps" | "sys/snmp/users"
-            )
+            || crate::codec::snmp::is_entry(kind)
             || crate::codec::text_entries(&owner.kind).any(|(_, part)| part == *kind);
         if !supported {
             return Err(unsupported(
@@ -1865,6 +1873,22 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
             format!("{word} {verb} {{ {} }}", entries.join(" "))
         })
         .collect())
+}
+
+/// The settings of a new entry.
+fn entry_settings(op: &Operation) -> Result<Vec<String>, Problem> {
+    let kind = &op.target.kind;
+    let Change::Create(fields) = &op.change else {
+        return Ok(vec![]);
+    };
+    let settings = fields
+        .iter()
+        .filter(|(field, value)| !crate::codec::ssl::needless(kind, field, value))
+        .map(|(field, value)| {
+            entry_setting(kind, &op.target, field, &Change::Set(value.clone()), true)
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(crate::codec::node::joined(kind, settings))
 }
 
 /// One setting of an entry. A flag with two keywords is one of them.
@@ -2292,7 +2316,11 @@ impl<C: TmshCarrier> TmshCodec<C> {
         (command, settings): (&str, &str),
         option: &str,
     ) -> Result<(), Problem> {
-        let line = format!("{command} {{ {settings} }}");
+        let line = if command.ends_with('{') {
+            format!("{command} {settings} }} }}")
+        } else {
+            format!("{command} {{ {settings} }}")
+        };
         let folder = format!("/{}", unit.partition());
         let Err(problem) = self.driver.rehearse(call, &folder, &[line], false) else {
             return Ok(());
