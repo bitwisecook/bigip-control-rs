@@ -19,7 +19,14 @@ fn definition() -> Value {
 
 /// What FAST gives for a body, with the password in this place of the template.
 fn reply(request: &RenderRequest, monitor: impl Fn(&Value) -> Value) -> Value {
-    let body = &request.body()[0];
+    rendering(&request.body()[0], monitor)
+}
+
+fn check(request: &RenderRequest) -> Value {
+    rendering(&request.check_body().unwrap()[0], monitor)
+}
+
+fn rendering(body: &Value, monitor: impl Fn(&Value) -> Value) -> Value {
     let parameters = &body["parameters"];
     let mut reply = json!({"code": 200, "message": [{
         "appDef": {"class": "ADC", "schemaVersion": "3.0.0", "Shop": {"class": "Tenant", "web": {
@@ -32,7 +39,8 @@ fn reply(request: &RenderRequest, monitor: impl Fn(&Value) -> Value) -> Value {
         },
     }]});
     let check = &mut reply["message"][0]["appDef"]["Shop"]["web"]["check"];
-    check["send"] = "GET /&lt;a&gt;".into();
+    let send = parameters["send"].as_str().unwrap();
+    check["send"] = send.replace('<', "&lt;").replace('>', "&gt;").into();
     reply
 }
 
@@ -52,7 +60,9 @@ fn a_rendering_has_the_token_and_no_marker() {
     let request = request();
     let sent = request.body().to_string();
     assert!(!sent.contains(TOKEN), "{sent}");
-    let rendered = request.read(&reply(&request, monitor)).unwrap();
+    let rendered = request
+        .read(&reply(&request, monitor), Some(&check(&request)))
+        .unwrap();
     assert_eq!((rendered.tenant(), rendered.application()), ("Shop", "web"));
     let block = &rendered.declaration()["Shop"]["web"];
     let token = json!({"secret": TOKEN, "version": "1"});
@@ -70,9 +80,25 @@ fn an_optional_password_that_nobody_gave_is_not_a_secret() {
     let mut definition = definition();
     definition["parameters"]["monitor_passphrase"] = "".into();
     let request = RenderRequest::from_json(definition).unwrap();
-    let rendered = request.read(&reply(&request, monitor)).unwrap();
+    let rendered = request
+        .read(&reply(&request, monitor), Some(&check(&request)))
+        .unwrap();
     let check = &rendered.declaration()["Shop"]["web"]["check"];
     assert!(check.get("passphrase").is_none(), "{check}");
+}
+
+#[test]
+fn a_password_that_the_template_makes_is_refused() {
+    let mut definition = definition();
+    definition["parameters"]["monitor_passphrase"] = "".into();
+    let request = RenderRequest::from_json(definition).unwrap();
+    let made = |_: &Value| monitor(&"cGFzc3BocmFzZQ==".into());
+    let check = rendering(&request.check_body().unwrap()[0], made);
+    let error = request
+        .read(&reply(&request, made), Some(&check))
+        .unwrap_err();
+    assert!(matches!(error, RenderError::Deployment(_)), "{error}");
+    assert!(error.to_string().contains("/Shop/web/check/passphrase"));
 }
 
 #[test]
@@ -84,7 +110,10 @@ fn a_secret_in_an_open_place_is_an_error() {
             monitor[place] = format!("x{}", password.as_str().unwrap()).into();
             monitor
         };
-        let error = request.read(&reply(&request, exposed)).unwrap_err();
+        let check = rendering(&request.check_body().unwrap()[0], exposed);
+        let error = request
+            .read(&reply(&request, exposed), Some(&check))
+            .unwrap_err();
         assert_eq!(error, RenderError::Exposed("/monitor_passphrase".into()));
     }
 }
@@ -125,7 +154,10 @@ fn an_address_from_a_provider_is_refused_before_the_rendering() {
     let mut reserved = reply(&request, monitor);
     reserved["message"][0]["metaData"]["ipamAddrs"] =
         json!({"provider": [{"address": "192.0.2.1"}]});
-    assert!(matches!(request.read(&reserved), Err(RenderError::Ipam(_))));
+    assert!(matches!(
+        request.read(&reserved, Some(&check(&request))),
+        Err(RenderError::Ipam(_))
+    ));
     let escaped = json!({"title": "a &gt; b"});
     let error = request.check_template(&escaped).unwrap_err();
     assert_eq!(error, RenderError::Ambiguous("the template"));
@@ -136,8 +168,10 @@ fn a_reply_without_one_application_is_an_error() {
     let request = request();
     let changed = |change: &dyn Fn(&mut Value)| {
         let mut reply = reply(&request, monitor);
+        let mut check = check(&request);
         change(&mut reply["message"][0]);
-        request.read(&reply).unwrap_err()
+        change(&mut check["message"][0]);
+        request.read(&reply, Some(&check)).unwrap_err()
     };
     let second = changed(&|one| one["appDef"]["Shop"]["b"] = json!({"class": "Application"}));
     assert_eq!(second, RenderError::Reply("application"));
@@ -151,9 +185,60 @@ fn a_reply_without_one_application_is_an_error() {
     });
     assert_eq!(common, RenderError::Deployment(DeploymentError::Common));
     assert_eq!(
-        request.read(&json!({"message": []})),
+        request.read(&json!({"message": []}), None),
         Err(RenderError::Reply("application"))
     );
+}
+
+#[test]
+fn a_text_that_changes_other_parts_is_refused() {
+    let request = request();
+    let check = check(&request);
+    let good = reply(&request, monitor);
+    let refused = |change: &dyn Fn(&mut Value)| {
+        let mut reply = good.clone();
+        change(&mut reply["message"][0]["appDef"]["Shop"]["web"]);
+        request.read(&reply, Some(&check)).unwrap_err()
+    };
+    let changed = RenderError::Structure("/send".into());
+    assert_eq!(refused(&|web| web["check"]["remark"] = "b".into()), changed);
+    assert_eq!(
+        refused(&|web| web["check"]["username"] = "b".into()),
+        changed
+    );
+    assert_eq!(refused(&|web| web["check"]["send"] = json!(["a"])), changed);
+    assert_eq!(refused(&|web| web["other"] = json!({})), changed);
+    // A template can change the form of a text, such as `\\n` to a new line.
+    let mut other = good.clone();
+    other["message"][0]["appDef"]["Shop"]["web"]["check"]["send"] = "GET\n".into();
+    assert!(request.read(&other, Some(&check)).is_ok());
+    let missing = request.read(&good, None).unwrap_err();
+    assert_eq!(missing, RenderError::Check("/send".into()));
+}
+
+#[test]
+fn only_a_text_with_other_characters_needs_a_check() {
+    let needs = |text: &str| {
+        let mut definition = definition();
+        definition["parameters"]["send"] = text.into();
+        let request = RenderRequest::from_json(definition).unwrap();
+        request.check_body().is_some()
+    };
+    for text in [
+        "",
+        "Shop 1",
+        "192.0.2.1%2/24",
+        "2001:db8::1",
+        "/Common/http",
+        "a=1",
+    ] {
+        assert!(!needs(text), "{text}");
+    }
+    for text in [
+        "a\"b", "a'b", "a\\b", "a\nb", "a: b", "a, b", "[a", "{a", "a #b", " a", "é",
+    ] {
+        assert!(needs(text), "{text}");
+    }
 }
 
 #[test]

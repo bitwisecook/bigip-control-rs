@@ -25,23 +25,36 @@ impl<E: HttpExchange> RestCodec<E> {
         request
             .check_template(&template)
             .map_err(|error| refused(&error))?;
-        let sent = self.driver.send_document(
-            call,
-            HttpRequest::new("POST", RENDER),
-            request.body(),
-            &[],
-            |_, _| Ok(()),
-            |_| false,
-        );
-        let (_, reply) = sent.map_err(source)?;
-        request.read(&reply).map_err(|error| refused(&error))
+        let render = |body| {
+            let sent = self.driver.send_document(
+                call,
+                HttpRequest::new("POST", RENDER),
+                body,
+                &[],
+                |_, _| Ok(()),
+                |_| false,
+            );
+            sent.map(|(_, reply)| reply)
+        };
+        let reply = render(request.body()).map_err(source)?;
+        let check = match request.check_body().map(render).transpose() {
+            Err(problem) if problem.class == Class::Refused => {
+                return Err(refused(&request.check_refused()));
+            }
+            check => check.map_err(source)?,
+        };
+        request
+            .read(&reply, check.as_ref())
+            .map_err(|error| refused(&error))
     }
 }
 
 fn refused(error: &RenderError) -> Problem {
     let (class, code) = match error {
         RenderError::Reply(_) => (Class::Integrity, "bigip.rest.reply"),
-        RenderError::Ipam(_) => (Class::Unsupported, "bigip.fast.unsupported"),
+        RenderError::Ipam(_) | RenderError::Check(_) => {
+            (Class::Unsupported, "bigip.fast.unsupported")
+        }
         _ => (Class::Invalid, "bigip.fast.invalid"),
     };
     source(Problem::new(class, code, error.to_string()).delivered(Delivery::Answered))

@@ -143,8 +143,15 @@ impl HttpExchange for Exchange {
             ("POST", "/mgmt/shared/fast/render") => {
                 let body: Json = serde_json::from_slice(&request.body).unwrap();
                 let port = &body[0]["parameters"]["port"];
-                let pool = json!({"class": "Pool", "members": [
+                let mut pool = json!({"class": "Pool", "members": [
                     {"servicePort": port, "serverAddresses": ["192.0.2.11"]}]});
+                // As a template that has the text between quotation marks.
+                let remark = body[0]["parameters"]["remark"].as_str().unwrap_or("web");
+                let remark = format!("{{\"remark\": \"{remark}\"}}");
+                let Ok(Json::Object(remark)) = serde_json::from_str(&remark) else {
+                    return answer(400, &json!([{"summary": "missed comma"}]));
+                };
+                pool.as_object_mut().unwrap().extend(remark);
                 (
                     200,
                     json!({"code": 200, "message": [{
@@ -161,12 +168,16 @@ impl HttpExchange for Exchange {
             }
             (method, path) => panic!("{method} {path}"),
         };
-        Ok(HttpReply {
-            status,
-            headers: vec![],
-            body: serde_json::to_vec(&body).unwrap(),
-        })
+        answer(status, &body)
     }
+}
+
+fn answer(status: u16, body: &Json) -> Result<HttpReply, Problem> {
+    Ok(HttpReply {
+        status,
+        headers: vec![],
+        body: serde_json::to_vec(body).unwrap(),
+    })
 }
 
 fn declaration(port: u16) -> Declaration {
@@ -351,6 +362,29 @@ fn rendered(device: &Device, port: u16) -> Rendered {
     let definition = json!({"name": "own/pool", "parameters": {"port": port}});
     let request = RenderRequest::from_json(definition).unwrap();
     device.fast_render(&Call::new(), &request).unwrap()
+}
+
+#[test]
+fn a_text_of_fast_cannot_change_other_parts() {
+    let device = device(&Exchange::default());
+    let render = |remark: &str| {
+        let parameters = json!({"port": 80, "remark": remark});
+        let request = json!({"name": "own/pool", "parameters": parameters});
+        let request = RenderRequest::from_json(request).unwrap();
+        device.fast_render(&Call::new(), &request)
+    };
+    let remark = |text: &str| {
+        let declaration = render(text).unwrap().declaration().clone();
+        declaration["Shop"]["A1"]["web"]["remark"].clone()
+    };
+    assert_eq!(remark("a, b: c"), "a, b: c");
+    assert_eq!(remark("a\\tb"), "a\tb", "the template reads the text");
+    let error = |text: &str| render(text).unwrap_err().problem().code.clone();
+    assert_eq!(
+        error("a\", \"minimumMembersActive\": \"b"),
+        "bigip.fast.invalid"
+    );
+    assert_eq!(error("a \"b\""), "bigip.rest.400");
 }
 
 #[test]
