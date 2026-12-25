@@ -132,6 +132,8 @@ for language in "$@"; do
             (cd bindings/go && CGO_LDFLAGS="-L$scratch" go build -o "$scratch/error-matrix" ./internal/test/errormatrix >&2)
             python3 bindings/tests/test_error_matrix.py go -- "$scratch/error-matrix" >&2
             (cd bindings/go/examples && go run ./document/as3-service "$root/fixtures/documents/as3.json" | grep -Fxq '  certificate /shop/web/certificate, with its key')
+            (cd bindings/go/examples && go build -o "$scratch/cached-drivers" ./adaptor/cached-drivers)
+            python3 bindings/tests/test_cached_drivers.py -- "$scratch/cached-drivers" >&2
             (cd bindings/go/examples && go run . "${requests[@]}")
             ;;
         java)
