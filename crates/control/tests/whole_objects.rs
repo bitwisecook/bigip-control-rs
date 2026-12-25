@@ -640,3 +640,43 @@ fn a_revert_names_what_the_run_made_and_what_is_gone() {
         assert!(!cause.message.contains("/P/e:80"), "{cause}");
     }
 }
+
+#[test]
+fn a_delete_of_an_absent_object_or_entry_is_an_error() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[("/P/a:80", 1)]);
+        let device = device(&fixture, driver);
+        let pool = |name| ObjectRef::new("ltm/pool", name);
+        let entry = pool("/P/shop").part("ltm/pool/members", "/P/gone:80");
+        for key in [pool("/P/gone"), entry] {
+            let mut tx = device.transaction(None);
+            tx.delete(&key);
+            tx.load(&call).unwrap();
+            let blockers = tx.preview().blockers;
+            assert_eq!(blockers.len(), 1, "{driver}: {blockers:?}");
+            assert_eq!(blockers[0].code, "bigip.preview.absent");
+            assert_eq!(blockers[0].target.as_deref(), Some(&*key.to_string()));
+            let stored = tx.stored();
+            for mut tx in [tx, device.restore(&stored).unwrap()] {
+                let refused = tx.commit(&call).unwrap_err();
+                assert_eq!(refused.problem().code, "bigip.preview.absent", "{driver}");
+            }
+        }
+
+        // The same request again has its result, and is no error.
+        fixture
+            .state()
+            .pools
+            .insert("/P/old".into(), bigip_transport_fixture::Pool::default());
+        for _ in 0..2 {
+            let mut tx = device.transaction(Some("remove-old"));
+            tx.delete(&pool("/P/old"));
+            tx.accept_irreversible();
+            match tx.find_run().unwrap() {
+                None => assert!(tx.commit(&call).unwrap().is_committed()),
+                Some(run) => assert!(run.outcome(&call).unwrap().is_committed()),
+            }
+        }
+    }
+}

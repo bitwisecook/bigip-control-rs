@@ -872,6 +872,7 @@ impl Device {
             typed_intent,
             creation_claims,
             claimed: vec![],
+            is_repeat: false,
             partitions: bigip_adaptor::As3Partitions::default(),
             facts: bigip_adaptor::Facts::default(),
             audit: stored["audit"]
@@ -2242,6 +2243,7 @@ impl Device {
             creation_claims: None,
             owner: None,
             claimed: vec![],
+            is_repeat: false,
             partitions: bigip_adaptor::As3Partitions::default(),
             facts: bigip_adaptor::Facts::default(),
             audit: AuditPolicy::OnRecovery,
@@ -2726,6 +2728,9 @@ pub struct Transaction {
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
     claimed: Vec<Problem>,
+    /// True when the last load found a run of this request, or the run that it
+    /// reverts.
+    is_repeat: bool,
     /// What AS3 on the device means for the native changes.
     partitions: bigip_adaptor::As3Partitions,
     /// What the last load read for the preview besides the baseline.
@@ -3013,6 +3018,7 @@ impl Transaction {
                 .map(|record| record.token);
             }
         }
+        self.is_repeat = bigip_execution::is_repeat(store.as_ref(), &self.request_id)?;
         let appliance = self.device.adaptor.appliance(&self.device.authority)?;
         self.facts = bigip_adaptor::Facts::default();
         if let Some(baseline) = &self.baseline {
@@ -3119,6 +3125,8 @@ impl Transaction {
                     preview
                         .warnings
                         .extend(self.partitions.warnings.iter().cloned());
+                    let absent = self.absent_deletes(&preview);
+                    preview.blockers.extend(absent);
                     if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
                         let units = preview.units_for_execution();
                         let unclaimed = bigip_execution::unclaimable(units, &self.edits);
@@ -3139,6 +3147,21 @@ impl Transaction {
             }
         };
         self.attach_intent(preview)
+    }
+
+    /// One blocker for each object or entry that the program deletes and that the
+    /// read does not show. The retirement of an application and a revert can find
+    /// that nothing is left to do.
+    fn absent_deletes(&self, preview: &Preview) -> Vec<Problem> {
+        if self.is_repeat || self.typed_intent.is_some() {
+            return vec![];
+        }
+        let absent = bigip_execution::absent_deletes(preview, &self.edits);
+        let blocker = |key: &&ObjectRef| {
+            let text = format!("{key} is not present");
+            Problem::new(Class::NotFound, "bigip.preview.absent", text).target(key.to_string())
+        };
+        absent.iter().map(blocker).collect()
     }
 
     /// Reads the footprint again, and checks the capability, the baseline and
@@ -3169,7 +3192,10 @@ impl Transaction {
         // change, `preview()` gives the new preview from that read.
         self.load(call)?;
         match appliance.qualify(call, &stored, &self.edits) {
-            Ok(fresh) => Ok(self.attach_intent(fresh)),
+            Ok(fresh) => match self.absent_deletes(&fresh).pop() {
+                Some(problem) => Err(problem.into()),
+                None => Ok(self.attach_intent(fresh)),
+            },
             Err(problem) => {
                 if problem.class == Class::Stale {
                     self.approved = None;
