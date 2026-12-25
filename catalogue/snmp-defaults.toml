@@ -1,0 +1,16 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The defaults that tmsh leaves out of the entries of SNMP.
+
+[source]
+name = "snmp-defaults"
+origin = "A lab read of 21.1.0.4: tmsh shows no port for a trap with port 162, and REST gives 162"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp/traps#port"
+facts = { default = "162" }

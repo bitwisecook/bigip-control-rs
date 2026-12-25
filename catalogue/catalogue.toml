@@ -45,6 +45,10 @@ path = "monitor-variables.toml"
 form = "pack"
 
 [[input]]
+path = "snmp-defaults.toml"
+form = "pack"
+
+[[input]]
 path = "times.toml"
 form = "pack"
 

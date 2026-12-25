@@ -42,7 +42,10 @@ const SHOWN: &str = "sys snmp {
     traps {
         out {
             host 192.0.2.2
-            port 162
+            port sddp
+        }
+        plain {
+            host 192.0.2.3
         }
     }
     users {
@@ -86,16 +89,21 @@ fn rest_reply() -> serde_json::Value {
         item["name"] = name;
         json!({"link": "https://localhost/x", "isSubcollection": true, "items": [item]})
     };
-    json!({
+    let mut reply = json!({
         "kind": "tm:sys:snmp:snmpstate",
         "agentAddresses": ["tcp6:161", "udp6:161"],
         "diskMonitors": [{"name": "root", "minspace": 2000, "path": "/"}],
         "communitiesReference": list(json!({"fullPath": "/Common/one", "access": "ro",
             "communityName": "secret-one", "source": "192.0.2.1"})),
-        "trapsReference": list(json!({"fullPath": "/Common/out", "host": "192.0.2.2", "port": 162})),
+        "trapsReference": list(json!({"fullPath": "/Common/out", "host": "192.0.2.2", "port": 1163})),
         "usersReference": list(json!({"fullPath": "/Common/reader", "access": "ro",
             "username": "reader"})),
-    })
+    });
+    let traps = reply["trapsReference"]["items"].as_array_mut().unwrap();
+    traps.push(
+        json!({"name": "/Common/plain", "fullPath": "/Common/plain", "host": "192.0.2.3", "port": 162}),
+    );
+    reply
 }
 
 fn device(driver: &str) -> (Device, Fixture, Tmsh) {
@@ -141,11 +149,25 @@ fn the_entries_of_the_device_are_parts() {
         let wanted = [
             ("communities", "/Common/one"),
             ("traps", "/Common/out"),
+            ("traps", "/Common/plain"),
             ("users", "/Common/reader"),
         ];
         let wanted = wanted.map(|(list, name)| (format!("sys/snmp/{list}"), name.into()));
         assert_eq!(names, wanted, "{driver}");
         assert_eq!(seen.blocks["disk-monitors"].len(), 1, "{driver}");
+        // tmsh writes the service of a port that has one, and leaves out 162.
+        for (name, port) in [("/Common/out", 1163), ("/Common/plain", 162)] {
+            let trap = seen
+                .parts
+                .values()
+                .find(|p| p.key.name.as_deref() == Some(name));
+            let state = trap.unwrap().field("port");
+            assert_eq!(
+                state.value(),
+                Some(&Value::Integer(port)),
+                "{driver} {name}"
+            );
+        }
     }
 }
 
