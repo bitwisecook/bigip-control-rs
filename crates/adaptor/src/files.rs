@@ -968,7 +968,17 @@ impl Transfer {
         call: &Call,
         command: String,
     ) -> Result<String, FileError> {
-        Self::shell_text(shell.read(call, &ShellRequest::new(command))?)
+        let reply = shell.read(call, &ShellRequest::new(command))?;
+        let is_absent = reply.exit.is_some_and(|code| code != 0)
+            && String::from_utf8_lossy(&reply.stderr).contains("No such file or directory");
+        Self::shell_text(reply).map_err(|mut problem| {
+            // A file that the account cannot read stays a refusal.
+            if is_absent {
+                problem.class = Class::NotFound;
+                problem.code = "bigip.file.absent".into();
+            }
+            problem
+        })
     }
 
     fn shell_text(reply: ShellReply) -> Result<String, FileError> {
