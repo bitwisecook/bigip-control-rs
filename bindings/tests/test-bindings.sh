@@ -304,6 +304,13 @@ for language in "$@"; do
                 bindings/kotlin/test/adaptor/AdaptorTest.kt >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:$kotlin_lib/kotlin-stdlib.jar:$coroutines" AdaptorTestKt >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-cache" \
+                bindings/kotlin/test/adaptor/CacheTest.kt bindings/kotlin/examples/adaptor/BigipCachedDrivers.kt >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-cache:$kotlin_lib/kotlin-stdlib.jar:$coroutines" CacheTestKt >&2
+            python3 bindings/tests/test_cached_drivers.py -- java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea \
+                -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-cache:$kotlin_lib/kotlin-stdlib.jar:$coroutines" BigipCachedDriversKt >&2
             kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-kinds" \
                 bindings/kotlin/test/model/KindsTest.kt >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
