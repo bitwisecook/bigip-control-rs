@@ -2005,3 +2005,12 @@ reason = "The value is an SNI domain name or wildcard pattern. It does not name 
 
 [exception.paths]
 "ltm/profile/client-ssl" = ["server-name"]
+
+[[exception]]
+reason = "The program of the monitor gives the variable its name and its value."
+
+[exception.paths]
+"gtm/monitor/external" = ["user-defined/name", "user-defined/value"]
+"ltm/monitor/external" = ["user-defined/name", "user-defined/value"]
+"ltm/monitor/snmp-dca" = ["user-defined/name", "user-defined/value"]
+"ltm/monitor/snmp-dca-base" = ["user-defined/name", "user-defined/value"]
