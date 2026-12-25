@@ -149,6 +149,31 @@ one transition of an existing iApps LX workload. The recognized actions are
 The sync and async device methods both make drafts without I/O. Their
 transactions use the usual load, preview, qualification and recovery methods.
 
+## Deploy an AS3 tenant or an application of FAST
+
+`device.as3_workload` plans one tenant of an AS3 declaration as a transaction. The
+declaration is JSON text. AS3 owns the full partition of the tenant, and deletes each
+object that is there and not in the declaration. Call `compare` before the preview:
+only a comparison on the device shows what AS3 changes.
+
+```python
+# Make a transaction for the tenant. This step does not use the device.
+change = device.as3_workload(declaration, "Shop", owner="example-shop")
+
+# Compare the tenant with the device, and show each object that AS3 makes, changes or deletes.
+change.compare()
+for review in change.tenant_reviews:
+    print(*review.changes, sep="\n")
+```
+
+`AsyncDevice` has the same calls.
+For FAST, `device.fast_render` renders a template, and `device.fast_workload` plans the
+application. AS3 deploys it with the other applications of the tenant. The
+[example](../../../examples/adaptor/as3_tenant.py) has all the steps. The
+[guide](../../../../../docs/guides/managed-appliance.md) has the rules for secrets, a
+lost reply and an undo. A deployment needs a lab record for the exact versions of
+AS3 and of BIG-IP.
+
 ## Read device statistics
 
 Call `device.statistics(view, kind)` or await the same method on an async
