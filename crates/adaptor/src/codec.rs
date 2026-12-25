@@ -367,8 +367,14 @@ pub(crate) fn bare_names(input: &mut Input, folder: &str) {
             names.into_iter().flatten().for_each(bare);
         }
     }
-    for part in &mut input.parts {
-        bare_names(part, folder);
+    // An entry of a list can have the name of another object.
+    let key = known.and_then(|known| known.get(known.key.as_deref()?));
+    if key.is_some_and(|field| in_no_folder(field.form.targets())) {
+        input.name.iter_mut().for_each(bare);
+    }
+    let blocks = input.blocks.values_mut().flatten();
+    for inner in input.parts.iter_mut().chain(blocks) {
+        bare_names(inner, folder);
     }
 }
 
