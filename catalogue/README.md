@@ -29,6 +29,7 @@ change which routes are available and the shapes of the fields.
 - `ltm-adaptor.toml` adds reviewed facts of the adaptor to the LTM pack.
 - `lists.toml` names the fields that hold a list of words, such as the content
   types that a profile compresses.
+- `monitor-variables.toml` describes the variables that a monitor gives to its program.
 - `times.toml` names the fields that hold a point in time.
 - `accounts.toml` names the fields that say which account did something.
 - `policy-rules.toml` gives forms to the conditions and the actions of a rule of

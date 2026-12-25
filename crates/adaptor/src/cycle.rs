@@ -30,8 +30,8 @@ use std::sync::OnceLock;
 use bigip_call::{Class, Problem};
 use bigip_conf_tree::objects::quote;
 use bigip_object::{
-    Activation, Applier, FieldState, Form, Kind, ObjectRef, Observation, Presence, Unapplied,
-    Value, catalogue::Part,
+    Activation, Applier, Field, FieldState, Form, Kind, ObjectRef, Observation, Presence,
+    Unapplied, Value, catalogue::Part,
 };
 use bigip_planner::Activation as Mode;
 use serde_json::{Value as Json, json};
@@ -249,10 +249,10 @@ pub fn reach(kind: &Kind) -> Vec<Kind> {
         }
         let member = Kind::new(member);
         let links = schema.get(&member).is_some_and(|known| {
-            known.fields.iter().any(|field| match &field.form {
-                Form::Link(to) | Form::Links(to) => to.iter().any(|t| cycle.covers(t)),
-                _ => false,
-            })
+            known
+                .fields
+                .iter()
+                .any(|field| linked_kinds(field).iter().any(|t| cycle.covers(t)))
         });
         if links && !kinds.contains(&member) {
             kinds.push(member);
@@ -298,27 +298,53 @@ fn users_of(baselines: &BTreeMap<ObjectRef, Observation>, target: &ObjectRef) ->
     let Some(name) = target.name.as_deref() else {
         return vec![];
     };
-    let schema = crate::schema();
     let mut users = Vec::new();
     for observation in baselines.values() {
         if observation.presence != Presence::Present {
             continue;
         }
-        let Some(known) = schema.get(&observation.key.kind) else {
-            continue;
-        };
-        let links = observation.fields.iter().any(|(field, state)| {
-            let Some(Form::Link(kinds) | Form::Links(kinds)) = known.get(field).map(|f| &f.form)
-            else {
-                return false;
-            };
-            kinds.contains(&target.kind) && names(state).any(|n| n == name)
-        });
-        if links {
+        let links = links_of(observation);
+        if links
+            .iter()
+            .any(|(kinds, linked)| *linked == name && kinds.iter().any(|kind| target.kind.is(kind)))
+        {
             users.push(observation.key.clone());
         }
     }
     users
+}
+
+/// The kinds that a field can name, also as the key of its nested blocks.
+fn linked_kinds(field: &'static Field) -> &'static [Kind] {
+    let known = crate::schema();
+    match &field.form {
+        Form::Link(kinds) | Form::Links(kinds) => kinds,
+        Form::Blocks(inner) => known
+            .get(inner)
+            .and_then(|block| block.get(block.key.as_deref()?))
+            .map_or(&[], |key| match &key.form {
+                Form::Link(kinds) => kinds,
+                _ => &[],
+            }),
+        _ => &[],
+    }
+}
+
+/// The names that an observation and its nested blocks link to, each with the
+/// kinds that it can have. A baseline of an earlier version has a list of names
+/// where the catalogue now has blocks.
+fn links_of(observation: &Observation) -> Vec<(&'static [Kind], &str)> {
+    let mut found = vec![];
+    if let Some(known) = crate::schema().get(&observation.key.kind) {
+        for (field, state) in &observation.fields {
+            let kinds = known.get(field).map_or(&[][..], linked_kinds);
+            if !kinds.is_empty() {
+                found.extend(names(state).map(|name| (kinds, name)));
+            }
+        }
+    }
+    found.extend(observation.blocks.values().flatten().flat_map(links_of));
+    found
 }
 
 fn names(state: &FieldState) -> impl Iterator<Item = &str> {
@@ -702,7 +728,6 @@ impl AccessCopy {
         let partition = crate::lock::partition(owner);
         let mut renames = crate::copy::access::Renames::new();
         let mut next = vec![owner.clone()];
-        let schema = crate::schema();
         while let Some(key) = next.pop() {
             let Some(name) = key.name.as_deref() else {
                 continue;
@@ -711,28 +736,20 @@ impl AccessCopy {
                 continue;
             }
             renames.insert(name.to_owned(), slash_copy(name, digest));
-            let (Some(observation), Some(known)) = (baselines.get(&key), schema.get(&key.kind))
-            else {
+            let Some(observation) = baselines.get(&key) else {
                 continue;
             };
-            for (field, state) in &observation.fields {
-                let Some(Form::Link(kinds) | Form::Links(kinds)) =
-                    known.get(field).map(|f| &f.form)
-                else {
-                    continue;
-                };
-                for linked in names(state) {
-                    next.extend(
-                        baselines
-                            .keys()
-                            .filter(|k| {
-                                k.name.as_deref() == Some(linked)
-                                    && kinds.contains(&k.kind)
-                                    && cycle.covers(&k.kind)
-                            })
-                            .cloned(),
-                    );
-                }
+            for (kinds, linked) in links_of(observation) {
+                next.extend(
+                    baselines
+                        .keys()
+                        .filter(|k| {
+                            k.name.as_deref() == Some(linked)
+                                && kinds.iter().any(|kind| k.kind.is(kind))
+                                && cycle.covers(&k.kind)
+                        })
+                        .cloned(),
+                );
             }
         }
         let copy = ObjectRef::new(
