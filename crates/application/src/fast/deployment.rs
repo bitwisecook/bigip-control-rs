@@ -376,7 +376,7 @@ fn find_checked(value: &Value, path: &str, found: &mut Vec<Checked>) {
             marker: STANDARD.encode(format!("bigip-control values {:06}", found.len())),
         }),
         Value::Object(block) => block.iter().for_each(|(name, value)| {
-            find_checked(value, &format!("{path}/{}", escaped(name)), found)
+            find_checked(value, &format!("{path}/{}", escaped(name)), found);
         }),
         Value::Array(items) => items
             .iter()
