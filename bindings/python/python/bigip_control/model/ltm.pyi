@@ -1267,6 +1267,9 @@ class ClassificationSignatureDefinitionLinks(ObjectLinks):
     """The state of each link of a ``ltm/classification/signature-definition``."""
 
     @property
+    def last_update_user(self) -> Link[_auth.User]:
+        """last-update-user. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
@@ -1295,8 +1298,8 @@ class ClassificationSignatureDefinition(Object):
     def last_update_datetime(self) -> str | None:
         """last-update-datetime."""
     @property
-    def last_update_user(self) -> str | None:
-        """last-update-user."""
+    def last_update_user(self) -> _auth.User | None:
+        """last-update-user. The device sets it."""
     @property
     def message(self) -> str | None:
         """message."""
@@ -1572,8 +1575,14 @@ class ClassificationUrldbFileLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[_sys.FileSslCert]:
         """ca-file."""
@@ -1597,17 +1606,17 @@ class ClassificationUrldbFile(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -1627,8 +1636,8 @@ class ClassificationUrldbFile(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> _sys.FileSslCert | None:
         """ca-file."""
@@ -9196,8 +9205,8 @@ class Policy(Object):
     def hints(self) -> str | None:
         """hints. Default: ``0``."""
     @property
-    def last_modified(self) -> str | None:
-        """last-modified."""
+    def last_modified(self) -> datetime | None:
+        """last-modified. Unit: seconds since 1970. The device sets it."""
     @property
     def legacy(self) -> bool | None:
         """legacy."""
@@ -9256,7 +9265,7 @@ class PolicyStrategy(Object):
     def strategy(self) -> PolicyStrategyStrategy | None:
         """strategy. Default: ``first-match``."""
     @property
-    def operands(self) -> str | None:
+    def operands(self) -> Mapping[str, PolicyStrategyOperand]:
         """operands."""
 
 class PolicyStrategyOperandLinks(ObjectLinks):
@@ -10940,10 +10949,10 @@ class ProfileAnalytics(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def alerts(self) -> str | None:
+    def alerts(self) -> Mapping[str, ProfileAnalyticsAlert]:
         """alerts."""
     @property
-    def traffic_capture(self) -> str | None:
+    def traffic_capture(self) -> Mapping[str, ProfileAnalyticsTrafficCapture]:
         """traffic-capture."""
     @property
     def countries_for_stat_collection(self) -> tuple[str, ...] | None:
@@ -16694,7 +16703,7 @@ class ProfileRewrite(Object):
     def split_tunneling(self) -> bool | None:
         """split-tunneling. Default: ``false``."""
     @property
-    def uri_rules(self) -> str | None:
+    def uri_rules(self) -> Mapping[str, ProfileRewriteUriRule]:
         """uri-rules."""
 
 class ProfileRewriteUriRuleType(Word):
@@ -20639,8 +20648,14 @@ class TacdbCustomdbFileLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> Link[_sys.FileSslCert]:
         """ca-file."""
@@ -20664,17 +20679,17 @@ class TacdbCustomdbFile(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -20694,8 +20709,8 @@ class TacdbCustomdbFile(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
     @property
     def ca_file(self) -> _sys.FileSslCert | None:
         """ca-file."""
@@ -20739,8 +20754,14 @@ class TacdbLicenseddbFileLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class TacdbLicenseddbFile(Object):
     """ltm/tacdb/licenseddb-file.
@@ -20761,17 +20782,17 @@ class TacdbLicenseddbFile(Object):
     def checksum(self) -> str | None:
         """checksum."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -20791,8 +20812,8 @@ class TacdbLicenseddbFile(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
 
 class TacdbQuery(Object):
     """ltm/tacdb/query.

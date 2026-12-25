@@ -83,14 +83,25 @@ public final class AntiFraudEngineUpdate extends TypedObject
     }
 
     /**
-     * install-user.
+     * install-user. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> installUser() {
-        return readText("install-user");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> installUser() {
+        return installUserLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #installUser}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> installUserLink() {
+        return readLink("install-user", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /**

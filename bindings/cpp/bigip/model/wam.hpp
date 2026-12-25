@@ -371,7 +371,9 @@ class Policy : public ::bigip::model::Typed<Policy> {
     /** state. */
     ::std::optional<::std::string> state() const { return text_("state"); }
     /** nodes. */
-    ::std::optional<::std::string> nodes() const { return text_("nodes"); }
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodes> nodes() const {
+        return parts_<::bigip::model::wam::PolicyNodes>("nodes", "wam/policy/nodes");
+    }
 };
 
 /** The words of `arg-direction` of `wam/policy/nodes`. A field gives them as a bigip::model::Word. */
@@ -821,17 +823,25 @@ class PolicyNodes : public ::bigip::model::Typed<PolicyNodes> {
     PolicyNodes(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PolicyNodes>(::std::move(view), observation) {}
     /** invalidations. */
-    ::std::optional<::std::string> invalidations() const { return text_("invalidations"); }
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesInvalidations> invalidations() const {
+        return parts_<::bigip::model::wam::PolicyNodesInvalidations>("invalidations", "wam/policy/nodes/invalidations");
+    }
     /** matching. */
-    ::std::optional<::std::string> matching() const { return text_("matching"); }
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesMatching> matching() const {
+        return parts_<::bigip::model::wam::PolicyNodesMatching>("matching", "wam/policy/nodes/matching");
+    }
     /** proxy. */
     ::std::optional<::std::string> proxy() const { return text_("proxy"); }
     /** proxy-override. */
     ::std::optional<::std::string> proxy_override() const { return text_("proxy-override"); }
     /** substitutions. */
-    ::std::optional<::std::string> substitutions() const { return text_("substitutions"); }
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesSubstitutions> substitutions() const {
+        return parts_<::bigip::model::wam::PolicyNodesSubstitutions>("substitutions", "wam/policy/nodes/substitutions");
+    }
     /** variation. */
-    ::std::optional<::std::string> variation() const { return text_("variation"); }
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesVariation> variation() const {
+        return parts_<::bigip::model::wam::PolicyNodesVariation>("variation", "wam/policy/nodes/variation");
+    }
     /** always-proxy. */
     ::std::optional<bool> always_proxy() const { return flag_("always-proxy"); }
     /** app-service. */
@@ -1152,7 +1162,10 @@ class PolicyNodesInvalidations : public ::bigip::model::Typed<PolicyNodesInvalid
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** cache-content. */
-    ::std::optional<::std::string> cache_content() const { return text_("cache-content"); }
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesInvalidationsCacheContent> cache_content() const {
+        return parts_<::bigip::model::wam::PolicyNodesInvalidationsCacheContent>(
+            "cache-content", "wam/policy/nodes/invalidations/cache-content");
+    }
     /** request. */
     ::std::optional<::std::string> request() const { return text_("request"); }
 };

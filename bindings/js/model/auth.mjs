@@ -156,7 +156,7 @@ export const {
   ]],
   ["RemoteRole", "auth/remote-role", "read", [
     ["description", "description", "text"],
-    ["roleInfo", "role-info", "structure"],
+    ["roleInfo", "role-info", "parts", { to: ["auth/remote-role/role-info"], fixed: true }],
   ]],
   ["RemoteRoleRoleInfo", "auth/remote-role/role-info", "read", [
     ["attribute", "attribute", "text"],

@@ -2638,11 +2638,21 @@ impl<'v> ClassificationSignatureDefinition<'v> {
         self.0.text("last-update-datetime")
     }
 
-    /// last-update-user.
+    /// last-update-user. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_update_user(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn last_update_user(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("last-update-user")
+    }
+
+    /// The full path of the target of [`last_update_user`](Self::last_update_user), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn last_update_user_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-update-user")
     }
 
@@ -3211,19 +3221,29 @@ impl<'v> ClassificationUrldbFile<'v> {
         self.0.text("checksum")
     }
 
-    /// create-time.
+    /// create-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-time")
+    pub fn create_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("create-time")
     }
 
-    /// created-by.
+    /// created-by. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn created_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn created_by(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("created-by")
+    }
+
+    /// The full path of the target of [`created_by`](Self::created_by), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn created_by_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("created-by")
     }
 
@@ -3235,12 +3255,12 @@ impl<'v> ClassificationUrldbFile<'v> {
         self.0.text("is-dynamic")
     }
 
-    /// last-update-time.
+    /// last-update-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_update_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-update-time")
+    pub fn last_update_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-update-time")
     }
 
     /// mode. Default: `0`.
@@ -3301,11 +3321,21 @@ impl<'v> ClassificationUrldbFile<'v> {
         self.0.text("system-path")
     }
 
-    /// updated-by.
+    /// updated-by. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn updated_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn updated_by(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("updated-by")
+    }
+
+    /// The full path of the target of [`updated_by`](Self::updated_by), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn updated_by_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("updated-by")
     }
 
@@ -19719,12 +19749,12 @@ impl<'v> Policy<'v> {
         self.0.text("hints")
     }
 
-    /// last-modified.
+    /// last-modified. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_modified(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-modified")
+    pub fn last_modified(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-modified")
     }
 
     /// legacy.
@@ -19863,11 +19893,9 @@ impl<'v> PolicyStrategy<'v> {
     }
 
     /// operands.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn operands(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("operands")
+    #[must_use]
+    pub fn operands(&self) -> BTreeMap<&'v str, PolicyStrategyOperand<'v>> {
+        self.0.parts()
     }
 }
 
@@ -23962,19 +23990,15 @@ impl<'v> ProfileAnalytics<'v> {
     }
 
     /// alerts.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn alerts(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("alerts")
+    #[must_use]
+    pub fn alerts(&self) -> BTreeMap<&'v str, ProfileAnalyticsAlert<'v>> {
+        self.0.parts()
     }
 
     /// traffic-capture.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn traffic_capture(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("traffic-capture")
+    #[must_use]
+    pub fn traffic_capture(&self) -> BTreeMap<&'v str, ProfileAnalyticsTrafficCapture<'v>> {
+        self.0.parts()
     }
 
     /// countries-for-stat-collection.
@@ -36502,11 +36526,9 @@ impl<'v> ProfileRewrite<'v> {
     }
 
     /// uri-rules.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn uri_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("uri-rules")
+    #[must_use]
+    pub fn uri_rules(&self) -> BTreeMap<&'v str, ProfileRewriteUriRule<'v>> {
+        self.0.parts()
     }
 }
 
@@ -45401,19 +45423,29 @@ impl<'v> TacdbCustomdbFile<'v> {
         self.0.text("checksum")
     }
 
-    /// create-time.
+    /// create-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-time")
+    pub fn create_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("create-time")
     }
 
-    /// created-by.
+    /// created-by. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn created_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn created_by(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("created-by")
+    }
+
+    /// The full path of the target of [`created_by`](Self::created_by), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn created_by_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("created-by")
     }
 
@@ -45425,12 +45457,12 @@ impl<'v> TacdbCustomdbFile<'v> {
         self.0.text("is-dynamic")
     }
 
-    /// last-update-time.
+    /// last-update-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_update_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-update-time")
+    pub fn last_update_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-update-time")
     }
 
     /// mode. Default: `0`.
@@ -45491,11 +45523,21 @@ impl<'v> TacdbCustomdbFile<'v> {
         self.0.text("system-path")
     }
 
-    /// updated-by.
+    /// updated-by. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn updated_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn updated_by(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("updated-by")
+    }
+
+    /// The full path of the target of [`updated_by`](Self::updated_by), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn updated_by_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("updated-by")
     }
 
@@ -45619,19 +45661,29 @@ impl<'v> TacdbLicenseddbFile<'v> {
         self.0.text("checksum")
     }
 
-    /// create-time.
+    /// create-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn create_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("create-time")
+    pub fn create_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("create-time")
     }
 
-    /// created-by.
+    /// created-by. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn created_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn created_by(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("created-by")
+    }
+
+    /// The full path of the target of [`created_by`](Self::created_by), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn created_by_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("created-by")
     }
 
@@ -45643,12 +45695,12 @@ impl<'v> TacdbLicenseddbFile<'v> {
         self.0.text("is-dynamic")
     }
 
-    /// last-update-time.
+    /// last-update-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn last_update_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-update-time")
+    pub fn last_update_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-update-time")
     }
 
     /// mode. Default: `0`.
@@ -45709,11 +45761,21 @@ impl<'v> TacdbLicenseddbFile<'v> {
         self.0.text("system-path")
     }
 
-    /// updated-by.
+    /// updated-by. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn updated_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn updated_by(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("updated-by")
+    }
+
+    /// The full path of the target of [`updated_by`](Self::updated_by), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn updated_by_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("updated-by")
     }
 }

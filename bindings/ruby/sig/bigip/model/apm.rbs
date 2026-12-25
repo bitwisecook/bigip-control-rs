@@ -589,14 +589,14 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -619,8 +619,8 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -633,7 +633,9 @@ module BigIP
       # The state of each link of a <tt>apm/aaa/kerberos-keytab-file</tt>.
       class AaaKerberosKeytabFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -800,7 +802,7 @@ module BigIP
         def transport_security_mode: () -> (:cert | :open | :simple | String)?
 
         # accessgates.
-        def accessgates: () -> String?
+        def accessgates: () -> Hash[String, ::BigIP::Model::Apm::AaaOamAccessgate]
       end
 
       # The state of each link of a <tt>apm/aaa/oam</tt>.
@@ -1170,14 +1172,14 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -1200,14 +1202,16 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>apm/aaa/ping-access-properties-file</tt>.
       class AaaPingAccessPropertiesFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # apm/aaa/radius.
@@ -1628,7 +1632,7 @@ module BigIP
         def source_ip: () -> ::BigIP::Address?
 
         # config-files.
-        def config_files: () -> String?
+        def config_files: () -> Hash[String, ::BigIP::Model::Apm::AaaSecuridConfigFile]
       end
 
       # The state of each link of a <tt>apm/aaa/securid</tt>.
@@ -2283,17 +2287,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # device-group.
         def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -2316,8 +2320,8 @@ module BigIP
         # system-package. Default: <tt>false</tt>.
         def system_package: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # version.
         def version: () -> String?
@@ -2329,8 +2333,10 @@ module BigIP
       # The state of each link of a <tt>apm/epsec/epsec-package</tt>.
       class EpsecEpsecPackageLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # apm/epsec/software-status.
@@ -4560,7 +4566,7 @@ module BigIP
         def `type`: () -> (:antivirus | :firewall | :patch_management | :antispyware | :peer_to_peer | :hard_disk_encryption | :health_agent | String)?
 
         # items.
-        def items: () -> String?
+        def items: () -> Hash[String, ::BigIP::Model::Apm::PolicyAgentEndpointCheckSoftwareItem]
       end
 
       # The state of each link of a <tt>apm/policy/agent/endpoint-check-software</tt>.
@@ -6151,14 +6157,14 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -6178,11 +6184,11 @@ module BigIP
         # type. Default: <tt>logon</tt>.
         def `type`: () -> (:logon | :aaa_f5_mfa_device_registration | :aaa_f5_mfa_user_verification | :decision_box | :message_box | :oauth_authz | :oauth_authz_client_app | :oauth_authz_scope | :okta_mfa | :resource_app_tunnel | :resource_network_access | :resource_portal_access | :resource_remote_desktop | :resource_saml | :resource_webssh | :resource_webtop_link | :resource_webtop_section | :secure_access_client | :webtop | String)?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
 
         # templates.
-        def templates: () -> String?
+        def templates: () -> Hash[String, ::BigIP::Model::Apm::PolicyCustomizationGroupTemplate]
 
         # source.
         def source: () -> (::BigIP::Model::Apm::PolicyCustomizationSource)?
@@ -6191,7 +6197,9 @@ module BigIP
       # The state of each link of a <tt>apm/policy/customization-group</tt>.
       class PolicyCustomizationGroupLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def source: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyCustomizationSource]
       end
 
@@ -6307,17 +6315,17 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
         # extension.
         def extension: () -> String?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -6340,14 +6348,16 @@ module BigIP
         # system-path.
         def system_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>apm/policy/image-file</tt>.
       class PolicyImageFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # apm/policy/policy-item.
@@ -6517,14 +6527,14 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # local-path.
         def local_path: () -> String?
@@ -6541,14 +6551,16 @@ module BigIP
         # size.
         def size: () -> Integer?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>apm/policy/psync-data-file</tt>.
       class PolicyPsyncDataFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # apm/policy/psync-dynamic-resource.
@@ -6819,7 +6831,7 @@ module BigIP
         def user_identity_method: () -> (:http | :ip_address | :credentials | :oauth_token | String)?
 
         # domain-groups.
-        def domain_groups: () -> String?
+        def domain_groups: () -> Hash[String, ::BigIP::Model::Apm::ProfileAccessDomainGroup]
 
         # log-settings.
         def log_settings: () -> ::BigIP::Model::Links[::BigIP::Model::Apm::LogSetting]
@@ -7038,11 +7050,6 @@ module BigIP
         # Gives <tt>user-identity-method</tt> its default.
         def clear_user_identity_method: () -> self
 
-        # domain-groups.
-        def domain_groups=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>domain-groups</tt> its default.
-        def clear_domain_groups: () -> self
-
         # log-settings.
         def log_settings=: ((Array[::BigIP::Model::Apm::LogSetting | ::BigIP::Key | String] | ::BigIP::Model::later) value) -> void
         # Gives <tt>log-settings</tt> its default.
@@ -7158,7 +7165,7 @@ module BigIP
         def tunnel_name: () -> (::BigIP::Model::Net::TunnelsTunnel)?
 
         # client-policy.
-        def client_policy: () -> String?
+        def client_policy: () -> Hash[String, ::BigIP::Model::Apm::ProfileConnectivityClientPolicy]
 
         # allow-tls-fallback.
         def allow_tls_fallback: () -> bool?
@@ -7994,7 +8001,7 @@ module BigIP
         def `type`: () -> (:app_tunnel | :last | :network_access | :remote_desktop | :web_application | :saml | :webssh | String)?
 
         # apps.
-        def apps: () -> String?
+        def apps: () -> Hash[String, ::BigIP::Model::Apm::ResourceAppTunnelApp]
       end
 
       # The state of each link of a <tt>apm/resource/app-tunnel</tt>.
@@ -8131,7 +8138,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # entries.
-        def entries: () -> String?
+        def entries: () -> Hash[String, ::BigIP::Model::Apm::ResourceClientTrafficClassifierEntry]
       end
 
       # The state of each link of a <tt>apm/resource/client-traffic-classifier</tt>.
@@ -8480,7 +8487,7 @@ module BigIP
         def wins_secondary: () -> ::BigIP::Address?
 
         # optimized-app.
-        def optimized_app: () -> String?
+        def optimized_app: () -> Hash[String, ::BigIP::Model::Apm::ResourceNetworkAccessOptimizedApp]
 
         # address-space-exclude.
         def address_space_exclude: () -> Hash[String, ::BigIP::Model::Apm::ResourceNetworkAccessAddressSpaceExclude]
@@ -8637,7 +8644,7 @@ module BigIP
         def scheme_patching?: () -> bool
 
         # items.
-        def items: () -> String?
+        def items: () -> Hash[String, ::BigIP::Model::Apm::ResourcePortalAccessItem]
 
         # ephemeral-auth. Default: <tt>false</tt>.
         def ephemeral_auth: () -> bool?
@@ -9177,7 +9184,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # files.
-        def files: () -> String?
+        def files: () -> Hash[String, ::BigIP::Model::Apm::ResourceSandboxFile]
       end
 
       # The state of each link of a <tt>apm/resource/sandbox</tt>.
@@ -9752,7 +9759,7 @@ module BigIP
         def passthrough_mode?: () -> bool
 
         # forms.
-        def forms: () -> String?
+        def forms: () -> Hash[String, ::BigIP::Model::Apm::SsoFormBasedv2Form]
       end
 
       # The state of each link of a <tt>apm/sso/form-basedv2</tt>.

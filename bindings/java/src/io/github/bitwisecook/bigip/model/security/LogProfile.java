@@ -190,45 +190,45 @@ public final class LogProfile extends TypedObject implements Named<LogProfile> {
     /**
      * application.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> application() {
-        return readText("application");
+    public Map<String, LogProfileApplication> application() {
+        return readParts("application", LogProfileApplication.class);
     }
 
     /**
      * network.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> network() {
-        return readText("network");
+    public Map<String, LogProfileNetwork> network() {
+        return readParts("network", LogProfileNetwork.class);
     }
 
     /**
      * protocol-dns.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolDns() {
-        return readText("protocol-dns");
+    public Map<String, LogProfileProtocolDns> protocolDns() {
+        return readParts("protocol-dns", LogProfileProtocolDns.class);
     }
 
     /**
      * protocol-sip.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolSip() {
-        return readText("protocol-sip");
+    public Map<String, LogProfileProtocolSip> protocolSip() {
+        return readParts("protocol-sip", LogProfileProtocolSip.class);
     }
 
     /**

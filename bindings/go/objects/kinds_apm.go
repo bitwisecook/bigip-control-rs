@@ -6,6 +6,8 @@
 package objects
 
 import (
+	"time"
+
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
@@ -1059,15 +1061,22 @@ func (o APMAAAKerberosKeytabFile) CachePath() (string, error) { return text(o.no
 // Checksum returns checksum. checksum.
 func (o APMAAAKerberosKeytabFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMAAAKerberosKeytabFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMAAAKerberosKeytabFile) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
+}
 
-// CreatedBy returns created-by. created-by.
-func (o APMAAAKerberosKeytabFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [APMAAAKerberosKeytabFile.CreatedBy] with its state.
+func (o APMAAAKerberosKeytabFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMAAAKerberosKeytabFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMAAAKerberosKeytabFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
+
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMAAAKerberosKeytabFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
@@ -1098,8 +1107,13 @@ func (o APMAAAKerberosKeytabFile) SourcePath() (string, error) { return text(o.n
 // SystemPath returns system-path. system-path.
 func (o APMAAAKerberosKeytabFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMAAAKerberosKeytabFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [APMAAAKerberosKeytabFile.UpdatedBy] with its state.
+func (o APMAAAKerberosKeytabFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMAAAKerberosKeytabFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // CAFileLink returns the link of [APMAAAKerberosKeytabFile.CAFile] with its state.
 func (o APMAAAKerberosKeytabFile) CAFileLink() Link[SysFileSSLCert] {
@@ -1368,8 +1382,10 @@ func (o APMAAAOAM) TransportSecurityMode() (APMAAAOAMTransportSecurityMode, erro
 	return word[APMAAAOAMTransportSecurityMode](o.node, "transport-security-mode")
 }
 
-// Accessgates returns accessgates. accessgates.
-func (o APMAAAOAM) Accessgates() (string, error) { return text(o.node, "accessgates") }
+// Accessgates returns the parts accessgates. accessgates.
+func (o APMAAAOAM) Accessgates() (Parts[APMAAAOAMAccessgate], error) {
+	return partsOf[APMAAAOAMAccessgate](o.node, "accessgates")
+}
 
 // APMAAAOAMAccessgate is an object of the kind apm/aaa/oam/accessgates.
 //
@@ -2081,19 +2097,22 @@ func (o APMAAAPingAccessPropertiesFile) CachePath() (string, error) {
 // Checksum returns checksum. checksum.
 func (o APMAAAPingAccessPropertiesFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMAAAPingAccessPropertiesFile) CreateTime() (string, error) {
-	return text(o.node, "create-time")
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMAAAPingAccessPropertiesFile) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
 }
 
-// CreatedBy returns created-by. created-by.
-func (o APMAAAPingAccessPropertiesFile) CreatedBy() (string, error) {
-	return text(o.node, "created-by")
+// CreatedByLink returns the link of [APMAAAPingAccessPropertiesFile.CreatedBy] with its state.
+func (o APMAAAPingAccessPropertiesFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
 }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMAAAPingAccessPropertiesFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMAAAPingAccessPropertiesFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
+
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMAAAPingAccessPropertiesFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
@@ -2130,10 +2149,13 @@ func (o APMAAAPingAccessPropertiesFile) SystemPath() (string, error) {
 	return text(o.node, "system-path")
 }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMAAAPingAccessPropertiesFile) UpdatedBy() (string, error) {
-	return text(o.node, "updated-by")
+// UpdatedByLink returns the link of [APMAAAPingAccessPropertiesFile.UpdatedBy] with its state.
+func (o APMAAAPingAccessPropertiesFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
 }
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMAAAPingAccessPropertiesFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // APMAAARadiusMode is a word of the method Mode of [APMAAARadius]. A device of a later version
 // can give another word.
@@ -2964,8 +2986,10 @@ func (o APMAAASecurid) TmPartition() (AuthPartition, error) { return o.TmPartiti
 // SourceIP returns source-ip. source-ip.
 func (o APMAAASecurid) SourceIP() (model.Address, error) { return address(o.node, "source-ip") }
 
-// ConfigFiles returns config-files. config-files.
-func (o APMAAASecurid) ConfigFiles() (string, error) { return text(o.node, "config-files") }
+// ConfigFiles returns the parts config-files. config-files.
+func (o APMAAASecurid) ConfigFiles() (Parts[APMAAASecuridConfigFile], error) {
+	return partsOf[APMAAASecuridConfigFile](o.node, "config-files")
+}
 
 // APMAAASecuridConfigFile is an object of the kind apm/aaa/securid/config-files.
 //
@@ -4196,11 +4220,16 @@ func (o APMEpsecEpsecPackage) CachePath() (string, error) { return text(o.node, 
 // Checksum returns checksum. checksum.
 func (o APMEpsecEpsecPackage) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMEpsecEpsecPackage) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMEpsecEpsecPackage) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o APMEpsecEpsecPackage) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [APMEpsecEpsecPackage.CreatedBy] with its state.
+func (o APMEpsecEpsecPackage) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMEpsecEpsecPackage) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // DeviceGroupLink returns the link of [APMEpsecEpsecPackage.DeviceGroup] with its state.
 func (o APMEpsecEpsecPackage) DeviceGroupLink() Link[CmDeviceGroup] {
@@ -4210,9 +4239,9 @@ func (o APMEpsecEpsecPackage) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o APMEpsecEpsecPackage) DeviceGroup() (CmDeviceGroup, error) { return o.DeviceGroupLink().Get() }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMEpsecEpsecPackage) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMEpsecEpsecPackage) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
@@ -4241,8 +4270,13 @@ func (o APMEpsecEpsecPackage) Size() (int64, error) { return integer(o.node, "si
 // SystemPackage returns system-package. system-package. Default: false.
 func (o APMEpsecEpsecPackage) SystemPackage() (string, error) { return text(o.node, "system-package") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMEpsecEpsecPackage) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [APMEpsecEpsecPackage.UpdatedBy] with its state.
+func (o APMEpsecEpsecPackage) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMEpsecEpsecPackage) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // Version returns version. version.
 func (o APMEpsecEpsecPackage) Version() (string, error) { return text(o.node, "version") }
@@ -8767,8 +8801,10 @@ func (o APMPolicyAgentEndpointCheckSoftware) Type() (APMPolicyAgentEndpointCheck
 	return word[APMPolicyAgentEndpointCheckSoftwareType](o.node, "type")
 }
 
-// Items returns items. items.
-func (o APMPolicyAgentEndpointCheckSoftware) Items() (string, error) { return text(o.node, "items") }
+// Items returns the parts items. items.
+func (o APMPolicyAgentEndpointCheckSoftware) Items() (Parts[APMPolicyAgentEndpointCheckSoftwareItem], error) {
+	return partsOf[APMPolicyAgentEndpointCheckSoftwareItem](o.node, "items")
+}
 
 // APMPolicyAgentEndpointCheckSoftwareItem is an object of the kind apm/policy/agent/endpoint-check-software/items.
 //
@@ -11891,15 +11927,22 @@ func (o APMPolicyCustomizationGroup) CachePath() (string, error) { return text(o
 // Checksum returns checksum. checksum.
 func (o APMPolicyCustomizationGroup) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMPolicyCustomizationGroup) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyCustomizationGroup) CreateTime() (time.Time, error) {
+	return moment(o.node, "create-time")
+}
 
-// CreatedBy returns created-by. created-by.
-func (o APMPolicyCustomizationGroup) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [APMPolicyCustomizationGroup.CreatedBy] with its state.
+func (o APMPolicyCustomizationGroup) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMPolicyCustomizationGroup) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMPolicyCustomizationGroup) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
+
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyCustomizationGroup) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
@@ -11929,11 +11972,18 @@ func (o APMPolicyCustomizationGroup) Type() (APMPolicyCustomizationGroupType, er
 	return word[APMPolicyCustomizationGroupType](o.node, "type")
 }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMPolicyCustomizationGroup) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [APMPolicyCustomizationGroup.UpdatedBy] with its state.
+func (o APMPolicyCustomizationGroup) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
 
-// Templates returns templates. templates.
-func (o APMPolicyCustomizationGroup) Templates() (string, error) { return text(o.node, "templates") }
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMPolicyCustomizationGroup) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
+
+// Templates returns the parts templates. templates.
+func (o APMPolicyCustomizationGroup) Templates() (Parts[APMPolicyCustomizationGroupTemplate], error) {
+	return partsOf[APMPolicyCustomizationGroupTemplate](o.node, "templates")
+}
 
 // SourceLink returns the link of [APMPolicyCustomizationGroup.Source] with its state.
 func (o APMPolicyCustomizationGroup) SourceLink() Link[APMPolicyCustomizationSource] {
@@ -12131,17 +12181,24 @@ func (o APMPolicyImageFile) CachePath() (string, error) { return text(o.node, "c
 // Checksum returns checksum. checksum.
 func (o APMPolicyImageFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMPolicyImageFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyImageFile) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o APMPolicyImageFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [APMPolicyImageFile.CreatedBy] with its state.
+func (o APMPolicyImageFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
+
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMPolicyImageFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
 // Extension returns extension. extension.
 func (o APMPolicyImageFile) Extension() (string, error) { return text(o.node, "extension") }
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMPolicyImageFile) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyImageFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
+}
 
 // LocalPath returns local-path. local-path.
 func (o APMPolicyImageFile) LocalPath() (string, error) { return text(o.node, "local-path") }
@@ -12169,8 +12226,13 @@ func (o APMPolicyImageFile) SourcePath() (string, error) { return text(o.node, "
 // SystemPath returns system-path. system-path.
 func (o APMPolicyImageFile) SystemPath() (string, error) { return text(o.node, "system-path") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMPolicyImageFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [APMPolicyImageFile.UpdatedBy] with its state.
+func (o APMPolicyImageFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMPolicyImageFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // APMPolicyPolicyItemItemType is a word of the method ItemType of [APMPolicyPolicyItem]. A device of a later version
 // can give another word.
@@ -12472,15 +12534,20 @@ func (o APMPolicyPsyncDataFile) CachePath() (string, error) { return text(o.node
 // Checksum returns checksum. checksum.
 func (o APMPolicyPsyncDataFile) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// CreateTime returns create-time. create-time.
-func (o APMPolicyPsyncDataFile) CreateTime() (string, error) { return text(o.node, "create-time") }
+// CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyPsyncDataFile) CreateTime() (time.Time, error) { return moment(o.node, "create-time") }
 
-// CreatedBy returns created-by. created-by.
-func (o APMPolicyPsyncDataFile) CreatedBy() (string, error) { return text(o.node, "created-by") }
+// CreatedByLink returns the link of [APMPolicyPsyncDataFile.CreatedBy] with its state.
+func (o APMPolicyPsyncDataFile) CreatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "created-by")
+}
 
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o APMPolicyPsyncDataFile) LastUpdateTime() (string, error) {
-	return text(o.node, "last-update-time")
+// CreatedBy follows the link created-by. created-by. The device sets it.
+func (o APMPolicyPsyncDataFile) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
+
+// LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
+func (o APMPolicyPsyncDataFile) LastUpdateTime() (time.Time, error) {
+	return moment(o.node, "last-update-time")
 }
 
 // LocalPath returns local-path. local-path.
@@ -12505,8 +12572,13 @@ func (o APMPolicyPsyncDataFile) Revision() (int64, error) { return integer(o.nod
 // Size returns size. size.
 func (o APMPolicyPsyncDataFile) Size() (int64, error) { return integer(o.node, "size") }
 
-// UpdatedBy returns updated-by. updated-by.
-func (o APMPolicyPsyncDataFile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+// UpdatedByLink returns the link of [APMPolicyPsyncDataFile.UpdatedBy] with its state.
+func (o APMPolicyPsyncDataFile) UpdatedByLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "updated-by")
+}
+
+// UpdatedBy follows the link updated-by. updated-by. The device sets it.
+func (o APMPolicyPsyncDataFile) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
 // APMPolicyPsyncDynamicResource is an object of the kind apm/policy/psync-dynamic-resource.
 //
@@ -13093,8 +13165,10 @@ func (o APMProfileAccess) UserIdentityMethod() (APMProfileAccessUserIdentityMeth
 	return word[APMProfileAccessUserIdentityMethod](o.node, "user-identity-method")
 }
 
-// DomainGroups returns domain-groups. domain-groups.
-func (o APMProfileAccess) DomainGroups() (string, error) { return text(o.node, "domain-groups") }
+// DomainGroups returns the parts domain-groups. domain-groups.
+func (o APMProfileAccess) DomainGroups() (Parts[APMProfileAccessDomainGroup], error) {
+	return partsOf[APMProfileAccessDomainGroup](o.node, "domain-groups")
+}
 
 // LogSettings follows the links log-settings. log-settings.
 func (o APMProfileAccess) LogSettings() Links[APMLogSetting] {
@@ -13567,18 +13641,6 @@ func (e APMProfileAccessEdit) ClearUserIdentityMethod() APMProfileAccessEdit {
 	return e
 }
 
-// SetDomainGroups sets domain-groups. domain-groups.
-func (e APMProfileAccessEdit) SetDomainGroups(value string) APMProfileAccessEdit {
-	e.set("domain-groups", native.Text(value))
-	return e
-}
-
-// ClearDomainGroups gives domain-groups its default.
-func (e APMProfileAccessEdit) ClearDomainGroups() APMProfileAccessEdit {
-	e.clear("domain-groups")
-	return e
-}
-
 // SetLogSettings sets log-settings. log-settings.
 func (e APMProfileAccessEdit) SetLogSettings(targets ...Named[APMLogSetting]) APMProfileAccessEdit {
 	linksTo(e.edit, "log-settings", targets)
@@ -13852,8 +13914,10 @@ func (o APMProfileConnectivity) TunnelName() (NetTunnelsTunnel, error) {
 	return o.TunnelNameLink().Get()
 }
 
-// ClientPolicy returns client-policy. client-policy.
-func (o APMProfileConnectivity) ClientPolicy() (string, error) { return text(o.node, "client-policy") }
+// ClientPolicy returns the parts client-policy. client-policy.
+func (o APMProfileConnectivity) ClientPolicy() (Parts[APMProfileConnectivityClientPolicy], error) {
+	return partsOf[APMProfileConnectivityClientPolicy](o.node, "client-policy")
+}
 
 // AllowTLSFallback returns allow-tls-fallback. allow-tls-fallback.
 func (o APMProfileConnectivity) AllowTLSFallback() (bool, error) {
@@ -15400,8 +15464,10 @@ func (o APMResourceAppTunnel) Type() (APMResourceAppTunnelType, error) {
 	return word[APMResourceAppTunnelType](o.node, "type")
 }
 
-// Apps returns apps. apps.
-func (o APMResourceAppTunnel) Apps() (string, error) { return text(o.node, "apps") }
+// Apps returns the parts apps. apps.
+func (o APMResourceAppTunnel) Apps() (Parts[APMResourceAppTunnelApp], error) {
+	return partsOf[APMResourceAppTunnelApp](o.node, "apps")
+}
 
 // APMResourceAppTunnelAppLog is a word of the method Log of [APMResourceAppTunnelApp]. A device of a later version
 // can give another word.
@@ -15727,8 +15793,10 @@ func (o APMResourceClientTrafficClassifier) TmPartition() (AuthPartition, error)
 	return o.TmPartitionLink().Get()
 }
 
-// Entries returns entries. entries.
-func (o APMResourceClientTrafficClassifier) Entries() (string, error) { return text(o.node, "entries") }
+// Entries returns the parts entries. entries.
+func (o APMResourceClientTrafficClassifier) Entries() (Parts[APMResourceClientTrafficClassifierEntry], error) {
+	return partsOf[APMResourceClientTrafficClassifierEntry](o.node, "entries")
+}
 
 // APMResourceClientTrafficClassifierEntryInterface is a word of the method Interface of [APMResourceClientTrafficClassifierEntry]. A device of a later version
 // can give another word.
@@ -16402,9 +16470,9 @@ func (o APMResourceNetworkAccess) WinsSecondary() (model.Address, error) {
 	return address(o.node, "wins-secondary")
 }
 
-// OptimizedApp returns optimized-app. optimized-app.
-func (o APMResourceNetworkAccess) OptimizedApp() (string, error) {
-	return text(o.node, "optimized-app")
+// OptimizedApp returns the parts optimized-app. optimized-app.
+func (o APMResourceNetworkAccess) OptimizedApp() (Parts[APMResourceNetworkAccessOptimizedApp], error) {
+	return partsOf[APMResourceNetworkAccessOptimizedApp](o.node, "optimized-app")
 }
 
 // AddressSpaceExclude returns the parts address-space-exclude. address-space-exclude.
@@ -16681,8 +16749,10 @@ func (o APMResourcePortalAccess) SchemePatching() (bool, error) {
 	return flag(o.node, "scheme-patching")
 }
 
-// Items returns items. items.
-func (o APMResourcePortalAccess) Items() (string, error) { return text(o.node, "items") }
+// Items returns the parts items. items.
+func (o APMResourcePortalAccess) Items() (Parts[APMResourcePortalAccessItem], error) {
+	return partsOf[APMResourcePortalAccessItem](o.node, "items")
+}
 
 // EphemeralAuth returns ephemeral-auth. ephemeral-auth. Default: false.
 func (o APMResourcePortalAccess) EphemeralAuth() (bool, error) { return flag(o.node, "ephemeral-auth") }
@@ -17848,8 +17918,10 @@ func (o APMResourceSandbox) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o APMResourceSandbox) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// Files returns files. files.
-func (o APMResourceSandbox) Files() (string, error) { return text(o.node, "files") }
+// Files returns the parts files. files.
+func (o APMResourceSandbox) Files() (Parts[APMResourceSandboxFile], error) {
+	return partsOf[APMResourceSandboxFile](o.node, "files")
+}
 
 // APMResourceSandboxFileFileType is a word of the method FileType of [APMResourceSandboxFile]. A device of a later version
 // can give another word.
@@ -19062,8 +19134,10 @@ func (o APMSSOFormBasedv2) TmPartition() (AuthPartition, error) { return o.TmPar
 // PassthroughMode returns passthrough-mode. passthrough-mode. Default: false.
 func (o APMSSOFormBasedv2) PassthroughMode() (bool, error) { return flag(o.node, "passthrough-mode") }
 
-// Forms returns forms. forms.
-func (o APMSSOFormBasedv2) Forms() (string, error) { return text(o.node, "forms") }
+// Forms returns the parts forms. forms.
+func (o APMSSOFormBasedv2) Forms() (Parts[APMSSOFormBasedv2Form], error) {
+	return partsOf[APMSSOFormBasedv2Form](o.node, "forms")
+}
 
 // APMSSOFormBasedv2FormIDType is a word of the method IDType of [APMSSOFormBasedv2Form]. A device of a later version
 // can give another word.

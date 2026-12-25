@@ -96,8 +96,8 @@ module BigIP
         # install-datetime.
         def install_datetime: () -> String?
 
-        # install-user.
-        def install_user: () -> String?
+        # install-user. The device sets it.
+        def install_user: () -> (::BigIP::Model::Auth::User)?
 
         # message.
         def message: () -> String?
@@ -120,6 +120,7 @@ module BigIP
 
       # The state of each link of a <tt>security/anti-fraud/engine-update</tt>.
       class AntiFraudEngineUpdateLinks < ::BigIP::Model::ObjectLinks
+        def install_user: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
@@ -210,7 +211,7 @@ module BigIP
         def whitelist_custom_alerts: () -> Array[String]?
 
         # users.
-        def users: () -> String?
+        def users: () -> Hash[String, ::BigIP::Model::Security::AntiFraudProfileUser]
 
         # dummy-alert-html-maximum-length.
         def dummy_alert_html_maximum_length: () -> Integer?
@@ -249,18 +250,97 @@ module BigIP
 
       # security/anti-fraud/profile/rules.
       #
-      # Kind <tt>security/anti-fraud/profile/rules</tt>. Access: refer.
+      # Kind <tt>security/anti-fraud/profile/rules</tt>. Access: read.
       class AntiFraudProfileRule < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AntiFraudProfileRuleLinks
+
+        # action. Default: <tt>web-service</tt>.
+        def action: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # duration. Default: <tt>1440</tt>.
+        def duration: () -> Integer?
+
+        # enforce-policy. Default: <tt>time-limited</tt>.
+        def enforce_policy: () -> String?
+
+        # min-score.
+        def min_score: () -> Integer?
+
+        # payload. Default: <tt>username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%</tt>.
+        def payload: () -> String?
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # publisher.
+        def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+
+        # url.
+        def url: () -> String?
+      end
+
+      # The state of each link of a <tt>security/anti-fraud/profile/rules</tt>.
+      class AntiFraudProfileRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # security/anti-fraud/profile/urls.
       #
-      # Kind <tt>security/anti-fraud/profile/urls</tt>. Access: refer.
+      # Kind <tt>security/anti-fraud/profile/urls</tt>. Access: read.
       class AntiFraudProfileUrl < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AntiFraudProfileUrlLinks
+
+        # name.
+        def name_value: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # include-query-string. Default: <tt>disabled</tt>.
+        def include_query_string: () -> (:enabled | :disabled | String)?
+
+        # inject-javascript. Default: <tt>enabled</tt>.
+        def inject_javascript: () -> (:enabled | :disabled | String)?
+
+        # mobilesafe-encryption. Default: <tt>disabled</tt>.
+        def mobilesafe_encryption: () -> (:enabled | :disabled | String)?
+
+        # priority.
+        def priority: () -> Integer?
+
+        # type. Default: <tt>explicit</tt>.
+        def `type`: () -> (:explicit | :wildcard | String)?
+
+        # before-load-function.
+        def before_load_function: () -> String?
+
+        # destination-urls.
+        def destination_urls: () -> Array[String]?
+
+        # fallback-to-base-url.
+        def fallback_to_base_url: () -> bool?
+        def fallback_to_base_url?: () -> bool
+      end
+
+      # The state of each link of a <tt>security/anti-fraud/profile/urls</tt>.
+      class AntiFraudProfileUrlLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # security/anti-fraud/profile/users.
@@ -271,7 +351,7 @@ module BigIP
         ACCESS: String
 
         # modes.
-        def modes: () -> String?
+        def modes: () -> Hash[String, ::BigIP::Model::Security::AntiFraudProfileUserMode]
       end
 
       # security/anti-fraud/profile/users/modes.
@@ -313,8 +393,8 @@ module BigIP
         # install-datetime.
         def install_datetime: () -> String?
 
-        # install-user.
-        def install_user: () -> String?
+        # install-user. The device sets it.
+        def install_user: () -> (::BigIP::Model::Auth::User)?
 
         # message.
         def message: () -> String?
@@ -341,6 +421,7 @@ module BigIP
 
       # The state of each link of a <tt>security/anti-fraud/signatures-update</tt>.
       class AntiFraudSignaturesUpdateLinks < ::BigIP::Model::ObjectLinks
+        def install_user: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
@@ -1428,14 +1509,14 @@ module BigIP
         # cache-path.
         def cache_path: () -> String?
 
-        # create-time.
-        def create_time: () -> String?
+        # create-time. Unit: seconds since 1970. The device sets it.
+        def create_time: () -> Time?
 
-        # created-by.
-        def created_by: () -> String?
+        # created-by. The device sets it.
+        def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # last-update-time.
-        def last_update_time: () -> String?
+        # last-update-time. Unit: seconds since 1970. The device sets it.
+        def last_update_time: () -> Time?
 
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
@@ -1461,14 +1542,16 @@ module BigIP
         # source-path.
         def source_path: () -> String?
 
-        # updated-by.
-        def updated_by: () -> String?
+        # updated-by. The device sets it.
+        def updated_by: () -> (::BigIP::Model::Auth::User)?
       end
 
       # The state of each link of a <tt>security/datasync/update-file</tt>.
       class DatasyncUpdateFileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def created_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def updated_by: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::User]
       end
 
       # security/debug/drop-redirect-stats.
@@ -2076,16 +2159,16 @@ module BigIP
         def whitelist: () -> (::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList)?
 
         # application.
-        def application: () -> String?
+        def application: () -> Hash[String, ::BigIP::Model::Security::DosProfileApplication]
 
         # dos-network.
-        def dos_network: () -> String?
+        def dos_network: () -> Hash[String, ::BigIP::Model::Security::DosProfileDosNetwork]
 
         # protocol-dns.
-        def protocol_dns: () -> String?
+        def protocol_dns: () -> Hash[String, ::BigIP::Model::Security::DosProfileProtocolDns]
 
         # protocol-sip.
-        def protocol_sip: () -> String?
+        def protocol_sip: () -> Hash[String, ::BigIP::Model::Security::DosProfileProtocolSip]
 
         # creation-time.
         def creation_time: () -> String?
@@ -2587,7 +2670,7 @@ module BigIP
         def tm_name: () -> String?
 
         # rules.
-        def rules: () -> String?
+        def rules: () -> Hash[String, ::BigIP::Model::Security::FirewallManagementIpRulesRules]
       end
 
       # security/firewall/management-ip-rules/rules.
@@ -2988,7 +3071,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # rules.
-        def rules: () -> String?
+        def rules: () -> Hash[String, ::BigIP::Model::Security::FirewallRuleListRule]
       end
 
       # The state of each link of a <tt>security/firewall/rule-list</tt>.
@@ -3676,16 +3759,16 @@ module BigIP
         def protocol_sip_dos_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # application.
-        def application: () -> String?
+        def application: () -> Hash[String, ::BigIP::Model::Security::LogProfileApplication]
 
         # network.
-        def network: () -> String?
+        def network: () -> Hash[String, ::BigIP::Model::Security::LogProfileNetwork]
 
         # protocol-dns.
-        def protocol_dns: () -> String?
+        def protocol_dns: () -> Hash[String, ::BigIP::Model::Security::LogProfileProtocolDns]
 
         # protocol-sip.
-        def protocol_sip: () -> String?
+        def protocol_sip: () -> Hash[String, ::BigIP::Model::Security::LogProfileProtocolSip]
 
         # antifraud.
         def antifraud: () -> Hash[String, ::BigIP::Model::Security::LogProfileAntifraud]
@@ -4046,7 +4129,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # rules.
-        def rules: () -> String?
+        def rules: () -> Hash[String, ::BigIP::Model::Security::NatPolicyRule]
       end
 
       # The state of each link of a <tt>security/nat/policy</tt>.
@@ -5068,10 +5151,10 @@ module BigIP
         def timeout: () -> Integer?
 
         # auth-info.
-        def auth_info: () -> String?
+        def auth_info: () -> Hash[String, ::BigIP::Model::Security::SshProfileAuthInfo]
 
         # rules.
-        def rules: () -> String?
+        def rules: () -> Hash[String, ::BigIP::Model::Security::SshProfileRule]
 
         # lang-env-tolerance.
         def lang_env_tolerance: () -> (:any | :common | :default_value | :none | String)?

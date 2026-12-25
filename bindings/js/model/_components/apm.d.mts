@@ -496,12 +496,6 @@ export type AaaKerberosKeytabFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -516,8 +510,6 @@ export type AaaKerberosKeytabFileSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -885,12 +877,6 @@ export type AaaPingAccessPropertiesFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -905,8 +891,6 @@ export type AaaPingAccessPropertiesFileSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `apm/aaa/ping-access-properties-file` uses. */
@@ -1680,14 +1664,8 @@ export type EpsecEpsecPackageSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** device-group. */
   readonly "device-group"?: $.Link<S, "cm/device-group">;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -1702,8 +1680,6 @@ export type EpsecEpsecPackageSpec<S extends $.Scope = $.Scope> = {
   readonly "size"?: $.Value<S, number>;
   /** system-package. Default: `false`. */
   readonly "system-package"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** version. */
   readonly "version"?: $.Value<S, string>;
   /** server. */
@@ -4253,12 +4229,6 @@ export type PolicyCustomizationGroupSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -4294,8 +4264,6 @@ export type PolicyCustomizationGroupSpec<S extends $.Scope = $.Scope> = {
       | "webtop"
     >
   >;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** source. */
   readonly "source"?: $.Link<S, "apm/policy/customization-source">;
 };
@@ -4370,14 +4338,8 @@ export type PolicyImageFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** extension. */
   readonly "extension"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -4392,8 +4354,6 @@ export type PolicyImageFileSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `apm/policy/image-file` uses. */
@@ -4460,12 +4420,6 @@ export type PolicyPsyncDataFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -4476,8 +4430,6 @@ export type PolicyPsyncDataFileSpec<S extends $.Scope = $.Scope> = {
   readonly "revision"?: $.Value<S, number>;
   /** size. */
   readonly "size"?: $.Value<S, number>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `apm/policy/psync-data-file` uses. */

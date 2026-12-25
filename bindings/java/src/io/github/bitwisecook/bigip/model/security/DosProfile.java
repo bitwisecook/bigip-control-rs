@@ -156,45 +156,45 @@ public final class DosProfile extends TypedObject implements Named<DosProfile> {
     /**
      * application.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> application() {
-        return readText("application");
+    public Map<String, DosProfileApplication> application() {
+        return readParts("application", DosProfileApplication.class);
     }
 
     /**
      * dos-network.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dosNetwork() {
-        return readText("dos-network");
+    public Map<String, DosProfileDosNetwork> dosNetwork() {
+        return readParts("dos-network", DosProfileDosNetwork.class);
     }
 
     /**
      * protocol-dns.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolDns() {
-        return readText("protocol-dns");
+    public Map<String, DosProfileProtocolDns> protocolDns() {
+        return readParts("protocol-dns", DosProfileProtocolDns.class);
     }
 
     /**
      * protocol-sip.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolSip() {
-        return readText("protocol-sip");
+    public Map<String, DosProfileProtocolSip> protocolSip() {
+        return readParts("protocol-sip", DosProfileProtocolSip.class);
     }
 
     /**

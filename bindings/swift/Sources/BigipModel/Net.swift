@@ -377,8 +377,8 @@ extension Net {
         }
 
         /// priority-classes.
-        public var priorityClasses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("priority-classes") }
+        public var priorityClasses: BigipModel.Parts<BigipModel.Net.BwcPriorityGroupPriorityClass> {
+            get throws(BigipErrors.BigipError) { try _parts("priority-classes") }
         }
     }
 
@@ -1496,8 +1496,8 @@ extension Net {
         }
 
         /// records.
-        public var records: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("records") }
+        public var records: BigipModel.Parts<BigipModel.Net.FdbTunnelRecord> {
+            get throws(BigipErrors.BigipError) { try _parts("records") }
         }
     }
 
@@ -5908,8 +5908,8 @@ extension Net {
         }
 
         /// prefixes.
-        public var prefixes: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prefixes") }
+        public var prefixes: BigipModel.Parts<BigipModel.Net.RouterAdvertisementPrefix> {
+            get throws(BigipErrors.BigipError) { try _parts("prefixes") }
         }
     }
 
@@ -10456,8 +10456,8 @@ extension Net {
         }
 
         /// interfaces.
-        public var interfaces: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("interfaces") }
+        public var interfaces: BigipModel.Parts<BigipModel.Net.VlanInterface> {
+            get throws(BigipErrors.BigipError) { try _parts("interfaces") }
         }
 
         /// dag-adjustment. Default: `xor-5mid-xor-5low`.
@@ -11051,8 +11051,8 @@ extension Net {
         }
 
         /// services.
-        public var services: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("services") }
+        public var services: BigipModel.Parts<BigipModel.Net.WccpService> {
+            get throws(BigipErrors.BigipError) { try _parts("services") }
         }
     }
 

@@ -538,7 +538,7 @@ bigip_result bigip_view_declared(const bigip_view *view, size_t index, const big
  *
  * A field that the document does not give is unread. A secret has no text, and an SNMP community has
  * a name such as `hidden-1`.
- * @param engine `do`, for Declarative Onboarding.
+ * @param engine `do`, for Declarative Onboarding, or `declarative-api`.
  * @param authority Name for the objects, or NULL.
  * @param document JSON text of the document.
  * @param device Name of the object of the device itself, such as `/Common/bigip1.example.test`, or
@@ -574,6 +574,20 @@ const bigip_observation *bigip_view_at(const bigip_view *view, size_t index);
 /** Object or part of a key, or NULL if the view does not have it. */
 const bigip_observation *bigip_view_get(const bigip_view *view, const bigip_key *key);
 
+/**
+ * The object with a full path and one of some kinds, such as the target of a link in a document. It
+ * fails with `bigip.view.not-loaded` if the load did not read a kind that the object can have, and
+ * with `bigip.view.not-found` if the device does not have the object. No I/O.
+ * @param view View of the device.
+ * @param kinds Kinds that the object can have, such as `ltm/pool`. `ltm/monitor/` with a star at its
+ *     end is each kind of monitor.
+ * @param count Number of kinds. 0 is each kind.
+ * @param path Full path of the object, such as `/Common/http`.
+ * @param key Object, lent until the view is freed.
+ * @param error Error if the call fails.
+ */
+bigip_result bigip_view_named(const bigip_view *view, const char *const *kinds, size_t count,
+                              const char *path, const bigip_key **key, bigip_error **error);
 /** Number of kinds that the device refused in a partial load. */
 size_t bigip_view_refused_count(const bigip_view *view);
 /** One kind that the device refused, or NULL. bigip_view_check_kind() gives its error. */

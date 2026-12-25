@@ -105,6 +105,10 @@ for language in "$@"; do
             "$scratch/links-test" fixtures/tls-path/backup.ucs >&2
             "${compiler[@]}" "bindings/$language/tests/model/lists_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/lists-test"
             "$scratch/lists-test" fixtures/lists.scf >&2
+            "${compiler[@]}" "bindings/$language/tests/model/documents_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/documents-test"
+            "$scratch/documents-test" >&2
+            "${compiler[@]}" "bindings/$language/examples/document/as3_service.$extension" "$library" -lpthread -ldl -lm -o "$scratch/as3-service"
+            "$scratch/as3-service" fixtures/documents/as3.json | grep -Fxq '  certificate /shop/web/certificate, with its key'
             "${compiler[@]}" "bindings/$language/tests/model/variables_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/variables-test"
             "$scratch/variables-test" fixtures/variables/backup.ucs >&2
             "${compiler[@]}" "bindings/$language/examples/adaptor/certificate_path.$extension" "$library" -lpthread -ldl -lm -o "$scratch/certificate-path"
@@ -120,6 +124,7 @@ for language in "$@"; do
             (cd bindings/go && CGO_LDFLAGS="-L$scratch" BIGIP_TEST_BRIDGE="$(command -v bigip-control-bridge)" go test ./... >&2)
             (cd bindings/go && CGO_LDFLAGS="-L$scratch" go build -o "$scratch/error-matrix" ./internal/test/errormatrix >&2)
             python3 bindings/tests/test_error_matrix.py go -- "$scratch/error-matrix" >&2
+            (cd bindings/go/examples && go run ./document/as3-service "$root/fixtures/documents/as3.json" | grep -Fxq '  certificate /shop/web/certificate, with its key')
             (cd bindings/go/examples && go run . "${requests[@]}")
             ;;
         java)

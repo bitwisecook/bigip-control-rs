@@ -249,7 +249,7 @@
         last_attempt_user {last-attempt-user text 1 {} {} 0 {}}
         last_update_automatic_mode {last-update-automatic-mode text 1 {} {} 0 {}}
         last_update_datetime {last-update-datetime text 1 {} {} 0 {}}
-        last_update_user {last-update-user text 1 {} {} 0 {}}
+        last_update_user {last-update-user link 0 auth/user {} 0 {}}
         message {message text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         progress_status {progress-status words 1 {} {none success failure} 0 {}}
@@ -316,17 +316,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -2018,7 +2018,7 @@
         description {description text 1 {} {} 0 {}}
         draft_copy {draft-copy link 1 ltm/policy {} 0 {}}
         hints {hints text 1 {} {} 0 {}}
-        last_modified {last-modified text 1 {} {} 0 {}}
+        last_modified {last-modified time 0 {} {} 0 {}}
         legacy {legacy flag 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         published_copy {published-copy link 1 ltm/policy {} 0 {}}
@@ -2031,7 +2031,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         strategy {strategy words 1 {} {first-match all-match best-match} 0 {}}
-        operands {operands text 1 {} {} 0 {}}
+        operands {operands parts 1 ltm/policy-strategy/operands {} 0 {}}
     }}
     PolicyStrategyOperand {read {
         all {all flag 1 {} {} 0 {}}
@@ -2426,8 +2426,8 @@
         session_timeout {session-timeout integer 1 {} {} 0 {}}
         session_timeout_minutes {session-timeout-minutes integer 1 {} {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        alerts {alerts text 1 {} {} 0 {}}
-        traffic_capture {traffic-capture text 1 {} {} 0 {}}
+        alerts {alerts parts 1 ltm/profile/analytics/alerts {} 0 {}}
+        traffic_capture {traffic-capture parts 1 ltm/profile/analytics/traffic-capture {} 0 {}}
         countries_for_stat_collection {countries-for-stat-collection texts 1 {} {} 0 {}}
         ips_for_stat_collection {ips-for-stat-collection texts 1 {} {} 0 {}}
         subnets_for_stat_collection {subnets-for-stat-collection texts 1 {} {} 0 {}}
@@ -3256,7 +3256,7 @@
         rewrite_list {rewrite-list texts 1 {} {} 0 {}}
         rewrite_mode {rewrite-mode words 1 {} {portal uri-translation} 1 {}}
         split_tunneling {split-tunneling switch 1 {} {true false} 1 {}}
-        uri_rules {uri-rules text 1 {} {} 0 {}}
+        uri_rules {uri-rules parts 1 ltm/profile/rewrite/uri-rules {} 0 {}}
     }}
     ProfileRewriteUriRule {read {
         type {type words 1 {} {both request response} 1 {}}
@@ -3813,17 +3813,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -3837,17 +3837,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     TacdbQuery {refer {
     }}

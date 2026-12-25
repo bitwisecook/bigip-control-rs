@@ -310,6 +310,7 @@ import io.github.bitwisecook.bigip.model.ltm.VirtualProfile
 import io.github.bitwisecook.bigip.model.ltm.VirtualProfileEdit
 import io.github.bitwisecook.bigip.model.ltm.VirtualSecurityNatRule
 import io.github.bitwisecook.bigip.secret.SecretToken
+import kotlin.time.Instant
 
 /** app-service. */
 val AlgLogProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -1423,9 +1424,14 @@ val ClassificationSignatureDefinition.lastUpdateAutomaticMode: String?
 val ClassificationSignatureDefinition.lastUpdateDatetime: String?
     get() = lastUpdateDatetime().orElse(null)
 
-/** last-update-user. */
-val ClassificationSignatureDefinition.lastUpdateUser: String?
+/** last-update-user. The device sets it. */
+val ClassificationSignatureDefinition.lastUpdateUser: io.github.bitwisecook.bigip.model.auth.User?
     get() = lastUpdateUser().orElse(null)
+
+/** The link of [lastUpdateUser], with the name of its target. It does not follow the link. */
+val ClassificationSignatureDefinition.lastUpdateUserLink:
+    Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = lastUpdateUserLink().orElse(null)
 
 /** message. */
 val ClassificationSignatureDefinition.message: String?
@@ -1653,21 +1659,25 @@ val ClassificationUrldbFile.cachePath: String?
 val ClassificationUrldbFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val ClassificationUrldbFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val ClassificationUrldbFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val ClassificationUrldbFile.createdBy: String?
+/** created-by. The device sets it. */
+val ClassificationUrldbFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val ClassificationUrldbFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val ClassificationUrldbFile.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val ClassificationUrldbFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val ClassificationUrldbFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val ClassificationUrldbFile.mode: Long?
@@ -1697,9 +1707,13 @@ val ClassificationUrldbFile.sourcePath: String?
 val ClassificationUrldbFile.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val ClassificationUrldbFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val ClassificationUrldbFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val ClassificationUrldbFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val ClassificationUrldbFile.caFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
@@ -8803,9 +8817,9 @@ val Policy.draftCopyLink: Link<Policy>?
 val Policy.hints: String?
     get() = hints().orElse(null)
 
-/** last-modified. */
-val Policy.lastModified: String?
-    get() = lastModified().orElse(null)
+/** last-modified. Unit: seconds since 1970. The device sets it. */
+val Policy.lastModified: Instant?
+    get() = lastModified().orNull()
 
 /** legacy. */
 val Policy.legacy: Boolean?
@@ -8868,8 +8882,8 @@ val PolicyStrategy.strategy: ValueOrText<PolicyStrategy.Strategy>?
     get() = strategy().orElse(null)
 
 /** operands. */
-val PolicyStrategy.operands: String?
-    get() = operands().orElse(null)
+val PolicyStrategy.operands: Map<String, PolicyStrategyOperand>
+    get() = operands()
 
 /** all. Default: `all`. */
 val PolicyStrategyOperand.all: Boolean?
@@ -10819,12 +10833,12 @@ val ProfileAnalytics.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.
     get() = smtpConfigLink().orElse(null)
 
 /** alerts. */
-val ProfileAnalytics.alerts: String?
-    get() = alerts().orElse(null)
+val ProfileAnalytics.alerts: Map<String, ProfileAnalyticsAlert>
+    get() = alerts()
 
 /** traffic-capture. */
-val ProfileAnalytics.trafficCapture: String?
-    get() = trafficCapture().orElse(null)
+val ProfileAnalytics.trafficCapture: Map<String, ProfileAnalyticsTrafficCapture>
+    get() = trafficCapture()
 
 /** countries-for-stat-collection. */
 val ProfileAnalytics.countriesForStatCollection: List<String>?
@@ -16194,8 +16208,8 @@ val ProfileRewrite.splitTunneling: Boolean?
     get() = splitTunneling().orElse(null)
 
 /** uri-rules. */
-val ProfileRewrite.uriRules: String?
-    get() = uriRules().orElse(null)
+val ProfileRewrite.uriRules: Map<String, ProfileRewriteUriRule>
+    get() = uriRules()
 
 /** type. */
 val ProfileRewriteUriRule.type: ProfileRewriteUriRule.Type?
@@ -20116,21 +20130,25 @@ val TacdbCustomdbFile.cachePath: String?
 val TacdbCustomdbFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val TacdbCustomdbFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val TacdbCustomdbFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val TacdbCustomdbFile.createdBy: String?
+/** created-by. The device sets it. */
+val TacdbCustomdbFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val TacdbCustomdbFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val TacdbCustomdbFile.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val TacdbCustomdbFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val TacdbCustomdbFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val TacdbCustomdbFile.mode: Long?
@@ -20160,9 +20178,13 @@ val TacdbCustomdbFile.sourcePath: String?
 val TacdbCustomdbFile.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val TacdbCustomdbFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val TacdbCustomdbFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val TacdbCustomdbFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-file. */
 val TacdbCustomdbFile.caFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
@@ -20213,21 +20235,25 @@ val TacdbLicenseddbFile.cachePath: String?
 val TacdbLicenseddbFile.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val TacdbLicenseddbFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val TacdbLicenseddbFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val TacdbLicenseddbFile.createdBy: String?
+/** created-by. The device sets it. */
+val TacdbLicenseddbFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val TacdbLicenseddbFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val TacdbLicenseddbFile.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** last-update-time. */
-val TacdbLicenseddbFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val TacdbLicenseddbFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val TacdbLicenseddbFile.mode: Long?
@@ -20257,9 +20283,13 @@ val TacdbLicenseddbFile.sourcePath: String?
 val TacdbLicenseddbFile.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val TacdbLicenseddbFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val TacdbLicenseddbFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val TacdbLicenseddbFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** app-service. */
 val TrafficClass.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

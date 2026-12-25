@@ -266,8 +266,6 @@ export type CryptoCaBundleManagerSpec<S extends $.Scope = $.Scope> = {
   readonly "update-interval"?: $.Value<S, number>;
   /** update-now. Default: `no`. */
   readonly "update-now"?: $.Value<S, "yes" | "no">;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** exclude-bundle. */
   readonly "exclude-bundle"?: $.Links<S, "sys/file/ssl-cert">;
   /** include-bundle. */
@@ -893,8 +891,6 @@ export type DiagsIhealthRequestSpec<S extends $.Scope = $.Scope> = {
   readonly "qkview-filename"?: $.Value<S, string>;
   /** qkview-size. */
   readonly "qkview-size"?: $.Value<S, number>;
-  /** qkview-user. */
-  readonly "qkview-user"?: $.Value<S, string>;
   /** status. Default: `none`. */
   readonly "status"?: $.Value<S, string>;
   /** tcpdump-date. */
@@ -1084,10 +1080,6 @@ export type FileApacheSslCertSpec<S extends $.Scope = $.Scope> = {
   readonly "certificate-key-size"?: $.Value<S, number>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** email. */
   readonly "email"?: $.Value<S, string>;
   /** not-after. */
@@ -1104,8 +1096,6 @@ export type FileApacheSslCertSpec<S extends $.Scope = $.Scope> = {
   readonly "issuer"?: $.Value<S, string>;
   /** key-type. Default: `rsa-private`. */
   readonly "key-type"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1124,8 +1114,6 @@ export type FileApacheSslCertSpec<S extends $.Scope = $.Scope> = {
   readonly "subject-alternative-name"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** version. */
   readonly "version"?: $.Value<S, number>;
   /** ca-file. */
@@ -1149,14 +1137,8 @@ export type FileBrowserCapabilitiesDbSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1169,8 +1151,6 @@ export type FileBrowserCapabilitiesDbSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -1192,14 +1172,8 @@ export type FileDashboardViewsetSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1212,8 +1186,6 @@ export type FileDashboardViewsetSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `sys/file/dashboard-viewset` uses. */
@@ -1230,14 +1202,8 @@ export type FileDataGroupSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1254,8 +1220,6 @@ export type FileDataGroupSpec<S extends $.Scope = $.Scope> = {
   readonly "system-path"?: $.Value<S, string>;
   /** type. */
   readonly "type"?: $.Value<S, "integer" | "ip" | "string">;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -1281,14 +1245,8 @@ export type FileDeviceCapabilitiesDbSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1301,8 +1259,6 @@ export type FileDeviceCapabilitiesDbSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -1324,14 +1280,8 @@ export type FileExternalMonitorSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1344,8 +1294,6 @@ export type FileExternalMonitorSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -1367,14 +1315,8 @@ export type FileIfileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1387,8 +1329,6 @@ export type FileIfileSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -1410,14 +1350,8 @@ export type FileLwtunneltblSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1430,8 +1364,6 @@ export type FileLwtunneltblSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -1479,14 +1411,8 @@ export type FileSslCrlSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1499,8 +1425,6 @@ export type FileSslCrlSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -1526,10 +1450,6 @@ export type FileSslCsrSpec<S extends $.Scope = $.Scope> = {
   readonly "challenge-password"?: $.Secret;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** email. */
   readonly "email"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
@@ -1540,8 +1460,6 @@ export type FileSslCsrSpec<S extends $.Scope = $.Scope> = {
   readonly "key-size"?: $.Value<S, number>;
   /** key-type. Default: `rsa-private`. */
   readonly "key-type"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1558,8 +1476,6 @@ export type FileSslCsrSpec<S extends $.Scope = $.Scope> = {
   readonly "subject-alternative-name"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** version. */
   readonly "version"?: $.Value<S, number>;
 };
@@ -1588,10 +1504,6 @@ export type FileSystemSslCertSpec<S extends $.Scope = $.Scope> = {
   readonly "certificate-key-size"?: $.Value<S, number>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** email. */
   readonly "email"?: $.Value<S, string>;
   /** not-after. */
@@ -1608,8 +1520,6 @@ export type FileSystemSslCertSpec<S extends $.Scope = $.Scope> = {
   readonly "issuer"?: $.Value<S, string>;
   /** key-type. Default: `rsa-private`. */
   readonly "key-type"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1628,8 +1538,6 @@ export type FileSystemSslCertSpec<S extends $.Scope = $.Scope> = {
   readonly "subject-alternative-name"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** version. */
   readonly "version"?: $.Value<S, number>;
 };
@@ -1648,10 +1556,6 @@ export type FileSystemSslKeySpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** curve-name. Default: `none`. */
   readonly "curve-name"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
@@ -1660,8 +1564,6 @@ export type FileSystemSslKeySpec<S extends $.Scope = $.Scope> = {
   readonly "key-size"?: $.Value<S, number>;
   /** key-type. Default: `rsa-private`. */
   readonly "key-type"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -1678,8 +1580,6 @@ export type FileSystemSslKeySpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `sys/file/system-ssl-key` uses. */

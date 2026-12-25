@@ -515,12 +515,14 @@ export class AaaKerberosKeytabFile extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** local-path. */
   get localPath(): string | null;
   /** mode. Default: `0`. */
@@ -537,8 +539,10 @@ export class AaaKerberosKeytabFile extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** ca-file. */
   get caFile(): $sys.FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -688,7 +692,7 @@ export class AaaOam extends $kinds.KindObject<
   /** transport-security-mode. Default: `open`. */
   get transportSecurityMode(): $kinds.Word<"cert" | "open" | "simple"> | null;
   /** accessgates. */
-  get accessgates(): string | null;
+  get accessgates(): $kinds.Parts<AaaOamAccessgate>;
 }
 
 /**
@@ -701,6 +705,8 @@ export class AaaOamAccessgate extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/aaa/oam/accessgates";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): AaaOam;
 }
 
 /**
@@ -1007,12 +1013,14 @@ export class AaaPingAccessPropertiesFile extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** local-path. */
   get localPath(): string | null;
   /** mode. Default: `0`. */
@@ -1029,8 +1037,10 @@ export class AaaPingAccessPropertiesFile extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -1387,7 +1397,7 @@ export class AaaSecurid extends $kinds.KindObject<
   /** source-ip. */
   get sourceIp(): $kinds.Word<"any6"> | null;
   /** config-files. */
-  get configFiles(): string | null;
+  get configFiles(): $kinds.Parts<AaaSecuridConfigFile>;
 }
 
 /**
@@ -1400,6 +1410,8 @@ export class AaaSecuridConfigFile extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/aaa/securid/config-files";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): AaaSecurid;
 }
 
 /**
@@ -1991,16 +2003,18 @@ export class EpsecEpsecPackage extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** device-group. */
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** local-path. */
   get localPath(): string | null;
   /** mode. Default: `0`. */
@@ -2017,8 +2031,10 @@ export class EpsecEpsecPackage extends $kinds.KindObject<
   get size(): number | null;
   /** system-package. Default: `false`. */
   get systemPackage(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** version. */
   get version(): string | null;
   /** server. */
@@ -3984,7 +4000,7 @@ export class PolicyAgentEndpointCheckSoftware extends $kinds.KindObject<
     >
     | null;
   /** items. */
-  get items(): string | null;
+  get items(): $kinds.Parts<PolicyAgentEndpointCheckSoftwareItem>;
 }
 
 /**
@@ -3997,6 +4013,8 @@ export class PolicyAgentEndpointCheckSoftwareItem extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/policy/agent/endpoint-check-software/items";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyAgentEndpointCheckSoftware;
   /** db-age. */
   get dbAge(): number | null;
   /** last-scan. */
@@ -5327,12 +5345,14 @@ export class PolicyCustomizationGroup extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** local-path. */
   get localPath(): string | null;
   /** mode. Default: `0`. */
@@ -5369,10 +5389,12 @@ export class PolicyCustomizationGroup extends $kinds.KindObject<
       | "webtop"
     >
     | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** templates. */
-  get templates(): string | null;
+  get templates(): $kinds.Parts<PolicyCustomizationGroupTemplate>;
   /** source. */
   get source(): PolicyCustomizationSource | null;
   /** The full path that `source` gives, also if the load did not read the object. */
@@ -5423,6 +5445,8 @@ export class PolicyCustomizationGroupTemplate extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/policy/customization-group/templates";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): PolicyCustomizationGroup;
 }
 
 /**
@@ -5477,14 +5501,16 @@ export class PolicyImageFile extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** extension. */
   get extension(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** local-path. */
   get localPath(): string | null;
   /** mode. Default: `0`. */
@@ -5501,8 +5527,10 @@ export class PolicyImageFile extends $kinds.KindObject<
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -5632,12 +5660,14 @@ export class PolicyPsyncDataFile extends $kinds.KindObject<
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** local-path. */
   get localPath(): string | null;
   /** mode. Default: `0`. */
@@ -5650,8 +5680,10 @@ export class PolicyPsyncDataFile extends $kinds.KindObject<
   get revision(): number | null;
   /** size. */
   get size(): number | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -5910,7 +5942,7 @@ export class ProfileAccess extends $kinds.KindObject<
     | $kinds.Word<"http" | "ip-address" | "credentials" | "oauth-token">
     | null;
   /** domain-groups. */
-  get domainGroups(): string | null;
+  get domainGroups(): $kinds.Parts<ProfileAccessDomainGroup>;
   /** log-settings. */
   get logSettings(): $kinds.Links<LogSetting>;
 }
@@ -6010,8 +6042,6 @@ export interface ProfileAccessFields {
   userIdentityMethod?: $kinds.Word<
     "http" | "ip-address" | "credentials" | "oauth-token"
   >;
-  /** domain-groups. */
-  domainGroups?: string;
   /** log-settings. */
   logSettings?: $kinds.LinksInput<"apm/log-setting">;
 }
@@ -6041,6 +6071,8 @@ export class ProfileAccessDomainGroup extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/access/domain-groups";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ProfileAccess;
   /** httponly-cookie. */
   get httponlyCookie(): boolean | null;
   /** persistent-cookie. */
@@ -6124,7 +6156,7 @@ export class ProfileConnectivity extends $kinds.KindObject<
   /** The full path that `tunnelName` gives, also if the load did not read the object. */
   get tunnelNameName(): string | null;
   /** client-policy. */
-  get clientPolicy(): string | null;
+  get clientPolicy(): $kinds.Parts<ProfileConnectivityClientPolicy>;
   /** allow-tls-fallback. */
   get allowTlsFallback(): boolean | null;
   /** apm-clients-log-level. */
@@ -6147,6 +6179,8 @@ export class ProfileConnectivityClientPolicy extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/connectivity/client-policy";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ProfileConnectivity;
   /** location-specific. */
   get locationSpecific(): boolean | null;
 }
@@ -6864,7 +6898,7 @@ export class ResourceAppTunnel extends $kinds.KindObject<
     >
     | null;
   /** apps. */
-  get apps(): string | null;
+  get apps(): $kinds.Parts<ResourceAppTunnelApp>;
 }
 
 /**
@@ -6877,6 +6911,8 @@ export class ResourceAppTunnelApp extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/app-tunnel/apps";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ResourceAppTunnel;
   /** compression-adaptive. */
   get compressionAdaptive(): $kinds.Word<"true"> | null;
   /** compression-bzip2. */
@@ -6999,7 +7035,7 @@ export class ResourceClientTrafficClassifier extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** entries. */
-  get entries(): string | null;
+  get entries(): $kinds.Parts<ResourceClientTrafficClassifierEntry>;
 }
 
 /**
@@ -7012,6 +7048,8 @@ export class ResourceClientTrafficClassifierEntry extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/client-traffic-classifier/entries";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ResourceClientTrafficClassifier;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -7253,7 +7291,7 @@ export class ResourceNetworkAccess extends $kinds.KindObject<
   /** wins-secondary. */
   get winsSecondary(): $kinds.Word<"any6"> | null;
   /** optimized-app. */
-  get optimizedApp(): string | null;
+  get optimizedApp(): $kinds.Parts<ResourceNetworkAccessOptimizedApp>;
   /** address-space-exclude. */
   get addressSpaceExclude(): $kinds.Parts<
     ResourceNetworkAccessAddressSpaceExclude
@@ -7302,6 +7340,8 @@ export class ResourceNetworkAccessOptimizedApp extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/network-access/optimized-app";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ResourceNetworkAccess;
   /** compression-adaptive. */
   get compressionAdaptive(): $kinds.Word<"true"> | null;
   /** compression-bzip2. */
@@ -7383,7 +7423,7 @@ export class ResourcePortalAccess extends $kinds.KindObject<
   /** scheme-patching. Default: `false`. */
   get schemePatching(): boolean | null;
   /** items. */
-  get items(): string | null;
+  get items(): $kinds.Parts<ResourcePortalAccessItem>;
   /** ephemeral-auth. Default: `false`. */
   get ephemeralAuth(): boolean | null;
 }
@@ -7398,6 +7438,8 @@ export class ResourcePortalAccessItem extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/portal-access/items";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ResourcePortalAccess;
   /** client-caching-type. */
   get clientCachingType():
     | $kinds.Word<"cache-all" | "default" | "no-cache">
@@ -7779,7 +7821,7 @@ export class ResourceSandbox extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** files. */
-  get files(): string | null;
+  get files(): $kinds.Parts<ResourceSandboxFile>;
 }
 
 /**
@@ -7792,6 +7834,8 @@ export class ResourceSandboxFile extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/sandbox/files";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ResourceSandbox;
   /** content-type. */
   get contentType(): string | null;
   /** file-type. */
@@ -8253,7 +8297,7 @@ export class SsoFormBasedv2 extends $kinds.KindObject<
   /** passthrough-mode. Default: `false`. */
   get passthroughMode(): boolean | null;
   /** forms. */
-  get forms(): string | null;
+  get forms(): $kinds.Parts<SsoFormBasedv2Form>;
 }
 
 /**
@@ -8266,6 +8310,8 @@ export class SsoFormBasedv2Form extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/sso/form-basedv2/forms";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): SsoFormBasedv2;
   /** id-type. */
   get idType():
     | $kinds.Word<"action" | "id" | "inputs" | "name" | "order">

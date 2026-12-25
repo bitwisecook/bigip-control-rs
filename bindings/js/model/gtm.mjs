@@ -254,7 +254,7 @@ export const {
     ["translatePort", "translate-port", "text", { switch: ["enabled", "disabled"] }],
     ["vlansDisabled", "vlans-disabled", "flag"],
     ["vlansEnabled", "vlans-enabled", "flag"],
-    ["profiles", "profiles", "structure"],
+    ["profiles", "profiles", "parts", { to: ["gtm/listener/profiles"], fixed: true }],
     ["rules", "rules", "links", { to: ["ltm/rule"] }],
     ["vlans", "vlans", "links", { to: ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }],
   ]],
@@ -1139,7 +1139,7 @@ export const {
     ["disabled", "disabled", "flag"],
     ["enabled", "enabled", "flag"],
     ["loadBalancingMode", "load-balancing-mode", "text", { words: ["global-availability", "round-robin"] }],
-    ["members", "members", "structure"],
+    ["members", "members", "parts", { to: ["gtm/prober-pool/members"], fixed: true }],
   ]],
   ["ProberPoolMember", "gtm/prober-pool/members", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -1226,6 +1226,10 @@ export const {
     ["monitor", "monitor", "monitors", { to: KINDS_1 }],
     ["translationAddress", "translation-address", "address"],
     ["translationPort", "translation-port", "integer"],
+    ["from", "from", "list"],
+    ["min", "min", "integer"],
+    ["of", "of", "list"],
+    ["require", "require", "integer"],
   ]],
   ["Topology", "gtm/topology", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],

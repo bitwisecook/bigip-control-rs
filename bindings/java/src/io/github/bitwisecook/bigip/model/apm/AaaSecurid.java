@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -120,11 +121,11 @@ public final class AaaSecurid extends TypedObject implements Named<AaaSecurid> {
     /**
      * config-files.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> configFiles() {
-        return readText("config-files");
+    public Map<String, AaaSecuridConfigFile> configFiles() {
+        return readParts("config-files", AaaSecuridConfigFile.class);
     }
 }

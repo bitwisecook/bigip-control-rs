@@ -265,6 +265,7 @@ impl Schema {
             }
         }
         if let Some(link) = &shape.link {
+            let number;
             let (name, by) = match value {
                 Value::Object(map) => {
                     let Some((name, by, text)) = link.by.iter().find_map(|by| {
@@ -277,6 +278,11 @@ impl Schema {
                     (text, Some(by))
                 }
                 Value::String(text) => (text.as_str(), link.by.first().copied()),
+                // The interface `1.1` can be a number in the document.
+                Value::Number(name) if self.coerces => {
+                    number = name.to_string();
+                    (number.as_str(), link.by.first().copied())
+                }
                 _ => return,
             };
             found.links.push(Link {

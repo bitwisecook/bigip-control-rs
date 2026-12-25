@@ -153,7 +153,7 @@
         translate_port {translate-port switch 1 {} {enabled disabled} 1 {}}
         vlans_disabled {vlans-disabled flag 1 {} {} 0 {}}
         vlans_enabled {vlans-enabled flag 1 {} {} 0 {}}
-        profiles {profiles text 1 {} {} 0 {}}
+        profiles {profiles parts 1 gtm/listener/profiles {} 0 {}}
         rules {rules links 1 ltm/rule {} 0 {}}
         vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
     }}
@@ -1039,7 +1039,7 @@
         disabled {disabled flag 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
         load_balancing_mode {load-balancing-mode words 1 {} {global-availability round-robin} 1 {}}
-        members {members text 1 {} {} 0 {}}
+        members {members parts 1 gtm/prober-pool/members {} 0 {}}
     }}
     ProberPoolMember {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1126,6 +1126,10 @@
         monitor {monitor monitors 1 {gtm/monitor/bigip gtm/monitor/bigip-link gtm/monitor/external gtm/monitor/firepass gtm/monitor/ftp gtm/monitor/gateway-icmp gtm/monitor/gtp gtm/monitor/http gtm/monitor/https gtm/monitor/imap gtm/monitor/ldap gtm/monitor/mssql gtm/monitor/mysql gtm/monitor/nntp gtm/monitor/none gtm/monitor/oracle gtm/monitor/pop3 gtm/monitor/postgresql gtm/monitor/radius gtm/monitor/radius-accounting gtm/monitor/real-server gtm/monitor/scripted gtm/monitor/sip gtm/monitor/smtp gtm/monitor/snmp gtm/monitor/snmp-link gtm/monitor/soap gtm/monitor/tcp gtm/monitor/tcp-half-open gtm/monitor/udp gtm/monitor/wap gtm/monitor/wmi} {} 0 {}}
         translation_address {translation-address address 1 {} {} 0 {}}
         translation_port {translation-port integer 1 {} {} 0 {}}
+        from {from texts 1 {} {} 0 {}}
+        min {min integer 1 {} {} 0 {}}
+        of {of texts 1 {} {} 0 {}}
+        require {require integer 1 {} {} 0 {}}
     }}
     Topology {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}

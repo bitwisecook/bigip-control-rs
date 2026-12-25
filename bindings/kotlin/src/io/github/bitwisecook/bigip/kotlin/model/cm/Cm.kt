@@ -24,6 +24,7 @@ import io.github.bitwisecook.bigip.model.cm.KeyObject
 import io.github.bitwisecook.bigip.model.cm.RemoveFromTrust
 import io.github.bitwisecook.bigip.model.cm.TrafficGroup
 import io.github.bitwisecook.bigip.model.cm.TrustDomain
+import kotlin.time.Instant
 
 /** ca-device. */
 val AddToTrust.caDevice: Boolean?
@@ -93,13 +94,17 @@ val Cert.certificateText: String?
 val Cert.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val Cert.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val Cert.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val Cert.createdBy: String?
+/** created-by. The device sets it. */
+val Cert.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val Cert.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** email. */
 val Cert.email: String?
@@ -133,9 +138,9 @@ val Cert.issuer: String?
 val Cert.keyType: String?
     get() = keyType().orElse(null)
 
-/** last-update-time. */
-val Cert.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val Cert.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val Cert.mode: Long?
@@ -177,9 +182,13 @@ val Cert.subjectAlternativeName: String?
 val Cert.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val Cert.updatedBy: String?
+/** updated-by. The device sets it. */
+val Cert.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val Cert.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** version. */
 val Cert.version: Long?
@@ -398,8 +407,8 @@ val DeviceGroup.type: DeviceGroup.Type?
     get() = type().orElse(null)
 
 /** devices. */
-val DeviceGroup.devices: String?
-    get() = devices().orElse(null)
+val DeviceGroup.devices: Map<String, DeviceGroupDevice>
+    get() = devices()
 
 /** set-sync-leader. Default: `false`. */
 val DeviceGroupDevice.setSyncLeader: Boolean?
@@ -425,13 +434,17 @@ val KeyObject.certificateText: String?
 val KeyObject.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val KeyObject.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val KeyObject.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val KeyObject.createdBy: String?
+/** created-by. The device sets it. */
+val KeyObject.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val KeyObject.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val KeyObject.isDynamic: String?
@@ -445,9 +458,9 @@ val KeyObject.keySize: Long?
 val KeyObject.keyType: ValueOrText<KeyObject.KeyType>?
     get() = keyType().orElse(null)
 
-/** last-update-time. */
-val KeyObject.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val KeyObject.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val KeyObject.mode: Long?
@@ -481,9 +494,13 @@ val KeyObject.sourcePath: String?
 val KeyObject.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val KeyObject.updatedBy: String?
+/** updated-by. The device sets it. */
+val KeyObject.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val KeyObject.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-device. */
 val RemoveFromTrust.caDevice: Boolean?

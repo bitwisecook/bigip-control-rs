@@ -138,7 +138,7 @@ export class BwcPriorityGroup extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** priority-classes. */
-  get priorityClasses(): string | null;
+  get priorityClasses(): $kinds.Parts<BwcPriorityGroupPriorityClass>;
 }
 
 /**
@@ -151,6 +151,8 @@ export class BwcPriorityGroupPriorityClass extends $kinds.KindObject<
 > {
   static readonly KIND: "net/bwc/priority-group/priority-classes";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BwcPriorityGroup;
   /** description. */
   get description(): string | null;
   /** weight-percentage. */
@@ -496,7 +498,7 @@ export class FdbTunnel extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** records. */
-  get records(): string | null;
+  get records(): $kinds.Parts<FdbTunnelRecord>;
 }
 
 /**
@@ -509,6 +511,8 @@ export class FdbTunnelRecord extends $kinds.KindObject<
 > {
   static readonly KIND: "net/fdb/tunnel/records";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): FdbTunnel;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -1976,7 +1980,7 @@ export class RouterAdvertisement extends $kinds.KindObject<
   /** The full path that `vlan` gives, also if the load did not read the object. */
   get vlanName(): string | null;
   /** prefixes. */
-  get prefixes(): string | null;
+  get prefixes(): $kinds.Parts<RouterAdvertisementPrefix>;
 }
 
 /**
@@ -1989,6 +1993,8 @@ export class RouterAdvertisementPrefix extends $kinds.KindObject<
 > {
   static readonly KIND: "net/router-advertisement/prefixes";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): RouterAdvertisement;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -3795,7 +3801,7 @@ export class Vlan extends $kinds.KindObject<
   /** tag. Default: `0`. */
   get tag(): number | "4096" | null;
   /** interfaces. */
-  get interfaces(): string | null;
+  get interfaces(): $kinds.Parts<VlanInterface>;
   /** dag-adjustment. Default: `xor-5mid-xor-5low`. */
   get dagAdjustment():
     | $kinds.Word<"none" | "bit-roll" | "xor-5mid-xor-5low" | "nibble-roll">
@@ -3874,6 +3880,8 @@ export class VlanInterface extends $kinds.KindObject<
 > {
   static readonly KIND: "net/vlan/interfaces";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Vlan;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -3905,7 +3913,7 @@ export class Wccp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** services. */
-  get services(): string | null;
+  get services(): $kinds.Parts<WccpService>;
 }
 
 /**
@@ -3918,6 +3926,8 @@ export class WccpService extends $kinds.KindObject<
 > {
   static readonly KIND: "net/wccp/services";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Wccp;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */

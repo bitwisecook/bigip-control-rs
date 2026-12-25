@@ -99,6 +99,9 @@ class AntiFraudEngineUpdateLinks(ObjectLinks):
     """The state of each link of a ``security/anti-fraud/engine-update``."""
 
     @property
+    def install_user(self) -> Link[_auth.User]:
+        """install-user. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
@@ -124,8 +127,8 @@ class AntiFraudEngineUpdate(Object):
     def install_datetime(self) -> str | None:
         """install-datetime."""
     @property
-    def install_user(self) -> str | None:
-        """install-user."""
+    def install_user(self) -> _auth.User | None:
+        """install-user. The device sets it."""
     @property
     def message(self) -> str | None:
         """message."""
@@ -261,7 +264,7 @@ class AntiFraudProfile(Object):
     def whitelist_custom_alerts(self) -> tuple[str, ...] | None:
         """whitelist-custom-alerts."""
     @property
-    def users(self) -> str | None:
+    def users(self) -> Mapping[str, AntiFraudProfileUser]:
         """users."""
     @property
     def dummy_alert_html_maximum_length(self) -> int | None:
@@ -285,17 +288,129 @@ class AntiFraudProfile(Object):
     def risk_engine_path(self) -> str | None:
         """risk-engine-path."""
 
+class AntiFraudProfileRuleLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
+
 class AntiFraudProfileRule(Object):
     """security/anti-fraud/profile/rules.
 
-    Kind ``security/anti-fraud/profile/rules``. Access: refer.
+    Kind ``security/anti-fraud/profile/rules``. Access: read.
     """
+
+    @property
+    def links(self) -> AntiFraudProfileRuleLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> str | None:
+        """action. Default: ``web-service``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def duration(self) -> int | None:
+        """duration. Default: ``1440``."""
+    @property
+    def enforce_policy(self) -> str | None:
+        """enforce-policy. Default: ``time-limited``."""
+    @property
+    def min_score(self) -> int | None:
+        """min-score."""
+    @property
+    def payload(self) -> str | None:
+        """payload. Default: ``username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%``."""
+    @property
+    def pool(self) -> _ltm.Pool | None:
+        """pool."""
+    @property
+    def publisher(self) -> _sys.LogConfigPublisher | None:
+        """publisher."""
+    @property
+    def url(self) -> str | None:
+        """url."""
+
+class AntiFraudProfileUrlIncludeQueryString(Word):
+    """The words of ``AntiFraudProfileUrl.include_query_string``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class AntiFraudProfileUrlInjectJavascript(Word):
+    """The words of ``AntiFraudProfileUrl.inject_javascript``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class AntiFraudProfileUrlMobilesafeEncryption(Word):
+    """The words of ``AntiFraudProfileUrl.mobilesafe_encryption``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class AntiFraudProfileUrlType(Word):
+    """The words of ``AntiFraudProfileUrl.type``."""
+
+    EXPLICIT = "explicit"
+    WILDCARD = "wildcard"
+
+class AntiFraudProfileUrlLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/urls``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class AntiFraudProfileUrl(Object):
     """security/anti-fraud/profile/urls.
 
-    Kind ``security/anti-fraud/profile/urls``. Access: refer.
+    Kind ``security/anti-fraud/profile/urls``. Access: read.
     """
+
+    @property
+    def links(self) -> AntiFraudProfileUrlLinks:
+        """Each link of the object with its state."""
+    @property
+    def name_value(self) -> str | None:
+        """name."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def include_query_string(self) -> AntiFraudProfileUrlIncludeQueryString | None:
+        """include-query-string. Default: ``disabled``."""
+    @property
+    def inject_javascript(self) -> AntiFraudProfileUrlInjectJavascript | None:
+        """inject-javascript. Default: ``enabled``."""
+    @property
+    def mobilesafe_encryption(self) -> AntiFraudProfileUrlMobilesafeEncryption | None:
+        """mobilesafe-encryption. Default: ``disabled``."""
+    @property
+    def priority(self) -> int | None:
+        """priority."""
+    @property
+    def type(self) -> AntiFraudProfileUrlType | None:
+        """type. Default: ``explicit``."""
+    @property
+    def before_load_function(self) -> str | None:
+        """before-load-function."""
+    @property
+    def destination_urls(self) -> tuple[str, ...] | None:
+        """destination-urls."""
+    @property
+    def fallback_to_base_url(self) -> bool | None:
+        """fallback-to-base-url."""
 
 class AntiFraudProfileUser(Object):
     """security/anti-fraud/profile/users.
@@ -304,7 +419,7 @@ class AntiFraudProfileUser(Object):
     """
 
     @property
-    def modes(self) -> str | None:
+    def modes(self) -> Mapping[str, AntiFraudProfileUserMode]:
         """modes."""
 
 class AntiFraudProfileUserMode(Object):
@@ -326,6 +441,9 @@ class AntiFraudProfileUserMode(Object):
 class AntiFraudSignaturesUpdateLinks(ObjectLinks):
     """The state of each link of a ``security/anti-fraud/signatures-update``."""
 
+    @property
+    def install_user(self) -> Link[_auth.User]:
+        """install-user. The device sets it."""
     @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
@@ -352,8 +470,8 @@ class AntiFraudSignaturesUpdate(Object):
     def install_datetime(self) -> str | None:
         """install-datetime."""
     @property
-    def install_user(self) -> str | None:
-        """install-user."""
+    def install_user(self) -> _auth.User | None:
+        """install-user. The device sets it."""
     @property
     def message(self) -> str | None:
         """message."""
@@ -1607,8 +1725,14 @@ class DatasyncUpdateFileLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def created_by(self) -> Link[_auth.User]:
+        """created-by. The device sets it."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def updated_by(self) -> Link[_auth.User]:
+        """updated-by. The device sets it."""
 
 class DatasyncUpdateFile(Object):
     """security/datasync/update-file.
@@ -1626,14 +1750,14 @@ class DatasyncUpdateFile(Object):
     def cache_path(self) -> str | None:
         """cache-path."""
     @property
-    def create_time(self) -> str | None:
-        """create-time."""
+    def create_time(self) -> datetime | None:
+        """create-time. Unit: seconds since 1970. The device sets it."""
     @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def created_by(self) -> _auth.User | None:
+        """created-by. The device sets it."""
     @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
+    def last_update_time(self) -> datetime | None:
+        """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
@@ -1659,8 +1783,8 @@ class DatasyncUpdateFile(Object):
     def source_path(self) -> str | None:
         """source-path."""
     @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
+    def updated_by(self) -> _auth.User | None:
+        """updated-by. The device sets it."""
 
 class DebugDropRedirectStats(Object):
     """security/debug/drop-redirect-stats.
@@ -2382,16 +2506,16 @@ class DosProfile(Object):
     def whitelist(self) -> _net.AddressList | FirewallAddressList | None:
         """whitelist."""
     @property
-    def application(self) -> str | None:
+    def application(self) -> Mapping[str, DosProfileApplication]:
         """application."""
     @property
-    def dos_network(self) -> str | None:
+    def dos_network(self) -> Mapping[str, DosProfileDosNetwork]:
         """dos-network."""
     @property
-    def protocol_dns(self) -> str | None:
+    def protocol_dns(self) -> Mapping[str, DosProfileProtocolDns]:
         """protocol-dns."""
     @property
-    def protocol_sip(self) -> str | None:
+    def protocol_sip(self) -> Mapping[str, DosProfileProtocolSip]:
         """protocol-sip."""
     @property
     def creation_time(self) -> str | None:
@@ -2906,7 +3030,7 @@ class FirewallManagementIpRules(Object):
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def rules(self) -> str | None:
+    def rules(self) -> Mapping[str, FirewallManagementIpRulesRules]:
         """rules."""
 
 class FirewallManagementIpRulesRulesStatus(Word):
@@ -3401,7 +3525,7 @@ class FirewallRuleList(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def rules(self) -> str | None:
+    def rules(self) -> Mapping[str, FirewallRuleListRule]:
         """rules."""
 
 class FirewallRuleListRuleAction(Word):
@@ -4191,16 +4315,16 @@ class LogProfile(Object):
     def protocol_sip_dos_publisher(self) -> _sys.LogConfigPublisher | None:
         """protocol-sip-dos-publisher."""
     @property
-    def application(self) -> str | None:
+    def application(self) -> Mapping[str, LogProfileApplication]:
         """application."""
     @property
-    def network(self) -> str | None:
+    def network(self) -> Mapping[str, LogProfileNetwork]:
         """network."""
     @property
-    def protocol_dns(self) -> str | None:
+    def protocol_dns(self) -> Mapping[str, LogProfileProtocolDns]:
         """protocol-dns."""
     @property
-    def protocol_sip(self) -> str | None:
+    def protocol_sip(self) -> Mapping[str, LogProfileProtocolSip]:
         """protocol-sip."""
     @property
     def antifraud(self) -> Mapping[str, LogProfileAntifraud]:
@@ -4644,7 +4768,7 @@ class NatPolicy(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def rules(self) -> str | None:
+    def rules(self) -> Mapping[str, NatPolicyRule]:
         """rules."""
 
 class NatPolicyRuleLinks(ObjectLinks):
@@ -5771,10 +5895,10 @@ class SshProfile(Object):
     def timeout(self) -> int | None:
         """timeout. Default: ``0``."""
     @property
-    def auth_info(self) -> str | None:
+    def auth_info(self) -> Mapping[str, SshProfileAuthInfo]:
         """auth-info."""
     @property
-    def rules(self) -> str | None:
+    def rules(self) -> Mapping[str, SshProfileRule]:
         """rules."""
     @property
     def lang_env_tolerance(self) -> SshProfileLangEnvTolerance | None:
@@ -5881,8 +6005,14 @@ __all__ = [
     "AntiFraudProfile",
     "AntiFraudProfileLinks",
     "AntiFraudProfileRule",
+    "AntiFraudProfileRuleLinks",
     "AntiFraudProfileTriggerIrule",
     "AntiFraudProfileUrl",
+    "AntiFraudProfileUrlIncludeQueryString",
+    "AntiFraudProfileUrlInjectJavascript",
+    "AntiFraudProfileUrlLinks",
+    "AntiFraudProfileUrlMobilesafeEncryption",
+    "AntiFraudProfileUrlType",
     "AntiFraudProfileUser",
     "AntiFraudProfileUserMode",
     "AntiFraudSignaturesUpdate",

@@ -262,8 +262,8 @@ val BwcPriorityGroup.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.aut
     get() = tmPartitionLink().orElse(null)
 
 /** priority-classes. */
-val BwcPriorityGroup.priorityClasses: String?
-    get() = priorityClasses().orElse(null)
+val BwcPriorityGroup.priorityClasses: Map<String, BwcPriorityGroupPriorityClass>
+    get() = priorityClasses()
 
 /** description. */
 val BwcPriorityGroupPriorityClass.description: String?
@@ -647,8 +647,8 @@ val FdbTunnel.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Parti
     get() = tmPartitionLink().orElse(null)
 
 /** records. */
-val FdbTunnel.records: String?
-    get() = records().orElse(null)
+val FdbTunnel.records: Map<String, FdbTunnelRecord>
+    get() = records()
 
 /** app-service. */
 val FdbTunnelRecord.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -2382,8 +2382,8 @@ val RouterAdvertisement.vlanLink: Link<Vlan>?
     get() = vlanLink().orElse(null)
 
 /** prefixes. */
-val RouterAdvertisement.prefixes: String?
-    get() = prefixes().orElse(null)
+val RouterAdvertisement.prefixes: Map<String, RouterAdvertisementPrefix>
+    get() = prefixes()
 
 /** app-service. */
 val RouterAdvertisementPrefix.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4569,8 +4569,8 @@ val Vlan.tag: NumberOrWord?
     get() = tag().orElse(null)
 
 /** interfaces. */
-val Vlan.interfaces: String?
-    get() = interfaces().orElse(null)
+val Vlan.interfaces: Map<String, VlanInterface>
+    get() = interfaces()
 
 /** dag-adjustment. Default: `xor-5mid-xor-5low`. */
 val Vlan.dagAdjustment: Vlan.DagAdjustment?
@@ -4685,8 +4685,8 @@ val Wccp.description: String?
     get() = description().orElse(null)
 
 /** services. */
-val Wccp.services: String?
-    get() = services().orElse(null)
+val Wccp.services: Map<String, WccpService>
+    get() = services()
 
 /** app-service. */
 val WccpService.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

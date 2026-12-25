@@ -27,6 +27,8 @@ import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.security.AnalyticsSettings
 import io.github.bitwisecook.bigip.model.security.AntiFraudEngineUpdate
 import io.github.bitwisecook.bigip.model.security.AntiFraudProfile
+import io.github.bitwisecook.bigip.model.security.AntiFraudProfileRule
+import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUrl
 import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUser
 import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUserMode
 import io.github.bitwisecook.bigip.model.security.AntiFraudSignaturesUpdate
@@ -171,6 +173,7 @@ import io.github.bitwisecook.bigip.model.security.SshProfileAuthInfo
 import io.github.bitwisecook.bigip.model.security.SshProfileRule
 import io.github.bitwisecook.bigip.model.security.SshSshpluginStats
 import io.github.bitwisecook.bigip.model.security.Zone
+import kotlin.time.Instant
 
 /** collect-all-dos-statistic. Default: `disabled`. */
 val AnalyticsSettings.collectAllDosStatistic: String?
@@ -252,9 +255,13 @@ val AntiFraudEngineUpdate.file: String?
 val AntiFraudEngineUpdate.installDatetime: String?
     get() = installDatetime().orElse(null)
 
-/** install-user. */
-val AntiFraudEngineUpdate.installUser: String?
+/** install-user. The device sets it. */
+val AntiFraudEngineUpdate.installUser: io.github.bitwisecook.bigip.model.auth.User?
     get() = installUser().orElse(null)
+
+/** The link of [installUser], with the name of its target. It does not follow the link. */
+val AntiFraudEngineUpdate.installUserLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = installUserLink().orElse(null)
 
 /** message. */
 val AntiFraudEngineUpdate.message: String?
@@ -411,8 +418,8 @@ val AntiFraudProfile.whitelistCustomAlerts: List<String>?
     get() = whitelistCustomAlerts().orElse(null)
 
 /** users. */
-val AntiFraudProfile.users: String?
-    get() = users().orElse(null)
+val AntiFraudProfile.users: Map<String, AntiFraudProfileUser>
+    get() = users()
 
 /** dummy-alert-html-maximum-length. */
 val AntiFraudProfile.dummyAlertHtmlMaximumLength: Long?
@@ -447,9 +454,111 @@ val AntiFraudProfile.referrerInfoHeader: String?
 val AntiFraudProfile.riskEnginePath: String?
     get() = riskEnginePath().orElse(null)
 
+/** action. Default: `web-service`. */
+val AntiFraudProfileRule.action: String?
+    get() = action().orElse(null)
+
+/** app-service. */
+val AntiFraudProfileRule.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AntiFraudProfileRule.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** duration. Default: `1440`. */
+val AntiFraudProfileRule.duration: Long?
+    get() = duration().orNull()
+
+/** enforce-policy. Default: `time-limited`. */
+val AntiFraudProfileRule.enforcePolicy: String?
+    get() = enforcePolicy().orElse(null)
+
+/** min-score. */
+val AntiFraudProfileRule.minScore: Long?
+    get() = minScore().orNull()
+
+/**
+ * payload. Default:
+ * `username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%`.
+ */
+val AntiFraudProfileRule.payload: String?
+    get() = payload().orElse(null)
+
+/** pool. */
+val AntiFraudProfileRule.pool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = pool().orElse(null)
+
+/** The link of [pool], with the name of its target. It does not follow the link. */
+val AntiFraudProfileRule.poolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = poolLink().orElse(null)
+
+/** publisher. */
+val AntiFraudProfileRule.publisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = publisher().orElse(null)
+
+/** The link of [publisher], with the name of its target. It does not follow the link. */
+val AntiFraudProfileRule.publisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = publisherLink().orElse(null)
+
+/** url. */
+val AntiFraudProfileRule.url: String?
+    get() = url().orElse(null)
+
+/** name. */
+val AntiFraudProfileUrl.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** app-service. */
+val AntiFraudProfileUrl.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AntiFraudProfileUrl.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val AntiFraudProfileUrl.description: String?
+    get() = description().orElse(null)
+
+/** include-query-string. Default: `disabled`. */
+val AntiFraudProfileUrl.includeQueryString: ValueOrText<AntiFraudProfileUrl.IncludeQueryString>?
+    get() = includeQueryString().orElse(null)
+
+/** inject-javascript. Default: `enabled`. */
+val AntiFraudProfileUrl.injectJavascript: ValueOrText<AntiFraudProfileUrl.InjectJavascript>?
+    get() = injectJavascript().orElse(null)
+
+/** mobilesafe-encryption. Default: `disabled`. */
+val AntiFraudProfileUrl.mobilesafeEncryption: ValueOrText<AntiFraudProfileUrl.MobilesafeEncryption>?
+    get() = mobilesafeEncryption().orElse(null)
+
+/** priority. */
+val AntiFraudProfileUrl.priority: Long?
+    get() = priority().orNull()
+
+/** type. Default: `explicit`. */
+val AntiFraudProfileUrl.type: AntiFraudProfileUrl.Type?
+    get() = type().orElse(null)
+
+/** before-load-function. */
+val AntiFraudProfileUrl.beforeLoadFunction: String?
+    get() = beforeLoadFunction().orElse(null)
+
+/** destination-urls. */
+val AntiFraudProfileUrl.destinationUrls: List<String>?
+    get() = destinationUrls().orElse(null)
+
+/** fallback-to-base-url. */
+val AntiFraudProfileUrl.fallbackToBaseUrl: Boolean?
+    get() = fallbackToBaseUrl().orElse(null)
+
 /** modes. */
-val AntiFraudProfileUser.modes: String?
-    get() = modes().orElse(null)
+val AntiFraudProfileUser.modes: Map<String, AntiFraudProfileUserMode>
+    get() = modes()
 
 /** duration. */
 val AntiFraudProfileUserMode.duration: Long?
@@ -479,9 +588,13 @@ val AntiFraudSignaturesUpdate.file: String?
 val AntiFraudSignaturesUpdate.installDatetime: String?
     get() = installDatetime().orElse(null)
 
-/** install-user. */
-val AntiFraudSignaturesUpdate.installUser: String?
+/** install-user. The device sets it. */
+val AntiFraudSignaturesUpdate.installUser: io.github.bitwisecook.bigip.model.auth.User?
     get() = installUser().orElse(null)
+
+/** The link of [installUser], with the name of its target. It does not follow the link. */
+val AntiFraudSignaturesUpdate.installUserLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = installUserLink().orElse(null)
 
 /** message. */
 val AntiFraudSignaturesUpdate.message: String?
@@ -1426,17 +1539,21 @@ val DatasyncUpdateFile.appServiceLink:
 val DatasyncUpdateFile.cachePath: String?
     get() = cachePath().orElse(null)
 
-/** create-time. */
-val DatasyncUpdateFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val DatasyncUpdateFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val DatasyncUpdateFile.createdBy: String?
+/** created-by. The device sets it. */
+val DatasyncUpdateFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** last-update-time. */
-val DatasyncUpdateFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val DatasyncUpdateFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val DatasyncUpdateFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val DatasyncUpdateFile.mode: Long?
@@ -1474,9 +1591,13 @@ val DatasyncUpdateFile.size: Long?
 val DatasyncUpdateFile.sourcePath: String?
     get() = sourcePath().orElse(null)
 
-/** updated-by. */
-val DatasyncUpdateFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val DatasyncUpdateFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val DatasyncUpdateFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** description. */
 val DebugRegister.description: String?
@@ -1948,20 +2069,20 @@ val DosProfile.whitelistLink: Link<BigipObject>?
     get() = whitelistLink().orElse(null)
 
 /** application. */
-val DosProfile.application: String?
-    get() = application().orElse(null)
+val DosProfile.application: Map<String, DosProfileApplication>
+    get() = application()
 
 /** dos-network. */
-val DosProfile.dosNetwork: String?
-    get() = dosNetwork().orElse(null)
+val DosProfile.dosNetwork: Map<String, DosProfileDosNetwork>
+    get() = dosNetwork()
 
 /** protocol-dns. */
-val DosProfile.protocolDns: String?
-    get() = protocolDns().orElse(null)
+val DosProfile.protocolDns: Map<String, DosProfileProtocolDns>
+    get() = protocolDns()
 
 /** protocol-sip. */
-val DosProfile.protocolSip: String?
-    get() = protocolSip().orElse(null)
+val DosProfile.protocolSip: Map<String, DosProfileProtocolSip>
+    get() = protocolSip()
 
 /** creation-time. */
 val DosProfile.creationTime: String?
@@ -2311,8 +2432,8 @@ val FirewallManagementIpRules.tmName: String?
     get() = tmName().orElse(null)
 
 /** rules. */
-val FirewallManagementIpRules.rules: String?
-    get() = rules().orElse(null)
+val FirewallManagementIpRules.rules: Map<String, FirewallManagementIpRulesRules>
+    get() = rules()
 
 /** action. Default: `none`. */
 val FirewallManagementIpRulesRules.action: String?
@@ -2744,8 +2865,8 @@ val FirewallRuleList.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.aut
     get() = tmPartitionLink().orElse(null)
 
 /** rules. */
-val FirewallRuleList.rules: String?
-    get() = rules().orElse(null)
+val FirewallRuleList.rules: Map<String, FirewallRuleListRule>
+    get() = rules()
 
 /** action. Default: `none`. */
 val FirewallRuleListRule.action: ValueOrText<FirewallRuleListRule.Action>?
@@ -3315,20 +3436,20 @@ val LogProfile.protocolSipDosPublisherLink:
     get() = protocolSipDosPublisherLink().orElse(null)
 
 /** application. */
-val LogProfile.application: String?
-    get() = application().orElse(null)
+val LogProfile.application: Map<String, LogProfileApplication>
+    get() = application()
 
 /** network. */
-val LogProfile.network: String?
-    get() = network().orElse(null)
+val LogProfile.network: Map<String, LogProfileNetwork>
+    get() = network()
 
 /** protocol-dns. */
-val LogProfile.protocolDns: String?
-    get() = protocolDns().orElse(null)
+val LogProfile.protocolDns: Map<String, LogProfileProtocolDns>
+    get() = protocolDns()
 
 /** protocol-sip. */
-val LogProfile.protocolSip: String?
-    get() = protocolSip().orElse(null)
+val LogProfile.protocolSip: Map<String, LogProfileProtocolSip>
+    get() = protocolSip()
 
 /** antifraud. */
 val LogProfile.antifraud: Map<String, LogProfileAntifraud>
@@ -3587,8 +3708,8 @@ val NatPolicy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Parti
     get() = tmPartitionLink().orElse(null)
 
 /** rules. */
-val NatPolicy.rules: String?
-    get() = rules().orElse(null)
+val NatPolicy.rules: Map<String, NatPolicyRule>
+    get() = rules()
 
 /** app-service. */
 val NatPolicyRule.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4306,12 +4427,12 @@ val SshProfile.timeout: Long?
     get() = timeout().orNull()
 
 /** auth-info. */
-val SshProfile.authInfo: String?
-    get() = authInfo().orElse(null)
+val SshProfile.authInfo: Map<String, SshProfileAuthInfo>
+    get() = authInfo()
 
 /** rules. */
-val SshProfile.rules: String?
-    get() = rules().orElse(null)
+val SshProfile.rules: Map<String, SshProfileRule>
+    get() = rules()
 
 /** lang-env-tolerance. */
 val SshProfile.langEnvTolerance: SshProfile.LangEnvTolerance?

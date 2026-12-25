@@ -10322,7 +10322,7 @@ typedef struct bigip_security_anti_fraud_profile {
 /**
  * security/anti-fraud/profile/rules.
  *
- * Kind `security/anti-fraud/profile/rules`. Access: refer.
+ * Kind `security/anti-fraud/profile/rules`. Access: read.
  */
 typedef struct bigip_security_anti_fraud_profile_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -10331,7 +10331,7 @@ typedef struct bigip_security_anti_fraud_profile_rule {
 /**
  * security/anti-fraud/profile/urls.
  *
- * Kind `security/anti-fraud/profile/urls`. Access: refer.
+ * Kind `security/anti-fraud/profile/urls`. Access: read.
  */
 typedef struct bigip_security_anti_fraud_profile_url {
     bigip_object object; /**< The object, for the functions of each kind. */

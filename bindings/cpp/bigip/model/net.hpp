@@ -310,7 +310,10 @@ class BwcPriorityGroup : public ::bigip::model::Typed<BwcPriorityGroup> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** priority-classes. */
-    ::std::optional<::std::string> priority_classes() const { return text_("priority-classes"); }
+    ::bigip::model::Parts<::bigip::model::net::BwcPriorityGroupPriorityClass> priority_classes() const {
+        return parts_<::bigip::model::net::BwcPriorityGroupPriorityClass>("priority-classes",
+                                                                          "net/bwc/priority-group/priority-classes");
+    }
 };
 
 /**
@@ -916,7 +919,9 @@ class FdbTunnel : public ::bigip::model::Typed<FdbTunnel> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** records. */
-    ::std::optional<::std::string> records() const { return text_("records"); }
+    ::bigip::model::Parts<::bigip::model::net::FdbTunnelRecord> records() const {
+        return parts_<::bigip::model::net::FdbTunnelRecord>("records", "net/fdb/tunnel/records");
+    }
 };
 
 /**
@@ -3098,7 +3103,9 @@ class RouterAdvertisement : public ::bigip::model::Typed<RouterAdvertisement> {
     /** vlan. */
     ::bigip::model::Link<::bigip::model::net::Vlan> vlan() const { return link_<::bigip::model::net::Vlan>("vlan"); }
     /** prefixes. */
-    ::std::optional<::std::string> prefixes() const { return text_("prefixes"); }
+    ::bigip::model::Parts<::bigip::model::net::RouterAdvertisementPrefix> prefixes() const {
+        return parts_<::bigip::model::net::RouterAdvertisementPrefix>("prefixes", "net/router-advertisement/prefixes");
+    }
 };
 
 /**
@@ -5707,7 +5714,9 @@ class Vlan : public ::bigip::model::Typed<Vlan> {
     /** tag. Default: `0`. */
     ::std::optional<::bigip::model::NumberOrWord> tag() const { return number_("tag"); }
     /** interfaces. */
-    ::std::optional<::std::string> interfaces() const { return text_("interfaces"); }
+    ::bigip::model::Parts<::bigip::model::net::VlanInterface> interfaces() const {
+        return parts_<::bigip::model::net::VlanInterface>("interfaces", "net/vlan/interfaces");
+    }
     /** dag-adjustment. Default: `xor-5mid-xor-5low`. */
     ::std::optional<::bigip::model::Word<VlanDagAdjustment>> dag_adjustment() const {
         return word_<VlanDagAdjustment>("dag-adjustment");
@@ -5889,7 +5898,9 @@ class Wccp : public ::bigip::model::Typed<Wccp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** services. */
-    ::std::optional<::std::string> services() const { return text_("services"); }
+    ::bigip::model::Parts<::bigip::model::net::WccpService> services() const {
+        return parts_<::bigip::model::net::WccpService>("services", "net/wccp/services");
+    }
 };
 
 /** The words of `hash-fields` of `net/wccp/services`. A field gives them as a bigip::model::Word. */
