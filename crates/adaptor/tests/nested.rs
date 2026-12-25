@@ -280,3 +280,22 @@ fn the_services_of_a_self_ip_are_a_list_from_each_source() {
         }
     }
 }
+
+/// A saved configuration has no line for the bundle, and the device gives the
+/// one of the partition of the profile.
+#[test]
+fn a_connectivity_profile_has_the_bundle_of_its_partition() {
+    let kind = Kind::new("apm/profile/connectivity");
+    for partition in ["Common", "P"] {
+        let name = format!("/{partition}/one");
+        let bundle = format!("/{partition}/default-citrix-client-bundle");
+        let mut reply = Map::new();
+        reply.insert("citrixClientBundle".into(), json!(bundle));
+        for view in views(&kind, &name, "    location-specific true\n", &reply).unwrap() {
+            let object = view.observation(&ObjectRef::new(kind.clone(), &name));
+            let state = object.unwrap().field("citrix-client-bundle");
+            let expected = FieldValue::Text(bundle.as_str().into());
+            assert_eq!(state.value(), Some(&expected), "{name}");
+        }
+    }
+}

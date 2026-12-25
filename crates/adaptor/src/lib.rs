@@ -759,6 +759,18 @@ fn partition(input: &Input) -> FieldState {
     }
 }
 
+/// The Citrix client bundle that a connectivity profile has when no source gives
+/// one: the bundle with this name in the partition of the profile. A saved
+/// configuration has no line for it.
+fn partition_bundle(kind: &Kind, name: &str, input: &Input) -> Option<FieldState> {
+    if name != "citrix-client-bundle" || kind.path() != "apm/profile/connectivity" {
+        return None;
+    }
+    let partition = partition(input);
+    let bundle = format!("/{}/default-citrix-client-bundle", partition.value()?);
+    Some(FieldState::default_value(bundle.as_str(), PACK))
+}
+
 /// A field that the catalogue does not describe stays as the source wrote it,
 /// under its native name.
 fn undescribed_lists(input: &Input, known: &KindSchema, observation: &mut Observation) {
@@ -859,6 +871,7 @@ fn observe(
                 None if known.named_after.as_deref() == Some(name) => named(known, field, input),
                 // No source gives it: the name of the object has it.
                 None if name == codec::listener::PARTITION => partition(input),
+                None if let Some(bundle) = partition_bundle(&input.kind, name, input) => bundle,
                 None => match &field.omitted {
                     Some(default) if field.form == Form::Time && is_no_time(default) => {
                         FieldState::Unset
@@ -1007,6 +1020,12 @@ fn is_sealed(text: &str) -> bool {
 /// The start of what a secret field shows that the device encrypted.
 pub const ENCRYPTED: &str = "<encrypted>";
 
+/// Whether the device keeps this secret in clear text. BIG-IP does so with the
+/// name of a community of SNMP.
+pub(crate) fn keeps_clear(kind: &Kind, field: &str) -> bool {
+    field == "community-name" && kind.path() == "sys/snmp/communities"
+}
+
 /// True for what a secret field shows when the device encrypted it.
 #[must_use]
 pub fn is_encrypted(state: &FieldState) -> bool {
@@ -1026,6 +1045,10 @@ fn collection(stated: Option<usize>, names: &BTreeSet<&str>, unique: bool) -> Fi
         Some(1) if unique => FieldState::explicit(list()),
         _ => FieldState::Opaque(list().to_string().into()),
     }
+}
+
+fn is_port(field: &bigip_object::Field) -> bool {
+    &*field.name == "port" || field.name.ends_with("-port")
 }
 
 /// Whether a source says that a time is not set. REST gives `epoch` for it, and
@@ -1074,6 +1097,14 @@ fn state_of(field: &Field, text: &str) -> FieldState {
                 FieldState::explicit(numbered)
             } else {
                 FieldState::Opaque(text.into())
+            }
+        }
+        // tmsh writes the service in place of a port that has one, such as `sddp`.
+        Form::Integer if is_port(field) => {
+            let numbered = bigip_planner::names::with_port_number(&format!("*:{text}"));
+            match Form::Integer.read(numbered.trim_start_matches("*:")) {
+                Value::Text(_) => FieldState::Opaque(text.into()),
+                number => FieldState::explicit(number),
             }
         }
         form => match form.read(text) {

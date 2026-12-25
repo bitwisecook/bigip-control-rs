@@ -489,7 +489,7 @@ fn an_agent_in_a_block_reaches_its_profile() {
     let cycle = super::cycle_of(&agent.kind).unwrap();
     assert_eq!(
         super::owners_of(&baselines, cycle, &agent),
-        [profile.clone()]
+        std::slice::from_ref(&profile)
     );
     let item = baselines.get_mut(&entry).unwrap();
     item.fields.remove("agents");

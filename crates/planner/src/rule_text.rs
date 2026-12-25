@@ -22,6 +22,10 @@ use crate::policy_text;
 #[must_use]
 pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
     match (one, other) {
+        // REST gives a time as text in UTC, and the view has its seconds.
+        (Value::Integer(at), Value::Text(text)) | (Value::Text(text), Value::Integer(at)) => {
+            Form::Time.read(text) == Value::Integer(*at)
+        }
         (Value::Text(one), Value::Text(other))
             if matches!(kind.path().as_str(), "ltm/rule" | "cli/script")
                 && matches!(field, "code" | "definition") =>
@@ -254,6 +258,19 @@ fn all_of(text: &str) -> Option<BTreeSet<&str>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_time_as_text_is_the_same_as_its_seconds() {
+        let handler = Kind::new("sys/icall/handler/periodic");
+        let text = Value::from("2027-03-01T10:00:00Z");
+        for (at, equal) in [(1_803_895_200, true), (1_803_895_201, false)] {
+            let at = Value::Integer(at);
+            assert_eq!(same(&handler, "first-occurrence", &text, &at), equal);
+            assert_eq!(same(&handler, "first-occurrence", &at, &text), equal);
+        }
+        let ratio = same(&handler, "interval", &"60".into(), &Value::Integer(60));
+        assert!(!ratio);
+    }
 
     #[test]
     fn a_destination_and_a_source_compare_by_value() {
