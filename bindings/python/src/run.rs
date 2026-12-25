@@ -75,6 +75,11 @@ impl PyRun {
         .map(PyCommitOutcome::new)
     }
 
+    /// The temporary files that an AS3 deployment made. It reads only the journal.
+    fn temporary_files(&self, py: Python<'_>) -> PyResult<Vec<crate::as3::TemporaryFile>> {
+        core(py, self.0.temporary_files()).map(crate::as3::temporary_files)
+    }
+
     /// Stops the run at the next safe point.
     fn stop(&self, py: Python<'_>) -> PyResult<PyRunStatus> {
         core(py, self.0.stop()).map(PyRunStatus)
