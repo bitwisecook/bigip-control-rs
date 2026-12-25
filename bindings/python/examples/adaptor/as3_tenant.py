@@ -50,7 +50,9 @@ try:
     for review in change.tenant_reviews.values():
         print("AS3", review.version)
         for item in review.changes:
-            print(item.effect, item.kind, item.path, *item.properties)
+            # AS3 encrypts each secret again, so no comparison shows if a secret is another one.
+            effect = "can't compare the secret of" if item.only_secrets else item.effect
+            print(effect, item.kind, item.path, *item.properties)
 
     # Show the reasons that stop the change, and the steps without an undo.
     # A device that the laboratory did not test gives the code bigip.qualify.capability.

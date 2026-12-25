@@ -280,7 +280,9 @@ pub fn effects(operation: &Operation) -> Vec<String> {
     let review = request.and_then(|request| request.review);
     let changes = review.into_iter().flat_map(|review| review.changes);
     let effect = |one: ObjectChange| {
+        let is_open = one.is_only_secrets();
         let what = match one.effect {
+            _ if is_open => "can't compare the secret of",
             Effect::Create => "create",
             Effect::Change => "change",
             Effect::Delete => "delete",
