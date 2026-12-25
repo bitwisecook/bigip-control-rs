@@ -1571,6 +1571,7 @@ fn reached(kind: &Kind, step: &str) -> Option<Reached> {
         }
         _ => {
             codec::text_entries(kind)
+                .chain(codec::read_entries(kind))
                 .find(|(field, _)| *field == step)?
                 .1
         }

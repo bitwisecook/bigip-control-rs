@@ -429,6 +429,21 @@ pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> +
         .map(move |field| (*field, Kind::new(&format!("{path}/{field}"))))
 }
 
+/// The entries that a source gives with types beside the text of their owner:
+/// the conditions and the actions of a rule of an LTM policy. They are only for
+/// reading, because a change writes the text.
+pub fn read_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
+    let is_rule = kind.path() == "ltm/policy/rules";
+    let fields: &[&str] = if is_rule {
+        &["actions", "conditions"]
+    } else {
+        &[]
+    };
+    fields
+        .iter()
+        .map(|field| (*field, Kind::new(&format!("ltm/policy/rules/{field}"))))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

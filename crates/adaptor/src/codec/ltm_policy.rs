@@ -87,8 +87,13 @@ pub(crate) fn from_rest(rule: &mut Input, reply: &Json) {
                 .as_str()
                 .and_then(|name| name.parse::<u32>().ok())
         });
-        let terms = items.iter().map(|item| from_item(field, item)).collect();
-        put(rule, field, terms);
+        let terms: Vec<_> = items.iter().map(|item| from_item(field, item)).collect();
+        for (item, term) in items.iter().zip(&terms) {
+            if let (Some(name), Some(term)) = (item["name"].as_str(), term) {
+                rule.parts.push(part(field, name, term, true));
+            }
+        }
+        put(rule, field, terms.into_iter().collect());
     }
 }
 
@@ -121,8 +126,7 @@ fn from_item(field: &str, item: &Json) -> Option<Term> {
     Some(term)
 }
 
-/// Reads the conditions and the actions from the blocks of tmsh, and adds each
-/// action as a part, as REST does.
+/// Reads the conditions and the actions from the blocks of tmsh.
 pub(crate) fn from_tmsh(rule: &mut Input, folder: &str) {
     if rule.kind.path() != RULE {
         return;
@@ -132,20 +136,18 @@ pub(crate) fn from_tmsh(rule: &mut Input, folder: &str) {
             continue;
         };
         let terms = blocks(field, text, folder);
-        if field == ACTIONS {
-            for (name, term) in terms.iter().flatten() {
-                rule.parts.push(action(name, term));
-            }
+        for (name, term, shows_all) in terms.iter().flatten() {
+            rule.parts.push(part(field, name, term, *shows_all));
         }
         put(
             rule,
             field,
-            terms.map(|all| all.into_iter().map(|(_, term)| term).collect()),
+            terms.map(|all| all.into_iter().map(|(_, term, _)| term).collect()),
         );
     }
 }
 
-fn blocks(field: &str, text: &str, folder: &str) -> Option<Vec<(String, Term)>> {
+fn blocks(field: &str, text: &str, folder: &str) -> Option<Vec<(String, Term, bool)>> {
     if text.trim() == "none" {
         return Some(vec![]);
     }
@@ -158,19 +160,24 @@ fn blocks(field: &str, text: &str, folder: &str) -> Option<Vec<(String, Term)>> 
         .iter()
         .map(|block| {
             let term = policy_text::term(field, &block.body).ok()?;
-            Some((block.header.trim().to_owned(), settled(&term, folder)))
+            // Only a list of all properties shows the words that are not set.
+            let shows_all = term.settings().contains_key("app-service");
+            Some((
+                block.header.trim().to_owned(),
+                settled(&term, folder),
+                shows_all,
+            ))
         })
         .collect::<Option<Vec<_>>>()?;
-    all.sort_by_key(|(name, _)| name.parse::<u32>().ok());
+    all.sort_by_key(|(name, ..)| name.parse::<u32>().ok());
     Some(all)
 }
 
 /// The words without those that are not set, and with the full name of each object.
 fn settled(term: &Term, folder: &str) -> Term {
     let mut out = Term::default();
-    for flag in term.flags() {
-        out.flag(flag);
-    }
+    term.flags().iter().for_each(|flag| out.flag(flag));
+    term.implied().for_each(|flag| out.flag(flag));
     for (word, values) in term.settings() {
         if *values == ["none"] {
             continue;
@@ -188,14 +195,33 @@ fn settled(term: &Term, folder: &str) -> Term {
     out
 }
 
-fn action(name: &str, term: &Term) -> Input {
-    let mut part = Input::new(item_kind(ACTIONS), name);
-    for flag in term.flags() {
-        part.words.insert(flag.as_str().into(), "true".into());
+/// One condition or action as a part of its rule, for a read with types and
+/// links. The text of the rule has all of it, and is what a change writes. A
+/// saved file leaves out the words that BIG-IP adds by itself.
+fn part(field: &str, name: &str, term: &Term, shows_all: bool) -> Input {
+    let kind = item_kind(field);
+    let known = crate::schema().get(&kind);
+    let mut part = Input::new(kind.clone(), name);
+    let flags = term.flags().iter().map(|flag| flag.as_str().into());
+    let flags: Vec<Box<str>> = flags.chain(term.implied().map(Into::into)).collect();
+    for flag in flags {
+        part.words.insert(flag, "true".into());
     }
     for (word, values) in term.settings() {
         let word = if word == "name" { "tm-name" } else { word };
-        part.words.insert(word.into(), values.join(" ").into());
+        let field = known.and_then(|known| known.get(word));
+        if field.is_some_and(|field| matches!(field.form, Form::List(_))) {
+            let values = values.iter().map(|value| value.as_str().into());
+            part.lists.insert(word.into(), values.collect());
+        } else {
+            part.words.insert(word.into(), values.join(" ").into());
+        }
+    }
+    if !shows_all {
+        let fields = known.into_iter().flat_map(|known| &known.fields);
+        let added = fields.filter(|field| policy_text::is_implied(&field.name));
+        let missing = added.filter(|field| !part.words.contains_key(&*field.name));
+        part.not_given = missing.map(|field| (*field.name).into()).collect();
     }
     part
 }
@@ -411,9 +437,89 @@ mod tests {
                 .parts
                 .iter()
                 .find(|p| p.name.as_deref() == Some("first"));
-            let actions = &first.unwrap().parts;
+            let kind = item_kind(ACTIONS);
+            let parts = first.unwrap().parts.iter();
+            let actions: Vec<_> = parts.filter(|part| part.kind == kind).collect();
             assert_eq!(actions.len(), 3);
             assert_eq!(&*actions[2].words["policy"], "/P/waf");
+        }
+    }
+
+    /// The parts have what the text has, with types. Each link of an action leads
+    /// back to the rule.
+    #[test]
+    fn each_source_gives_the_same_conditions_and_actions() {
+        use crate::port::{baseline_digest, content_digest, scope_digest};
+        use bigip_object::{FieldState, Value};
+        let mut text = TMSH.to_owned() + "\nltm pool /P/shop_pool { }\n";
+        let kinds = [Kind::new("ltm/policy"), Kind::new("ltm/pool")];
+        let read = |text: &str| {
+            let plan = crate::ReadPlan {
+                kinds: kinds.clone().into(),
+                ..Default::default()
+            };
+            crate::codec::tmsh::read_text(text, "/", &plan, "test")
+        };
+        let mut rest = read("ltm pool /P/shop_pool { }\n");
+        let reply: Json = serde_json::from_str(REST).unwrap();
+        rest.inputs
+            .push(crate::codec::rest::native(&kinds[0], &reply).unwrap());
+        let key = ObjectRef::new("ltm/policy", "/P/shop");
+        let wanted = crate::Read::keys([key.clone(), ObjectRef::new("ltm/pool", "/P/shop_pool")]);
+        let live = read(&text);
+        text = SAVED.to_owned() + "\nltm pool /P/shop_pool { }\n";
+        let views =
+            [rest, live, read(&text)].map(|batch| crate::assemble("east", batch, &wanted).unwrap());
+        let first = |view: &crate::View| {
+            view.observation(&key)
+                .unwrap()
+                .parts
+                .values()
+                .next()
+                .unwrap()
+                .clone()
+        };
+        let [rest, live, saved] = views.each_ref().map(first);
+        assert_eq!(rest.parts.len(), 5);
+        for (name, entry) in &rest.parts {
+            assert_eq!(entry.fields, live.parts[name].fields, "{name}");
+            for (field, state) in &saved.parts[name].fields {
+                if policy_text::is_implied(field) {
+                    assert!(matches!(state, FieldState::Unread(_)), "{name} {field}");
+                } else {
+                    assert_eq!(*state, entry.fields[field], "{name} {field}");
+                }
+            }
+        }
+        let known = |place: &str, field: &str| {
+            let found = rest
+                .parts
+                .values()
+                .find(|part| part.key.to_string().ends_with(place));
+            found.unwrap().fields[field].value().cloned()
+        };
+        let words = ["/cart", "/checkout"].map(Value::from).to_vec();
+        assert_eq!(known("conditions 1", "values"), Some(Value::List(words)));
+        assert_eq!(
+            known("conditions 1", "starts-with"),
+            Some(Value::Flag(true))
+        );
+        assert_eq!(known("actions 0", "pool"), Some("/P/shop_pool".into()));
+        assert_eq!(known("actions 0", "port"), None);
+        for view in &views {
+            let pool = view.of_kind(&kinds[1]).next().unwrap();
+            let mut users = pool.used_by();
+            assert!(users.any(|user| user.field == "pool" && user.object.name() == Some("0")));
+
+            // The text of the rule has the entries, so they change no digest.
+            let whole = view.observation(&key).unwrap();
+            let mut text_only = whole.clone();
+            for rule in text_only.parts.values_mut() {
+                rule.parts.clear();
+            }
+            assert_eq!(baseline_digest(whole), baseline_digest(&text_only));
+            assert_eq!(content_digest(whole), content_digest(&text_only));
+            assert_eq!(scope_digest(Some(whole)), scope_digest(Some(&text_only)));
         }
     }
 

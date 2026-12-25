@@ -60,7 +60,10 @@ fn is_open(record: &Record, blocks: &BTreeSet<&str>) -> bool {
 /// Whether the codecs read this list as parts, which the bindings have a class for.
 fn has_own_reader(id: &str) -> bool {
     let (kind, path) = id.split_once('#').unwrap();
-    bigip_adaptor::codec::text_entries(&Kind::new(kind)).any(|(field, _)| field == path)
+    let kind = Kind::new(kind);
+    bigip_adaptor::codec::text_entries(&kind)
+        .chain(bigip_adaptor::codec::read_entries(&kind))
+        .any(|(field, _)| field == path)
 }
 
 #[test]

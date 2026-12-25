@@ -325,16 +325,6 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         for rule in items(reply, "rules") {
             let mut part = read_object(&Kind::new("ltm/policy/rules"), &rule, crate::schema())
                 .map_err(unfit)?;
-            for action in items(&rule, "actions") {
-                part.parts.push(
-                    read_object(
-                        &Kind::new("ltm/policy/rules/actions"),
-                        &action,
-                        crate::schema(),
-                    )
-                    .map_err(unfit)?,
-                );
-            }
             crate::codec::ltm_policy::from_rest(&mut part, &rule);
             input.parts.push(part);
         }
