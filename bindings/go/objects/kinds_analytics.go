@@ -307,6 +307,56 @@ func (o AnalyticsAfmSweeperScheduledReport) DeviceGroup() (CmDeviceGroup, error)
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsAfmSweeperScheduledReport) MultiLeveledReport() (AnalyticsAfmSweeperScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsAfmSweeperScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsAfmSweeperScheduledReportMultiLeveledReport is an object of the kind analytics/afm-sweeper/scheduled-report/multi-leveled-report.
+//
+// analytics/afm-sweeper/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/afm-sweeper/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsAfmSweeperScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsAfmSweeperScheduledReportMultiLeveledReport is the kind of [AnalyticsAfmSweeperScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsAfmSweeperScheduledReportMultiLeveledReport = "analytics/afm-sweeper/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/afm-sweeper/scheduled-report/multi-leveled-report.
+func (AnalyticsAfmSweeperScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsAfmSweeperScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsAfmSweeperScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsAfmSweeperScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsAfmSweeperScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsAfmSweeperScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsAfmSweeperScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsAfmSweeperScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsAfmSweeperScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsAfmSweeperScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsAPMAPIProtectionScheduledReport is an object of the kind analytics/apm-api-protection/scheduled-report.
 //
 // analytics/apm-api-protection/scheduled-report.
@@ -375,6 +425,56 @@ func (o AnalyticsAPMAPIProtectionScheduledReport) PredefinedReportName() (string
 // SMTPConfig returns smtp-config. smtp-config.
 func (o AnalyticsAPMAPIProtectionScheduledReport) SMTPConfig() (string, error) {
 	return text(o.node, "smtp-config")
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsAPMAPIProtectionScheduledReport) MultiLeveledReport() (AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport is an object of the kind analytics/apm-api-protection/scheduled-report/multi-leveled-report.
+//
+// analytics/apm-api-protection/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/apm-api-protection/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport is the kind of [AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport = "analytics/apm-api-protection/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/apm-api-protection/scheduled-report/multi-leveled-report.
+func (AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff.
+func (o AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsAPMAPIProtectionScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsApplicationSecurityAnomaliesReportFormat is a word of the method Format of [AnalyticsApplicationSecurityAnomaliesReport]. A device of a later version
@@ -673,6 +773,56 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) DeviceGroupLink() 
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) MultiLeveledReport() (AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport is an object of the kind analytics/application-security-anomalies/scheduled-report/multi-leveled-report.
+//
+// analytics/application-security-anomalies/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/application-security-anomalies/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport is the kind of [AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport = "analytics/application-security-anomalies/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/application-security-anomalies/scheduled-report/multi-leveled-report.
+func (AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsApplicationSecurityIncidentsReportFormat is a word of the method Format of [AnalyticsApplicationSecurityIncidentsReport]. A device of a later version
@@ -1129,6 +1279,56 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) DeviceGroup() (CmDev
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) MultiLeveledReport() (AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport is an object of the kind analytics/application-security-network/scheduled-report/multi-leveled-report.
+//
+// analytics/application-security-network/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/application-security-network/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport is the kind of [AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport = "analytics/application-security-network/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/application-security-network/scheduled-report/multi-leveled-report.
+func (AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsApplicationSecurityNetworkScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsApplicationSecurityReportFormat is a word of the method Format of [AnalyticsApplicationSecurityReport]. A device of a later version
 // can give another word.
 type AnalyticsApplicationSecurityReportFormat string
@@ -1432,6 +1632,56 @@ func (o AnalyticsApplicationSecurityScheduledReport) DeviceGroup() (CmDeviceGrou
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsApplicationSecurityScheduledReport) MultiLeveledReport() (AnalyticsApplicationSecurityScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsApplicationSecurityScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsApplicationSecurityScheduledReportMultiLeveledReport is an object of the kind analytics/application-security/scheduled-report/multi-leveled-report.
+//
+// analytics/application-security/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/application-security/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsApplicationSecurityScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsApplicationSecurityScheduledReportMultiLeveledReport is the kind of [AnalyticsApplicationSecurityScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsApplicationSecurityScheduledReportMultiLeveledReport = "analytics/application-security/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/application-security/scheduled-report/multi-leveled-report.
+func (AnalyticsApplicationSecurityScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsApplicationSecurityScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsApplicationSecurityScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsApplicationSecurityScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsApplicationSecurityScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsApplicationSecurityScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsApplicationSecurityScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsApplicationSecurityScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsApplicationSecurityScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsApplicationSecurityScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsASMBypassReportFormat is a word of the method Format of [AnalyticsASMBypassReport]. A device of a later version
 // can give another word.
 type AnalyticsASMBypassReportFormat string
@@ -1708,6 +1958,56 @@ func (o AnalyticsASMBypassScheduledReport) DeviceGroup() (CmDeviceGroup, error) 
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsASMBypassScheduledReport) MultiLeveledReport() (AnalyticsASMBypassScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsASMBypassScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsASMBypassScheduledReportMultiLeveledReport is an object of the kind analytics/asm-bypass/scheduled-report/multi-leveled-report.
+//
+// analytics/asm-bypass/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/asm-bypass/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsASMBypassScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsASMBypassScheduledReportMultiLeveledReport is the kind of [AnalyticsASMBypassScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsASMBypassScheduledReportMultiLeveledReport = "analytics/asm-bypass/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/asm-bypass/scheduled-report/multi-leveled-report.
+func (AnalyticsASMBypassScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsASMBypassScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsASMBypassScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsASMBypassScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsASMBypassScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsASMBypassScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsASMBypassScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsASMBypassScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsASMBypassScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsASMBypassScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsASMCPUReportFormat is a word of the method Format of [AnalyticsASMCPUReport]. A device of a later version
 // can give another word.
 type AnalyticsASMCPUReportFormat string
@@ -1981,6 +2281,56 @@ func (o AnalyticsASMCPUScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsASMCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsASMCPUScheduledReport) MultiLeveledReport() (AnalyticsASMCPUScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsASMCPUScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsASMCPUScheduledReportMultiLeveledReport is an object of the kind analytics/asm-cpu/scheduled-report/multi-leveled-report.
+//
+// analytics/asm-cpu/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/asm-cpu/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsASMCPUScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsASMCPUScheduledReportMultiLeveledReport is the kind of [AnalyticsASMCPUScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsASMCPUScheduledReportMultiLeveledReport = "analytics/asm-cpu/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/asm-cpu/scheduled-report/multi-leveled-report.
+func (AnalyticsASMCPUScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsASMCPUScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsASMCPUScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsASMCPUScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsASMCPUScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsASMCPUScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsASMCPUScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsASMCPUScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsASMCPUScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsASMCPUScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsASMEnforcedEntitiesReportFormat is a word of the method Format of [AnalyticsASMEnforcedEntitiesReport]. A device of a later version
@@ -2495,6 +2845,56 @@ func (o AnalyticsASMMemoryScheduledReport) DeviceGroup() (CmDeviceGroup, error) 
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsASMMemoryScheduledReport) MultiLeveledReport() (AnalyticsASMMemoryScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsASMMemoryScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsASMMemoryScheduledReportMultiLeveledReport is an object of the kind analytics/asm-memory/scheduled-report/multi-leveled-report.
+//
+// analytics/asm-memory/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/asm-memory/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsASMMemoryScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsASMMemoryScheduledReportMultiLeveledReport is the kind of [AnalyticsASMMemoryScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsASMMemoryScheduledReportMultiLeveledReport = "analytics/asm-memory/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/asm-memory/scheduled-report/multi-leveled-report.
+func (AnalyticsASMMemoryScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsASMMemoryScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsASMMemoryScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsASMMemoryScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsASMMemoryScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsASMMemoryScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsASMMemoryScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsASMMemoryScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsASMMemoryScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsASMMemoryScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsASMPolicyChangesReportFormat is a word of the method Format of [AnalyticsASMPolicyChangesReport]. A device of a later version
 // can give another word.
 type AnalyticsASMPolicyChangesReportFormat string
@@ -2775,6 +3175,142 @@ func (o AnalyticsASMViolationReport) ViewBy() (AnalyticsASMViolationReportViewBy
 	return word[AnalyticsASMViolationReportViewBy](o.node, "view-by")
 }
 
+// Drilldown returns the parts drilldown. drilldown.
+func (o AnalyticsASMViolationReport) Drilldown() (Parts[AnalyticsASMViolationReportDrilldown], error) {
+	return partsOf[AnalyticsASMViolationReportDrilldown](o.node, "drilldown")
+}
+
+// OrderBy returns the parts order-by. order-by.
+func (o AnalyticsASMViolationReport) OrderBy() (Parts[AnalyticsASMViolationReportOrderBy], error) {
+	return partsOf[AnalyticsASMViolationReportOrderBy](o.node, "order-by")
+}
+
+// AnalyticsASMViolationReportDrilldownEntity is a word of the method Entity of [AnalyticsASMViolationReportDrilldown]. A device of a later version
+// can give another word.
+type AnalyticsASMViolationReportDrilldownEntity string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMViolationReportDrilldownEntityApplication     AnalyticsASMViolationReportDrilldownEntity = "application"
+	AnalyticsASMViolationReportDrilldownEntityAttackType      AnalyticsASMViolationReportDrilldownEntity = "attack-type"
+	AnalyticsASMViolationReportDrilldownEntityMicroservice    AnalyticsASMViolationReportDrilldownEntity = "microservice"
+	AnalyticsASMViolationReportDrilldownEntityPolicy          AnalyticsASMViolationReportDrilldownEntity = "policy"
+	AnalyticsASMViolationReportDrilldownEntityProtocol        AnalyticsASMViolationReportDrilldownEntity = "protocol"
+	AnalyticsASMViolationReportDrilldownEntityRequestType     AnalyticsASMViolationReportDrilldownEntity = "request-type"
+	AnalyticsASMViolationReportDrilldownEntitySeverity        AnalyticsASMViolationReportDrilldownEntity = "severity"
+	AnalyticsASMViolationReportDrilldownEntityViolation       AnalyticsASMViolationReportDrilldownEntity = "violation"
+	AnalyticsASMViolationReportDrilldownEntityViolationRating AnalyticsASMViolationReportDrilldownEntity = "violation-rating"
+	AnalyticsASMViolationReportDrilldownEntityVirtual         AnalyticsASMViolationReportDrilldownEntity = "virtual"
+	AnalyticsASMViolationReportDrilldownEntityVirus           AnalyticsASMViolationReportDrilldownEntity = "virus"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMViolationReportDrilldownEntity) Known() bool {
+	switch word {
+	case AnalyticsASMViolationReportDrilldownEntityApplication, AnalyticsASMViolationReportDrilldownEntityAttackType, AnalyticsASMViolationReportDrilldownEntityMicroservice, AnalyticsASMViolationReportDrilldownEntityPolicy, AnalyticsASMViolationReportDrilldownEntityProtocol, AnalyticsASMViolationReportDrilldownEntityRequestType, AnalyticsASMViolationReportDrilldownEntitySeverity, AnalyticsASMViolationReportDrilldownEntityViolation, AnalyticsASMViolationReportDrilldownEntityViolationRating, AnalyticsASMViolationReportDrilldownEntityVirtual, AnalyticsASMViolationReportDrilldownEntityVirus:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMViolationReportDrilldown is an object of the kind analytics/asm-violation/report/drilldown.
+//
+// analytics/asm-violation/report/drilldown.
+//
+// Kind analytics/asm-violation/report/drilldown. Access: read.
+type AnalyticsASMViolationReportDrilldown struct{ node }
+
+// KindAnalyticsASMViolationReportDrilldown is the kind of [AnalyticsASMViolationReportDrilldown], for a load.
+const KindAnalyticsASMViolationReportDrilldown = "analytics/asm-violation/report/drilldown"
+
+// Kind returns analytics/asm-violation/report/drilldown.
+func (AnalyticsASMViolationReportDrilldown) Kind() string {
+	return KindAnalyticsASMViolationReportDrilldown
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsASMViolationReportDrilldown) Ref() Ref[AnalyticsASMViolationReportDrilldown] {
+	return Ref[AnalyticsASMViolationReportDrilldown]{o.NativeKey()}
+}
+
+// Entity returns entity. entity.
+func (o AnalyticsASMViolationReportDrilldown) Entity() (AnalyticsASMViolationReportDrilldownEntity, error) {
+	return word[AnalyticsASMViolationReportDrilldownEntity](o.node, "entity")
+}
+
+// Values returns values. values.
+func (o AnalyticsASMViolationReportDrilldown) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// AnalyticsASMViolationReportOrderByMeasure is a word of the method Measure of [AnalyticsASMViolationReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsASMViolationReportOrderByMeasure string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMViolationReportOrderByMeasureOccurrences AnalyticsASMViolationReportOrderByMeasure = "occurrences"
+	AnalyticsASMViolationReportOrderByMeasureRequests    AnalyticsASMViolationReportOrderByMeasure = "requests"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMViolationReportOrderByMeasure) Known() bool {
+	switch word {
+	case AnalyticsASMViolationReportOrderByMeasureOccurrences, AnalyticsASMViolationReportOrderByMeasureRequests:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMViolationReportOrderBySortType is a word of the method SortType of [AnalyticsASMViolationReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsASMViolationReportOrderBySortType string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMViolationReportOrderBySortTypeAsc  AnalyticsASMViolationReportOrderBySortType = "asc"
+	AnalyticsASMViolationReportOrderBySortTypeDesc AnalyticsASMViolationReportOrderBySortType = "desc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMViolationReportOrderBySortType) Known() bool {
+	switch word {
+	case AnalyticsASMViolationReportOrderBySortTypeAsc, AnalyticsASMViolationReportOrderBySortTypeDesc:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMViolationReportOrderBy is an object of the kind analytics/asm-violation/report/order-by.
+//
+// analytics/asm-violation/report/order-by.
+//
+// Kind analytics/asm-violation/report/order-by. Access: read.
+type AnalyticsASMViolationReportOrderBy struct{ node }
+
+// KindAnalyticsASMViolationReportOrderBy is the kind of [AnalyticsASMViolationReportOrderBy], for a load.
+const KindAnalyticsASMViolationReportOrderBy = "analytics/asm-violation/report/order-by"
+
+// Kind returns analytics/asm-violation/report/order-by.
+func (AnalyticsASMViolationReportOrderBy) Kind() string {
+	return KindAnalyticsASMViolationReportOrderBy
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsASMViolationReportOrderBy) Ref() Ref[AnalyticsASMViolationReportOrderBy] {
+	return Ref[AnalyticsASMViolationReportOrderBy]{o.NativeKey()}
+}
+
+// Measure returns measure. measure.
+func (o AnalyticsASMViolationReportOrderBy) Measure() (AnalyticsASMViolationReportOrderByMeasure, error) {
+	return word[AnalyticsASMViolationReportOrderByMeasure](o.node, "measure")
+}
+
+// SortType returns sort-type. sort-type.
+func (o AnalyticsASMViolationReportOrderBy) SortType() (AnalyticsASMViolationReportOrderBySortType, error) {
+	return word[AnalyticsASMViolationReportOrderBySortType](o.node, "sort-type")
+}
+
 // AnalyticsASMViolationScheduledReportFrequency is a word of the method Frequency of [AnalyticsASMViolationScheduledReport]. A device of a later version
 // can give another word.
 type AnalyticsASMViolationScheduledReportFrequency string
@@ -2865,6 +3401,108 @@ func (o AnalyticsASMViolationScheduledReport) SMTPConfigLink() Link[SysSMTPServe
 // SMTPConfig follows the link smtp-config. smtp-config.
 func (o AnalyticsASMViolationScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
+}
+
+// EmailAddresses returns the parts email-addresses. email-addresses.
+func (o AnalyticsASMViolationScheduledReport) EmailAddresses() (Parts[AnalyticsASMViolationScheduledReportEmailAddress], error) {
+	return partsOf[AnalyticsASMViolationScheduledReportEmailAddress](o.node, "email-addresses")
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsASMViolationScheduledReport) MultiLeveledReport() (AnalyticsASMViolationScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsASMViolationScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsASMViolationScheduledReportEmailAddress is an object of the kind analytics/asm-violation/scheduled-report/email-addresses.
+//
+// analytics/asm-violation/scheduled-report/email-addresses.
+//
+// Kind analytics/asm-violation/scheduled-report/email-addresses. Access: read.
+type AnalyticsASMViolationScheduledReportEmailAddress struct{ node }
+
+// KindAnalyticsASMViolationScheduledReportEmailAddress is the kind of [AnalyticsASMViolationScheduledReportEmailAddress], for a load.
+const KindAnalyticsASMViolationScheduledReportEmailAddress = "analytics/asm-violation/scheduled-report/email-addresses"
+
+// Kind returns analytics/asm-violation/scheduled-report/email-addresses.
+func (AnalyticsASMViolationScheduledReportEmailAddress) Kind() string {
+	return KindAnalyticsASMViolationScheduledReportEmailAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsASMViolationScheduledReportEmailAddress) Ref() Ref[AnalyticsASMViolationScheduledReportEmailAddress] {
+	return Ref[AnalyticsASMViolationScheduledReportEmailAddress]{o.NativeKey()}
+}
+
+// EmailAddress returns email-address. email-address.
+func (o AnalyticsASMViolationScheduledReportEmailAddress) EmailAddress() (string, error) {
+	return text(o.node, "email-address")
+}
+
+// AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiff is a word of the method TimeDiff of [AnalyticsASMViolationScheduledReportMultiLeveledReport]. A device of a later version
+// can give another word.
+type AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiff string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiffLastHour  AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiff = "last-hour"
+	AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiffLastDay   AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiff = "last-day"
+	AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiffLastWeek  AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiff = "last-week"
+	AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiffLastMonth AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiff = "last-month"
+	AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiffLastYear  AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiff = "last-year"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiff) Known() bool {
+	switch word {
+	case AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiffLastHour, AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiffLastDay, AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiffLastWeek, AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiffLastMonth, AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiffLastYear:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMViolationScheduledReportMultiLeveledReport is an object of the kind analytics/asm-violation/scheduled-report/multi-leveled-report.
+//
+// analytics/asm-violation/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/asm-violation/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsASMViolationScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsASMViolationScheduledReportMultiLeveledReport is the kind of [AnalyticsASMViolationScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsASMViolationScheduledReportMultiLeveledReport = "analytics/asm-violation/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/asm-violation/scheduled-report/multi-leveled-report.
+func (AnalyticsASMViolationScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsASMViolationScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsASMViolationScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsASMViolationScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsASMViolationScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsASMViolationScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsASMViolationScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsASMViolationScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff.
+func (o AnalyticsASMViolationScheduledReportMultiLeveledReport) TimeDiff() (AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiff, error) {
+	return word[AnalyticsASMViolationScheduledReportMultiLeveledReportTimeDiff](o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsASMViolationScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsBotDefenseEventReportFormat is a word of the method Format of [AnalyticsBotDefenseEventReport]. A device of a later version
@@ -3009,6 +3647,124 @@ func (o AnalyticsBotDefenseEventReport) ViewBy() (AnalyticsBotDefenseEventReport
 	return word[AnalyticsBotDefenseEventReportViewBy](o.node, "view-by")
 }
 
+// Drilldown returns the parts drilldown. drilldown.
+func (o AnalyticsBotDefenseEventReport) Drilldown() (Parts[AnalyticsBotDefenseEventReportDrilldown], error) {
+	return partsOf[AnalyticsBotDefenseEventReportDrilldown](o.node, "drilldown")
+}
+
+// OrderBy returns the parts order-by. order-by.
+func (o AnalyticsBotDefenseEventReport) OrderBy() (Parts[AnalyticsBotDefenseEventReportOrderBy], error) {
+	return partsOf[AnalyticsBotDefenseEventReportOrderBy](o.node, "order-by")
+}
+
+// AnalyticsBotDefenseEventReportDrilldownEntity is a word of the method Entity of [AnalyticsBotDefenseEventReportDrilldown]. A device of a later version
+// can give another word.
+type AnalyticsBotDefenseEventReportDrilldownEntity string
+
+// The words that the catalogue has.
+const (
+	AnalyticsBotDefenseEventReportDrilldownEntityBotCategory             AnalyticsBotDefenseEventReportDrilldownEntity = "bot-category"
+	AnalyticsBotDefenseEventReportDrilldownEntityBotClassification       AnalyticsBotDefenseEventReportDrilldownEntity = "bot-classification"
+	AnalyticsBotDefenseEventReportDrilldownEntityImpliedMitigationAction AnalyticsBotDefenseEventReportDrilldownEntity = "implied-mitigation-action"
+	AnalyticsBotDefenseEventReportDrilldownEntityMicroServiceType        AnalyticsBotDefenseEventReportDrilldownEntity = "micro-service-type"
+	AnalyticsBotDefenseEventReportDrilldownEntityMobileAppEmulationMode  AnalyticsBotDefenseEventReportDrilldownEntity = "mobile-app-emulation-mode"
+	AnalyticsBotDefenseEventReportDrilldownEntityMobileAppJailbroken     AnalyticsBotDefenseEventReportDrilldownEntity = "mobile-app-jailbroken"
+	AnalyticsBotDefenseEventReportDrilldownEntityMobileAppVersion        AnalyticsBotDefenseEventReportDrilldownEntity = "mobile-app-version"
+	AnalyticsBotDefenseEventReportDrilldownEntityMobileIsHumanBehavior   AnalyticsBotDefenseEventReportDrilldownEntity = "mobile-is-human-behavior"
+	AnalyticsBotDefenseEventReportDrilldownEntityProfileObject           AnalyticsBotDefenseEventReportDrilldownEntity = "profile"
+	AnalyticsBotDefenseEventReportDrilldownEntityVirtual                 AnalyticsBotDefenseEventReportDrilldownEntity = "virtual"
+	AnalyticsBotDefenseEventReportDrilldownEntityMicroServiceName        AnalyticsBotDefenseEventReportDrilldownEntity = "micro-service-name"
+	AnalyticsBotDefenseEventReportDrilldownEntityMobileAppName           AnalyticsBotDefenseEventReportDrilldownEntity = "mobile-app-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsBotDefenseEventReportDrilldownEntity) Known() bool {
+	switch word {
+	case AnalyticsBotDefenseEventReportDrilldownEntityBotCategory, AnalyticsBotDefenseEventReportDrilldownEntityBotClassification, AnalyticsBotDefenseEventReportDrilldownEntityImpliedMitigationAction, AnalyticsBotDefenseEventReportDrilldownEntityMicroServiceType, AnalyticsBotDefenseEventReportDrilldownEntityMobileAppEmulationMode, AnalyticsBotDefenseEventReportDrilldownEntityMobileAppJailbroken, AnalyticsBotDefenseEventReportDrilldownEntityMobileAppVersion, AnalyticsBotDefenseEventReportDrilldownEntityMobileIsHumanBehavior, AnalyticsBotDefenseEventReportDrilldownEntityProfileObject, AnalyticsBotDefenseEventReportDrilldownEntityVirtual, AnalyticsBotDefenseEventReportDrilldownEntityMicroServiceName, AnalyticsBotDefenseEventReportDrilldownEntityMobileAppName:
+		return true
+	}
+	return false
+}
+
+// AnalyticsBotDefenseEventReportDrilldown is an object of the kind analytics/bot-defense-event/report/drilldown.
+//
+// analytics/bot-defense-event/report/drilldown.
+//
+// Kind analytics/bot-defense-event/report/drilldown. Access: read.
+type AnalyticsBotDefenseEventReportDrilldown struct{ node }
+
+// KindAnalyticsBotDefenseEventReportDrilldown is the kind of [AnalyticsBotDefenseEventReportDrilldown], for a load.
+const KindAnalyticsBotDefenseEventReportDrilldown = "analytics/bot-defense-event/report/drilldown"
+
+// Kind returns analytics/bot-defense-event/report/drilldown.
+func (AnalyticsBotDefenseEventReportDrilldown) Kind() string {
+	return KindAnalyticsBotDefenseEventReportDrilldown
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsBotDefenseEventReportDrilldown) Ref() Ref[AnalyticsBotDefenseEventReportDrilldown] {
+	return Ref[AnalyticsBotDefenseEventReportDrilldown]{o.NativeKey()}
+}
+
+// Entity returns entity. entity.
+func (o AnalyticsBotDefenseEventReportDrilldown) Entity() (AnalyticsBotDefenseEventReportDrilldownEntity, error) {
+	return word[AnalyticsBotDefenseEventReportDrilldownEntity](o.node, "entity")
+}
+
+// Values returns values. values.
+func (o AnalyticsBotDefenseEventReportDrilldown) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// AnalyticsBotDefenseEventReportOrderBySortType is a word of the method SortType of [AnalyticsBotDefenseEventReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsBotDefenseEventReportOrderBySortType string
+
+// The words that the catalogue has.
+const (
+	AnalyticsBotDefenseEventReportOrderBySortTypeAsc  AnalyticsBotDefenseEventReportOrderBySortType = "asc"
+	AnalyticsBotDefenseEventReportOrderBySortTypeDesc AnalyticsBotDefenseEventReportOrderBySortType = "desc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsBotDefenseEventReportOrderBySortType) Known() bool {
+	switch word {
+	case AnalyticsBotDefenseEventReportOrderBySortTypeAsc, AnalyticsBotDefenseEventReportOrderBySortTypeDesc:
+		return true
+	}
+	return false
+}
+
+// AnalyticsBotDefenseEventReportOrderBy is an object of the kind analytics/bot-defense-event/report/order-by.
+//
+// analytics/bot-defense-event/report/order-by.
+//
+// Kind analytics/bot-defense-event/report/order-by. Access: read.
+type AnalyticsBotDefenseEventReportOrderBy struct{ node }
+
+// KindAnalyticsBotDefenseEventReportOrderBy is the kind of [AnalyticsBotDefenseEventReportOrderBy], for a load.
+const KindAnalyticsBotDefenseEventReportOrderBy = "analytics/bot-defense-event/report/order-by"
+
+// Kind returns analytics/bot-defense-event/report/order-by.
+func (AnalyticsBotDefenseEventReportOrderBy) Kind() string {
+	return KindAnalyticsBotDefenseEventReportOrderBy
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsBotDefenseEventReportOrderBy) Ref() Ref[AnalyticsBotDefenseEventReportOrderBy] {
+	return Ref[AnalyticsBotDefenseEventReportOrderBy]{o.NativeKey()}
+}
+
+// Measure returns measure. measure.
+func (o AnalyticsBotDefenseEventReportOrderBy) Measure() (string, error) {
+	return text(o.node, "measure")
+}
+
+// SortType returns sort-type. sort-type.
+func (o AnalyticsBotDefenseEventReportOrderBy) SortType() (AnalyticsBotDefenseEventReportOrderBySortType, error) {
+	return word[AnalyticsBotDefenseEventReportOrderBySortType](o.node, "sort-type")
+}
+
 // AnalyticsCPUPerVipReportFormat is a word of the method Format of [AnalyticsCPUPerVipReport]. A device of a later version
 // can give another word.
 type AnalyticsCPUPerVipReportFormat string
@@ -3118,6 +3874,130 @@ func (o AnalyticsCPUPerVipReport) SMTPConfigOverride() (string, error) {
 // ViewBy returns view-by. view-by.
 func (o AnalyticsCPUPerVipReport) ViewBy() (AnalyticsCPUPerVipReportViewBy, error) {
 	return word[AnalyticsCPUPerVipReportViewBy](o.node, "view-by")
+}
+
+// Drilldown returns the parts drilldown. drilldown.
+func (o AnalyticsCPUPerVipReport) Drilldown() (Parts[AnalyticsCPUPerVipReportDrilldown], error) {
+	return partsOf[AnalyticsCPUPerVipReportDrilldown](o.node, "drilldown")
+}
+
+// OrderBy returns the parts order-by. order-by.
+func (o AnalyticsCPUPerVipReport) OrderBy() (Parts[AnalyticsCPUPerVipReportOrderBy], error) {
+	return partsOf[AnalyticsCPUPerVipReportOrderBy](o.node, "order-by")
+}
+
+// AnalyticsCPUPerVipReportDrilldownEntity is a word of the method Entity of [AnalyticsCPUPerVipReportDrilldown]. A device of a later version
+// can give another word.
+type AnalyticsCPUPerVipReportDrilldownEntity string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUPerVipReportDrilldownEntitySlot    AnalyticsCPUPerVipReportDrilldownEntity = "slot"
+	AnalyticsCPUPerVipReportDrilldownEntityVirtual AnalyticsCPUPerVipReportDrilldownEntity = "virtual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUPerVipReportDrilldownEntity) Known() bool {
+	switch word {
+	case AnalyticsCPUPerVipReportDrilldownEntitySlot, AnalyticsCPUPerVipReportDrilldownEntityVirtual:
+		return true
+	}
+	return false
+}
+
+// AnalyticsCPUPerVipReportDrilldown is an object of the kind analytics/cpu-per-vip/report/drilldown.
+//
+// analytics/cpu-per-vip/report/drilldown.
+//
+// Kind analytics/cpu-per-vip/report/drilldown. Access: read.
+type AnalyticsCPUPerVipReportDrilldown struct{ node }
+
+// KindAnalyticsCPUPerVipReportDrilldown is the kind of [AnalyticsCPUPerVipReportDrilldown], for a load.
+const KindAnalyticsCPUPerVipReportDrilldown = "analytics/cpu-per-vip/report/drilldown"
+
+// Kind returns analytics/cpu-per-vip/report/drilldown.
+func (AnalyticsCPUPerVipReportDrilldown) Kind() string { return KindAnalyticsCPUPerVipReportDrilldown }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsCPUPerVipReportDrilldown) Ref() Ref[AnalyticsCPUPerVipReportDrilldown] {
+	return Ref[AnalyticsCPUPerVipReportDrilldown]{o.NativeKey()}
+}
+
+// Entity returns entity. entity.
+func (o AnalyticsCPUPerVipReportDrilldown) Entity() (AnalyticsCPUPerVipReportDrilldownEntity, error) {
+	return word[AnalyticsCPUPerVipReportDrilldownEntity](o.node, "entity")
+}
+
+// Values returns values. values.
+func (o AnalyticsCPUPerVipReportDrilldown) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// AnalyticsCPUPerVipReportOrderByMeasure is a word of the method Measure of [AnalyticsCPUPerVipReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsCPUPerVipReportOrderByMeasure string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUPerVipReportOrderByMeasureAvg1min AnalyticsCPUPerVipReportOrderByMeasure = "avg-1min"
+	AnalyticsCPUPerVipReportOrderByMeasureAvg5min AnalyticsCPUPerVipReportOrderByMeasure = "avg-5min"
+	AnalyticsCPUPerVipReportOrderByMeasureAvg5sec AnalyticsCPUPerVipReportOrderByMeasure = "avg-5sec"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUPerVipReportOrderByMeasure) Known() bool {
+	switch word {
+	case AnalyticsCPUPerVipReportOrderByMeasureAvg1min, AnalyticsCPUPerVipReportOrderByMeasureAvg5min, AnalyticsCPUPerVipReportOrderByMeasureAvg5sec:
+		return true
+	}
+	return false
+}
+
+// AnalyticsCPUPerVipReportOrderBySortType is a word of the method SortType of [AnalyticsCPUPerVipReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsCPUPerVipReportOrderBySortType string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUPerVipReportOrderBySortTypeAsc  AnalyticsCPUPerVipReportOrderBySortType = "asc"
+	AnalyticsCPUPerVipReportOrderBySortTypeDesc AnalyticsCPUPerVipReportOrderBySortType = "desc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUPerVipReportOrderBySortType) Known() bool {
+	switch word {
+	case AnalyticsCPUPerVipReportOrderBySortTypeAsc, AnalyticsCPUPerVipReportOrderBySortTypeDesc:
+		return true
+	}
+	return false
+}
+
+// AnalyticsCPUPerVipReportOrderBy is an object of the kind analytics/cpu-per-vip/report/order-by.
+//
+// analytics/cpu-per-vip/report/order-by.
+//
+// Kind analytics/cpu-per-vip/report/order-by. Access: read.
+type AnalyticsCPUPerVipReportOrderBy struct{ node }
+
+// KindAnalyticsCPUPerVipReportOrderBy is the kind of [AnalyticsCPUPerVipReportOrderBy], for a load.
+const KindAnalyticsCPUPerVipReportOrderBy = "analytics/cpu-per-vip/report/order-by"
+
+// Kind returns analytics/cpu-per-vip/report/order-by.
+func (AnalyticsCPUPerVipReportOrderBy) Kind() string { return KindAnalyticsCPUPerVipReportOrderBy }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsCPUPerVipReportOrderBy) Ref() Ref[AnalyticsCPUPerVipReportOrderBy] {
+	return Ref[AnalyticsCPUPerVipReportOrderBy]{o.NativeKey()}
+}
+
+// Measure returns measure. measure.
+func (o AnalyticsCPUPerVipReportOrderBy) Measure() (AnalyticsCPUPerVipReportOrderByMeasure, error) {
+	return word[AnalyticsCPUPerVipReportOrderByMeasure](o.node, "measure")
+}
+
+// SortType returns sort-type. sort-type.
+func (o AnalyticsCPUPerVipReportOrderBy) SortType() (AnalyticsCPUPerVipReportOrderBySortType, error) {
+	return word[AnalyticsCPUPerVipReportOrderBySortType](o.node, "sort-type")
 }
 
 // AnalyticsCPUReportFormat is a word of the method Format of [AnalyticsCPUReport]. A device of a later version
@@ -3394,6 +4274,56 @@ func (o AnalyticsCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsCPUScheduledReport) MultiLeveledReport() (AnalyticsCPUScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsCPUScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsCPUScheduledReportMultiLeveledReport is an object of the kind analytics/cpu/scheduled-report/multi-leveled-report.
+//
+// analytics/cpu/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/cpu/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsCPUScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsCPUScheduledReportMultiLeveledReport is the kind of [AnalyticsCPUScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsCPUScheduledReportMultiLeveledReport = "analytics/cpu/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/cpu/scheduled-report/multi-leveled-report.
+func (AnalyticsCPUScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsCPUScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsCPUScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsCPUScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsCPUScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsCPUScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsCPUScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsCPUScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsCPUScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsCPUScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsDeviceTrafficReportFormat is a word of the method Format of [AnalyticsDeviceTrafficReport]. A device of a later version
 // can give another word.
 type AnalyticsDeviceTrafficReportFormat string
@@ -3517,6 +4447,146 @@ func (o AnalyticsDeviceTrafficReport) ViewBy() (AnalyticsDeviceTrafficReportView
 	return word[AnalyticsDeviceTrafficReportViewBy](o.node, "view-by")
 }
 
+// Drilldown returns the parts drilldown. drilldown.
+func (o AnalyticsDeviceTrafficReport) Drilldown() (Parts[AnalyticsDeviceTrafficReportDrilldown], error) {
+	return partsOf[AnalyticsDeviceTrafficReportDrilldown](o.node, "drilldown")
+}
+
+// OrderBy returns the parts order-by. order-by.
+func (o AnalyticsDeviceTrafficReport) OrderBy() (Parts[AnalyticsDeviceTrafficReportOrderBy], error) {
+	return partsOf[AnalyticsDeviceTrafficReportOrderBy](o.node, "order-by")
+}
+
+// AnalyticsDeviceTrafficReportDrilldownEntity is a word of the method Entity of [AnalyticsDeviceTrafficReportDrilldown]. A device of a later version
+// can give another word.
+type AnalyticsDeviceTrafficReportDrilldownEntity string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDeviceTrafficReportDrilldownEntityCPUNum AnalyticsDeviceTrafficReportDrilldownEntity = "cpu-num"
+	AnalyticsDeviceTrafficReportDrilldownEntitySlotID AnalyticsDeviceTrafficReportDrilldownEntity = "slot-id"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDeviceTrafficReportDrilldownEntity) Known() bool {
+	switch word {
+	case AnalyticsDeviceTrafficReportDrilldownEntityCPUNum, AnalyticsDeviceTrafficReportDrilldownEntitySlotID:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDeviceTrafficReportDrilldown is an object of the kind analytics/device-traffic/report/drilldown.
+//
+// analytics/device-traffic/report/drilldown.
+//
+// Kind analytics/device-traffic/report/drilldown. Access: read.
+type AnalyticsDeviceTrafficReportDrilldown struct{ node }
+
+// KindAnalyticsDeviceTrafficReportDrilldown is the kind of [AnalyticsDeviceTrafficReportDrilldown], for a load.
+const KindAnalyticsDeviceTrafficReportDrilldown = "analytics/device-traffic/report/drilldown"
+
+// Kind returns analytics/device-traffic/report/drilldown.
+func (AnalyticsDeviceTrafficReportDrilldown) Kind() string {
+	return KindAnalyticsDeviceTrafficReportDrilldown
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDeviceTrafficReportDrilldown) Ref() Ref[AnalyticsDeviceTrafficReportDrilldown] {
+	return Ref[AnalyticsDeviceTrafficReportDrilldown]{o.NativeKey()}
+}
+
+// Entity returns entity. entity.
+func (o AnalyticsDeviceTrafficReportDrilldown) Entity() (AnalyticsDeviceTrafficReportDrilldownEntity, error) {
+	return word[AnalyticsDeviceTrafficReportDrilldownEntity](o.node, "entity")
+}
+
+// Values returns values. values.
+func (o AnalyticsDeviceTrafficReportDrilldown) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// AnalyticsDeviceTrafficReportOrderByMeasure is a word of the method Measure of [AnalyticsDeviceTrafficReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsDeviceTrafficReportOrderByMeasure string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDeviceTrafficReportOrderByMeasureAvgClientConcurrentConnections AnalyticsDeviceTrafficReportOrderByMeasure = "avg-client-concurrent-connections"
+	AnalyticsDeviceTrafficReportOrderByMeasureAvgServerConcurrentConnections AnalyticsDeviceTrafficReportOrderByMeasure = "avg-server-concurrent-connections"
+	AnalyticsDeviceTrafficReportOrderByMeasureClientBitsIn                   AnalyticsDeviceTrafficReportOrderByMeasure = "client-bits-in"
+	AnalyticsDeviceTrafficReportOrderByMeasureClientBitsOut                  AnalyticsDeviceTrafficReportOrderByMeasure = "client-bits-out"
+	AnalyticsDeviceTrafficReportOrderByMeasureClientConnections              AnalyticsDeviceTrafficReportOrderByMeasure = "client-connections"
+	AnalyticsDeviceTrafficReportOrderByMeasureClientPacketsIn                AnalyticsDeviceTrafficReportOrderByMeasure = "client-packets-in"
+	AnalyticsDeviceTrafficReportOrderByMeasureClientPacketsOut               AnalyticsDeviceTrafficReportOrderByMeasure = "client-packets-out"
+	AnalyticsDeviceTrafficReportOrderByMeasureMaxClientConcurrentConnections AnalyticsDeviceTrafficReportOrderByMeasure = "max-client-concurrent-connections"
+	AnalyticsDeviceTrafficReportOrderByMeasureMaxServerConcurrentConnections AnalyticsDeviceTrafficReportOrderByMeasure = "max-server-concurrent-connections"
+	AnalyticsDeviceTrafficReportOrderByMeasureRequests                       AnalyticsDeviceTrafficReportOrderByMeasure = "requests"
+	AnalyticsDeviceTrafficReportOrderByMeasureServerBitsIn                   AnalyticsDeviceTrafficReportOrderByMeasure = "server-bits-in"
+	AnalyticsDeviceTrafficReportOrderByMeasureServerBitsOut                  AnalyticsDeviceTrafficReportOrderByMeasure = "server-bits-out"
+	AnalyticsDeviceTrafficReportOrderByMeasureServerConnections              AnalyticsDeviceTrafficReportOrderByMeasure = "server-connections"
+	AnalyticsDeviceTrafficReportOrderByMeasureServerPacketsIn                AnalyticsDeviceTrafficReportOrderByMeasure = "server-packets-in"
+	AnalyticsDeviceTrafficReportOrderByMeasureServerPacketsOut               AnalyticsDeviceTrafficReportOrderByMeasure = "server-packets-out"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDeviceTrafficReportOrderByMeasure) Known() bool {
+	switch word {
+	case AnalyticsDeviceTrafficReportOrderByMeasureAvgClientConcurrentConnections, AnalyticsDeviceTrafficReportOrderByMeasureAvgServerConcurrentConnections, AnalyticsDeviceTrafficReportOrderByMeasureClientBitsIn, AnalyticsDeviceTrafficReportOrderByMeasureClientBitsOut, AnalyticsDeviceTrafficReportOrderByMeasureClientConnections, AnalyticsDeviceTrafficReportOrderByMeasureClientPacketsIn, AnalyticsDeviceTrafficReportOrderByMeasureClientPacketsOut, AnalyticsDeviceTrafficReportOrderByMeasureMaxClientConcurrentConnections, AnalyticsDeviceTrafficReportOrderByMeasureMaxServerConcurrentConnections, AnalyticsDeviceTrafficReportOrderByMeasureRequests, AnalyticsDeviceTrafficReportOrderByMeasureServerBitsIn, AnalyticsDeviceTrafficReportOrderByMeasureServerBitsOut, AnalyticsDeviceTrafficReportOrderByMeasureServerConnections, AnalyticsDeviceTrafficReportOrderByMeasureServerPacketsIn, AnalyticsDeviceTrafficReportOrderByMeasureServerPacketsOut:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDeviceTrafficReportOrderBySortType is a word of the method SortType of [AnalyticsDeviceTrafficReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsDeviceTrafficReportOrderBySortType string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDeviceTrafficReportOrderBySortTypeAsc  AnalyticsDeviceTrafficReportOrderBySortType = "asc"
+	AnalyticsDeviceTrafficReportOrderBySortTypeDesc AnalyticsDeviceTrafficReportOrderBySortType = "desc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDeviceTrafficReportOrderBySortType) Known() bool {
+	switch word {
+	case AnalyticsDeviceTrafficReportOrderBySortTypeAsc, AnalyticsDeviceTrafficReportOrderBySortTypeDesc:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDeviceTrafficReportOrderBy is an object of the kind analytics/device-traffic/report/order-by.
+//
+// analytics/device-traffic/report/order-by.
+//
+// Kind analytics/device-traffic/report/order-by. Access: read.
+type AnalyticsDeviceTrafficReportOrderBy struct{ node }
+
+// KindAnalyticsDeviceTrafficReportOrderBy is the kind of [AnalyticsDeviceTrafficReportOrderBy], for a load.
+const KindAnalyticsDeviceTrafficReportOrderBy = "analytics/device-traffic/report/order-by"
+
+// Kind returns analytics/device-traffic/report/order-by.
+func (AnalyticsDeviceTrafficReportOrderBy) Kind() string {
+	return KindAnalyticsDeviceTrafficReportOrderBy
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDeviceTrafficReportOrderBy) Ref() Ref[AnalyticsDeviceTrafficReportOrderBy] {
+	return Ref[AnalyticsDeviceTrafficReportOrderBy]{o.NativeKey()}
+}
+
+// Measure returns measure. measure.
+func (o AnalyticsDeviceTrafficReportOrderBy) Measure() (AnalyticsDeviceTrafficReportOrderByMeasure, error) {
+	return word[AnalyticsDeviceTrafficReportOrderByMeasure](o.node, "measure")
+}
+
+// SortType returns sort-type. sort-type.
+func (o AnalyticsDeviceTrafficReportOrderBy) SortType() (AnalyticsDeviceTrafficReportOrderBySortType, error) {
+	return word[AnalyticsDeviceTrafficReportOrderBySortType](o.node, "sort-type")
+}
+
 // AnalyticsDeviceTrafficScheduledReportFrequency is a word of the method Frequency of [AnalyticsDeviceTrafficScheduledReport]. A device of a later version
 // can give another word.
 type AnalyticsDeviceTrafficScheduledReportFrequency string
@@ -3597,6 +4667,108 @@ func (o AnalyticsDeviceTrafficScheduledReport) SMTPConfigLink() Link[SysSMTPServ
 // SMTPConfig follows the link smtp-config. smtp-config.
 func (o AnalyticsDeviceTrafficScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsDeviceTrafficScheduledReport) EmailAddresses() (AnalyticsDeviceTrafficScheduledReportEmailAddresses, error) {
+	return blockOf[AnalyticsDeviceTrafficScheduledReportEmailAddresses](o.node, "email-addresses")
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsDeviceTrafficScheduledReport) MultiLeveledReport() (AnalyticsDeviceTrafficScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsDeviceTrafficScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsDeviceTrafficScheduledReportEmailAddresses is an object of the kind analytics/device-traffic/scheduled-report/email-addresses.
+//
+// analytics/device-traffic/scheduled-report/email-addresses.
+//
+// Kind analytics/device-traffic/scheduled-report/email-addresses. Access: read.
+type AnalyticsDeviceTrafficScheduledReportEmailAddresses struct{ node }
+
+// KindAnalyticsDeviceTrafficScheduledReportEmailAddresses is the kind of [AnalyticsDeviceTrafficScheduledReportEmailAddresses], for a load.
+const KindAnalyticsDeviceTrafficScheduledReportEmailAddresses = "analytics/device-traffic/scheduled-report/email-addresses"
+
+// Kind returns analytics/device-traffic/scheduled-report/email-addresses.
+func (AnalyticsDeviceTrafficScheduledReportEmailAddresses) Kind() string {
+	return KindAnalyticsDeviceTrafficScheduledReportEmailAddresses
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDeviceTrafficScheduledReportEmailAddresses) Ref() Ref[AnalyticsDeviceTrafficScheduledReportEmailAddresses] {
+	return Ref[AnalyticsDeviceTrafficScheduledReportEmailAddresses]{o.NativeKey()}
+}
+
+// EmailAddress returns email-address. email-address.
+func (o AnalyticsDeviceTrafficScheduledReportEmailAddresses) EmailAddress() (string, error) {
+	return text(o.node, "email-address")
+}
+
+// AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiff is a word of the method TimeDiff of [AnalyticsDeviceTrafficScheduledReportMultiLeveledReport]. A device of a later version
+// can give another word.
+type AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiff string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiffLastHour  AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiff = "last-hour"
+	AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiffLastDay   AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiff = "last-day"
+	AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiffLastWeek  AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiff = "last-week"
+	AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiffLastMonth AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiff = "last-month"
+	AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiffLastYear  AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiff = "last-year"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiff) Known() bool {
+	switch word {
+	case AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiffLastHour, AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiffLastDay, AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiffLastWeek, AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiffLastMonth, AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiffLastYear:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDeviceTrafficScheduledReportMultiLeveledReport is an object of the kind analytics/device-traffic/scheduled-report/multi-leveled-report.
+//
+// analytics/device-traffic/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/device-traffic/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsDeviceTrafficScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsDeviceTrafficScheduledReportMultiLeveledReport is the kind of [AnalyticsDeviceTrafficScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsDeviceTrafficScheduledReportMultiLeveledReport = "analytics/device-traffic/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/device-traffic/scheduled-report/multi-leveled-report.
+func (AnalyticsDeviceTrafficScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsDeviceTrafficScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDeviceTrafficScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsDeviceTrafficScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsDeviceTrafficScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsDeviceTrafficScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsDeviceTrafficScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsDeviceTrafficScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff.
+func (o AnalyticsDeviceTrafficScheduledReportMultiLeveledReport) TimeDiff() (AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiff, error) {
+	return word[AnalyticsDeviceTrafficScheduledReportMultiLeveledReportTimeDiff](o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsDeviceTrafficScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsDiskInfoReportFormat is a word of the method Format of [AnalyticsDiskInfoReport]. A device of a later version
@@ -3858,6 +5030,56 @@ func (o AnalyticsDiskInfoScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] 
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsDiskInfoScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsDiskInfoScheduledReport) MultiLeveledReport() (AnalyticsDiskInfoScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsDiskInfoScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsDiskInfoScheduledReportMultiLeveledReport is an object of the kind analytics/disk-info/scheduled-report/multi-leveled-report.
+//
+// analytics/disk-info/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/disk-info/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsDiskInfoScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsDiskInfoScheduledReportMultiLeveledReport is the kind of [AnalyticsDiskInfoScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsDiskInfoScheduledReportMultiLeveledReport = "analytics/disk-info/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/disk-info/scheduled-report/multi-leveled-report.
+func (AnalyticsDiskInfoScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsDiskInfoScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDiskInfoScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsDiskInfoScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsDiskInfoScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsDiskInfoScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsDiskInfoScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsDiskInfoScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsDiskInfoScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsDiskInfoScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsDNSCacheResolverReportFormat is a word of the method Format of [AnalyticsDNSCacheResolverReport]. A device of a later version
@@ -4382,6 +5604,108 @@ func (o AnalyticsDNSProtocolScheduledReport) SMTPConfig() (SysSMTPServer, error)
 	return o.SMTPConfigLink().Get()
 }
 
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsDNSProtocolScheduledReport) EmailAddresses() (AnalyticsDNSProtocolScheduledReportEmailAddresses, error) {
+	return blockOf[AnalyticsDNSProtocolScheduledReportEmailAddresses](o.node, "email-addresses")
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsDNSProtocolScheduledReport) MultiLeveledReport() (AnalyticsDNSProtocolScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsDNSProtocolScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsDNSProtocolScheduledReportEmailAddresses is an object of the kind analytics/dns-protocol/scheduled-report/email-addresses.
+//
+// analytics/dns-protocol/scheduled-report/email-addresses.
+//
+// Kind analytics/dns-protocol/scheduled-report/email-addresses. Access: read.
+type AnalyticsDNSProtocolScheduledReportEmailAddresses struct{ node }
+
+// KindAnalyticsDNSProtocolScheduledReportEmailAddresses is the kind of [AnalyticsDNSProtocolScheduledReportEmailAddresses], for a load.
+const KindAnalyticsDNSProtocolScheduledReportEmailAddresses = "analytics/dns-protocol/scheduled-report/email-addresses"
+
+// Kind returns analytics/dns-protocol/scheduled-report/email-addresses.
+func (AnalyticsDNSProtocolScheduledReportEmailAddresses) Kind() string {
+	return KindAnalyticsDNSProtocolScheduledReportEmailAddresses
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDNSProtocolScheduledReportEmailAddresses) Ref() Ref[AnalyticsDNSProtocolScheduledReportEmailAddresses] {
+	return Ref[AnalyticsDNSProtocolScheduledReportEmailAddresses]{o.NativeKey()}
+}
+
+// EmailAddress returns email-address. email-address.
+func (o AnalyticsDNSProtocolScheduledReportEmailAddresses) EmailAddress() (string, error) {
+	return text(o.node, "email-address")
+}
+
+// AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiff is a word of the method TimeDiff of [AnalyticsDNSProtocolScheduledReportMultiLeveledReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiff string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiffLastHour  AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiff = "last-hour"
+	AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiffLastDay   AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiff = "last-day"
+	AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiffLastWeek  AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiff = "last-week"
+	AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiffLastMonth AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiff = "last-month"
+	AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiffLastYear  AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiff = "last-year"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiff) Known() bool {
+	switch word {
+	case AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiffLastHour, AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiffLastDay, AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiffLastWeek, AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiffLastMonth, AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiffLastYear:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDNSProtocolScheduledReportMultiLeveledReport is an object of the kind analytics/dns-protocol/scheduled-report/multi-leveled-report.
+//
+// analytics/dns-protocol/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/dns-protocol/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsDNSProtocolScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsDNSProtocolScheduledReportMultiLeveledReport is the kind of [AnalyticsDNSProtocolScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsDNSProtocolScheduledReportMultiLeveledReport = "analytics/dns-protocol/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/dns-protocol/scheduled-report/multi-leveled-report.
+func (AnalyticsDNSProtocolScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsDNSProtocolScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDNSProtocolScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsDNSProtocolScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsDNSProtocolScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsDNSProtocolScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsDNSProtocolScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsDNSProtocolScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff.
+func (o AnalyticsDNSProtocolScheduledReportMultiLeveledReport) TimeDiff() (AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiff, error) {
+	return word[AnalyticsDNSProtocolScheduledReportMultiLeveledReportTimeDiff](o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsDNSProtocolScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsDNSRpzReportFormat is a word of the method Format of [AnalyticsDNSRpzReport]. A device of a later version
 // can give another word.
 type AnalyticsDNSRpzReportFormat string
@@ -4470,6 +5794,108 @@ func (o AnalyticsDNSRpzReport) SMTPConfigOverride() (string, error) {
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsDNSRpzReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// Drilldown returns the parts drilldown. drilldown.
+func (o AnalyticsDNSRpzReport) Drilldown() (Parts[AnalyticsDNSRpzReportDrilldown], error) {
+	return partsOf[AnalyticsDNSRpzReportDrilldown](o.node, "drilldown")
+}
+
+// OrderBy returns the parts order-by. order-by.
+func (o AnalyticsDNSRpzReport) OrderBy() (Parts[AnalyticsDNSRpzReportOrderBy], error) {
+	return partsOf[AnalyticsDNSRpzReportOrderBy](o.node, "order-by")
+}
+
+// AnalyticsDNSRpzReportDrilldown is an object of the kind analytics/dns-rpz/report/drilldown.
+//
+// analytics/dns-rpz/report/drilldown.
+//
+// Kind analytics/dns-rpz/report/drilldown. Access: read.
+type AnalyticsDNSRpzReportDrilldown struct{ node }
+
+// KindAnalyticsDNSRpzReportDrilldown is the kind of [AnalyticsDNSRpzReportDrilldown], for a load.
+const KindAnalyticsDNSRpzReportDrilldown = "analytics/dns-rpz/report/drilldown"
+
+// Kind returns analytics/dns-rpz/report/drilldown.
+func (AnalyticsDNSRpzReportDrilldown) Kind() string { return KindAnalyticsDNSRpzReportDrilldown }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDNSRpzReportDrilldown) Ref() Ref[AnalyticsDNSRpzReportDrilldown] {
+	return Ref[AnalyticsDNSRpzReportDrilldown]{o.NativeKey()}
+}
+
+// Entity returns entity. entity.
+func (o AnalyticsDNSRpzReportDrilldown) Entity() (string, error) { return text(o.node, "entity") }
+
+// Values returns values. values.
+func (o AnalyticsDNSRpzReportDrilldown) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// AnalyticsDNSRpzReportOrderByMeasure is a word of the method Measure of [AnalyticsDNSRpzReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsDNSRpzReportOrderByMeasure string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSRpzReportOrderByMeasureQueries    AnalyticsDNSRpzReportOrderByMeasure = "queries"
+	AnalyticsDNSRpzReportOrderByMeasureRpzQueries AnalyticsDNSRpzReportOrderByMeasure = "rpz-queries"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSRpzReportOrderByMeasure) Known() bool {
+	switch word {
+	case AnalyticsDNSRpzReportOrderByMeasureQueries, AnalyticsDNSRpzReportOrderByMeasureRpzQueries:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDNSRpzReportOrderBySortType is a word of the method SortType of [AnalyticsDNSRpzReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsDNSRpzReportOrderBySortType string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSRpzReportOrderBySortTypeAsc  AnalyticsDNSRpzReportOrderBySortType = "asc"
+	AnalyticsDNSRpzReportOrderBySortTypeDesc AnalyticsDNSRpzReportOrderBySortType = "desc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSRpzReportOrderBySortType) Known() bool {
+	switch word {
+	case AnalyticsDNSRpzReportOrderBySortTypeAsc, AnalyticsDNSRpzReportOrderBySortTypeDesc:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDNSRpzReportOrderBy is an object of the kind analytics/dns-rpz/report/order-by.
+//
+// analytics/dns-rpz/report/order-by.
+//
+// Kind analytics/dns-rpz/report/order-by. Access: read.
+type AnalyticsDNSRpzReportOrderBy struct{ node }
+
+// KindAnalyticsDNSRpzReportOrderBy is the kind of [AnalyticsDNSRpzReportOrderBy], for a load.
+const KindAnalyticsDNSRpzReportOrderBy = "analytics/dns-rpz/report/order-by"
+
+// Kind returns analytics/dns-rpz/report/order-by.
+func (AnalyticsDNSRpzReportOrderBy) Kind() string { return KindAnalyticsDNSRpzReportOrderBy }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDNSRpzReportOrderBy) Ref() Ref[AnalyticsDNSRpzReportOrderBy] {
+	return Ref[AnalyticsDNSRpzReportOrderBy]{o.NativeKey()}
+}
+
+// Measure returns measure. measure.
+func (o AnalyticsDNSRpzReportOrderBy) Measure() (AnalyticsDNSRpzReportOrderByMeasure, error) {
+	return word[AnalyticsDNSRpzReportOrderByMeasure](o.node, "measure")
+}
+
+// SortType returns sort-type. sort-type.
+func (o AnalyticsDNSRpzReportOrderBy) SortType() (AnalyticsDNSRpzReportOrderBySortType, error) {
+	return word[AnalyticsDNSRpzReportOrderBySortType](o.node, "sort-type")
+}
 
 // AnalyticsDNSReportFormat is a word of the method Format of [AnalyticsDNSReport]. A device of a later version
 // can give another word.
@@ -4756,6 +6182,56 @@ func (o AnalyticsDNSScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsDNSScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsDNSScheduledReport) MultiLeveledReport() (AnalyticsDNSScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsDNSScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsDNSScheduledReportMultiLeveledReport is an object of the kind analytics/dns/scheduled-report/multi-leveled-report.
+//
+// analytics/dns/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/dns/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsDNSScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsDNSScheduledReportMultiLeveledReport is the kind of [AnalyticsDNSScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsDNSScheduledReportMultiLeveledReport = "analytics/dns/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/dns/scheduled-report/multi-leveled-report.
+func (AnalyticsDNSScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsDNSScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDNSScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsDNSScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsDNSScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsDNSScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsDNSScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsDNSScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsDNSScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsDNSScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsDosL3ReportFormat is a word of the method Format of [AnalyticsDosL3Report]. A device of a later version
@@ -5053,6 +6529,56 @@ func (o AnalyticsDosL3ScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsDosL3ScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsDosL3ScheduledReport) MultiLeveledReport() (AnalyticsDosL3ScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsDosL3ScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsDosL3ScheduledReportMultiLeveledReport is an object of the kind analytics/dos-l3/scheduled-report/multi-leveled-report.
+//
+// analytics/dos-l3/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/dos-l3/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsDosL3ScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsDosL3ScheduledReportMultiLeveledReport is the kind of [AnalyticsDosL3ScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsDosL3ScheduledReportMultiLeveledReport = "analytics/dos-l3/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/dos-l3/scheduled-report/multi-leveled-report.
+func (AnalyticsDosL3ScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsDosL3ScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsDosL3ScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsDosL3ScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsDosL3ScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsDosL3ScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsDosL3ScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsDosL3ScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsDosL3ScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsDosL3ScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsDosL7ReportFormat is a word of the method Format of [AnalyticsDosL7Report]. A device of a later version
@@ -5814,6 +7340,124 @@ func (o AnalyticsFwNATReport) SMTPConfigOverride() (string, error) {
 // ViewBy returns view-by. view-by.
 func (o AnalyticsFwNATReport) ViewBy() (string, error) { return text(o.node, "view-by") }
 
+// Drilldown returns the parts drilldown. drilldown.
+func (o AnalyticsFwNATReport) Drilldown() (Parts[AnalyticsFwNATReportDrilldown], error) {
+	return partsOf[AnalyticsFwNATReportDrilldown](o.node, "drilldown")
+}
+
+// OrderBy returns the parts order-by. order-by.
+func (o AnalyticsFwNATReport) OrderBy() (Parts[AnalyticsFwNATReportOrderBy], error) {
+	return partsOf[AnalyticsFwNATReportOrderBy](o.node, "order-by")
+}
+
+// AnalyticsFwNATReportDrilldown is an object of the kind analytics/fw-nat/report/drilldown.
+//
+// analytics/fw-nat/report/drilldown.
+//
+// Kind analytics/fw-nat/report/drilldown. Access: read.
+type AnalyticsFwNATReportDrilldown struct{ node }
+
+// KindAnalyticsFwNATReportDrilldown is the kind of [AnalyticsFwNATReportDrilldown], for a load.
+const KindAnalyticsFwNATReportDrilldown = "analytics/fw-nat/report/drilldown"
+
+// Kind returns analytics/fw-nat/report/drilldown.
+func (AnalyticsFwNATReportDrilldown) Kind() string { return KindAnalyticsFwNATReportDrilldown }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsFwNATReportDrilldown) Ref() Ref[AnalyticsFwNATReportDrilldown] {
+	return Ref[AnalyticsFwNATReportDrilldown]{o.NativeKey()}
+}
+
+// Entity returns entity. entity.
+func (o AnalyticsFwNATReportDrilldown) Entity() (string, error) { return text(o.node, "entity") }
+
+// Values returns values. values.
+func (o AnalyticsFwNATReportDrilldown) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// AnalyticsFwNATReportOrderByMeasure is a word of the method Measure of [AnalyticsFwNATReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsFwNATReportOrderByMeasure string
+
+// The words that the catalogue has.
+const (
+	AnalyticsFwNATReportOrderByMeasureAvgSourceTranslationRequests             AnalyticsFwNATReportOrderByMeasure = "avg-source-translation-requests"
+	AnalyticsFwNATReportOrderByMeasureAvgSourceTranslationRequestFailures      AnalyticsFwNATReportOrderByMeasure = "avg-source-translation-request-failures"
+	AnalyticsFwNATReportOrderByMeasureAvgDestinationTranslationRequests        AnalyticsFwNATReportOrderByMeasure = "avg-destination-translation-requests"
+	AnalyticsFwNATReportOrderByMeasureAvgDestinationTranslationRequestFailures AnalyticsFwNATReportOrderByMeasure = "avg-destination-translation-request-failures"
+	AnalyticsFwNATReportOrderByMeasureAvgActiveTranslations                    AnalyticsFwNATReportOrderByMeasure = "avg-active-translations"
+	AnalyticsFwNATReportOrderByMeasureAvgBackupPoolTranslations                AnalyticsFwNATReportOrderByMeasure = "avg-backup-pool-translations"
+	AnalyticsFwNATReportOrderByMeasureAvgLogAttempts                           AnalyticsFwNATReportOrderByMeasure = "avg-log-attempts"
+	AnalyticsFwNATReportOrderByMeasureAvgLogFailures                           AnalyticsFwNATReportOrderByMeasure = "avg-log-failures"
+	AnalyticsFwNATReportOrderByMeasureAvgActivePortBlocks                      AnalyticsFwNATReportOrderByMeasure = "avg-active-port-blocks"
+	AnalyticsFwNATReportOrderByMeasureAvgPortBlockAllocations                  AnalyticsFwNATReportOrderByMeasure = "avg-port-block-allocations"
+	AnalyticsFwNATReportOrderByMeasureAvgPortBlockDeallocations                AnalyticsFwNATReportOrderByMeasure = "avg-port-block-deallocations"
+	AnalyticsFwNATReportOrderByMeasureAvgZombiePortBlocksCreated               AnalyticsFwNATReportOrderByMeasure = "avg-zombie-port-blocks-created"
+	AnalyticsFwNATReportOrderByMeasureAvgZombiePortBlocksDeleted               AnalyticsFwNATReportOrderByMeasure = "avg-zombie-port-blocks-deleted"
+	AnalyticsFwNATReportOrderByMeasureAvgActiveClientsReachedLimit             AnalyticsFwNATReportOrderByMeasure = "avg-active-clients-reached-limit"
+	AnalyticsFwNATReportOrderByMeasureAvgClientsReachedLimit                   AnalyticsFwNATReportOrderByMeasure = "avg-clients-reached-limit"
+	AnalyticsFwNATReportOrderByMeasureAvgPcpRequest                            AnalyticsFwNATReportOrderByMeasure = "avg-pcp-request"
+	AnalyticsFwNATReportOrderByMeasureAvgPcpResponse                           AnalyticsFwNATReportOrderByMeasure = "avg-pcp-response"
+	AnalyticsFwNATReportOrderByMeasureAvgPcpError                              AnalyticsFwNATReportOrderByMeasure = "avg-pcp-error"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsFwNATReportOrderByMeasure) Known() bool {
+	switch word {
+	case AnalyticsFwNATReportOrderByMeasureAvgSourceTranslationRequests, AnalyticsFwNATReportOrderByMeasureAvgSourceTranslationRequestFailures, AnalyticsFwNATReportOrderByMeasureAvgDestinationTranslationRequests, AnalyticsFwNATReportOrderByMeasureAvgDestinationTranslationRequestFailures, AnalyticsFwNATReportOrderByMeasureAvgActiveTranslations, AnalyticsFwNATReportOrderByMeasureAvgBackupPoolTranslations, AnalyticsFwNATReportOrderByMeasureAvgLogAttempts, AnalyticsFwNATReportOrderByMeasureAvgLogFailures, AnalyticsFwNATReportOrderByMeasureAvgActivePortBlocks, AnalyticsFwNATReportOrderByMeasureAvgPortBlockAllocations, AnalyticsFwNATReportOrderByMeasureAvgPortBlockDeallocations, AnalyticsFwNATReportOrderByMeasureAvgZombiePortBlocksCreated, AnalyticsFwNATReportOrderByMeasureAvgZombiePortBlocksDeleted, AnalyticsFwNATReportOrderByMeasureAvgActiveClientsReachedLimit, AnalyticsFwNATReportOrderByMeasureAvgClientsReachedLimit, AnalyticsFwNATReportOrderByMeasureAvgPcpRequest, AnalyticsFwNATReportOrderByMeasureAvgPcpResponse, AnalyticsFwNATReportOrderByMeasureAvgPcpError:
+		return true
+	}
+	return false
+}
+
+// AnalyticsFwNATReportOrderBySortType is a word of the method SortType of [AnalyticsFwNATReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsFwNATReportOrderBySortType string
+
+// The words that the catalogue has.
+const (
+	AnalyticsFwNATReportOrderBySortTypeAsc  AnalyticsFwNATReportOrderBySortType = "asc"
+	AnalyticsFwNATReportOrderBySortTypeDesc AnalyticsFwNATReportOrderBySortType = "desc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsFwNATReportOrderBySortType) Known() bool {
+	switch word {
+	case AnalyticsFwNATReportOrderBySortTypeAsc, AnalyticsFwNATReportOrderBySortTypeDesc:
+		return true
+	}
+	return false
+}
+
+// AnalyticsFwNATReportOrderBy is an object of the kind analytics/fw-nat/report/order-by.
+//
+// analytics/fw-nat/report/order-by.
+//
+// Kind analytics/fw-nat/report/order-by. Access: read.
+type AnalyticsFwNATReportOrderBy struct{ node }
+
+// KindAnalyticsFwNATReportOrderBy is the kind of [AnalyticsFwNATReportOrderBy], for a load.
+const KindAnalyticsFwNATReportOrderBy = "analytics/fw-nat/report/order-by"
+
+// Kind returns analytics/fw-nat/report/order-by.
+func (AnalyticsFwNATReportOrderBy) Kind() string { return KindAnalyticsFwNATReportOrderBy }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsFwNATReportOrderBy) Ref() Ref[AnalyticsFwNATReportOrderBy] {
+	return Ref[AnalyticsFwNATReportOrderBy]{o.NativeKey()}
+}
+
+// Measure returns measure. measure.
+func (o AnalyticsFwNATReportOrderBy) Measure() (AnalyticsFwNATReportOrderByMeasure, error) {
+	return word[AnalyticsFwNATReportOrderByMeasure](o.node, "measure")
+}
+
+// SortType returns sort-type. sort-type.
+func (o AnalyticsFwNATReportOrderBy) SortType() (AnalyticsFwNATReportOrderBySortType, error) {
+	return word[AnalyticsFwNATReportOrderBySortType](o.node, "sort-type")
+}
+
 // AnalyticsFwNATScheduledReportFrequency is a word of the method Frequency of [AnalyticsFwNATScheduledReport]. A device of a later version
 // can give another word.
 type AnalyticsFwNATScheduledReportFrequency string
@@ -5892,6 +7536,108 @@ func (o AnalyticsFwNATScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
 // SMTPConfig follows the link smtp-config. smtp-config.
 func (o AnalyticsFwNATScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsFwNATScheduledReport) EmailAddresses() (AnalyticsFwNATScheduledReportEmailAddresses, error) {
+	return blockOf[AnalyticsFwNATScheduledReportEmailAddresses](o.node, "email-addresses")
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsFwNATScheduledReport) MultiLeveledReport() (AnalyticsFwNATScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsFwNATScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsFwNATScheduledReportEmailAddresses is an object of the kind analytics/fw-nat/scheduled-report/email-addresses.
+//
+// analytics/fw-nat/scheduled-report/email-addresses.
+//
+// Kind analytics/fw-nat/scheduled-report/email-addresses. Access: read.
+type AnalyticsFwNATScheduledReportEmailAddresses struct{ node }
+
+// KindAnalyticsFwNATScheduledReportEmailAddresses is the kind of [AnalyticsFwNATScheduledReportEmailAddresses], for a load.
+const KindAnalyticsFwNATScheduledReportEmailAddresses = "analytics/fw-nat/scheduled-report/email-addresses"
+
+// Kind returns analytics/fw-nat/scheduled-report/email-addresses.
+func (AnalyticsFwNATScheduledReportEmailAddresses) Kind() string {
+	return KindAnalyticsFwNATScheduledReportEmailAddresses
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsFwNATScheduledReportEmailAddresses) Ref() Ref[AnalyticsFwNATScheduledReportEmailAddresses] {
+	return Ref[AnalyticsFwNATScheduledReportEmailAddresses]{o.NativeKey()}
+}
+
+// EmailAddress returns email-address. email-address.
+func (o AnalyticsFwNATScheduledReportEmailAddresses) EmailAddress() (string, error) {
+	return text(o.node, "email-address")
+}
+
+// AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiff is a word of the method TimeDiff of [AnalyticsFwNATScheduledReportMultiLeveledReport]. A device of a later version
+// can give another word.
+type AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiff string
+
+// The words that the catalogue has.
+const (
+	AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiffLastHour  AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiff = "last-hour"
+	AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiffLastDay   AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiff = "last-day"
+	AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiffLastWeek  AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiff = "last-week"
+	AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiffLastMonth AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiff = "last-month"
+	AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiffLastYear  AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiff = "last-year"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiff) Known() bool {
+	switch word {
+	case AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiffLastHour, AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiffLastDay, AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiffLastWeek, AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiffLastMonth, AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiffLastYear:
+		return true
+	}
+	return false
+}
+
+// AnalyticsFwNATScheduledReportMultiLeveledReport is an object of the kind analytics/fw-nat/scheduled-report/multi-leveled-report.
+//
+// analytics/fw-nat/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/fw-nat/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsFwNATScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsFwNATScheduledReportMultiLeveledReport is the kind of [AnalyticsFwNATScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsFwNATScheduledReportMultiLeveledReport = "analytics/fw-nat/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/fw-nat/scheduled-report/multi-leveled-report.
+func (AnalyticsFwNATScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsFwNATScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsFwNATScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsFwNATScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsFwNATScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsFwNATScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsFwNATScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsFwNATScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff.
+func (o AnalyticsFwNATScheduledReportMultiLeveledReport) TimeDiff() (AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiff, error) {
+	return word[AnalyticsFwNATScheduledReportMultiLeveledReportTimeDiff](o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsFwNATScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsGlobalSettings is an object of the kind analytics/global-settings.
@@ -6527,6 +8273,56 @@ func (o AnalyticsHTTPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsHTTPScheduledReport) MultiLeveledReport() (AnalyticsHTTPScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsHTTPScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsHTTPScheduledReportMultiLeveledReport is an object of the kind analytics/http/scheduled-report/multi-leveled-report.
+//
+// analytics/http/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/http/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsHTTPScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsHTTPScheduledReportMultiLeveledReport is the kind of [AnalyticsHTTPScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsHTTPScheduledReportMultiLeveledReport = "analytics/http/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/http/scheduled-report/multi-leveled-report.
+func (AnalyticsHTTPScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsHTTPScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsHTTPScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsHTTPScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsHTTPScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsHTTPScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsHTTPScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsHTTPScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsHTTPScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsHTTPScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsIPIntelligenceReportFormat is a word of the method Format of [AnalyticsIPIntelligenceReport]. A device of a later version
 // can give another word.
 type AnalyticsIPIntelligenceReportFormat string
@@ -6815,6 +8611,56 @@ func (o AnalyticsIPIntelligenceScheduledReport) DeviceGroup() (CmDeviceGroup, er
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsIPIntelligenceScheduledReport) MultiLeveledReport() (AnalyticsIPIntelligenceScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsIPIntelligenceScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsIPIntelligenceScheduledReportMultiLeveledReport is an object of the kind analytics/ip-intelligence/scheduled-report/multi-leveled-report.
+//
+// analytics/ip-intelligence/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/ip-intelligence/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsIPIntelligenceScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsIPIntelligenceScheduledReportMultiLeveledReport is the kind of [AnalyticsIPIntelligenceScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsIPIntelligenceScheduledReportMultiLeveledReport = "analytics/ip-intelligence/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/ip-intelligence/scheduled-report/multi-leveled-report.
+func (AnalyticsIPIntelligenceScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsIPIntelligenceScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsIPIntelligenceScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsIPIntelligenceScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsIPIntelligenceScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsIPIntelligenceScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsIPIntelligenceScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsIPIntelligenceScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsIPIntelligenceScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsIPIntelligenceScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsIPLayerReportFormat is a word of the method Format of [AnalyticsIPLayerReport]. A device of a later version
 // can give another word.
 type AnalyticsIPLayerReportFormat string
@@ -7080,6 +8926,56 @@ func (o AnalyticsIPLayerScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsIPLayerScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsIPLayerScheduledReport) MultiLeveledReport() (AnalyticsIPLayerScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsIPLayerScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsIPLayerScheduledReportMultiLeveledReport is an object of the kind analytics/ip-layer/scheduled-report/multi-leveled-report.
+//
+// analytics/ip-layer/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/ip-layer/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsIPLayerScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsIPLayerScheduledReportMultiLeveledReport is the kind of [AnalyticsIPLayerScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsIPLayerScheduledReportMultiLeveledReport = "analytics/ip-layer/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/ip-layer/scheduled-report/multi-leveled-report.
+func (AnalyticsIPLayerScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsIPLayerScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsIPLayerScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsIPLayerScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsIPLayerScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsIPLayerScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsIPLayerScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsIPLayerScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsIPLayerScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsIPLayerScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsLSNPoolReportFormat is a word of the method Format of [AnalyticsLSNPoolReport]. A device of a later version
@@ -7350,6 +9246,56 @@ func (o AnalyticsLSNPoolScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsLSNPoolScheduledReport) MultiLeveledReport() (AnalyticsLSNPoolScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsLSNPoolScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsLSNPoolScheduledReportMultiLeveledReport is an object of the kind analytics/lsn-pool/scheduled-report/multi-leveled-report.
+//
+// analytics/lsn-pool/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/lsn-pool/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsLSNPoolScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsLSNPoolScheduledReportMultiLeveledReport is the kind of [AnalyticsLSNPoolScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsLSNPoolScheduledReportMultiLeveledReport = "analytics/lsn-pool/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/lsn-pool/scheduled-report/multi-leveled-report.
+func (AnalyticsLSNPoolScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsLSNPoolScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsLSNPoolScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsLSNPoolScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsLSNPoolScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsLSNPoolScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsLSNPoolScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsLSNPoolScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsLSNPoolScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsLSNPoolScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsMemoryPerProcessReportFormat is a word of the method Format of [AnalyticsMemoryPerProcessReport]. A device of a later version
 // can give another word.
 type AnalyticsMemoryPerProcessReportFormat string
@@ -7459,6 +9405,134 @@ func (o AnalyticsMemoryPerProcessReport) SMTPConfigOverride() (string, error) {
 // ViewBy returns view-by. view-by.
 func (o AnalyticsMemoryPerProcessReport) ViewBy() (AnalyticsMemoryPerProcessReportViewBy, error) {
 	return word[AnalyticsMemoryPerProcessReportViewBy](o.node, "view-by")
+}
+
+// Drilldown returns the parts drilldown. drilldown.
+func (o AnalyticsMemoryPerProcessReport) Drilldown() (Parts[AnalyticsMemoryPerProcessReportDrilldown], error) {
+	return partsOf[AnalyticsMemoryPerProcessReportDrilldown](o.node, "drilldown")
+}
+
+// OrderBy returns the parts order-by. order-by.
+func (o AnalyticsMemoryPerProcessReport) OrderBy() (Parts[AnalyticsMemoryPerProcessReportOrderBy], error) {
+	return partsOf[AnalyticsMemoryPerProcessReportOrderBy](o.node, "order-by")
+}
+
+// AnalyticsMemoryPerProcessReportDrilldownEntity is a word of the method Entity of [AnalyticsMemoryPerProcessReportDrilldown]. A device of a later version
+// can give another word.
+type AnalyticsMemoryPerProcessReportDrilldownEntity string
+
+// The words that the catalogue has.
+const (
+	AnalyticsMemoryPerProcessReportDrilldownEntityPid      AnalyticsMemoryPerProcessReportDrilldownEntity = "pid"
+	AnalyticsMemoryPerProcessReportDrilldownEntitySlot     AnalyticsMemoryPerProcessReportDrilldownEntity = "slot"
+	AnalyticsMemoryPerProcessReportDrilldownEntityProcName AnalyticsMemoryPerProcessReportDrilldownEntity = "proc-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsMemoryPerProcessReportDrilldownEntity) Known() bool {
+	switch word {
+	case AnalyticsMemoryPerProcessReportDrilldownEntityPid, AnalyticsMemoryPerProcessReportDrilldownEntitySlot, AnalyticsMemoryPerProcessReportDrilldownEntityProcName:
+		return true
+	}
+	return false
+}
+
+// AnalyticsMemoryPerProcessReportDrilldown is an object of the kind analytics/memory-per-process/report/drilldown.
+//
+// analytics/memory-per-process/report/drilldown.
+//
+// Kind analytics/memory-per-process/report/drilldown. Access: read.
+type AnalyticsMemoryPerProcessReportDrilldown struct{ node }
+
+// KindAnalyticsMemoryPerProcessReportDrilldown is the kind of [AnalyticsMemoryPerProcessReportDrilldown], for a load.
+const KindAnalyticsMemoryPerProcessReportDrilldown = "analytics/memory-per-process/report/drilldown"
+
+// Kind returns analytics/memory-per-process/report/drilldown.
+func (AnalyticsMemoryPerProcessReportDrilldown) Kind() string {
+	return KindAnalyticsMemoryPerProcessReportDrilldown
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsMemoryPerProcessReportDrilldown) Ref() Ref[AnalyticsMemoryPerProcessReportDrilldown] {
+	return Ref[AnalyticsMemoryPerProcessReportDrilldown]{o.NativeKey()}
+}
+
+// Entity returns entity. entity.
+func (o AnalyticsMemoryPerProcessReportDrilldown) Entity() (AnalyticsMemoryPerProcessReportDrilldownEntity, error) {
+	return word[AnalyticsMemoryPerProcessReportDrilldownEntity](o.node, "entity")
+}
+
+// Values returns values. values.
+func (o AnalyticsMemoryPerProcessReportDrilldown) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// AnalyticsMemoryPerProcessReportOrderByMeasure is a word of the method Measure of [AnalyticsMemoryPerProcessReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsMemoryPerProcessReportOrderByMeasure string
+
+// The words that the catalogue has.
+const (
+	AnalyticsMemoryPerProcessReportOrderByMeasureRss AnalyticsMemoryPerProcessReportOrderByMeasure = "rss"
+	AnalyticsMemoryPerProcessReportOrderByMeasureVsz AnalyticsMemoryPerProcessReportOrderByMeasure = "vsz"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsMemoryPerProcessReportOrderByMeasure) Known() bool {
+	switch word {
+	case AnalyticsMemoryPerProcessReportOrderByMeasureRss, AnalyticsMemoryPerProcessReportOrderByMeasureVsz:
+		return true
+	}
+	return false
+}
+
+// AnalyticsMemoryPerProcessReportOrderBySortType is a word of the method SortType of [AnalyticsMemoryPerProcessReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsMemoryPerProcessReportOrderBySortType string
+
+// The words that the catalogue has.
+const (
+	AnalyticsMemoryPerProcessReportOrderBySortTypeAsc  AnalyticsMemoryPerProcessReportOrderBySortType = "asc"
+	AnalyticsMemoryPerProcessReportOrderBySortTypeDesc AnalyticsMemoryPerProcessReportOrderBySortType = "desc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsMemoryPerProcessReportOrderBySortType) Known() bool {
+	switch word {
+	case AnalyticsMemoryPerProcessReportOrderBySortTypeAsc, AnalyticsMemoryPerProcessReportOrderBySortTypeDesc:
+		return true
+	}
+	return false
+}
+
+// AnalyticsMemoryPerProcessReportOrderBy is an object of the kind analytics/memory-per-process/report/order-by.
+//
+// analytics/memory-per-process/report/order-by.
+//
+// Kind analytics/memory-per-process/report/order-by. Access: read.
+type AnalyticsMemoryPerProcessReportOrderBy struct{ node }
+
+// KindAnalyticsMemoryPerProcessReportOrderBy is the kind of [AnalyticsMemoryPerProcessReportOrderBy], for a load.
+const KindAnalyticsMemoryPerProcessReportOrderBy = "analytics/memory-per-process/report/order-by"
+
+// Kind returns analytics/memory-per-process/report/order-by.
+func (AnalyticsMemoryPerProcessReportOrderBy) Kind() string {
+	return KindAnalyticsMemoryPerProcessReportOrderBy
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsMemoryPerProcessReportOrderBy) Ref() Ref[AnalyticsMemoryPerProcessReportOrderBy] {
+	return Ref[AnalyticsMemoryPerProcessReportOrderBy]{o.NativeKey()}
+}
+
+// Measure returns measure. measure.
+func (o AnalyticsMemoryPerProcessReportOrderBy) Measure() (AnalyticsMemoryPerProcessReportOrderByMeasure, error) {
+	return word[AnalyticsMemoryPerProcessReportOrderByMeasure](o.node, "measure")
+}
+
+// SortType returns sort-type. sort-type.
+func (o AnalyticsMemoryPerProcessReportOrderBy) SortType() (AnalyticsMemoryPerProcessReportOrderBySortType, error) {
+	return word[AnalyticsMemoryPerProcessReportOrderBySortType](o.node, "sort-type")
 }
 
 // AnalyticsMemoryReportFormat is a word of the method Format of [AnalyticsMemoryReport]. A device of a later version
@@ -7694,6 +9768,56 @@ func (o AnalyticsMemoryScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsMemoryScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsMemoryScheduledReport) MultiLeveledReport() (AnalyticsMemoryScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsMemoryScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsMemoryScheduledReportMultiLeveledReport is an object of the kind analytics/memory/scheduled-report/multi-leveled-report.
+//
+// analytics/memory/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/memory/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsMemoryScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsMemoryScheduledReportMultiLeveledReport is the kind of [AnalyticsMemoryScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsMemoryScheduledReportMultiLeveledReport = "analytics/memory/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/memory/scheduled-report/multi-leveled-report.
+func (AnalyticsMemoryScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsMemoryScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsMemoryScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsMemoryScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsMemoryScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsMemoryScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsMemoryScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsMemoryScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsMemoryScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsMemoryScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsNetworkReportFormat is a word of the method Format of [AnalyticsNetworkReport]. A device of a later version
@@ -8011,6 +10135,56 @@ func (o AnalyticsNetworkScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsNetworkScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsNetworkScheduledReport) MultiLeveledReport() (AnalyticsNetworkScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsNetworkScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsNetworkScheduledReportMultiLeveledReport is an object of the kind analytics/network/scheduled-report/multi-leveled-report.
+//
+// analytics/network/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/network/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsNetworkScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsNetworkScheduledReportMultiLeveledReport is the kind of [AnalyticsNetworkScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsNetworkScheduledReportMultiLeveledReport = "analytics/network/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/network/scheduled-report/multi-leveled-report.
+func (AnalyticsNetworkScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsNetworkScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsNetworkScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsNetworkScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsNetworkScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsNetworkScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsNetworkScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsNetworkScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsNetworkScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsNetworkScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsNetworkStaleRules is an object of the kind analytics/network/stale-rules.
@@ -8344,6 +10518,56 @@ func (o AnalyticsPEMScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsPEMScheduledReport) MultiLeveledReport() (AnalyticsPEMScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsPEMScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsPEMScheduledReportMultiLeveledReport is an object of the kind analytics/pem/scheduled-report/multi-leveled-report.
+//
+// analytics/pem/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/pem/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsPEMScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsPEMScheduledReportMultiLeveledReport is the kind of [AnalyticsPEMScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsPEMScheduledReportMultiLeveledReport = "analytics/pem/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/pem/scheduled-report/multi-leveled-report.
+func (AnalyticsPEMScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsPEMScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsPEMScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsPEMScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsPEMScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsPEMScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsPEMScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsPEMScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsPEMScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsPEMScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsPoolTrafficReportFormat is a word of the method Format of [AnalyticsPoolTrafficReport]. A device of a later version
 // can give another word.
 type AnalyticsPoolTrafficReportFormat string
@@ -8626,6 +10850,56 @@ func (o AnalyticsPoolTrafficScheduledReport) DeviceGroupLink() Link[CmDeviceGrou
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsPoolTrafficScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsPoolTrafficScheduledReport) MultiLeveledReport() (AnalyticsPoolTrafficScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsPoolTrafficScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsPoolTrafficScheduledReportMultiLeveledReport is an object of the kind analytics/pool-traffic/scheduled-report/multi-leveled-report.
+//
+// analytics/pool-traffic/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/pool-traffic/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsPoolTrafficScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsPoolTrafficScheduledReportMultiLeveledReport is the kind of [AnalyticsPoolTrafficScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsPoolTrafficScheduledReportMultiLeveledReport = "analytics/pool-traffic/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/pool-traffic/scheduled-report/multi-leveled-report.
+func (AnalyticsPoolTrafficScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsPoolTrafficScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsPoolTrafficScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsPoolTrafficScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsPoolTrafficScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsPoolTrafficScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsPoolTrafficScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsPoolTrafficScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsPoolTrafficScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsPoolTrafficScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsPredefinedReport is an object of the kind analytics/predefined-report.
@@ -8998,6 +11272,56 @@ func (o AnalyticsProcCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsProcCPUScheduledReport) MultiLeveledReport() (AnalyticsProcCPUScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsProcCPUScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsProcCPUScheduledReportMultiLeveledReport is an object of the kind analytics/proc-cpu/scheduled-report/multi-leveled-report.
+//
+// analytics/proc-cpu/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/proc-cpu/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsProcCPUScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsProcCPUScheduledReportMultiLeveledReport is the kind of [AnalyticsProcCPUScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsProcCPUScheduledReportMultiLeveledReport = "analytics/proc-cpu/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/proc-cpu/scheduled-report/multi-leveled-report.
+func (AnalyticsProcCPUScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsProcCPUScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsProcCPUScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsProcCPUScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsProcCPUScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsProcCPUScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsProcCPUScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsProcCPUScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsProcCPUScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsProcCPUScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsProtocolInspectionReportFormat is a word of the method Format of [AnalyticsProtocolInspectionReport]. A device of a later version
 // can give another word.
 type AnalyticsProtocolInspectionReportFormat string
@@ -9126,6 +11450,153 @@ func (o AnalyticsProtocolInspectionReport) SMTPConfigOverride() (string, error) 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsProtocolInspectionReport) ViewBy() (AnalyticsProtocolInspectionReportViewBy, error) {
 	return word[AnalyticsProtocolInspectionReportViewBy](o.node, "view-by")
+}
+
+// Drilldown returns the parts drilldown. drilldown.
+func (o AnalyticsProtocolInspectionReport) Drilldown() (Parts[AnalyticsProtocolInspectionReportDrilldown], error) {
+	return partsOf[AnalyticsProtocolInspectionReportDrilldown](o.node, "drilldown")
+}
+
+// OrderBy returns the parts order-by. order-by.
+func (o AnalyticsProtocolInspectionReport) OrderBy() (Parts[AnalyticsProtocolInspectionReportOrderBy], error) {
+	return partsOf[AnalyticsProtocolInspectionReportOrderBy](o.node, "order-by")
+}
+
+// AnalyticsProtocolInspectionReportDrilldownEntity is a word of the method Entity of [AnalyticsProtocolInspectionReportDrilldown]. A device of a later version
+// can give another word.
+type AnalyticsProtocolInspectionReportDrilldownEntity string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolInspectionReportDrilldownEntityAccuracy       AnalyticsProtocolInspectionReportDrilldownEntity = "accuracy"
+	AnalyticsProtocolInspectionReportDrilldownEntityAction         AnalyticsProtocolInspectionReportDrilldownEntity = "action"
+	AnalyticsProtocolInspectionReportDrilldownEntityAttackType     AnalyticsProtocolInspectionReportDrilldownEntity = "attack-type"
+	AnalyticsProtocolInspectionReportDrilldownEntityDestIP         AnalyticsProtocolInspectionReportDrilldownEntity = "dest-ip"
+	AnalyticsProtocolInspectionReportDrilldownEntityDestPort       AnalyticsProtocolInspectionReportDrilldownEntity = "dest-port"
+	AnalyticsProtocolInspectionReportDrilldownEntityInspectionID   AnalyticsProtocolInspectionReportDrilldownEntity = "inspection-id"
+	AnalyticsProtocolInspectionReportDrilldownEntityPerfimpact     AnalyticsProtocolInspectionReportDrilldownEntity = "perfimpact"
+	AnalyticsProtocolInspectionReportDrilldownEntityProfileObject  AnalyticsProtocolInspectionReportDrilldownEntity = "profile"
+	AnalyticsProtocolInspectionReportDrilldownEntityProtocol       AnalyticsProtocolInspectionReportDrilldownEntity = "protocol"
+	AnalyticsProtocolInspectionReportDrilldownEntityReference      AnalyticsProtocolInspectionReportDrilldownEntity = "reference"
+	AnalyticsProtocolInspectionReportDrilldownEntityRisk           AnalyticsProtocolInspectionReportDrilldownEntity = "risk"
+	AnalyticsProtocolInspectionReportDrilldownEntityService        AnalyticsProtocolInspectionReportDrilldownEntity = "service"
+	AnalyticsProtocolInspectionReportDrilldownEntitySourceCountry  AnalyticsProtocolInspectionReportDrilldownEntity = "source-country"
+	AnalyticsProtocolInspectionReportDrilldownEntitySrcIP          AnalyticsProtocolInspectionReportDrilldownEntity = "src-ip"
+	AnalyticsProtocolInspectionReportDrilldownEntitySubscriber     AnalyticsProtocolInspectionReportDrilldownEntity = "subscriber"
+	AnalyticsProtocolInspectionReportDrilldownEntitySupportID      AnalyticsProtocolInspectionReportDrilldownEntity = "support-id"
+	AnalyticsProtocolInspectionReportDrilldownEntityVirtual        AnalyticsProtocolInspectionReportDrilldownEntity = "virtual"
+	AnalyticsProtocolInspectionReportDrilldownEntityVLAN           AnalyticsProtocolInspectionReportDrilldownEntity = "vlan"
+	AnalyticsProtocolInspectionReportDrilldownEntityInspectionName AnalyticsProtocolInspectionReportDrilldownEntity = "inspection-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolInspectionReportDrilldownEntity) Known() bool {
+	switch word {
+	case AnalyticsProtocolInspectionReportDrilldownEntityAccuracy, AnalyticsProtocolInspectionReportDrilldownEntityAction, AnalyticsProtocolInspectionReportDrilldownEntityAttackType, AnalyticsProtocolInspectionReportDrilldownEntityDestIP, AnalyticsProtocolInspectionReportDrilldownEntityDestPort, AnalyticsProtocolInspectionReportDrilldownEntityInspectionID, AnalyticsProtocolInspectionReportDrilldownEntityPerfimpact, AnalyticsProtocolInspectionReportDrilldownEntityProfileObject, AnalyticsProtocolInspectionReportDrilldownEntityProtocol, AnalyticsProtocolInspectionReportDrilldownEntityReference, AnalyticsProtocolInspectionReportDrilldownEntityRisk, AnalyticsProtocolInspectionReportDrilldownEntityService, AnalyticsProtocolInspectionReportDrilldownEntitySourceCountry, AnalyticsProtocolInspectionReportDrilldownEntitySrcIP, AnalyticsProtocolInspectionReportDrilldownEntitySubscriber, AnalyticsProtocolInspectionReportDrilldownEntitySupportID, AnalyticsProtocolInspectionReportDrilldownEntityVirtual, AnalyticsProtocolInspectionReportDrilldownEntityVLAN, AnalyticsProtocolInspectionReportDrilldownEntityInspectionName:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProtocolInspectionReportDrilldown is an object of the kind analytics/protocol-inspection/report/drilldown.
+//
+// analytics/protocol-inspection/report/drilldown.
+//
+// Kind analytics/protocol-inspection/report/drilldown. Access: read.
+type AnalyticsProtocolInspectionReportDrilldown struct{ node }
+
+// KindAnalyticsProtocolInspectionReportDrilldown is the kind of [AnalyticsProtocolInspectionReportDrilldown], for a load.
+const KindAnalyticsProtocolInspectionReportDrilldown = "analytics/protocol-inspection/report/drilldown"
+
+// Kind returns analytics/protocol-inspection/report/drilldown.
+func (AnalyticsProtocolInspectionReportDrilldown) Kind() string {
+	return KindAnalyticsProtocolInspectionReportDrilldown
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsProtocolInspectionReportDrilldown) Ref() Ref[AnalyticsProtocolInspectionReportDrilldown] {
+	return Ref[AnalyticsProtocolInspectionReportDrilldown]{o.NativeKey()}
+}
+
+// Entity returns entity. entity.
+func (o AnalyticsProtocolInspectionReportDrilldown) Entity() (AnalyticsProtocolInspectionReportDrilldownEntity, error) {
+	return word[AnalyticsProtocolInspectionReportDrilldownEntity](o.node, "entity")
+}
+
+// Values returns values. values.
+func (o AnalyticsProtocolInspectionReportDrilldown) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// AnalyticsProtocolInspectionReportOrderByMeasure is a word of the method Measure of [AnalyticsProtocolInspectionReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsProtocolInspectionReportOrderByMeasure string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolInspectionReportOrderByMeasureDestIPCount   AnalyticsProtocolInspectionReportOrderByMeasure = "dest-ip-count"
+	AnalyticsProtocolInspectionReportOrderByMeasureLastUpdated   AnalyticsProtocolInspectionReportOrderByMeasure = "last-updated"
+	AnalyticsProtocolInspectionReportOrderByMeasureOccurrences   AnalyticsProtocolInspectionReportOrderByMeasure = "occurrences"
+	AnalyticsProtocolInspectionReportOrderByMeasureSourceIPCount AnalyticsProtocolInspectionReportOrderByMeasure = "source-ip-count"
+	AnalyticsProtocolInspectionReportOrderByMeasureVirtualCount  AnalyticsProtocolInspectionReportOrderByMeasure = "virtual-count"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolInspectionReportOrderByMeasure) Known() bool {
+	switch word {
+	case AnalyticsProtocolInspectionReportOrderByMeasureDestIPCount, AnalyticsProtocolInspectionReportOrderByMeasureLastUpdated, AnalyticsProtocolInspectionReportOrderByMeasureOccurrences, AnalyticsProtocolInspectionReportOrderByMeasureSourceIPCount, AnalyticsProtocolInspectionReportOrderByMeasureVirtualCount:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProtocolInspectionReportOrderBySortType is a word of the method SortType of [AnalyticsProtocolInspectionReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsProtocolInspectionReportOrderBySortType string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolInspectionReportOrderBySortTypeAsc  AnalyticsProtocolInspectionReportOrderBySortType = "asc"
+	AnalyticsProtocolInspectionReportOrderBySortTypeDesc AnalyticsProtocolInspectionReportOrderBySortType = "desc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolInspectionReportOrderBySortType) Known() bool {
+	switch word {
+	case AnalyticsProtocolInspectionReportOrderBySortTypeAsc, AnalyticsProtocolInspectionReportOrderBySortTypeDesc:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProtocolInspectionReportOrderBy is an object of the kind analytics/protocol-inspection/report/order-by.
+//
+// analytics/protocol-inspection/report/order-by.
+//
+// Kind analytics/protocol-inspection/report/order-by. Access: read.
+type AnalyticsProtocolInspectionReportOrderBy struct{ node }
+
+// KindAnalyticsProtocolInspectionReportOrderBy is the kind of [AnalyticsProtocolInspectionReportOrderBy], for a load.
+const KindAnalyticsProtocolInspectionReportOrderBy = "analytics/protocol-inspection/report/order-by"
+
+// Kind returns analytics/protocol-inspection/report/order-by.
+func (AnalyticsProtocolInspectionReportOrderBy) Kind() string {
+	return KindAnalyticsProtocolInspectionReportOrderBy
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsProtocolInspectionReportOrderBy) Ref() Ref[AnalyticsProtocolInspectionReportOrderBy] {
+	return Ref[AnalyticsProtocolInspectionReportOrderBy]{o.NativeKey()}
+}
+
+// Measure returns measure. measure.
+func (o AnalyticsProtocolInspectionReportOrderBy) Measure() (AnalyticsProtocolInspectionReportOrderByMeasure, error) {
+	return word[AnalyticsProtocolInspectionReportOrderByMeasure](o.node, "measure")
+}
+
+// SortType returns sort-type. sort-type.
+func (o AnalyticsProtocolInspectionReportOrderBy) SortType() (AnalyticsProtocolInspectionReportOrderBySortType, error) {
+	return word[AnalyticsProtocolInspectionReportOrderBySortType](o.node, "sort-type")
 }
 
 // AnalyticsProtocolSecurityHTTPReportFormat is a word of the method Format of [AnalyticsProtocolSecurityHTTPReport]. A device of a later version
@@ -9419,6 +11890,56 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) DeviceGroup() (CmDeviceGro
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) MultiLeveledReport() (AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport is an object of the kind analytics/protocol-security-http/scheduled-report/multi-leveled-report.
+//
+// analytics/protocol-security-http/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/protocol-security-http/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport is the kind of [AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport = "analytics/protocol-security-http/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/protocol-security-http/scheduled-report/multi-leveled-report.
+func (AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsProtocolSecurityHTTPScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsProtocolSecurityReportFormat is a word of the method Format of [AnalyticsProtocolSecurityReport]. A device of a later version
 // can give another word.
 type AnalyticsProtocolSecurityReportFormat string
@@ -9704,6 +12225,56 @@ func (o AnalyticsProtocolSecurityScheduledReport) DeviceGroupLink() Link[CmDevic
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsProtocolSecurityScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsProtocolSecurityScheduledReport) MultiLeveledReport() (AnalyticsProtocolSecurityScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsProtocolSecurityScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsProtocolSecurityScheduledReportMultiLeveledReport is an object of the kind analytics/protocol-security/scheduled-report/multi-leveled-report.
+//
+// analytics/protocol-security/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/protocol-security/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsProtocolSecurityScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsProtocolSecurityScheduledReportMultiLeveledReport is the kind of [AnalyticsProtocolSecurityScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsProtocolSecurityScheduledReportMultiLeveledReport = "analytics/protocol-security/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/protocol-security/scheduled-report/multi-leveled-report.
+func (AnalyticsProtocolSecurityScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsProtocolSecurityScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsProtocolSecurityScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsProtocolSecurityScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsProtocolSecurityScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsProtocolSecurityScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsProtocolSecurityScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsProtocolSecurityScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsProtocolSecurityScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsProtocolSecurityScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsReportFormat is a word of the method Format of [AnalyticsReport]. A device of a later version
@@ -10191,6 +12762,56 @@ func (o AnalyticsSIPDosScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsSIPDosScheduledReport) MultiLeveledReport() (AnalyticsSIPDosScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsSIPDosScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsSIPDosScheduledReportMultiLeveledReport is an object of the kind analytics/sip-dos/scheduled-report/multi-leveled-report.
+//
+// analytics/sip-dos/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/sip-dos/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsSIPDosScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsSIPDosScheduledReportMultiLeveledReport is the kind of [AnalyticsSIPDosScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsSIPDosScheduledReportMultiLeveledReport = "analytics/sip-dos/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/sip-dos/scheduled-report/multi-leveled-report.
+func (AnalyticsSIPDosScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsSIPDosScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsSIPDosScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsSIPDosScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsSIPDosScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsSIPDosScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsSIPDosScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsSIPDosScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsSIPDosScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsSIPDosScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsSIPReportFormat is a word of the method Format of [AnalyticsSIPReport]. A device of a later version
 // can give another word.
 type AnalyticsSIPReportFormat string
@@ -10480,6 +13101,56 @@ func (o AnalyticsSIPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsSIPScheduledReport) MultiLeveledReport() (AnalyticsSIPScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsSIPScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsSIPScheduledReportMultiLeveledReport is an object of the kind analytics/sip/scheduled-report/multi-leveled-report.
+//
+// analytics/sip/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/sip/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsSIPScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsSIPScheduledReportMultiLeveledReport is the kind of [AnalyticsSIPScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsSIPScheduledReportMultiLeveledReport = "analytics/sip/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/sip/scheduled-report/multi-leveled-report.
+func (AnalyticsSIPScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsSIPScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsSIPScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsSIPScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsSIPScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsSIPScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsSIPScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsSIPScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsSIPScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsSIPScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsSSLOrchestratorServiceVirtualReportFormat is a word of the method Format of [AnalyticsSSLOrchestratorServiceVirtualReport]. A device of a later version
 // can give another word.
 type AnalyticsSSLOrchestratorServiceVirtualReportFormat string
@@ -10582,6 +13253,117 @@ func (o AnalyticsSSLOrchestratorServiceVirtualReport) ViewBy() (string, error) {
 	return text(o.node, "view-by")
 }
 
+// Drilldown returns the parts drilldown. drilldown.
+func (o AnalyticsSSLOrchestratorServiceVirtualReport) Drilldown() (Parts[AnalyticsSSLOrchestratorServiceVirtualReportDrilldown], error) {
+	return partsOf[AnalyticsSSLOrchestratorServiceVirtualReportDrilldown](o.node, "drilldown")
+}
+
+// OrderBy returns the parts order-by. order-by.
+func (o AnalyticsSSLOrchestratorServiceVirtualReport) OrderBy() (Parts[AnalyticsSSLOrchestratorServiceVirtualReportOrderBy], error) {
+	return partsOf[AnalyticsSSLOrchestratorServiceVirtualReportOrderBy](o.node, "order-by")
+}
+
+// AnalyticsSSLOrchestratorServiceVirtualReportDrilldown is an object of the kind analytics/ssl-orchestrator-service-virtual/report/drilldown.
+//
+// analytics/ssl-orchestrator-service-virtual/report/drilldown.
+//
+// Kind analytics/ssl-orchestrator-service-virtual/report/drilldown. Access: read.
+type AnalyticsSSLOrchestratorServiceVirtualReportDrilldown struct{ node }
+
+// KindAnalyticsSSLOrchestratorServiceVirtualReportDrilldown is the kind of [AnalyticsSSLOrchestratorServiceVirtualReportDrilldown], for a load.
+const KindAnalyticsSSLOrchestratorServiceVirtualReportDrilldown = "analytics/ssl-orchestrator-service-virtual/report/drilldown"
+
+// Kind returns analytics/ssl-orchestrator-service-virtual/report/drilldown.
+func (AnalyticsSSLOrchestratorServiceVirtualReportDrilldown) Kind() string {
+	return KindAnalyticsSSLOrchestratorServiceVirtualReportDrilldown
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsSSLOrchestratorServiceVirtualReportDrilldown) Ref() Ref[AnalyticsSSLOrchestratorServiceVirtualReportDrilldown] {
+	return Ref[AnalyticsSSLOrchestratorServiceVirtualReportDrilldown]{o.NativeKey()}
+}
+
+// Entity returns entity. entity.
+func (o AnalyticsSSLOrchestratorServiceVirtualReportDrilldown) Entity() (string, error) {
+	return text(o.node, "entity")
+}
+
+// Values returns values. values.
+func (o AnalyticsSSLOrchestratorServiceVirtualReportDrilldown) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasure is a word of the method Measure of [AnalyticsSSLOrchestratorServiceVirtualReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasure string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasureAvgServerSideConcurrentConns AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasure = "avg-server-side-concurrent-conns"
+	AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasureMaxServerSideConcurrentConns AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasure = "max-server-side-concurrent-conns"
+	AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasureServerSideBitsIn             AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasure = "server-side-bits-in"
+	AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasureServerSideBitsOut            AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasure = "server-side-bits-out"
+	AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasureServerSideConns              AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasure = "server-side-conns"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasure) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasureAvgServerSideConcurrentConns, AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasureMaxServerSideConcurrentConns, AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasureServerSideBitsIn, AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasureServerSideBitsOut, AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasureServerSideConns:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortType is a word of the method SortType of [AnalyticsSSLOrchestratorServiceVirtualReportOrderBy]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortType string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortTypeAsc  AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortType = "asc"
+	AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortTypeDesc AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortType = "desc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortType) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortTypeAsc, AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortTypeDesc:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSSLOrchestratorServiceVirtualReportOrderBy is an object of the kind analytics/ssl-orchestrator-service-virtual/report/order-by.
+//
+// analytics/ssl-orchestrator-service-virtual/report/order-by.
+//
+// Kind analytics/ssl-orchestrator-service-virtual/report/order-by. Access: read.
+type AnalyticsSSLOrchestratorServiceVirtualReportOrderBy struct{ node }
+
+// KindAnalyticsSSLOrchestratorServiceVirtualReportOrderBy is the kind of [AnalyticsSSLOrchestratorServiceVirtualReportOrderBy], for a load.
+const KindAnalyticsSSLOrchestratorServiceVirtualReportOrderBy = "analytics/ssl-orchestrator-service-virtual/report/order-by"
+
+// Kind returns analytics/ssl-orchestrator-service-virtual/report/order-by.
+func (AnalyticsSSLOrchestratorServiceVirtualReportOrderBy) Kind() string {
+	return KindAnalyticsSSLOrchestratorServiceVirtualReportOrderBy
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsSSLOrchestratorServiceVirtualReportOrderBy) Ref() Ref[AnalyticsSSLOrchestratorServiceVirtualReportOrderBy] {
+	return Ref[AnalyticsSSLOrchestratorServiceVirtualReportOrderBy]{o.NativeKey()}
+}
+
+// Measure returns measure. measure.
+func (o AnalyticsSSLOrchestratorServiceVirtualReportOrderBy) Measure() (AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasure, error) {
+	return word[AnalyticsSSLOrchestratorServiceVirtualReportOrderByMeasure](o.node, "measure")
+}
+
+// SortType returns sort-type. sort-type.
+func (o AnalyticsSSLOrchestratorServiceVirtualReportOrderBy) SortType() (AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortType, error) {
+	return word[AnalyticsSSLOrchestratorServiceVirtualReportOrderBySortType](o.node, "sort-type")
+}
+
 // AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency is a word of the method Frequency of [AnalyticsSSLOrchestratorServiceVirtualScheduledReport]. A device of a later version
 // can give another word.
 type AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency string
@@ -10662,6 +13444,108 @@ func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) SMTPConfigLink() 
 // SMTPConfig follows the link smtp-config. smtp-config.
 func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) EmailAddresses() (AnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses, error) {
+	return blockOf[AnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses](o.node, "email-addresses")
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) MultiLeveledReport() (AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses is an object of the kind analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses.
+//
+// analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses.
+//
+// Kind analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses. Access: read.
+type AnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses struct{ node }
+
+// KindAnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses is the kind of [AnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses], for a load.
+const KindAnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses = "analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses"
+
+// Kind returns analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses.
+func (AnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses) Kind() string {
+	return KindAnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses) Ref() Ref[AnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses] {
+	return Ref[AnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses]{o.NativeKey()}
+}
+
+// EmailAddress returns email-address. email-address.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReportEmailAddresses) EmailAddress() (string, error) {
+	return text(o.node, "email-address")
+}
+
+// AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff is a word of the method TimeDiff of [AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiffLastHour  AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff = "last-hour"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiffLastDay   AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff = "last-day"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiffLastWeek  AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff = "last-week"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiffLastMonth AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff = "last-month"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiffLastYear  AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff = "last-year"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiffLastHour, AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiffLastDay, AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiffLastWeek, AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiffLastMonth, AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiffLastYear:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport is an object of the kind analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report.
+//
+// analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport is the kind of [AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport = "analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report.
+func (AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport) TimeDiff() (AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff, error) {
+	return word[AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff](o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsSSLOrchestratorReportFormat is a word of the method Format of [AnalyticsSSLOrchestratorReport]. A device of a later version
@@ -10967,6 +13851,56 @@ func (o AnalyticsSSLOrchestratorScheduledReport) DeviceGroup() (CmDeviceGroup, e
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsSSLOrchestratorScheduledReport) MultiLeveledReport() (AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport is an object of the kind analytics/ssl-orchestrator/scheduled-report/multi-leveled-report.
+//
+// analytics/ssl-orchestrator/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/ssl-orchestrator/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsSSLOrchestratorScheduledReportMultiLeveledReport is the kind of [AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsSSLOrchestratorScheduledReportMultiLeveledReport = "analytics/ssl-orchestrator/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/ssl-orchestrator/scheduled-report/multi-leveled-report.
+func (AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsSSLOrchestratorScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsSSLOrchestratorScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsSwgBlockedReportFormat is a word of the method Format of [AnalyticsSwgBlockedReport]. A device of a later version
 // can give another word.
 type AnalyticsSwgBlockedReportFormat string
@@ -11250,6 +14184,56 @@ func (o AnalyticsSwgBlockedScheduledReport) DeviceGroup() (CmDeviceGroup, error)
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsSwgBlockedScheduledReport) MultiLeveledReport() (AnalyticsSwgBlockedScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsSwgBlockedScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsSwgBlockedScheduledReportMultiLeveledReport is an object of the kind analytics/swg-blocked/scheduled-report/multi-leveled-report.
+//
+// analytics/swg-blocked/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/swg-blocked/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsSwgBlockedScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsSwgBlockedScheduledReportMultiLeveledReport is the kind of [AnalyticsSwgBlockedScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsSwgBlockedScheduledReportMultiLeveledReport = "analytics/swg-blocked/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/swg-blocked/scheduled-report/multi-leveled-report.
+func (AnalyticsSwgBlockedScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsSwgBlockedScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsSwgBlockedScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsSwgBlockedScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsSwgBlockedScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsSwgBlockedScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsSwgBlockedScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsSwgBlockedScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsSwgBlockedScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsSwgBlockedScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsSwgReportFormat is a word of the method Format of [AnalyticsSwgReport]. A device of a later version
 // can give another word.
 type AnalyticsSwgReportFormat string
@@ -11527,6 +14511,56 @@ func (o AnalyticsSwgScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsSwgScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsSwgScheduledReport) MultiLeveledReport() (AnalyticsSwgScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsSwgScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsSwgScheduledReportMultiLeveledReport is an object of the kind analytics/swg/scheduled-report/multi-leveled-report.
+//
+// analytics/swg/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/swg/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsSwgScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsSwgScheduledReportMultiLeveledReport is the kind of [AnalyticsSwgScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsSwgScheduledReportMultiLeveledReport = "analytics/swg/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/swg/scheduled-report/multi-leveled-report.
+func (AnalyticsSwgScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsSwgScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsSwgScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsSwgScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsSwgScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsSwgScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsSwgScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsSwgScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsSwgScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsSwgScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsSystemMonitorReportFormat is a word of the method Format of [AnalyticsSystemMonitorReport]. A device of a later version
@@ -11971,6 +15005,56 @@ func (o AnalyticsTCPAnalyticsScheduledReport) DeviceGroup() (CmDeviceGroup, erro
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsTCPAnalyticsScheduledReport) MultiLeveledReport() (AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport is an object of the kind analytics/tcp-analytics/scheduled-report/multi-leveled-report.
+//
+// analytics/tcp-analytics/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/tcp-analytics/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsTCPAnalyticsScheduledReportMultiLeveledReport is the kind of [AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsTCPAnalyticsScheduledReportMultiLeveledReport = "analytics/tcp-analytics/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/tcp-analytics/scheduled-report/multi-leveled-report.
+func (AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsTCPAnalyticsScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsTCPAnalyticsScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsTCPReportFormat is a word of the method Format of [AnalyticsTCPReport]. A device of a later version
 // can give another word.
 type AnalyticsTCPReportFormat string
@@ -12257,6 +15341,56 @@ func (o AnalyticsTCPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsTCPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsTCPScheduledReport) MultiLeveledReport() (AnalyticsTCPScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsTCPScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsTCPScheduledReportMultiLeveledReport is an object of the kind analytics/tcp/scheduled-report/multi-leveled-report.
+//
+// analytics/tcp/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/tcp/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsTCPScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsTCPScheduledReportMultiLeveledReport is the kind of [AnalyticsTCPScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsTCPScheduledReportMultiLeveledReport = "analytics/tcp/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/tcp/scheduled-report/multi-leveled-report.
+func (AnalyticsTCPScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsTCPScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsTCPScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsTCPScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsTCPScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsTCPScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsTCPScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsTCPScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsTCPScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsTCPScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsTMMDNSZoneReportFormat is a word of the method Format of [AnalyticsTMMDNSZoneReport]. A device of a later version
@@ -12694,6 +15828,56 @@ func (o AnalyticsTrafficClassificationScheduledReport) DeviceGroup() (CmDeviceGr
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsTrafficClassificationScheduledReport) MultiLeveledReport() (AnalyticsTrafficClassificationScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsTrafficClassificationScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsTrafficClassificationScheduledReportMultiLeveledReport is an object of the kind analytics/traffic-classification/scheduled-report/multi-leveled-report.
+//
+// analytics/traffic-classification/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/traffic-classification/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsTrafficClassificationScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsTrafficClassificationScheduledReportMultiLeveledReport is the kind of [AnalyticsTrafficClassificationScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsTrafficClassificationScheduledReportMultiLeveledReport = "analytics/traffic-classification/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/traffic-classification/scheduled-report/multi-leveled-report.
+func (AnalyticsTrafficClassificationScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsTrafficClassificationScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsTrafficClassificationScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsTrafficClassificationScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsTrafficClassificationScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsTrafficClassificationScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsTrafficClassificationScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsTrafficClassificationScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsTrafficClassificationScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsTrafficClassificationScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsUDPReportFormat is a word of the method Format of [AnalyticsUDPReport]. A device of a later version
 // can give another word.
 type AnalyticsUDPReportFormat string
@@ -12976,6 +16160,56 @@ func (o AnalyticsUDPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsUDPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsUDPScheduledReport) MultiLeveledReport() (AnalyticsUDPScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsUDPScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsUDPScheduledReportMultiLeveledReport is an object of the kind analytics/udp/scheduled-report/multi-leveled-report.
+//
+// analytics/udp/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/udp/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsUDPScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsUDPScheduledReportMultiLeveledReport is the kind of [AnalyticsUDPScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsUDPScheduledReportMultiLeveledReport = "analytics/udp/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/udp/scheduled-report/multi-leveled-report.
+func (AnalyticsUDPScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsUDPScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsUDPScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsUDPScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsUDPScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsUDPScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsUDPScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsUDPScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsUDPScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsUDPScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }
 
 // AnalyticsURIType is an object of the kind analytics/uri-type.
@@ -13336,6 +16570,56 @@ func (o AnalyticsVcmpScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
 }
 
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsVcmpScheduledReport) MultiLeveledReport() (AnalyticsVcmpScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsVcmpScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsVcmpScheduledReportMultiLeveledReport is an object of the kind analytics/vcmp/scheduled-report/multi-leveled-report.
+//
+// analytics/vcmp/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/vcmp/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsVcmpScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsVcmpScheduledReportMultiLeveledReport is the kind of [AnalyticsVcmpScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsVcmpScheduledReportMultiLeveledReport = "analytics/vcmp/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/vcmp/scheduled-report/multi-leveled-report.
+func (AnalyticsVcmpScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsVcmpScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsVcmpScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsVcmpScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsVcmpScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsVcmpScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsVcmpScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsVcmpScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsVcmpScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsVcmpScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
 // AnalyticsVirtualReportFormat is a word of the method Format of [AnalyticsVirtualReport]. A device of a later version
 // can give another word.
 type AnalyticsVirtualReportFormat string
@@ -13605,4 +16889,54 @@ func (o AnalyticsVirtualScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
 // DeviceGroup follows the link device-group. device-group.
 func (o AnalyticsVirtualScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
 	return o.DeviceGroupLink().Get()
+}
+
+// MultiLeveledReport returns multi-leveled-report. multi-leveled-report.
+func (o AnalyticsVirtualScheduledReport) MultiLeveledReport() (AnalyticsVirtualScheduledReportMultiLeveledReport, error) {
+	return blockOf[AnalyticsVirtualScheduledReportMultiLeveledReport](o.node, "multi-leveled-report")
+}
+
+// AnalyticsVirtualScheduledReportMultiLeveledReport is an object of the kind analytics/virtual/scheduled-report/multi-leveled-report.
+//
+// analytics/virtual/scheduled-report/multi-leveled-report.
+//
+// Kind analytics/virtual/scheduled-report/multi-leveled-report. Access: read.
+type AnalyticsVirtualScheduledReportMultiLeveledReport struct{ node }
+
+// KindAnalyticsVirtualScheduledReportMultiLeveledReport is the kind of [AnalyticsVirtualScheduledReportMultiLeveledReport], for a load.
+const KindAnalyticsVirtualScheduledReportMultiLeveledReport = "analytics/virtual/scheduled-report/multi-leveled-report"
+
+// Kind returns analytics/virtual/scheduled-report/multi-leveled-report.
+func (AnalyticsVirtualScheduledReportMultiLeveledReport) Kind() string {
+	return KindAnalyticsVirtualScheduledReportMultiLeveledReport
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AnalyticsVirtualScheduledReportMultiLeveledReport) Ref() Ref[AnalyticsVirtualScheduledReportMultiLeveledReport] {
+	return Ref[AnalyticsVirtualScheduledReportMultiLeveledReport]{o.NativeKey()}
+}
+
+// ChartPath returns chart-path. chart-path.
+func (o AnalyticsVirtualScheduledReportMultiLeveledReport) ChartPath() ([]string, error) {
+	return list(o.node, "chart-path", asWord[string])
+}
+
+// Limit returns limit. limit. Default: 10.
+func (o AnalyticsVirtualScheduledReportMultiLeveledReport) Limit() (int64, error) {
+	return integer(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsVirtualScheduledReportMultiLeveledReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
+
+// TimeDiff returns time-diff. time-diff. Default: 0.
+func (o AnalyticsVirtualScheduledReportMultiLeveledReport) TimeDiff() (string, error) {
+	return text(o.node, "time-diff")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsVirtualScheduledReportMultiLeveledReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
 }

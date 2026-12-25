@@ -184,6 +184,28 @@ public final class QuotaMgmtRatingGroup extends TypedObject implements Named<Quo
         return readWord("default-breach-action", DefaultBreachAction.values());
     }
 
+    /**
+     * default-quota.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<QuotaMgmtRatingGroupDefaultQuota> defaultQuota() {
+        return readBlock("default-quota", QuotaMgmtRatingGroupDefaultQuota.class);
+    }
+
+    /**
+     * initial-quota-request.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<QuotaMgmtRatingGroupInitialQuotaRequest> initialQuotaRequest() {
+        return readBlock("initial-quota-request", QuotaMgmtRatingGroupInitialQuotaRequest.class);
+    }
+
     /** The words of <code>default-breach-action</code>. */
     public enum DefaultBreachAction implements Word {
         /** <code>terminate</code>. */

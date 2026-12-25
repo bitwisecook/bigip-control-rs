@@ -125,6 +125,45 @@ func (o GTMDatacenter) ProberPreference() (GTMDatacenterProberPreference, error)
 	return word[GTMDatacenterProberPreference](o.node, "prober-preference")
 }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMDatacenter) Metadata() (Parts[GTMDatacenterMetadata], error) {
+	return partsOf[GTMDatacenterMetadata](o.node, "metadata")
+}
+
+// GTMDatacenterMetadata is an object of the kind gtm/datacenter/metadata.
+//
+// gtm/datacenter/metadata.
+//
+// Kind gtm/datacenter/metadata. Access: read.
+type GTMDatacenterMetadata struct{ node }
+
+// KindGTMDatacenterMetadata is the kind of [GTMDatacenterMetadata], for a load.
+const KindGTMDatacenterMetadata = "gtm/datacenter/metadata"
+
+// Kind returns gtm/datacenter/metadata.
+func (GTMDatacenterMetadata) Kind() string { return KindGTMDatacenterMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMDatacenterMetadata) Ref() Ref[GTMDatacenterMetadata] {
+	return Ref[GTMDatacenterMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMDatacenterMetadata.AppService] with its state.
+func (o GTMDatacenterMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMDatacenterMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMDatacenterMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMDatacenterMetadata) Value() (string, error) { return text(o.node, "value") }
+
 // GTMDistributedAppDependencyLevel is a word of the method DependencyLevel of [GTMDistributedApp]. A device of a later version
 // can give another word.
 type GTMDistributedAppDependencyLevel string
@@ -204,6 +243,72 @@ func (o GTMDistributedApp) Persistence() (bool, error) { return flag(o.node, "pe
 
 // TTLPersistence returns ttl-persistence. ttl-persistence. Default: 3600.
 func (o GTMDistributedApp) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
+
+// DisabledContexts returns the parts disabled-contexts. disabled-contexts.
+func (o GTMDistributedApp) DisabledContexts() (Parts[GTMDistributedAppDisabledContext], error) {
+	return partsOf[GTMDistributedAppDisabledContext](o.node, "disabled-contexts")
+}
+
+// Wideips returns the parts wideips. wideips.
+func (o GTMDistributedApp) Wideips() (Parts[GTMDistributedAppWideip], error) {
+	return partsOf[GTMDistributedAppWideip](o.node, "wideips")
+}
+
+// GTMDistributedAppDisabledContext is an object of the kind gtm/distributed-app/disabled-contexts.
+//
+// gtm/distributed-app/disabled-contexts.
+//
+// Kind gtm/distributed-app/disabled-contexts. Access: read.
+type GTMDistributedAppDisabledContext struct{ node }
+
+// KindGTMDistributedAppDisabledContext is the kind of [GTMDistributedAppDisabledContext], for a load.
+const KindGTMDistributedAppDisabledContext = "gtm/distributed-app/disabled-contexts"
+
+// Kind returns gtm/distributed-app/disabled-contexts.
+func (GTMDistributedAppDisabledContext) Kind() string { return KindGTMDistributedAppDisabledContext }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMDistributedAppDisabledContext) Ref() Ref[GTMDistributedAppDisabledContext] {
+	return Ref[GTMDistributedAppDisabledContext]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMDistributedAppDisabledContext.AppService] with its state.
+func (o GTMDistributedAppDisabledContext) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMDistributedAppDisabledContext) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// GTMDistributedAppWideip is an object of the kind gtm/distributed-app/wideips.
+//
+// gtm/distributed-app/wideips.
+//
+// Kind gtm/distributed-app/wideips. Access: read.
+type GTMDistributedAppWideip struct{ node }
+
+// KindGTMDistributedAppWideip is the kind of [GTMDistributedAppWideip], for a load.
+const KindGTMDistributedAppWideip = "gtm/distributed-app/wideips"
+
+// Kind returns gtm/distributed-app/wideips.
+func (GTMDistributedAppWideip) Kind() string { return KindGTMDistributedAppWideip }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMDistributedAppWideip) Ref() Ref[GTMDistributedAppWideip] {
+	return Ref[GTMDistributedAppWideip]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMDistributedAppWideip.AppService] with its state.
+func (o GTMDistributedAppWideip) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMDistributedAppWideip) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // GTMGlobalSettingsGeneralDomainNameCheck is a word of the method DomainNameCheck of [GTMGlobalSettingsGeneral]. A device of a later version
 // can give another word.
@@ -931,6 +1036,48 @@ func (o GTMLink) Min() (int64, error) { return integer(o.node, "min") }
 // Of returns of. of.
 func (o GTMLink) Of() ([]string, error) { return list(o.node, "of", asWord[string]) }
 
+// RouterAddresses returns the parts router-addresses. router-addresses.
+func (o GTMLink) RouterAddresses() (Parts[GTMLinkRouterAddress], error) {
+	return partsOf[GTMLinkRouterAddress](o.node, "router-addresses")
+}
+
+// GTMLinkRouterAddress is an object of the kind gtm/link/router-addresses.
+//
+// gtm/link/router-addresses.
+//
+// Kind gtm/link/router-addresses. Access: read.
+type GTMLinkRouterAddress struct{ node }
+
+// KindGTMLinkRouterAddress is the kind of [GTMLinkRouterAddress], for a load.
+const KindGTMLinkRouterAddress = "gtm/link/router-addresses"
+
+// Kind returns gtm/link/router-addresses.
+func (GTMLinkRouterAddress) Kind() string { return KindGTMLinkRouterAddress }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMLinkRouterAddress) Ref() Ref[GTMLinkRouterAddress] {
+	return Ref[GTMLinkRouterAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMLinkRouterAddress.AppService] with its state.
+func (o GTMLinkRouterAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMLinkRouterAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o GTMLinkRouterAddress) Description() (string, error) { return text(o.node, "description") }
+
+// DeviceName returns device-name. device-name.
+func (o GTMLinkRouterAddress) DeviceName() (string, error) { return text(o.node, "device-name") }
+
+// Translation returns translation. translation.
+func (o GTMLinkRouterAddress) Translation() (bool, error) { return flag(o.node, "translation") }
+
 // GTMListenerAutoLasthop is a word of the method AutoLasthop of [GTMListener]. A device of a later version
 // can give another word.
 type GTMListenerAutoLasthop string
@@ -1101,6 +1248,16 @@ func (o GTMListener) Rules() Links[LTMRule] { return linksOf[LTMRule](o.node, "r
 // VLANs follows the links vlans. vlans.
 func (o GTMListener) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }
 
+// SourceAddressTranslation returns source-address-translation. source-address-translation.
+func (o GTMListener) SourceAddressTranslation() (GTMListenerSourceAddressTranslation, error) {
+	return blockOf[GTMListenerSourceAddressTranslation](o.node, "source-address-translation")
+}
+
+// Persist returns the parts persist. persist.
+func (o GTMListener) Persist() (Parts[GTMListenerPersist], error) {
+	return partsOf[GTMListenerPersist](o.node, "persist")
+}
+
 // GTMListenerDohProxyAutoLasthop is a word of the method AutoLasthop of [GTMListenerDohProxy]. A device of a later version
 // can give another word.
 type GTMListenerDohProxyAutoLasthop string
@@ -1239,6 +1396,11 @@ func (o GTMListenerDohProxy) TranslatePort() (bool, error) { return flag(o.node,
 // VLANs follows the links vlans. vlans.
 func (o GTMListenerDohProxy) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }
 
+// SourceAddressTranslation returns source-address-translation. source-address-translation.
+func (o GTMListenerDohProxy) SourceAddressTranslation() (GTMListenerDohProxySourceAddressTranslation, error) {
+	return blockOf[GTMListenerDohProxySourceAddressTranslation](o.node, "source-address-translation")
+}
+
 // GTMListenerDohProxyProfileContext is a word of the method Context of [GTMListenerDohProxyProfile]. A device of a later version
 // can give another word.
 type GTMListenerDohProxyProfileContext string
@@ -1280,6 +1442,61 @@ func (o GTMListenerDohProxyProfile) Ref() Ref[GTMListenerDohProxyProfile] {
 // Context returns context. context.
 func (o GTMListenerDohProxyProfile) Context() (GTMListenerDohProxyProfileContext, error) {
 	return word[GTMListenerDohProxyProfileContext](o.node, "context")
+}
+
+// GTMListenerDohProxySourceAddressTranslationType is a word of the method Type of [GTMListenerDohProxySourceAddressTranslation]. A device of a later version
+// can give another word.
+type GTMListenerDohProxySourceAddressTranslationType string
+
+// The words that the catalogue has.
+const (
+	GTMListenerDohProxySourceAddressTranslationTypeAutomap GTMListenerDohProxySourceAddressTranslationType = "automap"
+	GTMListenerDohProxySourceAddressTranslationTypeSNAT    GTMListenerDohProxySourceAddressTranslationType = "snat"
+	GTMListenerDohProxySourceAddressTranslationTypeNone    GTMListenerDohProxySourceAddressTranslationType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerDohProxySourceAddressTranslationType) Known() bool {
+	switch word {
+	case GTMListenerDohProxySourceAddressTranslationTypeAutomap, GTMListenerDohProxySourceAddressTranslationTypeSNAT, GTMListenerDohProxySourceAddressTranslationTypeNone:
+		return true
+	}
+	return false
+}
+
+// GTMListenerDohProxySourceAddressTranslation is an object of the kind gtm/listener-doh-proxy/source-address-translation.
+//
+// gtm/listener-doh-proxy/source-address-translation.
+//
+// Kind gtm/listener-doh-proxy/source-address-translation. Access: read.
+type GTMListenerDohProxySourceAddressTranslation struct{ node }
+
+// KindGTMListenerDohProxySourceAddressTranslation is the kind of [GTMListenerDohProxySourceAddressTranslation], for a load.
+const KindGTMListenerDohProxySourceAddressTranslation = "gtm/listener-doh-proxy/source-address-translation"
+
+// Kind returns gtm/listener-doh-proxy/source-address-translation.
+func (GTMListenerDohProxySourceAddressTranslation) Kind() string {
+	return KindGTMListenerDohProxySourceAddressTranslation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMListenerDohProxySourceAddressTranslation) Ref() Ref[GTMListenerDohProxySourceAddressTranslation] {
+	return Ref[GTMListenerDohProxySourceAddressTranslation]{o.NativeKey()}
+}
+
+// PoolLink returns the link of [GTMListenerDohProxySourceAddressTranslation.Pool] with its state.
+func (o GTMListenerDohProxySourceAddressTranslation) PoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o GTMListenerDohProxySourceAddressTranslation) Pool() (LTMSnatpool, error) {
+	return o.PoolLink().Get()
+}
+
+// Type returns type. type.
+func (o GTMListenerDohProxySourceAddressTranslation) Type() (GTMListenerDohProxySourceAddressTranslationType, error) {
+	return word[GTMListenerDohProxySourceAddressTranslationType](o.node, "type")
 }
 
 // GTMListenerDohServerAutoLasthop is a word of the method AutoLasthop of [GTMListenerDohServer]. A device of a later version
@@ -1420,6 +1637,11 @@ func (o GTMListenerDohServer) TranslatePort() (bool, error) { return flag(o.node
 // VLANs follows the links vlans. vlans.
 func (o GTMListenerDohServer) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }
 
+// SourceAddressTranslation returns source-address-translation. source-address-translation.
+func (o GTMListenerDohServer) SourceAddressTranslation() (GTMListenerDohServerSourceAddressTranslation, error) {
+	return blockOf[GTMListenerDohServerSourceAddressTranslation](o.node, "source-address-translation")
+}
+
 // GTMListenerDohServerProfileContext is a word of the method Context of [GTMListenerDohServerProfile]. A device of a later version
 // can give another word.
 type GTMListenerDohServerProfileContext string
@@ -1463,6 +1685,82 @@ func (o GTMListenerDohServerProfile) Context() (GTMListenerDohServerProfileConte
 	return word[GTMListenerDohServerProfileContext](o.node, "context")
 }
 
+// GTMListenerDohServerSourceAddressTranslationType is a word of the method Type of [GTMListenerDohServerSourceAddressTranslation]. A device of a later version
+// can give another word.
+type GTMListenerDohServerSourceAddressTranslationType string
+
+// The words that the catalogue has.
+const (
+	GTMListenerDohServerSourceAddressTranslationTypeAutomap GTMListenerDohServerSourceAddressTranslationType = "automap"
+	GTMListenerDohServerSourceAddressTranslationTypeSNAT    GTMListenerDohServerSourceAddressTranslationType = "snat"
+	GTMListenerDohServerSourceAddressTranslationTypeNone    GTMListenerDohServerSourceAddressTranslationType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerDohServerSourceAddressTranslationType) Known() bool {
+	switch word {
+	case GTMListenerDohServerSourceAddressTranslationTypeAutomap, GTMListenerDohServerSourceAddressTranslationTypeSNAT, GTMListenerDohServerSourceAddressTranslationTypeNone:
+		return true
+	}
+	return false
+}
+
+// GTMListenerDohServerSourceAddressTranslation is an object of the kind gtm/listener-doh-server/source-address-translation.
+//
+// gtm/listener-doh-server/source-address-translation.
+//
+// Kind gtm/listener-doh-server/source-address-translation. Access: read.
+type GTMListenerDohServerSourceAddressTranslation struct{ node }
+
+// KindGTMListenerDohServerSourceAddressTranslation is the kind of [GTMListenerDohServerSourceAddressTranslation], for a load.
+const KindGTMListenerDohServerSourceAddressTranslation = "gtm/listener-doh-server/source-address-translation"
+
+// Kind returns gtm/listener-doh-server/source-address-translation.
+func (GTMListenerDohServerSourceAddressTranslation) Kind() string {
+	return KindGTMListenerDohServerSourceAddressTranslation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMListenerDohServerSourceAddressTranslation) Ref() Ref[GTMListenerDohServerSourceAddressTranslation] {
+	return Ref[GTMListenerDohServerSourceAddressTranslation]{o.NativeKey()}
+}
+
+// PoolLink returns the link of [GTMListenerDohServerSourceAddressTranslation.Pool] with its state.
+func (o GTMListenerDohServerSourceAddressTranslation) PoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o GTMListenerDohServerSourceAddressTranslation) Pool() (LTMSnatpool, error) {
+	return o.PoolLink().Get()
+}
+
+// Type returns type. type.
+func (o GTMListenerDohServerSourceAddressTranslation) Type() (GTMListenerDohServerSourceAddressTranslationType, error) {
+	return word[GTMListenerDohServerSourceAddressTranslationType](o.node, "type")
+}
+
+// GTMListenerPersist is an object of the kind gtm/listener/persist.
+//
+// gtm/listener/persist.
+//
+// Kind gtm/listener/persist. Access: read.
+type GTMListenerPersist struct{ node }
+
+// KindGTMListenerPersist is the kind of [GTMListenerPersist], for a load.
+const KindGTMListenerPersist = "gtm/listener/persist"
+
+// Kind returns gtm/listener/persist.
+func (GTMListenerPersist) Kind() string { return KindGTMListenerPersist }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMListenerPersist) Ref() Ref[GTMListenerPersist] {
+	return Ref[GTMListenerPersist]{o.NativeKey()}
+}
+
+// Default returns default. default. Default: no.
+func (o GTMListenerPersist) Default() (bool, error) { return flag(o.node, "default") }
+
 // GTMListenerProfileContext is a word of the method Context of [GTMListenerProfile]. A device of a later version
 // can give another word.
 type GTMListenerProfileContext string
@@ -1504,6 +1802,59 @@ func (o GTMListenerProfile) Ref() Ref[GTMListenerProfile] {
 // Context returns context. context. Default: all.
 func (o GTMListenerProfile) Context() (GTMListenerProfileContext, error) {
 	return word[GTMListenerProfileContext](o.node, "context")
+}
+
+// GTMListenerSourceAddressTranslationType is a word of the method Type of [GTMListenerSourceAddressTranslation]. A device of a later version
+// can give another word.
+type GTMListenerSourceAddressTranslationType string
+
+// The words that the catalogue has.
+const (
+	GTMListenerSourceAddressTranslationTypeAutomap GTMListenerSourceAddressTranslationType = "automap"
+	GTMListenerSourceAddressTranslationTypeSNAT    GTMListenerSourceAddressTranslationType = "snat"
+	GTMListenerSourceAddressTranslationTypeNone    GTMListenerSourceAddressTranslationType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMListenerSourceAddressTranslationType) Known() bool {
+	switch word {
+	case GTMListenerSourceAddressTranslationTypeAutomap, GTMListenerSourceAddressTranslationTypeSNAT, GTMListenerSourceAddressTranslationTypeNone:
+		return true
+	}
+	return false
+}
+
+// GTMListenerSourceAddressTranslation is an object of the kind gtm/listener/source-address-translation.
+//
+// gtm/listener/source-address-translation.
+//
+// Kind gtm/listener/source-address-translation. Access: read.
+type GTMListenerSourceAddressTranslation struct{ node }
+
+// KindGTMListenerSourceAddressTranslation is the kind of [GTMListenerSourceAddressTranslation], for a load.
+const KindGTMListenerSourceAddressTranslation = "gtm/listener/source-address-translation"
+
+// Kind returns gtm/listener/source-address-translation.
+func (GTMListenerSourceAddressTranslation) Kind() string {
+	return KindGTMListenerSourceAddressTranslation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMListenerSourceAddressTranslation) Ref() Ref[GTMListenerSourceAddressTranslation] {
+	return Ref[GTMListenerSourceAddressTranslation]{o.NativeKey()}
+}
+
+// PoolLink returns the link of [GTMListenerSourceAddressTranslation.Pool] with its state.
+func (o GTMListenerSourceAddressTranslation) PoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o GTMListenerSourceAddressTranslation) Pool() (LTMSnatpool, error) { return o.PoolLink().Get() }
+
+// Type returns type. type. Default: none.
+func (o GTMListenerSourceAddressTranslation) Type() (GTMListenerSourceAddressTranslationType, error) {
+	return word[GTMListenerSourceAddressTranslationType](o.node, "type")
 }
 
 // GTMMonitorBigipAggregateDynamicRatios is a word of the method AggregateDynamicRatios of [GTMMonitorBigip]. A device of a later version
@@ -4678,6 +5029,11 @@ func (o GTMPoolA) Ratio() (bool, error) { return flag(o.node, "ratio") }
 // Require returns require. require.
 func (o GTMPoolA) Require() (int64, error) { return integer(o.node, "require") }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMPoolA) Metadata() (Parts[GTMPoolAMetadata], error) {
+	return partsOf[GTMPoolAMetadata](o.node, "metadata")
+}
+
 // GTMPoolAMember is an object of the kind gtm/pool/a/members.
 //
 // gtm/pool/a/members.
@@ -4708,6 +5064,38 @@ func (o GTMPoolAMember) Description() (string, error) { return text(o.node, "des
 
 // Monitor returns monitor. monitor. Default: default.
 func (o GTMPoolAMember) Monitor() (string, error) { return text(o.node, "monitor") }
+
+// GTMPoolAMetadata is an object of the kind gtm/pool/a/metadata.
+//
+// gtm/pool/a/metadata.
+//
+// Kind gtm/pool/a/metadata. Access: read.
+type GTMPoolAMetadata struct{ node }
+
+// KindGTMPoolAMetadata is the kind of [GTMPoolAMetadata], for a load.
+const KindGTMPoolAMetadata = "gtm/pool/a/metadata"
+
+// Kind returns gtm/pool/a/metadata.
+func (GTMPoolAMetadata) Kind() string { return KindGTMPoolAMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMPoolAMetadata) Ref() Ref[GTMPoolAMetadata] { return Ref[GTMPoolAMetadata]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [GTMPoolAMetadata.AppService] with its state.
+func (o GTMPoolAMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolAMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMPoolAMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMPoolAMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMPoolAAAAAlternateMode is a word of the method AlternateMode of [GTMPoolAAAA]. A device of a later version
 // can give another word.
@@ -4964,6 +5352,11 @@ func (o GTMPoolAAAA) Ratio() (bool, error) { return flag(o.node, "ratio") }
 // Require returns require. require.
 func (o GTMPoolAAAA) Require() (int64, error) { return integer(o.node, "require") }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMPoolAAAA) Metadata() (Parts[GTMPoolAAAAMetadata], error) {
+	return partsOf[GTMPoolAAAAMetadata](o.node, "metadata")
+}
+
 // GTMPoolAAAAMember is an object of the kind gtm/pool/aaaa/members.
 //
 // gtm/pool/aaaa/members.
@@ -4994,6 +5387,40 @@ func (o GTMPoolAAAAMember) Description() (string, error) { return text(o.node, "
 
 // Monitor returns monitor. monitor. Default: default.
 func (o GTMPoolAAAAMember) Monitor() (string, error) { return text(o.node, "monitor") }
+
+// GTMPoolAAAAMetadata is an object of the kind gtm/pool/aaaa/metadata.
+//
+// gtm/pool/aaaa/metadata.
+//
+// Kind gtm/pool/aaaa/metadata. Access: read.
+type GTMPoolAAAAMetadata struct{ node }
+
+// KindGTMPoolAAAAMetadata is the kind of [GTMPoolAAAAMetadata], for a load.
+const KindGTMPoolAAAAMetadata = "gtm/pool/aaaa/metadata"
+
+// Kind returns gtm/pool/aaaa/metadata.
+func (GTMPoolAAAAMetadata) Kind() string { return KindGTMPoolAAAAMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMPoolAAAAMetadata) Ref() Ref[GTMPoolAAAAMetadata] {
+	return Ref[GTMPoolAAAAMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMPoolAAAAMetadata.AppService] with its state.
+func (o GTMPoolAAAAMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolAAAAMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMPoolAAAAMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMPoolAAAAMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMPoolCNAMEAlternateMode is a word of the method AlternateMode of [GTMPoolCNAME]. A device of a later version
 // can give another word.
@@ -5202,6 +5629,11 @@ func (o GTMPoolCNAME) Members() (Parts[GTMPoolCNAMEMember], error) {
 // Ratio returns ratio. ratio.
 func (o GTMPoolCNAME) Ratio() (bool, error) { return flag(o.node, "ratio") }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMPoolCNAME) Metadata() (Parts[GTMPoolCNAMEMetadata], error) {
+	return partsOf[GTMPoolCNAMEMetadata](o.node, "metadata")
+}
+
 // GTMPoolCNAMEMember is an object of the kind gtm/pool/cname/members.
 //
 // gtm/pool/cname/members.
@@ -5231,6 +5663,40 @@ func (o GTMPoolCNAMEMember) Enabled() (bool, error) { return flag(o.node, "enabl
 
 // Description returns description. description.
 func (o GTMPoolCNAMEMember) Description() (string, error) { return text(o.node, "description") }
+
+// GTMPoolCNAMEMetadata is an object of the kind gtm/pool/cname/metadata.
+//
+// gtm/pool/cname/metadata.
+//
+// Kind gtm/pool/cname/metadata. Access: read.
+type GTMPoolCNAMEMetadata struct{ node }
+
+// KindGTMPoolCNAMEMetadata is the kind of [GTMPoolCNAMEMetadata], for a load.
+const KindGTMPoolCNAMEMetadata = "gtm/pool/cname/metadata"
+
+// Kind returns gtm/pool/cname/metadata.
+func (GTMPoolCNAMEMetadata) Kind() string { return KindGTMPoolCNAMEMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMPoolCNAMEMetadata) Ref() Ref[GTMPoolCNAMEMetadata] {
+	return Ref[GTMPoolCNAMEMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMPoolCNAMEMetadata.AppService] with its state.
+func (o GTMPoolCNAMEMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolCNAMEMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMPoolCNAMEMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMPoolCNAMEMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMPoolHTTPSAlternateMode is a word of the method AlternateMode of [GTMPoolHTTPS]. A device of a later version
 // can give another word.
@@ -5451,6 +5917,11 @@ func (o GTMPoolHTTPS) Members() (Parts[GTMPoolHTTPSMember], error) {
 	return partsOf[GTMPoolHTTPSMember](o.node, "members")
 }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMPoolHTTPS) Metadata() (Parts[GTMPoolHTTPSMetadata], error) {
+	return partsOf[GTMPoolHTTPSMetadata](o.node, "metadata")
+}
+
 // GTMPoolHTTPSMember is an object of the kind gtm/pool/https/members.
 //
 // gtm/pool/https/members.
@@ -5480,6 +5951,40 @@ func (o GTMPoolHTTPSMember) Enabled() (bool, error) { return flag(o.node, "enabl
 
 // Description returns description. description.
 func (o GTMPoolHTTPSMember) Description() (string, error) { return text(o.node, "description") }
+
+// GTMPoolHTTPSMetadata is an object of the kind gtm/pool/https/metadata.
+//
+// gtm/pool/https/metadata.
+//
+// Kind gtm/pool/https/metadata. Access: read.
+type GTMPoolHTTPSMetadata struct{ node }
+
+// KindGTMPoolHTTPSMetadata is the kind of [GTMPoolHTTPSMetadata], for a load.
+const KindGTMPoolHTTPSMetadata = "gtm/pool/https/metadata"
+
+// Kind returns gtm/pool/https/metadata.
+func (GTMPoolHTTPSMetadata) Kind() string { return KindGTMPoolHTTPSMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMPoolHTTPSMetadata) Ref() Ref[GTMPoolHTTPSMetadata] {
+	return Ref[GTMPoolHTTPSMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMPoolHTTPSMetadata.AppService] with its state.
+func (o GTMPoolHTTPSMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolHTTPSMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist.
+func (o GTMPoolHTTPSMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMPoolHTTPSMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMPoolMXAlternateMode is a word of the method AlternateMode of [GTMPoolMX]. A device of a later version
 // can give another word.
@@ -5693,6 +6198,11 @@ func (o GTMPoolMX) Members() (Parts[GTMPoolMXMember], error) {
 // Ratio returns ratio. ratio.
 func (o GTMPoolMX) Ratio() (bool, error) { return flag(o.node, "ratio") }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMPoolMX) Metadata() (Parts[GTMPoolMXMetadata], error) {
+	return partsOf[GTMPoolMXMetadata](o.node, "metadata")
+}
+
 // GTMPoolMXMember is an object of the kind gtm/pool/mx/members.
 //
 // gtm/pool/mx/members.
@@ -5720,6 +6230,38 @@ func (o GTMPoolMXMember) Enabled() (bool, error) { return flag(o.node, "enabled"
 
 // Description returns description. description.
 func (o GTMPoolMXMember) Description() (string, error) { return text(o.node, "description") }
+
+// GTMPoolMXMetadata is an object of the kind gtm/pool/mx/metadata.
+//
+// gtm/pool/mx/metadata.
+//
+// Kind gtm/pool/mx/metadata. Access: read.
+type GTMPoolMXMetadata struct{ node }
+
+// KindGTMPoolMXMetadata is the kind of [GTMPoolMXMetadata], for a load.
+const KindGTMPoolMXMetadata = "gtm/pool/mx/metadata"
+
+// Kind returns gtm/pool/mx/metadata.
+func (GTMPoolMXMetadata) Kind() string { return KindGTMPoolMXMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMPoolMXMetadata) Ref() Ref[GTMPoolMXMetadata] { return Ref[GTMPoolMXMetadata]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [GTMPoolMXMetadata.AppService] with its state.
+func (o GTMPoolMXMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolMXMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMPoolMXMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMPoolMXMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMPoolNAPTRAlternateMode is a word of the method AlternateMode of [GTMPoolNAPTR]. A device of a later version
 // can give another word.
@@ -5933,6 +6475,11 @@ func (o GTMPoolNAPTR) Members() (Parts[GTMPoolNAPTRMember], error) {
 // Ratio returns ratio. ratio.
 func (o GTMPoolNAPTR) Ratio() (bool, error) { return flag(o.node, "ratio") }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMPoolNAPTR) Metadata() (Parts[GTMPoolNAPTRMetadata], error) {
+	return partsOf[GTMPoolNAPTRMetadata](o.node, "metadata")
+}
+
 // GTMPoolNAPTRMember is an object of the kind gtm/pool/naptr/members.
 //
 // gtm/pool/naptr/members.
@@ -5962,6 +6509,40 @@ func (o GTMPoolNAPTRMember) Enabled() (bool, error) { return flag(o.node, "enabl
 
 // Description returns description. description.
 func (o GTMPoolNAPTRMember) Description() (string, error) { return text(o.node, "description") }
+
+// GTMPoolNAPTRMetadata is an object of the kind gtm/pool/naptr/metadata.
+//
+// gtm/pool/naptr/metadata.
+//
+// Kind gtm/pool/naptr/metadata. Access: read.
+type GTMPoolNAPTRMetadata struct{ node }
+
+// KindGTMPoolNAPTRMetadata is the kind of [GTMPoolNAPTRMetadata], for a load.
+const KindGTMPoolNAPTRMetadata = "gtm/pool/naptr/metadata"
+
+// Kind returns gtm/pool/naptr/metadata.
+func (GTMPoolNAPTRMetadata) Kind() string { return KindGTMPoolNAPTRMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMPoolNAPTRMetadata) Ref() Ref[GTMPoolNAPTRMetadata] {
+	return Ref[GTMPoolNAPTRMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMPoolNAPTRMetadata.AppService] with its state.
+func (o GTMPoolNAPTRMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolNAPTRMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMPoolNAPTRMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMPoolNAPTRMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMPoolSRVAlternateMode is a word of the method AlternateMode of [GTMPoolSRV]. A device of a later version
 // can give another word.
@@ -6175,6 +6756,11 @@ func (o GTMPoolSRV) Members() (Parts[GTMPoolSRVMember], error) {
 // Ratio returns ratio. ratio.
 func (o GTMPoolSRV) Ratio() (bool, error) { return flag(o.node, "ratio") }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMPoolSRV) Metadata() (Parts[GTMPoolSRVMetadata], error) {
+	return partsOf[GTMPoolSRVMetadata](o.node, "metadata")
+}
+
 // GTMPoolSRVMember is an object of the kind gtm/pool/srv/members.
 //
 // gtm/pool/srv/members.
@@ -6202,6 +6788,40 @@ func (o GTMPoolSRVMember) Enabled() (bool, error) { return flag(o.node, "enabled
 
 // Description returns description. description.
 func (o GTMPoolSRVMember) Description() (string, error) { return text(o.node, "description") }
+
+// GTMPoolSRVMetadata is an object of the kind gtm/pool/srv/metadata.
+//
+// gtm/pool/srv/metadata.
+//
+// Kind gtm/pool/srv/metadata. Access: read.
+type GTMPoolSRVMetadata struct{ node }
+
+// KindGTMPoolSRVMetadata is the kind of [GTMPoolSRVMetadata], for a load.
+const KindGTMPoolSRVMetadata = "gtm/pool/srv/metadata"
+
+// Kind returns gtm/pool/srv/metadata.
+func (GTMPoolSRVMetadata) Kind() string { return KindGTMPoolSRVMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMPoolSRVMetadata) Ref() Ref[GTMPoolSRVMetadata] {
+	return Ref[GTMPoolSRVMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMPoolSRVMetadata.AppService] with its state.
+func (o GTMPoolSRVMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolSRVMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMPoolSRVMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMPoolSRVMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMPoolSVCBAlternateMode is a word of the method AlternateMode of [GTMPoolSVCB]. A device of a later version
 // can give another word.
@@ -6422,6 +7042,11 @@ func (o GTMPoolSVCB) Members() (Parts[GTMPoolSVCBMember], error) {
 	return partsOf[GTMPoolSVCBMember](o.node, "members")
 }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMPoolSVCB) Metadata() (Parts[GTMPoolSVCBMetadata], error) {
+	return partsOf[GTMPoolSVCBMetadata](o.node, "metadata")
+}
+
 // GTMPoolSVCBMember is an object of the kind gtm/pool/svcb/members.
 //
 // gtm/pool/svcb/members.
@@ -6449,6 +7074,40 @@ func (o GTMPoolSVCBMember) Enabled() (bool, error) { return flag(o.node, "enable
 
 // Description returns description. description.
 func (o GTMPoolSVCBMember) Description() (string, error) { return text(o.node, "description") }
+
+// GTMPoolSVCBMetadata is an object of the kind gtm/pool/svcb/metadata.
+//
+// gtm/pool/svcb/metadata.
+//
+// Kind gtm/pool/svcb/metadata. Access: read.
+type GTMPoolSVCBMetadata struct{ node }
+
+// KindGTMPoolSVCBMetadata is the kind of [GTMPoolSVCBMetadata], for a load.
+const KindGTMPoolSVCBMetadata = "gtm/pool/svcb/metadata"
+
+// Kind returns gtm/pool/svcb/metadata.
+func (GTMPoolSVCBMetadata) Kind() string { return KindGTMPoolSVCBMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMPoolSVCBMetadata) Ref() Ref[GTMPoolSVCBMetadata] {
+	return Ref[GTMPoolSVCBMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMPoolSVCBMetadata.AppService] with its state.
+func (o GTMPoolSVCBMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMPoolSVCBMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist.
+func (o GTMPoolSVCBMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMPoolSVCBMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMProberPoolLoadBalancingMode is a word of the method LoadBalancingMode of [GTMProberPool]. A device of a later version
 // can give another word.
@@ -6693,6 +7352,39 @@ func (o GTMRegion) RegionName() (GTMRegion, error) { return o.RegionNameLink().G
 // State returns state. state.
 func (o GTMRegion) State() (string, error) { return text(o.node, "state") }
 
+// RegionMembers returns region-members. region-members.
+func (o GTMRegion) RegionMembers() (GTMRegionRegionMembers, error) {
+	return blockOf[GTMRegionRegionMembers](o.node, "region-members")
+}
+
+// GTMRegionRegionMembers is an object of the kind gtm/region/region-members.
+//
+// gtm/region/region-members.
+//
+// Kind gtm/region/region-members. Access: read.
+type GTMRegionRegionMembers struct{ node }
+
+// KindGTMRegionRegionMembers is the kind of [GTMRegionRegionMembers], for a load.
+const KindGTMRegionRegionMembers = "gtm/region/region-members"
+
+// Kind returns gtm/region/region-members.
+func (GTMRegionRegionMembers) Kind() string { return KindGTMRegionRegionMembers }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMRegionRegionMembers) Ref() Ref[GTMRegionRegionMembers] {
+	return Ref[GTMRegionRegionMembers]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMRegionRegionMembers.AppService] with its state.
+func (o GTMRegionRegionMembers) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMRegionRegionMembers) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
 // GTMRule is an object of the kind gtm/rule.
 //
 // GTM iRule.
@@ -6733,6 +7425,11 @@ func (o GTMRule) TmPartition() (AuthPartition, error) { return o.TmPartitionLink
 
 // When returns when. when.
 func (o GTMRule) When() (string, error) { return text(o.node, "when") }
+
+// Metadata returns the parts metadata. metadata.
+func (o GTMRule) Metadata() (Parts[GTMRuleMetadata], error) {
+	return partsOf[GTMRuleMetadata](o.node, "metadata")
+}
 
 // GTMRuleEdit changes one gtm/rule in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -6803,6 +7500,36 @@ func (e GTMRuleEdit) ClearWhen() GTMRuleEdit {
 	e.clear("when")
 	return e
 }
+
+// GTMRuleMetadata is an object of the kind gtm/rule/metadata.
+//
+// gtm/rule/metadata.
+//
+// Kind gtm/rule/metadata. Access: read.
+type GTMRuleMetadata struct{ node }
+
+// KindGTMRuleMetadata is the kind of [GTMRuleMetadata], for a load.
+const KindGTMRuleMetadata = "gtm/rule/metadata"
+
+// Kind returns gtm/rule/metadata.
+func (GTMRuleMetadata) Kind() string { return KindGTMRuleMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMRuleMetadata) Ref() Ref[GTMRuleMetadata] { return Ref[GTMRuleMetadata]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [GTMRuleMetadata.AppService] with its state.
+func (o GTMRuleMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMRuleMetadata) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Persist returns persist. persist. Default: true.
+func (o GTMRuleMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMRuleMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMServerLinkDiscovery is a word of the method LinkDiscovery of [GTMServer]. A device of a later version
 // can give another word.
@@ -7038,6 +7765,58 @@ func (o GTMServer) Of() ([]string, error) { return list(o.node, "of", asWord[str
 // Require returns require. require.
 func (o GTMServer) Require() (int64, error) { return integer(o.node, "require") }
 
+// Addresses returns addresses. addresses.
+func (o GTMServer) Addresses() (GTMServerAddresses, error) {
+	return blockOf[GTMServerAddresses](o.node, "addresses")
+}
+
+// Metadata returns the parts metadata. metadata.
+func (o GTMServer) Metadata() (Parts[GTMServerMetadata], error) {
+	return partsOf[GTMServerMetadata](o.node, "metadata")
+}
+
+// GTMServerAddresses is an object of the kind gtm/server/addresses.
+//
+// gtm/server/addresses.
+//
+// Kind gtm/server/addresses. Access: read.
+type GTMServerAddresses struct{ node }
+
+// KindGTMServerAddresses is the kind of [GTMServerAddresses], for a load.
+const KindGTMServerAddresses = "gtm/server/addresses"
+
+// Kind returns gtm/server/addresses.
+func (GTMServerAddresses) Kind() string { return KindGTMServerAddresses }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMServerAddresses) Ref() Ref[GTMServerAddresses] {
+	return Ref[GTMServerAddresses]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMServerAddresses.AppService] with its state.
+func (o GTMServerAddresses) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMServerAddresses) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o GTMServerAddresses) Description() (string, error) { return text(o.node, "description") }
+
+// DeviceName returns device-name. device-name.
+func (o GTMServerAddresses) DeviceName() (string, error) { return text(o.node, "device-name") }
+
+// ExplicitLinkName returns explicit-link-name. explicit-link-name.
+func (o GTMServerAddresses) ExplicitLinkName() (string, error) {
+	return text(o.node, "explicit-link-name")
+}
+
+// Translation returns translation. translation.
+func (o GTMServerAddresses) Translation() (string, error) { return text(o.node, "translation") }
+
 // GTMServerDevice is an object of the kind gtm/server/devices.
 //
 // gtm/server/devices.
@@ -7059,6 +7838,38 @@ func (o GTMServerDevice) Addresses() (string, error) { return text(o.node, "addr
 
 // Description returns description. description.
 func (o GTMServerDevice) Description() (string, error) { return text(o.node, "description") }
+
+// GTMServerMetadata is an object of the kind gtm/server/metadata.
+//
+// gtm/server/metadata.
+//
+// Kind gtm/server/metadata. Access: read.
+type GTMServerMetadata struct{ node }
+
+// KindGTMServerMetadata is the kind of [GTMServerMetadata], for a load.
+const KindGTMServerMetadata = "gtm/server/metadata"
+
+// Kind returns gtm/server/metadata.
+func (GTMServerMetadata) Kind() string { return KindGTMServerMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMServerMetadata) Ref() Ref[GTMServerMetadata] { return Ref[GTMServerMetadata]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [GTMServerMetadata.AppService] with its state.
+func (o GTMServerMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMServerMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMServerMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMServerMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMServerVirtualServer is an object of the kind gtm/server/virtual-servers.
 //
@@ -7154,6 +7965,11 @@ func (o GTMServerVirtualServer) TranslationPort() (int64, error) {
 	return integer(o.node, "translation-port")
 }
 
+// DependsOn returns the parts depends-on. depends-on.
+func (o GTMServerVirtualServer) DependsOn() (Parts[GTMServerVirtualServerDependsOn], error) {
+	return partsOf[GTMServerVirtualServerDependsOn](o.node, "depends-on")
+}
+
 // From returns from. from.
 func (o GTMServerVirtualServer) From() ([]string, error) { return list(o.node, "from", asWord[string]) }
 
@@ -7165,6 +7981,34 @@ func (o GTMServerVirtualServer) Of() ([]string, error) { return list(o.node, "of
 
 // Require returns require. require.
 func (o GTMServerVirtualServer) Require() (int64, error) { return integer(o.node, "require") }
+
+// GTMServerVirtualServerDependsOn is an object of the kind gtm/server/virtual-servers/depends-on.
+//
+// gtm/server/virtual-servers/depends-on.
+//
+// Kind gtm/server/virtual-servers/depends-on. Access: read.
+type GTMServerVirtualServerDependsOn struct{ node }
+
+// KindGTMServerVirtualServerDependsOn is the kind of [GTMServerVirtualServerDependsOn], for a load.
+const KindGTMServerVirtualServerDependsOn = "gtm/server/virtual-servers/depends-on"
+
+// Kind returns gtm/server/virtual-servers/depends-on.
+func (GTMServerVirtualServerDependsOn) Kind() string { return KindGTMServerVirtualServerDependsOn }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMServerVirtualServerDependsOn) Ref() Ref[GTMServerVirtualServerDependsOn] {
+	return Ref[GTMServerVirtualServerDependsOn]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMServerVirtualServerDependsOn.AppService] with its state.
+func (o GTMServerVirtualServerDependsOn) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMServerVirtualServerDependsOn) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // GTMTopology is an object of the kind gtm/topology.
 //
@@ -7358,10 +8202,54 @@ func (o GTMWideipA) TopologyPreferEdns0ClientSubnet() (bool, error) {
 	return flag(o.node, "topology-prefer-edns0-client-subnet")
 }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMWideipA) Metadata() (Parts[GTMWideipAMetadata], error) {
+	return partsOf[GTMWideipAMetadata](o.node, "metadata")
+}
+
+// PoolsCNAME returns the parts pools-cname. pools-cname.
+func (o GTMWideipA) PoolsCNAME() (Parts[GTMWideipAPoolsCNAME], error) {
+	return partsOf[GTMWideipAPoolsCNAME](o.node, "pools-cname")
+}
+
 // Pools returns the parts pools. pools.
 func (o GTMWideipA) Pools() (Parts[GTMWideipAPool], error) {
 	return partsOf[GTMWideipAPool](o.node, "pools")
 }
+
+// GTMWideipAMetadata is an object of the kind gtm/wideip/a/metadata.
+//
+// gtm/wideip/a/metadata.
+//
+// Kind gtm/wideip/a/metadata. Access: read.
+type GTMWideipAMetadata struct{ node }
+
+// KindGTMWideipAMetadata is the kind of [GTMWideipAMetadata], for a load.
+const KindGTMWideipAMetadata = "gtm/wideip/a/metadata"
+
+// Kind returns gtm/wideip/a/metadata.
+func (GTMWideipAMetadata) Kind() string { return KindGTMWideipAMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipAMetadata) Ref() Ref[GTMWideipAMetadata] {
+	return Ref[GTMWideipAMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipAMetadata.AppService] with its state.
+func (o GTMWideipAMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipAMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMWideipAMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMWideipAMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMWideipAPool is an object of the kind gtm/wideip/a/pools.
 //
@@ -7384,6 +8272,43 @@ func (o GTMWideipAPool) Order() (int64, error) { return integer(o.node, "order")
 
 // Ratio returns ratio. ratio.
 func (o GTMWideipAPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
+
+// GTMWideipAPoolsCNAME is an object of the kind gtm/wideip/a/pools-cname.
+//
+// gtm/wideip/a/pools-cname.
+//
+// Kind gtm/wideip/a/pools-cname. Access: read.
+type GTMWideipAPoolsCNAME struct{ node }
+
+// KindGTMWideipAPoolsCNAME is the kind of [GTMWideipAPoolsCNAME], for a load.
+const KindGTMWideipAPoolsCNAME = "gtm/wideip/a/pools-cname"
+
+// Kind returns gtm/wideip/a/pools-cname.
+func (GTMWideipAPoolsCNAME) Kind() string { return KindGTMWideipAPoolsCNAME }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipAPoolsCNAME) Ref() Ref[GTMWideipAPoolsCNAME] {
+	return Ref[GTMWideipAPoolsCNAME]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipAPoolsCNAME.AppService] with its state.
+func (o GTMWideipAPoolsCNAME) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipAPoolsCNAME) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Order returns order. order.
+func (o GTMWideipAPoolsCNAME) Order() (int64, error) { return integer(o.node, "order") }
+
+// Ratio returns ratio. ratio. Default: 1.
+func (o GTMWideipAPoolsCNAME) Ratio() (int64, error) { return integer(o.node, "ratio") }
+
+// Type returns type. type.
+func (o GTMWideipAPoolsCNAME) Type() (string, error) { return text(o.node, "type") }
 
 // GTMWideipAAAAFailureRcode is a word of the method FailureRcode of [GTMWideipAAAA]. A device of a later version
 // can give another word.
@@ -7528,10 +8453,54 @@ func (o GTMWideipAAAA) TopologyPreferEdns0ClientSubnet() (bool, error) {
 	return flag(o.node, "topology-prefer-edns0-client-subnet")
 }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMWideipAAAA) Metadata() (Parts[GTMWideipAAAAMetadata], error) {
+	return partsOf[GTMWideipAAAAMetadata](o.node, "metadata")
+}
+
+// PoolsCNAME returns the parts pools-cname. pools-cname.
+func (o GTMWideipAAAA) PoolsCNAME() (Parts[GTMWideipAAAAPoolsCNAME], error) {
+	return partsOf[GTMWideipAAAAPoolsCNAME](o.node, "pools-cname")
+}
+
 // Pools returns the parts pools. pools.
 func (o GTMWideipAAAA) Pools() (Parts[GTMWideipAAAAPool], error) {
 	return partsOf[GTMWideipAAAAPool](o.node, "pools")
 }
+
+// GTMWideipAAAAMetadata is an object of the kind gtm/wideip/aaaa/metadata.
+//
+// gtm/wideip/aaaa/metadata.
+//
+// Kind gtm/wideip/aaaa/metadata. Access: read.
+type GTMWideipAAAAMetadata struct{ node }
+
+// KindGTMWideipAAAAMetadata is the kind of [GTMWideipAAAAMetadata], for a load.
+const KindGTMWideipAAAAMetadata = "gtm/wideip/aaaa/metadata"
+
+// Kind returns gtm/wideip/aaaa/metadata.
+func (GTMWideipAAAAMetadata) Kind() string { return KindGTMWideipAAAAMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipAAAAMetadata) Ref() Ref[GTMWideipAAAAMetadata] {
+	return Ref[GTMWideipAAAAMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipAAAAMetadata.AppService] with its state.
+func (o GTMWideipAAAAMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipAAAAMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMWideipAAAAMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMWideipAAAAMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMWideipAAAAPool is an object of the kind gtm/wideip/aaaa/pools.
 //
@@ -7554,6 +8523,43 @@ func (o GTMWideipAAAAPool) Order() (int64, error) { return integer(o.node, "orde
 
 // Ratio returns ratio. ratio.
 func (o GTMWideipAAAAPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
+
+// GTMWideipAAAAPoolsCNAME is an object of the kind gtm/wideip/aaaa/pools-cname.
+//
+// gtm/wideip/aaaa/pools-cname.
+//
+// Kind gtm/wideip/aaaa/pools-cname. Access: read.
+type GTMWideipAAAAPoolsCNAME struct{ node }
+
+// KindGTMWideipAAAAPoolsCNAME is the kind of [GTMWideipAAAAPoolsCNAME], for a load.
+const KindGTMWideipAAAAPoolsCNAME = "gtm/wideip/aaaa/pools-cname"
+
+// Kind returns gtm/wideip/aaaa/pools-cname.
+func (GTMWideipAAAAPoolsCNAME) Kind() string { return KindGTMWideipAAAAPoolsCNAME }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipAAAAPoolsCNAME) Ref() Ref[GTMWideipAAAAPoolsCNAME] {
+	return Ref[GTMWideipAAAAPoolsCNAME]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipAAAAPoolsCNAME.AppService] with its state.
+func (o GTMWideipAAAAPoolsCNAME) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipAAAAPoolsCNAME) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Order returns order. order.
+func (o GTMWideipAAAAPoolsCNAME) Order() (int64, error) { return integer(o.node, "order") }
+
+// Ratio returns ratio. ratio. Default: 1.
+func (o GTMWideipAAAAPoolsCNAME) Ratio() (int64, error) { return integer(o.node, "ratio") }
+
+// Type returns type. type.
+func (o GTMWideipAAAAPoolsCNAME) Type() (string, error) { return text(o.node, "type") }
 
 // GTMWideipCNAMEFailureRcode is a word of the method FailureRcode of [GTMWideipCNAME]. A device of a later version
 // can give another word.
@@ -7698,10 +8704,49 @@ func (o GTMWideipCNAME) TopologyPreferEdns0ClientSubnet() (bool, error) {
 	return flag(o.node, "topology-prefer-edns0-client-subnet")
 }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMWideipCNAME) Metadata() (Parts[GTMWideipCNAMEMetadata], error) {
+	return partsOf[GTMWideipCNAMEMetadata](o.node, "metadata")
+}
+
 // Pools returns the parts pools. pools.
 func (o GTMWideipCNAME) Pools() (Parts[GTMWideipCNAMEPool], error) {
 	return partsOf[GTMWideipCNAMEPool](o.node, "pools")
 }
+
+// GTMWideipCNAMEMetadata is an object of the kind gtm/wideip/cname/metadata.
+//
+// gtm/wideip/cname/metadata.
+//
+// Kind gtm/wideip/cname/metadata. Access: read.
+type GTMWideipCNAMEMetadata struct{ node }
+
+// KindGTMWideipCNAMEMetadata is the kind of [GTMWideipCNAMEMetadata], for a load.
+const KindGTMWideipCNAMEMetadata = "gtm/wideip/cname/metadata"
+
+// Kind returns gtm/wideip/cname/metadata.
+func (GTMWideipCNAMEMetadata) Kind() string { return KindGTMWideipCNAMEMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipCNAMEMetadata) Ref() Ref[GTMWideipCNAMEMetadata] {
+	return Ref[GTMWideipCNAMEMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipCNAMEMetadata.AppService] with its state.
+func (o GTMWideipCNAMEMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipCNAMEMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMWideipCNAMEMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMWideipCNAMEMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMWideipCNAMEPool is an object of the kind gtm/wideip/cname/pools.
 //
@@ -7872,10 +8917,39 @@ func (o GTMWideipHTTPS) TopologyPreferEdns0ClientSubnet() (bool, error) {
 // TTLPersistence returns ttl-persistence. ttl-persistence.
 func (o GTMWideipHTTPS) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMWideipHTTPS) Metadata() (Parts[GTMWideipHTTPSMetadata], error) {
+	return partsOf[GTMWideipHTTPSMetadata](o.node, "metadata")
+}
+
 // Pools returns the parts pools. pools.
 func (o GTMWideipHTTPS) Pools() (Parts[GTMWideipHTTPSPool], error) {
 	return partsOf[GTMWideipHTTPSPool](o.node, "pools")
 }
+
+// GTMWideipHTTPSMetadata is an object of the kind gtm/wideip/https/metadata.
+//
+// gtm/wideip/https/metadata.
+//
+// Kind gtm/wideip/https/metadata. Access: read.
+type GTMWideipHTTPSMetadata struct{ node }
+
+// KindGTMWideipHTTPSMetadata is the kind of [GTMWideipHTTPSMetadata], for a load.
+const KindGTMWideipHTTPSMetadata = "gtm/wideip/https/metadata"
+
+// Kind returns gtm/wideip/https/metadata.
+func (GTMWideipHTTPSMetadata) Kind() string { return KindGTMWideipHTTPSMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipHTTPSMetadata) Ref() Ref[GTMWideipHTTPSMetadata] {
+	return Ref[GTMWideipHTTPSMetadata]{o.NativeKey()}
+}
+
+// Persist returns persist. persist.
+func (o GTMWideipHTTPSMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMWideipHTTPSMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMWideipHTTPSPool is an object of the kind gtm/wideip/https/pools.
 //
@@ -8044,10 +9118,54 @@ func (o GTMWideipMX) TopologyPreferEdns0ClientSubnet() (bool, error) {
 	return flag(o.node, "topology-prefer-edns0-client-subnet")
 }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMWideipMX) Metadata() (Parts[GTMWideipMXMetadata], error) {
+	return partsOf[GTMWideipMXMetadata](o.node, "metadata")
+}
+
+// PoolsCNAME returns the parts pools-cname. pools-cname.
+func (o GTMWideipMX) PoolsCNAME() (Parts[GTMWideipMXPoolsCNAME], error) {
+	return partsOf[GTMWideipMXPoolsCNAME](o.node, "pools-cname")
+}
+
 // Pools returns the parts pools. pools.
 func (o GTMWideipMX) Pools() (Parts[GTMWideipMXPool], error) {
 	return partsOf[GTMWideipMXPool](o.node, "pools")
 }
+
+// GTMWideipMXMetadata is an object of the kind gtm/wideip/mx/metadata.
+//
+// gtm/wideip/mx/metadata.
+//
+// Kind gtm/wideip/mx/metadata. Access: read.
+type GTMWideipMXMetadata struct{ node }
+
+// KindGTMWideipMXMetadata is the kind of [GTMWideipMXMetadata], for a load.
+const KindGTMWideipMXMetadata = "gtm/wideip/mx/metadata"
+
+// Kind returns gtm/wideip/mx/metadata.
+func (GTMWideipMXMetadata) Kind() string { return KindGTMWideipMXMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipMXMetadata) Ref() Ref[GTMWideipMXMetadata] {
+	return Ref[GTMWideipMXMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipMXMetadata.AppService] with its state.
+func (o GTMWideipMXMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipMXMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMWideipMXMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMWideipMXMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMWideipMXPool is an object of the kind gtm/wideip/mx/pools.
 //
@@ -8070,6 +9188,43 @@ func (o GTMWideipMXPool) Order() (int64, error) { return integer(o.node, "order"
 
 // Ratio returns ratio. ratio.
 func (o GTMWideipMXPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
+
+// GTMWideipMXPoolsCNAME is an object of the kind gtm/wideip/mx/pools-cname.
+//
+// gtm/wideip/mx/pools-cname.
+//
+// Kind gtm/wideip/mx/pools-cname. Access: read.
+type GTMWideipMXPoolsCNAME struct{ node }
+
+// KindGTMWideipMXPoolsCNAME is the kind of [GTMWideipMXPoolsCNAME], for a load.
+const KindGTMWideipMXPoolsCNAME = "gtm/wideip/mx/pools-cname"
+
+// Kind returns gtm/wideip/mx/pools-cname.
+func (GTMWideipMXPoolsCNAME) Kind() string { return KindGTMWideipMXPoolsCNAME }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipMXPoolsCNAME) Ref() Ref[GTMWideipMXPoolsCNAME] {
+	return Ref[GTMWideipMXPoolsCNAME]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipMXPoolsCNAME.AppService] with its state.
+func (o GTMWideipMXPoolsCNAME) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipMXPoolsCNAME) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Order returns order. order.
+func (o GTMWideipMXPoolsCNAME) Order() (int64, error) { return integer(o.node, "order") }
+
+// Ratio returns ratio. ratio. Default: 1.
+func (o GTMWideipMXPoolsCNAME) Ratio() (int64, error) { return integer(o.node, "ratio") }
+
+// Type returns type. type.
+func (o GTMWideipMXPoolsCNAME) Type() (string, error) { return text(o.node, "type") }
 
 // GTMWideipNAPTRFailureRcode is a word of the method FailureRcode of [GTMWideipNAPTR]. A device of a later version
 // can give another word.
@@ -8214,10 +9369,54 @@ func (o GTMWideipNAPTR) TopologyPreferEdns0ClientSubnet() (bool, error) {
 	return flag(o.node, "topology-prefer-edns0-client-subnet")
 }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMWideipNAPTR) Metadata() (Parts[GTMWideipNAPTRMetadata], error) {
+	return partsOf[GTMWideipNAPTRMetadata](o.node, "metadata")
+}
+
+// PoolsCNAME returns the parts pools-cname. pools-cname.
+func (o GTMWideipNAPTR) PoolsCNAME() (Parts[GTMWideipNAPTRPoolsCNAME], error) {
+	return partsOf[GTMWideipNAPTRPoolsCNAME](o.node, "pools-cname")
+}
+
 // Pools returns the parts pools. pools.
 func (o GTMWideipNAPTR) Pools() (Parts[GTMWideipNAPTRPool], error) {
 	return partsOf[GTMWideipNAPTRPool](o.node, "pools")
 }
+
+// GTMWideipNAPTRMetadata is an object of the kind gtm/wideip/naptr/metadata.
+//
+// gtm/wideip/naptr/metadata.
+//
+// Kind gtm/wideip/naptr/metadata. Access: read.
+type GTMWideipNAPTRMetadata struct{ node }
+
+// KindGTMWideipNAPTRMetadata is the kind of [GTMWideipNAPTRMetadata], for a load.
+const KindGTMWideipNAPTRMetadata = "gtm/wideip/naptr/metadata"
+
+// Kind returns gtm/wideip/naptr/metadata.
+func (GTMWideipNAPTRMetadata) Kind() string { return KindGTMWideipNAPTRMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipNAPTRMetadata) Ref() Ref[GTMWideipNAPTRMetadata] {
+	return Ref[GTMWideipNAPTRMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipNAPTRMetadata.AppService] with its state.
+func (o GTMWideipNAPTRMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipNAPTRMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMWideipNAPTRMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMWideipNAPTRMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMWideipNAPTRPool is an object of the kind gtm/wideip/naptr/pools.
 //
@@ -8242,6 +9441,43 @@ func (o GTMWideipNAPTRPool) Order() (int64, error) { return integer(o.node, "ord
 
 // Ratio returns ratio. ratio.
 func (o GTMWideipNAPTRPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
+
+// GTMWideipNAPTRPoolsCNAME is an object of the kind gtm/wideip/naptr/pools-cname.
+//
+// gtm/wideip/naptr/pools-cname.
+//
+// Kind gtm/wideip/naptr/pools-cname. Access: read.
+type GTMWideipNAPTRPoolsCNAME struct{ node }
+
+// KindGTMWideipNAPTRPoolsCNAME is the kind of [GTMWideipNAPTRPoolsCNAME], for a load.
+const KindGTMWideipNAPTRPoolsCNAME = "gtm/wideip/naptr/pools-cname"
+
+// Kind returns gtm/wideip/naptr/pools-cname.
+func (GTMWideipNAPTRPoolsCNAME) Kind() string { return KindGTMWideipNAPTRPoolsCNAME }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipNAPTRPoolsCNAME) Ref() Ref[GTMWideipNAPTRPoolsCNAME] {
+	return Ref[GTMWideipNAPTRPoolsCNAME]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipNAPTRPoolsCNAME.AppService] with its state.
+func (o GTMWideipNAPTRPoolsCNAME) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipNAPTRPoolsCNAME) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Order returns order. order.
+func (o GTMWideipNAPTRPoolsCNAME) Order() (int64, error) { return integer(o.node, "order") }
+
+// Ratio returns ratio. ratio. Default: 1.
+func (o GTMWideipNAPTRPoolsCNAME) Ratio() (int64, error) { return integer(o.node, "ratio") }
+
+// Type returns type. type.
+func (o GTMWideipNAPTRPoolsCNAME) Type() (string, error) { return text(o.node, "type") }
 
 // GTMWideipSRVFailureRcode is a word of the method FailureRcode of [GTMWideipSRV]. A device of a later version
 // can give another word.
@@ -8386,10 +9622,54 @@ func (o GTMWideipSRV) TopologyPreferEdns0ClientSubnet() (bool, error) {
 	return flag(o.node, "topology-prefer-edns0-client-subnet")
 }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMWideipSRV) Metadata() (Parts[GTMWideipSRVMetadata], error) {
+	return partsOf[GTMWideipSRVMetadata](o.node, "metadata")
+}
+
+// PoolsCNAME returns the parts pools-cname. pools-cname.
+func (o GTMWideipSRV) PoolsCNAME() (Parts[GTMWideipSRVPoolsCNAME], error) {
+	return partsOf[GTMWideipSRVPoolsCNAME](o.node, "pools-cname")
+}
+
 // Pools returns the parts pools. pools.
 func (o GTMWideipSRV) Pools() (Parts[GTMWideipSRVPool], error) {
 	return partsOf[GTMWideipSRVPool](o.node, "pools")
 }
+
+// GTMWideipSRVMetadata is an object of the kind gtm/wideip/srv/metadata.
+//
+// gtm/wideip/srv/metadata.
+//
+// Kind gtm/wideip/srv/metadata. Access: read.
+type GTMWideipSRVMetadata struct{ node }
+
+// KindGTMWideipSRVMetadata is the kind of [GTMWideipSRVMetadata], for a load.
+const KindGTMWideipSRVMetadata = "gtm/wideip/srv/metadata"
+
+// Kind returns gtm/wideip/srv/metadata.
+func (GTMWideipSRVMetadata) Kind() string { return KindGTMWideipSRVMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipSRVMetadata) Ref() Ref[GTMWideipSRVMetadata] {
+	return Ref[GTMWideipSRVMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipSRVMetadata.AppService] with its state.
+func (o GTMWideipSRVMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipSRVMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o GTMWideipSRVMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMWideipSRVMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMWideipSRVPool is an object of the kind gtm/wideip/srv/pools.
 //
@@ -8412,6 +9692,43 @@ func (o GTMWideipSRVPool) Order() (int64, error) { return integer(o.node, "order
 
 // Ratio returns ratio. ratio.
 func (o GTMWideipSRVPool) Ratio() (int64, error) { return integer(o.node, "ratio") }
+
+// GTMWideipSRVPoolsCNAME is an object of the kind gtm/wideip/srv/pools-cname.
+//
+// gtm/wideip/srv/pools-cname.
+//
+// Kind gtm/wideip/srv/pools-cname. Access: read.
+type GTMWideipSRVPoolsCNAME struct{ node }
+
+// KindGTMWideipSRVPoolsCNAME is the kind of [GTMWideipSRVPoolsCNAME], for a load.
+const KindGTMWideipSRVPoolsCNAME = "gtm/wideip/srv/pools-cname"
+
+// Kind returns gtm/wideip/srv/pools-cname.
+func (GTMWideipSRVPoolsCNAME) Kind() string { return KindGTMWideipSRVPoolsCNAME }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipSRVPoolsCNAME) Ref() Ref[GTMWideipSRVPoolsCNAME] {
+	return Ref[GTMWideipSRVPoolsCNAME]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [GTMWideipSRVPoolsCNAME.AppService] with its state.
+func (o GTMWideipSRVPoolsCNAME) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o GTMWideipSRVPoolsCNAME) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Order returns order. order.
+func (o GTMWideipSRVPoolsCNAME) Order() (int64, error) { return integer(o.node, "order") }
+
+// Ratio returns ratio. ratio. Default: 1.
+func (o GTMWideipSRVPoolsCNAME) Ratio() (int64, error) { return integer(o.node, "ratio") }
+
+// Type returns type. type.
+func (o GTMWideipSRVPoolsCNAME) Type() (string, error) { return text(o.node, "type") }
 
 // GTMWideipSVCBFailureRcode is a word of the method FailureRcode of [GTMWideipSVCB]. A device of a later version
 // can give another word.
@@ -8558,10 +9875,39 @@ func (o GTMWideipSVCB) TopologyPreferEdns0ClientSubnet() (bool, error) {
 // TTLPersistence returns ttl-persistence. ttl-persistence.
 func (o GTMWideipSVCB) TTLPersistence() (int64, error) { return integer(o.node, "ttl-persistence") }
 
+// Metadata returns the parts metadata. metadata.
+func (o GTMWideipSVCB) Metadata() (Parts[GTMWideipSVCBMetadata], error) {
+	return partsOf[GTMWideipSVCBMetadata](o.node, "metadata")
+}
+
 // Pools returns the parts pools. pools.
 func (o GTMWideipSVCB) Pools() (Parts[GTMWideipSVCBPool], error) {
 	return partsOf[GTMWideipSVCBPool](o.node, "pools")
 }
+
+// GTMWideipSVCBMetadata is an object of the kind gtm/wideip/svcb/metadata.
+//
+// gtm/wideip/svcb/metadata.
+//
+// Kind gtm/wideip/svcb/metadata. Access: read.
+type GTMWideipSVCBMetadata struct{ node }
+
+// KindGTMWideipSVCBMetadata is the kind of [GTMWideipSVCBMetadata], for a load.
+const KindGTMWideipSVCBMetadata = "gtm/wideip/svcb/metadata"
+
+// Kind returns gtm/wideip/svcb/metadata.
+func (GTMWideipSVCBMetadata) Kind() string { return KindGTMWideipSVCBMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMWideipSVCBMetadata) Ref() Ref[GTMWideipSVCBMetadata] {
+	return Ref[GTMWideipSVCBMetadata]{o.NativeKey()}
+}
+
+// Persist returns persist. persist.
+func (o GTMWideipSVCBMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o GTMWideipSVCBMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // GTMWideipSVCBPool is an object of the kind gtm/wideip/svcb/pools.
 //

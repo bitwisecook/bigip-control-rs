@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -68,5 +69,16 @@ public final class LogConfigPublisher extends TypedObject implements Named<LogCo
      */
     public Optional<String> description() {
         return readText("description");
+    }
+
+    /**
+     * destinations.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, LogConfigPublisherDestination> destinations() {
+        return readParts("destinations", LogConfigPublisherDestination.class);
     }
 }

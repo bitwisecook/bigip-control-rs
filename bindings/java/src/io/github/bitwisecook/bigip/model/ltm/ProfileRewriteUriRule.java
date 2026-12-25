@@ -49,6 +49,28 @@ public final class ProfileRewriteUriRule extends TypedObject
         return readWord("type", Type.values());
     }
 
+    /**
+     * client.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileRewriteUriRuleClient> client() {
+        return readBlock("client", ProfileRewriteUriRuleClient.class);
+    }
+
+    /**
+     * server.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileRewriteUriRuleServer> server() {
+        return readBlock("server", ProfileRewriteUriRuleServer.class);
+    }
+
     /** The words of <code>type</code>. */
     public enum Type implements Word {
         /** <code>both</code>. */

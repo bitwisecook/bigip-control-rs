@@ -121,6 +121,20 @@ public final class MessageRoutingSipTransportConfig extends TypedObject
         return readWord("source-port-mode", SourcePortMode.values());
     }
 
+    /**
+     * source-address-translation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MessageRoutingSipTransportConfigSourceAddressTranslation>
+            sourceAddressTranslation() {
+        return readBlock(
+                "source-address-translation",
+                MessageRoutingSipTransportConfigSourceAddressTranslation.class);
+    }
+
     /** The words of <code>source-port-mode</code>. */
     public enum SourcePortMode implements Word {
         /** <code>change</code>. */

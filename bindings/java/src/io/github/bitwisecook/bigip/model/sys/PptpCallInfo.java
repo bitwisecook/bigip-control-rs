@@ -102,4 +102,15 @@ public final class PptpCallInfo extends TypedObject implements Named<PptpCallInf
     public Optional<String> transIp() {
         return readText("trans-ip");
     }
+
+    /**
+     * api-raw-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PptpCallInfoApiRawValues> apiRawValues() {
+        return readBlock("api-raw-values", PptpCallInfoApiRawValues.class);
+    }
 }

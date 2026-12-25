@@ -58,7 +58,7 @@ fn files(language: Language, interface: &Interface) -> Files {
         Language::Go => go::files(interface),
         Language::Java => java::files(interface),
         Language::Kotlin => kotlin::files(interface),
-        Language::JavaScript => js::files(interface),
+        Language::JavaScript => js::files(&Interface::without_blocks()),
         Language::Ruby => ruby::files(interface),
         Language::C => c::files(interface),
         Language::Cpp => cpp::files(interface),
@@ -94,9 +94,9 @@ fn run(args: &[String]) -> Result<String, String> {
     let check = flag == Some("--check");
     let interface = Interface::built().map_err(|conflict| conflict.to_string())?;
     let (name, mut files) = if language == "ansible" {
-        ("ansible", ansible::files(&interface)?)
+        ("ansible", ansible::files(&Interface::without_blocks())?)
     } else if language == "terraform" {
-        ("terraform", terraform::files(&interface)?)
+        ("terraform", terraform::files(&Interface::without_blocks())?)
     } else if let Some(name) = language.strip_suffix("-documents") {
         let of = Language::of(name).ok_or_else(|| format!("no language {name}"))?;
         (language.as_str(), documents(of, &interface)?)

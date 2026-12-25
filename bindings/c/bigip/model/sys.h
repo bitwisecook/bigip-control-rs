@@ -1771,6 +1771,42 @@ bigip_sys_icall_handler_perpetual_status_from(const char *text) {
         text, bigip_sys_icall_handler_perpetual_status_words, 3);
 }
 
+/** The words of `match-algorithm` of `sys/icall/handler/perpetual/subscriptions/filters`. */
+typedef enum bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm {
+    BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_ACCEPT_ALL, /**<
+                                                                                         `accept-all`
+                                                                                       */
+    BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_EXACT,  /**< `exact` */
+    BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_SUBNET, /**< `subnet` */
+    BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_GLOB,   /**< `glob` */
+    BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_REGEX,  /**< `regex` */
+} bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm;
+
+static const char *const
+    bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm_words[] = {
+        "accept-all", "exact", "subnet", "glob", "regex"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_UNRECOGNISED. */
+static inline const char *
+bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm_text(
+    bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_UNRECOGNISED. */
+static inline bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm
+bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm_from(const char *text) {
+    return (bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm)bigip_model_word(
+        text, bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm_words, 5);
+}
+
 /** The words of `status` of `sys/icall/handler/triggered`. */
 typedef enum bigip_sys_icall_handler_triggered_status {
     BIGIP_SYS_ICALL_HANDLER_TRIGGERED_STATUS_UNRECOGNISED =
@@ -1794,6 +1830,42 @@ static inline bigip_sys_icall_handler_triggered_status
 bigip_sys_icall_handler_triggered_status_from(const char *text) {
     return (bigip_sys_icall_handler_triggered_status)bigip_model_word(
         text, bigip_sys_icall_handler_triggered_status_words, 2);
+}
+
+/** The words of `match-algorithm` of `sys/icall/handler/triggered/subscriptions/filters`. */
+typedef enum bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm {
+    BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_ACCEPT_ALL, /**<
+                                                                                         `accept-all`
+                                                                                       */
+    BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_EXACT,  /**< `exact` */
+    BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_SUBNET, /**< `subnet` */
+    BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_GLOB,   /**< `glob` */
+    BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_REGEX,  /**< `regex` */
+} bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm;
+
+static const char *const
+    bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm_words[] = {
+        "accept-all", "exact", "subnet", "glob", "regex"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_UNRECOGNISED. */
+static inline const char *
+bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm_text(
+    bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_FILTER_MATCH_ALGORITHM_UNRECOGNISED. */
+static inline bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm
+bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm_from(const char *text) {
+    return (bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm)bigip_model_word(
+        text, bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm_words, 5);
 }
 
 /** The words of `protocol-version` of `sys/log-config/destination/ipfix`. */
@@ -3274,6 +3346,31 @@ static inline bigip_sys_snmp_communities_access
 bigip_sys_snmp_communities_access_from(const char *text) {
     return (bigip_sys_snmp_communities_access)bigip_model_word(
         text, bigip_sys_snmp_communities_access_words, 2);
+}
+
+/** The words of `minspace-type` of `sys/snmp/disk-monitors`. */
+typedef enum bigip_sys_snmp_disk_monitor_minspace_type {
+    BIGIP_SYS_SNMP_DISK_MONITOR_MINSPACE_TYPE_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_SYS_SNMP_DISK_MONITOR_MINSPACE_TYPE_SIZE, /**< `size` */
+    BIGIP_SYS_SNMP_DISK_MONITOR_MINSPACE_TYPE_PERCENT, /**< `percent` */
+} bigip_sys_snmp_disk_monitor_minspace_type;
+
+static const char *const bigip_sys_snmp_disk_monitor_minspace_type_words[] = {"size", "percent"};
+
+/** The word of a value, or NULL for BIGIP_SYS_SNMP_DISK_MONITOR_MINSPACE_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_sys_snmp_disk_monitor_minspace_type_text(bigip_sys_snmp_disk_monitor_minspace_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_sys_snmp_disk_monitor_minspace_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SYS_SNMP_DISK_MONITOR_MINSPACE_TYPE_UNRECOGNISED. */
+static inline bigip_sys_snmp_disk_monitor_minspace_type
+bigip_sys_snmp_disk_monitor_minspace_type_from(const char *text) {
+    return (bigip_sys_snmp_disk_monitor_minspace_type)bigip_model_word(
+        text, bigip_sys_snmp_disk_monitor_minspace_type_words, 2);
 }
 
 /** The words of `auth-protocol` of `sys/snmp/traps`. */
@@ -4806,6 +4903,58 @@ bigip_sys_application_template_action_get_role_acl(bigip_sys_application_templat
                                                    bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "role-acl", value, error);
 }
+/** definition. */
+static inline bigip_got bigip_sys_application_template_action_get_definition(
+    bigip_sys_application_template_action object,
+    bigip_sys_application_template_action_definition *block, bigip_error **error) {
+    return bigip_model_block(object.object, "definition",
+                             "sys/application/template/actions/definition", NULL, &block->object,
+                             error);
+}
+
+// sys/application/template/actions/definition
+
+/** The kind `sys/application/template/actions/definition`. */
+#define BIGIP_SYS_APPLICATION_TEMPLATE_ACTION_DEFINITION_KIND                                      \
+    "sys/application/template/actions/definition"
+/** The access to `sys/application/template/actions/definition`: `read`. */
+#define BIGIP_SYS_APPLICATION_TEMPLATE_ACTION_DEFINITION_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/application/template/actions/definition`.
+ */
+static inline bool bigip_sys_application_template_action_definition_of(
+    bigip_object any, bigip_sys_application_template_action_definition *object) {
+    return bigip_model_of(any, "sys/application/template/actions/definition", &object->object);
+}
+/** html-help. */
+static inline bigip_got bigip_sys_application_template_action_definition_get_html_help(
+    bigip_sys_application_template_action_definition object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "html-help", value, error);
+}
+/** implementation. */
+static inline bigip_got bigip_sys_application_template_action_definition_get_implementation(
+    bigip_sys_application_template_action_definition object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "implementation", value, error);
+}
+/** presentation. */
+static inline bigip_got bigip_sys_application_template_action_definition_get_presentation(
+    bigip_sys_application_template_action_definition object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "presentation", value, error);
+}
+/** role-acl. */
+static inline bigip_got bigip_sys_application_template_action_definition_get_role_acl(
+    bigip_sys_application_template_action_definition object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "role-acl", value, error);
+}
+/** run-as. */
+static inline bigip_got bigip_sys_application_template_action_definition_get_run_as(
+    bigip_sys_application_template_action_definition object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "run-as", value, error);
+}
 
 // sys/autoscale-group
 
@@ -4989,6 +5138,53 @@ static inline bigip_got bigip_sys_cluster_get_alt_address(bigip_sys_cluster obje
                                                           const bigip_network **value,
                                                           bigip_error **error) {
     return bigip_model_network(object.object, "alt-address", value, error);
+}
+/** members. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_cluster_get_members(bigip_sys_cluster object, const char *name,
+                                                      bigip_sys_cluster_member *block,
+                                                      bigip_error **error) {
+    return bigip_model_block(object.object, "members", "sys/cluster/members", name, &block->object,
+                             error);
+}
+/** members. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_cluster_next_members(bigip_sys_cluster object, size_t *cursor,
+                                                       bigip_sys_cluster_member *block,
+                                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "members", "sys/cluster/members", cursor,
+                                  &block->object, error);
+}
+
+// sys/cluster/members
+
+/** The kind `sys/cluster/members`. */
+#define BIGIP_SYS_CLUSTER_MEMBER_KIND "sys/cluster/members"
+/** The access to `sys/cluster/members`: `read`. */
+#define BIGIP_SYS_CLUSTER_MEMBER_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/cluster/members`. */
+static inline bool bigip_sys_cluster_member_of(bigip_object any, bigip_sys_cluster_member *object) {
+    return bigip_model_of(any, "sys/cluster/members", &object->object);
+}
+/** address. */
+static inline bigip_got bigip_sys_cluster_member_get_address(bigip_sys_cluster_member object,
+                                                             const bigip_endpoint **value,
+                                                             bigip_error **error) {
+    return bigip_model_address(object.object, "address", value, error);
+}
+/** enabled. Default: `true`. */
+static inline bigip_got bigip_sys_cluster_member_get_enabled(bigip_sys_cluster_member object,
+                                                             bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** priming. Default: `disabled`. */
+static inline bigip_got bigip_sys_cluster_member_get_priming(bigip_sys_cluster_member object,
+                                                             bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "priming", value, error);
+}
+/** alt-address. */
+static inline bigip_got bigip_sys_cluster_member_get_alt_address(bigip_sys_cluster_member object,
+                                                                 const bigip_endpoint **value,
+                                                                 bigip_error **error) {
+    return bigip_model_address(object.object, "alt-address", value, error);
 }
 
 // sys/config
@@ -5852,6 +6048,14 @@ static inline bigip_got bigip_sys_crypto_cert_get_fingerprint(bigip_sys_crypto_c
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "fingerprint", value, error);
 }
+/** api-raw-values. */
+static inline bigip_got
+bigip_sys_crypto_cert_get_api_raw_values(bigip_sys_crypto_cert object,
+                                         bigip_sys_crypto_cert_api_raw_values *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values", "sys/crypto/cert/api-raw-values",
+                             NULL, &block->object, error);
+}
 
 // sys/crypto/cert-order-manager
 
@@ -6271,6 +6475,46 @@ static inline bigip_got bigip_sys_crypto_cert_validator_ocsp_get_trusted_respond
 static inline bigip_got bigip_sys_crypto_cert_validator_ocsp_get_trusted_responders_name(
     bigip_sys_crypto_cert_validator_ocsp object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "trusted-responders", value, error);
+}
+
+// sys/crypto/cert/api-raw-values
+
+/** The kind `sys/crypto/cert/api-raw-values`. */
+#define BIGIP_SYS_CRYPTO_CERT_API_RAW_VALUES_KIND "sys/crypto/cert/api-raw-values"
+/** The access to `sys/crypto/cert/api-raw-values`: `read`. */
+#define BIGIP_SYS_CRYPTO_CERT_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/crypto/cert/api-raw-values`. */
+static inline bool
+bigip_sys_crypto_cert_api_raw_values_of(bigip_object any,
+                                        bigip_sys_crypto_cert_api_raw_values *object) {
+    return bigip_model_of(any, "sys/crypto/cert/api-raw-values", &object->object);
+}
+/** certificate-key-curve-name. */
+static inline bigip_got bigip_sys_crypto_cert_api_raw_values_get_certificate_key_curve_name(
+    bigip_sys_crypto_cert_api_raw_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "certificate-key-curve-name", value, error);
+}
+/** certificate-key-size. */
+static inline bigip_got bigip_sys_crypto_cert_api_raw_values_get_certificate_key_size(
+    bigip_sys_crypto_cert_api_raw_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "certificate-key-size", value, error);
+}
+/** expiration. */
+static inline bigip_got
+bigip_sys_crypto_cert_api_raw_values_get_expiration(bigip_sys_crypto_cert_api_raw_values object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "expiration", value, error);
+}
+/** issuer. */
+static inline bigip_got
+bigip_sys_crypto_cert_api_raw_values_get_issuer(bigip_sys_crypto_cert_api_raw_values object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "issuer", value, error);
+}
+/** public-key-type. */
+static inline bigip_got bigip_sys_crypto_cert_api_raw_values_get_public_key_type(
+    bigip_sys_crypto_cert_api_raw_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "public-key-type", value, error);
 }
 
 // sys/crypto/cert/cert-validators
@@ -6747,8 +6991,8 @@ bigip_sys_crypto_fips_external_hsm_get_pkcs11_lib_path(bigip_sys_crypto_fips_ext
 
 /** The kind `sys/crypto/fips/key`. */
 #define BIGIP_SYS_CRYPTO_FIPS_KEY_KIND "sys/crypto/fips/key"
-/** The access to `sys/crypto/fips/key`: `refer`. */
-#define BIGIP_SYS_CRYPTO_FIPS_KEY_ACCESS "refer"
+/** The access to `sys/crypto/fips/key`: `read`. */
+#define BIGIP_SYS_CRYPTO_FIPS_KEY_ACCESS "read"
 /** True, and the struct, if an object has the kind `sys/crypto/fips/key`. */
 static inline bool bigip_sys_crypto_fips_key_of(bigip_object any,
                                                 bigip_sys_crypto_fips_key *object) {
@@ -6767,6 +7011,32 @@ static inline bigip_got bigip_sys_crypto_fips_key_next(const bigip_view *view, s
                                                        bigip_sys_crypto_fips_key *object,
                                                        bigip_error **error) {
     return bigip_model_next(view, "sys/crypto/fips/key", cursor, &object->object, error);
+}
+/** api-raw-values. */
+static inline bigip_got
+bigip_sys_crypto_fips_key_get_api_raw_values(bigip_sys_crypto_fips_key object,
+                                             bigip_sys_crypto_fips_key_api_raw_values *block,
+                                             bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values", "sys/crypto/fips/key/api-raw-values",
+                             NULL, &block->object, error);
+}
+
+// sys/crypto/fips/key/api-raw-values
+
+/** The kind `sys/crypto/fips/key/api-raw-values`. */
+#define BIGIP_SYS_CRYPTO_FIPS_KEY_API_RAW_VALUES_KIND "sys/crypto/fips/key/api-raw-values"
+/** The access to `sys/crypto/fips/key/api-raw-values`: `read`. */
+#define BIGIP_SYS_CRYPTO_FIPS_KEY_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/crypto/fips/key/api-raw-values`. */
+static inline bool
+bigip_sys_crypto_fips_key_api_raw_values_of(bigip_object any,
+                                            bigip_sys_crypto_fips_key_api_raw_values *object) {
+    return bigip_model_of(any, "sys/crypto/fips/key/api-raw-values", &object->object);
+}
+/** api-anonymous. */
+static inline bigip_got bigip_sys_crypto_fips_key_api_raw_values_get_api_anonymous(
+    bigip_sys_crypto_fips_key_api_raw_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "api-anonymous", value, error);
 }
 
 // sys/crypto/fips/nethsm-partition
@@ -7032,13 +7302,41 @@ static inline bigip_got bigip_sys_crypto_key_get_nethsm_partition_name(bigip_sys
 
 /** The kind `sys/crypto/key/acme-provider`. */
 #define BIGIP_SYS_CRYPTO_KEY_ACME_PROVIDER_KIND "sys/crypto/key/acme-provider"
-/** The access to `sys/crypto/key/acme-provider`: `refer`. */
-#define BIGIP_SYS_CRYPTO_KEY_ACME_PROVIDER_ACCESS "refer"
+/** The access to `sys/crypto/key/acme-provider`: `read`. */
+#define BIGIP_SYS_CRYPTO_KEY_ACME_PROVIDER_ACCESS "read"
 /** True, and the struct, if an object has the kind `sys/crypto/key/acme-provider`. */
 static inline bool
 bigip_sys_crypto_key_acme_provider_of(bigip_object any,
                                       bigip_sys_crypto_key_acme_provider *object) {
     return bigip_model_of(any, "sys/crypto/key/acme-provider", &object->object);
+}
+/** api-raw-values. */
+static inline bigip_got bigip_sys_crypto_key_acme_provider_get_api_raw_values(
+    bigip_sys_crypto_key_acme_provider object,
+    bigip_sys_crypto_key_acme_provider_api_raw_values *block, bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values",
+                             "sys/crypto/key/acme-provider/api-raw-values", NULL, &block->object,
+                             error);
+}
+
+// sys/crypto/key/acme-provider/api-raw-values
+
+/** The kind `sys/crypto/key/acme-provider/api-raw-values`. */
+#define BIGIP_SYS_CRYPTO_KEY_ACME_PROVIDER_API_RAW_VALUES_KIND                                     \
+    "sys/crypto/key/acme-provider/api-raw-values"
+/** The access to `sys/crypto/key/acme-provider/api-raw-values`: `read`. */
+#define BIGIP_SYS_CRYPTO_KEY_ACME_PROVIDER_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/crypto/key/acme-provider/api-raw-values`.
+ */
+static inline bool bigip_sys_crypto_key_acme_provider_api_raw_values_of(
+    bigip_object any, bigip_sys_crypto_key_acme_provider_api_raw_values *object) {
+    return bigip_model_of(any, "sys/crypto/key/acme-provider/api-raw-values", &object->object);
+}
+/** api-anonymous. */
+static inline bigip_got bigip_sys_crypto_key_acme_provider_api_raw_values_get_api_anonymous(
+    bigip_sys_crypto_key_acme_provider_api_raw_values object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "api-anonymous", value, error);
 }
 
 // sys/crypto/key/cert-order-manager
@@ -8400,6 +8698,32 @@ static inline bigip_got bigip_sys_disk_directory_get_new_size(bigip_sys_disk_dir
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "new-size", value, error);
 }
+/** api-raw-values. */
+static inline bigip_got
+bigip_sys_disk_directory_get_api_raw_values(bigip_sys_disk_directory object,
+                                            bigip_sys_disk_directory_api_raw_values *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values", "sys/disk/directory/api-raw-values",
+                             NULL, &block->object, error);
+}
+
+// sys/disk/directory/api-raw-values
+
+/** The kind `sys/disk/directory/api-raw-values`. */
+#define BIGIP_SYS_DISK_DIRECTORY_API_RAW_VALUES_KIND "sys/disk/directory/api-raw-values"
+/** The access to `sys/disk/directory/api-raw-values`: `read`. */
+#define BIGIP_SYS_DISK_DIRECTORY_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/disk/directory/api-raw-values`. */
+static inline bool
+bigip_sys_disk_directory_api_raw_values_of(bigip_object any,
+                                           bigip_sys_disk_directory_api_raw_values *object) {
+    return bigip_model_of(any, "sys/disk/directory/api-raw-values", &object->object);
+}
+/** api-anonymous. */
+static inline bigip_got bigip_sys_disk_directory_api_raw_values_get_api_anonymous(
+    bigip_sys_disk_directory_api_raw_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "api-anonymous", value, error);
+}
 
 // sys/disk/logical-disk
 
@@ -8735,6 +9059,54 @@ bigip_sys_ecm_cloud_provider_get_tm_partition_name(bigip_sys_ecm_cloud_provider 
                                                    const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** property-template. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_ecm_cloud_provider_get_property_template(
+    bigip_sys_ecm_cloud_provider object, const char *name,
+    bigip_sys_ecm_cloud_provider_property_template *block, bigip_error **error) {
+    return bigip_model_block(object.object, "property-template",
+                             "sys/ecm/cloud-provider/property-template", name, &block->object,
+                             error);
+}
+/** property-template. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_sys_ecm_cloud_provider_next_property_template(
+    bigip_sys_ecm_cloud_provider object, size_t *cursor,
+    bigip_sys_ecm_cloud_provider_property_template *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "property-template",
+                                  "sys/ecm/cloud-provider/property-template", cursor,
+                                  &block->object, error);
+}
+
+// sys/ecm/cloud-provider/property-template
+
+/** The kind `sys/ecm/cloud-provider/property-template`. */
+#define BIGIP_SYS_ECM_CLOUD_PROVIDER_PROPERTY_TEMPLATE_KIND                                        \
+    "sys/ecm/cloud-provider/property-template"
+/** The access to `sys/ecm/cloud-provider/property-template`: `read`. */
+#define BIGIP_SYS_ECM_CLOUD_PROVIDER_PROPERTY_TEMPLATE_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/ecm/cloud-provider/property-template`. */
+static inline bool bigip_sys_ecm_cloud_provider_property_template_of(
+    bigip_object any, bigip_sys_ecm_cloud_provider_property_template *object) {
+    return bigip_model_of(any, "sys/ecm/cloud-provider/property-template", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_sys_ecm_cloud_provider_property_template_get_app_service(
+    bigip_sys_ecm_cloud_provider_property_template object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_sys_ecm_cloud_provider_property_template_get_app_service_name(
+    bigip_sys_ecm_cloud_provider_property_template object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** valid-values. */
+static inline bigip_got bigip_sys_ecm_cloud_provider_property_template_get_valid_values(
+    bigip_sys_ecm_cloud_provider_property_template object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "valid-values", value, error);
+}
 
 // sys/ecm/config
 
@@ -8992,6 +9364,30 @@ static inline bigip_got bigip_sys_failover_get_traffic_group(bigip_sys_failover 
                                                              const char **value,
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "traffic-group", value, error);
+}
+/** api-raw-values. */
+static inline bigip_got bigip_sys_failover_get_api_raw_values(
+    bigip_sys_failover object, bigip_sys_failover_api_raw_values *block, bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values", "sys/failover/api-raw-values", NULL,
+                             &block->object, error);
+}
+
+// sys/failover/api-raw-values
+
+/** The kind `sys/failover/api-raw-values`. */
+#define BIGIP_SYS_FAILOVER_API_RAW_VALUES_KIND "sys/failover/api-raw-values"
+/** The access to `sys/failover/api-raw-values`: `read`. */
+#define BIGIP_SYS_FAILOVER_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/failover/api-raw-values`. */
+static inline bool bigip_sys_failover_api_raw_values_of(bigip_object any,
+                                                        bigip_sys_failover_api_raw_values *object) {
+    return bigip_model_of(any, "sys/failover/api-raw-values", &object->object);
+}
+/** api-anonymous. */
+static inline bigip_got
+bigip_sys_failover_api_raw_values_get_api_anonymous(bigip_sys_failover_api_raw_values object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "api-anonymous", value, error);
 }
 
 // sys/feature-module
@@ -12399,6 +12795,48 @@ bigip_sys_global_settings_get_ssh_session_limit(bigip_sys_global_settings object
                                                 bigip_error **error) {
     return bigip_model_flag(object.object, "ssh-session-limit", value, error);
 }
+/** remote-host. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_sys_global_settings_get_remote_host(bigip_sys_global_settings object, const char *name,
+                                          bigip_sys_global_settings_remote_host *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "remote-host", "sys/global-settings/remote-host", name,
+                             &block->object, error);
+}
+/** remote-host. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_sys_global_settings_next_remote_host(bigip_sys_global_settings object, size_t *cursor,
+                                           bigip_sys_global_settings_remote_host *block,
+                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "remote-host", "sys/global-settings/remote-host",
+                                  cursor, &block->object, error);
+}
+
+// sys/global-settings/remote-host
+
+/** The kind `sys/global-settings/remote-host`. */
+#define BIGIP_SYS_GLOBAL_SETTINGS_REMOTE_HOST_KIND "sys/global-settings/remote-host"
+/** The access to `sys/global-settings/remote-host`: `read`. */
+#define BIGIP_SYS_GLOBAL_SETTINGS_REMOTE_HOST_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/global-settings/remote-host`. */
+static inline bool
+bigip_sys_global_settings_remote_host_of(bigip_object any,
+                                         bigip_sys_global_settings_remote_host *object) {
+    return bigip_model_of(any, "sys/global-settings/remote-host", &object->object);
+}
+/** addr. */
+static inline bigip_got
+bigip_sys_global_settings_remote_host_get_addr(bigip_sys_global_settings_remote_host object,
+                                               const bigip_endpoint **value, bigip_error **error) {
+    return bigip_model_address(object.object, "addr", value, error);
+}
+/** hostname. */
+static inline bigip_got
+bigip_sys_global_settings_remote_host_get_hostname(bigip_sys_global_settings_remote_host object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "hostname", value, error);
+}
 
 // sys/ha-group
 
@@ -12454,6 +12892,219 @@ static inline bigip_got bigip_sys_ha_group_get_disabled(bigip_sys_ha_group objec
 static inline bigip_got bigip_sys_ha_group_get_enabled(bigip_sys_ha_group object, bool *value,
                                                        bigip_error **error) {
     return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** clusters. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_ha_group_get_clusters(bigip_sys_ha_group object, const char *name,
+                                                        bigip_sys_ha_group_cluster *block,
+                                                        bigip_error **error) {
+    return bigip_model_block(object.object, "clusters", "sys/ha-group/clusters", name,
+                             &block->object, error);
+}
+/** clusters. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_ha_group_next_clusters(bigip_sys_ha_group object, size_t *cursor,
+                                                         bigip_sys_ha_group_cluster *block,
+                                                         bigip_error **error) {
+    return bigip_model_next_block(object.object, "clusters", "sys/ha-group/clusters", cursor,
+                                  &block->object, error);
+}
+/** pools. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_ha_group_get_pools(bigip_sys_ha_group object, const char *name,
+                                                     bigip_sys_ha_group_pool *block,
+                                                     bigip_error **error) {
+    return bigip_model_block(object.object, "pools", "sys/ha-group/pools", name, &block->object,
+                             error);
+}
+/** pools. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_ha_group_next_pools(bigip_sys_ha_group object, size_t *cursor,
+                                                      bigip_sys_ha_group_pool *block,
+                                                      bigip_error **error) {
+    return bigip_model_next_block(object.object, "pools", "sys/ha-group/pools", cursor,
+                                  &block->object, error);
+}
+/** trunks. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_ha_group_get_trunks(bigip_sys_ha_group object, const char *name,
+                                                      bigip_sys_ha_group_trunk *block,
+                                                      bigip_error **error) {
+    return bigip_model_block(object.object, "trunks", "sys/ha-group/trunks", name, &block->object,
+                             error);
+}
+/** trunks. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_ha_group_next_trunks(bigip_sys_ha_group object, size_t *cursor,
+                                                       bigip_sys_ha_group_trunk *block,
+                                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "trunks", "sys/ha-group/trunks", cursor,
+                                  &block->object, error);
+}
+
+// sys/ha-group/clusters
+
+/** The kind `sys/ha-group/clusters`. */
+#define BIGIP_SYS_HA_GROUP_CLUSTER_KIND "sys/ha-group/clusters"
+/** The access to `sys/ha-group/clusters`: `read`. */
+#define BIGIP_SYS_HA_GROUP_CLUSTER_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/ha-group/clusters`. */
+static inline bool bigip_sys_ha_group_cluster_of(bigip_object any,
+                                                 bigip_sys_ha_group_cluster *object) {
+    return bigip_model_of(any, "sys/ha-group/clusters", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_sys_ha_group_cluster_get_app_service(
+    bigip_sys_ha_group_cluster object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_sys_ha_group_cluster_get_app_service_name(bigip_sys_ha_group_cluster object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** attribute. Default: `percent-up-members`. */
+static inline bigip_got bigip_sys_ha_group_cluster_get_attribute(bigip_sys_ha_group_cluster object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_text(object.object, "attribute", value, error);
+}
+/** minimum-threshold. */
+static inline bigip_got
+bigip_sys_ha_group_cluster_get_minimum_threshold(bigip_sys_ha_group_cluster object, int64_t *value,
+                                                 bigip_error **error) {
+    return bigip_model_integer(object.object, "minimum-threshold", value, error);
+}
+/** percent-up. */
+static inline bigip_got bigip_sys_ha_group_cluster_get_percent_up(bigip_sys_ha_group_cluster object,
+                                                                  int64_t *value,
+                                                                  bigip_error **error) {
+    return bigip_model_integer(object.object, "percent-up", value, error);
+}
+/** sufficient-threshold. */
+static inline bigip_got
+bigip_sys_ha_group_cluster_get_sufficient_threshold(bigip_sys_ha_group_cluster object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "sufficient-threshold", value, error);
+}
+/** threshold. */
+static inline bigip_got bigip_sys_ha_group_cluster_get_threshold(bigip_sys_ha_group_cluster object,
+                                                                 int64_t *value,
+                                                                 bigip_error **error) {
+    return bigip_model_integer(object.object, "threshold", value, error);
+}
+/** weight. */
+static inline bigip_got bigip_sys_ha_group_cluster_get_weight(bigip_sys_ha_group_cluster object,
+                                                              int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "weight", value, error);
+}
+
+// sys/ha-group/pools
+
+/** The kind `sys/ha-group/pools`. */
+#define BIGIP_SYS_HA_GROUP_POOL_KIND "sys/ha-group/pools"
+/** The access to `sys/ha-group/pools`: `read`. */
+#define BIGIP_SYS_HA_GROUP_POOL_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/ha-group/pools`. */
+static inline bool bigip_sys_ha_group_pool_of(bigip_object any, bigip_sys_ha_group_pool *object) {
+    return bigip_model_of(any, "sys/ha-group/pools", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_sys_ha_group_pool_get_app_service(
+    bigip_sys_ha_group_pool object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_sys_ha_group_pool_get_app_service_name(bigip_sys_ha_group_pool object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** attribute. Default: `percent-up-members`. */
+static inline bigip_got bigip_sys_ha_group_pool_get_attribute(bigip_sys_ha_group_pool object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "attribute", value, error);
+}
+/** minimum-threshold. */
+static inline bigip_got
+bigip_sys_ha_group_pool_get_minimum_threshold(bigip_sys_ha_group_pool object, int64_t *value,
+                                              bigip_error **error) {
+    return bigip_model_integer(object.object, "minimum-threshold", value, error);
+}
+/** percent-up. */
+static inline bigip_got bigip_sys_ha_group_pool_get_percent_up(bigip_sys_ha_group_pool object,
+                                                               int64_t *value,
+                                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "percent-up", value, error);
+}
+/** sufficient-threshold. */
+static inline bigip_got
+bigip_sys_ha_group_pool_get_sufficient_threshold(bigip_sys_ha_group_pool object, const char **value,
+                                                 bigip_error **error) {
+    return bigip_model_text(object.object, "sufficient-threshold", value, error);
+}
+/** threshold. */
+static inline bigip_got bigip_sys_ha_group_pool_get_threshold(bigip_sys_ha_group_pool object,
+                                                              int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "threshold", value, error);
+}
+/** weight. */
+static inline bigip_got bigip_sys_ha_group_pool_get_weight(bigip_sys_ha_group_pool object,
+                                                           int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "weight", value, error);
+}
+
+// sys/ha-group/trunks
+
+/** The kind `sys/ha-group/trunks`. */
+#define BIGIP_SYS_HA_GROUP_TRUNK_KIND "sys/ha-group/trunks"
+/** The access to `sys/ha-group/trunks`: `read`. */
+#define BIGIP_SYS_HA_GROUP_TRUNK_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/ha-group/trunks`. */
+static inline bool bigip_sys_ha_group_trunk_of(bigip_object any, bigip_sys_ha_group_trunk *object) {
+    return bigip_model_of(any, "sys/ha-group/trunks", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_sys_ha_group_trunk_get_app_service(
+    bigip_sys_ha_group_trunk object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_sys_ha_group_trunk_get_app_service_name(bigip_sys_ha_group_trunk object, const char **value,
+                                              bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** attribute. Default: `percent-up-members`. */
+static inline bigip_got bigip_sys_ha_group_trunk_get_attribute(bigip_sys_ha_group_trunk object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "attribute", value, error);
+}
+/** minimum-threshold. */
+static inline bigip_got
+bigip_sys_ha_group_trunk_get_minimum_threshold(bigip_sys_ha_group_trunk object, int64_t *value,
+                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "minimum-threshold", value, error);
+}
+/** percent-up. */
+static inline bigip_got bigip_sys_ha_group_trunk_get_percent_up(bigip_sys_ha_group_trunk object,
+                                                                int64_t *value,
+                                                                bigip_error **error) {
+    return bigip_model_integer(object.object, "percent-up", value, error);
+}
+/** sufficient-threshold. */
+static inline bigip_got
+bigip_sys_ha_group_trunk_get_sufficient_threshold(bigip_sys_ha_group_trunk object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "sufficient-threshold", value, error);
+}
+/** threshold. */
+static inline bigip_got bigip_sys_ha_group_trunk_get_threshold(bigip_sys_ha_group_trunk object,
+                                                               int64_t *value,
+                                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "threshold", value, error);
+}
+/** weight. */
+static inline bigip_got bigip_sys_ha_group_trunk_get_weight(bigip_sys_ha_group_trunk object,
+                                                            int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "weight", value, error);
 }
 
 // sys/ha-status
@@ -13171,6 +13822,63 @@ static inline bigip_got bigip_sys_icall_handler_perpetual_subscription_get_event
     bigip_error **error) {
     return bigip_model_text(object.object, "event-name", value, error);
 }
+/** filters. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_icall_handler_perpetual_subscription_get_filters(
+    bigip_sys_icall_handler_perpetual_subscription object, const char *name,
+    bigip_sys_icall_handler_perpetual_subscription_filter *block, bigip_error **error) {
+    return bigip_model_block(object.object, "filters",
+                             "sys/icall/handler/perpetual/subscriptions/filters", name,
+                             &block->object, error);
+}
+/** filters. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_icall_handler_perpetual_subscription_next_filters(
+    bigip_sys_icall_handler_perpetual_subscription object, size_t *cursor,
+    bigip_sys_icall_handler_perpetual_subscription_filter *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "filters",
+                                  "sys/icall/handler/perpetual/subscriptions/filters", cursor,
+                                  &block->object, error);
+}
+
+// sys/icall/handler/perpetual/subscriptions/filters
+
+/** The kind `sys/icall/handler/perpetual/subscriptions/filters`. */
+#define BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_FILTER_KIND                                 \
+    "sys/icall/handler/perpetual/subscriptions/filters"
+/** The access to `sys/icall/handler/perpetual/subscriptions/filters`: `read`. */
+#define BIGIP_SYS_ICALL_HANDLER_PERPETUAL_SUBSCRIPTION_FILTER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `sys/icall/handler/perpetual/subscriptions/filters`. */
+static inline bool bigip_sys_icall_handler_perpetual_subscription_filter_of(
+    bigip_object any, bigip_sys_icall_handler_perpetual_subscription_filter *object) {
+    return bigip_model_of(any, "sys/icall/handler/perpetual/subscriptions/filters",
+                          &object->object);
+}
+/** The word of `match-algorithm`, also one that this version does not know. */
+static inline bigip_got
+bigip_sys_icall_handler_perpetual_subscription_filter_get_match_algorithm_text(
+    bigip_sys_icall_handler_perpetual_subscription_filter object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "match-algorithm", value, error);
+}
+/** match-algorithm. */
+static inline bigip_got bigip_sys_icall_handler_perpetual_subscription_filter_get_match_algorithm(
+    bigip_sys_icall_handler_perpetual_subscription_filter object,
+    bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_sys_icall_handler_perpetual_subscription_filter_get_match_algorithm_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_sys_icall_handler_perpetual_subscription_filter_match_algorithm_from(text);
+    return got;
+}
+/** value. */
+static inline bigip_got bigip_sys_icall_handler_perpetual_subscription_filter_get_value(
+    bigip_sys_icall_handler_perpetual_subscription_filter object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
 
 // sys/icall/handler/triggered
 
@@ -13282,6 +13990,63 @@ static inline bigip_got bigip_sys_icall_handler_triggered_subscription_get_event
     bigip_sys_icall_handler_triggered_subscription object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "event-name", value, error);
+}
+/** filters. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_icall_handler_triggered_subscription_get_filters(
+    bigip_sys_icall_handler_triggered_subscription object, const char *name,
+    bigip_sys_icall_handler_triggered_subscription_filter *block, bigip_error **error) {
+    return bigip_model_block(object.object, "filters",
+                             "sys/icall/handler/triggered/subscriptions/filters", name,
+                             &block->object, error);
+}
+/** filters. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_icall_handler_triggered_subscription_next_filters(
+    bigip_sys_icall_handler_triggered_subscription object, size_t *cursor,
+    bigip_sys_icall_handler_triggered_subscription_filter *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "filters",
+                                  "sys/icall/handler/triggered/subscriptions/filters", cursor,
+                                  &block->object, error);
+}
+
+// sys/icall/handler/triggered/subscriptions/filters
+
+/** The kind `sys/icall/handler/triggered/subscriptions/filters`. */
+#define BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_FILTER_KIND                                 \
+    "sys/icall/handler/triggered/subscriptions/filters"
+/** The access to `sys/icall/handler/triggered/subscriptions/filters`: `read`. */
+#define BIGIP_SYS_ICALL_HANDLER_TRIGGERED_SUBSCRIPTION_FILTER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `sys/icall/handler/triggered/subscriptions/filters`. */
+static inline bool bigip_sys_icall_handler_triggered_subscription_filter_of(
+    bigip_object any, bigip_sys_icall_handler_triggered_subscription_filter *object) {
+    return bigip_model_of(any, "sys/icall/handler/triggered/subscriptions/filters",
+                          &object->object);
+}
+/** The word of `match-algorithm`, also one that this version does not know. */
+static inline bigip_got
+bigip_sys_icall_handler_triggered_subscription_filter_get_match_algorithm_text(
+    bigip_sys_icall_handler_triggered_subscription_filter object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "match-algorithm", value, error);
+}
+/** match-algorithm. */
+static inline bigip_got bigip_sys_icall_handler_triggered_subscription_filter_get_match_algorithm(
+    bigip_sys_icall_handler_triggered_subscription_filter object,
+    bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_sys_icall_handler_triggered_subscription_filter_get_match_algorithm_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_sys_icall_handler_triggered_subscription_filter_match_algorithm_from(text);
+    return got;
+}
+/** value. */
+static inline bigip_got bigip_sys_icall_handler_triggered_subscription_filter_get_value(
+    bigip_sys_icall_handler_triggered_subscription_filter object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // sys/icall/istats-trigger
@@ -13456,6 +14221,47 @@ static inline bigip_got bigip_sys_icall_script_get_description(bigip_sys_icall_s
                                                                const char **value,
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
+}
+/** events. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_icall_script_get_events(bigip_sys_icall_script object,
+                                                          const char *name,
+                                                          bigip_sys_icall_script_event *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "events", "sys/icall/script/events", name,
+                             &block->object, error);
+}
+/** events. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_icall_script_next_events(bigip_sys_icall_script object,
+                                                           size_t *cursor,
+                                                           bigip_sys_icall_script_event *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "events", "sys/icall/script/events", cursor,
+                                  &block->object, error);
+}
+
+// sys/icall/script/events
+
+/** The kind `sys/icall/script/events`. */
+#define BIGIP_SYS_ICALL_SCRIPT_EVENT_KIND "sys/icall/script/events"
+/** The access to `sys/icall/script/events`: `read`. */
+#define BIGIP_SYS_ICALL_SCRIPT_EVENT_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/icall/script/events`. */
+static inline bool bigip_sys_icall_script_event_of(bigip_object any,
+                                                   bigip_sys_icall_script_event *object) {
+    return bigip_model_of(any, "sys/icall/script/events", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_sys_icall_script_event_get_app_service(bigip_sys_icall_script_event object,
+                                             bigip_sys_application_service *target,
+                                             bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_sys_icall_script_event_get_app_service_name(bigip_sys_icall_script_event object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 
 // sys/icmp-stat
@@ -14676,6 +15482,35 @@ bigip_sys_log_config_publisher_get_description(bigip_sys_log_config_publisher ob
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
+/** destinations. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_log_config_publisher_get_destinations(
+    bigip_sys_log_config_publisher object, const char *name,
+    bigip_sys_log_config_publisher_destination *block, bigip_error **error) {
+    return bigip_model_block(object.object, "destinations", "sys/log-config/publisher/destinations",
+                             name, &block->object, error);
+}
+/** destinations. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_sys_log_config_publisher_next_destinations(
+    bigip_sys_log_config_publisher object, size_t *cursor,
+    bigip_sys_log_config_publisher_destination *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "destinations",
+                                  "sys/log-config/publisher/destinations", cursor, &block->object,
+                                  error);
+}
+
+// sys/log-config/publisher/destinations
+
+/** The kind `sys/log-config/publisher/destinations`. */
+#define BIGIP_SYS_LOG_CONFIG_PUBLISHER_DESTINATION_KIND "sys/log-config/publisher/destinations"
+/** The access to `sys/log-config/publisher/destinations`: `read`. */
+#define BIGIP_SYS_LOG_CONFIG_PUBLISHER_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/log-config/publisher/destinations`. */
+static inline bool
+bigip_sys_log_config_publisher_destination_of(bigip_object any,
+                                              bigip_sys_log_config_publisher_destination *object) {
+    return bigip_model_of(any, "sys/log-config/publisher/destinations", &object->object);
+}
 
 // sys/log-rotate
 
@@ -15084,6 +15919,41 @@ static inline bigip_got bigip_sys_management_dhcp_get_send_options(bigip_sys_man
                                                                    bigip_texts *value,
                                                                    bigip_error **error) {
     return bigip_model_texts(object.object, "send-options", value, error);
+}
+/** supersede-options. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_sys_management_dhcp_get_supersede_options(bigip_sys_management_dhcp object, const char *name,
+                                                bigip_sys_management_dhcp_supersede_options *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "supersede-options",
+                             "sys/management-dhcp/supersede-options", name, &block->object, error);
+}
+/** supersede-options. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_sys_management_dhcp_next_supersede_options(bigip_sys_management_dhcp object, size_t *cursor,
+                                                 bigip_sys_management_dhcp_supersede_options *block,
+                                                 bigip_error **error) {
+    return bigip_model_next_block(object.object, "supersede-options",
+                                  "sys/management-dhcp/supersede-options", cursor, &block->object,
+                                  error);
+}
+
+// sys/management-dhcp/supersede-options
+
+/** The kind `sys/management-dhcp/supersede-options`. */
+#define BIGIP_SYS_MANAGEMENT_DHCP_SUPERSEDE_OPTIONS_KIND "sys/management-dhcp/supersede-options"
+/** The access to `sys/management-dhcp/supersede-options`: `read`. */
+#define BIGIP_SYS_MANAGEMENT_DHCP_SUPERSEDE_OPTIONS_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/management-dhcp/supersede-options`. */
+static inline bool bigip_sys_management_dhcp_supersede_options_of(
+    bigip_object any, bigip_sys_management_dhcp_supersede_options *object) {
+    return bigip_model_of(any, "sys/management-dhcp/supersede-options", &object->object);
+}
+/** value. */
+static inline bigip_got bigip_sys_management_dhcp_supersede_options_get_value(
+    bigip_sys_management_dhcp_supersede_options object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "value", value, error);
 }
 
 // sys/management-ip
@@ -16354,6 +17224,32 @@ static inline bigip_got bigip_sys_pptp_call_info_get_trans_ip(bigip_sys_pptp_cal
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "trans-ip", value, error);
 }
+/** api-raw-values. */
+static inline bigip_got
+bigip_sys_pptp_call_info_get_api_raw_values(bigip_sys_pptp_call_info object,
+                                            bigip_sys_pptp_call_info_api_raw_values *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values", "sys/pptp-call-info/api-raw-values",
+                             NULL, &block->object, error);
+}
+
+// sys/pptp-call-info/api-raw-values
+
+/** The kind `sys/pptp-call-info/api-raw-values`. */
+#define BIGIP_SYS_PPTP_CALL_INFO_API_RAW_VALUES_KIND "sys/pptp-call-info/api-raw-values"
+/** The access to `sys/pptp-call-info/api-raw-values`: `read`. */
+#define BIGIP_SYS_PPTP_CALL_INFO_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/pptp-call-info/api-raw-values`. */
+static inline bool
+bigip_sys_pptp_call_info_api_raw_values_of(bigip_object any,
+                                           bigip_sys_pptp_call_info_api_raw_values *object) {
+    return bigip_model_of(any, "sys/pptp-call-info/api-raw-values", &object->object);
+}
+/** api-anonymous. */
+static inline bigip_got bigip_sys_pptp_call_info_api_raw_values_get_api_anonymous(
+    bigip_sys_pptp_call_info_api_raw_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "api-anonymous", value, error);
+}
 
 // sys/proc-info
 
@@ -16708,6 +17604,91 @@ static inline bigip_got bigip_sys_service_get_reinit(bigip_sys_service object, b
 static inline bigip_got bigip_sys_service_get_remove(bigip_sys_service object, bool *value,
                                                      bigip_error **error) {
     return bigip_model_flag(object.object, "remove", value, error);
+}
+/** sys-service-id. The device sets it. This gives the block of a name, or BIGIP_GOT_EMPTY if there
+ * is none. */
+static inline bigip_got
+bigip_sys_service_get_sys_service_id(bigip_sys_service object, const char *name,
+                                     bigip_sys_service_sys_service_id *block, bigip_error **error) {
+    return bigip_model_block(object.object, "sys-service-id", "sys/service/sys-service-id", name,
+                             &block->object, error);
+}
+/** sys-service-id. The device sets it. The next block, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_sys_service_next_sys_service_id(bigip_sys_service object, size_t *cursor,
+                                      bigip_sys_service_sys_service_id *block,
+                                      bigip_error **error) {
+    return bigip_model_next_block(object.object, "sys-service-id", "sys/service/sys-service-id",
+                                  cursor, &block->object, error);
+}
+/** api-raw-values. */
+static inline bigip_got
+bigip_sys_service_get_api_raw_values(bigip_sys_service object,
+                                     bigip_sys_service_api_raw_values *block, bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values", "sys/service/api-raw-values", NULL,
+                             &block->object, error);
+}
+
+// sys/service/api-raw-values
+
+/** The kind `sys/service/api-raw-values`. */
+#define BIGIP_SYS_SERVICE_API_RAW_VALUES_KIND "sys/service/api-raw-values"
+/** The access to `sys/service/api-raw-values`: `read`. */
+#define BIGIP_SYS_SERVICE_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/service/api-raw-values`. */
+static inline bool bigip_sys_service_api_raw_values_of(bigip_object any,
+                                                       bigip_sys_service_api_raw_values *object) {
+    return bigip_model_of(any, "sys/service/api-raw-values", &object->object);
+}
+/** boot. */
+static inline bigip_got
+bigip_sys_service_api_raw_values_get_boot(bigip_sys_service_api_raw_values object,
+                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "boot", value, error);
+}
+/** default. */
+static inline bigip_got
+bigip_sys_service_api_raw_values_get_default(bigip_sys_service_api_raw_values object,
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "default", value, error);
+}
+
+// sys/service/sys-service-id
+
+/** The kind `sys/service/sys-service-id`. */
+#define BIGIP_SYS_SERVICE_SYS_SERVICE_ID_KIND "sys/service/sys-service-id"
+/** The access to `sys/service/sys-service-id`: `read`. */
+#define BIGIP_SYS_SERVICE_SYS_SERVICE_ID_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/service/sys-service-id`. */
+static inline bool bigip_sys_service_sys_service_id_of(bigip_object any,
+                                                       bigip_sys_service_sys_service_id *object) {
+    return bigip_model_of(any, "sys/service/sys-service-id", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_sys_service_sys_service_id_get_app_service(bigip_sys_service_sys_service_id object,
+                                                 bigip_sys_application_service *target,
+                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_sys_service_sys_service_id_get_app_service_name(bigip_sys_service_sys_service_id object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** boot. */
+static inline bigip_got
+bigip_sys_service_sys_service_id_get_boot(bigip_sys_service_sys_service_id object,
+                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "boot", value, error);
+}
+/** default. */
+static inline bigip_got
+bigip_sys_service_sys_service_id_get_default(bigip_sys_service_sys_service_id object,
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "default", value, error);
 }
 
 // sys/sflow/data-source/http
@@ -17444,6 +18425,64 @@ static inline bigip_got bigip_sys_snmp_get_snmpv2(bigip_sys_snmp object, bool *v
                                                   bigip_error **error) {
     return bigip_model_flag(object.object, "snmpv2", value, error);
 }
+/** disk-monitors. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_snmp_get_disk_monitors(bigip_sys_snmp object, const char *name,
+                                                         bigip_sys_snmp_disk_monitor *block,
+                                                         bigip_error **error) {
+    return bigip_model_block(object.object, "disk-monitors", "sys/snmp/disk-monitors", name,
+                             &block->object, error);
+}
+/** disk-monitors. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_sys_snmp_next_disk_monitors(bigip_sys_snmp object, size_t *cursor,
+                                                          bigip_sys_snmp_disk_monitor *block,
+                                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "disk-monitors", "sys/snmp/disk-monitors", cursor,
+                                  &block->object, error);
+}
+/** process-monitors. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_snmp_get_process_monitors(bigip_sys_snmp object, const char *name,
+                                                            bigip_sys_snmp_process_monitor *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "process-monitors", "sys/snmp/process-monitors", name,
+                             &block->object, error);
+}
+/** process-monitors. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_sys_snmp_next_process_monitors(bigip_sys_snmp object, size_t *cursor,
+                                                             bigip_sys_snmp_process_monitor *block,
+                                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "process-monitors", "sys/snmp/process-monitors",
+                                  cursor, &block->object, error);
+}
+/** v1-traps. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_snmp_get_v1_traps(bigip_sys_snmp object, const char *name,
+                                                    bigip_sys_snmp_v1_trap *block,
+                                                    bigip_error **error) {
+    return bigip_model_block(object.object, "v1-traps", "sys/snmp/v1-traps", name, &block->object,
+                             error);
+}
+/** v1-traps. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_snmp_next_v1_traps(bigip_sys_snmp object, size_t *cursor,
+                                                     bigip_sys_snmp_v1_trap *block,
+                                                     bigip_error **error) {
+    return bigip_model_next_block(object.object, "v1-traps", "sys/snmp/v1-traps", cursor,
+                                  &block->object, error);
+}
+/** v2-traps. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_snmp_get_v2_traps(bigip_sys_snmp object, const char *name,
+                                                    bigip_sys_snmp_v2_trap *block,
+                                                    bigip_error **error) {
+    return bigip_model_block(object.object, "v2-traps", "sys/snmp/v2-traps", name, &block->object,
+                             error);
+}
+/** v2-traps. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_snmp_next_v2_traps(bigip_sys_snmp object, size_t *cursor,
+                                                     bigip_sys_snmp_v2_trap *block,
+                                                     bigip_error **error) {
+    return bigip_model_next_block(object.object, "v2-traps", "sys/snmp/v2-traps", cursor,
+                                  &block->object, error);
+}
 
 // sys/snmp/communities
 
@@ -17515,6 +18554,89 @@ static inline bigip_got bigip_sys_snmp_communities_get_source(bigip_sys_snmp_com
                                                               const char **value,
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "source", value, error);
+}
+
+// sys/snmp/disk-monitors
+
+/** The kind `sys/snmp/disk-monitors`. */
+#define BIGIP_SYS_SNMP_DISK_MONITOR_KIND "sys/snmp/disk-monitors"
+/** The access to `sys/snmp/disk-monitors`: `read`. */
+#define BIGIP_SYS_SNMP_DISK_MONITOR_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/snmp/disk-monitors`. */
+static inline bool bigip_sys_snmp_disk_monitor_of(bigip_object any,
+                                                  bigip_sys_snmp_disk_monitor *object) {
+    return bigip_model_of(any, "sys/snmp/disk-monitors", &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_sys_snmp_disk_monitor_get_description(bigip_sys_snmp_disk_monitor object, const char **value,
+                                            bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** minspace. */
+static inline bigip_got bigip_sys_snmp_disk_monitor_get_minspace(bigip_sys_snmp_disk_monitor object,
+                                                                 int64_t *value,
+                                                                 bigip_error **error) {
+    return bigip_model_integer(object.object, "minspace", value, error);
+}
+/** The word of `minspace-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_sys_snmp_disk_monitor_get_minspace_type_text(bigip_sys_snmp_disk_monitor object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "minspace-type", value, error);
+}
+/** minspace-type. */
+static inline bigip_got
+bigip_sys_snmp_disk_monitor_get_minspace_type(bigip_sys_snmp_disk_monitor object,
+                                              bigip_sys_snmp_disk_monitor_minspace_type *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_sys_snmp_disk_monitor_get_minspace_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_sys_snmp_disk_monitor_minspace_type_from(text);
+    return got;
+}
+/** path. */
+static inline bigip_got bigip_sys_snmp_disk_monitor_get_path(bigip_sys_snmp_disk_monitor object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "path", value, error);
+}
+
+// sys/snmp/process-monitors
+
+/** The kind `sys/snmp/process-monitors`. */
+#define BIGIP_SYS_SNMP_PROCESS_MONITOR_KIND "sys/snmp/process-monitors"
+/** The access to `sys/snmp/process-monitors`: `read`. */
+#define BIGIP_SYS_SNMP_PROCESS_MONITOR_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/snmp/process-monitors`. */
+static inline bool bigip_sys_snmp_process_monitor_of(bigip_object any,
+                                                     bigip_sys_snmp_process_monitor *object) {
+    return bigip_model_of(any, "sys/snmp/process-monitors", &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_sys_snmp_process_monitor_get_description(bigip_sys_snmp_process_monitor object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** max-processes. */
+static inline bigip_got
+bigip_sys_snmp_process_monitor_get_max_processes(bigip_sys_snmp_process_monitor object,
+                                                 bigip_number_or_word *value, bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "max-processes", value, error);
+}
+/** min-processes. */
+static inline bigip_got
+bigip_sys_snmp_process_monitor_get_min_processes(bigip_sys_snmp_process_monitor object,
+                                                 int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "min-processes", value, error);
+}
+/** process. */
+static inline bigip_got
+bigip_sys_snmp_process_monitor_get_process(bigip_sys_snmp_process_monitor object,
+                                           const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "process", value, error);
 }
 
 // sys/snmp/traps
@@ -17795,6 +18917,72 @@ static inline bigip_got bigip_sys_snmp_users_get_security_level(
 static inline bigip_got bigip_sys_snmp_users_get_username(bigip_sys_snmp_users object,
                                                           const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "username", value, error);
+}
+
+// sys/snmp/v1-traps
+
+/** The kind `sys/snmp/v1-traps`. */
+#define BIGIP_SYS_SNMP_V1_TRAP_KIND "sys/snmp/v1-traps"
+/** The access to `sys/snmp/v1-traps`: `read`. */
+#define BIGIP_SYS_SNMP_V1_TRAP_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/snmp/v1-traps`. */
+static inline bool bigip_sys_snmp_v1_trap_of(bigip_object any, bigip_sys_snmp_v1_trap *object) {
+    return bigip_model_of(any, "sys/snmp/v1-traps", &object->object);
+}
+/** community. */
+static inline bigip_got bigip_sys_snmp_v1_trap_get_community(bigip_sys_snmp_v1_trap object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "community", value, error);
+}
+/** description. */
+static inline bigip_got bigip_sys_snmp_v1_trap_get_description(bigip_sys_snmp_v1_trap object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** host. */
+static inline bigip_got bigip_sys_snmp_v1_trap_get_host(bigip_sys_snmp_v1_trap object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "host", value, error);
+}
+/** port. */
+static inline bigip_got bigip_sys_snmp_v1_trap_get_port(bigip_sys_snmp_v1_trap object,
+                                                        int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "port", value, error);
+}
+
+// sys/snmp/v2-traps
+
+/** The kind `sys/snmp/v2-traps`. */
+#define BIGIP_SYS_SNMP_V2_TRAP_KIND "sys/snmp/v2-traps"
+/** The access to `sys/snmp/v2-traps`: `read`. */
+#define BIGIP_SYS_SNMP_V2_TRAP_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/snmp/v2-traps`. */
+static inline bool bigip_sys_snmp_v2_trap_of(bigip_object any, bigip_sys_snmp_v2_trap *object) {
+    return bigip_model_of(any, "sys/snmp/v2-traps", &object->object);
+}
+/** community. */
+static inline bigip_got bigip_sys_snmp_v2_trap_get_community(bigip_sys_snmp_v2_trap object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "community", value, error);
+}
+/** description. */
+static inline bigip_got bigip_sys_snmp_v2_trap_get_description(bigip_sys_snmp_v2_trap object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** host. */
+static inline bigip_got bigip_sys_snmp_v2_trap_get_host(bigip_sys_snmp_v2_trap object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "host", value, error);
+}
+/** port. */
+static inline bigip_got bigip_sys_snmp_v2_trap_get_port(bigip_sys_snmp_v2_trap object,
+                                                        int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "port", value, error);
 }
 
 // sys/software/block-device-hotfix
@@ -18522,6 +19710,52 @@ static inline bigip_got bigip_sys_software_volume_get_version(bigip_sys_software
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "version", value, error);
 }
+/** media. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_software_volume_get_media(bigip_sys_software_volume object,
+                                                            const char *name,
+                                                            bigip_sys_software_volume_media *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "media", "sys/software/volume/media", name,
+                             &block->object, error);
+}
+/** media. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_sys_software_volume_next_media(bigip_sys_software_volume object,
+                                                             size_t *cursor,
+                                                             bigip_sys_software_volume_media *block,
+                                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "media", "sys/software/volume/media", cursor,
+                                  &block->object, error);
+}
+
+// sys/software/volume/media
+
+/** The kind `sys/software/volume/media`. */
+#define BIGIP_SYS_SOFTWARE_VOLUME_MEDIA_KIND "sys/software/volume/media"
+/** The access to `sys/software/volume/media`: `read`. */
+#define BIGIP_SYS_SOFTWARE_VOLUME_MEDIA_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/software/volume/media`. */
+static inline bool bigip_sys_software_volume_media_of(bigip_object any,
+                                                      bigip_sys_software_volume_media *object) {
+    return bigip_model_of(any, "sys/software/volume/media", &object->object);
+}
+/** default-boot-location. */
+static inline bigip_got
+bigip_sys_software_volume_media_get_default_boot_location(bigip_sys_software_volume_media object,
+                                                          bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "default-boot-location", value, error);
+}
+/** media. */
+static inline bigip_got
+bigip_sys_software_volume_media_get_media(bigip_sys_software_volume_media object,
+                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "media", value, error);
+}
+/** size. */
+static inline bigip_got
+bigip_sys_software_volume_media_get_size(bigip_sys_software_volume_media object, const char **value,
+                                         bigip_error **error) {
+    return bigip_model_text(object.object, "size", value, error);
+}
 
 // sys/sshd
 
@@ -19001,6 +20235,59 @@ static inline bigip_got bigip_sys_syslog_get_user_log_to(bigip_sys_syslog object
 static inline bigip_got bigip_sys_syslog_get_clustered_host_name(bigip_sys_syslog object,
                                                                  bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "clustered-host-name", value, error);
+}
+/** remote-servers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_sys_syslog_get_remote_servers(bigip_sys_syslog object,
+                                                            const char *name,
+                                                            bigip_sys_syslog_remote_server *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "remote-servers", "sys/syslog/remote-servers", name,
+                             &block->object, error);
+}
+/** remote-servers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_sys_syslog_next_remote_servers(bigip_sys_syslog object,
+                                                             size_t *cursor,
+                                                             bigip_sys_syslog_remote_server *block,
+                                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "remote-servers", "sys/syslog/remote-servers",
+                                  cursor, &block->object, error);
+}
+
+// sys/syslog/remote-servers
+
+/** The kind `sys/syslog/remote-servers`. */
+#define BIGIP_SYS_SYSLOG_REMOTE_SERVER_KIND "sys/syslog/remote-servers"
+/** The access to `sys/syslog/remote-servers`: `read`. */
+#define BIGIP_SYS_SYSLOG_REMOTE_SERVER_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/syslog/remote-servers`. */
+static inline bool bigip_sys_syslog_remote_server_of(bigip_object any,
+                                                     bigip_sys_syslog_remote_server *object) {
+    return bigip_model_of(any, "sys/syslog/remote-servers", &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_sys_syslog_remote_server_get_description(bigip_sys_syslog_remote_server object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** host. */
+static inline bigip_got
+bigip_sys_syslog_remote_server_get_host(bigip_sys_syslog_remote_server object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "host", value, error);
+}
+/** local-ip. */
+static inline bigip_got
+bigip_sys_syslog_remote_server_get_local_ip(bigip_sys_syslog_remote_server object,
+                                            const bigip_endpoint **value, bigip_error **error) {
+    return bigip_model_address(object.object, "local-ip", value, error);
+}
+/** remote-port. */
+static inline bigip_got
+bigip_sys_syslog_remote_server_get_remote_port(bigip_sys_syslog_remote_server object,
+                                               int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "remote-port", value, error);
 }
 
 // sys/tmm-info
@@ -19541,6 +20828,53 @@ static inline bigip_got
 bigip_sys_url_db_url_category_get_severity_level(bigip_sys_url_db_url_category object,
                                                  int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "severity-level", value, error);
+}
+/** urls. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_sys_url_db_url_category_get_urls(bigip_sys_url_db_url_category object, const char *name,
+                                       bigip_sys_url_db_url_category_url *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "urls", "sys/url-db/url-category/urls", name,
+                             &block->object, error);
+}
+/** urls. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_sys_url_db_url_category_next_urls(bigip_sys_url_db_url_category object, size_t *cursor,
+                                        bigip_sys_url_db_url_category_url *block,
+                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "urls", "sys/url-db/url-category/urls", cursor,
+                                  &block->object, error);
+}
+
+// sys/url-db/url-category/urls
+
+/** The kind `sys/url-db/url-category/urls`. */
+#define BIGIP_SYS_URL_DB_URL_CATEGORY_URL_KIND "sys/url-db/url-category/urls"
+/** The access to `sys/url-db/url-category/urls`: `read`. */
+#define BIGIP_SYS_URL_DB_URL_CATEGORY_URL_ACCESS "read"
+/** True, and the struct, if an object has the kind `sys/url-db/url-category/urls`. */
+static inline bool bigip_sys_url_db_url_category_url_of(bigip_object any,
+                                                        bigip_sys_url_db_url_category_url *object) {
+    return bigip_model_of(any, "sys/url-db/url-category/urls", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_sys_url_db_url_category_url_get_app_service(bigip_sys_url_db_url_category_url object,
+                                                  bigip_sys_application_service *target,
+                                                  bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_sys_url_db_url_category_url_get_app_service_name(bigip_sys_url_db_url_category_url object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** type. Default: `exact-match`. */
+static inline bigip_got
+bigip_sys_url_db_url_category_url_get_type(bigip_sys_url_db_url_category_url object,
+                                           const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
 }
 
 // sys/version

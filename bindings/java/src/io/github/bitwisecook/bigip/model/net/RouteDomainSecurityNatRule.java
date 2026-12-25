@@ -127,4 +127,37 @@ public final class RouteDomainSecurityNatRule extends TypedObject
     public Optional<String> status() {
         return readText("status");
     }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RouteDomainSecurityNatRuleDestination> destination() {
+        return readBlock("destination", RouteDomainSecurityNatRuleDestination.class);
+    }
+
+    /**
+     * source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RouteDomainSecurityNatRuleSource> source() {
+        return readBlock("source", RouteDomainSecurityNatRuleSource.class);
+    }
+
+    /**
+     * translation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RouteDomainSecurityNatRuleTranslation> translation() {
+        return readBlock("translation", RouteDomainSecurityNatRuleTranslation.class);
+    }
 }

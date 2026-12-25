@@ -99,5 +99,23 @@ func observation(source *C.bigip_observation) *Observation {
 			Observation: observation(C.bigip_observation_part_at(source, index)),
 		})
 	}
+	for index := C.size_t(0); ; index++ {
+		name := C.bigip_observation_block_field_at(source, index)
+		if name == nil {
+			break
+		}
+		if made.blocks == nil {
+			made.blocks = map[string][]*Observation{}
+		}
+		blocks := []*Observation{}
+		for {
+			block := C.bigip_observation_block_at(source, name, C.size_t(len(blocks)))
+			if block == nil {
+				break
+			}
+			blocks = append(blocks, observation(block))
+		}
+		made.blocks[goText(name)] = blocks
+	}
 	return made
 }

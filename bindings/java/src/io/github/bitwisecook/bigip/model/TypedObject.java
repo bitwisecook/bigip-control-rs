@@ -304,7 +304,7 @@ public abstract class TypedObject implements BigipObject {
     }
 
     /**
-     * Reads the parts of a field, such as the members of a pool.
+     * Reads the parts of a field, such as the members of a pool, or its nested blocks with names.
      *
      * @param <P> the class of the part
      * @param id catalogue name
@@ -318,7 +318,36 @@ public abstract class TypedObject implements BigipObject {
         for (var part : observation.parts().values()) {
             if (part.key().kind().equals(kind)) found.put(part.key().name(), Kinds.read(type, view, part));
         }
+        for (var block : observation.blocks().getOrDefault(id, List.of())) {
+            found.put(block.key().name(), Kinds.read(type, view, block));
+        }
         return Collections.unmodifiableMap(found);
+    }
+
+    /**
+     * Reads the nested blocks of a field.
+     *
+     * @param <P> the class of the block
+     * @param id catalogue name
+     * @param type class of the block
+     * @return the blocks, in the order of the device
+     */
+    protected final <P extends TypedObject> List<P> readBlocks(String id, Class<P> type) {
+        view.links().requireParts(ref(), id, Kinds.of(type));
+        return observation.blocks().getOrDefault(id, List.of()).stream()
+            .map(block -> Kinds.read(type, view, block)).toList();
+    }
+
+    /**
+     * Reads the one nested block of a field.
+     *
+     * @param <P> the class of the block
+     * @param id catalogue name
+     * @param type class of the block
+     * @return the block, or empty when the field is not set
+     */
+    protected final <P extends TypedObject> Optional<P> readBlock(String id, Class<P> type) {
+        return readBlocks(id, type).stream().findFirst();
     }
 
     /**

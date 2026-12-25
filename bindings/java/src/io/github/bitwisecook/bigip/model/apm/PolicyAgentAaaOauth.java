@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -340,6 +341,17 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
      */
     public Optional<Boolean> usingDynamicServer() {
         return readFlag("using-dynamic-server");
+    }
+
+    /**
+     * scope-data-request.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyAgentAaaOauthScopeDataRequest> scopeDataRequest() {
+        return readParts("scope-data-request", PolicyAgentAaaOauthScopeDataRequest.class);
     }
 
     /** The words of <code>grant-type</code>. */

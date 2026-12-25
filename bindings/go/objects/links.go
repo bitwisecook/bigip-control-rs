@@ -180,13 +180,40 @@ func partsOf[T Type](object node, field string) (Parts[T], error) {
 	if err := object.view.PartsError(object.facts, field, kind); err != nil {
 		return Parts[T]{}, err
 	}
-	found := Parts[T]{view: object.view}
+	// A map of nested blocks has the same form as the parts.
+	found := Parts[T]{view: object.view, parts: object.facts.Blocks(field)}
 	for _, part := range object.facts.Parts() {
 		if part.Observation.Key().Kind == kind {
 			found.parts = append(found.parts, part.Observation)
 		}
 	}
 	return found, nil
+}
+
+// blocksOf returns the nested blocks of a field, in the order of the device.
+func blocksOf[T Type](object node, field string) ([]T, error) {
+	parts, err := partsOf[T](object, field)
+	if err != nil {
+		return nil, err
+	}
+	blocks := make([]T, 0, parts.Len())
+	for _, block := range parts.All() {
+		blocks = append(blocks, block)
+	}
+	return blocks, nil
+}
+
+// blockOf returns the one nested block of a field.
+func blockOf[T Type](object node, field string) (T, error) {
+	blocks, err := blocksOf[T](object, field)
+	if err == nil && len(blocks) == 0 {
+		err = &notSetError{object.NativeKey(), field}
+	}
+	if err != nil {
+		var zero T
+		return zero, err
+	}
+	return blocks[0], nil
 }
 
 // Len returns the number of parts.

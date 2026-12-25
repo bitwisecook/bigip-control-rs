@@ -20,6 +20,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -255,6 +256,17 @@ public final class PoolMember extends TypedObject implements Named<PoolMember> {
      */
     public Links<BigipObject> profiles() {
         return readLinks("profiles", null, BigipObject.class);
+    }
+
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PoolMemberMetadata> metadata() {
+        return readParts("metadata", PoolMemberMetadata.class);
     }
 
     /**

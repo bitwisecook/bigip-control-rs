@@ -264,6 +264,18 @@ public final class IpIntelligenceScheduledReport extends TypedObject
         return readLink("device-group", io.github.bitwisecook.bigip.model.cm.DeviceGroup.class);
     }
 
+    /**
+     * multi-leveled-report.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<IpIntelligenceScheduledReportMultiLeveledReport> multiLeveledReport() {
+        return readBlock(
+                "multi-leveled-report", IpIntelligenceScheduledReportMultiLeveledReport.class);
+    }
+
     /** The words of <code>frequency</code>. */
     public enum Frequency implements Word {
         /** <code>every-6-hours</code>. */

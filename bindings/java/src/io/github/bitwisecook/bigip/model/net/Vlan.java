@@ -329,6 +329,17 @@ public final class Vlan extends TypedObject implements Named<Vlan> {
         return readInteger("nti");
     }
 
+    /**
+     * sflow.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<VlanSflow> sflow() {
+        return readBlock("sflow", VlanSflow.class);
+    }
+
     /** The words of <code>auto-lasthop</code>. */
     public enum AutoLasthop implements Word {
         /** <code>default</code>. */

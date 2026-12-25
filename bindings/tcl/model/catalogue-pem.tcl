@@ -19,10 +19,30 @@
         source_port {source-port words 1 {} {change preserve preserve-strict} 1 {}}
         translate_address {translate-address switch 1 {} {enabled disabled} 1 {}}
         translate_service {translate-service switch 1 {} {enabled disabled} 1 {}}
+        persistence {persistence block 0 pem/forwarding-endpoint/persistence {} 0 {}}
+    }}
+    ForwardingEndpointPersistence {read {
+        fallback {fallback words 1 {} {destination-ip disabled source-ip} 1 {}}
+        type {type words 1 {} {destination-ip disabled hash source-ip} 1 {}}
+        hash_settings {hash-settings block 0 pem/forwarding-endpoint/persistence/hash-settings {} 0 {}}
+    }}
+    ForwardingEndpointPersistenceHashSettings {read {
+        algorithm {algorithm text 1 {} {} 0 {}}
+        length {length integer 1 {} {} 0 {}}
+        offset {offset integer 1 {} {} 0 {}}
+        source {source words 1 {} {tcl-snippet uri} 1 {}}
+        tcl_value {tcl-value text 1 {} {} 0 {}}
     }}
     GlobalSettingsAnalytics {read {
         mode {mode switch 1 {} {enabled disabled} 1 {}}
         subscriber_aware {subscriber-aware switch 1 {} {enabled disabled} 1 {}}
+        logging {logging block 0 pem/global-settings/analytics/logging {} 0 {}}
+    }}
+    GlobalSettingsAnalyticsLogging {read {
+        hsl {hsl block 0 pem/global-settings/analytics/logging/hsl {} 0 {}}
+    }}
+    GlobalSettingsAnalyticsLoggingHsl {read {
+        endpoint_id {endpoint-id text 1 {} {} 0 {}}
     }}
     GlobalSettingsGx {read {
         gx_immediate_reporting {gx-immediate-reporting switch 1 {} {enabled disabled} 1 {}}
@@ -56,6 +76,18 @@
         tm_name {tm-name text 1 {} {} 0 {}}
         publisher {publisher link 1 sys/log-config/publisher {} 0 {}}
         static_subscriber_ids {static-subscriber-ids links 1 pem/subscriber {} 0 {}}
+        dynamic_subscriber_ids {dynamic-subscriber-ids block-map 0 pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids {} 0 {}}
+        subscriber_ip_addresses {subscriber-ip-addresses block-map 0 pem/global-settings/subscriber-activity-log/subscriber-ip-addresses {} 0 {}}
+    }}
+    GlobalSettingsSubscriberActivityLogDynamicSubscriberId {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        globals {globals text 1 {} {} 0 {}}
+    }}
+    GlobalSettingsSubscriberActivityLogSubscriberIpAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        globals {globals text 1 {} {} 0 {}}
     }}
     InterceptionEndpoint {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -68,6 +100,12 @@
         check {check text 1 {} {} 0 {}}
         priority {priority text 1 {} {} 0 {}}
         when {when text 1 {} {} 0 {}}
+        metadata {metadata block 0 pem/irule/metadata {} 0 {}}
+    }}
+    IruleMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist text 1 {} {} 0 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     Listener {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -103,6 +141,39 @@
         tcp_optimization_downlink {tcp-optimization-downlink text 1 {} {} 0 {}}
         tcp_optimization_uplink {tcp-optimization-uplink text 1 {} {} 0 {}}
         flow_info_filters {flow-info-filters parts 1 pem/policy/rules/flow-info-filters {} 0 {}}
+        dtos_tethering {dtos-tethering block 0 pem/policy/rules/dtos-tethering {} 0 {}}
+        forwarding {forwarding block 0 pem/policy/rules/forwarding {} 0 {}}
+        http_redirect {http-redirect block 0 pem/policy/rules/http-redirect {} 0 {}}
+        insert_content {insert-content block 0 pem/policy/rules/insert-content {} 0 {}}
+        modify_http_hdr {modify-http-hdr block 0 pem/policy/rules/modify-http-hdr {} 0 {}}
+        qoe_reporting {qoe-reporting block 0 pem/policy/rules/qoe-reporting {} 0 {}}
+        quota {quota block 0 pem/policy/rules/quota {} 0 {}}
+        ran_congestion {ran-congestion block 0 pem/policy/rules/ran-congestion {} 0 {}}
+        reporting {reporting block 0 pem/policy/rules/reporting {} 0 {}}
+        classification_filters {classification-filters block-map 0 pem/policy/rules/classification-filters {} 0 {}}
+        url_categorization_filters {url-categorization-filters block-map 0 pem/policy/rules/url-categorization-filters {} 0 {}}
+        sfc_action {sfc-action block 0 pem/policy/rules/sfc-action {} 0 {}}
+    }}
+    PolicyRuleClassificationFilter {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        application {application text 1 {} {} 0 {}}
+        category {category text 1 {} {} 0 {}}
+        operation {operation words 1 {} {match nomatch} 1 {}}
+    }}
+    PolicyRuleDtosTethering {read {
+        dtos_detect {dtos-detect switch 1 {} {enabled disabled} 1 {}}
+        tethering_detect {tethering-detect switch 1 {} {enabled disabled} 1 {}}
+        report {report block 0 pem/policy/rules/dtos-tethering/report {} 0 {}}
+    }}
+    PolicyRuleDtosTetheringReport {read {
+        dest {dest block 0 pem/policy/rules/dtos-tethering/report/dest {} 0 {}}
+    }}
+    PolicyRuleDtosTetheringReportDest {read {
+        hsl {hsl block 0 pem/policy/rules/dtos-tethering/report/dest/hsl {} 0 {}}
+    }}
+    PolicyRuleDtosTetheringReportDestHsl {read {
+        format_script {format-script text 1 {} {} 0 {}}
+        publisher {publisher link 1 sys/log-config/publisher {} 0 {}}
     }}
     PolicyRuleFlowInfoFilter {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -117,6 +188,114 @@
         src_ip_addr {src-ip-addr network 1 {} {} 0 {}}
         src_port {src-port integer 1 {} {} 0 {}}
         ecn_detection {ecn-detection switch 1 {} {enabled disabled} 1 {}}
+    }}
+    PolicyRuleForwarding {read {
+        endpoint {endpoint text 1 {} {} 0 {}}
+        fallback_action {fallback-action words 1 {} {drop continue} 1 {}}
+        icap_type {icap-type words 1 {} {request response both none} 1 {}}
+        internal_virtual {internal-virtual text 1 {} {} 0 {}}
+        type {type words 1 {} {icap pool route-to-network none} 1 {}}
+    }}
+    PolicyRuleHttpRedirect {read {
+        fallback_action {fallback-action words 1 {} {drop continue} 1 {}}
+        redirect_url {redirect-url text 1 {} {} 0 {}}
+    }}
+    PolicyRuleInsertContent {read {
+        duration {duration integer 1 {} {} 0 {}}
+        frequency {frequency words 1 {} {always once once-every} 1 {}}
+        position {position words 1 {} {append prepend} 1 {}}
+        tag_name {tag-name text 1 {} {} 0 {}}
+        value_content {value-content text 1 {} {} 0 {}}
+        value_type {value-type text 1 {} {} 0 {}}
+    }}
+    PolicyRuleModifyHttpHdr {read {
+        name_value {name text 1 {} {} 0 {}}
+        operation {operation words 1 {} {insert none remove} 1 {}}
+        value_content {value-content text 1 {} {} 0 {}}
+        value_type {value-type text 1 {} {} 0 {}}
+    }}
+    PolicyRuleQoeReporting {read {
+        dest {dest block 0 pem/policy/rules/qoe-reporting/dest {} 0 {}}
+    }}
+    PolicyRuleQoeReportingDest {read {
+        hsl {hsl block 0 pem/policy/rules/qoe-reporting/dest/hsl {} 0 {}}
+    }}
+    PolicyRuleQoeReportingDestHsl {read {
+        format_script {format-script text 1 {} {} 0 {}}
+        publisher {publisher link 1 sys/log-config/publisher {} 0 {}}
+    }}
+    PolicyRuleQuota {read {
+        rating_group {rating-group text 1 {} {} 0 {}}
+        reporting_level {reporting-level words 1 {} {rating-group service-id} 1 {}}
+    }}
+    PolicyRuleRanCongestion {read {
+        detect {detect switch 1 {} {enabled disabled} 1 {}}
+        lowerthreshold_bw {lowerthreshold-bw integer 1 {} {} 0 {}}
+        report {report block 0 pem/policy/rules/ran-congestion/report {} 0 {}}
+    }}
+    PolicyRuleRanCongestionReport {read {
+        dest {dest block 0 pem/policy/rules/ran-congestion/report/dest {} 0 {}}
+    }}
+    PolicyRuleRanCongestionReportDest {read {
+        hsl {hsl block 0 pem/policy/rules/ran-congestion/report/dest/hsl {} 0 {}}
+    }}
+    PolicyRuleRanCongestionReportDestHsl {read {
+        format_script {format-script text 1 {} {} 0 {}}
+        publisher {publisher link 1 sys/log-config/publisher {} 0 {}}
+    }}
+    PolicyRuleReporting {read {
+        granularity {granularity words 1 {} {flow session transaction} 1 {}}
+        interval {interval integer 1 {} {} 0 {}}
+        dest {dest block 0 pem/policy/rules/reporting/dest {} 0 {}}
+        transaction {transaction block 0 pem/policy/rules/reporting/transaction {} 0 {}}
+        volume {volume block-map 0 pem/policy/rules/reporting/volume {} 0 {}}
+    }}
+    PolicyRuleReportingDest {read {
+        gx {gx block 0 pem/policy/rules/reporting/dest/gx {} 0 {}}
+        hsl {hsl block 0 pem/policy/rules/reporting/dest/hsl {} 0 {}}
+        radius_accounting {radius-accounting block 0 pem/policy/rules/reporting/dest/radius-accounting {} 0 {}}
+        sd {sd block 0 pem/policy/rules/reporting/dest/sd {} 0 {}}
+    }}
+    PolicyRuleReportingDestGx {read {
+        application_reporting {application-reporting switch 1 {} {enabled disabled} 1 {}}
+        monitoring_key {monitoring-key text 1 {} {} 0 {}}
+    }}
+    PolicyRuleReportingDestHsl {read {
+        flow_reporting_fields {flow-reporting-fields texts 1 {} {} 0 {}}
+        format_script {format-script text 1 {} {} 0 {}}
+        publisher {publisher text 1 {} {} 0 {}}
+        session_reporting_fields {session-reporting-fields texts 1 {} {} 0 {}}
+        transaction_reporting_fields {transaction-reporting-fields texts 1 {} {} 0 {}}
+    }}
+    PolicyRuleReportingDestRadiusAccounting {read {
+        radius_aaa_virtual {radius-aaa-virtual text 1 {} {} 0 {}}
+    }}
+    PolicyRuleReportingDestSd {read {
+        application_reporting {application-reporting switch 1 {} {enabled disabled} 1 {}}
+        monitoring_key {monitoring-key text 1 {} {} 0 {}}
+    }}
+    PolicyRuleReportingTransaction {read {
+        http {http block 0 pem/policy/rules/reporting/transaction/http {} 0 {}}
+    }}
+    PolicyRuleReportingTransactionHttp {read {
+        hostname_len {hostname-len integer 1 {} {} 0 {}}
+        uri_len {uri-len integer 1 {} {} 0 {}}
+        user_agent_len {user-agent-len integer 1 {} {} 0 {}}
+    }}
+    PolicyRuleReportingVolume {read {
+        downlink {downlink integer 1 {} {} 0 {}}
+        total {total integer 1 {} {} 0 {}}
+        uplink {uplink integer 1 {} {} 0 {}}
+    }}
+    PolicyRuleSfcAction {read {
+        metadata_template {metadata-template text 1 {} {} 0 {}}
+        path_name {path-name text 1 {} {} 0 {}}
+    }}
+    PolicyRuleUrlCategorizationFilter {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        operation {operation words 1 {} {match nomatch} 1 {}}
+        url_category {url-category text 1 {} {} 0 {}}
+        category {category text 1 {} {} 0 {}}
     }}
     ProfileDiameterEndpoint {read {
         defaults_from {defaults-from link 1 pem/profile/diameter-endpoint {} 0 {}}
@@ -134,6 +313,11 @@
         gx_session_id_prefix {gx-session-id-prefix text 1 {} {} 0 {}}
         gy_session_id_prefix {gy-session-id-prefix text 1 {} {} 0 {}}
         sd_session_id_prefix {sd-session-id-prefix text 1 {} {} 0 {}}
+        fatal_grace_time {fatal-grace-time block 0 pem/profile/diameter-endpoint/fatal-grace-time {} 0 {}}
+    }}
+    ProfileDiameterEndpointFatalGraceTime {read {
+        enabled {enabled switch 1 {} {yes no} 1 {}}
+        time {time integer 1 {} {} 0 {}}
     }}
     ProfileRadiusAaa {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -163,6 +347,11 @@
         drop_unknown_traffic_from_server_side {drop-unknown-traffic-from-server-side switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         sess_creation_from_server_side {sess-creation-from-server-side switch 1 {} {enabled disabled} 1 {}}
+        dhcp_lease_query {dhcp-lease-query block 0 pem/profile/subscriber-mgmt/dhcp-lease-query {} 0 {}}
+    }}
+    ProfileSubscriberMgmtDhcpLeaseQuery {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+        vs_name {vs-name link 1 ltm/virtual {} 0 {}}
     }}
     ProtocolDiameterAvp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -180,12 +369,57 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        subscriber_id {subscriber-id block 0 pem/protocol/profile/gx/subscriber-id {} 0 {}}
+        messages {messages block-map 0 pem/protocol/profile/gx/messages {} 0 {}}
+    }}
+    ProtocolProfileGxMessage {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        direction {direction words 1 {} {any in out} 1 {}}
+        message_type {message-type words 1 {} {ccr-i cca-i ccr-u cca-u ccr-t rar raa} 1 {}}
+        avps {avps block-map 0 pem/protocol/profile/gx/messages/avps {} 0 {}}
+    }}
+    ProtocolProfileGxMessageAvp {read {
+        default {default text 1 {} {} 0 {}}
+        diameter_avp {diameter-avp text 1 {} {} 0 {}}
+        flag_mandatory {flag-mandatory switch 1 {} {enabled disabled} 1 {}}
+        flag_protected {flag-protected switch 1 {} {enabled disabled} 1 {}}
+        flag_vendor_specific {flag-vendor-specific switch 1 {} {enabled disabled} 1 {}}
+        interim_message_include {interim-message-include switch 1 {} {enabled disabled} 1 {}}
+        parent_label {parent-label text 1 {} {} 0 {}}
+        reporting_message_include {reporting-message-include switch 1 {} {enabled disabled} 1 {}}
+        subscriber_attr {subscriber-attr text 1 {} {} 0 {}}
+    }}
+    ProtocolProfileGxSubscriberId {read {
+        avp {avp text 1 {} {} 0 {}}
+        type {type words 1 {} {e164 imsi nai private} 1 {}}
+        type_avp {type-avp text 1 {} {} 0 {}}
     }}
     ProtocolProfileRadius {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         subscriber_id_type {subscriber-id-type words 1 {} {e164 imsi nai private} 1 {}}
+        messages {messages block-map 0 pem/protocol/profile/radius/messages {} 0 {}}
+        subscriber_id {subscriber-id block-map 0 pem/protocol/profile/radius/subscriber-id {} 0 {}}
+    }}
+    ProtocolProfileRadiusMessage {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        direction {direction words 1 {} {any in out} 1 {}}
+        message_type {message-type words 1 {} {acct-req-start acct-req-stop acct-req-interim-update} 0 {}}
+        avps {avps block-map 0 pem/protocol/profile/radius/messages/avps {} 0 {}}
+    }}
+    ProtocolProfileRadiusMessageAvp {read {
+        default {default text 1 {} {} 0 {}}
+        ingress_op {ingress-op words 1 {} {import none} 0 {}}
+        radius_avp {radius-avp text 1 {} {} 0 {}}
+        subscriber_attr {subscriber-attr text 1 {} {} 0 {}}
+    }}
+    ProtocolProfileRadiusSubscriberId {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        order {order integer 1 {} {} 0 {}}
+        prefix {prefix text 1 {} {} 0 {}}
+        radius_avp {radius-avp text 1 {} {} 0 {}}
+        suffix {suffix text 1 {} {} 0 {}}
     }}
     ProtocolRadiusAvp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -210,6 +444,32 @@
         rating_group_id {rating-group-id integer 1 {} {} 0 {}}
         request_on_install {request-on-install switch 1 {} {yes no} 1 {}}
         default_breach_action {default-breach-action words 1 {} {terminate allow redirect} 1 {}}
+        default_quota {default-quota block 0 pem/quota-mgmt/rating-group/default-quota {} 0 {}}
+        initial_quota_request {initial-quota-request block 0 pem/quota-mgmt/rating-group/initial-quota-request {} 0 {}}
+    }}
+    QuotaMgmtRatingGroupDefaultQuota {read {
+        interval {interval integer 1 {} {} 0 {}}
+        time {time block-map 0 pem/quota-mgmt/rating-group/default-quota/time {} 0 {}}
+        volume {volume block-map 0 pem/quota-mgmt/rating-group/default-quota/volume {} 0 {}}
+    }}
+    QuotaMgmtRatingGroupDefaultQuotaTime {read {
+        consumption_time {consumption-time integer 1 {} {} 0 {}}
+        usage_time {usage-time integer 1 {} {} 0 {}}
+    }}
+    QuotaMgmtRatingGroupDefaultQuotaVolume {read {
+        input_octets {input-octets integer 1 {} {} 0 {}}
+        output_octets {output-octets integer 1 {} {} 0 {}}
+        total_octets {total-octets integer 1 {} {} 0 {}}
+    }}
+    QuotaMgmtRatingGroupInitialQuotaRequest {read {
+        time {time integer 1 {} {} 0 {}}
+        interval {interval integer 1 {} {} 0 {}}
+        volume {volume block-map 0 pem/quota-mgmt/rating-group/initial-quota-request/volume {} 0 {}}
+    }}
+    QuotaMgmtRatingGroupInitialQuotaRequestVolume {read {
+        input_octets {input-octets integer 1 {} {} 0 {}}
+        output_octets {output-octets integer 1 {} {} 0 {}}
+        total_octets {total-octets integer 1 {} {} 0 {}}
     }}
     ReportingFormatScript {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -220,6 +480,17 @@
     ServiceChainEndpoint {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        service_endpoints {service-endpoints block-map 0 pem/service-chain-endpoint/service-endpoints {} 0 {}}
+    }}
+    ServiceChainEndpointServiceEndpoint {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        from_vlan {from-vlan link 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        order {order integer 1 {} {} 0 {}}
+        service_option {service-option words 1 {} {optional mandatory} 1 {}}
+        steering_policy {steering-policy text 1 {} {} 0 {}}
+        icap_type {icap-type words 1 {} {request response both none} 1 {}}
+        internal_virtual {internal-virtual text 1 {} {} 0 {}}
+        to_endpoint {to-endpoint link 1 pem/forwarding-endpoint {} 0 {}}
     }}
     Sessiondb {read {
         attr {attr text 1 {} {} 0 {}}

@@ -23,7 +23,9 @@ import io.github.bitwisecook.bigip.model.cm.DeviceObject
 import io.github.bitwisecook.bigip.model.cm.KeyObject
 import io.github.bitwisecook.bigip.model.cm.RemoveFromTrust
 import io.github.bitwisecook.bigip.model.cm.TrafficGroup
+import io.github.bitwisecook.bigip.model.cm.TrafficGroupMonitor
 import io.github.bitwisecook.bigip.model.cm.TrustDomain
+import io.github.bitwisecook.bigip.model.cm.TrustDomainAddDevice
 import kotlin.time.Instant
 
 /** ca-device. */
@@ -578,6 +580,18 @@ val TrafficGroup.unitId: Long?
 val TrafficGroup.haOrder: Links<DeviceObject>
     get() = haOrder()
 
+/** monitor. */
+val TrafficGroup.monitor: TrafficGroupMonitor?
+    get() = monitor().orElse(null)
+
+/** ha-group. */
+val TrafficGroupMonitor.haGroup: io.github.bitwisecook.bigip.model.sys.HaGroup?
+    get() = haGroup().orElse(null)
+
+/** The link of [haGroup], with the name of its target. It does not follow the link. */
+val TrafficGroupMonitor.haGroupLink: Link<io.github.bitwisecook.bigip.model.sys.HaGroup>?
+    get() = haGroupLink().orElse(null)
+
 /** app-service. */
 val TrustDomain.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -681,3 +695,35 @@ val TrustDomain.username: String?
 /** delete. */
 val TrustDomain.delete: List<String>?
     get() = delete().orElse(null)
+
+/** add-device. */
+val TrustDomain.addDevice: TrustDomainAddDevice?
+    get() = addDevice().orElse(null)
+
+/** ca-device. */
+val TrustDomainAddDevice.caDevice: String?
+    get() = caDevice().orElse(null)
+
+/** device-ip. */
+val TrustDomainAddDevice.deviceIp: String?
+    get() = deviceIp().orElse(null)
+
+/** device-name. */
+val TrustDomainAddDevice.deviceName: String?
+    get() = deviceName().orElse(null)
+
+/** device-port. */
+val TrustDomainAddDevice.devicePort: String?
+    get() = devicePort().orElse(null)
+
+/** password. */
+val TrustDomainAddDevice.password: String?
+    get() = password().orElse(null)
+
+/** sha1-fingerprint. */
+val TrustDomainAddDevice.sha1Fingerprint: String?
+    get() = sha1Fingerprint().orElse(null)
+
+/** username. */
+val TrustDomainAddDevice.username: String?
+    get() = username().orElse(null)

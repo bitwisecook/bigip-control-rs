@@ -15,106 +15,168 @@ public enum Analytics {
         Analytics.self,
         AfmSweeperReport.self,
         AfmSweeperScheduledReport.self,
+        AfmSweeperScheduledReportMultiLeveledReport.self,
         ApmApiProtectionScheduledReport.self,
+        ApmApiProtectionScheduledReportMultiLeveledReport.self,
         ApplicationSecurityAnomaliesReport.self,
         ApplicationSecurityAnomaliesScheduledReport.self,
+        ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport.self,
         ApplicationSecurityIncidentsReport.self,
         ApplicationSecurityNetworkReport.self,
         ApplicationSecurityNetworkScheduledReport.self,
+        ApplicationSecurityNetworkScheduledReportMultiLeveledReport.self,
         ApplicationSecurityReport.self,
         ApplicationSecurityScheduledReport.self,
+        ApplicationSecurityScheduledReportMultiLeveledReport.self,
         AsmBypassReport.self,
         AsmBypassScheduledReport.self,
+        AsmBypassScheduledReportMultiLeveledReport.self,
         AsmCpuReport.self,
         AsmCpuScheduledReport.self,
+        AsmCpuScheduledReportMultiLeveledReport.self,
         AsmEnforcedEntitiesReport.self,
         AsmLearningSuggestionsReport.self,
         AsmMemoryReport.self,
         AsmMemoryScheduledReport.self,
+        AsmMemoryScheduledReportMultiLeveledReport.self,
         AsmPolicyChangesReport.self,
         AsmViolationReport.self,
+        AsmViolationReportDrilldown.self,
+        AsmViolationReportOrderBy.self,
         AsmViolationScheduledReport.self,
+        AsmViolationScheduledReportEmailAddress.self,
+        AsmViolationScheduledReportMultiLeveledReport.self,
         BotDefenseEventReport.self,
+        BotDefenseEventReportDrilldown.self,
+        BotDefenseEventReportOrderBy.self,
         CpuPerVipReport.self,
+        CpuPerVipReportDrilldown.self,
+        CpuPerVipReportOrderBy.self,
         CpuReport.self,
         CpuScheduledReport.self,
+        CpuScheduledReportMultiLeveledReport.self,
         DeviceTrafficReport.self,
+        DeviceTrafficReportDrilldown.self,
+        DeviceTrafficReportOrderBy.self,
         DeviceTrafficScheduledReport.self,
+        DeviceTrafficScheduledReportEmailAddresses.self,
+        DeviceTrafficScheduledReportMultiLeveledReport.self,
         DiskInfoReport.self,
         DiskInfoScheduledReport.self,
+        DiskInfoScheduledReportMultiLeveledReport.self,
         DnsCacheResolverReport.self,
         DnsDosReport.self,
         DnsProfileReport.self,
         DnsProtocolReport.self,
         DnsProtocolScheduledReport.self,
+        DnsProtocolScheduledReportEmailAddresses.self,
+        DnsProtocolScheduledReportMultiLeveledReport.self,
         DnsRpzReport.self,
+        DnsRpzReportDrilldown.self,
+        DnsRpzReportOrderBy.self,
         DnsReport.self,
         DnsScheduledReport.self,
+        DnsScheduledReportMultiLeveledReport.self,
         DosL3Report.self,
         DosL3ScheduledReport.self,
+        DosL3ScheduledReportMultiLeveledReport.self,
         DosL7Report.self,
         DosVisAttacksReport.self,
         DosVisCommonReport.self,
         DosVisVipsReport.self,
         FwNatReport.self,
+        FwNatReportDrilldown.self,
+        FwNatReportOrderBy.self,
         FwNatScheduledReport.self,
+        FwNatScheduledReportEmailAddresses.self,
+        FwNatScheduledReportMultiLeveledReport.self,
         GlobalSettings.self,
         GtmWideipReport.self,
         GuiWidget.self,
         HttpReport.self,
         HttpScheduledReport.self,
+        HttpScheduledReportMultiLeveledReport.self,
         IpIntelligenceReport.self,
         IpIntelligenceScheduledReport.self,
+        IpIntelligenceScheduledReportMultiLeveledReport.self,
         IpLayerReport.self,
         IpLayerScheduledReport.self,
+        IpLayerScheduledReportMultiLeveledReport.self,
         LsnPoolReport.self,
         LsnPoolScheduledReport.self,
+        LsnPoolScheduledReportMultiLeveledReport.self,
         MemoryPerProcessReport.self,
+        MemoryPerProcessReportDrilldown.self,
+        MemoryPerProcessReportOrderBy.self,
         MemoryReport.self,
         MemoryScheduledReport.self,
+        MemoryScheduledReportMultiLeveledReport.self,
         NetworkReport.self,
         NetworkScheduledReport.self,
+        NetworkScheduledReportMultiLeveledReport.self,
         NetworkStaleRules.self,
         PemReport.self,
         PemScheduledReport.self,
+        PemScheduledReportMultiLeveledReport.self,
         PoolTrafficReport.self,
         PoolTrafficScheduledReport.self,
+        PoolTrafficScheduledReportMultiLeveledReport.self,
         PredefinedReport.self,
         ProcCpuReport.self,
         ProcCpuScheduledReport.self,
+        ProcCpuScheduledReportMultiLeveledReport.self,
         ProtocolInspectionReport.self,
+        ProtocolInspectionReportDrilldown.self,
+        ProtocolInspectionReportOrderBy.self,
         ProtocolSecurityHttpReport.self,
         ProtocolSecurityHttpScheduledReport.self,
+        ProtocolSecurityHttpScheduledReportMultiLeveledReport.self,
         ProtocolSecurityReport.self,
         ProtocolSecurityScheduledReport.self,
+        ProtocolSecurityScheduledReportMultiLeveledReport.self,
         Report.self,
         SipDosReport.self,
         SipDosScheduledReport.self,
+        SipDosScheduledReportMultiLeveledReport.self,
         SipReport.self,
         SipScheduledReport.self,
+        SipScheduledReportMultiLeveledReport.self,
         SslOrchestratorServiceVirtualReport.self,
+        SslOrchestratorServiceVirtualReportDrilldown.self,
+        SslOrchestratorServiceVirtualReportOrderBy.self,
         SslOrchestratorServiceVirtualScheduledReport.self,
+        SslOrchestratorServiceVirtualScheduledReportEmailAddresses.self,
+        SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport.self,
         SslOrchestratorReport.self,
         SslOrchestratorScheduledReport.self,
+        SslOrchestratorScheduledReportMultiLeveledReport.self,
         SwgBlockedReport.self,
         SwgBlockedScheduledReport.self,
+        SwgBlockedScheduledReportMultiLeveledReport.self,
         SwgReport.self,
         SwgScheduledReport.self,
+        SwgScheduledReportMultiLeveledReport.self,
         SystemMonitorReport.self,
         TcpAnalyticsReport.self,
         TcpAnalyticsScheduledReport.self,
+        TcpAnalyticsScheduledReportMultiLeveledReport.self,
         TcpReport.self,
         TcpScheduledReport.self,
+        TcpScheduledReportMultiLeveledReport.self,
         TmmDnsZoneReport.self,
         TrafficClassificationReport.self,
         TrafficClassificationScheduledReport.self,
+        TrafficClassificationScheduledReportMultiLeveledReport.self,
         UdpReport.self,
         UdpScheduledReport.self,
+        UdpScheduledReportMultiLeveledReport.self,
         UriType.self,
         VcmpReport.self,
         VcmpScheduledReport.self,
+        VcmpScheduledReportMultiLeveledReport.self,
         VirtualReport.self,
         VirtualScheduledReport.self,
+        VirtualScheduledReportMultiLeveledReport.self,
     ]
 }
 
@@ -455,6 +517,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.AfmSweeperScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -495,6 +562,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/afm-sweeper/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/afm-sweeper/scheduled-report/multi-leveled-report`. Access: read.
+    public struct AfmSweeperScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/afm-sweeper/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -561,6 +669,52 @@ extension Analytics {
         /// smtp-config.
         public var smtpConfig: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("smtp-config") }
+        }
+
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.ApmApiProtectionScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+    }
+
+    /// analytics/apm-api-protection/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/apm-api-protection/scheduled-report/multi-leveled-report`. Access: read.
+    public struct ApmApiProtectionScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/apm-api-protection/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -876,6 +1030,13 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport:
+            BigipModel.Analytics.ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport?
+        {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -916,6 +1077,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/application-security-anomalies/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/application-security-anomalies/scheduled-report/multi-leveled-report`. Access: read.
+    public struct ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/application-security-anomalies/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -1428,6 +1630,12 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.ApplicationSecurityNetworkScheduledReportMultiLeveledReport?
+        {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -1468,6 +1676,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/application-security-network/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/application-security-network/scheduled-report/multi-leveled-report`. Access: read.
+    public struct ApplicationSecurityNetworkScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/application-security-network/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -1835,6 +2084,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.ApplicationSecurityScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -1875,6 +2129,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/application-security/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/application-security/scheduled-report/multi-leveled-report`. Access: read.
+    public struct ApplicationSecurityScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/application-security/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -2182,6 +2477,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.AsmBypassScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -2222,6 +2522,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/asm-bypass/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/asm-bypass/scheduled-report/multi-leveled-report`. Access: read.
+    public struct AsmBypassScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/asm-bypass/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -2525,6 +2866,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.AsmCpuScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -2565,6 +2911,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/asm-cpu/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/asm-cpu/scheduled-report/multi-leveled-report`. Access: read.
+    public struct AsmCpuScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/asm-cpu/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -3164,6 +3551,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.AsmMemoryScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -3204,6 +3596,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/asm-memory/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/asm-memory/scheduled-report/multi-leveled-report`. Access: read.
+    public struct AsmMemoryScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/asm-memory/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -3468,6 +3901,16 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _word("view-by") }
         }
 
+        /// drilldown.
+        public var drilldown: BigipModel.Parts<BigipModel.Analytics.AsmViolationReportDrilldown> {
+            get throws(BigipErrors.BigipError) { try _parts("drilldown") }
+        }
+
+        /// order-by.
+        public var orderBy: BigipModel.Parts<BigipModel.Analytics.AsmViolationReportOrderBy> {
+            get throws(BigipErrors.BigipError) { try _parts("order-by") }
+        }
+
         /// The words of `format`.
         public enum Format: BigipModel.Word {
             /// `csv-aggregated`
@@ -3599,6 +4042,184 @@ extension Analytics {
         }
     }
 
+    /// analytics/asm-violation/report/drilldown.
+    ///
+    /// Kind `analytics/asm-violation/report/drilldown`. Access: read.
+    public struct AsmViolationReportDrilldown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/asm-violation/report/drilldown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// entity.
+        public var entity: Entity? {
+            get throws(BigipErrors.BigipError) { try _word("entity") }
+        }
+
+        /// values.
+        public var values: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("values") }
+        }
+
+        /// The words of `entity`.
+        public enum Entity: BigipModel.Word {
+            /// `application`
+            case application
+            /// `attack-type`
+            case attackType
+            /// `microservice`
+            case microservice
+            /// `policy`
+            case policy
+            /// `protocol`
+            case protocol_
+            /// `request-type`
+            case requestType
+            /// `severity`
+            case severity
+            /// `violation`
+            case violation
+            /// `violation-rating`
+            case violationRating
+            /// `virtual`
+            case virtual
+            /// `virus`
+            case virus
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "application": self = .application
+                case "attack-type": self = .attackType
+                case "microservice": self = .microservice
+                case "policy": self = .policy
+                case "protocol": self = .protocol_
+                case "request-type": self = .requestType
+                case "severity": self = .severity
+                case "violation": self = .violation
+                case "violation-rating": self = .violationRating
+                case "virtual": self = .virtual
+                case "virus": self = .virus
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .application: "application"
+                case .attackType: "attack-type"
+                case .microservice: "microservice"
+                case .policy: "policy"
+                case .protocol_: "protocol"
+                case .requestType: "request-type"
+                case .severity: "severity"
+                case .violation: "violation"
+                case .violationRating: "violation-rating"
+                case .virtual: "virtual"
+                case .virus: "virus"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/asm-violation/report/order-by.
+    ///
+    /// Kind `analytics/asm-violation/report/order-by`. Access: read.
+    public struct AsmViolationReportOrderBy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/asm-violation/report/order-by"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// measure.
+        public var measure: Measure? {
+            get throws(BigipErrors.BigipError) { try _word("measure") }
+        }
+
+        /// sort-type.
+        public var sortType: SortType? {
+            get throws(BigipErrors.BigipError) { try _word("sort-type") }
+        }
+
+        /// The words of `measure`.
+        public enum Measure: BigipModel.Word {
+            /// `occurrences`
+            case occurrences
+            /// `requests`
+            case requests
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "occurrences": self = .occurrences
+                case "requests": self = .requests
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .occurrences: "occurrences"
+                case .requests: "requests"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `sort-type`.
+        public enum SortType: BigipModel.Word {
+            /// `asc`
+            case asc
+            /// `desc`
+            case desc
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "asc": self = .asc
+                case "desc": self = .desc
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .asc: "asc"
+                case .desc: "desc"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
     /// analytics/asm-violation/scheduled-report.
     ///
     /// Kind `analytics/asm-violation/scheduled-report`. Access: read.
@@ -3664,6 +4285,16 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("smtp-config") }
         }
 
+        /// email-addresses.
+        public var emailAddresses: BigipModel.Parts<BigipModel.Analytics.AsmViolationScheduledReportEmailAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("email-addresses") }
+        }
+
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.AsmViolationScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -3697,6 +4328,110 @@ extension Analytics {
                 case .every24Hours: "every-24-hours"
                 case .everyWeek: "every-week"
                 case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/asm-violation/scheduled-report/email-addresses.
+    ///
+    /// Kind `analytics/asm-violation/scheduled-report/email-addresses`. Access: read.
+    public struct AsmViolationScheduledReportEmailAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/asm-violation/scheduled-report/email-addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// email-address.
+        public var emailAddress: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("email-address") }
+        }
+    }
+
+    /// analytics/asm-violation/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/asm-violation/scheduled-report/multi-leveled-report`. Access: read.
+    public struct AsmViolationScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/asm-violation/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff.
+        public var timeDiff: TimeDiff? {
+            get throws(BigipErrors.BigipError) { try _word("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `time-diff`.
+        public enum TimeDiff: BigipModel.Word {
+            /// `last-hour`
+            case lastHour
+            /// `last-day`
+            case lastDay
+            /// `last-week`
+            case lastWeek
+            /// `last-month`
+            case lastMonth
+            /// `last-year`
+            case lastYear
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "last-hour": self = .lastHour
+                case "last-day": self = .lastDay
+                case "last-week": self = .lastWeek
+                case "last-month": self = .lastMonth
+                case "last-year": self = .lastYear
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .lastHour: "last-hour"
+                case .lastDay: "last-day"
+                case .lastWeek: "last-week"
+                case .lastMonth: "last-month"
+                case .lastYear: "last-year"
                 case .unrecognised(let text): text
                 }
             }
@@ -3785,6 +4520,16 @@ extension Analytics {
         /// view-by.
         public var viewBy: ViewBy? {
             get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// drilldown.
+        public var drilldown: BigipModel.Parts<BigipModel.Analytics.BotDefenseEventReportDrilldown> {
+            get throws(BigipErrors.BigipError) { try _parts("drilldown") }
+        }
+
+        /// order-by.
+        public var orderBy: BigipModel.Parts<BigipModel.Analytics.BotDefenseEventReportOrderBy> {
+            get throws(BigipErrors.BigipError) { try _parts("order-by") }
         }
 
         /// The words of `format`.
@@ -3918,6 +4663,158 @@ extension Analytics {
         }
     }
 
+    /// analytics/bot-defense-event/report/drilldown.
+    ///
+    /// Kind `analytics/bot-defense-event/report/drilldown`. Access: read.
+    public struct BotDefenseEventReportDrilldown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/bot-defense-event/report/drilldown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// entity.
+        public var entity: Entity? {
+            get throws(BigipErrors.BigipError) { try _word("entity") }
+        }
+
+        /// values.
+        public var values: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("values") }
+        }
+
+        /// The words of `entity`.
+        public enum Entity: BigipModel.Word {
+            /// `bot-category`
+            case botCategory
+            /// `bot-classification`
+            case botClassification
+            /// `implied-mitigation-action`
+            case impliedMitigationAction
+            /// `micro-service-type`
+            case microServiceType
+            /// `mobile-app-emulation-mode`
+            case mobileAppEmulationMode
+            /// `mobile-app-jailbroken`
+            case mobileAppJailbroken
+            /// `mobile-app-version`
+            case mobileAppVersion
+            /// `mobile-is-human-behavior`
+            case mobileIsHumanBehavior
+            /// `profile`
+            case profile
+            /// `virtual`
+            case virtual
+            /// `micro-service-name`
+            case microServiceName
+            /// `mobile-app-name`
+            case mobileAppName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bot-category": self = .botCategory
+                case "bot-classification": self = .botClassification
+                case "implied-mitigation-action": self = .impliedMitigationAction
+                case "micro-service-type": self = .microServiceType
+                case "mobile-app-emulation-mode": self = .mobileAppEmulationMode
+                case "mobile-app-jailbroken": self = .mobileAppJailbroken
+                case "mobile-app-version": self = .mobileAppVersion
+                case "mobile-is-human-behavior": self = .mobileIsHumanBehavior
+                case "profile": self = .profile
+                case "virtual": self = .virtual
+                case "micro-service-name": self = .microServiceName
+                case "mobile-app-name": self = .mobileAppName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .botCategory: "bot-category"
+                case .botClassification: "bot-classification"
+                case .impliedMitigationAction: "implied-mitigation-action"
+                case .microServiceType: "micro-service-type"
+                case .mobileAppEmulationMode: "mobile-app-emulation-mode"
+                case .mobileAppJailbroken: "mobile-app-jailbroken"
+                case .mobileAppVersion: "mobile-app-version"
+                case .mobileIsHumanBehavior: "mobile-is-human-behavior"
+                case .profile: "profile"
+                case .virtual: "virtual"
+                case .microServiceName: "micro-service-name"
+                case .mobileAppName: "mobile-app-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/bot-defense-event/report/order-by.
+    ///
+    /// Kind `analytics/bot-defense-event/report/order-by`. Access: read.
+    public struct BotDefenseEventReportOrderBy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/bot-defense-event/report/order-by"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// measure.
+        public var measure: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("measure") }
+        }
+
+        /// sort-type.
+        public var sortType: SortType? {
+            get throws(BigipErrors.BigipError) { try _word("sort-type") }
+        }
+
+        /// The words of `sort-type`.
+        public enum SortType: BigipModel.Word {
+            /// `asc`
+            case asc
+            /// `desc`
+            case desc
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "asc": self = .asc
+                case "desc": self = .desc
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .asc: "asc"
+                case .desc: "desc"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
     /// analytics/cpu-per-vip/report.
     ///
     /// Kind `analytics/cpu-per-vip/report`. Access: read.
@@ -3971,6 +4868,16 @@ extension Analytics {
         /// view-by.
         public var viewBy: ViewBy? {
             get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// drilldown.
+        public var drilldown: BigipModel.Parts<BigipModel.Analytics.CpuPerVipReportDrilldown> {
+            get throws(BigipErrors.BigipError) { try _parts("drilldown") }
+        }
+
+        /// order-by.
+        public var orderBy: BigipModel.Parts<BigipModel.Analytics.CpuPerVipReportOrderBy> {
+            get throws(BigipErrors.BigipError) { try _parts("order-by") }
         }
 
         /// The words of `format`.
@@ -4062,6 +4969,152 @@ extension Analytics {
                 switch self {
                 case .slot: "slot"
                 case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/cpu-per-vip/report/drilldown.
+    ///
+    /// Kind `analytics/cpu-per-vip/report/drilldown`. Access: read.
+    public struct CpuPerVipReportDrilldown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/cpu-per-vip/report/drilldown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// entity.
+        public var entity: Entity? {
+            get throws(BigipErrors.BigipError) { try _word("entity") }
+        }
+
+        /// values.
+        public var values: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("values") }
+        }
+
+        /// The words of `entity`.
+        public enum Entity: BigipModel.Word {
+            /// `slot`
+            case slot
+            /// `virtual`
+            case virtual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "slot": self = .slot
+                case "virtual": self = .virtual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .slot: "slot"
+                case .virtual: "virtual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/cpu-per-vip/report/order-by.
+    ///
+    /// Kind `analytics/cpu-per-vip/report/order-by`. Access: read.
+    public struct CpuPerVipReportOrderBy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/cpu-per-vip/report/order-by"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// measure.
+        public var measure: Measure? {
+            get throws(BigipErrors.BigipError) { try _word("measure") }
+        }
+
+        /// sort-type.
+        public var sortType: SortType? {
+            get throws(BigipErrors.BigipError) { try _word("sort-type") }
+        }
+
+        /// The words of `measure`.
+        public enum Measure: BigipModel.Word {
+            /// `avg-1min`
+            case avg1min
+            /// `avg-5min`
+            case avg5min
+            /// `avg-5sec`
+            case avg5sec
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-1min": self = .avg1min
+                case "avg-5min": self = .avg5min
+                case "avg-5sec": self = .avg5sec
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avg1min: "avg-1min"
+                case .avg5min: "avg-5min"
+                case .avg5sec: "avg-5sec"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `sort-type`.
+        public enum SortType: BigipModel.Word {
+            /// `asc`
+            case asc
+            /// `desc`
+            case desc
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "asc": self = .asc
+                case "desc": self = .desc
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .asc: "asc"
+                case .desc: "desc"
                 case .unrecognised(let text): text
                 }
             }
@@ -4376,6 +5429,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.CpuScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -4416,6 +5474,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/cpu/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/cpu/scheduled-report/multi-leveled-report`. Access: read.
+    public struct CpuScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/cpu/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -4472,6 +5571,16 @@ extension Analytics {
         /// view-by.
         public var viewBy: ViewBy? {
             get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// drilldown.
+        public var drilldown: BigipModel.Parts<BigipModel.Analytics.DeviceTrafficReportDrilldown> {
+            get throws(BigipErrors.BigipError) { try _parts("drilldown") }
+        }
+
+        /// order-by.
+        public var orderBy: BigipModel.Parts<BigipModel.Analytics.DeviceTrafficReportOrderBy> {
+            get throws(BigipErrors.BigipError) { try _parts("order-by") }
         }
 
         /// The words of `format`.
@@ -4621,6 +5730,200 @@ extension Analytics {
         }
     }
 
+    /// analytics/device-traffic/report/drilldown.
+    ///
+    /// Kind `analytics/device-traffic/report/drilldown`. Access: read.
+    public struct DeviceTrafficReportDrilldown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/device-traffic/report/drilldown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// entity.
+        public var entity: Entity? {
+            get throws(BigipErrors.BigipError) { try _word("entity") }
+        }
+
+        /// values.
+        public var values: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("values") }
+        }
+
+        /// The words of `entity`.
+        public enum Entity: BigipModel.Word {
+            /// `cpu-num`
+            case cpuNum
+            /// `slot-id`
+            case slotId
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "cpu-num": self = .cpuNum
+                case "slot-id": self = .slotId
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .cpuNum: "cpu-num"
+                case .slotId: "slot-id"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/device-traffic/report/order-by.
+    ///
+    /// Kind `analytics/device-traffic/report/order-by`. Access: read.
+    public struct DeviceTrafficReportOrderBy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/device-traffic/report/order-by"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// measure.
+        public var measure: Measure? {
+            get throws(BigipErrors.BigipError) { try _word("measure") }
+        }
+
+        /// sort-type.
+        public var sortType: SortType? {
+            get throws(BigipErrors.BigipError) { try _word("sort-type") }
+        }
+
+        /// The words of `measure`.
+        public enum Measure: BigipModel.Word {
+            /// `avg-client-concurrent-connections`
+            case avgClientConcurrentConnections
+            /// `avg-server-concurrent-connections`
+            case avgServerConcurrentConnections
+            /// `client-bits-in`
+            case clientBitsIn
+            /// `client-bits-out`
+            case clientBitsOut
+            /// `client-connections`
+            case clientConnections
+            /// `client-packets-in`
+            case clientPacketsIn
+            /// `client-packets-out`
+            case clientPacketsOut
+            /// `max-client-concurrent-connections`
+            case maxClientConcurrentConnections
+            /// `max-server-concurrent-connections`
+            case maxServerConcurrentConnections
+            /// `requests`
+            case requests
+            /// `server-bits-in`
+            case serverBitsIn
+            /// `server-bits-out`
+            case serverBitsOut
+            /// `server-connections`
+            case serverConnections
+            /// `server-packets-in`
+            case serverPacketsIn
+            /// `server-packets-out`
+            case serverPacketsOut
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-client-concurrent-connections": self = .avgClientConcurrentConnections
+                case "avg-server-concurrent-connections": self = .avgServerConcurrentConnections
+                case "client-bits-in": self = .clientBitsIn
+                case "client-bits-out": self = .clientBitsOut
+                case "client-connections": self = .clientConnections
+                case "client-packets-in": self = .clientPacketsIn
+                case "client-packets-out": self = .clientPacketsOut
+                case "max-client-concurrent-connections": self = .maxClientConcurrentConnections
+                case "max-server-concurrent-connections": self = .maxServerConcurrentConnections
+                case "requests": self = .requests
+                case "server-bits-in": self = .serverBitsIn
+                case "server-bits-out": self = .serverBitsOut
+                case "server-connections": self = .serverConnections
+                case "server-packets-in": self = .serverPacketsIn
+                case "server-packets-out": self = .serverPacketsOut
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgClientConcurrentConnections: "avg-client-concurrent-connections"
+                case .avgServerConcurrentConnections: "avg-server-concurrent-connections"
+                case .clientBitsIn: "client-bits-in"
+                case .clientBitsOut: "client-bits-out"
+                case .clientConnections: "client-connections"
+                case .clientPacketsIn: "client-packets-in"
+                case .clientPacketsOut: "client-packets-out"
+                case .maxClientConcurrentConnections: "max-client-concurrent-connections"
+                case .maxServerConcurrentConnections: "max-server-concurrent-connections"
+                case .requests: "requests"
+                case .serverBitsIn: "server-bits-in"
+                case .serverBitsOut: "server-bits-out"
+                case .serverConnections: "server-connections"
+                case .serverPacketsIn: "server-packets-in"
+                case .serverPacketsOut: "server-packets-out"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `sort-type`.
+        public enum SortType: BigipModel.Word {
+            /// `asc`
+            case asc
+            /// `desc`
+            case desc
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "asc": self = .asc
+                case "desc": self = .desc
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .asc: "asc"
+                case .desc: "desc"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
     /// analytics/device-traffic/scheduled-report.
     ///
     /// Kind `analytics/device-traffic/scheduled-report`. Access: read.
@@ -4676,6 +5979,16 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("smtp-config") }
         }
 
+        /// email-addresses.
+        public var emailAddresses: BigipModel.Analytics.DeviceTrafficScheduledReportEmailAddresses? {
+            get throws(BigipErrors.BigipError) { try _blocks("email-addresses").first }
+        }
+
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.DeviceTrafficScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -4709,6 +6022,110 @@ extension Analytics {
                 case .every24Hours: "every-24-hours"
                 case .everyWeek: "every-week"
                 case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/device-traffic/scheduled-report/email-addresses.
+    ///
+    /// Kind `analytics/device-traffic/scheduled-report/email-addresses`. Access: read.
+    public struct DeviceTrafficScheduledReportEmailAddresses: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/device-traffic/scheduled-report/email-addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// email-address.
+        public var emailAddress: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("email-address") }
+        }
+    }
+
+    /// analytics/device-traffic/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/device-traffic/scheduled-report/multi-leveled-report`. Access: read.
+    public struct DeviceTrafficScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/device-traffic/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff.
+        public var timeDiff: TimeDiff? {
+            get throws(BigipErrors.BigipError) { try _word("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `time-diff`.
+        public enum TimeDiff: BigipModel.Word {
+            /// `last-hour`
+            case lastHour
+            /// `last-day`
+            case lastDay
+            /// `last-week`
+            case lastWeek
+            /// `last-month`
+            case lastMonth
+            /// `last-year`
+            case lastYear
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "last-hour": self = .lastHour
+                case "last-day": self = .lastDay
+                case "last-week": self = .lastWeek
+                case "last-month": self = .lastMonth
+                case "last-year": self = .lastYear
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .lastHour: "last-hour"
+                case .lastDay: "last-day"
+                case .lastWeek: "last-week"
+                case .lastMonth: "last-month"
+                case .lastYear: "last-year"
                 case .unrecognised(let text): text
                 }
             }
@@ -5017,6 +6434,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.DiskInfoScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -5057,6 +6479,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/disk-info/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/disk-info/scheduled-report/multi-leveled-report`. Access: read.
+    public struct DiskInfoScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/disk-info/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -5801,6 +7264,16 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("smtp-config") }
         }
 
+        /// email-addresses.
+        public var emailAddresses: BigipModel.Analytics.DnsProtocolScheduledReportEmailAddresses? {
+            get throws(BigipErrors.BigipError) { try _blocks("email-addresses").first }
+        }
+
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.DnsProtocolScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -5834,6 +7307,110 @@ extension Analytics {
                 case .every24Hours: "every-24-hours"
                 case .everyWeek: "every-week"
                 case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/dns-protocol/scheduled-report/email-addresses.
+    ///
+    /// Kind `analytics/dns-protocol/scheduled-report/email-addresses`. Access: read.
+    public struct DnsProtocolScheduledReportEmailAddresses: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/dns-protocol/scheduled-report/email-addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// email-address.
+        public var emailAddress: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("email-address") }
+        }
+    }
+
+    /// analytics/dns-protocol/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/dns-protocol/scheduled-report/multi-leveled-report`. Access: read.
+    public struct DnsProtocolScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/dns-protocol/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff.
+        public var timeDiff: TimeDiff? {
+            get throws(BigipErrors.BigipError) { try _word("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `time-diff`.
+        public enum TimeDiff: BigipModel.Word {
+            /// `last-hour`
+            case lastHour
+            /// `last-day`
+            case lastDay
+            /// `last-week`
+            case lastWeek
+            /// `last-month`
+            case lastMonth
+            /// `last-year`
+            case lastYear
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "last-hour": self = .lastHour
+                case "last-day": self = .lastDay
+                case "last-week": self = .lastWeek
+                case "last-month": self = .lastMonth
+                case "last-year": self = .lastYear
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .lastHour: "last-hour"
+                case .lastDay: "last-day"
+                case .lastWeek: "last-week"
+                case .lastMonth: "last-month"
+                case .lastYear: "last-year"
                 case .unrecognised(let text): text
                 }
             }
@@ -5899,6 +7476,16 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
 
+        /// drilldown.
+        public var drilldown: BigipModel.Parts<BigipModel.Analytics.DnsRpzReportDrilldown> {
+            get throws(BigipErrors.BigipError) { try _parts("drilldown") }
+        }
+
+        /// order-by.
+        public var orderBy: BigipModel.Parts<BigipModel.Analytics.DnsRpzReportOrderBy> {
+            get throws(BigipErrors.BigipError) { try _parts("order-by") }
+        }
+
         /// The words of `format`.
         public enum Format: BigipModel.Word {
             /// `csv-aggregated`
@@ -5954,6 +7541,118 @@ extension Analytics {
                 switch self {
                 case .queries: "queries"
                 case .rpzQueries: "rpz-queries"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/dns-rpz/report/drilldown.
+    ///
+    /// Kind `analytics/dns-rpz/report/drilldown`. Access: read.
+    public struct DnsRpzReportDrilldown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/dns-rpz/report/drilldown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// entity.
+        public var entity: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("entity") }
+        }
+
+        /// values.
+        public var values: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("values") }
+        }
+    }
+
+    /// analytics/dns-rpz/report/order-by.
+    ///
+    /// Kind `analytics/dns-rpz/report/order-by`. Access: read.
+    public struct DnsRpzReportOrderBy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/dns-rpz/report/order-by"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// measure.
+        public var measure: Measure? {
+            get throws(BigipErrors.BigipError) { try _word("measure") }
+        }
+
+        /// sort-type.
+        public var sortType: SortType? {
+            get throws(BigipErrors.BigipError) { try _word("sort-type") }
+        }
+
+        /// The words of `measure`.
+        public enum Measure: BigipModel.Word {
+            /// `queries`
+            case queries
+            /// `rpz-queries`
+            case rpzQueries
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "queries": self = .queries
+                case "rpz-queries": self = .rpzQueries
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .queries: "queries"
+                case .rpzQueries: "rpz-queries"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `sort-type`.
+        public enum SortType: BigipModel.Word {
+            /// `asc`
+            case asc
+            /// `desc`
+            case desc
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "asc": self = .asc
+                case "desc": self = .desc
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .asc: "asc"
+                case .desc: "desc"
                 case .unrecognised(let text): text
                 }
             }
@@ -6320,6 +8019,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.DnsScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -6360,6 +8064,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/dns/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/dns/scheduled-report/multi-leveled-report`. Access: read.
+    public struct DnsScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/dns/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -6751,6 +8496,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.DosL3ScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -6791,6 +8541,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/dos-l3/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/dos-l3/scheduled-report/multi-leveled-report`. Access: read.
+    public struct DosL3ScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/dos-l3/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -8075,6 +9866,16 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
 
+        /// drilldown.
+        public var drilldown: BigipModel.Parts<BigipModel.Analytics.FwNatReportDrilldown> {
+            get throws(BigipErrors.BigipError) { try _parts("drilldown") }
+        }
+
+        /// order-by.
+        public var orderBy: BigipModel.Parts<BigipModel.Analytics.FwNatReportOrderBy> {
+            get throws(BigipErrors.BigipError) { try _parts("order-by") }
+        }
+
         /// The words of `format`.
         public enum Format: BigipModel.Word {
             /// `csv-aggregated`
@@ -8204,6 +10005,182 @@ extension Analytics {
         }
     }
 
+    /// analytics/fw-nat/report/drilldown.
+    ///
+    /// Kind `analytics/fw-nat/report/drilldown`. Access: read.
+    public struct FwNatReportDrilldown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/fw-nat/report/drilldown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// entity.
+        public var entity: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("entity") }
+        }
+
+        /// values.
+        public var values: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("values") }
+        }
+    }
+
+    /// analytics/fw-nat/report/order-by.
+    ///
+    /// Kind `analytics/fw-nat/report/order-by`. Access: read.
+    public struct FwNatReportOrderBy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/fw-nat/report/order-by"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// measure.
+        public var measure: Measure? {
+            get throws(BigipErrors.BigipError) { try _word("measure") }
+        }
+
+        /// sort-type.
+        public var sortType: SortType? {
+            get throws(BigipErrors.BigipError) { try _word("sort-type") }
+        }
+
+        /// The words of `measure`.
+        public enum Measure: BigipModel.Word {
+            /// `avg-source-translation-requests`
+            case avgSourceTranslationRequests
+            /// `avg-source-translation-request-failures`
+            case avgSourceTranslationRequestFailures
+            /// `avg-destination-translation-requests`
+            case avgDestinationTranslationRequests
+            /// `avg-destination-translation-request-failures`
+            case avgDestinationTranslationRequestFailures
+            /// `avg-active-translations`
+            case avgActiveTranslations
+            /// `avg-backup-pool-translations`
+            case avgBackupPoolTranslations
+            /// `avg-log-attempts`
+            case avgLogAttempts
+            /// `avg-log-failures`
+            case avgLogFailures
+            /// `avg-active-port-blocks`
+            case avgActivePortBlocks
+            /// `avg-port-block-allocations`
+            case avgPortBlockAllocations
+            /// `avg-port-block-deallocations`
+            case avgPortBlockDeallocations
+            /// `avg-zombie-port-blocks-created`
+            case avgZombiePortBlocksCreated
+            /// `avg-zombie-port-blocks-deleted`
+            case avgZombiePortBlocksDeleted
+            /// `avg-active-clients-reached-limit`
+            case avgActiveClientsReachedLimit
+            /// `avg-clients-reached-limit`
+            case avgClientsReachedLimit
+            /// `avg-pcp-request`
+            case avgPcpRequest
+            /// `avg-pcp-response`
+            case avgPcpResponse
+            /// `avg-pcp-error`
+            case avgPcpError
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-source-translation-requests": self = .avgSourceTranslationRequests
+                case "avg-source-translation-request-failures": self = .avgSourceTranslationRequestFailures
+                case "avg-destination-translation-requests": self = .avgDestinationTranslationRequests
+                case "avg-destination-translation-request-failures": self = .avgDestinationTranslationRequestFailures
+                case "avg-active-translations": self = .avgActiveTranslations
+                case "avg-backup-pool-translations": self = .avgBackupPoolTranslations
+                case "avg-log-attempts": self = .avgLogAttempts
+                case "avg-log-failures": self = .avgLogFailures
+                case "avg-active-port-blocks": self = .avgActivePortBlocks
+                case "avg-port-block-allocations": self = .avgPortBlockAllocations
+                case "avg-port-block-deallocations": self = .avgPortBlockDeallocations
+                case "avg-zombie-port-blocks-created": self = .avgZombiePortBlocksCreated
+                case "avg-zombie-port-blocks-deleted": self = .avgZombiePortBlocksDeleted
+                case "avg-active-clients-reached-limit": self = .avgActiveClientsReachedLimit
+                case "avg-clients-reached-limit": self = .avgClientsReachedLimit
+                case "avg-pcp-request": self = .avgPcpRequest
+                case "avg-pcp-response": self = .avgPcpResponse
+                case "avg-pcp-error": self = .avgPcpError
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgSourceTranslationRequests: "avg-source-translation-requests"
+                case .avgSourceTranslationRequestFailures: "avg-source-translation-request-failures"
+                case .avgDestinationTranslationRequests: "avg-destination-translation-requests"
+                case .avgDestinationTranslationRequestFailures: "avg-destination-translation-request-failures"
+                case .avgActiveTranslations: "avg-active-translations"
+                case .avgBackupPoolTranslations: "avg-backup-pool-translations"
+                case .avgLogAttempts: "avg-log-attempts"
+                case .avgLogFailures: "avg-log-failures"
+                case .avgActivePortBlocks: "avg-active-port-blocks"
+                case .avgPortBlockAllocations: "avg-port-block-allocations"
+                case .avgPortBlockDeallocations: "avg-port-block-deallocations"
+                case .avgZombiePortBlocksCreated: "avg-zombie-port-blocks-created"
+                case .avgZombiePortBlocksDeleted: "avg-zombie-port-blocks-deleted"
+                case .avgActiveClientsReachedLimit: "avg-active-clients-reached-limit"
+                case .avgClientsReachedLimit: "avg-clients-reached-limit"
+                case .avgPcpRequest: "avg-pcp-request"
+                case .avgPcpResponse: "avg-pcp-response"
+                case .avgPcpError: "avg-pcp-error"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `sort-type`.
+        public enum SortType: BigipModel.Word {
+            /// `asc`
+            case asc
+            /// `desc`
+            case desc
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "asc": self = .asc
+                case "desc": self = .desc
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .asc: "asc"
+                case .desc: "desc"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
     /// analytics/fw-nat/scheduled-report.
     ///
     /// Kind `analytics/fw-nat/scheduled-report`. Access: read.
@@ -8259,6 +10236,16 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("smtp-config") }
         }
 
+        /// email-addresses.
+        public var emailAddresses: BigipModel.Analytics.FwNatScheduledReportEmailAddresses? {
+            get throws(BigipErrors.BigipError) { try _blocks("email-addresses").first }
+        }
+
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.FwNatScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -8292,6 +10279,110 @@ extension Analytics {
                 case .every24Hours: "every-24-hours"
                 case .everyWeek: "every-week"
                 case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/fw-nat/scheduled-report/email-addresses.
+    ///
+    /// Kind `analytics/fw-nat/scheduled-report/email-addresses`. Access: read.
+    public struct FwNatScheduledReportEmailAddresses: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/fw-nat/scheduled-report/email-addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// email-address.
+        public var emailAddress: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("email-address") }
+        }
+    }
+
+    /// analytics/fw-nat/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/fw-nat/scheduled-report/multi-leveled-report`. Access: read.
+    public struct FwNatScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/fw-nat/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff.
+        public var timeDiff: TimeDiff? {
+            get throws(BigipErrors.BigipError) { try _word("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `time-diff`.
+        public enum TimeDiff: BigipModel.Word {
+            /// `last-hour`
+            case lastHour
+            /// `last-day`
+            case lastDay
+            /// `last-week`
+            case lastWeek
+            /// `last-month`
+            case lastMonth
+            /// `last-year`
+            case lastYear
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "last-hour": self = .lastHour
+                case "last-day": self = .lastDay
+                case "last-week": self = .lastWeek
+                case "last-month": self = .lastMonth
+                case "last-year": self = .lastYear
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .lastHour: "last-hour"
+                case .lastDay: "last-day"
+                case .lastWeek: "last-week"
+                case .lastMonth: "last-month"
+                case .lastYear: "last-year"
                 case .unrecognised(let text): text
                 }
             }
@@ -9239,6 +11330,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.HttpScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -9279,6 +11375,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/http/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/http/scheduled-report/multi-leveled-report`. Access: read.
+    public struct HttpScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/http/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -9610,6 +11747,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.IpIntelligenceScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -9650,6 +11792,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/ip-intelligence/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/ip-intelligence/scheduled-report/multi-leveled-report`. Access: read.
+    public struct IpIntelligenceScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/ip-intelligence/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -9975,6 +12158,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.IpLayerScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -10015,6 +12203,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/ip-layer/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/ip-layer/scheduled-report/multi-leveled-report`. Access: read.
+    public struct IpLayerScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/ip-layer/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -10344,6 +12573,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.LsnPoolScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -10384,6 +12618,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/lsn-pool/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/lsn-pool/scheduled-report/multi-leveled-report`. Access: read.
+    public struct LsnPoolScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/lsn-pool/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -10440,6 +12715,16 @@ extension Analytics {
         /// view-by.
         public var viewBy: ViewBy? {
             get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// drilldown.
+        public var drilldown: BigipModel.Parts<BigipModel.Analytics.MemoryPerProcessReportDrilldown> {
+            get throws(BigipErrors.BigipError) { try _parts("drilldown") }
+        }
+
+        /// order-by.
+        public var orderBy: BigipModel.Parts<BigipModel.Analytics.MemoryPerProcessReportOrderBy> {
+            get throws(BigipErrors.BigipError) { try _parts("order-by") }
         }
 
         /// The words of `format`.
@@ -10531,6 +12816,152 @@ extension Analytics {
                 case .pid: "pid"
                 case .slot: "slot"
                 case .procName: "proc-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/memory-per-process/report/drilldown.
+    ///
+    /// Kind `analytics/memory-per-process/report/drilldown`. Access: read.
+    public struct MemoryPerProcessReportDrilldown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/memory-per-process/report/drilldown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// entity.
+        public var entity: Entity? {
+            get throws(BigipErrors.BigipError) { try _word("entity") }
+        }
+
+        /// values.
+        public var values: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("values") }
+        }
+
+        /// The words of `entity`.
+        public enum Entity: BigipModel.Word {
+            /// `pid`
+            case pid
+            /// `slot`
+            case slot
+            /// `proc-name`
+            case procName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "pid": self = .pid
+                case "slot": self = .slot
+                case "proc-name": self = .procName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .pid: "pid"
+                case .slot: "slot"
+                case .procName: "proc-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/memory-per-process/report/order-by.
+    ///
+    /// Kind `analytics/memory-per-process/report/order-by`. Access: read.
+    public struct MemoryPerProcessReportOrderBy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/memory-per-process/report/order-by"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// measure.
+        public var measure: Measure? {
+            get throws(BigipErrors.BigipError) { try _word("measure") }
+        }
+
+        /// sort-type.
+        public var sortType: SortType? {
+            get throws(BigipErrors.BigipError) { try _word("sort-type") }
+        }
+
+        /// The words of `measure`.
+        public enum Measure: BigipModel.Word {
+            /// `rss`
+            case rss
+            /// `vsz`
+            case vsz
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "rss": self = .rss
+                case "vsz": self = .vsz
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .rss: "rss"
+                case .vsz: "vsz"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `sort-type`.
+        public enum SortType: BigipModel.Word {
+            /// `asc`
+            case asc
+            /// `desc`
+            case desc
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "asc": self = .asc
+                case "desc": self = .desc
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .asc: "asc"
+                case .desc: "desc"
                 case .unrecognised(let text): text
                 }
             }
@@ -10781,6 +13212,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.MemoryScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -10821,6 +13257,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/memory/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/memory/scheduled-report/multi-leveled-report`. Access: read.
+    public struct MemoryScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/memory/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -11292,6 +13769,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.NetworkScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -11332,6 +13814,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/network/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/network/scheduled-report/multi-leveled-report`. Access: read.
+    public struct NetworkScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/network/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -11760,6 +14283,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.PemScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -11800,6 +14328,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/pem/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/pem/scheduled-report/multi-leveled-report`. Access: read.
+    public struct PemScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/pem/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -12123,6 +14692,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.PoolTrafficScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -12163,6 +14737,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/pool-traffic/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/pool-traffic/scheduled-report/multi-leveled-report`. Access: read.
+    public struct PoolTrafficScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/pool-traffic/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -12577,6 +15192,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.ProcCpuScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -12617,6 +15237,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/proc-cpu/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/proc-cpu/scheduled-report/multi-leveled-report`. Access: read.
+    public struct ProcCpuScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/proc-cpu/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -12673,6 +15334,16 @@ extension Analytics {
         /// view-by.
         public var viewBy: ViewBy? {
             get throws(BigipErrors.BigipError) { try _word("view-by") }
+        }
+
+        /// drilldown.
+        public var drilldown: BigipModel.Parts<BigipModel.Analytics.ProtocolInspectionReportDrilldown> {
+            get throws(BigipErrors.BigipError) { try _parts("drilldown") }
+        }
+
+        /// order-by.
+        public var orderBy: BigipModel.Parts<BigipModel.Analytics.ProtocolInspectionReportOrderBy> {
+            get throws(BigipErrors.BigipError) { try _parts("order-by") }
         }
 
         /// The words of `format`.
@@ -12840,6 +15511,228 @@ extension Analytics {
                 case .virtual: "virtual"
                 case .vlan: "vlan"
                 case .inspectionName: "inspection-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/protocol-inspection/report/drilldown.
+    ///
+    /// Kind `analytics/protocol-inspection/report/drilldown`. Access: read.
+    public struct ProtocolInspectionReportDrilldown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/protocol-inspection/report/drilldown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// entity.
+        public var entity: Entity? {
+            get throws(BigipErrors.BigipError) { try _word("entity") }
+        }
+
+        /// values.
+        public var values: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("values") }
+        }
+
+        /// The words of `entity`.
+        public enum Entity: BigipModel.Word {
+            /// `accuracy`
+            case accuracy
+            /// `action`
+            case action
+            /// `attack-type`
+            case attackType
+            /// `dest-ip`
+            case destIp
+            /// `dest-port`
+            case destPort
+            /// `inspection-id`
+            case inspectionId
+            /// `perfimpact`
+            case perfimpact
+            /// `profile`
+            case profile
+            /// `protocol`
+            case protocol_
+            /// `reference`
+            case reference
+            /// `risk`
+            case risk
+            /// `service`
+            case service
+            /// `source-country`
+            case sourceCountry
+            /// `src-ip`
+            case srcIp
+            /// `subscriber`
+            case subscriber
+            /// `support-id`
+            case supportId
+            /// `virtual`
+            case virtual
+            /// `vlan`
+            case vlan
+            /// `inspection-name`
+            case inspectionName
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "accuracy": self = .accuracy
+                case "action": self = .action
+                case "attack-type": self = .attackType
+                case "dest-ip": self = .destIp
+                case "dest-port": self = .destPort
+                case "inspection-id": self = .inspectionId
+                case "perfimpact": self = .perfimpact
+                case "profile": self = .profile
+                case "protocol": self = .protocol_
+                case "reference": self = .reference
+                case "risk": self = .risk
+                case "service": self = .service
+                case "source-country": self = .sourceCountry
+                case "src-ip": self = .srcIp
+                case "subscriber": self = .subscriber
+                case "support-id": self = .supportId
+                case "virtual": self = .virtual
+                case "vlan": self = .vlan
+                case "inspection-name": self = .inspectionName
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .accuracy: "accuracy"
+                case .action: "action"
+                case .attackType: "attack-type"
+                case .destIp: "dest-ip"
+                case .destPort: "dest-port"
+                case .inspectionId: "inspection-id"
+                case .perfimpact: "perfimpact"
+                case .profile: "profile"
+                case .protocol_: "protocol"
+                case .reference: "reference"
+                case .risk: "risk"
+                case .service: "service"
+                case .sourceCountry: "source-country"
+                case .srcIp: "src-ip"
+                case .subscriber: "subscriber"
+                case .supportId: "support-id"
+                case .virtual: "virtual"
+                case .vlan: "vlan"
+                case .inspectionName: "inspection-name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/protocol-inspection/report/order-by.
+    ///
+    /// Kind `analytics/protocol-inspection/report/order-by`. Access: read.
+    public struct ProtocolInspectionReportOrderBy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/protocol-inspection/report/order-by"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// measure.
+        public var measure: Measure? {
+            get throws(BigipErrors.BigipError) { try _word("measure") }
+        }
+
+        /// sort-type.
+        public var sortType: SortType? {
+            get throws(BigipErrors.BigipError) { try _word("sort-type") }
+        }
+
+        /// The words of `measure`.
+        public enum Measure: BigipModel.Word {
+            /// `dest-ip-count`
+            case destIpCount
+            /// `last-updated`
+            case lastUpdated
+            /// `occurrences`
+            case occurrences
+            /// `source-ip-count`
+            case sourceIpCount
+            /// `virtual-count`
+            case virtualCount
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "dest-ip-count": self = .destIpCount
+                case "last-updated": self = .lastUpdated
+                case "occurrences": self = .occurrences
+                case "source-ip-count": self = .sourceIpCount
+                case "virtual-count": self = .virtualCount
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .destIpCount: "dest-ip-count"
+                case .lastUpdated: "last-updated"
+                case .occurrences: "occurrences"
+                case .sourceIpCount: "source-ip-count"
+                case .virtualCount: "virtual-count"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `sort-type`.
+        public enum SortType: BigipModel.Word {
+            /// `asc`
+            case asc
+            /// `desc`
+            case desc
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "asc": self = .asc
+                case "desc": self = .desc
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .asc: "asc"
+                case .desc: "desc"
                 case .unrecognised(let text): text
                 }
             }
@@ -13166,6 +16059,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.ProtocolSecurityHttpScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -13206,6 +16104,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/protocol-security-http/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/protocol-security-http/scheduled-report/multi-leveled-report`. Access: read.
+    public struct ProtocolSecurityHttpScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/protocol-security-http/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -13525,6 +16464,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.ProtocolSecurityScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -13565,6 +16509,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/protocol-security/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/protocol-security/scheduled-report/multi-leveled-report`. Access: read.
+    public struct ProtocolSecurityScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/protocol-security/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -14369,6 +17354,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.SipDosScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -14409,6 +17399,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/sip-dos/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/sip-dos/scheduled-report/multi-leveled-report`. Access: read.
+    public struct SipDosScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/sip-dos/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -14776,6 +17807,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.SipScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -14816,6 +17852,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/sip/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/sip/scheduled-report/multi-leveled-report`. Access: read.
+    public struct SipScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/sip/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -14872,6 +17949,16 @@ extension Analytics {
         /// view-by.
         public var viewBy: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// drilldown.
+        public var drilldown: BigipModel.Parts<BigipModel.Analytics.SslOrchestratorServiceVirtualReportDrilldown> {
+            get throws(BigipErrors.BigipError) { try _parts("drilldown") }
+        }
+
+        /// order-by.
+        public var orderBy: BigipModel.Parts<BigipModel.Analytics.SslOrchestratorServiceVirtualReportOrderBy> {
+            get throws(BigipErrors.BigipError) { try _parts("order-by") }
         }
 
         /// The words of `format`.
@@ -14951,6 +18038,130 @@ extension Analytics {
         }
     }
 
+    /// analytics/ssl-orchestrator-service-virtual/report/drilldown.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/report/drilldown`. Access: read.
+    public struct SslOrchestratorServiceVirtualReportDrilldown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/ssl-orchestrator-service-virtual/report/drilldown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// entity.
+        public var entity: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("entity") }
+        }
+
+        /// values.
+        public var values: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("values") }
+        }
+    }
+
+    /// analytics/ssl-orchestrator-service-virtual/report/order-by.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/report/order-by`. Access: read.
+    public struct SslOrchestratorServiceVirtualReportOrderBy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/ssl-orchestrator-service-virtual/report/order-by"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// measure.
+        public var measure: Measure? {
+            get throws(BigipErrors.BigipError) { try _word("measure") }
+        }
+
+        /// sort-type.
+        public var sortType: SortType? {
+            get throws(BigipErrors.BigipError) { try _word("sort-type") }
+        }
+
+        /// The words of `measure`.
+        public enum Measure: BigipModel.Word {
+            /// `avg-server-side-concurrent-conns`
+            case avgServerSideConcurrentConns
+            /// `max-server-side-concurrent-conns`
+            case maxServerSideConcurrentConns
+            /// `server-side-bits-in`
+            case serverSideBitsIn
+            /// `server-side-bits-out`
+            case serverSideBitsOut
+            /// `server-side-conns`
+            case serverSideConns
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "avg-server-side-concurrent-conns": self = .avgServerSideConcurrentConns
+                case "max-server-side-concurrent-conns": self = .maxServerSideConcurrentConns
+                case "server-side-bits-in": self = .serverSideBitsIn
+                case "server-side-bits-out": self = .serverSideBitsOut
+                case "server-side-conns": self = .serverSideConns
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .avgServerSideConcurrentConns: "avg-server-side-concurrent-conns"
+                case .maxServerSideConcurrentConns: "max-server-side-concurrent-conns"
+                case .serverSideBitsIn: "server-side-bits-in"
+                case .serverSideBitsOut: "server-side-bits-out"
+                case .serverSideConns: "server-side-conns"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `sort-type`.
+        public enum SortType: BigipModel.Word {
+            /// `asc`
+            case asc
+            /// `desc`
+            case desc
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "asc": self = .asc
+                case "desc": self = .desc
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .asc: "asc"
+                case .desc: "desc"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
     /// analytics/ssl-orchestrator-service-virtual/scheduled-report.
     ///
     /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: read.
@@ -15006,6 +18217,18 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("smtp-config") }
         }
 
+        /// email-addresses.
+        public var emailAddresses: BigipModel.Analytics.SslOrchestratorServiceVirtualScheduledReportEmailAddresses? {
+            get throws(BigipErrors.BigipError) { try _blocks("email-addresses").first }
+        }
+
+        /// multi-leveled-report.
+        public var multiLeveledReport:
+            BigipModel.Analytics.SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport?
+        {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -15039,6 +18262,110 @@ extension Analytics {
                 case .every24Hours: "every-24-hours"
                 case .everyWeek: "every-week"
                 case .everyMonth: "every-month"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses`. Access: read.
+    public struct SslOrchestratorServiceVirtualScheduledReportEmailAddresses: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// email-address.
+        public var emailAddress: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("email-address") }
+        }
+    }
+
+    /// analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`. Access: read.
+    public struct SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff.
+        public var timeDiff: TimeDiff? {
+            get throws(BigipErrors.BigipError) { try _word("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
+        }
+
+        /// The words of `time-diff`.
+        public enum TimeDiff: BigipModel.Word {
+            /// `last-hour`
+            case lastHour
+            /// `last-day`
+            case lastDay
+            /// `last-week`
+            case lastWeek
+            /// `last-month`
+            case lastMonth
+            /// `last-year`
+            case lastYear
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "last-hour": self = .lastHour
+                case "last-day": self = .lastDay
+                case "last-week": self = .lastWeek
+                case "last-month": self = .lastMonth
+                case "last-year": self = .lastYear
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .lastHour: "last-hour"
+                case .lastDay: "last-day"
+                case .lastWeek: "last-week"
+                case .lastMonth: "last-month"
+                case .lastYear: "last-year"
                 case .unrecognised(let text): text
                 }
             }
@@ -15437,6 +18764,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.SslOrchestratorScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -15477,6 +18809,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/ssl-orchestrator/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/ssl-orchestrator/scheduled-report/multi-leveled-report`. Access: read.
+    public struct SslOrchestratorScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/ssl-orchestrator/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -15804,6 +19177,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.SwgBlockedScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -15844,6 +19222,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/swg-blocked/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/swg-blocked/scheduled-report/multi-leveled-report`. Access: read.
+    public struct SwgBlockedScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/swg-blocked/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -16171,6 +19590,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.SwgScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -16211,6 +19635,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/swg/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/swg/scheduled-report/multi-leveled-report`. Access: read.
+    public struct SwgScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/swg/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -16849,6 +20314,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.TcpAnalyticsScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -16889,6 +20359,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/tcp-analytics/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/tcp-analytics/scheduled-report/multi-leveled-report`. Access: read.
+    public struct TcpAnalyticsScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/tcp-analytics/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -17252,6 +20763,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.TcpScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -17292,6 +20808,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/tcp/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/tcp/scheduled-report/multi-leveled-report`. Access: read.
+    public struct TcpScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/tcp/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -17886,6 +21443,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.TrafficClassificationScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -17926,6 +21488,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/traffic-classification/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/traffic-classification/scheduled-report/multi-leveled-report`. Access: read.
+    public struct TrafficClassificationScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/traffic-classification/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -18273,6 +21876,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.UdpScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -18313,6 +21921,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/udp/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/udp/scheduled-report/multi-leveled-report`. Access: read.
+    public struct UdpScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/udp/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -18855,6 +22504,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.VcmpScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -18895,6 +22549,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/vcmp/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/vcmp/scheduled-report/multi-leveled-report`. Access: read.
+    public struct VcmpScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/vcmp/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 
@@ -19236,6 +22931,11 @@ extension Analytics {
             get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
+        /// multi-leveled-report.
+        public var multiLeveledReport: BigipModel.Analytics.VirtualScheduledReportMultiLeveledReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+        }
+
         /// The words of `frequency`.
         public enum Frequency: BigipModel.Word {
             /// `every-6-hours`
@@ -19276,6 +22976,47 @@ extension Analytics {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// analytics/virtual/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/virtual/scheduled-report/multi-leveled-report`. Access: read.
+    public struct VirtualScheduledReportMultiLeveledReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "analytics/virtual/scheduled-report/multi-leveled-report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// chart-path.
+        public var chartPath: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("chart-path") }
+        }
+
+        /// limit. Default: `10`.
+        public var limit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("limit") }
+        }
+
+        /// measures.
+        public var measures: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("measures") }
+        }
+
+        /// time-diff. Default: `0`.
+        public var timeDiff: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("time-diff") }
+        }
+
+        /// view-by.
+        public var viewBy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("view-by") }
         }
     }
 }

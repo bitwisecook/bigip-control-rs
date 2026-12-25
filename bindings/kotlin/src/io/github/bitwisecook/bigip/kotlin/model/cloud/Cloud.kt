@@ -16,7 +16,11 @@ import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.cloud.LtmPoolMembers
 import io.github.bitwisecook.bigip.model.cloud.LtmPools
+import io.github.bitwisecook.bigip.model.cloud.LtmPoolsStatsContext
+import io.github.bitwisecook.bigip.model.cloud.LtmPoolsStatsContextStat
 import io.github.bitwisecook.bigip.model.cloud.LtmVirtualServers
+import io.github.bitwisecook.bigip.model.cloud.LtmVirtualServersStatsContext
+import io.github.bitwisecook.bigip.model.cloud.LtmVirtualServersStatsContextStat
 import io.github.bitwisecook.bigip.model.cloud.ServicesIapp
 
 /** auth-partition. */
@@ -42,6 +46,30 @@ val LtmPools.objectId: Long?
 /** pool-member-references. */
 val LtmPools.poolMemberReferences: Links<LtmPoolMembers>
     get() = poolMemberReferences()
+
+/** stats-context. */
+val LtmPools.statsContext: LtmPoolsStatsContext?
+    get() = statsContext().orElse(null)
+
+/** stats. */
+val LtmPoolsStatsContext.stats: Map<String, LtmPoolsStatsContextStat>
+    get() = stats()
+
+/** description. */
+val LtmPoolsStatsContextStat.description: String?
+    get() = description().orElse(null)
+
+/** last-update-micros. */
+val LtmPoolsStatsContextStat.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** update-type. */
+val LtmPoolsStatsContextStat.updateType: String?
+    get() = updateType().orElse(null)
+
+/** value. */
+val LtmPoolsStatsContextStat.value: String?
+    get() = value().orElse(null)
 
 /** address. */
 val LtmVirtualServers.address: Address?
@@ -78,6 +106,30 @@ val LtmVirtualServers.poolReferenceLink: Link<LtmPools>?
 /** port. */
 val LtmVirtualServers.port: Long?
     get() = port().orNull()
+
+/** stats-context. */
+val LtmVirtualServers.statsContext: LtmVirtualServersStatsContext?
+    get() = statsContext().orElse(null)
+
+/** stats. */
+val LtmVirtualServersStatsContext.stats: Map<String, LtmVirtualServersStatsContextStat>
+    get() = stats()
+
+/** description. */
+val LtmVirtualServersStatsContextStat.description: String?
+    get() = description().orElse(null)
+
+/** last-update-micros. */
+val LtmVirtualServersStatsContextStat.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** update-type. */
+val LtmVirtualServersStatsContextStat.updateType: String?
+    get() = updateType().orElse(null)
+
+/** value. */
+val LtmVirtualServersStatsContextStat.value: String?
+    get() = value().orElse(null)
 
 /** items. */
 val ServicesIapp.items: List<String>?

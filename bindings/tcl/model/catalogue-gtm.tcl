@@ -19,6 +19,12 @@
         prober_fallback {prober-fallback words 1 {} {any-available inside-datacenter outside-datacenter pool none} 1 {}}
         prober_pool {prober-pool link 1 gtm/prober-pool {} 0 {}}
         prober_preference {prober-preference words 1 {} {inside-datacenter outside-datacenter pool} 1 {}}
+        metadata {metadata block-map 0 gtm/datacenter/metadata {} 0 {}}
+    }}
+    DatacenterMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     DistributedApp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -29,6 +35,14 @@
         persist_cidr_ipv6 {persist-cidr-ipv6 integer 1 {} {} 0 {}}
         persistence {persistence switch 1 {} {enabled disabled} 1 {}}
         ttl_persistence {ttl-persistence integer 1 {} {} 0 {}}
+        disabled_contexts {disabled-contexts block-map 0 gtm/distributed-app/disabled-contexts {} 0 {}}
+        wideips {wideips block-map 0 gtm/distributed-app/wideips {} 0 {}}
+    }}
+    DistributedAppDisabledContext {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+    }}
+    DistributedAppWideip {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
     }}
     GlobalSettingsGeneral {read {
         auto_discovery {auto-discovery switch 1 {} {yes no} 1 {}}
@@ -132,6 +146,13 @@
         weighting {weighting words 1 {} {price ratio} 1 {}}
         min {min integer 1 {} {} 0 {}}
         of {of texts 1 {} {} 0 {}}
+        router_addresses {router-addresses block-map 0 gtm/link/router-addresses {} 0 {}}
+    }}
+    LinkRouterAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        device_name {device-name text 1 {} {} 0 {}}
+        translation {translation switch 1 {} {enabled disabled} 1 {}}
     }}
     Listener {read {
         address {address address 1 {} {} 0 {}}
@@ -156,6 +177,8 @@
         profiles {profiles parts 1 gtm/listener/profiles {} 0 {}}
         rules {rules links 1 ltm/rule {} 0 {}}
         vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        source_address_translation {source-address-translation block 0 gtm/listener/source-address-translation {} 0 {}}
+        persist {persist block-map 0 gtm/listener/persist {} 0 {}}
     }}
     ListenerDohProxy {read {
         address {address address 1 {} {} 0 {}}
@@ -175,9 +198,14 @@
         translate_address {translate-address switch 1 {} {enabled disabled} 1 {}}
         translate_port {translate-port switch 1 {} {enabled disabled} 1 {}}
         vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        source_address_translation {source-address-translation block 0 gtm/listener-doh-proxy/source-address-translation {} 0 {}}
     }}
     ListenerDohProxyProfile {read {
         context {context words 1 {} {all clientside serverside} 1 {}}
+    }}
+    ListenerDohProxySourceAddressTranslation {read {
+        pool {pool link 1 ltm/snatpool {} 0 {}}
+        type {type words 1 {} {automap snat none} 1 {}}
     }}
     ListenerDohServer {read {
         address {address address 1 {} {} 0 {}}
@@ -197,12 +225,24 @@
         translate_address {translate-address switch 1 {} {enabled disabled} 1 {}}
         translate_port {translate-port switch 1 {} {enabled disabled} 1 {}}
         vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        source_address_translation {source-address-translation block 0 gtm/listener-doh-server/source-address-translation {} 0 {}}
     }}
     ListenerDohServerProfile {read {
         context {context words 1 {} {all clientside serverside} 1 {}}
     }}
+    ListenerDohServerSourceAddressTranslation {read {
+        pool {pool link 1 ltm/snatpool {} 0 {}}
+        type {type words 1 {} {automap snat none} 1 {}}
+    }}
+    ListenerPersist {read {
+        default {default switch 1 {} {yes no} 1 {}}
+    }}
     ListenerProfile {read {
         context {context words 1 {} {all clientside serverside} 1 {}}
+    }}
+    ListenerSourceAddressTranslation {read {
+        pool {pool link 1 ltm/snatpool {} 0 {}}
+        type {type words 1 {} {automap snat none} 1 {}}
     }}
     MonitorBigip {read {
         aggregate_dynamic_ratios {aggregate-dynamic-ratios words 1 {} {average-members average-nodes none sum-members sum-nodes} 1 {}}
@@ -790,6 +830,7 @@
         of {of texts 1 {} {} 0 {}}
         ratio {ratio switch 1 {} {enabled disabled} 1 {}}
         require {require integer 1 {} {} 0 {}}
+        metadata {metadata block-map 0 gtm/pool/a/metadata {} 0 {}}
     }}
     PoolAMember {read {
         member_order {member-order integer 1 {} {} 0 {}}
@@ -797,6 +838,11 @@
         enabled {enabled flag 1 {} {} 0 {}}
         description {description text 1 {} none 0 {}}
         monitor {monitor text 1 {} none 0 {}}
+    }}
+    PoolAMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     PoolAaaa {read {
         alternate_mode {alternate-mode words 1 {} {drop-packet fallback-ip global-availability none packet-rate ratio return-to-dns round-robin static-persistence topology virtual-server-capacity virtual-server-score} 1 {}}
@@ -836,6 +882,7 @@
         of {of texts 1 {} {} 0 {}}
         ratio {ratio switch 1 {} {enabled disabled} 1 {}}
         require {require integer 1 {} {} 0 {}}
+        metadata {metadata block-map 0 gtm/pool/aaaa/metadata {} 0 {}}
     }}
     PoolAaaaMember {read {
         member_order {member-order integer 1 {} {} 0 {}}
@@ -843,6 +890,11 @@
         enabled {enabled flag 1 {} {} 0 {}}
         description {description text 1 {} none 0 {}}
         monitor {monitor text 1 {} none 0 {}}
+    }}
+    PoolAaaaMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     PoolCname {read {
         alternate_mode {alternate-mode words 1 {} {drop-packet global-availability none packet-rate ratio return-to-dns round-robin static-persistence topology virtual-server-capacity virtual-server-score} 0 {}}
@@ -869,12 +921,18 @@
         verify_member_availability {verify-member-availability switch 1 {} {enabled disabled} 1 {}}
         members {members parts 1 gtm/pool/cname/members {} 0 {}}
         ratio {ratio switch 1 {} {enabled disabled} 1 {}}
+        metadata {metadata block-map 0 gtm/pool/cname/metadata {} 0 {}}
     }}
     PoolCnameMember {read {
         member_order {member-order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
         description {description text 1 {} none 0 {}}
+    }}
+    PoolCnameMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     PoolHttps {read {
         alternate_mode {alternate-mode words 1 {} {drop-packet fallback-ip global-availability none packet-rate ratio return-to-dns round-robin static-persistence topology virtual-server-capacity virtual-server-score} 1 {}}
@@ -898,12 +956,18 @@
         ttl {ttl integer 1 {} {} 0 {}}
         verify_member_availability {verify-member-availability switch 1 {} {enabled disabled} 1 {}}
         members {members parts 1 gtm/pool/https/members {} 0 {}}
+        metadata {metadata block-map 0 gtm/pool/https/metadata {} 0 {}}
     }}
     PoolHttpsMember {read {
         member_order {member-order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
         description {description text 1 {} none 0 {}}
+    }}
+    PoolHttpsMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     PoolMx {read {
         alternate_mode {alternate-mode words 1 {} {drop-packet global-availability none packet-rate ratio return-to-dns round-robin static-persistence topology virtual-server-capacity virtual-server-score} 0 {}}
@@ -931,12 +995,18 @@
         verify_member_availability {verify-member-availability switch 1 {} {enabled disabled} 1 {}}
         members {members parts 1 gtm/pool/mx/members {} 0 {}}
         ratio {ratio switch 1 {} {enabled disabled} 1 {}}
+        metadata {metadata block-map 0 gtm/pool/mx/metadata {} 0 {}}
     }}
     PoolMxMember {read {
         member_order {member-order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
         description {description text 1 {} none 0 {}}
+    }}
+    PoolMxMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     PoolNaptr {read {
         alternate_mode {alternate-mode words 1 {} {drop-packet global-availability none packet-rate ratio return-to-dns round-robin static-persistence topology virtual-server-capacity virtual-server-score} 0 {}}
@@ -964,12 +1034,18 @@
         verify_member_availability {verify-member-availability switch 1 {} {enabled disabled} 1 {}}
         members {members parts 1 gtm/pool/naptr/members {} 0 {}}
         ratio {ratio switch 1 {} {enabled disabled} 1 {}}
+        metadata {metadata block-map 0 gtm/pool/naptr/metadata {} 0 {}}
     }}
     PoolNaptrMember {read {
         member_order {member-order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
         description {description text 1 {} none 0 {}}
+    }}
+    PoolNaptrMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     PoolSrv {read {
         alternate_mode {alternate-mode words 1 {} {drop-packet global-availability none packet-rate ratio return-to-dns round-robin static-persistence topology virtual-server-capacity virtual-server-score} 0 {}}
@@ -997,12 +1073,18 @@
         verify_member_availability {verify-member-availability switch 1 {} {enabled disabled} 1 {}}
         members {members parts 1 gtm/pool/srv/members {} 0 {}}
         ratio {ratio switch 1 {} {enabled disabled} 1 {}}
+        metadata {metadata block-map 0 gtm/pool/srv/metadata {} 0 {}}
     }}
     PoolSrvMember {read {
         member_order {member-order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
         description {description text 1 {} none 0 {}}
+    }}
+    PoolSrvMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     PoolSvcb {read {
         alternate_mode {alternate-mode words 1 {} {drop-packet fallback-ip global-availability none packet-rate ratio return-to-dns round-robin static-persistence topology virtual-server-capacity virtual-server-score} 1 {}}
@@ -1026,12 +1108,18 @@
         ttl {ttl integer 1 {} {} 0 {}}
         verify_member_availability {verify-member-availability switch 1 {} {enabled disabled} 1 {}}
         members {members parts 1 gtm/pool/svcb/members {} 0 {}}
+        metadata {metadata block-map 0 gtm/pool/svcb/metadata {} 0 {}}
     }}
     PoolSvcbMember {read {
         member_order {member-order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
         description {description text 1 {} none 0 {}}
+    }}
+    PoolSvcbMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     ProberPool {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1061,6 +1149,10 @@
         pool {pool link 1 {gtm/pool/a gtm/pool/aaaa gtm/pool/cname gtm/pool/https gtm/pool/mx gtm/pool/naptr gtm/pool/srv gtm/pool/svcb} {} 0 {}}
         region_name {region-name link 1 gtm/region {} 0 {}}
         state {state text 1 {} {} 0 {}}
+        region_members {region-members block 0 gtm/region/region-members {} 0 {}}
+    }}
+    RegionRegionMembers {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
     }}
     Rule {manage {
         definition {code text 1 {} {} 0 {}}
@@ -1068,6 +1160,12 @@
         check {check text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         when {when text 1 {} {} 0 {}}
+        metadata {metadata block-map 0 gtm/rule/metadata {} 0 {}}
+    }}
+    RuleMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     Server {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1104,10 +1202,24 @@
         min {min integer 1 {} {} 0 {}}
         of {of texts 1 {} {} 0 {}}
         require {require integer 1 {} {} 0 {}}
+        addresses {addresses block 0 gtm/server/addresses {} 0 {}}
+        metadata {metadata block-map 0 gtm/server/metadata {} 0 {}}
+    }}
+    ServerAddresses {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        device_name {device-name text 1 {} {} 0 {}}
+        explicit_link_name {explicit-link-name text 1 {} {} 0 {}}
+        translation {translation text 1 {} {} 0 {}}
     }}
     ServerDevice {read {
         addresses {addresses text 1 {} {} 0 {}}
         description {description text 1 {} none 0 {}}
+    }}
+    ServerMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     ServerVirtualServer {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1126,10 +1238,14 @@
         monitor {monitor monitors 1 {gtm/monitor/bigip gtm/monitor/bigip-link gtm/monitor/external gtm/monitor/firepass gtm/monitor/ftp gtm/monitor/gateway-icmp gtm/monitor/gtp gtm/monitor/http gtm/monitor/https gtm/monitor/imap gtm/monitor/ldap gtm/monitor/mssql gtm/monitor/mysql gtm/monitor/nntp gtm/monitor/none gtm/monitor/oracle gtm/monitor/pop3 gtm/monitor/postgresql gtm/monitor/radius gtm/monitor/radius-accounting gtm/monitor/real-server gtm/monitor/scripted gtm/monitor/sip gtm/monitor/smtp gtm/monitor/snmp gtm/monitor/snmp-link gtm/monitor/soap gtm/monitor/tcp gtm/monitor/tcp-half-open gtm/monitor/udp gtm/monitor/wap gtm/monitor/wmi} {} 0 {}}
         translation_address {translation-address address 1 {} {} 0 {}}
         translation_port {translation-port integer 1 {} {} 0 {}}
+        depends_on {depends-on block-map 0 gtm/server/virtual-servers/depends-on {} 0 {}}
         from {from texts 1 {} {} 0 {}}
         min {min integer 1 {} {} 0 {}}
         of {of texts 1 {} {} 0 {}}
         require {require integer 1 {} {} 0 {}}
+    }}
+    ServerVirtualServerDependsOn {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
     }}
     Topology {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1161,11 +1277,24 @@
         rules {rules links 1 gtm/rule {} 0 {}}
         aliases {aliases text 1 {} {} 0 {}}
         topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet switch 1 {} {enabled disabled} 1 {}}
+        metadata {metadata block-map 0 gtm/wideip/a/metadata {} 0 {}}
+        pools_cname {pools-cname block-map 0 gtm/wideip/a/pools-cname {} 0 {}}
         pools {pools parts 1 gtm/wideip/a/pools {} 0 {}}
+    }}
+    WideipAMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     WideipAPool {read {
         order {order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
+    }}
+    WideipAPoolsCname {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        order {order integer 1 {} {} 0 {}}
+        ratio {ratio integer 1 {} {} 0 {}}
+        type {type text 1 {} {} 0 {}}
     }}
     WideipAaaa {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1189,11 +1318,24 @@
         rules {rules links 1 gtm/rule {} 0 {}}
         aliases {aliases text 1 {} {} 0 {}}
         topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet switch 1 {} {enabled disabled} 1 {}}
+        metadata {metadata block-map 0 gtm/wideip/aaaa/metadata {} 0 {}}
+        pools_cname {pools-cname block-map 0 gtm/wideip/aaaa/pools-cname {} 0 {}}
         pools {pools parts 1 gtm/wideip/aaaa/pools {} 0 {}}
+    }}
+    WideipAaaaMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     WideipAaaaPool {read {
         order {order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
+    }}
+    WideipAaaaPoolsCname {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        order {order integer 1 {} {} 0 {}}
+        ratio {ratio integer 1 {} {} 0 {}}
+        type {type text 1 {} {} 0 {}}
     }}
     WideipCname {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1217,7 +1359,13 @@
         rules {rules links 1 gtm/rule {} 0 {}}
         aliases {aliases text 1 {} {} 0 {}}
         topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet switch 1 {} {enabled disabled} 1 {}}
+        metadata {metadata block-map 0 gtm/wideip/cname/metadata {} 0 {}}
         pools {pools parts 1 gtm/wideip/cname/pools {} 0 {}}
+    }}
+    WideipCnameMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     WideipCnamePool {read {
         order {order integer 1 {} {} 0 {}}
@@ -1240,7 +1388,12 @@
         rules {rules links 1 gtm/rule {} 0 {}}
         topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet switch 1 {} {enabled disabled} 1 {}}
         ttl_persistence {ttl-persistence integer 1 {} {} 0 {}}
+        metadata {metadata block-map 0 gtm/wideip/https/metadata {} 0 {}}
         pools {pools parts 1 gtm/wideip/https/pools {} 0 {}}
+    }}
+    WideipHttpsMetadata {read {
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     WideipHttpsPool {read {
         order {order integer 1 {} {} 0 {}}
@@ -1268,11 +1421,24 @@
         rules {rules links 1 gtm/rule {} 0 {}}
         aliases {aliases text 1 {} {} 0 {}}
         topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet switch 1 {} {enabled disabled} 1 {}}
+        metadata {metadata block-map 0 gtm/wideip/mx/metadata {} 0 {}}
+        pools_cname {pools-cname block-map 0 gtm/wideip/mx/pools-cname {} 0 {}}
         pools {pools parts 1 gtm/wideip/mx/pools {} 0 {}}
+    }}
+    WideipMxMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     WideipMxPool {read {
         order {order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
+    }}
+    WideipMxPoolsCname {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        order {order integer 1 {} {} 0 {}}
+        ratio {ratio integer 1 {} {} 0 {}}
+        type {type text 1 {} {} 0 {}}
     }}
     WideipNaptr {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1296,11 +1462,24 @@
         rules {rules links 1 gtm/rule {} 0 {}}
         aliases {aliases text 1 {} {} 0 {}}
         topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet switch 1 {} {enabled disabled} 1 {}}
+        metadata {metadata block-map 0 gtm/wideip/naptr/metadata {} 0 {}}
+        pools_cname {pools-cname block-map 0 gtm/wideip/naptr/pools-cname {} 0 {}}
         pools {pools parts 1 gtm/wideip/naptr/pools {} 0 {}}
+    }}
+    WideipNaptrMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     WideipNaptrPool {read {
         order {order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
+    }}
+    WideipNaptrPoolsCname {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        order {order integer 1 {} {} 0 {}}
+        ratio {ratio integer 1 {} {} 0 {}}
+        type {type text 1 {} {} 0 {}}
     }}
     WideipSrv {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1324,11 +1503,24 @@
         rules {rules links 1 gtm/rule {} 0 {}}
         aliases {aliases text 1 {} {} 0 {}}
         topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet switch 1 {} {enabled disabled} 1 {}}
+        metadata {metadata block-map 0 gtm/wideip/srv/metadata {} 0 {}}
+        pools_cname {pools-cname block-map 0 gtm/wideip/srv/pools-cname {} 0 {}}
         pools {pools parts 1 gtm/wideip/srv/pools {} 0 {}}
+    }}
+    WideipSrvMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     WideipSrvPool {read {
         order {order integer 1 {} {} 0 {}}
         ratio {ratio integer 1 {} {} 0 {}}
+    }}
+    WideipSrvPoolsCname {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        order {order integer 1 {} {} 0 {}}
+        ratio {ratio integer 1 {} {} 0 {}}
+        type {type text 1 {} {} 0 {}}
     }}
     WideipSvcb {read {
         aliases {aliases text 1 {} {} 0 {}}
@@ -1347,7 +1539,12 @@
         rules {rules links 1 gtm/rule {} 0 {}}
         topology_prefer_edns0_client_subnet {topology-prefer-edns0-client-subnet switch 1 {} {enabled disabled} 1 {}}
         ttl_persistence {ttl-persistence integer 1 {} {} 0 {}}
+        metadata {metadata block-map 0 gtm/wideip/svcb/metadata {} 0 {}}
         pools {pools parts 1 gtm/wideip/svcb/pools {} 0 {}}
+    }}
+    WideipSvcbMetadata {read {
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     WideipSvcbPool {read {
         order {order integer 1 {} {} 0 {}}

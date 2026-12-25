@@ -56,6 +56,73 @@ func (o NetAddressList) Description() (string, error) { return text(o.node, "des
 // Fqdns returns fqdns. fqdns.
 func (o NetAddressList) Fqdns() ([]string, error) { return list(o.node, "fqdns", asWord[string]) }
 
+// AddressLists returns the parts address-lists. address-lists.
+func (o NetAddressList) AddressLists() (Parts[NetAddressListAddressList], error) {
+	return partsOf[NetAddressListAddressList](o.node, "address-lists")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetAddressList) Addresses() (Parts[NetAddressListAddress], error) {
+	return partsOf[NetAddressListAddress](o.node, "addresses")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetAddressList) Geo() (Parts[NetAddressListGeo], error) {
+	return partsOf[NetAddressListGeo](o.node, "geo")
+}
+
+// NetAddressListAddressList is an object of the kind net/address-list/address-lists.
+//
+// net/address-list/address-lists.
+//
+// Kind net/address-list/address-lists. Access: read.
+type NetAddressListAddressList struct{ node }
+
+// KindNetAddressListAddressList is the kind of [NetAddressListAddressList], for a load.
+const KindNetAddressListAddressList = "net/address-list/address-lists"
+
+// Kind returns net/address-list/address-lists.
+func (NetAddressListAddressList) Kind() string { return KindNetAddressListAddressList }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetAddressListAddressList) Ref() Ref[NetAddressListAddressList] {
+	return Ref[NetAddressListAddressList]{o.NativeKey()}
+}
+
+// NetAddressListAddress is an object of the kind net/address-list/addresses.
+//
+// net/address-list/addresses.
+//
+// Kind net/address-list/addresses. Access: read.
+type NetAddressListAddress struct{ node }
+
+// KindNetAddressListAddress is the kind of [NetAddressListAddress], for a load.
+const KindNetAddressListAddress = "net/address-list/addresses"
+
+// Kind returns net/address-list/addresses.
+func (NetAddressListAddress) Kind() string { return KindNetAddressListAddress }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetAddressListAddress) Ref() Ref[NetAddressListAddress] {
+	return Ref[NetAddressListAddress]{o.NativeKey()}
+}
+
+// NetAddressListGeo is an object of the kind net/address-list/geo.
+//
+// net/address-list/geo.
+//
+// Kind net/address-list/geo. Access: read.
+type NetAddressListGeo struct{ node }
+
+// KindNetAddressListGeo is the kind of [NetAddressListGeo], for a load.
+const KindNetAddressListGeo = "net/address-list/geo"
+
+// Kind returns net/address-list/geo.
+func (NetAddressListGeo) Kind() string { return KindNetAddressListGeo }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetAddressListGeo) Ref() Ref[NetAddressListGeo] { return Ref[NetAddressListGeo]{o.NativeKey()} }
+
 // NetARP is an object of the kind net/arp.
 //
 // net/arp.
@@ -169,6 +236,66 @@ func (o NetBwcPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitio
 // TrafficPriorityMap returns traffic-priority-map. traffic-priority-map.
 func (o NetBwcPolicy) TrafficPriorityMap() (string, error) {
 	return text(o.node, "traffic-priority-map")
+}
+
+// Categories returns the parts categories. categories.
+func (o NetBwcPolicy) Categories() (Parts[NetBwcPolicyCategory], error) {
+	return partsOf[NetBwcPolicyCategory](o.node, "categories")
+}
+
+// NetBwcPolicyCategory is an object of the kind net/bwc/policy/categories.
+//
+// net/bwc/policy/categories.
+//
+// Kind net/bwc/policy/categories. Access: read.
+type NetBwcPolicyCategory struct{ node }
+
+// KindNetBwcPolicyCategory is the kind of [NetBwcPolicyCategory], for a load.
+const KindNetBwcPolicyCategory = "net/bwc/policy/categories"
+
+// Kind returns net/bwc/policy/categories.
+func (NetBwcPolicyCategory) Kind() string { return KindNetBwcPolicyCategory }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetBwcPolicyCategory) Ref() Ref[NetBwcPolicyCategory] {
+	return Ref[NetBwcPolicyCategory]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetBwcPolicyCategory.AppService] with its state.
+func (o NetBwcPolicyCategory) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetBwcPolicyCategory) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetBwcPolicyCategory) Description() (string, error) { return text(o.node, "description") }
+
+// IPTos returns ip-tos. ip-tos. Default: 255.
+func (o NetBwcPolicyCategory) IPTos() (Number, error) { return number(o.node, "ip-tos") }
+
+// LinkQos returns link-qos. link-qos. Default: 255.
+func (o NetBwcPolicyCategory) LinkQos() (Number, error) { return number(o.node, "link-qos") }
+
+// MaxCatRate returns max-cat-rate. max-cat-rate.
+func (o NetBwcPolicyCategory) MaxCatRate() (int64, error) { return integer(o.node, "max-cat-rate") }
+
+// MaxCatRatePercentage returns max-cat-rate-percentage. max-cat-rate-percentage.
+func (o NetBwcPolicyCategory) MaxCatRatePercentage() (int64, error) {
+	return integer(o.node, "max-cat-rate-percentage")
+}
+
+// TrafficPriorityMapLink returns the link of [NetBwcPolicyCategory.TrafficPriorityMap] with its state.
+func (o NetBwcPolicyCategory) TrafficPriorityMapLink() Link[NetBwcPriorityGroup] {
+	return linkOf[NetBwcPriorityGroup](o.node, "traffic-priority-map")
+}
+
+// TrafficPriorityMap follows the link traffic-priority-map. traffic-priority-map.
+func (o NetBwcPolicyCategory) TrafficPriorityMap() (NetBwcPriorityGroup, error) {
+	return o.TrafficPriorityMapLink().Get()
 }
 
 // NetBwcPriorityGroup is an object of the kind net/bwc/priority-group.
@@ -312,6 +439,34 @@ func (o NetBwcTrafficGroup) Description() (string, error) { return text(o.node, 
 // Dynamic returns dynamic. dynamic.
 func (o NetBwcTrafficGroup) Dynamic() (string, error) { return text(o.node, "dynamic") }
 
+// PriorityClasses returns the parts priority-classes. priority-classes.
+func (o NetBwcTrafficGroup) PriorityClasses() (Parts[NetBwcTrafficGroupPriorityClass], error) {
+	return partsOf[NetBwcTrafficGroupPriorityClass](o.node, "priority-classes")
+}
+
+// NetBwcTrafficGroupPriorityClass is an object of the kind net/bwc/traffic-group/priority-classes.
+//
+// net/bwc/traffic-group/priority-classes.
+//
+// Kind net/bwc/traffic-group/priority-classes. Access: read.
+type NetBwcTrafficGroupPriorityClass struct{ node }
+
+// KindNetBwcTrafficGroupPriorityClass is the kind of [NetBwcTrafficGroupPriorityClass], for a load.
+const KindNetBwcTrafficGroupPriorityClass = "net/bwc/traffic-group/priority-classes"
+
+// Kind returns net/bwc/traffic-group/priority-classes.
+func (NetBwcTrafficGroupPriorityClass) Kind() string { return KindNetBwcTrafficGroupPriorityClass }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetBwcTrafficGroupPriorityClass) Ref() Ref[NetBwcTrafficGroupPriorityClass] {
+	return Ref[NetBwcTrafficGroupPriorityClass]{o.NativeKey()}
+}
+
+// WeightPercentage returns weight-percentage. weight-percentage.
+func (o NetBwcTrafficGroupPriorityClass) WeightPercentage() (int64, error) {
+	return integer(o.node, "weight-percentage")
+}
+
 // NetCloneStats is an object of the kind net/clone-stats.
 //
 // net/clone-stats.
@@ -367,6 +522,32 @@ func (o NetCmetrics) Ssthresh() (int64, error) { return integer(o.node, "ssthres
 
 // TMM returns tmm. tmm.
 func (o NetCmetrics) TMM() (int64, error) { return integer(o.node, "tmm") }
+
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o NetCmetrics) APIRawValues() (NetCmetricsAPIRawValues, error) {
+	return blockOf[NetCmetricsAPIRawValues](o.node, "api-raw-values")
+}
+
+// NetCmetricsAPIRawValues is an object of the kind net/cmetrics/api-raw-values.
+//
+// net/cmetrics/api-raw-values.
+//
+// Kind net/cmetrics/api-raw-values. Access: read.
+type NetCmetricsAPIRawValues struct{ node }
+
+// KindNetCmetricsAPIRawValues is the kind of [NetCmetricsAPIRawValues], for a load.
+const KindNetCmetricsAPIRawValues = "net/cmetrics/api-raw-values"
+
+// Kind returns net/cmetrics/api-raw-values.
+func (NetCmetricsAPIRawValues) Kind() string { return KindNetCmetricsAPIRawValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetCmetricsAPIRawValues) Ref() Ref[NetCmetricsAPIRawValues] {
+	return Ref[NetCmetricsAPIRawValues]{o.NativeKey()}
+}
+
+// APIAnonymous returns api-anonymous. api-anonymous.
+func (o NetCmetricsAPIRawValues) APIAnonymous() (string, error) { return text(o.node, "api-anonymous") }
 
 // NetCosGlobalSettingsPrecedence is a word of the method Precedence of [NetCosGlobalSettings]. A device of a later version
 // can give another word.
@@ -757,6 +938,54 @@ func (o NetDNSResolver) Prefetch() (string, error) { return text(o.node, "prefet
 // QnameMinimisation returns qname-minimisation. qname-minimisation. Default: no.
 func (o NetDNSResolver) QnameMinimisation() (NetDNSResolverQnameMinimisation, error) {
 	return word[NetDNSResolverQnameMinimisation](o.node, "qname-minimisation")
+}
+
+// ForwardZones returns the parts forward-zones. forward-zones.
+func (o NetDNSResolver) ForwardZones() (Parts[NetDNSResolverForwardZone], error) {
+	return partsOf[NetDNSResolverForwardZone](o.node, "forward-zones")
+}
+
+// NetDNSResolverForwardZone is an object of the kind net/dns-resolver/forward-zones.
+//
+// net/dns-resolver/forward-zones.
+//
+// Kind net/dns-resolver/forward-zones. Access: read.
+type NetDNSResolverForwardZone struct{ node }
+
+// KindNetDNSResolverForwardZone is the kind of [NetDNSResolverForwardZone], for a load.
+const KindNetDNSResolverForwardZone = "net/dns-resolver/forward-zones"
+
+// Kind returns net/dns-resolver/forward-zones.
+func (NetDNSResolverForwardZone) Kind() string { return KindNetDNSResolverForwardZone }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetDNSResolverForwardZone) Ref() Ref[NetDNSResolverForwardZone] {
+	return Ref[NetDNSResolverForwardZone]{o.NativeKey()}
+}
+
+// Nameservers returns the parts nameservers. nameservers.
+func (o NetDNSResolverForwardZone) Nameservers() (Parts[NetDNSResolverForwardZoneNameserver], error) {
+	return partsOf[NetDNSResolverForwardZoneNameserver](o.node, "nameservers")
+}
+
+// NetDNSResolverForwardZoneNameserver is an object of the kind net/dns-resolver/forward-zones/nameservers.
+//
+// net/dns-resolver/forward-zones/nameservers.
+//
+// Kind net/dns-resolver/forward-zones/nameservers. Access: read.
+type NetDNSResolverForwardZoneNameserver struct{ node }
+
+// KindNetDNSResolverForwardZoneNameserver is the kind of [NetDNSResolverForwardZoneNameserver], for a load.
+const KindNetDNSResolverForwardZoneNameserver = "net/dns-resolver/forward-zones/nameservers"
+
+// Kind returns net/dns-resolver/forward-zones/nameservers.
+func (NetDNSResolverForwardZoneNameserver) Kind() string {
+	return KindNetDNSResolverForwardZoneNameserver
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetDNSResolverForwardZoneNameserver) Ref() Ref[NetDNSResolverForwardZoneNameserver] {
+	return Ref[NetDNSResolverForwardZoneNameserver]{o.NativeKey()}
 }
 
 // NetDNSValidatingResolverAnswerDefaultZones is a word of the method AnswerDefaultZones of [NetDNSValidatingResolver]. A device of a later version
@@ -1184,6 +1413,54 @@ func (o NetFdbVLAN) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o NetFdbVLAN) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
+// Records returns the parts records. records.
+func (o NetFdbVLAN) Records() (Parts[NetFdbVLANRecord], error) {
+	return partsOf[NetFdbVLANRecord](o.node, "records")
+}
+
+// NetFdbVLANRecord is an object of the kind net/fdb/vlan/records.
+//
+// net/fdb/vlan/records.
+//
+// Kind net/fdb/vlan/records. Access: read.
+type NetFdbVLANRecord struct{ node }
+
+// KindNetFdbVLANRecord is the kind of [NetFdbVLANRecord], for a load.
+const KindNetFdbVLANRecord = "net/fdb/vlan/records"
+
+// Kind returns net/fdb/vlan/records.
+func (NetFdbVLANRecord) Kind() string { return KindNetFdbVLANRecord }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetFdbVLANRecord) Ref() Ref[NetFdbVLANRecord] { return Ref[NetFdbVLANRecord]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [NetFdbVLANRecord.AppService] with its state.
+func (o NetFdbVLANRecord) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetFdbVLANRecord) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetFdbVLANRecord) Description() (string, error) { return text(o.node, "description") }
+
+// InterfaceLink returns the link of [NetFdbVLANRecord.Interface] with its state.
+func (o NetFdbVLANRecord) InterfaceLink() Link[NetInterface] {
+	return linkOf[NetInterface](o.node, "interface")
+}
+
+// Interface follows the link interface. interface.
+func (o NetFdbVLANRecord) Interface() (NetInterface, error) { return o.InterfaceLink().Get() }
+
+// TrunkLink returns the link of [NetFdbVLANRecord.Trunk] with its state.
+func (o NetFdbVLANRecord) TrunkLink() Link[NetTrunk] { return linkOf[NetTrunk](o.node, "trunk") }
+
+// Trunk follows the link trunk. trunk.
+func (o NetFdbVLANRecord) Trunk() (NetTrunk, error) { return o.TrunkLink().Get() }
+
 // NetIkeEvtStat is an object of the kind net/ike-evt-stat.
 //
 // net/ike-evt-stat.
@@ -1560,6 +1837,11 @@ func (o NetInterface) LinkTrapsEnabled() (bool, error) { return flag(o.node, "li
 // SpanMode returns span-mode. span-mode.
 func (o NetInterface) SpanMode() (bool, error) { return flag(o.node, "span-mode") }
 
+// Sflow returns sflow. sflow.
+func (o NetInterface) Sflow() (NetInterfaceSflow, error) {
+	return blockOf[NetInterfaceSflow](o.node, "sflow")
+}
+
 // NetInterfaceCos is an object of the kind net/interface-cos.
 //
 // net/interface-cos.
@@ -1591,6 +1873,30 @@ func (NetInterfaceDdm) Kind() string { return KindNetInterfaceDdm }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetInterfaceDdm) Ref() Ref[NetInterfaceDdm] { return Ref[NetInterfaceDdm]{o.NativeKey()} }
+
+// NetInterfaceSflow is an object of the kind net/interface/sflow.
+//
+// net/interface/sflow.
+//
+// Kind net/interface/sflow. Access: read.
+type NetInterfaceSflow struct{ node }
+
+// KindNetInterfaceSflow is the kind of [NetInterfaceSflow], for a load.
+const KindNetInterfaceSflow = "net/interface/sflow"
+
+// Kind returns net/interface/sflow.
+func (NetInterfaceSflow) Kind() string { return KindNetInterfaceSflow }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetInterfaceSflow) Ref() Ref[NetInterfaceSflow] { return Ref[NetInterfaceSflow]{o.NativeKey()} }
+
+// PollInterval returns poll-interval. poll-interval. Default: 0.
+func (o NetInterfaceSflow) PollInterval() (int64, error) { return integer(o.node, "poll-interval") }
+
+// PollIntervalGlobal returns poll-interval-global. poll-interval-global. Default: yes.
+func (o NetInterfaceSflow) PollIntervalGlobal() (bool, error) {
+	return flag(o.node, "poll-interval-global")
+}
 
 // NetIpsecStat is an object of the kind net/ipsec-stat.
 //
@@ -2351,6 +2657,34 @@ func (o NetIpsecIkeSa) TrafficSelector() (NetIpsecTrafficSelector, error) {
 	return o.TrafficSelectorLink().Get()
 }
 
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o NetIpsecIkeSa) APIRawValues() (NetIpsecIkeSaAPIRawValues, error) {
+	return blockOf[NetIpsecIkeSaAPIRawValues](o.node, "api-raw-values")
+}
+
+// NetIpsecIkeSaAPIRawValues is an object of the kind net/ipsec/ike-sa/api-raw-values.
+//
+// net/ipsec/ike-sa/api-raw-values.
+//
+// Kind net/ipsec/ike-sa/api-raw-values. Access: read.
+type NetIpsecIkeSaAPIRawValues struct{ node }
+
+// KindNetIpsecIkeSaAPIRawValues is the kind of [NetIpsecIkeSaAPIRawValues], for a load.
+const KindNetIpsecIkeSaAPIRawValues = "net/ipsec/ike-sa/api-raw-values"
+
+// Kind returns net/ipsec/ike-sa/api-raw-values.
+func (NetIpsecIkeSaAPIRawValues) Kind() string { return KindNetIpsecIkeSaAPIRawValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetIpsecIkeSaAPIRawValues) Ref() Ref[NetIpsecIkeSaAPIRawValues] {
+	return Ref[NetIpsecIkeSaAPIRawValues]{o.NativeKey()}
+}
+
+// APIAnonymous returns api-anonymous. api-anonymous.
+func (o NetIpsecIkeSaAPIRawValues) APIAnonymous() (string, error) {
+	return text(o.node, "api-anonymous")
+}
+
 // NetIpsecIpsecPolicyIkePhase2AuthAlgorithm is a word of the method IkePhase2AuthAlgorithm of [NetIpsecIpsecPolicy]. A device of a later version
 // can give another word.
 type NetIpsecIpsecPolicyIkePhase2AuthAlgorithm string
@@ -2655,6 +2989,34 @@ func (o NetIpsecIpsecSa) TrafficSelectorLink() Link[NetIpsecTrafficSelector] {
 // TrafficSelector follows the link traffic-selector. traffic-selector.
 func (o NetIpsecIpsecSa) TrafficSelector() (NetIpsecTrafficSelector, error) {
 	return o.TrafficSelectorLink().Get()
+}
+
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o NetIpsecIpsecSa) APIRawValues() (NetIpsecIpsecSaAPIRawValues, error) {
+	return blockOf[NetIpsecIpsecSaAPIRawValues](o.node, "api-raw-values")
+}
+
+// NetIpsecIpsecSaAPIRawValues is an object of the kind net/ipsec/ipsec-sa/api-raw-values.
+//
+// net/ipsec/ipsec-sa/api-raw-values.
+//
+// Kind net/ipsec/ipsec-sa/api-raw-values. Access: read.
+type NetIpsecIpsecSaAPIRawValues struct{ node }
+
+// KindNetIpsecIpsecSaAPIRawValues is the kind of [NetIpsecIpsecSaAPIRawValues], for a load.
+const KindNetIpsecIpsecSaAPIRawValues = "net/ipsec/ipsec-sa/api-raw-values"
+
+// Kind returns net/ipsec/ipsec-sa/api-raw-values.
+func (NetIpsecIpsecSaAPIRawValues) Kind() string { return KindNetIpsecIpsecSaAPIRawValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetIpsecIpsecSaAPIRawValues) Ref() Ref[NetIpsecIpsecSaAPIRawValues] {
+	return Ref[NetIpsecIpsecSaAPIRawValues]{o.NativeKey()}
+}
+
+// APIAnonymous returns api-anonymous. api-anonymous.
+func (o NetIpsecIpsecSaAPIRawValues) APIAnonymous() (string, error) {
+	return text(o.node, "api-anonymous")
 }
 
 // NetIpsecManualSecurityAssociationEncryptAlgorithm is a word of the method EncryptAlgorithm of [NetIpsecManualSecurityAssociation]. A device of a later version
@@ -3350,6 +3712,50 @@ func (o NetPortList) AppService() (SysApplicationService, error) { return o.AppS
 
 // Description returns description. description.
 func (o NetPortList) Description() (string, error) { return text(o.node, "description") }
+
+// PortLists returns the parts port-lists. port-lists.
+func (o NetPortList) PortLists() (Parts[NetPortListPortList], error) {
+	return partsOf[NetPortListPortList](o.node, "port-lists")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetPortList) Ports() (Parts[NetPortListPort], error) {
+	return partsOf[NetPortListPort](o.node, "ports")
+}
+
+// NetPortListPortList is an object of the kind net/port-list/port-lists.
+//
+// net/port-list/port-lists.
+//
+// Kind net/port-list/port-lists. Access: read.
+type NetPortListPortList struct{ node }
+
+// KindNetPortListPortList is the kind of [NetPortListPortList], for a load.
+const KindNetPortListPortList = "net/port-list/port-lists"
+
+// Kind returns net/port-list/port-lists.
+func (NetPortListPortList) Kind() string { return KindNetPortListPortList }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetPortListPortList) Ref() Ref[NetPortListPortList] {
+	return Ref[NetPortListPortList]{o.NativeKey()}
+}
+
+// NetPortListPort is an object of the kind net/port-list/ports.
+//
+// net/port-list/ports.
+//
+// Kind net/port-list/ports. Access: read.
+type NetPortListPort struct{ node }
+
+// KindNetPortListPort is the kind of [NetPortListPort], for a load.
+const KindNetPortListPort = "net/port-list/ports"
+
+// Kind returns net/port-list/ports.
+func (NetPortListPort) Kind() string { return KindNetPortListPort }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetPortListPort) Ref() Ref[NetPortListPort] { return Ref[NetPortListPort]{o.NativeKey()} }
 
 // NetPortMirror is an object of the kind net/port-mirror.
 //
@@ -4112,6 +4518,572 @@ func (o NetRouteDomainFwActive) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
+// Destination returns destination. destination.
+func (o NetRouteDomainFwActive) Destination() (NetRouteDomainFwActiveDestination, error) {
+	return blockOf[NetRouteDomainFwActiveDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o NetRouteDomainFwActive) Source() (NetRouteDomainFwActiveSource, error) {
+	return blockOf[NetRouteDomainFwActiveSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o NetRouteDomainFwActive) ICMP() (Parts[NetRouteDomainFwActiveICMP], error) {
+	return partsOf[NetRouteDomainFwActiveICMP](o.node, "icmp")
+}
+
+// NetRouteDomainFwActiveDestination is an object of the kind net/route-domain/fw-active/destination.
+//
+// net/route-domain/fw-active/destination.
+//
+// Kind net/route-domain/fw-active/destination. Access: read.
+type NetRouteDomainFwActiveDestination struct{ node }
+
+// KindNetRouteDomainFwActiveDestination is the kind of [NetRouteDomainFwActiveDestination], for a load.
+const KindNetRouteDomainFwActiveDestination = "net/route-domain/fw-active/destination"
+
+// Kind returns net/route-domain/fw-active/destination.
+func (NetRouteDomainFwActiveDestination) Kind() string { return KindNetRouteDomainFwActiveDestination }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveDestination) Ref() Ref[NetRouteDomainFwActiveDestination] {
+	return Ref[NetRouteDomainFwActiveDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetRouteDomainFwActiveDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetRouteDomainFwActiveDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetRouteDomainFwActiveDestination) Addresses() (Parts[NetRouteDomainFwActiveDestinationAddress], error) {
+	return partsOf[NetRouteDomainFwActiveDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetRouteDomainFwActiveDestination) Fqdns() (Parts[NetRouteDomainFwActiveDestinationFqdns], error) {
+	return partsOf[NetRouteDomainFwActiveDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetRouteDomainFwActiveDestination) Geo() (Parts[NetRouteDomainFwActiveDestinationGeo], error) {
+	return partsOf[NetRouteDomainFwActiveDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetRouteDomainFwActiveDestination) Ports() (Parts[NetRouteDomainFwActiveDestinationPort], error) {
+	return partsOf[NetRouteDomainFwActiveDestinationPort](o.node, "ports")
+}
+
+// NetRouteDomainFwActiveDestinationAddress is an object of the kind net/route-domain/fw-active/destination/addresses.
+//
+// net/route-domain/fw-active/destination/addresses.
+//
+// Kind net/route-domain/fw-active/destination/addresses. Access: read.
+type NetRouteDomainFwActiveDestinationAddress struct{ node }
+
+// KindNetRouteDomainFwActiveDestinationAddress is the kind of [NetRouteDomainFwActiveDestinationAddress], for a load.
+const KindNetRouteDomainFwActiveDestinationAddress = "net/route-domain/fw-active/destination/addresses"
+
+// Kind returns net/route-domain/fw-active/destination/addresses.
+func (NetRouteDomainFwActiveDestinationAddress) Kind() string {
+	return KindNetRouteDomainFwActiveDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveDestinationAddress) Ref() Ref[NetRouteDomainFwActiveDestinationAddress] {
+	return Ref[NetRouteDomainFwActiveDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwActiveDestinationAddress.AppService] with its state.
+func (o NetRouteDomainFwActiveDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwActiveDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveDestinationFqdns is an object of the kind net/route-domain/fw-active/destination/fqdns.
+//
+// net/route-domain/fw-active/destination/fqdns.
+//
+// Kind net/route-domain/fw-active/destination/fqdns. Access: read.
+type NetRouteDomainFwActiveDestinationFqdns struct{ node }
+
+// KindNetRouteDomainFwActiveDestinationFqdns is the kind of [NetRouteDomainFwActiveDestinationFqdns], for a load.
+const KindNetRouteDomainFwActiveDestinationFqdns = "net/route-domain/fw-active/destination/fqdns"
+
+// Kind returns net/route-domain/fw-active/destination/fqdns.
+func (NetRouteDomainFwActiveDestinationFqdns) Kind() string {
+	return KindNetRouteDomainFwActiveDestinationFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveDestinationFqdns) Ref() Ref[NetRouteDomainFwActiveDestinationFqdns] {
+	return Ref[NetRouteDomainFwActiveDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwActiveDestinationFqdns.AppService] with its state.
+func (o NetRouteDomainFwActiveDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwActiveDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveDestinationGeo is an object of the kind net/route-domain/fw-active/destination/geo.
+//
+// net/route-domain/fw-active/destination/geo.
+//
+// Kind net/route-domain/fw-active/destination/geo. Access: read.
+type NetRouteDomainFwActiveDestinationGeo struct{ node }
+
+// KindNetRouteDomainFwActiveDestinationGeo is the kind of [NetRouteDomainFwActiveDestinationGeo], for a load.
+const KindNetRouteDomainFwActiveDestinationGeo = "net/route-domain/fw-active/destination/geo"
+
+// Kind returns net/route-domain/fw-active/destination/geo.
+func (NetRouteDomainFwActiveDestinationGeo) Kind() string {
+	return KindNetRouteDomainFwActiveDestinationGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveDestinationGeo) Ref() Ref[NetRouteDomainFwActiveDestinationGeo] {
+	return Ref[NetRouteDomainFwActiveDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwActiveDestinationGeo.AppService] with its state.
+func (o NetRouteDomainFwActiveDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwActiveDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveDestinationPort is an object of the kind net/route-domain/fw-active/destination/ports.
+//
+// net/route-domain/fw-active/destination/ports.
+//
+// Kind net/route-domain/fw-active/destination/ports. Access: read.
+type NetRouteDomainFwActiveDestinationPort struct{ node }
+
+// KindNetRouteDomainFwActiveDestinationPort is the kind of [NetRouteDomainFwActiveDestinationPort], for a load.
+const KindNetRouteDomainFwActiveDestinationPort = "net/route-domain/fw-active/destination/ports"
+
+// Kind returns net/route-domain/fw-active/destination/ports.
+func (NetRouteDomainFwActiveDestinationPort) Kind() string {
+	return KindNetRouteDomainFwActiveDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveDestinationPort) Ref() Ref[NetRouteDomainFwActiveDestinationPort] {
+	return Ref[NetRouteDomainFwActiveDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwActiveDestinationPort.AppService] with its state.
+func (o NetRouteDomainFwActiveDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwActiveDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveICMP is an object of the kind net/route-domain/fw-active/icmp.
+//
+// net/route-domain/fw-active/icmp.
+//
+// Kind net/route-domain/fw-active/icmp. Access: read.
+type NetRouteDomainFwActiveICMP struct{ node }
+
+// KindNetRouteDomainFwActiveICMP is the kind of [NetRouteDomainFwActiveICMP], for a load.
+const KindNetRouteDomainFwActiveICMP = "net/route-domain/fw-active/icmp"
+
+// Kind returns net/route-domain/fw-active/icmp.
+func (NetRouteDomainFwActiveICMP) Kind() string { return KindNetRouteDomainFwActiveICMP }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveICMP) Ref() Ref[NetRouteDomainFwActiveICMP] {
+	return Ref[NetRouteDomainFwActiveICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwActiveICMP.AppService] with its state.
+func (o NetRouteDomainFwActiveICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwActiveICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveICMP) Description() (string, error) { return text(o.node, "description") }
+
+// NetRouteDomainFwActiveSource is an object of the kind net/route-domain/fw-active/source.
+//
+// net/route-domain/fw-active/source.
+//
+// Kind net/route-domain/fw-active/source. Access: read.
+type NetRouteDomainFwActiveSource struct{ node }
+
+// KindNetRouteDomainFwActiveSource is the kind of [NetRouteDomainFwActiveSource], for a load.
+const KindNetRouteDomainFwActiveSource = "net/route-domain/fw-active/source"
+
+// Kind returns net/route-domain/fw-active/source.
+func (NetRouteDomainFwActiveSource) Kind() string { return KindNetRouteDomainFwActiveSource }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveSource) Ref() Ref[NetRouteDomainFwActiveSource] {
+	return Ref[NetRouteDomainFwActiveSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetRouteDomainFwActiveSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetRouteDomainFwActiveSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o NetRouteDomainFwActiveSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetRouteDomainFwActiveSource) Addresses() (Parts[NetRouteDomainFwActiveSourceAddress], error) {
+	return partsOf[NetRouteDomainFwActiveSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetRouteDomainFwActiveSource) Fqdns() (Parts[NetRouteDomainFwActiveSourceFqdns], error) {
+	return partsOf[NetRouteDomainFwActiveSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetRouteDomainFwActiveSource) Geo() (Parts[NetRouteDomainFwActiveSourceGeo], error) {
+	return partsOf[NetRouteDomainFwActiveSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetRouteDomainFwActiveSource) Ports() (Parts[NetRouteDomainFwActiveSourcePort], error) {
+	return partsOf[NetRouteDomainFwActiveSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o NetRouteDomainFwActiveSource) Identity() (NetRouteDomainFwActiveSourceIdentity, error) {
+	return blockOf[NetRouteDomainFwActiveSourceIdentity](o.node, "identity")
+}
+
+// NetRouteDomainFwActiveSourceAddress is an object of the kind net/route-domain/fw-active/source/addresses.
+//
+// net/route-domain/fw-active/source/addresses.
+//
+// Kind net/route-domain/fw-active/source/addresses. Access: read.
+type NetRouteDomainFwActiveSourceAddress struct{ node }
+
+// KindNetRouteDomainFwActiveSourceAddress is the kind of [NetRouteDomainFwActiveSourceAddress], for a load.
+const KindNetRouteDomainFwActiveSourceAddress = "net/route-domain/fw-active/source/addresses"
+
+// Kind returns net/route-domain/fw-active/source/addresses.
+func (NetRouteDomainFwActiveSourceAddress) Kind() string {
+	return KindNetRouteDomainFwActiveSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveSourceAddress) Ref() Ref[NetRouteDomainFwActiveSourceAddress] {
+	return Ref[NetRouteDomainFwActiveSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwActiveSourceAddress.AppService] with its state.
+func (o NetRouteDomainFwActiveSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwActiveSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveSourceFqdns is an object of the kind net/route-domain/fw-active/source/fqdns.
+//
+// net/route-domain/fw-active/source/fqdns.
+//
+// Kind net/route-domain/fw-active/source/fqdns. Access: read.
+type NetRouteDomainFwActiveSourceFqdns struct{ node }
+
+// KindNetRouteDomainFwActiveSourceFqdns is the kind of [NetRouteDomainFwActiveSourceFqdns], for a load.
+const KindNetRouteDomainFwActiveSourceFqdns = "net/route-domain/fw-active/source/fqdns"
+
+// Kind returns net/route-domain/fw-active/source/fqdns.
+func (NetRouteDomainFwActiveSourceFqdns) Kind() string { return KindNetRouteDomainFwActiveSourceFqdns }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveSourceFqdns) Ref() Ref[NetRouteDomainFwActiveSourceFqdns] {
+	return Ref[NetRouteDomainFwActiveSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwActiveSourceFqdns.AppService] with its state.
+func (o NetRouteDomainFwActiveSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwActiveSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveSourceFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveSourceGeo is an object of the kind net/route-domain/fw-active/source/geo.
+//
+// net/route-domain/fw-active/source/geo.
+//
+// Kind net/route-domain/fw-active/source/geo. Access: read.
+type NetRouteDomainFwActiveSourceGeo struct{ node }
+
+// KindNetRouteDomainFwActiveSourceGeo is the kind of [NetRouteDomainFwActiveSourceGeo], for a load.
+const KindNetRouteDomainFwActiveSourceGeo = "net/route-domain/fw-active/source/geo"
+
+// Kind returns net/route-domain/fw-active/source/geo.
+func (NetRouteDomainFwActiveSourceGeo) Kind() string { return KindNetRouteDomainFwActiveSourceGeo }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveSourceGeo) Ref() Ref[NetRouteDomainFwActiveSourceGeo] {
+	return Ref[NetRouteDomainFwActiveSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwActiveSourceGeo.AppService] with its state.
+func (o NetRouteDomainFwActiveSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwActiveSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveSourceGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveSourceIdentity is an object of the kind net/route-domain/fw-active/source/identity.
+//
+// net/route-domain/fw-active/source/identity.
+//
+// Kind net/route-domain/fw-active/source/identity. Access: read.
+type NetRouteDomainFwActiveSourceIdentity struct{ node }
+
+// KindNetRouteDomainFwActiveSourceIdentity is the kind of [NetRouteDomainFwActiveSourceIdentity], for a load.
+const KindNetRouteDomainFwActiveSourceIdentity = "net/route-domain/fw-active/source/identity"
+
+// Kind returns net/route-domain/fw-active/source/identity.
+func (NetRouteDomainFwActiveSourceIdentity) Kind() string {
+	return KindNetRouteDomainFwActiveSourceIdentity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveSourceIdentity) Ref() Ref[NetRouteDomainFwActiveSourceIdentity] {
+	return Ref[NetRouteDomainFwActiveSourceIdentity]{o.NativeKey()}
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o NetRouteDomainFwActiveSourceIdentity) SubscriberGroups() (Parts[NetRouteDomainFwActiveSourceIdentitySubscriberGroup], error) {
+	return partsOf[NetRouteDomainFwActiveSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o NetRouteDomainFwActiveSourceIdentity) Subscribers() (Parts[NetRouteDomainFwActiveSourceIdentitySubscriber], error) {
+	return partsOf[NetRouteDomainFwActiveSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o NetRouteDomainFwActiveSourceIdentity) UserGroups() (Parts[NetRouteDomainFwActiveSourceIdentityUserGroup], error) {
+	return partsOf[NetRouteDomainFwActiveSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o NetRouteDomainFwActiveSourceIdentity) Users() (Parts[NetRouteDomainFwActiveSourceIdentityUser], error) {
+	return partsOf[NetRouteDomainFwActiveSourceIdentityUser](o.node, "users")
+}
+
+// NetRouteDomainFwActiveSourceIdentitySubscriberGroup is an object of the kind net/route-domain/fw-active/source/identity/subscriber-groups.
+//
+// net/route-domain/fw-active/source/identity/subscriber-groups.
+//
+// Kind net/route-domain/fw-active/source/identity/subscriber-groups. Access: read.
+type NetRouteDomainFwActiveSourceIdentitySubscriberGroup struct{ node }
+
+// KindNetRouteDomainFwActiveSourceIdentitySubscriberGroup is the kind of [NetRouteDomainFwActiveSourceIdentitySubscriberGroup], for a load.
+const KindNetRouteDomainFwActiveSourceIdentitySubscriberGroup = "net/route-domain/fw-active/source/identity/subscriber-groups"
+
+// Kind returns net/route-domain/fw-active/source/identity/subscriber-groups.
+func (NetRouteDomainFwActiveSourceIdentitySubscriberGroup) Kind() string {
+	return KindNetRouteDomainFwActiveSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveSourceIdentitySubscriberGroup) Ref() Ref[NetRouteDomainFwActiveSourceIdentitySubscriberGroup] {
+	return Ref[NetRouteDomainFwActiveSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveSourceIdentitySubscriber is an object of the kind net/route-domain/fw-active/source/identity/subscribers.
+//
+// net/route-domain/fw-active/source/identity/subscribers.
+//
+// Kind net/route-domain/fw-active/source/identity/subscribers. Access: read.
+type NetRouteDomainFwActiveSourceIdentitySubscriber struct{ node }
+
+// KindNetRouteDomainFwActiveSourceIdentitySubscriber is the kind of [NetRouteDomainFwActiveSourceIdentitySubscriber], for a load.
+const KindNetRouteDomainFwActiveSourceIdentitySubscriber = "net/route-domain/fw-active/source/identity/subscribers"
+
+// Kind returns net/route-domain/fw-active/source/identity/subscribers.
+func (NetRouteDomainFwActiveSourceIdentitySubscriber) Kind() string {
+	return KindNetRouteDomainFwActiveSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveSourceIdentitySubscriber) Ref() Ref[NetRouteDomainFwActiveSourceIdentitySubscriber] {
+	return Ref[NetRouteDomainFwActiveSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveSourceIdentityUserGroup is an object of the kind net/route-domain/fw-active/source/identity/user-groups.
+//
+// net/route-domain/fw-active/source/identity/user-groups.
+//
+// Kind net/route-domain/fw-active/source/identity/user-groups. Access: read.
+type NetRouteDomainFwActiveSourceIdentityUserGroup struct{ node }
+
+// KindNetRouteDomainFwActiveSourceIdentityUserGroup is the kind of [NetRouteDomainFwActiveSourceIdentityUserGroup], for a load.
+const KindNetRouteDomainFwActiveSourceIdentityUserGroup = "net/route-domain/fw-active/source/identity/user-groups"
+
+// Kind returns net/route-domain/fw-active/source/identity/user-groups.
+func (NetRouteDomainFwActiveSourceIdentityUserGroup) Kind() string {
+	return KindNetRouteDomainFwActiveSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveSourceIdentityUserGroup) Ref() Ref[NetRouteDomainFwActiveSourceIdentityUserGroup] {
+	return Ref[NetRouteDomainFwActiveSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveSourceIdentityUser is an object of the kind net/route-domain/fw-active/source/identity/users.
+//
+// net/route-domain/fw-active/source/identity/users.
+//
+// Kind net/route-domain/fw-active/source/identity/users. Access: read.
+type NetRouteDomainFwActiveSourceIdentityUser struct{ node }
+
+// KindNetRouteDomainFwActiveSourceIdentityUser is the kind of [NetRouteDomainFwActiveSourceIdentityUser], for a load.
+const KindNetRouteDomainFwActiveSourceIdentityUser = "net/route-domain/fw-active/source/identity/users"
+
+// Kind returns net/route-domain/fw-active/source/identity/users.
+func (NetRouteDomainFwActiveSourceIdentityUser) Kind() string {
+	return KindNetRouteDomainFwActiveSourceIdentityUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveSourceIdentityUser) Ref() Ref[NetRouteDomainFwActiveSourceIdentityUser] {
+	return Ref[NetRouteDomainFwActiveSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwActiveSourcePort is an object of the kind net/route-domain/fw-active/source/ports.
+//
+// net/route-domain/fw-active/source/ports.
+//
+// Kind net/route-domain/fw-active/source/ports. Access: read.
+type NetRouteDomainFwActiveSourcePort struct{ node }
+
+// KindNetRouteDomainFwActiveSourcePort is the kind of [NetRouteDomainFwActiveSourcePort], for a load.
+const KindNetRouteDomainFwActiveSourcePort = "net/route-domain/fw-active/source/ports"
+
+// Kind returns net/route-domain/fw-active/source/ports.
+func (NetRouteDomainFwActiveSourcePort) Kind() string { return KindNetRouteDomainFwActiveSourcePort }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwActiveSourcePort) Ref() Ref[NetRouteDomainFwActiveSourcePort] {
+	return Ref[NetRouteDomainFwActiveSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwActiveSourcePort.AppService] with its state.
+func (o NetRouteDomainFwActiveSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwActiveSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwActiveSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
 // NetRouteDomainFwEnforcedPolicyRule is an object of the kind net/route-domain/fw-enforced-policy-rules.
 //
 // net/route-domain/fw-enforced-policy-rules.
@@ -4199,6 +5171,586 @@ func (o NetRouteDomainFwEnforcedPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
+// Destination returns destination. destination.
+func (o NetRouteDomainFwEnforcedPolicyRule) Destination() (NetRouteDomainFwEnforcedPolicyRuleDestination, error) {
+	return blockOf[NetRouteDomainFwEnforcedPolicyRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o NetRouteDomainFwEnforcedPolicyRule) Source() (NetRouteDomainFwEnforcedPolicyRuleSource, error) {
+	return blockOf[NetRouteDomainFwEnforcedPolicyRuleSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o NetRouteDomainFwEnforcedPolicyRule) ICMP() (Parts[NetRouteDomainFwEnforcedPolicyRuleICMP], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleICMP](o.node, "icmp")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleDestination is an object of the kind net/route-domain/fw-enforced-policy-rules/destination.
+//
+// net/route-domain/fw-enforced-policy-rules/destination.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/destination. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleDestination struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleDestination is the kind of [NetRouteDomainFwEnforcedPolicyRuleDestination], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleDestination = "net/route-domain/fw-enforced-policy-rules/destination"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/destination.
+func (NetRouteDomainFwEnforcedPolicyRuleDestination) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestination) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleDestination] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestination) Addresses() (Parts[NetRouteDomainFwEnforcedPolicyRuleDestinationAddress], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestination) Fqdns() (Parts[NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestination) Geo() (Parts[NetRouteDomainFwEnforcedPolicyRuleDestinationGeo], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestination) Ports() (Parts[NetRouteDomainFwEnforcedPolicyRuleDestinationPort], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleDestinationPort](o.node, "ports")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleDestinationAddress is an object of the kind net/route-domain/fw-enforced-policy-rules/destination/addresses.
+//
+// net/route-domain/fw-enforced-policy-rules/destination/addresses.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/destination/addresses. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleDestinationAddress struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleDestinationAddress is the kind of [NetRouteDomainFwEnforcedPolicyRuleDestinationAddress], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleDestinationAddress = "net/route-domain/fw-enforced-policy-rules/destination/addresses"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/destination/addresses.
+func (NetRouteDomainFwEnforcedPolicyRuleDestinationAddress) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationAddress) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleDestinationAddress] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwEnforcedPolicyRuleDestinationAddress.AppService] with its state.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns is an object of the kind net/route-domain/fw-enforced-policy-rules/destination/fqdns.
+//
+// net/route-domain/fw-enforced-policy-rules/destination/fqdns.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/destination/fqdns. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleDestinationFqdns is the kind of [NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleDestinationFqdns = "net/route-domain/fw-enforced-policy-rules/destination/fqdns"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/destination/fqdns.
+func (NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleDestinationFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns.AppService] with its state.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleDestinationGeo is an object of the kind net/route-domain/fw-enforced-policy-rules/destination/geo.
+//
+// net/route-domain/fw-enforced-policy-rules/destination/geo.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/destination/geo. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleDestinationGeo struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleDestinationGeo is the kind of [NetRouteDomainFwEnforcedPolicyRuleDestinationGeo], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleDestinationGeo = "net/route-domain/fw-enforced-policy-rules/destination/geo"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/destination/geo.
+func (NetRouteDomainFwEnforcedPolicyRuleDestinationGeo) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleDestinationGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationGeo) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleDestinationGeo] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwEnforcedPolicyRuleDestinationGeo.AppService] with its state.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleDestinationPort is an object of the kind net/route-domain/fw-enforced-policy-rules/destination/ports.
+//
+// net/route-domain/fw-enforced-policy-rules/destination/ports.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/destination/ports. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleDestinationPort struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleDestinationPort is the kind of [NetRouteDomainFwEnforcedPolicyRuleDestinationPort], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleDestinationPort = "net/route-domain/fw-enforced-policy-rules/destination/ports"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/destination/ports.
+func (NetRouteDomainFwEnforcedPolicyRuleDestinationPort) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationPort) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleDestinationPort] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwEnforcedPolicyRuleDestinationPort.AppService] with its state.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleICMP is an object of the kind net/route-domain/fw-enforced-policy-rules/icmp.
+//
+// net/route-domain/fw-enforced-policy-rules/icmp.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/icmp. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleICMP struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleICMP is the kind of [NetRouteDomainFwEnforcedPolicyRuleICMP], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleICMP = "net/route-domain/fw-enforced-policy-rules/icmp"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/icmp.
+func (NetRouteDomainFwEnforcedPolicyRuleICMP) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleICMP
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleICMP) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleICMP] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwEnforcedPolicyRuleICMP.AppService] with its state.
+func (o NetRouteDomainFwEnforcedPolicyRuleICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwEnforcedPolicyRuleICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleICMP) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleSource is an object of the kind net/route-domain/fw-enforced-policy-rules/source.
+//
+// net/route-domain/fw-enforced-policy-rules/source.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/source. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleSource struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleSource is the kind of [NetRouteDomainFwEnforcedPolicyRuleSource], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleSource = "net/route-domain/fw-enforced-policy-rules/source"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/source.
+func (NetRouteDomainFwEnforcedPolicyRuleSource) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleSource
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleSource) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleSource] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetRouteDomainFwEnforcedPolicyRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetRouteDomainFwEnforcedPolicyRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o NetRouteDomainFwEnforcedPolicyRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetRouteDomainFwEnforcedPolicyRuleSource) Addresses() (Parts[NetRouteDomainFwEnforcedPolicyRuleSourceAddress], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetRouteDomainFwEnforcedPolicyRuleSource) Fqdns() (Parts[NetRouteDomainFwEnforcedPolicyRuleSourceFqdns], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetRouteDomainFwEnforcedPolicyRuleSource) Geo() (Parts[NetRouteDomainFwEnforcedPolicyRuleSourceGeo], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetRouteDomainFwEnforcedPolicyRuleSource) Ports() (Parts[NetRouteDomainFwEnforcedPolicyRuleSourcePort], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o NetRouteDomainFwEnforcedPolicyRuleSource) Identity() (NetRouteDomainFwEnforcedPolicyRuleSourceIdentity, error) {
+	return blockOf[NetRouteDomainFwEnforcedPolicyRuleSourceIdentity](o.node, "identity")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleSourceAddress is an object of the kind net/route-domain/fw-enforced-policy-rules/source/addresses.
+//
+// net/route-domain/fw-enforced-policy-rules/source/addresses.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/source/addresses. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleSourceAddress struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleSourceAddress is the kind of [NetRouteDomainFwEnforcedPolicyRuleSourceAddress], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleSourceAddress = "net/route-domain/fw-enforced-policy-rules/source/addresses"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/source/addresses.
+func (NetRouteDomainFwEnforcedPolicyRuleSourceAddress) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceAddress) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleSourceAddress] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwEnforcedPolicyRuleSourceAddress.AppService] with its state.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleSourceFqdns is an object of the kind net/route-domain/fw-enforced-policy-rules/source/fqdns.
+//
+// net/route-domain/fw-enforced-policy-rules/source/fqdns.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/source/fqdns. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleSourceFqdns struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleSourceFqdns is the kind of [NetRouteDomainFwEnforcedPolicyRuleSourceFqdns], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleSourceFqdns = "net/route-domain/fw-enforced-policy-rules/source/fqdns"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/source/fqdns.
+func (NetRouteDomainFwEnforcedPolicyRuleSourceFqdns) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleSourceFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceFqdns) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleSourceFqdns] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwEnforcedPolicyRuleSourceFqdns.AppService] with its state.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleSourceGeo is an object of the kind net/route-domain/fw-enforced-policy-rules/source/geo.
+//
+// net/route-domain/fw-enforced-policy-rules/source/geo.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/source/geo. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleSourceGeo struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleSourceGeo is the kind of [NetRouteDomainFwEnforcedPolicyRuleSourceGeo], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleSourceGeo = "net/route-domain/fw-enforced-policy-rules/source/geo"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/source/geo.
+func (NetRouteDomainFwEnforcedPolicyRuleSourceGeo) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleSourceGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceGeo) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleSourceGeo] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwEnforcedPolicyRuleSourceGeo.AppService] with its state.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleSourceIdentity is an object of the kind net/route-domain/fw-enforced-policy-rules/source/identity.
+//
+// net/route-domain/fw-enforced-policy-rules/source/identity.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/source/identity. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleSourceIdentity struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentity is the kind of [NetRouteDomainFwEnforcedPolicyRuleSourceIdentity], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentity = "net/route-domain/fw-enforced-policy-rules/source/identity"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/source/identity.
+func (NetRouteDomainFwEnforcedPolicyRuleSourceIdentity) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentity) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleSourceIdentity] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleSourceIdentity]{o.NativeKey()}
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentity) SubscriberGroups() (Parts[NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentity) Subscribers() (Parts[NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentity) UserGroups() (Parts[NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentity) Users() (Parts[NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser](o.node, "users")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup is an object of the kind net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups.
+//
+// net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup is the kind of [NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup = "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups.
+func (NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber is an object of the kind net/route-domain/fw-enforced-policy-rules/source/identity/subscribers.
+//
+// net/route-domain/fw-enforced-policy-rules/source/identity/subscribers.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/source/identity/subscribers. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber is the kind of [NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber = "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/source/identity/subscribers.
+func (NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup is an object of the kind net/route-domain/fw-enforced-policy-rules/source/identity/user-groups.
+//
+// net/route-domain/fw-enforced-policy-rules/source/identity/user-groups.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/source/identity/user-groups. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup is the kind of [NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup = "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/source/identity/user-groups.
+func (NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser is an object of the kind net/route-domain/fw-enforced-policy-rules/source/identity/users.
+//
+// net/route-domain/fw-enforced-policy-rules/source/identity/users.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/source/identity/users. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser is the kind of [NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser = "net/route-domain/fw-enforced-policy-rules/source/identity/users"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/source/identity/users.
+func (NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwEnforcedPolicyRuleSourcePort is an object of the kind net/route-domain/fw-enforced-policy-rules/source/ports.
+//
+// net/route-domain/fw-enforced-policy-rules/source/ports.
+//
+// Kind net/route-domain/fw-enforced-policy-rules/source/ports. Access: read.
+type NetRouteDomainFwEnforcedPolicyRuleSourcePort struct{ node }
+
+// KindNetRouteDomainFwEnforcedPolicyRuleSourcePort is the kind of [NetRouteDomainFwEnforcedPolicyRuleSourcePort], for a load.
+const KindNetRouteDomainFwEnforcedPolicyRuleSourcePort = "net/route-domain/fw-enforced-policy-rules/source/ports"
+
+// Kind returns net/route-domain/fw-enforced-policy-rules/source/ports.
+func (NetRouteDomainFwEnforcedPolicyRuleSourcePort) Kind() string {
+	return KindNetRouteDomainFwEnforcedPolicyRuleSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourcePort) Ref() Ref[NetRouteDomainFwEnforcedPolicyRuleSourcePort] {
+	return Ref[NetRouteDomainFwEnforcedPolicyRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwEnforcedPolicyRuleSourcePort.AppService] with its state.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwEnforcedPolicyRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
 // NetRouteDomainFwStagedPolicyRule is an object of the kind net/route-domain/fw-staged-policy-rules.
 //
 // net/route-domain/fw-staged-policy-rules.
@@ -4282,6 +5834,586 @@ func (o NetRouteDomainFwStagedPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
+// Destination returns destination. destination.
+func (o NetRouteDomainFwStagedPolicyRule) Destination() (NetRouteDomainFwStagedPolicyRuleDestination, error) {
+	return blockOf[NetRouteDomainFwStagedPolicyRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o NetRouteDomainFwStagedPolicyRule) Source() (NetRouteDomainFwStagedPolicyRuleSource, error) {
+	return blockOf[NetRouteDomainFwStagedPolicyRuleSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o NetRouteDomainFwStagedPolicyRule) ICMP() (Parts[NetRouteDomainFwStagedPolicyRuleICMP], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleICMP](o.node, "icmp")
+}
+
+// NetRouteDomainFwStagedPolicyRuleDestination is an object of the kind net/route-domain/fw-staged-policy-rules/destination.
+//
+// net/route-domain/fw-staged-policy-rules/destination.
+//
+// Kind net/route-domain/fw-staged-policy-rules/destination. Access: read.
+type NetRouteDomainFwStagedPolicyRuleDestination struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleDestination is the kind of [NetRouteDomainFwStagedPolicyRuleDestination], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleDestination = "net/route-domain/fw-staged-policy-rules/destination"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/destination.
+func (NetRouteDomainFwStagedPolicyRuleDestination) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleDestination) Ref() Ref[NetRouteDomainFwStagedPolicyRuleDestination] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetRouteDomainFwStagedPolicyRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetRouteDomainFwStagedPolicyRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetRouteDomainFwStagedPolicyRuleDestination) Addresses() (Parts[NetRouteDomainFwStagedPolicyRuleDestinationAddress], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetRouteDomainFwStagedPolicyRuleDestination) Fqdns() (Parts[NetRouteDomainFwStagedPolicyRuleDestinationFqdns], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetRouteDomainFwStagedPolicyRuleDestination) Geo() (Parts[NetRouteDomainFwStagedPolicyRuleDestinationGeo], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetRouteDomainFwStagedPolicyRuleDestination) Ports() (Parts[NetRouteDomainFwStagedPolicyRuleDestinationPort], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleDestinationPort](o.node, "ports")
+}
+
+// NetRouteDomainFwStagedPolicyRuleDestinationAddress is an object of the kind net/route-domain/fw-staged-policy-rules/destination/addresses.
+//
+// net/route-domain/fw-staged-policy-rules/destination/addresses.
+//
+// Kind net/route-domain/fw-staged-policy-rules/destination/addresses. Access: read.
+type NetRouteDomainFwStagedPolicyRuleDestinationAddress struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleDestinationAddress is the kind of [NetRouteDomainFwStagedPolicyRuleDestinationAddress], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleDestinationAddress = "net/route-domain/fw-staged-policy-rules/destination/addresses"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/destination/addresses.
+func (NetRouteDomainFwStagedPolicyRuleDestinationAddress) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationAddress) Ref() Ref[NetRouteDomainFwStagedPolicyRuleDestinationAddress] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwStagedPolicyRuleDestinationAddress.AppService] with its state.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleDestinationFqdns is an object of the kind net/route-domain/fw-staged-policy-rules/destination/fqdns.
+//
+// net/route-domain/fw-staged-policy-rules/destination/fqdns.
+//
+// Kind net/route-domain/fw-staged-policy-rules/destination/fqdns. Access: read.
+type NetRouteDomainFwStagedPolicyRuleDestinationFqdns struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleDestinationFqdns is the kind of [NetRouteDomainFwStagedPolicyRuleDestinationFqdns], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleDestinationFqdns = "net/route-domain/fw-staged-policy-rules/destination/fqdns"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/destination/fqdns.
+func (NetRouteDomainFwStagedPolicyRuleDestinationFqdns) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleDestinationFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationFqdns) Ref() Ref[NetRouteDomainFwStagedPolicyRuleDestinationFqdns] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwStagedPolicyRuleDestinationFqdns.AppService] with its state.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleDestinationGeo is an object of the kind net/route-domain/fw-staged-policy-rules/destination/geo.
+//
+// net/route-domain/fw-staged-policy-rules/destination/geo.
+//
+// Kind net/route-domain/fw-staged-policy-rules/destination/geo. Access: read.
+type NetRouteDomainFwStagedPolicyRuleDestinationGeo struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleDestinationGeo is the kind of [NetRouteDomainFwStagedPolicyRuleDestinationGeo], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleDestinationGeo = "net/route-domain/fw-staged-policy-rules/destination/geo"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/destination/geo.
+func (NetRouteDomainFwStagedPolicyRuleDestinationGeo) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleDestinationGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationGeo) Ref() Ref[NetRouteDomainFwStagedPolicyRuleDestinationGeo] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwStagedPolicyRuleDestinationGeo.AppService] with its state.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleDestinationPort is an object of the kind net/route-domain/fw-staged-policy-rules/destination/ports.
+//
+// net/route-domain/fw-staged-policy-rules/destination/ports.
+//
+// Kind net/route-domain/fw-staged-policy-rules/destination/ports. Access: read.
+type NetRouteDomainFwStagedPolicyRuleDestinationPort struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleDestinationPort is the kind of [NetRouteDomainFwStagedPolicyRuleDestinationPort], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleDestinationPort = "net/route-domain/fw-staged-policy-rules/destination/ports"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/destination/ports.
+func (NetRouteDomainFwStagedPolicyRuleDestinationPort) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationPort) Ref() Ref[NetRouteDomainFwStagedPolicyRuleDestinationPort] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwStagedPolicyRuleDestinationPort.AppService] with its state.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleICMP is an object of the kind net/route-domain/fw-staged-policy-rules/icmp.
+//
+// net/route-domain/fw-staged-policy-rules/icmp.
+//
+// Kind net/route-domain/fw-staged-policy-rules/icmp. Access: read.
+type NetRouteDomainFwStagedPolicyRuleICMP struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleICMP is the kind of [NetRouteDomainFwStagedPolicyRuleICMP], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleICMP = "net/route-domain/fw-staged-policy-rules/icmp"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/icmp.
+func (NetRouteDomainFwStagedPolicyRuleICMP) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleICMP
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleICMP) Ref() Ref[NetRouteDomainFwStagedPolicyRuleICMP] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwStagedPolicyRuleICMP.AppService] with its state.
+func (o NetRouteDomainFwStagedPolicyRuleICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwStagedPolicyRuleICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleICMP) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleSource is an object of the kind net/route-domain/fw-staged-policy-rules/source.
+//
+// net/route-domain/fw-staged-policy-rules/source.
+//
+// Kind net/route-domain/fw-staged-policy-rules/source. Access: read.
+type NetRouteDomainFwStagedPolicyRuleSource struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleSource is the kind of [NetRouteDomainFwStagedPolicyRuleSource], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleSource = "net/route-domain/fw-staged-policy-rules/source"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/source.
+func (NetRouteDomainFwStagedPolicyRuleSource) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleSource
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleSource) Ref() Ref[NetRouteDomainFwStagedPolicyRuleSource] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetRouteDomainFwStagedPolicyRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetRouteDomainFwStagedPolicyRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o NetRouteDomainFwStagedPolicyRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetRouteDomainFwStagedPolicyRuleSource) Addresses() (Parts[NetRouteDomainFwStagedPolicyRuleSourceAddress], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetRouteDomainFwStagedPolicyRuleSource) Fqdns() (Parts[NetRouteDomainFwStagedPolicyRuleSourceFqdns], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetRouteDomainFwStagedPolicyRuleSource) Geo() (Parts[NetRouteDomainFwStagedPolicyRuleSourceGeo], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetRouteDomainFwStagedPolicyRuleSource) Ports() (Parts[NetRouteDomainFwStagedPolicyRuleSourcePort], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o NetRouteDomainFwStagedPolicyRuleSource) Identity() (NetRouteDomainFwStagedPolicyRuleSourceIdentity, error) {
+	return blockOf[NetRouteDomainFwStagedPolicyRuleSourceIdentity](o.node, "identity")
+}
+
+// NetRouteDomainFwStagedPolicyRuleSourceAddress is an object of the kind net/route-domain/fw-staged-policy-rules/source/addresses.
+//
+// net/route-domain/fw-staged-policy-rules/source/addresses.
+//
+// Kind net/route-domain/fw-staged-policy-rules/source/addresses. Access: read.
+type NetRouteDomainFwStagedPolicyRuleSourceAddress struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleSourceAddress is the kind of [NetRouteDomainFwStagedPolicyRuleSourceAddress], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleSourceAddress = "net/route-domain/fw-staged-policy-rules/source/addresses"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/source/addresses.
+func (NetRouteDomainFwStagedPolicyRuleSourceAddress) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleSourceAddress) Ref() Ref[NetRouteDomainFwStagedPolicyRuleSourceAddress] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwStagedPolicyRuleSourceAddress.AppService] with its state.
+func (o NetRouteDomainFwStagedPolicyRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwStagedPolicyRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleSourceFqdns is an object of the kind net/route-domain/fw-staged-policy-rules/source/fqdns.
+//
+// net/route-domain/fw-staged-policy-rules/source/fqdns.
+//
+// Kind net/route-domain/fw-staged-policy-rules/source/fqdns. Access: read.
+type NetRouteDomainFwStagedPolicyRuleSourceFqdns struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleSourceFqdns is the kind of [NetRouteDomainFwStagedPolicyRuleSourceFqdns], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleSourceFqdns = "net/route-domain/fw-staged-policy-rules/source/fqdns"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/source/fqdns.
+func (NetRouteDomainFwStagedPolicyRuleSourceFqdns) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleSourceFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleSourceFqdns) Ref() Ref[NetRouteDomainFwStagedPolicyRuleSourceFqdns] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwStagedPolicyRuleSourceFqdns.AppService] with its state.
+func (o NetRouteDomainFwStagedPolicyRuleSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwStagedPolicyRuleSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleSourceFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleSourceGeo is an object of the kind net/route-domain/fw-staged-policy-rules/source/geo.
+//
+// net/route-domain/fw-staged-policy-rules/source/geo.
+//
+// Kind net/route-domain/fw-staged-policy-rules/source/geo. Access: read.
+type NetRouteDomainFwStagedPolicyRuleSourceGeo struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleSourceGeo is the kind of [NetRouteDomainFwStagedPolicyRuleSourceGeo], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleSourceGeo = "net/route-domain/fw-staged-policy-rules/source/geo"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/source/geo.
+func (NetRouteDomainFwStagedPolicyRuleSourceGeo) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleSourceGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleSourceGeo) Ref() Ref[NetRouteDomainFwStagedPolicyRuleSourceGeo] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwStagedPolicyRuleSourceGeo.AppService] with its state.
+func (o NetRouteDomainFwStagedPolicyRuleSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwStagedPolicyRuleSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleSourceGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleSourceIdentity is an object of the kind net/route-domain/fw-staged-policy-rules/source/identity.
+//
+// net/route-domain/fw-staged-policy-rules/source/identity.
+//
+// Kind net/route-domain/fw-staged-policy-rules/source/identity. Access: read.
+type NetRouteDomainFwStagedPolicyRuleSourceIdentity struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleSourceIdentity is the kind of [NetRouteDomainFwStagedPolicyRuleSourceIdentity], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleSourceIdentity = "net/route-domain/fw-staged-policy-rules/source/identity"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/source/identity.
+func (NetRouteDomainFwStagedPolicyRuleSourceIdentity) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleSourceIdentity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentity) Ref() Ref[NetRouteDomainFwStagedPolicyRuleSourceIdentity] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleSourceIdentity]{o.NativeKey()}
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentity) SubscriberGroups() (Parts[NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentity) Subscribers() (Parts[NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentity) UserGroups() (Parts[NetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentity) Users() (Parts[NetRouteDomainFwStagedPolicyRuleSourceIdentityUser], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRuleSourceIdentityUser](o.node, "users")
+}
+
+// NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup is an object of the kind net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups.
+//
+// net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups.
+//
+// Kind net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups. Access: read.
+type NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup is the kind of [NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup = "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups.
+func (NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup) Ref() Ref[NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber is an object of the kind net/route-domain/fw-staged-policy-rules/source/identity/subscribers.
+//
+// net/route-domain/fw-staged-policy-rules/source/identity/subscribers.
+//
+// Kind net/route-domain/fw-staged-policy-rules/source/identity/subscribers. Access: read.
+type NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber is the kind of [NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber = "net/route-domain/fw-staged-policy-rules/source/identity/subscribers"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/source/identity/subscribers.
+func (NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber) Ref() Ref[NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup is an object of the kind net/route-domain/fw-staged-policy-rules/source/identity/user-groups.
+//
+// net/route-domain/fw-staged-policy-rules/source/identity/user-groups.
+//
+// Kind net/route-domain/fw-staged-policy-rules/source/identity/user-groups. Access: read.
+type NetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup is the kind of [NetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup = "net/route-domain/fw-staged-policy-rules/source/identity/user-groups"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/source/identity/user-groups.
+func (NetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup) Ref() Ref[NetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleSourceIdentityUser is an object of the kind net/route-domain/fw-staged-policy-rules/source/identity/users.
+//
+// net/route-domain/fw-staged-policy-rules/source/identity/users.
+//
+// Kind net/route-domain/fw-staged-policy-rules/source/identity/users. Access: read.
+type NetRouteDomainFwStagedPolicyRuleSourceIdentityUser struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleSourceIdentityUser is the kind of [NetRouteDomainFwStagedPolicyRuleSourceIdentityUser], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleSourceIdentityUser = "net/route-domain/fw-staged-policy-rules/source/identity/users"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/source/identity/users.
+func (NetRouteDomainFwStagedPolicyRuleSourceIdentityUser) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleSourceIdentityUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentityUser) Ref() Ref[NetRouteDomainFwStagedPolicyRuleSourceIdentityUser] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainFwStagedPolicyRuleSourcePort is an object of the kind net/route-domain/fw-staged-policy-rules/source/ports.
+//
+// net/route-domain/fw-staged-policy-rules/source/ports.
+//
+// Kind net/route-domain/fw-staged-policy-rules/source/ports. Access: read.
+type NetRouteDomainFwStagedPolicyRuleSourcePort struct{ node }
+
+// KindNetRouteDomainFwStagedPolicyRuleSourcePort is the kind of [NetRouteDomainFwStagedPolicyRuleSourcePort], for a load.
+const KindNetRouteDomainFwStagedPolicyRuleSourcePort = "net/route-domain/fw-staged-policy-rules/source/ports"
+
+// Kind returns net/route-domain/fw-staged-policy-rules/source/ports.
+func (NetRouteDomainFwStagedPolicyRuleSourcePort) Kind() string {
+	return KindNetRouteDomainFwStagedPolicyRuleSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainFwStagedPolicyRuleSourcePort) Ref() Ref[NetRouteDomainFwStagedPolicyRuleSourcePort] {
+	return Ref[NetRouteDomainFwStagedPolicyRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainFwStagedPolicyRuleSourcePort.AppService] with its state.
+func (o NetRouteDomainFwStagedPolicyRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainFwStagedPolicyRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainFwStagedPolicyRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
 // NetRouteDomainSecurityNATRule is an object of the kind net/route-domain/security-nat-rules.
 //
 // net/route-domain/security-nat-rules.
@@ -4337,6 +6469,276 @@ func (o NetRouteDomainSecurityNATRule) PlaceBefore() (string, error) {
 
 // Status returns status. status. Default: enabled.
 func (o NetRouteDomainSecurityNATRule) Status() (string, error) { return text(o.node, "status") }
+
+// Destination returns destination. destination.
+func (o NetRouteDomainSecurityNATRule) Destination() (NetRouteDomainSecurityNATRuleDestination, error) {
+	return blockOf[NetRouteDomainSecurityNATRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o NetRouteDomainSecurityNATRule) Source() (NetRouteDomainSecurityNATRuleSource, error) {
+	return blockOf[NetRouteDomainSecurityNATRuleSource](o.node, "source")
+}
+
+// Translation returns translation. translation.
+func (o NetRouteDomainSecurityNATRule) Translation() (NetRouteDomainSecurityNATRuleTranslation, error) {
+	return blockOf[NetRouteDomainSecurityNATRuleTranslation](o.node, "translation")
+}
+
+// NetRouteDomainSecurityNATRuleDestination is an object of the kind net/route-domain/security-nat-rules/destination.
+//
+// net/route-domain/security-nat-rules/destination.
+//
+// Kind net/route-domain/security-nat-rules/destination. Access: read.
+type NetRouteDomainSecurityNATRuleDestination struct{ node }
+
+// KindNetRouteDomainSecurityNATRuleDestination is the kind of [NetRouteDomainSecurityNATRuleDestination], for a load.
+const KindNetRouteDomainSecurityNATRuleDestination = "net/route-domain/security-nat-rules/destination"
+
+// Kind returns net/route-domain/security-nat-rules/destination.
+func (NetRouteDomainSecurityNATRuleDestination) Kind() string {
+	return KindNetRouteDomainSecurityNATRuleDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainSecurityNATRuleDestination) Ref() Ref[NetRouteDomainSecurityNATRuleDestination] {
+	return Ref[NetRouteDomainSecurityNATRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetRouteDomainSecurityNATRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetRouteDomainSecurityNATRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetRouteDomainSecurityNATRuleDestination) Addresses() (Parts[NetRouteDomainSecurityNATRuleDestinationAddress], error) {
+	return partsOf[NetRouteDomainSecurityNATRuleDestinationAddress](o.node, "addresses")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetRouteDomainSecurityNATRuleDestination) Ports() (Parts[NetRouteDomainSecurityNATRuleDestinationPort], error) {
+	return partsOf[NetRouteDomainSecurityNATRuleDestinationPort](o.node, "ports")
+}
+
+// NetRouteDomainSecurityNATRuleDestinationAddress is an object of the kind net/route-domain/security-nat-rules/destination/addresses.
+//
+// net/route-domain/security-nat-rules/destination/addresses.
+//
+// Kind net/route-domain/security-nat-rules/destination/addresses. Access: read.
+type NetRouteDomainSecurityNATRuleDestinationAddress struct{ node }
+
+// KindNetRouteDomainSecurityNATRuleDestinationAddress is the kind of [NetRouteDomainSecurityNATRuleDestinationAddress], for a load.
+const KindNetRouteDomainSecurityNATRuleDestinationAddress = "net/route-domain/security-nat-rules/destination/addresses"
+
+// Kind returns net/route-domain/security-nat-rules/destination/addresses.
+func (NetRouteDomainSecurityNATRuleDestinationAddress) Kind() string {
+	return KindNetRouteDomainSecurityNATRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainSecurityNATRuleDestinationAddress) Ref() Ref[NetRouteDomainSecurityNATRuleDestinationAddress] {
+	return Ref[NetRouteDomainSecurityNATRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainSecurityNATRuleDestinationAddress.AppService] with its state.
+func (o NetRouteDomainSecurityNATRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainSecurityNATRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainSecurityNATRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainSecurityNATRuleDestinationPort is an object of the kind net/route-domain/security-nat-rules/destination/ports.
+//
+// net/route-domain/security-nat-rules/destination/ports.
+//
+// Kind net/route-domain/security-nat-rules/destination/ports. Access: read.
+type NetRouteDomainSecurityNATRuleDestinationPort struct{ node }
+
+// KindNetRouteDomainSecurityNATRuleDestinationPort is the kind of [NetRouteDomainSecurityNATRuleDestinationPort], for a load.
+const KindNetRouteDomainSecurityNATRuleDestinationPort = "net/route-domain/security-nat-rules/destination/ports"
+
+// Kind returns net/route-domain/security-nat-rules/destination/ports.
+func (NetRouteDomainSecurityNATRuleDestinationPort) Kind() string {
+	return KindNetRouteDomainSecurityNATRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainSecurityNATRuleDestinationPort) Ref() Ref[NetRouteDomainSecurityNATRuleDestinationPort] {
+	return Ref[NetRouteDomainSecurityNATRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainSecurityNATRuleDestinationPort.AppService] with its state.
+func (o NetRouteDomainSecurityNATRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainSecurityNATRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainSecurityNATRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainSecurityNATRuleSource is an object of the kind net/route-domain/security-nat-rules/source.
+//
+// net/route-domain/security-nat-rules/source.
+//
+// Kind net/route-domain/security-nat-rules/source. Access: read.
+type NetRouteDomainSecurityNATRuleSource struct{ node }
+
+// KindNetRouteDomainSecurityNATRuleSource is the kind of [NetRouteDomainSecurityNATRuleSource], for a load.
+const KindNetRouteDomainSecurityNATRuleSource = "net/route-domain/security-nat-rules/source"
+
+// Kind returns net/route-domain/security-nat-rules/source.
+func (NetRouteDomainSecurityNATRuleSource) Kind() string {
+	return KindNetRouteDomainSecurityNATRuleSource
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainSecurityNATRuleSource) Ref() Ref[NetRouteDomainSecurityNATRuleSource] {
+	return Ref[NetRouteDomainSecurityNATRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetRouteDomainSecurityNATRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetRouteDomainSecurityNATRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o NetRouteDomainSecurityNATRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetRouteDomainSecurityNATRuleSource) Addresses() (Parts[NetRouteDomainSecurityNATRuleSourceAddress], error) {
+	return partsOf[NetRouteDomainSecurityNATRuleSourceAddress](o.node, "addresses")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetRouteDomainSecurityNATRuleSource) Ports() (Parts[NetRouteDomainSecurityNATRuleSourcePort], error) {
+	return partsOf[NetRouteDomainSecurityNATRuleSourcePort](o.node, "ports")
+}
+
+// NetRouteDomainSecurityNATRuleSourceAddress is an object of the kind net/route-domain/security-nat-rules/source/addresses.
+//
+// net/route-domain/security-nat-rules/source/addresses.
+//
+// Kind net/route-domain/security-nat-rules/source/addresses. Access: read.
+type NetRouteDomainSecurityNATRuleSourceAddress struct{ node }
+
+// KindNetRouteDomainSecurityNATRuleSourceAddress is the kind of [NetRouteDomainSecurityNATRuleSourceAddress], for a load.
+const KindNetRouteDomainSecurityNATRuleSourceAddress = "net/route-domain/security-nat-rules/source/addresses"
+
+// Kind returns net/route-domain/security-nat-rules/source/addresses.
+func (NetRouteDomainSecurityNATRuleSourceAddress) Kind() string {
+	return KindNetRouteDomainSecurityNATRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainSecurityNATRuleSourceAddress) Ref() Ref[NetRouteDomainSecurityNATRuleSourceAddress] {
+	return Ref[NetRouteDomainSecurityNATRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainSecurityNATRuleSourceAddress.AppService] with its state.
+func (o NetRouteDomainSecurityNATRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainSecurityNATRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainSecurityNATRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainSecurityNATRuleSourcePort is an object of the kind net/route-domain/security-nat-rules/source/ports.
+//
+// net/route-domain/security-nat-rules/source/ports.
+//
+// Kind net/route-domain/security-nat-rules/source/ports. Access: read.
+type NetRouteDomainSecurityNATRuleSourcePort struct{ node }
+
+// KindNetRouteDomainSecurityNATRuleSourcePort is the kind of [NetRouteDomainSecurityNATRuleSourcePort], for a load.
+const KindNetRouteDomainSecurityNATRuleSourcePort = "net/route-domain/security-nat-rules/source/ports"
+
+// Kind returns net/route-domain/security-nat-rules/source/ports.
+func (NetRouteDomainSecurityNATRuleSourcePort) Kind() string {
+	return KindNetRouteDomainSecurityNATRuleSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainSecurityNATRuleSourcePort) Ref() Ref[NetRouteDomainSecurityNATRuleSourcePort] {
+	return Ref[NetRouteDomainSecurityNATRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetRouteDomainSecurityNATRuleSourcePort.AppService] with its state.
+func (o NetRouteDomainSecurityNATRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetRouteDomainSecurityNATRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetRouteDomainSecurityNATRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetRouteDomainSecurityNATRuleTranslation is an object of the kind net/route-domain/security-nat-rules/translation.
+//
+// net/route-domain/security-nat-rules/translation.
+//
+// Kind net/route-domain/security-nat-rules/translation. Access: read.
+type NetRouteDomainSecurityNATRuleTranslation struct{ node }
+
+// KindNetRouteDomainSecurityNATRuleTranslation is the kind of [NetRouteDomainSecurityNATRuleTranslation], for a load.
+const KindNetRouteDomainSecurityNATRuleTranslation = "net/route-domain/security-nat-rules/translation"
+
+// Kind returns net/route-domain/security-nat-rules/translation.
+func (NetRouteDomainSecurityNATRuleTranslation) Kind() string {
+	return KindNetRouteDomainSecurityNATRuleTranslation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRouteDomainSecurityNATRuleTranslation) Ref() Ref[NetRouteDomainSecurityNATRuleTranslation] {
+	return Ref[NetRouteDomainSecurityNATRuleTranslation]{o.NativeKey()}
+}
+
+// Destination returns destination. destination.
+func (o NetRouteDomainSecurityNATRuleTranslation) Destination() (string, error) {
+	return text(o.node, "destination")
+}
+
+// Source returns source. source.
+func (o NetRouteDomainSecurityNATRuleTranslation) Source() (string, error) {
+	return text(o.node, "source")
+}
 
 // NetRouterAdvertisement is an object of the kind net/router-advertisement.
 //
@@ -4882,6 +7284,324 @@ func (o NetRoutingBGP) UpdateDelay() (int64, error) { return integer(o.node, "up
 // ViewValue returns view. view. Default: disabled.
 func (o NetRoutingBGP) ViewValue() (bool, error) { return flag(o.node, "view") }
 
+// AddressFamily returns the parts address-family. address-family.
+func (o NetRoutingBGP) AddressFamily() (Parts[NetRoutingBGPAddressFamily], error) {
+	return partsOf[NetRoutingBGPAddressFamily](o.node, "address-family")
+}
+
+// Bestpath returns bestpath. bestpath.
+func (o NetRoutingBGP) Bestpath() (NetRoutingBGPBestpath, error) {
+	return blockOf[NetRoutingBGPBestpath](o.node, "bestpath")
+}
+
+// Confederation returns confederation. confederation.
+func (o NetRoutingBGP) Confederation() (NetRoutingBGPConfederation, error) {
+	return blockOf[NetRoutingBGPConfederation](o.node, "confederation")
+}
+
+// Dampening returns dampening. dampening.
+func (o NetRoutingBGP) Dampening() (NetRoutingBGPDampening, error) {
+	return blockOf[NetRoutingBGPDampening](o.node, "dampening")
+}
+
+// GracefulRestart returns graceful-restart. graceful-restart.
+func (o NetRoutingBGP) GracefulRestart() (NetRoutingBGPGracefulRestart, error) {
+	return blockOf[NetRoutingBGPGracefulRestart](o.node, "graceful-restart")
+}
+
+// GracefulShutdown returns graceful-shutdown. graceful-shutdown.
+func (o NetRoutingBGP) GracefulShutdown() (NetRoutingBGPGracefulShutdown, error) {
+	return blockOf[NetRoutingBGPGracefulShutdown](o.node, "graceful-shutdown")
+}
+
+// NetRoutingBGPAddressFamily is an object of the kind net/routing/bgp/address-family.
+//
+// net/routing/bgp/address-family.
+//
+// Kind net/routing/bgp/address-family. Access: read.
+type NetRoutingBGPAddressFamily struct{ node }
+
+// KindNetRoutingBGPAddressFamily is the kind of [NetRoutingBGPAddressFamily], for a load.
+const KindNetRoutingBGPAddressFamily = "net/routing/bgp/address-family"
+
+// Kind returns net/routing/bgp/address-family.
+func (NetRoutingBGPAddressFamily) Kind() string { return KindNetRoutingBGPAddressFamily }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPAddressFamily) Ref() Ref[NetRoutingBGPAddressFamily] {
+	return Ref[NetRoutingBGPAddressFamily]{o.NativeKey()}
+}
+
+// AutoSummary returns auto-summary. auto-summary.
+func (o NetRoutingBGPAddressFamily) AutoSummary() (bool, error) { return flag(o.node, "auto-summary") }
+
+// NetworkSynchronization returns network-synchronization. network-synchronization.
+func (o NetRoutingBGPAddressFamily) NetworkSynchronization() (bool, error) {
+	return flag(o.node, "network-synchronization")
+}
+
+// AggregateAddress returns the parts aggregate-address. aggregate-address.
+func (o NetRoutingBGPAddressFamily) AggregateAddress() (Parts[NetRoutingBGPAddressFamilyAggregateAddress], error) {
+	return partsOf[NetRoutingBGPAddressFamilyAggregateAddress](o.node, "aggregate-address")
+}
+
+// Distance returns distance. distance.
+func (o NetRoutingBGPAddressFamily) Distance() (NetRoutingBGPAddressFamilyDistance, error) {
+	return blockOf[NetRoutingBGPAddressFamilyDistance](o.node, "distance")
+}
+
+// Redistribute returns the parts redistribute. redistribute.
+func (o NetRoutingBGPAddressFamily) Redistribute() (Parts[NetRoutingBGPAddressFamilyRedistribute], error) {
+	return partsOf[NetRoutingBGPAddressFamilyRedistribute](o.node, "redistribute")
+}
+
+// NetRoutingBGPAddressFamilyAggregateAddress is an object of the kind net/routing/bgp/address-family/aggregate-address.
+//
+// net/routing/bgp/address-family/aggregate-address.
+//
+// Kind net/routing/bgp/address-family/aggregate-address. Access: read.
+type NetRoutingBGPAddressFamilyAggregateAddress struct{ node }
+
+// KindNetRoutingBGPAddressFamilyAggregateAddress is the kind of [NetRoutingBGPAddressFamilyAggregateAddress], for a load.
+const KindNetRoutingBGPAddressFamilyAggregateAddress = "net/routing/bgp/address-family/aggregate-address"
+
+// Kind returns net/routing/bgp/address-family/aggregate-address.
+func (NetRoutingBGPAddressFamilyAggregateAddress) Kind() string {
+	return KindNetRoutingBGPAddressFamilyAggregateAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPAddressFamilyAggregateAddress) Ref() Ref[NetRoutingBGPAddressFamilyAggregateAddress] {
+	return Ref[NetRoutingBGPAddressFamilyAggregateAddress]{o.NativeKey()}
+}
+
+// AsSet returns as-set. as-set.
+func (o NetRoutingBGPAddressFamilyAggregateAddress) AsSet() (bool, error) {
+	return flag(o.node, "as-set")
+}
+
+// SummaryOnly returns summary-only. summary-only.
+func (o NetRoutingBGPAddressFamilyAggregateAddress) SummaryOnly() (bool, error) {
+	return flag(o.node, "summary-only")
+}
+
+// NetRoutingBGPAddressFamilyDistance is an object of the kind net/routing/bgp/address-family/distance.
+//
+// net/routing/bgp/address-family/distance.
+//
+// Kind net/routing/bgp/address-family/distance. Access: read.
+type NetRoutingBGPAddressFamilyDistance struct{ node }
+
+// KindNetRoutingBGPAddressFamilyDistance is the kind of [NetRoutingBGPAddressFamilyDistance], for a load.
+const KindNetRoutingBGPAddressFamilyDistance = "net/routing/bgp/address-family/distance"
+
+// Kind returns net/routing/bgp/address-family/distance.
+func (NetRoutingBGPAddressFamilyDistance) Kind() string {
+	return KindNetRoutingBGPAddressFamilyDistance
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPAddressFamilyDistance) Ref() Ref[NetRoutingBGPAddressFamilyDistance] {
+	return Ref[NetRoutingBGPAddressFamilyDistance]{o.NativeKey()}
+}
+
+// External returns external. external.
+func (o NetRoutingBGPAddressFamilyDistance) External() (int64, error) {
+	return integer(o.node, "external")
+}
+
+// Internal returns internal. internal.
+func (o NetRoutingBGPAddressFamilyDistance) Internal() (int64, error) {
+	return integer(o.node, "internal")
+}
+
+// Local returns local. local.
+func (o NetRoutingBGPAddressFamilyDistance) Local() (int64, error) { return integer(o.node, "local") }
+
+// NetRoutingBGPAddressFamilyRedistribute is an object of the kind net/routing/bgp/address-family/redistribute.
+//
+// net/routing/bgp/address-family/redistribute.
+//
+// Kind net/routing/bgp/address-family/redistribute. Access: read.
+type NetRoutingBGPAddressFamilyRedistribute struct{ node }
+
+// KindNetRoutingBGPAddressFamilyRedistribute is the kind of [NetRoutingBGPAddressFamilyRedistribute], for a load.
+const KindNetRoutingBGPAddressFamilyRedistribute = "net/routing/bgp/address-family/redistribute"
+
+// Kind returns net/routing/bgp/address-family/redistribute.
+func (NetRoutingBGPAddressFamilyRedistribute) Kind() string {
+	return KindNetRoutingBGPAddressFamilyRedistribute
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPAddressFamilyRedistribute) Ref() Ref[NetRoutingBGPAddressFamilyRedistribute] {
+	return Ref[NetRoutingBGPAddressFamilyRedistribute]{o.NativeKey()}
+}
+
+// RouteMapLink returns the link of [NetRoutingBGPAddressFamilyRedistribute.RouteMap] with its state.
+func (o NetRoutingBGPAddressFamilyRedistribute) RouteMapLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "route-map")
+}
+
+// RouteMap follows the link route-map. route-map.
+func (o NetRoutingBGPAddressFamilyRedistribute) RouteMap() (NetRoutingRouteMap, error) {
+	return o.RouteMapLink().Get()
+}
+
+// NetRoutingBGPBestpath is an object of the kind net/routing/bgp/bestpath.
+//
+// net/routing/bgp/bestpath.
+//
+// Kind net/routing/bgp/bestpath. Access: read.
+type NetRoutingBGPBestpath struct{ node }
+
+// KindNetRoutingBGPBestpath is the kind of [NetRoutingBGPBestpath], for a load.
+const KindNetRoutingBGPBestpath = "net/routing/bgp/bestpath"
+
+// Kind returns net/routing/bgp/bestpath.
+func (NetRoutingBGPBestpath) Kind() string { return KindNetRoutingBGPBestpath }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPBestpath) Ref() Ref[NetRoutingBGPBestpath] {
+	return Ref[NetRoutingBGPBestpath]{o.NativeKey()}
+}
+
+// AsPathIgnore returns as-path-ignore. as-path-ignore.
+func (o NetRoutingBGPBestpath) AsPathIgnore() (bool, error) { return flag(o.node, "as-path-ignore") }
+
+// CompareConfedAspath returns compare-confed-aspath. compare-confed-aspath.
+func (o NetRoutingBGPBestpath) CompareConfedAspath() (bool, error) {
+	return flag(o.node, "compare-confed-aspath")
+}
+
+// CompareOriginatorID returns compare-originator-id. compare-originator-id.
+func (o NetRoutingBGPBestpath) CompareOriginatorID() (bool, error) {
+	return flag(o.node, "compare-originator-id")
+}
+
+// CompareRouterid returns compare-routerid. compare-routerid.
+func (o NetRoutingBGPBestpath) CompareRouterid() (bool, error) {
+	return flag(o.node, "compare-routerid")
+}
+
+// TieBreakOnAge returns tie-break-on-age. tie-break-on-age.
+func (o NetRoutingBGPBestpath) TieBreakOnAge() (bool, error) { return flag(o.node, "tie-break-on-age") }
+
+// Med returns med. med.
+func (o NetRoutingBGPBestpath) Med() (NetRoutingBGPBestpathMed, error) {
+	return blockOf[NetRoutingBGPBestpathMed](o.node, "med")
+}
+
+// NetRoutingBGPBestpathMed is an object of the kind net/routing/bgp/bestpath/med.
+//
+// net/routing/bgp/bestpath/med.
+//
+// Kind net/routing/bgp/bestpath/med. Access: read.
+type NetRoutingBGPBestpathMed struct{ node }
+
+// KindNetRoutingBGPBestpathMed is the kind of [NetRoutingBGPBestpathMed], for a load.
+const KindNetRoutingBGPBestpathMed = "net/routing/bgp/bestpath/med"
+
+// Kind returns net/routing/bgp/bestpath/med.
+func (NetRoutingBGPBestpathMed) Kind() string { return KindNetRoutingBGPBestpathMed }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPBestpathMed) Ref() Ref[NetRoutingBGPBestpathMed] {
+	return Ref[NetRoutingBGPBestpathMed]{o.NativeKey()}
+}
+
+// Confed returns confed. confed.
+func (o NetRoutingBGPBestpathMed) Confed() (bool, error) { return flag(o.node, "confed") }
+
+// MissingAsWorst returns missing-as-worst. missing-as-worst.
+func (o NetRoutingBGPBestpathMed) MissingAsWorst() (bool, error) {
+	return flag(o.node, "missing-as-worst")
+}
+
+// RemoveRecvMed returns remove-recv-med. remove-recv-med.
+func (o NetRoutingBGPBestpathMed) RemoveRecvMed() (bool, error) {
+	return flag(o.node, "remove-recv-med")
+}
+
+// RemoveSendMed returns remove-send-med. remove-send-med.
+func (o NetRoutingBGPBestpathMed) RemoveSendMed() (bool, error) {
+	return flag(o.node, "remove-send-med")
+}
+
+// NetRoutingBGPConfederation is an object of the kind net/routing/bgp/confederation.
+//
+// net/routing/bgp/confederation.
+//
+// Kind net/routing/bgp/confederation. Access: read.
+type NetRoutingBGPConfederation struct{ node }
+
+// KindNetRoutingBGPConfederation is the kind of [NetRoutingBGPConfederation], for a load.
+const KindNetRoutingBGPConfederation = "net/routing/bgp/confederation"
+
+// Kind returns net/routing/bgp/confederation.
+func (NetRoutingBGPConfederation) Kind() string { return KindNetRoutingBGPConfederation }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPConfederation) Ref() Ref[NetRoutingBGPConfederation] {
+	return Ref[NetRoutingBGPConfederation]{o.NativeKey()}
+}
+
+// Identifier returns identifier. identifier.
+func (o NetRoutingBGPConfederation) Identifier() (int64, error) { return integer(o.node, "identifier") }
+
+// Peers returns peers. peers.
+func (o NetRoutingBGPConfederation) Peers() ([]string, error) {
+	return list(o.node, "peers", asWord[string])
+}
+
+// NetRoutingBGPDampening is an object of the kind net/routing/bgp/dampening.
+//
+// net/routing/bgp/dampening.
+//
+// Kind net/routing/bgp/dampening. Access: read.
+type NetRoutingBGPDampening struct{ node }
+
+// KindNetRoutingBGPDampening is the kind of [NetRoutingBGPDampening], for a load.
+const KindNetRoutingBGPDampening = "net/routing/bgp/dampening"
+
+// Kind returns net/routing/bgp/dampening.
+func (NetRoutingBGPDampening) Kind() string { return KindNetRoutingBGPDampening }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPDampening) Ref() Ref[NetRoutingBGPDampening] {
+	return Ref[NetRoutingBGPDampening]{o.NativeKey()}
+}
+
+// ReachabilityHalfLife returns reachability-half-life. reachability-half-life.
+func (o NetRoutingBGPDampening) ReachabilityHalfLife() (int64, error) {
+	return integer(o.node, "reachability-half-life")
+}
+
+// Reuse returns reuse. reuse.
+func (o NetRoutingBGPDampening) Reuse() (int64, error) { return integer(o.node, "reuse") }
+
+// RouteMapLink returns the link of [NetRoutingBGPDampening.RouteMap] with its state.
+func (o NetRoutingBGPDampening) RouteMapLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "route-map")
+}
+
+// RouteMap follows the link route-map. route-map.
+func (o NetRoutingBGPDampening) RouteMap() (NetRoutingRouteMap, error) { return o.RouteMapLink().Get() }
+
+// State returns state. state.
+func (o NetRoutingBGPDampening) State() (bool, error) { return flag(o.node, "state") }
+
+// Suppress returns suppress. suppress.
+func (o NetRoutingBGPDampening) Suppress() (int64, error) { return integer(o.node, "suppress") }
+
+// SuppressMax returns suppress-max. suppress-max.
+func (o NetRoutingBGPDampening) SuppressMax() (int64, error) { return integer(o.node, "suppress-max") }
+
+// UnreachabilityHalfLife returns unreachability-half-life. unreachability-half-life.
+func (o NetRoutingBGPDampening) UnreachabilityHalfLife() (int64, error) {
+	return integer(o.node, "unreachability-half-life")
+}
+
 // NetRoutingBGPDistance is an object of the kind net/routing/bgp/distance.
 //
 // net/routing/bgp/distance.
@@ -4912,6 +7632,68 @@ func (o NetRoutingBGPDistance) AccessList() (NetRoutingAccessList, error) {
 
 // Distance returns distance. distance.
 func (o NetRoutingBGPDistance) Distance() (int64, error) { return integer(o.node, "distance") }
+
+// NetRoutingBGPGracefulRestart is an object of the kind net/routing/bgp/graceful-restart.
+//
+// net/routing/bgp/graceful-restart.
+//
+// Kind net/routing/bgp/graceful-restart. Access: read.
+type NetRoutingBGPGracefulRestart struct{ node }
+
+// KindNetRoutingBGPGracefulRestart is the kind of [NetRoutingBGPGracefulRestart], for a load.
+const KindNetRoutingBGPGracefulRestart = "net/routing/bgp/graceful-restart"
+
+// Kind returns net/routing/bgp/graceful-restart.
+func (NetRoutingBGPGracefulRestart) Kind() string { return KindNetRoutingBGPGracefulRestart }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPGracefulRestart) Ref() Ref[NetRoutingBGPGracefulRestart] {
+	return Ref[NetRoutingBGPGracefulRestart]{o.NativeKey()}
+}
+
+// GracefulReset returns graceful-reset. graceful-reset.
+func (o NetRoutingBGPGracefulRestart) GracefulReset() (bool, error) {
+	return flag(o.node, "graceful-reset")
+}
+
+// RestartTime returns restart-time. restart-time.
+func (o NetRoutingBGPGracefulRestart) RestartTime() (int64, error) {
+	return integer(o.node, "restart-time")
+}
+
+// StalepathTime returns stalepath-time. stalepath-time.
+func (o NetRoutingBGPGracefulRestart) StalepathTime() (int64, error) {
+	return integer(o.node, "stalepath-time")
+}
+
+// NetRoutingBGPGracefulShutdown is an object of the kind net/routing/bgp/graceful-shutdown.
+//
+// net/routing/bgp/graceful-shutdown.
+//
+// Kind net/routing/bgp/graceful-shutdown. Access: read.
+type NetRoutingBGPGracefulShutdown struct{ node }
+
+// KindNetRoutingBGPGracefulShutdown is the kind of [NetRoutingBGPGracefulShutdown], for a load.
+const KindNetRoutingBGPGracefulShutdown = "net/routing/bgp/graceful-shutdown"
+
+// Kind returns net/routing/bgp/graceful-shutdown.
+func (NetRoutingBGPGracefulShutdown) Kind() string { return KindNetRoutingBGPGracefulShutdown }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPGracefulShutdown) Ref() Ref[NetRoutingBGPGracefulShutdown] {
+	return Ref[NetRoutingBGPGracefulShutdown]{o.NativeKey()}
+}
+
+// Capable returns capable. capable.
+func (o NetRoutingBGPGracefulShutdown) Capable() (bool, error) { return flag(o.node, "capable") }
+
+// LocalPreference returns local-preference. local-preference.
+func (o NetRoutingBGPGracefulShutdown) LocalPreference() (int64, error) {
+	return integer(o.node, "local-preference")
+}
+
+// Mode returns mode. mode.
+func (o NetRoutingBGPGracefulShutdown) Mode() (bool, error) { return flag(o.node, "mode") }
 
 // NetRoutingBGPNeighbor is an object of the kind net/routing/bgp/neighbor.
 //
@@ -5006,6 +7788,532 @@ func (o NetRoutingBGPNeighbor) VLANLink() Link[NetVLAN] { return linkOf[NetVLAN]
 
 // VLAN follows the link vlan. vlan.
 func (o NetRoutingBGPNeighbor) VLAN() (NetVLAN, error) { return o.VLANLink().Get() }
+
+// AddressFamily returns the parts address-family. address-family.
+func (o NetRoutingBGPNeighbor) AddressFamily() (Parts[NetRoutingBGPNeighborAddressFamily], error) {
+	return partsOf[NetRoutingBGPNeighborAddressFamily](o.node, "address-family")
+}
+
+// Capability returns capability. capability.
+func (o NetRoutingBGPNeighbor) Capability() (NetRoutingBGPNeighborCapability, error) {
+	return blockOf[NetRoutingBGPNeighborCapability](o.node, "capability")
+}
+
+// CapabilityNegotiate returns capability-negotiate. capability-negotiate.
+func (o NetRoutingBGPNeighbor) CapabilityNegotiate() (NetRoutingBGPNeighborCapabilityNegotiate, error) {
+	return blockOf[NetRoutingBGPNeighborCapabilityNegotiate](o.node, "capability-negotiate")
+}
+
+// GracefulShutdown returns graceful-shutdown. graceful-shutdown.
+func (o NetRoutingBGPNeighbor) GracefulShutdown() (NetRoutingBGPNeighborGracefulShutdown, error) {
+	return blockOf[NetRoutingBGPNeighborGracefulShutdown](o.node, "graceful-shutdown")
+}
+
+// NetRoutingBGPNeighborAddressFamily is an object of the kind net/routing/bgp/neighbor/address-family.
+//
+// net/routing/bgp/neighbor/address-family.
+//
+// Kind net/routing/bgp/neighbor/address-family. Access: read.
+type NetRoutingBGPNeighborAddressFamily struct{ node }
+
+// KindNetRoutingBGPNeighborAddressFamily is the kind of [NetRoutingBGPNeighborAddressFamily], for a load.
+const KindNetRoutingBGPNeighborAddressFamily = "net/routing/bgp/neighbor/address-family"
+
+// Kind returns net/routing/bgp/neighbor/address-family.
+func (NetRoutingBGPNeighborAddressFamily) Kind() string {
+	return KindNetRoutingBGPNeighborAddressFamily
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborAddressFamily) Ref() Ref[NetRoutingBGPNeighborAddressFamily] {
+	return Ref[NetRoutingBGPNeighborAddressFamily]{o.NativeKey()}
+}
+
+// Activate returns activate. activate.
+func (o NetRoutingBGPNeighborAddressFamily) Activate() (bool, error) { return flag(o.node, "activate") }
+
+// AllowAsIn returns allow-as-in. allow-as-in.
+func (o NetRoutingBGPNeighborAddressFamily) AllowAsIn() (string, error) {
+	return text(o.node, "allow-as-in")
+}
+
+// AsOverride returns as-override. as-override.
+func (o NetRoutingBGPNeighborAddressFamily) AsOverride() (bool, error) {
+	return flag(o.node, "as-override")
+}
+
+// NextHopSelf returns next-hop-self. next-hop-self.
+func (o NetRoutingBGPNeighborAddressFamily) NextHopSelf() (bool, error) {
+	return flag(o.node, "next-hop-self")
+}
+
+// RemovePrivateAs returns remove-private-as. remove-private-as.
+func (o NetRoutingBGPNeighborAddressFamily) RemovePrivateAs() (bool, error) {
+	return flag(o.node, "remove-private-as")
+}
+
+// RouteReflectorClient returns route-reflector-client. route-reflector-client.
+func (o NetRoutingBGPNeighborAddressFamily) RouteReflectorClient() (bool, error) {
+	return flag(o.node, "route-reflector-client")
+}
+
+// RouteServerClient returns route-server-client. route-server-client.
+func (o NetRoutingBGPNeighborAddressFamily) RouteServerClient() (bool, error) {
+	return flag(o.node, "route-server-client")
+}
+
+// SoftReconfigurationInbound returns soft-reconfiguration-inbound. soft-reconfiguration-inbound.
+func (o NetRoutingBGPNeighborAddressFamily) SoftReconfigurationInbound() (bool, error) {
+	return flag(o.node, "soft-reconfiguration-inbound")
+}
+
+// UnsuppressMapLink returns the link of [NetRoutingBGPNeighborAddressFamily.UnsuppressMap] with its state.
+func (o NetRoutingBGPNeighborAddressFamily) UnsuppressMapLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "unsuppress-map")
+}
+
+// UnsuppressMap follows the link unsuppress-map. unsuppress-map.
+func (o NetRoutingBGPNeighborAddressFamily) UnsuppressMap() (NetRoutingRouteMap, error) {
+	return o.UnsuppressMapLink().Get()
+}
+
+// Weight returns weight. weight.
+func (o NetRoutingBGPNeighborAddressFamily) Weight() (string, error) { return text(o.node, "weight") }
+
+// AttributeUnchanged returns attribute-unchanged. attribute-unchanged.
+func (o NetRoutingBGPNeighborAddressFamily) AttributeUnchanged() (NetRoutingBGPNeighborAddressFamilyAttributeUnchanged, error) {
+	return blockOf[NetRoutingBGPNeighborAddressFamilyAttributeUnchanged](o.node, "attribute-unchanged")
+}
+
+// Capability returns capability. capability.
+func (o NetRoutingBGPNeighborAddressFamily) Capability() (NetRoutingBGPNeighborAddressFamilyCapability, error) {
+	return blockOf[NetRoutingBGPNeighborAddressFamilyCapability](o.node, "capability")
+}
+
+// DefaultOriginate returns default-originate. default-originate.
+func (o NetRoutingBGPNeighborAddressFamily) DefaultOriginate() (NetRoutingBGPNeighborAddressFamilyDefaultOriginate, error) {
+	return blockOf[NetRoutingBGPNeighborAddressFamilyDefaultOriginate](o.node, "default-originate")
+}
+
+// DistributeList returns distribute-list. distribute-list.
+func (o NetRoutingBGPNeighborAddressFamily) DistributeList() (NetRoutingBGPNeighborAddressFamilyDistributeList, error) {
+	return blockOf[NetRoutingBGPNeighborAddressFamilyDistributeList](o.node, "distribute-list")
+}
+
+// FilterList returns filter-list. filter-list.
+func (o NetRoutingBGPNeighborAddressFamily) FilterList() (NetRoutingBGPNeighborAddressFamilyFilterList, error) {
+	return blockOf[NetRoutingBGPNeighborAddressFamilyFilterList](o.node, "filter-list")
+}
+
+// MaximumPrefix returns maximum-prefix. maximum-prefix.
+func (o NetRoutingBGPNeighborAddressFamily) MaximumPrefix() (NetRoutingBGPNeighborAddressFamilyMaximumPrefix, error) {
+	return blockOf[NetRoutingBGPNeighborAddressFamilyMaximumPrefix](o.node, "maximum-prefix")
+}
+
+// PrefixList returns prefix-list. prefix-list.
+func (o NetRoutingBGPNeighborAddressFamily) PrefixList() (NetRoutingBGPNeighborAddressFamilyPrefixList, error) {
+	return blockOf[NetRoutingBGPNeighborAddressFamilyPrefixList](o.node, "prefix-list")
+}
+
+// RouteMap returns route-map. route-map.
+func (o NetRoutingBGPNeighborAddressFamily) RouteMap() (NetRoutingBGPNeighborAddressFamilyRouteMap, error) {
+	return blockOf[NetRoutingBGPNeighborAddressFamilyRouteMap](o.node, "route-map")
+}
+
+// NetRoutingBGPNeighborAddressFamilyAttributeUnchanged is an object of the kind net/routing/bgp/neighbor/address-family/attribute-unchanged.
+//
+// net/routing/bgp/neighbor/address-family/attribute-unchanged.
+//
+// Kind net/routing/bgp/neighbor/address-family/attribute-unchanged. Access: read.
+type NetRoutingBGPNeighborAddressFamilyAttributeUnchanged struct{ node }
+
+// KindNetRoutingBGPNeighborAddressFamilyAttributeUnchanged is the kind of [NetRoutingBGPNeighborAddressFamilyAttributeUnchanged], for a load.
+const KindNetRoutingBGPNeighborAddressFamilyAttributeUnchanged = "net/routing/bgp/neighbor/address-family/attribute-unchanged"
+
+// Kind returns net/routing/bgp/neighbor/address-family/attribute-unchanged.
+func (NetRoutingBGPNeighborAddressFamilyAttributeUnchanged) Kind() string {
+	return KindNetRoutingBGPNeighborAddressFamilyAttributeUnchanged
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborAddressFamilyAttributeUnchanged) Ref() Ref[NetRoutingBGPNeighborAddressFamilyAttributeUnchanged] {
+	return Ref[NetRoutingBGPNeighborAddressFamilyAttributeUnchanged]{o.NativeKey()}
+}
+
+// AsPath returns as-path. as-path.
+func (o NetRoutingBGPNeighborAddressFamilyAttributeUnchanged) AsPath() (bool, error) {
+	return flag(o.node, "as-path")
+}
+
+// Med returns med. med.
+func (o NetRoutingBGPNeighborAddressFamilyAttributeUnchanged) Med() (bool, error) {
+	return flag(o.node, "med")
+}
+
+// NextHop returns next-hop. next-hop.
+func (o NetRoutingBGPNeighborAddressFamilyAttributeUnchanged) NextHop() (bool, error) {
+	return flag(o.node, "next-hop")
+}
+
+// NetRoutingBGPNeighborAddressFamilyCapability is an object of the kind net/routing/bgp/neighbor/address-family/capability.
+//
+// net/routing/bgp/neighbor/address-family/capability.
+//
+// Kind net/routing/bgp/neighbor/address-family/capability. Access: read.
+type NetRoutingBGPNeighborAddressFamilyCapability struct{ node }
+
+// KindNetRoutingBGPNeighborAddressFamilyCapability is the kind of [NetRoutingBGPNeighborAddressFamilyCapability], for a load.
+const KindNetRoutingBGPNeighborAddressFamilyCapability = "net/routing/bgp/neighbor/address-family/capability"
+
+// Kind returns net/routing/bgp/neighbor/address-family/capability.
+func (NetRoutingBGPNeighborAddressFamilyCapability) Kind() string {
+	return KindNetRoutingBGPNeighborAddressFamilyCapability
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborAddressFamilyCapability) Ref() Ref[NetRoutingBGPNeighborAddressFamilyCapability] {
+	return Ref[NetRoutingBGPNeighborAddressFamilyCapability]{o.NativeKey()}
+}
+
+// GracefulRestart returns graceful-restart. graceful-restart.
+func (o NetRoutingBGPNeighborAddressFamilyCapability) GracefulRestart() (bool, error) {
+	return flag(o.node, "graceful-restart")
+}
+
+// Orf returns orf. orf.
+func (o NetRoutingBGPNeighborAddressFamilyCapability) Orf() (NetRoutingBGPNeighborAddressFamilyCapabilityOrf, error) {
+	return blockOf[NetRoutingBGPNeighborAddressFamilyCapabilityOrf](o.node, "orf")
+}
+
+// NetRoutingBGPNeighborAddressFamilyCapabilityOrf is an object of the kind net/routing/bgp/neighbor/address-family/capability/orf.
+//
+// net/routing/bgp/neighbor/address-family/capability/orf.
+//
+// Kind net/routing/bgp/neighbor/address-family/capability/orf. Access: read.
+type NetRoutingBGPNeighborAddressFamilyCapabilityOrf struct{ node }
+
+// KindNetRoutingBGPNeighborAddressFamilyCapabilityOrf is the kind of [NetRoutingBGPNeighborAddressFamilyCapabilityOrf], for a load.
+const KindNetRoutingBGPNeighborAddressFamilyCapabilityOrf = "net/routing/bgp/neighbor/address-family/capability/orf"
+
+// Kind returns net/routing/bgp/neighbor/address-family/capability/orf.
+func (NetRoutingBGPNeighborAddressFamilyCapabilityOrf) Kind() string {
+	return KindNetRoutingBGPNeighborAddressFamilyCapabilityOrf
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborAddressFamilyCapabilityOrf) Ref() Ref[NetRoutingBGPNeighborAddressFamilyCapabilityOrf] {
+	return Ref[NetRoutingBGPNeighborAddressFamilyCapabilityOrf]{o.NativeKey()}
+}
+
+// PrefixList returns prefix-list. prefix-list.
+func (o NetRoutingBGPNeighborAddressFamilyCapabilityOrf) PrefixList() (string, error) {
+	return text(o.node, "prefix-list")
+}
+
+// NetRoutingBGPNeighborAddressFamilyDefaultOriginate is an object of the kind net/routing/bgp/neighbor/address-family/default-originate.
+//
+// net/routing/bgp/neighbor/address-family/default-originate.
+//
+// Kind net/routing/bgp/neighbor/address-family/default-originate. Access: read.
+type NetRoutingBGPNeighborAddressFamilyDefaultOriginate struct{ node }
+
+// KindNetRoutingBGPNeighborAddressFamilyDefaultOriginate is the kind of [NetRoutingBGPNeighborAddressFamilyDefaultOriginate], for a load.
+const KindNetRoutingBGPNeighborAddressFamilyDefaultOriginate = "net/routing/bgp/neighbor/address-family/default-originate"
+
+// Kind returns net/routing/bgp/neighbor/address-family/default-originate.
+func (NetRoutingBGPNeighborAddressFamilyDefaultOriginate) Kind() string {
+	return KindNetRoutingBGPNeighborAddressFamilyDefaultOriginate
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborAddressFamilyDefaultOriginate) Ref() Ref[NetRoutingBGPNeighborAddressFamilyDefaultOriginate] {
+	return Ref[NetRoutingBGPNeighborAddressFamilyDefaultOriginate]{o.NativeKey()}
+}
+
+// RouteMapLink returns the link of [NetRoutingBGPNeighborAddressFamilyDefaultOriginate.RouteMap] with its state.
+func (o NetRoutingBGPNeighborAddressFamilyDefaultOriginate) RouteMapLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "route-map")
+}
+
+// RouteMap follows the link route-map. route-map.
+func (o NetRoutingBGPNeighborAddressFamilyDefaultOriginate) RouteMap() (NetRoutingRouteMap, error) {
+	return o.RouteMapLink().Get()
+}
+
+// State returns state. state.
+func (o NetRoutingBGPNeighborAddressFamilyDefaultOriginate) State() (bool, error) {
+	return flag(o.node, "state")
+}
+
+// NetRoutingBGPNeighborAddressFamilyDistributeList is an object of the kind net/routing/bgp/neighbor/address-family/distribute-list.
+//
+// net/routing/bgp/neighbor/address-family/distribute-list.
+//
+// Kind net/routing/bgp/neighbor/address-family/distribute-list. Access: read.
+type NetRoutingBGPNeighborAddressFamilyDistributeList struct{ node }
+
+// KindNetRoutingBGPNeighborAddressFamilyDistributeList is the kind of [NetRoutingBGPNeighborAddressFamilyDistributeList], for a load.
+const KindNetRoutingBGPNeighborAddressFamilyDistributeList = "net/routing/bgp/neighbor/address-family/distribute-list"
+
+// Kind returns net/routing/bgp/neighbor/address-family/distribute-list.
+func (NetRoutingBGPNeighborAddressFamilyDistributeList) Kind() string {
+	return KindNetRoutingBGPNeighborAddressFamilyDistributeList
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborAddressFamilyDistributeList) Ref() Ref[NetRoutingBGPNeighborAddressFamilyDistributeList] {
+	return Ref[NetRoutingBGPNeighborAddressFamilyDistributeList]{o.NativeKey()}
+}
+
+// InLink returns the link of [NetRoutingBGPNeighborAddressFamilyDistributeList.In] with its state.
+func (o NetRoutingBGPNeighborAddressFamilyDistributeList) InLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "in")
+}
+
+// In follows the link in. in.
+func (o NetRoutingBGPNeighborAddressFamilyDistributeList) In() (NetRoutingAccessList, error) {
+	return o.InLink().Get()
+}
+
+// OutLink returns the link of [NetRoutingBGPNeighborAddressFamilyDistributeList.Out] with its state.
+func (o NetRoutingBGPNeighborAddressFamilyDistributeList) OutLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "out")
+}
+
+// Out follows the link out. out.
+func (o NetRoutingBGPNeighborAddressFamilyDistributeList) Out() (NetRoutingAccessList, error) {
+	return o.OutLink().Get()
+}
+
+// NetRoutingBGPNeighborAddressFamilyFilterList is an object of the kind net/routing/bgp/neighbor/address-family/filter-list.
+//
+// net/routing/bgp/neighbor/address-family/filter-list.
+//
+// Kind net/routing/bgp/neighbor/address-family/filter-list. Access: read.
+type NetRoutingBGPNeighborAddressFamilyFilterList struct{ node }
+
+// KindNetRoutingBGPNeighborAddressFamilyFilterList is the kind of [NetRoutingBGPNeighborAddressFamilyFilterList], for a load.
+const KindNetRoutingBGPNeighborAddressFamilyFilterList = "net/routing/bgp/neighbor/address-family/filter-list"
+
+// Kind returns net/routing/bgp/neighbor/address-family/filter-list.
+func (NetRoutingBGPNeighborAddressFamilyFilterList) Kind() string {
+	return KindNetRoutingBGPNeighborAddressFamilyFilterList
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborAddressFamilyFilterList) Ref() Ref[NetRoutingBGPNeighborAddressFamilyFilterList] {
+	return Ref[NetRoutingBGPNeighborAddressFamilyFilterList]{o.NativeKey()}
+}
+
+// In returns in. in.
+func (o NetRoutingBGPNeighborAddressFamilyFilterList) In() (string, error) { return text(o.node, "in") }
+
+// Out returns out. out.
+func (o NetRoutingBGPNeighborAddressFamilyFilterList) Out() (string, error) {
+	return text(o.node, "out")
+}
+
+// NetRoutingBGPNeighborAddressFamilyMaximumPrefix is an object of the kind net/routing/bgp/neighbor/address-family/maximum-prefix.
+//
+// net/routing/bgp/neighbor/address-family/maximum-prefix.
+//
+// Kind net/routing/bgp/neighbor/address-family/maximum-prefix. Access: read.
+type NetRoutingBGPNeighborAddressFamilyMaximumPrefix struct{ node }
+
+// KindNetRoutingBGPNeighborAddressFamilyMaximumPrefix is the kind of [NetRoutingBGPNeighborAddressFamilyMaximumPrefix], for a load.
+const KindNetRoutingBGPNeighborAddressFamilyMaximumPrefix = "net/routing/bgp/neighbor/address-family/maximum-prefix"
+
+// Kind returns net/routing/bgp/neighbor/address-family/maximum-prefix.
+func (NetRoutingBGPNeighborAddressFamilyMaximumPrefix) Kind() string {
+	return KindNetRoutingBGPNeighborAddressFamilyMaximumPrefix
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborAddressFamilyMaximumPrefix) Ref() Ref[NetRoutingBGPNeighborAddressFamilyMaximumPrefix] {
+	return Ref[NetRoutingBGPNeighborAddressFamilyMaximumPrefix]{o.NativeKey()}
+}
+
+// Threshold returns threshold. threshold.
+func (o NetRoutingBGPNeighborAddressFamilyMaximumPrefix) Threshold() (string, error) {
+	return text(o.node, "threshold")
+}
+
+// Value returns value. value.
+func (o NetRoutingBGPNeighborAddressFamilyMaximumPrefix) Value() (int64, error) {
+	return integer(o.node, "value")
+}
+
+// WarningOnly returns warning-only. warning-only.
+func (o NetRoutingBGPNeighborAddressFamilyMaximumPrefix) WarningOnly() (bool, error) {
+	return flag(o.node, "warning-only")
+}
+
+// NetRoutingBGPNeighborAddressFamilyPrefixList is an object of the kind net/routing/bgp/neighbor/address-family/prefix-list.
+//
+// net/routing/bgp/neighbor/address-family/prefix-list.
+//
+// Kind net/routing/bgp/neighbor/address-family/prefix-list. Access: read.
+type NetRoutingBGPNeighborAddressFamilyPrefixList struct{ node }
+
+// KindNetRoutingBGPNeighborAddressFamilyPrefixList is the kind of [NetRoutingBGPNeighborAddressFamilyPrefixList], for a load.
+const KindNetRoutingBGPNeighborAddressFamilyPrefixList = "net/routing/bgp/neighbor/address-family/prefix-list"
+
+// Kind returns net/routing/bgp/neighbor/address-family/prefix-list.
+func (NetRoutingBGPNeighborAddressFamilyPrefixList) Kind() string {
+	return KindNetRoutingBGPNeighborAddressFamilyPrefixList
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborAddressFamilyPrefixList) Ref() Ref[NetRoutingBGPNeighborAddressFamilyPrefixList] {
+	return Ref[NetRoutingBGPNeighborAddressFamilyPrefixList]{o.NativeKey()}
+}
+
+// InLink returns the link of [NetRoutingBGPNeighborAddressFamilyPrefixList.In] with its state.
+func (o NetRoutingBGPNeighborAddressFamilyPrefixList) InLink() Link[NetRoutingPrefixList] {
+	return linkOf[NetRoutingPrefixList](o.node, "in")
+}
+
+// In follows the link in. in.
+func (o NetRoutingBGPNeighborAddressFamilyPrefixList) In() (NetRoutingPrefixList, error) {
+	return o.InLink().Get()
+}
+
+// OutLink returns the link of [NetRoutingBGPNeighborAddressFamilyPrefixList.Out] with its state.
+func (o NetRoutingBGPNeighborAddressFamilyPrefixList) OutLink() Link[NetRoutingPrefixList] {
+	return linkOf[NetRoutingPrefixList](o.node, "out")
+}
+
+// Out follows the link out. out.
+func (o NetRoutingBGPNeighborAddressFamilyPrefixList) Out() (NetRoutingPrefixList, error) {
+	return o.OutLink().Get()
+}
+
+// NetRoutingBGPNeighborAddressFamilyRouteMap is an object of the kind net/routing/bgp/neighbor/address-family/route-map.
+//
+// net/routing/bgp/neighbor/address-family/route-map.
+//
+// Kind net/routing/bgp/neighbor/address-family/route-map. Access: read.
+type NetRoutingBGPNeighborAddressFamilyRouteMap struct{ node }
+
+// KindNetRoutingBGPNeighborAddressFamilyRouteMap is the kind of [NetRoutingBGPNeighborAddressFamilyRouteMap], for a load.
+const KindNetRoutingBGPNeighborAddressFamilyRouteMap = "net/routing/bgp/neighbor/address-family/route-map"
+
+// Kind returns net/routing/bgp/neighbor/address-family/route-map.
+func (NetRoutingBGPNeighborAddressFamilyRouteMap) Kind() string {
+	return KindNetRoutingBGPNeighborAddressFamilyRouteMap
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborAddressFamilyRouteMap) Ref() Ref[NetRoutingBGPNeighborAddressFamilyRouteMap] {
+	return Ref[NetRoutingBGPNeighborAddressFamilyRouteMap]{o.NativeKey()}
+}
+
+// InLink returns the link of [NetRoutingBGPNeighborAddressFamilyRouteMap.In] with its state.
+func (o NetRoutingBGPNeighborAddressFamilyRouteMap) InLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "in")
+}
+
+// In follows the link in. in.
+func (o NetRoutingBGPNeighborAddressFamilyRouteMap) In() (NetRoutingRouteMap, error) {
+	return o.InLink().Get()
+}
+
+// OutLink returns the link of [NetRoutingBGPNeighborAddressFamilyRouteMap.Out] with its state.
+func (o NetRoutingBGPNeighborAddressFamilyRouteMap) OutLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "out")
+}
+
+// Out follows the link out. out.
+func (o NetRoutingBGPNeighborAddressFamilyRouteMap) Out() (NetRoutingRouteMap, error) {
+	return o.OutLink().Get()
+}
+
+// NetRoutingBGPNeighborCapability is an object of the kind net/routing/bgp/neighbor/capability.
+//
+// net/routing/bgp/neighbor/capability.
+//
+// Kind net/routing/bgp/neighbor/capability. Access: read.
+type NetRoutingBGPNeighborCapability struct{ node }
+
+// KindNetRoutingBGPNeighborCapability is the kind of [NetRoutingBGPNeighborCapability], for a load.
+const KindNetRoutingBGPNeighborCapability = "net/routing/bgp/neighbor/capability"
+
+// Kind returns net/routing/bgp/neighbor/capability.
+func (NetRoutingBGPNeighborCapability) Kind() string { return KindNetRoutingBGPNeighborCapability }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborCapability) Ref() Ref[NetRoutingBGPNeighborCapability] {
+	return Ref[NetRoutingBGPNeighborCapability]{o.NativeKey()}
+}
+
+// Dynamic returns dynamic. dynamic.
+func (o NetRoutingBGPNeighborCapability) Dynamic() (bool, error) { return flag(o.node, "dynamic") }
+
+// RouteRefresh returns route-refresh. route-refresh.
+func (o NetRoutingBGPNeighborCapability) RouteRefresh() (bool, error) {
+	return flag(o.node, "route-refresh")
+}
+
+// NetRoutingBGPNeighborCapabilityNegotiate is an object of the kind net/routing/bgp/neighbor/capability-negotiate.
+//
+// net/routing/bgp/neighbor/capability-negotiate.
+//
+// Kind net/routing/bgp/neighbor/capability-negotiate. Access: read.
+type NetRoutingBGPNeighborCapabilityNegotiate struct{ node }
+
+// KindNetRoutingBGPNeighborCapabilityNegotiate is the kind of [NetRoutingBGPNeighborCapabilityNegotiate], for a load.
+const KindNetRoutingBGPNeighborCapabilityNegotiate = "net/routing/bgp/neighbor/capability-negotiate"
+
+// Kind returns net/routing/bgp/neighbor/capability-negotiate.
+func (NetRoutingBGPNeighborCapabilityNegotiate) Kind() string {
+	return KindNetRoutingBGPNeighborCapabilityNegotiate
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborCapabilityNegotiate) Ref() Ref[NetRoutingBGPNeighborCapabilityNegotiate] {
+	return Ref[NetRoutingBGPNeighborCapabilityNegotiate]{o.NativeKey()}
+}
+
+// Override returns override. override.
+func (o NetRoutingBGPNeighborCapabilityNegotiate) Override() (bool, error) {
+	return flag(o.node, "override")
+}
+
+// State returns state. state.
+func (o NetRoutingBGPNeighborCapabilityNegotiate) State() (bool, error) { return flag(o.node, "state") }
+
+// StrictMatch returns strict-match. strict-match.
+func (o NetRoutingBGPNeighborCapabilityNegotiate) StrictMatch() (bool, error) {
+	return flag(o.node, "strict-match")
+}
+
+// NetRoutingBGPNeighborGracefulShutdown is an object of the kind net/routing/bgp/neighbor/graceful-shutdown.
+//
+// net/routing/bgp/neighbor/graceful-shutdown.
+//
+// Kind net/routing/bgp/neighbor/graceful-shutdown. Access: read.
+type NetRoutingBGPNeighborGracefulShutdown struct{ node }
+
+// KindNetRoutingBGPNeighborGracefulShutdown is the kind of [NetRoutingBGPNeighborGracefulShutdown], for a load.
+const KindNetRoutingBGPNeighborGracefulShutdown = "net/routing/bgp/neighbor/graceful-shutdown"
+
+// Kind returns net/routing/bgp/neighbor/graceful-shutdown.
+func (NetRoutingBGPNeighborGracefulShutdown) Kind() string {
+	return KindNetRoutingBGPNeighborGracefulShutdown
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPNeighborGracefulShutdown) Ref() Ref[NetRoutingBGPNeighborGracefulShutdown] {
+	return Ref[NetRoutingBGPNeighborGracefulShutdown]{o.NativeKey()}
+}
+
+// Mode returns mode. mode.
+func (o NetRoutingBGPNeighborGracefulShutdown) Mode() (bool, error) { return flag(o.node, "mode") }
+
+// Timer returns timer. timer.
+func (o NetRoutingBGPNeighborGracefulShutdown) Timer() (int64, error) {
+	return integer(o.node, "timer")
+}
 
 // NetRoutingBGPNetwork is an object of the kind net/routing/bgp/network.
 //
@@ -5146,6 +8454,538 @@ func (o NetRoutingBGPPeerGroup) UpdateSource() (string, error) { return text(o.n
 
 // Version returns version. version.
 func (o NetRoutingBGPPeerGroup) Version() (int64, error) { return integer(o.node, "version") }
+
+// AddressFamily returns the parts address-family. address-family.
+func (o NetRoutingBGPPeerGroup) AddressFamily() (Parts[NetRoutingBGPPeerGroupAddressFamily], error) {
+	return partsOf[NetRoutingBGPPeerGroupAddressFamily](o.node, "address-family")
+}
+
+// Capability returns capability. capability.
+func (o NetRoutingBGPPeerGroup) Capability() (NetRoutingBGPPeerGroupCapability, error) {
+	return blockOf[NetRoutingBGPPeerGroupCapability](o.node, "capability")
+}
+
+// CapabilityNegotiate returns capability-negotiate. capability-negotiate.
+func (o NetRoutingBGPPeerGroup) CapabilityNegotiate() (NetRoutingBGPPeerGroupCapabilityNegotiate, error) {
+	return blockOf[NetRoutingBGPPeerGroupCapabilityNegotiate](o.node, "capability-negotiate")
+}
+
+// GracefulShutdown returns graceful-shutdown. graceful-shutdown.
+func (o NetRoutingBGPPeerGroup) GracefulShutdown() (NetRoutingBGPPeerGroupGracefulShutdown, error) {
+	return blockOf[NetRoutingBGPPeerGroupGracefulShutdown](o.node, "graceful-shutdown")
+}
+
+// NetRoutingBGPPeerGroupAddressFamily is an object of the kind net/routing/bgp/peer-group/address-family.
+//
+// net/routing/bgp/peer-group/address-family.
+//
+// Kind net/routing/bgp/peer-group/address-family. Access: read.
+type NetRoutingBGPPeerGroupAddressFamily struct{ node }
+
+// KindNetRoutingBGPPeerGroupAddressFamily is the kind of [NetRoutingBGPPeerGroupAddressFamily], for a load.
+const KindNetRoutingBGPPeerGroupAddressFamily = "net/routing/bgp/peer-group/address-family"
+
+// Kind returns net/routing/bgp/peer-group/address-family.
+func (NetRoutingBGPPeerGroupAddressFamily) Kind() string {
+	return KindNetRoutingBGPPeerGroupAddressFamily
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupAddressFamily) Ref() Ref[NetRoutingBGPPeerGroupAddressFamily] {
+	return Ref[NetRoutingBGPPeerGroupAddressFamily]{o.NativeKey()}
+}
+
+// Activate returns activate. activate.
+func (o NetRoutingBGPPeerGroupAddressFamily) Activate() (bool, error) {
+	return flag(o.node, "activate")
+}
+
+// AllowAsIn returns allow-as-in. allow-as-in.
+func (o NetRoutingBGPPeerGroupAddressFamily) AllowAsIn() (string, error) {
+	return text(o.node, "allow-as-in")
+}
+
+// AsOverride returns as-override. as-override.
+func (o NetRoutingBGPPeerGroupAddressFamily) AsOverride() (bool, error) {
+	return flag(o.node, "as-override")
+}
+
+// NextHopSelf returns next-hop-self. next-hop-self.
+func (o NetRoutingBGPPeerGroupAddressFamily) NextHopSelf() (bool, error) {
+	return flag(o.node, "next-hop-self")
+}
+
+// RemovePrivateAs returns remove-private-as. remove-private-as.
+func (o NetRoutingBGPPeerGroupAddressFamily) RemovePrivateAs() (bool, error) {
+	return flag(o.node, "remove-private-as")
+}
+
+// RouteReflectorClient returns route-reflector-client. route-reflector-client.
+func (o NetRoutingBGPPeerGroupAddressFamily) RouteReflectorClient() (bool, error) {
+	return flag(o.node, "route-reflector-client")
+}
+
+// RouteServerClient returns route-server-client. route-server-client.
+func (o NetRoutingBGPPeerGroupAddressFamily) RouteServerClient() (bool, error) {
+	return flag(o.node, "route-server-client")
+}
+
+// SoftReconfigurationInbound returns soft-reconfiguration-inbound. soft-reconfiguration-inbound.
+func (o NetRoutingBGPPeerGroupAddressFamily) SoftReconfigurationInbound() (bool, error) {
+	return flag(o.node, "soft-reconfiguration-inbound")
+}
+
+// UnsuppressMapLink returns the link of [NetRoutingBGPPeerGroupAddressFamily.UnsuppressMap] with its state.
+func (o NetRoutingBGPPeerGroupAddressFamily) UnsuppressMapLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "unsuppress-map")
+}
+
+// UnsuppressMap follows the link unsuppress-map. unsuppress-map.
+func (o NetRoutingBGPPeerGroupAddressFamily) UnsuppressMap() (NetRoutingRouteMap, error) {
+	return o.UnsuppressMapLink().Get()
+}
+
+// Weight returns weight. weight.
+func (o NetRoutingBGPPeerGroupAddressFamily) Weight() (string, error) { return text(o.node, "weight") }
+
+// AttributeUnchanged returns attribute-unchanged. attribute-unchanged.
+func (o NetRoutingBGPPeerGroupAddressFamily) AttributeUnchanged() (NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged, error) {
+	return blockOf[NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged](o.node, "attribute-unchanged")
+}
+
+// Capability returns capability. capability.
+func (o NetRoutingBGPPeerGroupAddressFamily) Capability() (NetRoutingBGPPeerGroupAddressFamilyCapability, error) {
+	return blockOf[NetRoutingBGPPeerGroupAddressFamilyCapability](o.node, "capability")
+}
+
+// DefaultOriginate returns default-originate. default-originate.
+func (o NetRoutingBGPPeerGroupAddressFamily) DefaultOriginate() (NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate, error) {
+	return blockOf[NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate](o.node, "default-originate")
+}
+
+// DistributeList returns distribute-list. distribute-list.
+func (o NetRoutingBGPPeerGroupAddressFamily) DistributeList() (NetRoutingBGPPeerGroupAddressFamilyDistributeList, error) {
+	return blockOf[NetRoutingBGPPeerGroupAddressFamilyDistributeList](o.node, "distribute-list")
+}
+
+// FilterList returns filter-list. filter-list.
+func (o NetRoutingBGPPeerGroupAddressFamily) FilterList() (NetRoutingBGPPeerGroupAddressFamilyFilterList, error) {
+	return blockOf[NetRoutingBGPPeerGroupAddressFamilyFilterList](o.node, "filter-list")
+}
+
+// MaximumPrefix returns maximum-prefix. maximum-prefix.
+func (o NetRoutingBGPPeerGroupAddressFamily) MaximumPrefix() (NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix, error) {
+	return blockOf[NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix](o.node, "maximum-prefix")
+}
+
+// PrefixList returns prefix-list. prefix-list.
+func (o NetRoutingBGPPeerGroupAddressFamily) PrefixList() (NetRoutingBGPPeerGroupAddressFamilyPrefixList, error) {
+	return blockOf[NetRoutingBGPPeerGroupAddressFamilyPrefixList](o.node, "prefix-list")
+}
+
+// RouteMap returns route-map. route-map.
+func (o NetRoutingBGPPeerGroupAddressFamily) RouteMap() (NetRoutingBGPPeerGroupAddressFamilyRouteMap, error) {
+	return blockOf[NetRoutingBGPPeerGroupAddressFamilyRouteMap](o.node, "route-map")
+}
+
+// NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged is an object of the kind net/routing/bgp/peer-group/address-family/attribute-unchanged.
+//
+// net/routing/bgp/peer-group/address-family/attribute-unchanged.
+//
+// Kind net/routing/bgp/peer-group/address-family/attribute-unchanged. Access: read.
+type NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged struct{ node }
+
+// KindNetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged is the kind of [NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged], for a load.
+const KindNetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged = "net/routing/bgp/peer-group/address-family/attribute-unchanged"
+
+// Kind returns net/routing/bgp/peer-group/address-family/attribute-unchanged.
+func (NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged) Kind() string {
+	return KindNetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged) Ref() Ref[NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged] {
+	return Ref[NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged]{o.NativeKey()}
+}
+
+// AsPath returns as-path. as-path.
+func (o NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged) AsPath() (bool, error) {
+	return flag(o.node, "as-path")
+}
+
+// Med returns med. med.
+func (o NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged) Med() (bool, error) {
+	return flag(o.node, "med")
+}
+
+// NextHop returns next-hop. next-hop.
+func (o NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged) NextHop() (bool, error) {
+	return flag(o.node, "next-hop")
+}
+
+// NetRoutingBGPPeerGroupAddressFamilyCapability is an object of the kind net/routing/bgp/peer-group/address-family/capability.
+//
+// net/routing/bgp/peer-group/address-family/capability.
+//
+// Kind net/routing/bgp/peer-group/address-family/capability. Access: read.
+type NetRoutingBGPPeerGroupAddressFamilyCapability struct{ node }
+
+// KindNetRoutingBGPPeerGroupAddressFamilyCapability is the kind of [NetRoutingBGPPeerGroupAddressFamilyCapability], for a load.
+const KindNetRoutingBGPPeerGroupAddressFamilyCapability = "net/routing/bgp/peer-group/address-family/capability"
+
+// Kind returns net/routing/bgp/peer-group/address-family/capability.
+func (NetRoutingBGPPeerGroupAddressFamilyCapability) Kind() string {
+	return KindNetRoutingBGPPeerGroupAddressFamilyCapability
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupAddressFamilyCapability) Ref() Ref[NetRoutingBGPPeerGroupAddressFamilyCapability] {
+	return Ref[NetRoutingBGPPeerGroupAddressFamilyCapability]{o.NativeKey()}
+}
+
+// GracefulRestart returns graceful-restart. graceful-restart.
+func (o NetRoutingBGPPeerGroupAddressFamilyCapability) GracefulRestart() (bool, error) {
+	return flag(o.node, "graceful-restart")
+}
+
+// Orf returns orf. orf.
+func (o NetRoutingBGPPeerGroupAddressFamilyCapability) Orf() (NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf, error) {
+	return blockOf[NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf](o.node, "orf")
+}
+
+// NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf is an object of the kind net/routing/bgp/peer-group/address-family/capability/orf.
+//
+// net/routing/bgp/peer-group/address-family/capability/orf.
+//
+// Kind net/routing/bgp/peer-group/address-family/capability/orf. Access: read.
+type NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf struct{ node }
+
+// KindNetRoutingBGPPeerGroupAddressFamilyCapabilityOrf is the kind of [NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf], for a load.
+const KindNetRoutingBGPPeerGroupAddressFamilyCapabilityOrf = "net/routing/bgp/peer-group/address-family/capability/orf"
+
+// Kind returns net/routing/bgp/peer-group/address-family/capability/orf.
+func (NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf) Kind() string {
+	return KindNetRoutingBGPPeerGroupAddressFamilyCapabilityOrf
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf) Ref() Ref[NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf] {
+	return Ref[NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf]{o.NativeKey()}
+}
+
+// PrefixList returns prefix-list. prefix-list.
+func (o NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf) PrefixList() (string, error) {
+	return text(o.node, "prefix-list")
+}
+
+// NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate is an object of the kind net/routing/bgp/peer-group/address-family/default-originate.
+//
+// net/routing/bgp/peer-group/address-family/default-originate.
+//
+// Kind net/routing/bgp/peer-group/address-family/default-originate. Access: read.
+type NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate struct{ node }
+
+// KindNetRoutingBGPPeerGroupAddressFamilyDefaultOriginate is the kind of [NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate], for a load.
+const KindNetRoutingBGPPeerGroupAddressFamilyDefaultOriginate = "net/routing/bgp/peer-group/address-family/default-originate"
+
+// Kind returns net/routing/bgp/peer-group/address-family/default-originate.
+func (NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate) Kind() string {
+	return KindNetRoutingBGPPeerGroupAddressFamilyDefaultOriginate
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate) Ref() Ref[NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate] {
+	return Ref[NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate]{o.NativeKey()}
+}
+
+// RouteMapLink returns the link of [NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate.RouteMap] with its state.
+func (o NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate) RouteMapLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "route-map")
+}
+
+// RouteMap follows the link route-map. route-map.
+func (o NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate) RouteMap() (NetRoutingRouteMap, error) {
+	return o.RouteMapLink().Get()
+}
+
+// State returns state. state.
+func (o NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate) State() (bool, error) {
+	return flag(o.node, "state")
+}
+
+// NetRoutingBGPPeerGroupAddressFamilyDistributeList is an object of the kind net/routing/bgp/peer-group/address-family/distribute-list.
+//
+// net/routing/bgp/peer-group/address-family/distribute-list.
+//
+// Kind net/routing/bgp/peer-group/address-family/distribute-list. Access: read.
+type NetRoutingBGPPeerGroupAddressFamilyDistributeList struct{ node }
+
+// KindNetRoutingBGPPeerGroupAddressFamilyDistributeList is the kind of [NetRoutingBGPPeerGroupAddressFamilyDistributeList], for a load.
+const KindNetRoutingBGPPeerGroupAddressFamilyDistributeList = "net/routing/bgp/peer-group/address-family/distribute-list"
+
+// Kind returns net/routing/bgp/peer-group/address-family/distribute-list.
+func (NetRoutingBGPPeerGroupAddressFamilyDistributeList) Kind() string {
+	return KindNetRoutingBGPPeerGroupAddressFamilyDistributeList
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupAddressFamilyDistributeList) Ref() Ref[NetRoutingBGPPeerGroupAddressFamilyDistributeList] {
+	return Ref[NetRoutingBGPPeerGroupAddressFamilyDistributeList]{o.NativeKey()}
+}
+
+// InLink returns the link of [NetRoutingBGPPeerGroupAddressFamilyDistributeList.In] with its state.
+func (o NetRoutingBGPPeerGroupAddressFamilyDistributeList) InLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "in")
+}
+
+// In follows the link in. in.
+func (o NetRoutingBGPPeerGroupAddressFamilyDistributeList) In() (NetRoutingAccessList, error) {
+	return o.InLink().Get()
+}
+
+// OutLink returns the link of [NetRoutingBGPPeerGroupAddressFamilyDistributeList.Out] with its state.
+func (o NetRoutingBGPPeerGroupAddressFamilyDistributeList) OutLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "out")
+}
+
+// Out follows the link out. out.
+func (o NetRoutingBGPPeerGroupAddressFamilyDistributeList) Out() (NetRoutingAccessList, error) {
+	return o.OutLink().Get()
+}
+
+// NetRoutingBGPPeerGroupAddressFamilyFilterList is an object of the kind net/routing/bgp/peer-group/address-family/filter-list.
+//
+// net/routing/bgp/peer-group/address-family/filter-list.
+//
+// Kind net/routing/bgp/peer-group/address-family/filter-list. Access: read.
+type NetRoutingBGPPeerGroupAddressFamilyFilterList struct{ node }
+
+// KindNetRoutingBGPPeerGroupAddressFamilyFilterList is the kind of [NetRoutingBGPPeerGroupAddressFamilyFilterList], for a load.
+const KindNetRoutingBGPPeerGroupAddressFamilyFilterList = "net/routing/bgp/peer-group/address-family/filter-list"
+
+// Kind returns net/routing/bgp/peer-group/address-family/filter-list.
+func (NetRoutingBGPPeerGroupAddressFamilyFilterList) Kind() string {
+	return KindNetRoutingBGPPeerGroupAddressFamilyFilterList
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupAddressFamilyFilterList) Ref() Ref[NetRoutingBGPPeerGroupAddressFamilyFilterList] {
+	return Ref[NetRoutingBGPPeerGroupAddressFamilyFilterList]{o.NativeKey()}
+}
+
+// In returns in. in.
+func (o NetRoutingBGPPeerGroupAddressFamilyFilterList) In() (string, error) {
+	return text(o.node, "in")
+}
+
+// Out returns out. out.
+func (o NetRoutingBGPPeerGroupAddressFamilyFilterList) Out() (string, error) {
+	return text(o.node, "out")
+}
+
+// NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix is an object of the kind net/routing/bgp/peer-group/address-family/maximum-prefix.
+//
+// net/routing/bgp/peer-group/address-family/maximum-prefix.
+//
+// Kind net/routing/bgp/peer-group/address-family/maximum-prefix. Access: read.
+type NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix struct{ node }
+
+// KindNetRoutingBGPPeerGroupAddressFamilyMaximumPrefix is the kind of [NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix], for a load.
+const KindNetRoutingBGPPeerGroupAddressFamilyMaximumPrefix = "net/routing/bgp/peer-group/address-family/maximum-prefix"
+
+// Kind returns net/routing/bgp/peer-group/address-family/maximum-prefix.
+func (NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix) Kind() string {
+	return KindNetRoutingBGPPeerGroupAddressFamilyMaximumPrefix
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix) Ref() Ref[NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix] {
+	return Ref[NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix]{o.NativeKey()}
+}
+
+// Threshold returns threshold. threshold.
+func (o NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix) Threshold() (string, error) {
+	return text(o.node, "threshold")
+}
+
+// Value returns value. value.
+func (o NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix) Value() (int64, error) {
+	return integer(o.node, "value")
+}
+
+// WarningOnly returns warning-only. warning-only.
+func (o NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix) WarningOnly() (bool, error) {
+	return flag(o.node, "warning-only")
+}
+
+// NetRoutingBGPPeerGroupAddressFamilyPrefixList is an object of the kind net/routing/bgp/peer-group/address-family/prefix-list.
+//
+// net/routing/bgp/peer-group/address-family/prefix-list.
+//
+// Kind net/routing/bgp/peer-group/address-family/prefix-list. Access: read.
+type NetRoutingBGPPeerGroupAddressFamilyPrefixList struct{ node }
+
+// KindNetRoutingBGPPeerGroupAddressFamilyPrefixList is the kind of [NetRoutingBGPPeerGroupAddressFamilyPrefixList], for a load.
+const KindNetRoutingBGPPeerGroupAddressFamilyPrefixList = "net/routing/bgp/peer-group/address-family/prefix-list"
+
+// Kind returns net/routing/bgp/peer-group/address-family/prefix-list.
+func (NetRoutingBGPPeerGroupAddressFamilyPrefixList) Kind() string {
+	return KindNetRoutingBGPPeerGroupAddressFamilyPrefixList
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupAddressFamilyPrefixList) Ref() Ref[NetRoutingBGPPeerGroupAddressFamilyPrefixList] {
+	return Ref[NetRoutingBGPPeerGroupAddressFamilyPrefixList]{o.NativeKey()}
+}
+
+// InLink returns the link of [NetRoutingBGPPeerGroupAddressFamilyPrefixList.In] with its state.
+func (o NetRoutingBGPPeerGroupAddressFamilyPrefixList) InLink() Link[NetRoutingPrefixList] {
+	return linkOf[NetRoutingPrefixList](o.node, "in")
+}
+
+// In follows the link in. in.
+func (o NetRoutingBGPPeerGroupAddressFamilyPrefixList) In() (NetRoutingPrefixList, error) {
+	return o.InLink().Get()
+}
+
+// OutLink returns the link of [NetRoutingBGPPeerGroupAddressFamilyPrefixList.Out] with its state.
+func (o NetRoutingBGPPeerGroupAddressFamilyPrefixList) OutLink() Link[NetRoutingPrefixList] {
+	return linkOf[NetRoutingPrefixList](o.node, "out")
+}
+
+// Out follows the link out. out.
+func (o NetRoutingBGPPeerGroupAddressFamilyPrefixList) Out() (NetRoutingPrefixList, error) {
+	return o.OutLink().Get()
+}
+
+// NetRoutingBGPPeerGroupAddressFamilyRouteMap is an object of the kind net/routing/bgp/peer-group/address-family/route-map.
+//
+// net/routing/bgp/peer-group/address-family/route-map.
+//
+// Kind net/routing/bgp/peer-group/address-family/route-map. Access: read.
+type NetRoutingBGPPeerGroupAddressFamilyRouteMap struct{ node }
+
+// KindNetRoutingBGPPeerGroupAddressFamilyRouteMap is the kind of [NetRoutingBGPPeerGroupAddressFamilyRouteMap], for a load.
+const KindNetRoutingBGPPeerGroupAddressFamilyRouteMap = "net/routing/bgp/peer-group/address-family/route-map"
+
+// Kind returns net/routing/bgp/peer-group/address-family/route-map.
+func (NetRoutingBGPPeerGroupAddressFamilyRouteMap) Kind() string {
+	return KindNetRoutingBGPPeerGroupAddressFamilyRouteMap
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupAddressFamilyRouteMap) Ref() Ref[NetRoutingBGPPeerGroupAddressFamilyRouteMap] {
+	return Ref[NetRoutingBGPPeerGroupAddressFamilyRouteMap]{o.NativeKey()}
+}
+
+// InLink returns the link of [NetRoutingBGPPeerGroupAddressFamilyRouteMap.In] with its state.
+func (o NetRoutingBGPPeerGroupAddressFamilyRouteMap) InLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "in")
+}
+
+// In follows the link in. in.
+func (o NetRoutingBGPPeerGroupAddressFamilyRouteMap) In() (NetRoutingRouteMap, error) {
+	return o.InLink().Get()
+}
+
+// OutLink returns the link of [NetRoutingBGPPeerGroupAddressFamilyRouteMap.Out] with its state.
+func (o NetRoutingBGPPeerGroupAddressFamilyRouteMap) OutLink() Link[NetRoutingRouteMap] {
+	return linkOf[NetRoutingRouteMap](o.node, "out")
+}
+
+// Out follows the link out. out.
+func (o NetRoutingBGPPeerGroupAddressFamilyRouteMap) Out() (NetRoutingRouteMap, error) {
+	return o.OutLink().Get()
+}
+
+// NetRoutingBGPPeerGroupCapability is an object of the kind net/routing/bgp/peer-group/capability.
+//
+// net/routing/bgp/peer-group/capability.
+//
+// Kind net/routing/bgp/peer-group/capability. Access: read.
+type NetRoutingBGPPeerGroupCapability struct{ node }
+
+// KindNetRoutingBGPPeerGroupCapability is the kind of [NetRoutingBGPPeerGroupCapability], for a load.
+const KindNetRoutingBGPPeerGroupCapability = "net/routing/bgp/peer-group/capability"
+
+// Kind returns net/routing/bgp/peer-group/capability.
+func (NetRoutingBGPPeerGroupCapability) Kind() string { return KindNetRoutingBGPPeerGroupCapability }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupCapability) Ref() Ref[NetRoutingBGPPeerGroupCapability] {
+	return Ref[NetRoutingBGPPeerGroupCapability]{o.NativeKey()}
+}
+
+// Dynamic returns dynamic. dynamic.
+func (o NetRoutingBGPPeerGroupCapability) Dynamic() (bool, error) { return flag(o.node, "dynamic") }
+
+// RouteRefresh returns route-refresh. route-refresh.
+func (o NetRoutingBGPPeerGroupCapability) RouteRefresh() (bool, error) {
+	return flag(o.node, "route-refresh")
+}
+
+// NetRoutingBGPPeerGroupCapabilityNegotiate is an object of the kind net/routing/bgp/peer-group/capability-negotiate.
+//
+// net/routing/bgp/peer-group/capability-negotiate.
+//
+// Kind net/routing/bgp/peer-group/capability-negotiate. Access: read.
+type NetRoutingBGPPeerGroupCapabilityNegotiate struct{ node }
+
+// KindNetRoutingBGPPeerGroupCapabilityNegotiate is the kind of [NetRoutingBGPPeerGroupCapabilityNegotiate], for a load.
+const KindNetRoutingBGPPeerGroupCapabilityNegotiate = "net/routing/bgp/peer-group/capability-negotiate"
+
+// Kind returns net/routing/bgp/peer-group/capability-negotiate.
+func (NetRoutingBGPPeerGroupCapabilityNegotiate) Kind() string {
+	return KindNetRoutingBGPPeerGroupCapabilityNegotiate
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupCapabilityNegotiate) Ref() Ref[NetRoutingBGPPeerGroupCapabilityNegotiate] {
+	return Ref[NetRoutingBGPPeerGroupCapabilityNegotiate]{o.NativeKey()}
+}
+
+// Override returns override. override.
+func (o NetRoutingBGPPeerGroupCapabilityNegotiate) Override() (bool, error) {
+	return flag(o.node, "override")
+}
+
+// State returns state. state.
+func (o NetRoutingBGPPeerGroupCapabilityNegotiate) State() (bool, error) {
+	return flag(o.node, "state")
+}
+
+// StrictMatch returns strict-match. strict-match.
+func (o NetRoutingBGPPeerGroupCapabilityNegotiate) StrictMatch() (bool, error) {
+	return flag(o.node, "strict-match")
+}
+
+// NetRoutingBGPPeerGroupGracefulShutdown is an object of the kind net/routing/bgp/peer-group/graceful-shutdown.
+//
+// net/routing/bgp/peer-group/graceful-shutdown.
+//
+// Kind net/routing/bgp/peer-group/graceful-shutdown. Access: read.
+type NetRoutingBGPPeerGroupGracefulShutdown struct{ node }
+
+// KindNetRoutingBGPPeerGroupGracefulShutdown is the kind of [NetRoutingBGPPeerGroupGracefulShutdown], for a load.
+const KindNetRoutingBGPPeerGroupGracefulShutdown = "net/routing/bgp/peer-group/graceful-shutdown"
+
+// Kind returns net/routing/bgp/peer-group/graceful-shutdown.
+func (NetRoutingBGPPeerGroupGracefulShutdown) Kind() string {
+	return KindNetRoutingBGPPeerGroupGracefulShutdown
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingBGPPeerGroupGracefulShutdown) Ref() Ref[NetRoutingBGPPeerGroupGracefulShutdown] {
+	return Ref[NetRoutingBGPPeerGroupGracefulShutdown]{o.NativeKey()}
+}
+
+// Mode returns mode. mode.
+func (o NetRoutingBGPPeerGroupGracefulShutdown) Mode() (bool, error) { return flag(o.node, "mode") }
+
+// Timer returns timer. timer.
+func (o NetRoutingBGPPeerGroupGracefulShutdown) Timer() (int64, error) {
+	return integer(o.node, "timer")
+}
 
 // NetRoutingCommunityListType is a word of the method Type of [NetRoutingCommunityList]. A device of a later version
 // can give another word.
@@ -5604,6 +9444,95 @@ func (o NetRoutingProfileBGP) ExtendedAsnCap() (bool, error) { return flag(o.nod
 // RouterID returns router-id. router-id.
 func (o NetRoutingProfileBGP) RouterID() (model.Address, error) { return address(o.node, "router-id") }
 
+// MaxPaths returns max-paths. max-paths.
+func (o NetRoutingProfileBGP) MaxPaths() (NetRoutingProfileBGPMaxPaths, error) {
+	return blockOf[NetRoutingProfileBGPMaxPaths](o.node, "max-paths")
+}
+
+// NexthopTrigger returns nexthop-trigger. nexthop-trigger.
+func (o NetRoutingProfileBGP) NexthopTrigger() (NetRoutingProfileBGPNexthopTrigger, error) {
+	return blockOf[NetRoutingProfileBGPNexthopTrigger](o.node, "nexthop-trigger")
+}
+
+// Rfc1771 returns rfc1771. rfc1771.
+func (o NetRoutingProfileBGP) Rfc1771() (NetRoutingProfileBGPRfc1771, error) {
+	return blockOf[NetRoutingProfileBGPRfc1771](o.node, "rfc1771")
+}
+
+// NetRoutingProfileBGPMaxPaths is an object of the kind net/routing/profile/bgp/max-paths.
+//
+// net/routing/profile/bgp/max-paths.
+//
+// Kind net/routing/profile/bgp/max-paths. Access: read.
+type NetRoutingProfileBGPMaxPaths struct{ node }
+
+// KindNetRoutingProfileBGPMaxPaths is the kind of [NetRoutingProfileBGPMaxPaths], for a load.
+const KindNetRoutingProfileBGPMaxPaths = "net/routing/profile/bgp/max-paths"
+
+// Kind returns net/routing/profile/bgp/max-paths.
+func (NetRoutingProfileBGPMaxPaths) Kind() string { return KindNetRoutingProfileBGPMaxPaths }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingProfileBGPMaxPaths) Ref() Ref[NetRoutingProfileBGPMaxPaths] {
+	return Ref[NetRoutingProfileBGPMaxPaths]{o.NativeKey()}
+}
+
+// Ebgp returns ebgp. ebgp.
+func (o NetRoutingProfileBGPMaxPaths) Ebgp() (int64, error) { return integer(o.node, "ebgp") }
+
+// Ibgp returns ibgp. ibgp.
+func (o NetRoutingProfileBGPMaxPaths) Ibgp() (int64, error) { return integer(o.node, "ibgp") }
+
+// NetRoutingProfileBGPNexthopTrigger is an object of the kind net/routing/profile/bgp/nexthop-trigger.
+//
+// net/routing/profile/bgp/nexthop-trigger.
+//
+// Kind net/routing/profile/bgp/nexthop-trigger. Access: read.
+type NetRoutingProfileBGPNexthopTrigger struct{ node }
+
+// KindNetRoutingProfileBGPNexthopTrigger is the kind of [NetRoutingProfileBGPNexthopTrigger], for a load.
+const KindNetRoutingProfileBGPNexthopTrigger = "net/routing/profile/bgp/nexthop-trigger"
+
+// Kind returns net/routing/profile/bgp/nexthop-trigger.
+func (NetRoutingProfileBGPNexthopTrigger) Kind() string {
+	return KindNetRoutingProfileBGPNexthopTrigger
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingProfileBGPNexthopTrigger) Ref() Ref[NetRoutingProfileBGPNexthopTrigger] {
+	return Ref[NetRoutingProfileBGPNexthopTrigger]{o.NativeKey()}
+}
+
+// Delay returns delay. delay.
+func (o NetRoutingProfileBGPNexthopTrigger) Delay() (int64, error) { return integer(o.node, "delay") }
+
+// State returns state. state.
+func (o NetRoutingProfileBGPNexthopTrigger) State() (bool, error) { return flag(o.node, "state") }
+
+// NetRoutingProfileBGPRfc1771 is an object of the kind net/routing/profile/bgp/rfc1771.
+//
+// net/routing/profile/bgp/rfc1771.
+//
+// Kind net/routing/profile/bgp/rfc1771. Access: read.
+type NetRoutingProfileBGPRfc1771 struct{ node }
+
+// KindNetRoutingProfileBGPRfc1771 is the kind of [NetRoutingProfileBGPRfc1771], for a load.
+const KindNetRoutingProfileBGPRfc1771 = "net/routing/profile/bgp/rfc1771"
+
+// Kind returns net/routing/profile/bgp/rfc1771.
+func (NetRoutingProfileBGPRfc1771) Kind() string { return KindNetRoutingProfileBGPRfc1771 }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingProfileBGPRfc1771) Ref() Ref[NetRoutingProfileBGPRfc1771] {
+	return Ref[NetRoutingProfileBGPRfc1771]{o.NativeKey()}
+}
+
+// PathSelect returns path-select. path-select.
+func (o NetRoutingProfileBGPRfc1771) PathSelect() (bool, error) { return flag(o.node, "path-select") }
+
+// Strict returns strict. strict.
+func (o NetRoutingProfileBGPRfc1771) Strict() (bool, error) { return flag(o.node, "strict") }
+
 // NetRoutingRouteMap is an object of the kind net/routing/route-map.
 //
 // net/routing/route-map.
@@ -5668,6 +9597,891 @@ func (o NetRoutingRouteMapEntry) Ref() Ref[NetRoutingRouteMapEntry] {
 
 // Action returns action. action.
 func (o NetRoutingRouteMapEntry) Action() (string, error) { return text(o.node, "action") }
+
+// Match returns match. match.
+func (o NetRoutingRouteMapEntry) Match() (NetRoutingRouteMapEntryMatch, error) {
+	return blockOf[NetRoutingRouteMapEntryMatch](o.node, "match")
+}
+
+// Set returns set. set.
+func (o NetRoutingRouteMapEntry) Set() (NetRoutingRouteMapEntrySet, error) {
+	return blockOf[NetRoutingRouteMapEntrySet](o.node, "set")
+}
+
+// NetRoutingRouteMapEntryMatchOrigin is a word of the method Origin of [NetRoutingRouteMapEntryMatch]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntryMatchOrigin string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntryMatchOriginEgp        NetRoutingRouteMapEntryMatchOrigin = "egp"
+	NetRoutingRouteMapEntryMatchOriginIgp        NetRoutingRouteMapEntryMatchOrigin = "igp"
+	NetRoutingRouteMapEntryMatchOriginIncomplete NetRoutingRouteMapEntryMatchOrigin = "incomplete"
+	NetRoutingRouteMapEntryMatchOriginNone       NetRoutingRouteMapEntryMatchOrigin = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntryMatchOrigin) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntryMatchOriginEgp, NetRoutingRouteMapEntryMatchOriginIgp, NetRoutingRouteMapEntryMatchOriginIncomplete, NetRoutingRouteMapEntryMatchOriginNone:
+		return true
+	}
+	return false
+}
+
+// NetRoutingRouteMapEntryMatchRouteType is a word of the method RouteType of [NetRoutingRouteMapEntryMatch]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntryMatchRouteType string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntryMatchRouteTypeExternalType1 NetRoutingRouteMapEntryMatchRouteType = "external-type-1"
+	NetRoutingRouteMapEntryMatchRouteTypeExternalType2 NetRoutingRouteMapEntryMatchRouteType = "external-type-2"
+	NetRoutingRouteMapEntryMatchRouteTypeNone          NetRoutingRouteMapEntryMatchRouteType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntryMatchRouteType) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntryMatchRouteTypeExternalType1, NetRoutingRouteMapEntryMatchRouteTypeExternalType2, NetRoutingRouteMapEntryMatchRouteTypeNone:
+		return true
+	}
+	return false
+}
+
+// NetRoutingRouteMapEntryMatch is an object of the kind net/routing/route-map/entries/match.
+//
+// net/routing/route-map/entries/match.
+//
+// Kind net/routing/route-map/entries/match. Access: read.
+type NetRoutingRouteMapEntryMatch struct{ node }
+
+// KindNetRoutingRouteMapEntryMatch is the kind of [NetRoutingRouteMapEntryMatch], for a load.
+const KindNetRoutingRouteMapEntryMatch = "net/routing/route-map/entries/match"
+
+// Kind returns net/routing/route-map/entries/match.
+func (NetRoutingRouteMapEntryMatch) Kind() string { return KindNetRoutingRouteMapEntryMatch }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatch) Ref() Ref[NetRoutingRouteMapEntryMatch] {
+	return Ref[NetRoutingRouteMapEntryMatch]{o.NativeKey()}
+}
+
+// AsPathLink returns the link of [NetRoutingRouteMapEntryMatch.AsPath] with its state.
+func (o NetRoutingRouteMapEntryMatch) AsPathLink() Link[NetRoutingAsPath] {
+	return linkOf[NetRoutingAsPath](o.node, "as-path")
+}
+
+// AsPath follows the link as-path. as-path.
+func (o NetRoutingRouteMapEntryMatch) AsPath() (NetRoutingAsPath, error) { return o.AsPathLink().Get() }
+
+// Metric returns metric. metric.
+func (o NetRoutingRouteMapEntryMatch) Metric() (int64, error) { return integer(o.node, "metric") }
+
+// Origin returns origin. origin.
+func (o NetRoutingRouteMapEntryMatch) Origin() (NetRoutingRouteMapEntryMatchOrigin, error) {
+	return word[NetRoutingRouteMapEntryMatchOrigin](o.node, "origin")
+}
+
+// RouteType returns route-type. route-type.
+func (o NetRoutingRouteMapEntryMatch) RouteType() (NetRoutingRouteMapEntryMatchRouteType, error) {
+	return word[NetRoutingRouteMapEntryMatchRouteType](o.node, "route-type")
+}
+
+// Tag returns tag. tag.
+func (o NetRoutingRouteMapEntryMatch) Tag() (int64, error) { return integer(o.node, "tag") }
+
+// VLANLink returns the link of [NetRoutingRouteMapEntryMatch.VLAN] with its state.
+func (o NetRoutingRouteMapEntryMatch) VLANLink() Link[Object] { return linkOf[Object](o.node, "vlan") }
+
+// VLAN follows the link vlan. vlan.
+func (o NetRoutingRouteMapEntryMatch) VLAN() (Object, error) { return o.VLANLink().Get() }
+
+// Community returns community. community.
+func (o NetRoutingRouteMapEntryMatch) Community() (NetRoutingRouteMapEntryMatchCommunity, error) {
+	return blockOf[NetRoutingRouteMapEntryMatchCommunity](o.node, "community")
+}
+
+// Extcommunity returns extcommunity. extcommunity.
+func (o NetRoutingRouteMapEntryMatch) Extcommunity() (NetRoutingRouteMapEntryMatchExtcommunity, error) {
+	return blockOf[NetRoutingRouteMapEntryMatchExtcommunity](o.node, "extcommunity")
+}
+
+// Ipv4 returns ipv4. ipv4.
+func (o NetRoutingRouteMapEntryMatch) Ipv4() (NetRoutingRouteMapEntryMatchIpv4, error) {
+	return blockOf[NetRoutingRouteMapEntryMatchIpv4](o.node, "ipv4")
+}
+
+// Ipv6 returns ipv6. ipv6.
+func (o NetRoutingRouteMapEntryMatch) Ipv6() (NetRoutingRouteMapEntryMatchIpv6, error) {
+	return blockOf[NetRoutingRouteMapEntryMatchIpv6](o.node, "ipv6")
+}
+
+// NetRoutingRouteMapEntryMatchCommunity is an object of the kind net/routing/route-map/entries/match/community.
+//
+// net/routing/route-map/entries/match/community.
+//
+// Kind net/routing/route-map/entries/match/community. Access: read.
+type NetRoutingRouteMapEntryMatchCommunity struct{ node }
+
+// KindNetRoutingRouteMapEntryMatchCommunity is the kind of [NetRoutingRouteMapEntryMatchCommunity], for a load.
+const KindNetRoutingRouteMapEntryMatchCommunity = "net/routing/route-map/entries/match/community"
+
+// Kind returns net/routing/route-map/entries/match/community.
+func (NetRoutingRouteMapEntryMatchCommunity) Kind() string {
+	return KindNetRoutingRouteMapEntryMatchCommunity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatchCommunity) Ref() Ref[NetRoutingRouteMapEntryMatchCommunity] {
+	return Ref[NetRoutingRouteMapEntryMatchCommunity]{o.NativeKey()}
+}
+
+// ExactMatch returns exact-match. exact-match.
+func (o NetRoutingRouteMapEntryMatchCommunity) ExactMatch() (string, error) {
+	return text(o.node, "exact-match")
+}
+
+// ListLink returns the link of [NetRoutingRouteMapEntryMatchCommunity.List] with its state.
+func (o NetRoutingRouteMapEntryMatchCommunity) ListLink() Link[NetRoutingCommunityList] {
+	return linkOf[NetRoutingCommunityList](o.node, "list")
+}
+
+// List follows the link list. list.
+func (o NetRoutingRouteMapEntryMatchCommunity) List() (NetRoutingCommunityList, error) {
+	return o.ListLink().Get()
+}
+
+// NetRoutingRouteMapEntryMatchExtcommunity is an object of the kind net/routing/route-map/entries/match/extcommunity.
+//
+// net/routing/route-map/entries/match/extcommunity.
+//
+// Kind net/routing/route-map/entries/match/extcommunity. Access: read.
+type NetRoutingRouteMapEntryMatchExtcommunity struct{ node }
+
+// KindNetRoutingRouteMapEntryMatchExtcommunity is the kind of [NetRoutingRouteMapEntryMatchExtcommunity], for a load.
+const KindNetRoutingRouteMapEntryMatchExtcommunity = "net/routing/route-map/entries/match/extcommunity"
+
+// Kind returns net/routing/route-map/entries/match/extcommunity.
+func (NetRoutingRouteMapEntryMatchExtcommunity) Kind() string {
+	return KindNetRoutingRouteMapEntryMatchExtcommunity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatchExtcommunity) Ref() Ref[NetRoutingRouteMapEntryMatchExtcommunity] {
+	return Ref[NetRoutingRouteMapEntryMatchExtcommunity]{o.NativeKey()}
+}
+
+// ExactMatch returns exact-match. exact-match.
+func (o NetRoutingRouteMapEntryMatchExtcommunity) ExactMatch() (string, error) {
+	return text(o.node, "exact-match")
+}
+
+// ListLink returns the link of [NetRoutingRouteMapEntryMatchExtcommunity.List] with its state.
+func (o NetRoutingRouteMapEntryMatchExtcommunity) ListLink() Link[NetRoutingExtcommunityList] {
+	return linkOf[NetRoutingExtcommunityList](o.node, "list")
+}
+
+// List follows the link list. list.
+func (o NetRoutingRouteMapEntryMatchExtcommunity) List() (NetRoutingExtcommunityList, error) {
+	return o.ListLink().Get()
+}
+
+// NetRoutingRouteMapEntryMatchIpv4 is an object of the kind net/routing/route-map/entries/match/ipv4.
+//
+// net/routing/route-map/entries/match/ipv4.
+//
+// Kind net/routing/route-map/entries/match/ipv4. Access: read.
+type NetRoutingRouteMapEntryMatchIpv4 struct{ node }
+
+// KindNetRoutingRouteMapEntryMatchIpv4 is the kind of [NetRoutingRouteMapEntryMatchIpv4], for a load.
+const KindNetRoutingRouteMapEntryMatchIpv4 = "net/routing/route-map/entries/match/ipv4"
+
+// Kind returns net/routing/route-map/entries/match/ipv4.
+func (NetRoutingRouteMapEntryMatchIpv4) Kind() string { return KindNetRoutingRouteMapEntryMatchIpv4 }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatchIpv4) Ref() Ref[NetRoutingRouteMapEntryMatchIpv4] {
+	return Ref[NetRoutingRouteMapEntryMatchIpv4]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o NetRoutingRouteMapEntryMatchIpv4) Address() (NetRoutingRouteMapEntryMatchIpv4Address, error) {
+	return blockOf[NetRoutingRouteMapEntryMatchIpv4Address](o.node, "address")
+}
+
+// NextHop returns next-hop. next-hop.
+func (o NetRoutingRouteMapEntryMatchIpv4) NextHop() (NetRoutingRouteMapEntryMatchIpv4NextHop, error) {
+	return blockOf[NetRoutingRouteMapEntryMatchIpv4NextHop](o.node, "next-hop")
+}
+
+// Peer returns peer. peer.
+func (o NetRoutingRouteMapEntryMatchIpv4) Peer() (NetRoutingRouteMapEntryMatchIpv4Peer, error) {
+	return blockOf[NetRoutingRouteMapEntryMatchIpv4Peer](o.node, "peer")
+}
+
+// NetRoutingRouteMapEntryMatchIpv4Address is an object of the kind net/routing/route-map/entries/match/ipv4/address.
+//
+// net/routing/route-map/entries/match/ipv4/address.
+//
+// Kind net/routing/route-map/entries/match/ipv4/address. Access: read.
+type NetRoutingRouteMapEntryMatchIpv4Address struct{ node }
+
+// KindNetRoutingRouteMapEntryMatchIpv4Address is the kind of [NetRoutingRouteMapEntryMatchIpv4Address], for a load.
+const KindNetRoutingRouteMapEntryMatchIpv4Address = "net/routing/route-map/entries/match/ipv4/address"
+
+// Kind returns net/routing/route-map/entries/match/ipv4/address.
+func (NetRoutingRouteMapEntryMatchIpv4Address) Kind() string {
+	return KindNetRoutingRouteMapEntryMatchIpv4Address
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatchIpv4Address) Ref() Ref[NetRoutingRouteMapEntryMatchIpv4Address] {
+	return Ref[NetRoutingRouteMapEntryMatchIpv4Address]{o.NativeKey()}
+}
+
+// AccessListLink returns the link of [NetRoutingRouteMapEntryMatchIpv4Address.AccessList] with its state.
+func (o NetRoutingRouteMapEntryMatchIpv4Address) AccessListLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "access-list")
+}
+
+// AccessList follows the link access-list. access-list.
+func (o NetRoutingRouteMapEntryMatchIpv4Address) AccessList() (NetRoutingAccessList, error) {
+	return o.AccessListLink().Get()
+}
+
+// PrefixListLink returns the link of [NetRoutingRouteMapEntryMatchIpv4Address.PrefixList] with its state.
+func (o NetRoutingRouteMapEntryMatchIpv4Address) PrefixListLink() Link[NetRoutingPrefixList] {
+	return linkOf[NetRoutingPrefixList](o.node, "prefix-list")
+}
+
+// PrefixList follows the link prefix-list. prefix-list.
+func (o NetRoutingRouteMapEntryMatchIpv4Address) PrefixList() (NetRoutingPrefixList, error) {
+	return o.PrefixListLink().Get()
+}
+
+// NetRoutingRouteMapEntryMatchIpv4NextHop is an object of the kind net/routing/route-map/entries/match/ipv4/next-hop.
+//
+// net/routing/route-map/entries/match/ipv4/next-hop.
+//
+// Kind net/routing/route-map/entries/match/ipv4/next-hop. Access: read.
+type NetRoutingRouteMapEntryMatchIpv4NextHop struct{ node }
+
+// KindNetRoutingRouteMapEntryMatchIpv4NextHop is the kind of [NetRoutingRouteMapEntryMatchIpv4NextHop], for a load.
+const KindNetRoutingRouteMapEntryMatchIpv4NextHop = "net/routing/route-map/entries/match/ipv4/next-hop"
+
+// Kind returns net/routing/route-map/entries/match/ipv4/next-hop.
+func (NetRoutingRouteMapEntryMatchIpv4NextHop) Kind() string {
+	return KindNetRoutingRouteMapEntryMatchIpv4NextHop
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatchIpv4NextHop) Ref() Ref[NetRoutingRouteMapEntryMatchIpv4NextHop] {
+	return Ref[NetRoutingRouteMapEntryMatchIpv4NextHop]{o.NativeKey()}
+}
+
+// AccessListLink returns the link of [NetRoutingRouteMapEntryMatchIpv4NextHop.AccessList] with its state.
+func (o NetRoutingRouteMapEntryMatchIpv4NextHop) AccessListLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "access-list")
+}
+
+// AccessList follows the link access-list. access-list.
+func (o NetRoutingRouteMapEntryMatchIpv4NextHop) AccessList() (NetRoutingAccessList, error) {
+	return o.AccessListLink().Get()
+}
+
+// PrefixListLink returns the link of [NetRoutingRouteMapEntryMatchIpv4NextHop.PrefixList] with its state.
+func (o NetRoutingRouteMapEntryMatchIpv4NextHop) PrefixListLink() Link[NetRoutingPrefixList] {
+	return linkOf[NetRoutingPrefixList](o.node, "prefix-list")
+}
+
+// PrefixList follows the link prefix-list. prefix-list.
+func (o NetRoutingRouteMapEntryMatchIpv4NextHop) PrefixList() (NetRoutingPrefixList, error) {
+	return o.PrefixListLink().Get()
+}
+
+// NetRoutingRouteMapEntryMatchIpv4Peer is an object of the kind net/routing/route-map/entries/match/ipv4/peer.
+//
+// net/routing/route-map/entries/match/ipv4/peer.
+//
+// Kind net/routing/route-map/entries/match/ipv4/peer. Access: read.
+type NetRoutingRouteMapEntryMatchIpv4Peer struct{ node }
+
+// KindNetRoutingRouteMapEntryMatchIpv4Peer is the kind of [NetRoutingRouteMapEntryMatchIpv4Peer], for a load.
+const KindNetRoutingRouteMapEntryMatchIpv4Peer = "net/routing/route-map/entries/match/ipv4/peer"
+
+// Kind returns net/routing/route-map/entries/match/ipv4/peer.
+func (NetRoutingRouteMapEntryMatchIpv4Peer) Kind() string {
+	return KindNetRoutingRouteMapEntryMatchIpv4Peer
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatchIpv4Peer) Ref() Ref[NetRoutingRouteMapEntryMatchIpv4Peer] {
+	return Ref[NetRoutingRouteMapEntryMatchIpv4Peer]{o.NativeKey()}
+}
+
+// AccessListLink returns the link of [NetRoutingRouteMapEntryMatchIpv4Peer.AccessList] with its state.
+func (o NetRoutingRouteMapEntryMatchIpv4Peer) AccessListLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "access-list")
+}
+
+// AccessList follows the link access-list. access-list.
+func (o NetRoutingRouteMapEntryMatchIpv4Peer) AccessList() (NetRoutingAccessList, error) {
+	return o.AccessListLink().Get()
+}
+
+// NetRoutingRouteMapEntryMatchIpv6 is an object of the kind net/routing/route-map/entries/match/ipv6.
+//
+// net/routing/route-map/entries/match/ipv6.
+//
+// Kind net/routing/route-map/entries/match/ipv6. Access: read.
+type NetRoutingRouteMapEntryMatchIpv6 struct{ node }
+
+// KindNetRoutingRouteMapEntryMatchIpv6 is the kind of [NetRoutingRouteMapEntryMatchIpv6], for a load.
+const KindNetRoutingRouteMapEntryMatchIpv6 = "net/routing/route-map/entries/match/ipv6"
+
+// Kind returns net/routing/route-map/entries/match/ipv6.
+func (NetRoutingRouteMapEntryMatchIpv6) Kind() string { return KindNetRoutingRouteMapEntryMatchIpv6 }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatchIpv6) Ref() Ref[NetRoutingRouteMapEntryMatchIpv6] {
+	return Ref[NetRoutingRouteMapEntryMatchIpv6]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o NetRoutingRouteMapEntryMatchIpv6) Address() (NetRoutingRouteMapEntryMatchIpv6Address, error) {
+	return blockOf[NetRoutingRouteMapEntryMatchIpv6Address](o.node, "address")
+}
+
+// NextHop returns next-hop. next-hop.
+func (o NetRoutingRouteMapEntryMatchIpv6) NextHop() (NetRoutingRouteMapEntryMatchIpv6NextHop, error) {
+	return blockOf[NetRoutingRouteMapEntryMatchIpv6NextHop](o.node, "next-hop")
+}
+
+// Peer returns peer. peer.
+func (o NetRoutingRouteMapEntryMatchIpv6) Peer() (NetRoutingRouteMapEntryMatchIpv6Peer, error) {
+	return blockOf[NetRoutingRouteMapEntryMatchIpv6Peer](o.node, "peer")
+}
+
+// NetRoutingRouteMapEntryMatchIpv6Address is an object of the kind net/routing/route-map/entries/match/ipv6/address.
+//
+// net/routing/route-map/entries/match/ipv6/address.
+//
+// Kind net/routing/route-map/entries/match/ipv6/address. Access: read.
+type NetRoutingRouteMapEntryMatchIpv6Address struct{ node }
+
+// KindNetRoutingRouteMapEntryMatchIpv6Address is the kind of [NetRoutingRouteMapEntryMatchIpv6Address], for a load.
+const KindNetRoutingRouteMapEntryMatchIpv6Address = "net/routing/route-map/entries/match/ipv6/address"
+
+// Kind returns net/routing/route-map/entries/match/ipv6/address.
+func (NetRoutingRouteMapEntryMatchIpv6Address) Kind() string {
+	return KindNetRoutingRouteMapEntryMatchIpv6Address
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatchIpv6Address) Ref() Ref[NetRoutingRouteMapEntryMatchIpv6Address] {
+	return Ref[NetRoutingRouteMapEntryMatchIpv6Address]{o.NativeKey()}
+}
+
+// AccessListLink returns the link of [NetRoutingRouteMapEntryMatchIpv6Address.AccessList] with its state.
+func (o NetRoutingRouteMapEntryMatchIpv6Address) AccessListLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "access-list")
+}
+
+// AccessList follows the link access-list. access-list.
+func (o NetRoutingRouteMapEntryMatchIpv6Address) AccessList() (NetRoutingAccessList, error) {
+	return o.AccessListLink().Get()
+}
+
+// PrefixListLink returns the link of [NetRoutingRouteMapEntryMatchIpv6Address.PrefixList] with its state.
+func (o NetRoutingRouteMapEntryMatchIpv6Address) PrefixListLink() Link[NetRoutingPrefixList] {
+	return linkOf[NetRoutingPrefixList](o.node, "prefix-list")
+}
+
+// PrefixList follows the link prefix-list. prefix-list.
+func (o NetRoutingRouteMapEntryMatchIpv6Address) PrefixList() (NetRoutingPrefixList, error) {
+	return o.PrefixListLink().Get()
+}
+
+// NetRoutingRouteMapEntryMatchIpv6NextHop is an object of the kind net/routing/route-map/entries/match/ipv6/next-hop.
+//
+// net/routing/route-map/entries/match/ipv6/next-hop.
+//
+// Kind net/routing/route-map/entries/match/ipv6/next-hop. Access: read.
+type NetRoutingRouteMapEntryMatchIpv6NextHop struct{ node }
+
+// KindNetRoutingRouteMapEntryMatchIpv6NextHop is the kind of [NetRoutingRouteMapEntryMatchIpv6NextHop], for a load.
+const KindNetRoutingRouteMapEntryMatchIpv6NextHop = "net/routing/route-map/entries/match/ipv6/next-hop"
+
+// Kind returns net/routing/route-map/entries/match/ipv6/next-hop.
+func (NetRoutingRouteMapEntryMatchIpv6NextHop) Kind() string {
+	return KindNetRoutingRouteMapEntryMatchIpv6NextHop
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatchIpv6NextHop) Ref() Ref[NetRoutingRouteMapEntryMatchIpv6NextHop] {
+	return Ref[NetRoutingRouteMapEntryMatchIpv6NextHop]{o.NativeKey()}
+}
+
+// AccessListLink returns the link of [NetRoutingRouteMapEntryMatchIpv6NextHop.AccessList] with its state.
+func (o NetRoutingRouteMapEntryMatchIpv6NextHop) AccessListLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "access-list")
+}
+
+// AccessList follows the link access-list. access-list.
+func (o NetRoutingRouteMapEntryMatchIpv6NextHop) AccessList() (NetRoutingAccessList, error) {
+	return o.AccessListLink().Get()
+}
+
+// PrefixListLink returns the link of [NetRoutingRouteMapEntryMatchIpv6NextHop.PrefixList] with its state.
+func (o NetRoutingRouteMapEntryMatchIpv6NextHop) PrefixListLink() Link[NetRoutingPrefixList] {
+	return linkOf[NetRoutingPrefixList](o.node, "prefix-list")
+}
+
+// PrefixList follows the link prefix-list. prefix-list.
+func (o NetRoutingRouteMapEntryMatchIpv6NextHop) PrefixList() (NetRoutingPrefixList, error) {
+	return o.PrefixListLink().Get()
+}
+
+// NetRoutingRouteMapEntryMatchIpv6Peer is an object of the kind net/routing/route-map/entries/match/ipv6/peer.
+//
+// net/routing/route-map/entries/match/ipv6/peer.
+//
+// Kind net/routing/route-map/entries/match/ipv6/peer. Access: read.
+type NetRoutingRouteMapEntryMatchIpv6Peer struct{ node }
+
+// KindNetRoutingRouteMapEntryMatchIpv6Peer is the kind of [NetRoutingRouteMapEntryMatchIpv6Peer], for a load.
+const KindNetRoutingRouteMapEntryMatchIpv6Peer = "net/routing/route-map/entries/match/ipv6/peer"
+
+// Kind returns net/routing/route-map/entries/match/ipv6/peer.
+func (NetRoutingRouteMapEntryMatchIpv6Peer) Kind() string {
+	return KindNetRoutingRouteMapEntryMatchIpv6Peer
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntryMatchIpv6Peer) Ref() Ref[NetRoutingRouteMapEntryMatchIpv6Peer] {
+	return Ref[NetRoutingRouteMapEntryMatchIpv6Peer]{o.NativeKey()}
+}
+
+// AccessListLink returns the link of [NetRoutingRouteMapEntryMatchIpv6Peer.AccessList] with its state.
+func (o NetRoutingRouteMapEntryMatchIpv6Peer) AccessListLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "access-list")
+}
+
+// AccessList follows the link access-list. access-list.
+func (o NetRoutingRouteMapEntryMatchIpv6Peer) AccessList() (NetRoutingAccessList, error) {
+	return o.AccessListLink().Get()
+}
+
+// NetRoutingRouteMapEntrySetLevel is a word of the method Level of [NetRoutingRouteMapEntrySet]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntrySetLevel string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntrySetLevelLevel1  NetRoutingRouteMapEntrySetLevel = "level-1"
+	NetRoutingRouteMapEntrySetLevelLevel12 NetRoutingRouteMapEntrySetLevel = "level-1-2"
+	NetRoutingRouteMapEntrySetLevelLevel2  NetRoutingRouteMapEntrySetLevel = "level-2"
+	NetRoutingRouteMapEntrySetLevelNone    NetRoutingRouteMapEntrySetLevel = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntrySetLevel) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntrySetLevelLevel1, NetRoutingRouteMapEntrySetLevelLevel12, NetRoutingRouteMapEntrySetLevelLevel2, NetRoutingRouteMapEntrySetLevelNone:
+		return true
+	}
+	return false
+}
+
+// NetRoutingRouteMapEntrySetOrigin is a word of the method Origin of [NetRoutingRouteMapEntrySet]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntrySetOrigin string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntrySetOriginEgp        NetRoutingRouteMapEntrySetOrigin = "egp"
+	NetRoutingRouteMapEntrySetOriginIgp        NetRoutingRouteMapEntrySetOrigin = "igp"
+	NetRoutingRouteMapEntrySetOriginIncomplete NetRoutingRouteMapEntrySetOrigin = "incomplete"
+	NetRoutingRouteMapEntrySetOriginNone       NetRoutingRouteMapEntrySetOrigin = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntrySetOrigin) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntrySetOriginEgp, NetRoutingRouteMapEntrySetOriginIgp, NetRoutingRouteMapEntrySetOriginIncomplete, NetRoutingRouteMapEntrySetOriginNone:
+		return true
+	}
+	return false
+}
+
+// NetRoutingRouteMapEntrySet is an object of the kind net/routing/route-map/entries/set.
+//
+// net/routing/route-map/entries/set.
+//
+// Kind net/routing/route-map/entries/set. Access: read.
+type NetRoutingRouteMapEntrySet struct{ node }
+
+// KindNetRoutingRouteMapEntrySet is the kind of [NetRoutingRouteMapEntrySet], for a load.
+const KindNetRoutingRouteMapEntrySet = "net/routing/route-map/entries/set"
+
+// Kind returns net/routing/route-map/entries/set.
+func (NetRoutingRouteMapEntrySet) Kind() string { return KindNetRoutingRouteMapEntrySet }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntrySet) Ref() Ref[NetRoutingRouteMapEntrySet] {
+	return Ref[NetRoutingRouteMapEntrySet]{o.NativeKey()}
+}
+
+// AsPathPrepend returns as-path-prepend. as-path-prepend.
+func (o NetRoutingRouteMapEntrySet) AsPathPrepend() (int64, error) {
+	return integer(o.node, "as-path-prepend")
+}
+
+// AtomicAggregate returns atomic-aggregate. atomic-aggregate.
+func (o NetRoutingRouteMapEntrySet) AtomicAggregate() (string, error) {
+	return text(o.node, "atomic-aggregate")
+}
+
+// Level returns level. level.
+func (o NetRoutingRouteMapEntrySet) Level() (NetRoutingRouteMapEntrySetLevel, error) {
+	return word[NetRoutingRouteMapEntrySetLevel](o.node, "level")
+}
+
+// LocalPreference returns local-preference. local-preference.
+func (o NetRoutingRouteMapEntrySet) LocalPreference() (int64, error) {
+	return integer(o.node, "local-preference")
+}
+
+// Origin returns origin. origin.
+func (o NetRoutingRouteMapEntrySet) Origin() (NetRoutingRouteMapEntrySetOrigin, error) {
+	return word[NetRoutingRouteMapEntrySetOrigin](o.node, "origin")
+}
+
+// OriginatorID returns originator-id. originator-id.
+func (o NetRoutingRouteMapEntrySet) OriginatorID() (model.Address, error) {
+	return address(o.node, "originator-id")
+}
+
+// Tag returns tag. tag.
+func (o NetRoutingRouteMapEntrySet) Tag() (int64, error) { return integer(o.node, "tag") }
+
+// Weight returns weight. weight.
+func (o NetRoutingRouteMapEntrySet) Weight() (int64, error) { return integer(o.node, "weight") }
+
+// Aggregator returns aggregator. aggregator.
+func (o NetRoutingRouteMapEntrySet) Aggregator() (NetRoutingRouteMapEntrySetAggregator, error) {
+	return blockOf[NetRoutingRouteMapEntrySetAggregator](o.node, "aggregator")
+}
+
+// Community returns community. community.
+func (o NetRoutingRouteMapEntrySet) Community() (NetRoutingRouteMapEntrySetCommunity, error) {
+	return blockOf[NetRoutingRouteMapEntrySetCommunity](o.node, "community")
+}
+
+// Dampening returns dampening. dampening.
+func (o NetRoutingRouteMapEntrySet) Dampening() (NetRoutingRouteMapEntrySetDampening, error) {
+	return blockOf[NetRoutingRouteMapEntrySetDampening](o.node, "dampening")
+}
+
+// Extcommunity returns extcommunity. extcommunity.
+func (o NetRoutingRouteMapEntrySet) Extcommunity() (NetRoutingRouteMapEntrySetExtcommunity, error) {
+	return blockOf[NetRoutingRouteMapEntrySetExtcommunity](o.node, "extcommunity")
+}
+
+// IP returns ip. ip.
+func (o NetRoutingRouteMapEntrySet) IP() (NetRoutingRouteMapEntrySetIP, error) {
+	return blockOf[NetRoutingRouteMapEntrySetIP](o.node, "ip")
+}
+
+// Ipv6 returns ipv6. ipv6.
+func (o NetRoutingRouteMapEntrySet) Ipv6() (NetRoutingRouteMapEntrySetIpv6, error) {
+	return blockOf[NetRoutingRouteMapEntrySetIpv6](o.node, "ipv6")
+}
+
+// Metric returns metric. metric.
+func (o NetRoutingRouteMapEntrySet) Metric() (NetRoutingRouteMapEntrySetMetric, error) {
+	return blockOf[NetRoutingRouteMapEntrySetMetric](o.node, "metric")
+}
+
+// NetRoutingRouteMapEntrySetAggregator is an object of the kind net/routing/route-map/entries/set/aggregator.
+//
+// net/routing/route-map/entries/set/aggregator.
+//
+// Kind net/routing/route-map/entries/set/aggregator. Access: read.
+type NetRoutingRouteMapEntrySetAggregator struct{ node }
+
+// KindNetRoutingRouteMapEntrySetAggregator is the kind of [NetRoutingRouteMapEntrySetAggregator], for a load.
+const KindNetRoutingRouteMapEntrySetAggregator = "net/routing/route-map/entries/set/aggregator"
+
+// Kind returns net/routing/route-map/entries/set/aggregator.
+func (NetRoutingRouteMapEntrySetAggregator) Kind() string {
+	return KindNetRoutingRouteMapEntrySetAggregator
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntrySetAggregator) Ref() Ref[NetRoutingRouteMapEntrySetAggregator] {
+	return Ref[NetRoutingRouteMapEntrySetAggregator]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o NetRoutingRouteMapEntrySetAggregator) Address() (model.Address, error) {
+	return address(o.node, "address")
+}
+
+// As returns as. as.
+func (o NetRoutingRouteMapEntrySetAggregator) As() (int64, error) { return integer(o.node, "as") }
+
+// NetRoutingRouteMapEntrySetCommunity is an object of the kind net/routing/route-map/entries/set/community.
+//
+// net/routing/route-map/entries/set/community.
+//
+// Kind net/routing/route-map/entries/set/community. Access: read.
+type NetRoutingRouteMapEntrySetCommunity struct{ node }
+
+// KindNetRoutingRouteMapEntrySetCommunity is the kind of [NetRoutingRouteMapEntrySetCommunity], for a load.
+const KindNetRoutingRouteMapEntrySetCommunity = "net/routing/route-map/entries/set/community"
+
+// Kind returns net/routing/route-map/entries/set/community.
+func (NetRoutingRouteMapEntrySetCommunity) Kind() string {
+	return KindNetRoutingRouteMapEntrySetCommunity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntrySetCommunity) Ref() Ref[NetRoutingRouteMapEntrySetCommunity] {
+	return Ref[NetRoutingRouteMapEntrySetCommunity]{o.NativeKey()}
+}
+
+// Additive returns additive. additive.
+func (o NetRoutingRouteMapEntrySetCommunity) Additive() (string, error) {
+	return text(o.node, "additive")
+}
+
+// ExactSet returns exact-set. exact-set.
+func (o NetRoutingRouteMapEntrySetCommunity) ExactSet() (string, error) {
+	return text(o.node, "exact-set")
+}
+
+// Value returns value. value.
+func (o NetRoutingRouteMapEntrySetCommunity) Value() (string, error) { return text(o.node, "value") }
+
+// NetRoutingRouteMapEntrySetDampening is an object of the kind net/routing/route-map/entries/set/dampening.
+//
+// net/routing/route-map/entries/set/dampening.
+//
+// Kind net/routing/route-map/entries/set/dampening. Access: read.
+type NetRoutingRouteMapEntrySetDampening struct{ node }
+
+// KindNetRoutingRouteMapEntrySetDampening is the kind of [NetRoutingRouteMapEntrySetDampening], for a load.
+const KindNetRoutingRouteMapEntrySetDampening = "net/routing/route-map/entries/set/dampening"
+
+// Kind returns net/routing/route-map/entries/set/dampening.
+func (NetRoutingRouteMapEntrySetDampening) Kind() string {
+	return KindNetRoutingRouteMapEntrySetDampening
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntrySetDampening) Ref() Ref[NetRoutingRouteMapEntrySetDampening] {
+	return Ref[NetRoutingRouteMapEntrySetDampening]{o.NativeKey()}
+}
+
+// ReachabilityHalfLife returns reachability-half-life. reachability-half-life.
+func (o NetRoutingRouteMapEntrySetDampening) ReachabilityHalfLife() (int64, error) {
+	return integer(o.node, "reachability-half-life")
+}
+
+// Reuse returns reuse. reuse.
+func (o NetRoutingRouteMapEntrySetDampening) Reuse() (int64, error) { return integer(o.node, "reuse") }
+
+// Suppress returns suppress. suppress.
+func (o NetRoutingRouteMapEntrySetDampening) Suppress() (int64, error) {
+	return integer(o.node, "suppress")
+}
+
+// SuppressMax returns suppress-max. suppress-max.
+func (o NetRoutingRouteMapEntrySetDampening) SuppressMax() (int64, error) {
+	return integer(o.node, "suppress-max")
+}
+
+// UnreachabilityHalfLife returns unreachability-half-life. unreachability-half-life.
+func (o NetRoutingRouteMapEntrySetDampening) UnreachabilityHalfLife() (int64, error) {
+	return integer(o.node, "unreachability-half-life")
+}
+
+// NetRoutingRouteMapEntrySetExtcommunity is an object of the kind net/routing/route-map/entries/set/extcommunity.
+//
+// net/routing/route-map/entries/set/extcommunity.
+//
+// Kind net/routing/route-map/entries/set/extcommunity. Access: read.
+type NetRoutingRouteMapEntrySetExtcommunity struct{ node }
+
+// KindNetRoutingRouteMapEntrySetExtcommunity is the kind of [NetRoutingRouteMapEntrySetExtcommunity], for a load.
+const KindNetRoutingRouteMapEntrySetExtcommunity = "net/routing/route-map/entries/set/extcommunity"
+
+// Kind returns net/routing/route-map/entries/set/extcommunity.
+func (NetRoutingRouteMapEntrySetExtcommunity) Kind() string {
+	return KindNetRoutingRouteMapEntrySetExtcommunity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntrySetExtcommunity) Ref() Ref[NetRoutingRouteMapEntrySetExtcommunity] {
+	return Ref[NetRoutingRouteMapEntrySetExtcommunity]{o.NativeKey()}
+}
+
+// Rt returns rt. rt.
+func (o NetRoutingRouteMapEntrySetExtcommunity) Rt() (string, error) { return text(o.node, "rt") }
+
+// Soo returns soo. soo.
+func (o NetRoutingRouteMapEntrySetExtcommunity) Soo() (string, error) { return text(o.node, "soo") }
+
+// NetRoutingRouteMapEntrySetIP is an object of the kind net/routing/route-map/entries/set/ip.
+//
+// net/routing/route-map/entries/set/ip.
+//
+// Kind net/routing/route-map/entries/set/ip. Access: read.
+type NetRoutingRouteMapEntrySetIP struct{ node }
+
+// KindNetRoutingRouteMapEntrySetIP is the kind of [NetRoutingRouteMapEntrySetIP], for a load.
+const KindNetRoutingRouteMapEntrySetIP = "net/routing/route-map/entries/set/ip"
+
+// Kind returns net/routing/route-map/entries/set/ip.
+func (NetRoutingRouteMapEntrySetIP) Kind() string { return KindNetRoutingRouteMapEntrySetIP }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntrySetIP) Ref() Ref[NetRoutingRouteMapEntrySetIP] {
+	return Ref[NetRoutingRouteMapEntrySetIP]{o.NativeKey()}
+}
+
+// NextHop returns next-hop. next-hop.
+func (o NetRoutingRouteMapEntrySetIP) NextHop() (NetRoutingRouteMapEntrySetIPNextHop, error) {
+	return blockOf[NetRoutingRouteMapEntrySetIPNextHop](o.node, "next-hop")
+}
+
+// NetRoutingRouteMapEntrySetIPNextHop is an object of the kind net/routing/route-map/entries/set/ip/next-hop.
+//
+// net/routing/route-map/entries/set/ip/next-hop.
+//
+// Kind net/routing/route-map/entries/set/ip/next-hop. Access: read.
+type NetRoutingRouteMapEntrySetIPNextHop struct{ node }
+
+// KindNetRoutingRouteMapEntrySetIPNextHop is the kind of [NetRoutingRouteMapEntrySetIPNextHop], for a load.
+const KindNetRoutingRouteMapEntrySetIPNextHop = "net/routing/route-map/entries/set/ip/next-hop"
+
+// Kind returns net/routing/route-map/entries/set/ip/next-hop.
+func (NetRoutingRouteMapEntrySetIPNextHop) Kind() string {
+	return KindNetRoutingRouteMapEntrySetIPNextHop
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntrySetIPNextHop) Ref() Ref[NetRoutingRouteMapEntrySetIPNextHop] {
+	return Ref[NetRoutingRouteMapEntrySetIPNextHop]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o NetRoutingRouteMapEntrySetIPNextHop) Address() (model.Address, error) {
+	return address(o.node, "address")
+}
+
+// NetRoutingRouteMapEntrySetIpv6 is an object of the kind net/routing/route-map/entries/set/ipv6.
+//
+// net/routing/route-map/entries/set/ipv6.
+//
+// Kind net/routing/route-map/entries/set/ipv6. Access: read.
+type NetRoutingRouteMapEntrySetIpv6 struct{ node }
+
+// KindNetRoutingRouteMapEntrySetIpv6 is the kind of [NetRoutingRouteMapEntrySetIpv6], for a load.
+const KindNetRoutingRouteMapEntrySetIpv6 = "net/routing/route-map/entries/set/ipv6"
+
+// Kind returns net/routing/route-map/entries/set/ipv6.
+func (NetRoutingRouteMapEntrySetIpv6) Kind() string { return KindNetRoutingRouteMapEntrySetIpv6 }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntrySetIpv6) Ref() Ref[NetRoutingRouteMapEntrySetIpv6] {
+	return Ref[NetRoutingRouteMapEntrySetIpv6]{o.NativeKey()}
+}
+
+// NextHop returns next-hop. next-hop.
+func (o NetRoutingRouteMapEntrySetIpv6) NextHop() (NetRoutingRouteMapEntrySetIpv6NextHop, error) {
+	return blockOf[NetRoutingRouteMapEntrySetIpv6NextHop](o.node, "next-hop")
+}
+
+// NetRoutingRouteMapEntrySetIpv6NextHop is an object of the kind net/routing/route-map/entries/set/ipv6/next-hop.
+//
+// net/routing/route-map/entries/set/ipv6/next-hop.
+//
+// Kind net/routing/route-map/entries/set/ipv6/next-hop. Access: read.
+type NetRoutingRouteMapEntrySetIpv6NextHop struct{ node }
+
+// KindNetRoutingRouteMapEntrySetIpv6NextHop is the kind of [NetRoutingRouteMapEntrySetIpv6NextHop], for a load.
+const KindNetRoutingRouteMapEntrySetIpv6NextHop = "net/routing/route-map/entries/set/ipv6/next-hop"
+
+// Kind returns net/routing/route-map/entries/set/ipv6/next-hop.
+func (NetRoutingRouteMapEntrySetIpv6NextHop) Kind() string {
+	return KindNetRoutingRouteMapEntrySetIpv6NextHop
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntrySetIpv6NextHop) Ref() Ref[NetRoutingRouteMapEntrySetIpv6NextHop] {
+	return Ref[NetRoutingRouteMapEntrySetIpv6NextHop]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o NetRoutingRouteMapEntrySetIpv6NextHop) Address() (model.Address, error) {
+	return address(o.node, "address")
+}
+
+// Local returns local. local.
+func (o NetRoutingRouteMapEntrySetIpv6NextHop) Local() (model.Address, error) {
+	return address(o.node, "local")
+}
+
+// NetRoutingRouteMapEntrySetMetricType is a word of the method Type of [NetRoutingRouteMapEntrySetMetric]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntrySetMetricType string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntrySetMetricTypeExternal NetRoutingRouteMapEntrySetMetricType = "external"
+	NetRoutingRouteMapEntrySetMetricTypeInternal NetRoutingRouteMapEntrySetMetricType = "internal"
+	NetRoutingRouteMapEntrySetMetricTypeNone     NetRoutingRouteMapEntrySetMetricType = "none"
+	NetRoutingRouteMapEntrySetMetricTypeType1    NetRoutingRouteMapEntrySetMetricType = "type-1"
+	NetRoutingRouteMapEntrySetMetricTypeType2    NetRoutingRouteMapEntrySetMetricType = "type-2"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntrySetMetricType) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntrySetMetricTypeExternal, NetRoutingRouteMapEntrySetMetricTypeInternal, NetRoutingRouteMapEntrySetMetricTypeNone, NetRoutingRouteMapEntrySetMetricTypeType1, NetRoutingRouteMapEntrySetMetricTypeType2:
+		return true
+	}
+	return false
+}
+
+// NetRoutingRouteMapEntrySetMetric is an object of the kind net/routing/route-map/entries/set/metric.
+//
+// net/routing/route-map/entries/set/metric.
+//
+// Kind net/routing/route-map/entries/set/metric. Access: read.
+type NetRoutingRouteMapEntrySetMetric struct{ node }
+
+// KindNetRoutingRouteMapEntrySetMetric is the kind of [NetRoutingRouteMapEntrySetMetric], for a load.
+const KindNetRoutingRouteMapEntrySetMetric = "net/routing/route-map/entries/set/metric"
+
+// Kind returns net/routing/route-map/entries/set/metric.
+func (NetRoutingRouteMapEntrySetMetric) Kind() string { return KindNetRoutingRouteMapEntrySetMetric }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetRoutingRouteMapEntrySetMetric) Ref() Ref[NetRoutingRouteMapEntrySetMetric] {
+	return Ref[NetRoutingRouteMapEntrySetMetric]{o.NativeKey()}
+}
+
+// Type returns type. type.
+func (o NetRoutingRouteMapEntrySetMetric) Type() (NetRoutingRouteMapEntrySetMetricType, error) {
+	return word[NetRoutingRouteMapEntrySetMetricType](o.node, "type")
+}
+
+// Value returns value. value.
+func (o NetRoutingRouteMapEntrySetMetric) Value() (string, error) { return text(o.node, "value") }
 
 // NetRSTCause is an object of the kind net/rst-cause.
 //
@@ -5923,6 +10737,550 @@ func (o NetSelfFwActive) Status() (string, error) { return text(o.node, "status"
 // VirtualServer returns virtual-server. virtual-server.
 func (o NetSelfFwActive) VirtualServer() (string, error) { return text(o.node, "virtual-server") }
 
+// Destination returns destination. destination.
+func (o NetSelfFwActive) Destination() (NetSelfFwActiveDestination, error) {
+	return blockOf[NetSelfFwActiveDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o NetSelfFwActive) Source() (NetSelfFwActiveSource, error) {
+	return blockOf[NetSelfFwActiveSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o NetSelfFwActive) ICMP() (Parts[NetSelfFwActiveICMP], error) {
+	return partsOf[NetSelfFwActiveICMP](o.node, "icmp")
+}
+
+// NetSelfFwActiveDestination is an object of the kind net/self/fw-active/destination.
+//
+// net/self/fw-active/destination.
+//
+// Kind net/self/fw-active/destination. Access: read.
+type NetSelfFwActiveDestination struct{ node }
+
+// KindNetSelfFwActiveDestination is the kind of [NetSelfFwActiveDestination], for a load.
+const KindNetSelfFwActiveDestination = "net/self/fw-active/destination"
+
+// Kind returns net/self/fw-active/destination.
+func (NetSelfFwActiveDestination) Kind() string { return KindNetSelfFwActiveDestination }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveDestination) Ref() Ref[NetSelfFwActiveDestination] {
+	return Ref[NetSelfFwActiveDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetSelfFwActiveDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetSelfFwActiveDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetSelfFwActiveDestination) Addresses() (Parts[NetSelfFwActiveDestinationAddress], error) {
+	return partsOf[NetSelfFwActiveDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetSelfFwActiveDestination) Fqdns() (Parts[NetSelfFwActiveDestinationFqdns], error) {
+	return partsOf[NetSelfFwActiveDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetSelfFwActiveDestination) Geo() (Parts[NetSelfFwActiveDestinationGeo], error) {
+	return partsOf[NetSelfFwActiveDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetSelfFwActiveDestination) Ports() (Parts[NetSelfFwActiveDestinationPort], error) {
+	return partsOf[NetSelfFwActiveDestinationPort](o.node, "ports")
+}
+
+// NetSelfFwActiveDestinationAddress is an object of the kind net/self/fw-active/destination/addresses.
+//
+// net/self/fw-active/destination/addresses.
+//
+// Kind net/self/fw-active/destination/addresses. Access: read.
+type NetSelfFwActiveDestinationAddress struct{ node }
+
+// KindNetSelfFwActiveDestinationAddress is the kind of [NetSelfFwActiveDestinationAddress], for a load.
+const KindNetSelfFwActiveDestinationAddress = "net/self/fw-active/destination/addresses"
+
+// Kind returns net/self/fw-active/destination/addresses.
+func (NetSelfFwActiveDestinationAddress) Kind() string { return KindNetSelfFwActiveDestinationAddress }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveDestinationAddress) Ref() Ref[NetSelfFwActiveDestinationAddress] {
+	return Ref[NetSelfFwActiveDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwActiveDestinationAddress.AppService] with its state.
+func (o NetSelfFwActiveDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwActiveDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwActiveDestinationFqdns is an object of the kind net/self/fw-active/destination/fqdns.
+//
+// net/self/fw-active/destination/fqdns.
+//
+// Kind net/self/fw-active/destination/fqdns. Access: read.
+type NetSelfFwActiveDestinationFqdns struct{ node }
+
+// KindNetSelfFwActiveDestinationFqdns is the kind of [NetSelfFwActiveDestinationFqdns], for a load.
+const KindNetSelfFwActiveDestinationFqdns = "net/self/fw-active/destination/fqdns"
+
+// Kind returns net/self/fw-active/destination/fqdns.
+func (NetSelfFwActiveDestinationFqdns) Kind() string { return KindNetSelfFwActiveDestinationFqdns }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveDestinationFqdns) Ref() Ref[NetSelfFwActiveDestinationFqdns] {
+	return Ref[NetSelfFwActiveDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwActiveDestinationFqdns.AppService] with its state.
+func (o NetSelfFwActiveDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwActiveDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwActiveDestinationGeo is an object of the kind net/self/fw-active/destination/geo.
+//
+// net/self/fw-active/destination/geo.
+//
+// Kind net/self/fw-active/destination/geo. Access: read.
+type NetSelfFwActiveDestinationGeo struct{ node }
+
+// KindNetSelfFwActiveDestinationGeo is the kind of [NetSelfFwActiveDestinationGeo], for a load.
+const KindNetSelfFwActiveDestinationGeo = "net/self/fw-active/destination/geo"
+
+// Kind returns net/self/fw-active/destination/geo.
+func (NetSelfFwActiveDestinationGeo) Kind() string { return KindNetSelfFwActiveDestinationGeo }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveDestinationGeo) Ref() Ref[NetSelfFwActiveDestinationGeo] {
+	return Ref[NetSelfFwActiveDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwActiveDestinationGeo.AppService] with its state.
+func (o NetSelfFwActiveDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwActiveDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwActiveDestinationPort is an object of the kind net/self/fw-active/destination/ports.
+//
+// net/self/fw-active/destination/ports.
+//
+// Kind net/self/fw-active/destination/ports. Access: read.
+type NetSelfFwActiveDestinationPort struct{ node }
+
+// KindNetSelfFwActiveDestinationPort is the kind of [NetSelfFwActiveDestinationPort], for a load.
+const KindNetSelfFwActiveDestinationPort = "net/self/fw-active/destination/ports"
+
+// Kind returns net/self/fw-active/destination/ports.
+func (NetSelfFwActiveDestinationPort) Kind() string { return KindNetSelfFwActiveDestinationPort }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveDestinationPort) Ref() Ref[NetSelfFwActiveDestinationPort] {
+	return Ref[NetSelfFwActiveDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwActiveDestinationPort.AppService] with its state.
+func (o NetSelfFwActiveDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwActiveDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwActiveICMP is an object of the kind net/self/fw-active/icmp.
+//
+// net/self/fw-active/icmp.
+//
+// Kind net/self/fw-active/icmp. Access: read.
+type NetSelfFwActiveICMP struct{ node }
+
+// KindNetSelfFwActiveICMP is the kind of [NetSelfFwActiveICMP], for a load.
+const KindNetSelfFwActiveICMP = "net/self/fw-active/icmp"
+
+// Kind returns net/self/fw-active/icmp.
+func (NetSelfFwActiveICMP) Kind() string { return KindNetSelfFwActiveICMP }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveICMP) Ref() Ref[NetSelfFwActiveICMP] {
+	return Ref[NetSelfFwActiveICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwActiveICMP.AppService] with its state.
+func (o NetSelfFwActiveICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwActiveICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveICMP) Description() (string, error) { return text(o.node, "description") }
+
+// NetSelfFwActiveSource is an object of the kind net/self/fw-active/source.
+//
+// net/self/fw-active/source.
+//
+// Kind net/self/fw-active/source. Access: read.
+type NetSelfFwActiveSource struct{ node }
+
+// KindNetSelfFwActiveSource is the kind of [NetSelfFwActiveSource], for a load.
+const KindNetSelfFwActiveSource = "net/self/fw-active/source"
+
+// Kind returns net/self/fw-active/source.
+func (NetSelfFwActiveSource) Kind() string { return KindNetSelfFwActiveSource }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveSource) Ref() Ref[NetSelfFwActiveSource] {
+	return Ref[NetSelfFwActiveSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetSelfFwActiveSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetSelfFwActiveSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o NetSelfFwActiveSource) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }
+
+// Addresses returns the parts addresses. addresses.
+func (o NetSelfFwActiveSource) Addresses() (Parts[NetSelfFwActiveSourceAddress], error) {
+	return partsOf[NetSelfFwActiveSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetSelfFwActiveSource) Fqdns() (Parts[NetSelfFwActiveSourceFqdns], error) {
+	return partsOf[NetSelfFwActiveSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetSelfFwActiveSource) Geo() (Parts[NetSelfFwActiveSourceGeo], error) {
+	return partsOf[NetSelfFwActiveSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetSelfFwActiveSource) Ports() (Parts[NetSelfFwActiveSourcePort], error) {
+	return partsOf[NetSelfFwActiveSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o NetSelfFwActiveSource) Identity() (NetSelfFwActiveSourceIdentity, error) {
+	return blockOf[NetSelfFwActiveSourceIdentity](o.node, "identity")
+}
+
+// NetSelfFwActiveSourceAddress is an object of the kind net/self/fw-active/source/addresses.
+//
+// net/self/fw-active/source/addresses.
+//
+// Kind net/self/fw-active/source/addresses. Access: read.
+type NetSelfFwActiveSourceAddress struct{ node }
+
+// KindNetSelfFwActiveSourceAddress is the kind of [NetSelfFwActiveSourceAddress], for a load.
+const KindNetSelfFwActiveSourceAddress = "net/self/fw-active/source/addresses"
+
+// Kind returns net/self/fw-active/source/addresses.
+func (NetSelfFwActiveSourceAddress) Kind() string { return KindNetSelfFwActiveSourceAddress }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveSourceAddress) Ref() Ref[NetSelfFwActiveSourceAddress] {
+	return Ref[NetSelfFwActiveSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwActiveSourceAddress.AppService] with its state.
+func (o NetSelfFwActiveSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwActiveSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwActiveSourceFqdns is an object of the kind net/self/fw-active/source/fqdns.
+//
+// net/self/fw-active/source/fqdns.
+//
+// Kind net/self/fw-active/source/fqdns. Access: read.
+type NetSelfFwActiveSourceFqdns struct{ node }
+
+// KindNetSelfFwActiveSourceFqdns is the kind of [NetSelfFwActiveSourceFqdns], for a load.
+const KindNetSelfFwActiveSourceFqdns = "net/self/fw-active/source/fqdns"
+
+// Kind returns net/self/fw-active/source/fqdns.
+func (NetSelfFwActiveSourceFqdns) Kind() string { return KindNetSelfFwActiveSourceFqdns }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveSourceFqdns) Ref() Ref[NetSelfFwActiveSourceFqdns] {
+	return Ref[NetSelfFwActiveSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwActiveSourceFqdns.AppService] with its state.
+func (o NetSelfFwActiveSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwActiveSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveSourceFqdns) Description() (string, error) { return text(o.node, "description") }
+
+// NetSelfFwActiveSourceGeo is an object of the kind net/self/fw-active/source/geo.
+//
+// net/self/fw-active/source/geo.
+//
+// Kind net/self/fw-active/source/geo. Access: read.
+type NetSelfFwActiveSourceGeo struct{ node }
+
+// KindNetSelfFwActiveSourceGeo is the kind of [NetSelfFwActiveSourceGeo], for a load.
+const KindNetSelfFwActiveSourceGeo = "net/self/fw-active/source/geo"
+
+// Kind returns net/self/fw-active/source/geo.
+func (NetSelfFwActiveSourceGeo) Kind() string { return KindNetSelfFwActiveSourceGeo }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveSourceGeo) Ref() Ref[NetSelfFwActiveSourceGeo] {
+	return Ref[NetSelfFwActiveSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwActiveSourceGeo.AppService] with its state.
+func (o NetSelfFwActiveSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwActiveSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveSourceGeo) Description() (string, error) { return text(o.node, "description") }
+
+// NetSelfFwActiveSourceIdentity is an object of the kind net/self/fw-active/source/identity.
+//
+// net/self/fw-active/source/identity.
+//
+// Kind net/self/fw-active/source/identity. Access: read.
+type NetSelfFwActiveSourceIdentity struct{ node }
+
+// KindNetSelfFwActiveSourceIdentity is the kind of [NetSelfFwActiveSourceIdentity], for a load.
+const KindNetSelfFwActiveSourceIdentity = "net/self/fw-active/source/identity"
+
+// Kind returns net/self/fw-active/source/identity.
+func (NetSelfFwActiveSourceIdentity) Kind() string { return KindNetSelfFwActiveSourceIdentity }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveSourceIdentity) Ref() Ref[NetSelfFwActiveSourceIdentity] {
+	return Ref[NetSelfFwActiveSourceIdentity]{o.NativeKey()}
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o NetSelfFwActiveSourceIdentity) SubscriberGroups() (Parts[NetSelfFwActiveSourceIdentitySubscriberGroup], error) {
+	return partsOf[NetSelfFwActiveSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o NetSelfFwActiveSourceIdentity) Subscribers() (Parts[NetSelfFwActiveSourceIdentitySubscriber], error) {
+	return partsOf[NetSelfFwActiveSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o NetSelfFwActiveSourceIdentity) UserGroups() (Parts[NetSelfFwActiveSourceIdentityUserGroup], error) {
+	return partsOf[NetSelfFwActiveSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o NetSelfFwActiveSourceIdentity) Users() (Parts[NetSelfFwActiveSourceIdentityUser], error) {
+	return partsOf[NetSelfFwActiveSourceIdentityUser](o.node, "users")
+}
+
+// NetSelfFwActiveSourceIdentitySubscriberGroup is an object of the kind net/self/fw-active/source/identity/subscriber-groups.
+//
+// net/self/fw-active/source/identity/subscriber-groups.
+//
+// Kind net/self/fw-active/source/identity/subscriber-groups. Access: read.
+type NetSelfFwActiveSourceIdentitySubscriberGroup struct{ node }
+
+// KindNetSelfFwActiveSourceIdentitySubscriberGroup is the kind of [NetSelfFwActiveSourceIdentitySubscriberGroup], for a load.
+const KindNetSelfFwActiveSourceIdentitySubscriberGroup = "net/self/fw-active/source/identity/subscriber-groups"
+
+// Kind returns net/self/fw-active/source/identity/subscriber-groups.
+func (NetSelfFwActiveSourceIdentitySubscriberGroup) Kind() string {
+	return KindNetSelfFwActiveSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveSourceIdentitySubscriberGroup) Ref() Ref[NetSelfFwActiveSourceIdentitySubscriberGroup] {
+	return Ref[NetSelfFwActiveSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwActiveSourceIdentitySubscriber is an object of the kind net/self/fw-active/source/identity/subscribers.
+//
+// net/self/fw-active/source/identity/subscribers.
+//
+// Kind net/self/fw-active/source/identity/subscribers. Access: read.
+type NetSelfFwActiveSourceIdentitySubscriber struct{ node }
+
+// KindNetSelfFwActiveSourceIdentitySubscriber is the kind of [NetSelfFwActiveSourceIdentitySubscriber], for a load.
+const KindNetSelfFwActiveSourceIdentitySubscriber = "net/self/fw-active/source/identity/subscribers"
+
+// Kind returns net/self/fw-active/source/identity/subscribers.
+func (NetSelfFwActiveSourceIdentitySubscriber) Kind() string {
+	return KindNetSelfFwActiveSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveSourceIdentitySubscriber) Ref() Ref[NetSelfFwActiveSourceIdentitySubscriber] {
+	return Ref[NetSelfFwActiveSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwActiveSourceIdentityUserGroup is an object of the kind net/self/fw-active/source/identity/user-groups.
+//
+// net/self/fw-active/source/identity/user-groups.
+//
+// Kind net/self/fw-active/source/identity/user-groups. Access: read.
+type NetSelfFwActiveSourceIdentityUserGroup struct{ node }
+
+// KindNetSelfFwActiveSourceIdentityUserGroup is the kind of [NetSelfFwActiveSourceIdentityUserGroup], for a load.
+const KindNetSelfFwActiveSourceIdentityUserGroup = "net/self/fw-active/source/identity/user-groups"
+
+// Kind returns net/self/fw-active/source/identity/user-groups.
+func (NetSelfFwActiveSourceIdentityUserGroup) Kind() string {
+	return KindNetSelfFwActiveSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveSourceIdentityUserGroup) Ref() Ref[NetSelfFwActiveSourceIdentityUserGroup] {
+	return Ref[NetSelfFwActiveSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwActiveSourceIdentityUser is an object of the kind net/self/fw-active/source/identity/users.
+//
+// net/self/fw-active/source/identity/users.
+//
+// Kind net/self/fw-active/source/identity/users. Access: read.
+type NetSelfFwActiveSourceIdentityUser struct{ node }
+
+// KindNetSelfFwActiveSourceIdentityUser is the kind of [NetSelfFwActiveSourceIdentityUser], for a load.
+const KindNetSelfFwActiveSourceIdentityUser = "net/self/fw-active/source/identity/users"
+
+// Kind returns net/self/fw-active/source/identity/users.
+func (NetSelfFwActiveSourceIdentityUser) Kind() string { return KindNetSelfFwActiveSourceIdentityUser }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveSourceIdentityUser) Ref() Ref[NetSelfFwActiveSourceIdentityUser] {
+	return Ref[NetSelfFwActiveSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwActiveSourcePort is an object of the kind net/self/fw-active/source/ports.
+//
+// net/self/fw-active/source/ports.
+//
+// Kind net/self/fw-active/source/ports. Access: read.
+type NetSelfFwActiveSourcePort struct{ node }
+
+// KindNetSelfFwActiveSourcePort is the kind of [NetSelfFwActiveSourcePort], for a load.
+const KindNetSelfFwActiveSourcePort = "net/self/fw-active/source/ports"
+
+// Kind returns net/self/fw-active/source/ports.
+func (NetSelfFwActiveSourcePort) Kind() string { return KindNetSelfFwActiveSourcePort }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwActiveSourcePort) Ref() Ref[NetSelfFwActiveSourcePort] {
+	return Ref[NetSelfFwActiveSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwActiveSourcePort.AppService] with its state.
+func (o NetSelfFwActiveSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwActiveSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwActiveSourcePort) Description() (string, error) { return text(o.node, "description") }
+
 // NetSelfFwEnforcedPolicyRule is an object of the kind net/self/fw-enforced-policy-rules.
 //
 // net/self/fw-enforced-policy-rules.
@@ -6000,6 +11358,582 @@ func (o NetSelfFwEnforcedPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
 }
 
+// Destination returns destination. destination.
+func (o NetSelfFwEnforcedPolicyRule) Destination() (NetSelfFwEnforcedPolicyRuleDestination, error) {
+	return blockOf[NetSelfFwEnforcedPolicyRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o NetSelfFwEnforcedPolicyRule) Source() (NetSelfFwEnforcedPolicyRuleSource, error) {
+	return blockOf[NetSelfFwEnforcedPolicyRuleSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o NetSelfFwEnforcedPolicyRule) ICMP() (Parts[NetSelfFwEnforcedPolicyRuleICMP], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleICMP](o.node, "icmp")
+}
+
+// NetSelfFwEnforcedPolicyRuleDestination is an object of the kind net/self/fw-enforced-policy-rules/destination.
+//
+// net/self/fw-enforced-policy-rules/destination.
+//
+// Kind net/self/fw-enforced-policy-rules/destination. Access: read.
+type NetSelfFwEnforcedPolicyRuleDestination struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleDestination is the kind of [NetSelfFwEnforcedPolicyRuleDestination], for a load.
+const KindNetSelfFwEnforcedPolicyRuleDestination = "net/self/fw-enforced-policy-rules/destination"
+
+// Kind returns net/self/fw-enforced-policy-rules/destination.
+func (NetSelfFwEnforcedPolicyRuleDestination) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleDestination) Ref() Ref[NetSelfFwEnforcedPolicyRuleDestination] {
+	return Ref[NetSelfFwEnforcedPolicyRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetSelfFwEnforcedPolicyRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetSelfFwEnforcedPolicyRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetSelfFwEnforcedPolicyRuleDestination) Addresses() (Parts[NetSelfFwEnforcedPolicyRuleDestinationAddress], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetSelfFwEnforcedPolicyRuleDestination) Fqdns() (Parts[NetSelfFwEnforcedPolicyRuleDestinationFqdns], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetSelfFwEnforcedPolicyRuleDestination) Geo() (Parts[NetSelfFwEnforcedPolicyRuleDestinationGeo], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetSelfFwEnforcedPolicyRuleDestination) Ports() (Parts[NetSelfFwEnforcedPolicyRuleDestinationPort], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleDestinationPort](o.node, "ports")
+}
+
+// NetSelfFwEnforcedPolicyRuleDestinationAddress is an object of the kind net/self/fw-enforced-policy-rules/destination/addresses.
+//
+// net/self/fw-enforced-policy-rules/destination/addresses.
+//
+// Kind net/self/fw-enforced-policy-rules/destination/addresses. Access: read.
+type NetSelfFwEnforcedPolicyRuleDestinationAddress struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleDestinationAddress is the kind of [NetSelfFwEnforcedPolicyRuleDestinationAddress], for a load.
+const KindNetSelfFwEnforcedPolicyRuleDestinationAddress = "net/self/fw-enforced-policy-rules/destination/addresses"
+
+// Kind returns net/self/fw-enforced-policy-rules/destination/addresses.
+func (NetSelfFwEnforcedPolicyRuleDestinationAddress) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleDestinationAddress) Ref() Ref[NetSelfFwEnforcedPolicyRuleDestinationAddress] {
+	return Ref[NetSelfFwEnforcedPolicyRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwEnforcedPolicyRuleDestinationAddress.AppService] with its state.
+func (o NetSelfFwEnforcedPolicyRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwEnforcedPolicyRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleDestinationFqdns is an object of the kind net/self/fw-enforced-policy-rules/destination/fqdns.
+//
+// net/self/fw-enforced-policy-rules/destination/fqdns.
+//
+// Kind net/self/fw-enforced-policy-rules/destination/fqdns. Access: read.
+type NetSelfFwEnforcedPolicyRuleDestinationFqdns struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleDestinationFqdns is the kind of [NetSelfFwEnforcedPolicyRuleDestinationFqdns], for a load.
+const KindNetSelfFwEnforcedPolicyRuleDestinationFqdns = "net/self/fw-enforced-policy-rules/destination/fqdns"
+
+// Kind returns net/self/fw-enforced-policy-rules/destination/fqdns.
+func (NetSelfFwEnforcedPolicyRuleDestinationFqdns) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleDestinationFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleDestinationFqdns) Ref() Ref[NetSelfFwEnforcedPolicyRuleDestinationFqdns] {
+	return Ref[NetSelfFwEnforcedPolicyRuleDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwEnforcedPolicyRuleDestinationFqdns.AppService] with its state.
+func (o NetSelfFwEnforcedPolicyRuleDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwEnforcedPolicyRuleDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleDestinationGeo is an object of the kind net/self/fw-enforced-policy-rules/destination/geo.
+//
+// net/self/fw-enforced-policy-rules/destination/geo.
+//
+// Kind net/self/fw-enforced-policy-rules/destination/geo. Access: read.
+type NetSelfFwEnforcedPolicyRuleDestinationGeo struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleDestinationGeo is the kind of [NetSelfFwEnforcedPolicyRuleDestinationGeo], for a load.
+const KindNetSelfFwEnforcedPolicyRuleDestinationGeo = "net/self/fw-enforced-policy-rules/destination/geo"
+
+// Kind returns net/self/fw-enforced-policy-rules/destination/geo.
+func (NetSelfFwEnforcedPolicyRuleDestinationGeo) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleDestinationGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleDestinationGeo) Ref() Ref[NetSelfFwEnforcedPolicyRuleDestinationGeo] {
+	return Ref[NetSelfFwEnforcedPolicyRuleDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwEnforcedPolicyRuleDestinationGeo.AppService] with its state.
+func (o NetSelfFwEnforcedPolicyRuleDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwEnforcedPolicyRuleDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleDestinationPort is an object of the kind net/self/fw-enforced-policy-rules/destination/ports.
+//
+// net/self/fw-enforced-policy-rules/destination/ports.
+//
+// Kind net/self/fw-enforced-policy-rules/destination/ports. Access: read.
+type NetSelfFwEnforcedPolicyRuleDestinationPort struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleDestinationPort is the kind of [NetSelfFwEnforcedPolicyRuleDestinationPort], for a load.
+const KindNetSelfFwEnforcedPolicyRuleDestinationPort = "net/self/fw-enforced-policy-rules/destination/ports"
+
+// Kind returns net/self/fw-enforced-policy-rules/destination/ports.
+func (NetSelfFwEnforcedPolicyRuleDestinationPort) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleDestinationPort) Ref() Ref[NetSelfFwEnforcedPolicyRuleDestinationPort] {
+	return Ref[NetSelfFwEnforcedPolicyRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwEnforcedPolicyRuleDestinationPort.AppService] with its state.
+func (o NetSelfFwEnforcedPolicyRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwEnforcedPolicyRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleICMP is an object of the kind net/self/fw-enforced-policy-rules/icmp.
+//
+// net/self/fw-enforced-policy-rules/icmp.
+//
+// Kind net/self/fw-enforced-policy-rules/icmp. Access: read.
+type NetSelfFwEnforcedPolicyRuleICMP struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleICMP is the kind of [NetSelfFwEnforcedPolicyRuleICMP], for a load.
+const KindNetSelfFwEnforcedPolicyRuleICMP = "net/self/fw-enforced-policy-rules/icmp"
+
+// Kind returns net/self/fw-enforced-policy-rules/icmp.
+func (NetSelfFwEnforcedPolicyRuleICMP) Kind() string { return KindNetSelfFwEnforcedPolicyRuleICMP }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleICMP) Ref() Ref[NetSelfFwEnforcedPolicyRuleICMP] {
+	return Ref[NetSelfFwEnforcedPolicyRuleICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwEnforcedPolicyRuleICMP.AppService] with its state.
+func (o NetSelfFwEnforcedPolicyRuleICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwEnforcedPolicyRuleICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleICMP) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleSource is an object of the kind net/self/fw-enforced-policy-rules/source.
+//
+// net/self/fw-enforced-policy-rules/source.
+//
+// Kind net/self/fw-enforced-policy-rules/source. Access: read.
+type NetSelfFwEnforcedPolicyRuleSource struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleSource is the kind of [NetSelfFwEnforcedPolicyRuleSource], for a load.
+const KindNetSelfFwEnforcedPolicyRuleSource = "net/self/fw-enforced-policy-rules/source"
+
+// Kind returns net/self/fw-enforced-policy-rules/source.
+func (NetSelfFwEnforcedPolicyRuleSource) Kind() string { return KindNetSelfFwEnforcedPolicyRuleSource }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleSource) Ref() Ref[NetSelfFwEnforcedPolicyRuleSource] {
+	return Ref[NetSelfFwEnforcedPolicyRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetSelfFwEnforcedPolicyRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetSelfFwEnforcedPolicyRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o NetSelfFwEnforcedPolicyRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetSelfFwEnforcedPolicyRuleSource) Addresses() (Parts[NetSelfFwEnforcedPolicyRuleSourceAddress], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetSelfFwEnforcedPolicyRuleSource) Fqdns() (Parts[NetSelfFwEnforcedPolicyRuleSourceFqdns], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetSelfFwEnforcedPolicyRuleSource) Geo() (Parts[NetSelfFwEnforcedPolicyRuleSourceGeo], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetSelfFwEnforcedPolicyRuleSource) Ports() (Parts[NetSelfFwEnforcedPolicyRuleSourcePort], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o NetSelfFwEnforcedPolicyRuleSource) Identity() (NetSelfFwEnforcedPolicyRuleSourceIdentity, error) {
+	return blockOf[NetSelfFwEnforcedPolicyRuleSourceIdentity](o.node, "identity")
+}
+
+// NetSelfFwEnforcedPolicyRuleSourceAddress is an object of the kind net/self/fw-enforced-policy-rules/source/addresses.
+//
+// net/self/fw-enforced-policy-rules/source/addresses.
+//
+// Kind net/self/fw-enforced-policy-rules/source/addresses. Access: read.
+type NetSelfFwEnforcedPolicyRuleSourceAddress struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleSourceAddress is the kind of [NetSelfFwEnforcedPolicyRuleSourceAddress], for a load.
+const KindNetSelfFwEnforcedPolicyRuleSourceAddress = "net/self/fw-enforced-policy-rules/source/addresses"
+
+// Kind returns net/self/fw-enforced-policy-rules/source/addresses.
+func (NetSelfFwEnforcedPolicyRuleSourceAddress) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleSourceAddress) Ref() Ref[NetSelfFwEnforcedPolicyRuleSourceAddress] {
+	return Ref[NetSelfFwEnforcedPolicyRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwEnforcedPolicyRuleSourceAddress.AppService] with its state.
+func (o NetSelfFwEnforcedPolicyRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwEnforcedPolicyRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleSourceFqdns is an object of the kind net/self/fw-enforced-policy-rules/source/fqdns.
+//
+// net/self/fw-enforced-policy-rules/source/fqdns.
+//
+// Kind net/self/fw-enforced-policy-rules/source/fqdns. Access: read.
+type NetSelfFwEnforcedPolicyRuleSourceFqdns struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleSourceFqdns is the kind of [NetSelfFwEnforcedPolicyRuleSourceFqdns], for a load.
+const KindNetSelfFwEnforcedPolicyRuleSourceFqdns = "net/self/fw-enforced-policy-rules/source/fqdns"
+
+// Kind returns net/self/fw-enforced-policy-rules/source/fqdns.
+func (NetSelfFwEnforcedPolicyRuleSourceFqdns) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleSourceFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleSourceFqdns) Ref() Ref[NetSelfFwEnforcedPolicyRuleSourceFqdns] {
+	return Ref[NetSelfFwEnforcedPolicyRuleSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwEnforcedPolicyRuleSourceFqdns.AppService] with its state.
+func (o NetSelfFwEnforcedPolicyRuleSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwEnforcedPolicyRuleSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleSourceFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleSourceGeo is an object of the kind net/self/fw-enforced-policy-rules/source/geo.
+//
+// net/self/fw-enforced-policy-rules/source/geo.
+//
+// Kind net/self/fw-enforced-policy-rules/source/geo. Access: read.
+type NetSelfFwEnforcedPolicyRuleSourceGeo struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleSourceGeo is the kind of [NetSelfFwEnforcedPolicyRuleSourceGeo], for a load.
+const KindNetSelfFwEnforcedPolicyRuleSourceGeo = "net/self/fw-enforced-policy-rules/source/geo"
+
+// Kind returns net/self/fw-enforced-policy-rules/source/geo.
+func (NetSelfFwEnforcedPolicyRuleSourceGeo) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleSourceGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleSourceGeo) Ref() Ref[NetSelfFwEnforcedPolicyRuleSourceGeo] {
+	return Ref[NetSelfFwEnforcedPolicyRuleSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwEnforcedPolicyRuleSourceGeo.AppService] with its state.
+func (o NetSelfFwEnforcedPolicyRuleSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwEnforcedPolicyRuleSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleSourceGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleSourceIdentity is an object of the kind net/self/fw-enforced-policy-rules/source/identity.
+//
+// net/self/fw-enforced-policy-rules/source/identity.
+//
+// Kind net/self/fw-enforced-policy-rules/source/identity. Access: read.
+type NetSelfFwEnforcedPolicyRuleSourceIdentity struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleSourceIdentity is the kind of [NetSelfFwEnforcedPolicyRuleSourceIdentity], for a load.
+const KindNetSelfFwEnforcedPolicyRuleSourceIdentity = "net/self/fw-enforced-policy-rules/source/identity"
+
+// Kind returns net/self/fw-enforced-policy-rules/source/identity.
+func (NetSelfFwEnforcedPolicyRuleSourceIdentity) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleSourceIdentity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentity) Ref() Ref[NetSelfFwEnforcedPolicyRuleSourceIdentity] {
+	return Ref[NetSelfFwEnforcedPolicyRuleSourceIdentity]{o.NativeKey()}
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentity) SubscriberGroups() (Parts[NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentity) Subscribers() (Parts[NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentity) UserGroups() (Parts[NetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentity) Users() (Parts[NetSelfFwEnforcedPolicyRuleSourceIdentityUser], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRuleSourceIdentityUser](o.node, "users")
+}
+
+// NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup is an object of the kind net/self/fw-enforced-policy-rules/source/identity/subscriber-groups.
+//
+// net/self/fw-enforced-policy-rules/source/identity/subscriber-groups.
+//
+// Kind net/self/fw-enforced-policy-rules/source/identity/subscriber-groups. Access: read.
+type NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup is the kind of [NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup], for a load.
+const KindNetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup = "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups"
+
+// Kind returns net/self/fw-enforced-policy-rules/source/identity/subscriber-groups.
+func (NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup) Ref() Ref[NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup] {
+	return Ref[NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber is an object of the kind net/self/fw-enforced-policy-rules/source/identity/subscribers.
+//
+// net/self/fw-enforced-policy-rules/source/identity/subscribers.
+//
+// Kind net/self/fw-enforced-policy-rules/source/identity/subscribers. Access: read.
+type NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber is the kind of [NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber], for a load.
+const KindNetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber = "net/self/fw-enforced-policy-rules/source/identity/subscribers"
+
+// Kind returns net/self/fw-enforced-policy-rules/source/identity/subscribers.
+func (NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber) Ref() Ref[NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber] {
+	return Ref[NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup is an object of the kind net/self/fw-enforced-policy-rules/source/identity/user-groups.
+//
+// net/self/fw-enforced-policy-rules/source/identity/user-groups.
+//
+// Kind net/self/fw-enforced-policy-rules/source/identity/user-groups. Access: read.
+type NetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup is the kind of [NetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup], for a load.
+const KindNetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup = "net/self/fw-enforced-policy-rules/source/identity/user-groups"
+
+// Kind returns net/self/fw-enforced-policy-rules/source/identity/user-groups.
+func (NetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup) Ref() Ref[NetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup] {
+	return Ref[NetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleSourceIdentityUser is an object of the kind net/self/fw-enforced-policy-rules/source/identity/users.
+//
+// net/self/fw-enforced-policy-rules/source/identity/users.
+//
+// Kind net/self/fw-enforced-policy-rules/source/identity/users. Access: read.
+type NetSelfFwEnforcedPolicyRuleSourceIdentityUser struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleSourceIdentityUser is the kind of [NetSelfFwEnforcedPolicyRuleSourceIdentityUser], for a load.
+const KindNetSelfFwEnforcedPolicyRuleSourceIdentityUser = "net/self/fw-enforced-policy-rules/source/identity/users"
+
+// Kind returns net/self/fw-enforced-policy-rules/source/identity/users.
+func (NetSelfFwEnforcedPolicyRuleSourceIdentityUser) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleSourceIdentityUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentityUser) Ref() Ref[NetSelfFwEnforcedPolicyRuleSourceIdentityUser] {
+	return Ref[NetSelfFwEnforcedPolicyRuleSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwEnforcedPolicyRuleSourcePort is an object of the kind net/self/fw-enforced-policy-rules/source/ports.
+//
+// net/self/fw-enforced-policy-rules/source/ports.
+//
+// Kind net/self/fw-enforced-policy-rules/source/ports. Access: read.
+type NetSelfFwEnforcedPolicyRuleSourcePort struct{ node }
+
+// KindNetSelfFwEnforcedPolicyRuleSourcePort is the kind of [NetSelfFwEnforcedPolicyRuleSourcePort], for a load.
+const KindNetSelfFwEnforcedPolicyRuleSourcePort = "net/self/fw-enforced-policy-rules/source/ports"
+
+// Kind returns net/self/fw-enforced-policy-rules/source/ports.
+func (NetSelfFwEnforcedPolicyRuleSourcePort) Kind() string {
+	return KindNetSelfFwEnforcedPolicyRuleSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwEnforcedPolicyRuleSourcePort) Ref() Ref[NetSelfFwEnforcedPolicyRuleSourcePort] {
+	return Ref[NetSelfFwEnforcedPolicyRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwEnforcedPolicyRuleSourcePort.AppService] with its state.
+func (o NetSelfFwEnforcedPolicyRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwEnforcedPolicyRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwEnforcedPolicyRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
 // NetSelfFwStagedPolicyRule is an object of the kind net/self/fw-staged-policy-rules.
 //
 // net/self/fw-staged-policy-rules.
@@ -6071,6 +12005,582 @@ func (o NetSelfFwStagedPolicyRule) Status() (string, error) { return text(o.node
 // VirtualServer returns virtual-server. virtual-server.
 func (o NetSelfFwStagedPolicyRule) VirtualServer() (string, error) {
 	return text(o.node, "virtual-server")
+}
+
+// Destination returns destination. destination.
+func (o NetSelfFwStagedPolicyRule) Destination() (NetSelfFwStagedPolicyRuleDestination, error) {
+	return blockOf[NetSelfFwStagedPolicyRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o NetSelfFwStagedPolicyRule) Source() (NetSelfFwStagedPolicyRuleSource, error) {
+	return blockOf[NetSelfFwStagedPolicyRuleSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o NetSelfFwStagedPolicyRule) ICMP() (Parts[NetSelfFwStagedPolicyRuleICMP], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleICMP](o.node, "icmp")
+}
+
+// NetSelfFwStagedPolicyRuleDestination is an object of the kind net/self/fw-staged-policy-rules/destination.
+//
+// net/self/fw-staged-policy-rules/destination.
+//
+// Kind net/self/fw-staged-policy-rules/destination. Access: read.
+type NetSelfFwStagedPolicyRuleDestination struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleDestination is the kind of [NetSelfFwStagedPolicyRuleDestination], for a load.
+const KindNetSelfFwStagedPolicyRuleDestination = "net/self/fw-staged-policy-rules/destination"
+
+// Kind returns net/self/fw-staged-policy-rules/destination.
+func (NetSelfFwStagedPolicyRuleDestination) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleDestination) Ref() Ref[NetSelfFwStagedPolicyRuleDestination] {
+	return Ref[NetSelfFwStagedPolicyRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetSelfFwStagedPolicyRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetSelfFwStagedPolicyRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetSelfFwStagedPolicyRuleDestination) Addresses() (Parts[NetSelfFwStagedPolicyRuleDestinationAddress], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetSelfFwStagedPolicyRuleDestination) Fqdns() (Parts[NetSelfFwStagedPolicyRuleDestinationFqdns], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetSelfFwStagedPolicyRuleDestination) Geo() (Parts[NetSelfFwStagedPolicyRuleDestinationGeo], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetSelfFwStagedPolicyRuleDestination) Ports() (Parts[NetSelfFwStagedPolicyRuleDestinationPort], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleDestinationPort](o.node, "ports")
+}
+
+// NetSelfFwStagedPolicyRuleDestinationAddress is an object of the kind net/self/fw-staged-policy-rules/destination/addresses.
+//
+// net/self/fw-staged-policy-rules/destination/addresses.
+//
+// Kind net/self/fw-staged-policy-rules/destination/addresses. Access: read.
+type NetSelfFwStagedPolicyRuleDestinationAddress struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleDestinationAddress is the kind of [NetSelfFwStagedPolicyRuleDestinationAddress], for a load.
+const KindNetSelfFwStagedPolicyRuleDestinationAddress = "net/self/fw-staged-policy-rules/destination/addresses"
+
+// Kind returns net/self/fw-staged-policy-rules/destination/addresses.
+func (NetSelfFwStagedPolicyRuleDestinationAddress) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleDestinationAddress) Ref() Ref[NetSelfFwStagedPolicyRuleDestinationAddress] {
+	return Ref[NetSelfFwStagedPolicyRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwStagedPolicyRuleDestinationAddress.AppService] with its state.
+func (o NetSelfFwStagedPolicyRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwStagedPolicyRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleDestinationFqdns is an object of the kind net/self/fw-staged-policy-rules/destination/fqdns.
+//
+// net/self/fw-staged-policy-rules/destination/fqdns.
+//
+// Kind net/self/fw-staged-policy-rules/destination/fqdns. Access: read.
+type NetSelfFwStagedPolicyRuleDestinationFqdns struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleDestinationFqdns is the kind of [NetSelfFwStagedPolicyRuleDestinationFqdns], for a load.
+const KindNetSelfFwStagedPolicyRuleDestinationFqdns = "net/self/fw-staged-policy-rules/destination/fqdns"
+
+// Kind returns net/self/fw-staged-policy-rules/destination/fqdns.
+func (NetSelfFwStagedPolicyRuleDestinationFqdns) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleDestinationFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleDestinationFqdns) Ref() Ref[NetSelfFwStagedPolicyRuleDestinationFqdns] {
+	return Ref[NetSelfFwStagedPolicyRuleDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwStagedPolicyRuleDestinationFqdns.AppService] with its state.
+func (o NetSelfFwStagedPolicyRuleDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwStagedPolicyRuleDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleDestinationGeo is an object of the kind net/self/fw-staged-policy-rules/destination/geo.
+//
+// net/self/fw-staged-policy-rules/destination/geo.
+//
+// Kind net/self/fw-staged-policy-rules/destination/geo. Access: read.
+type NetSelfFwStagedPolicyRuleDestinationGeo struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleDestinationGeo is the kind of [NetSelfFwStagedPolicyRuleDestinationGeo], for a load.
+const KindNetSelfFwStagedPolicyRuleDestinationGeo = "net/self/fw-staged-policy-rules/destination/geo"
+
+// Kind returns net/self/fw-staged-policy-rules/destination/geo.
+func (NetSelfFwStagedPolicyRuleDestinationGeo) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleDestinationGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleDestinationGeo) Ref() Ref[NetSelfFwStagedPolicyRuleDestinationGeo] {
+	return Ref[NetSelfFwStagedPolicyRuleDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwStagedPolicyRuleDestinationGeo.AppService] with its state.
+func (o NetSelfFwStagedPolicyRuleDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwStagedPolicyRuleDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleDestinationPort is an object of the kind net/self/fw-staged-policy-rules/destination/ports.
+//
+// net/self/fw-staged-policy-rules/destination/ports.
+//
+// Kind net/self/fw-staged-policy-rules/destination/ports. Access: read.
+type NetSelfFwStagedPolicyRuleDestinationPort struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleDestinationPort is the kind of [NetSelfFwStagedPolicyRuleDestinationPort], for a load.
+const KindNetSelfFwStagedPolicyRuleDestinationPort = "net/self/fw-staged-policy-rules/destination/ports"
+
+// Kind returns net/self/fw-staged-policy-rules/destination/ports.
+func (NetSelfFwStagedPolicyRuleDestinationPort) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleDestinationPort) Ref() Ref[NetSelfFwStagedPolicyRuleDestinationPort] {
+	return Ref[NetSelfFwStagedPolicyRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwStagedPolicyRuleDestinationPort.AppService] with its state.
+func (o NetSelfFwStagedPolicyRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwStagedPolicyRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleICMP is an object of the kind net/self/fw-staged-policy-rules/icmp.
+//
+// net/self/fw-staged-policy-rules/icmp.
+//
+// Kind net/self/fw-staged-policy-rules/icmp. Access: read.
+type NetSelfFwStagedPolicyRuleICMP struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleICMP is the kind of [NetSelfFwStagedPolicyRuleICMP], for a load.
+const KindNetSelfFwStagedPolicyRuleICMP = "net/self/fw-staged-policy-rules/icmp"
+
+// Kind returns net/self/fw-staged-policy-rules/icmp.
+func (NetSelfFwStagedPolicyRuleICMP) Kind() string { return KindNetSelfFwStagedPolicyRuleICMP }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleICMP) Ref() Ref[NetSelfFwStagedPolicyRuleICMP] {
+	return Ref[NetSelfFwStagedPolicyRuleICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwStagedPolicyRuleICMP.AppService] with its state.
+func (o NetSelfFwStagedPolicyRuleICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwStagedPolicyRuleICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleICMP) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleSource is an object of the kind net/self/fw-staged-policy-rules/source.
+//
+// net/self/fw-staged-policy-rules/source.
+//
+// Kind net/self/fw-staged-policy-rules/source. Access: read.
+type NetSelfFwStagedPolicyRuleSource struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleSource is the kind of [NetSelfFwStagedPolicyRuleSource], for a load.
+const KindNetSelfFwStagedPolicyRuleSource = "net/self/fw-staged-policy-rules/source"
+
+// Kind returns net/self/fw-staged-policy-rules/source.
+func (NetSelfFwStagedPolicyRuleSource) Kind() string { return KindNetSelfFwStagedPolicyRuleSource }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleSource) Ref() Ref[NetSelfFwStagedPolicyRuleSource] {
+	return Ref[NetSelfFwStagedPolicyRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o NetSelfFwStagedPolicyRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o NetSelfFwStagedPolicyRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o NetSelfFwStagedPolicyRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o NetSelfFwStagedPolicyRuleSource) Addresses() (Parts[NetSelfFwStagedPolicyRuleSourceAddress], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o NetSelfFwStagedPolicyRuleSource) Fqdns() (Parts[NetSelfFwStagedPolicyRuleSourceFqdns], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o NetSelfFwStagedPolicyRuleSource) Geo() (Parts[NetSelfFwStagedPolicyRuleSourceGeo], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o NetSelfFwStagedPolicyRuleSource) Ports() (Parts[NetSelfFwStagedPolicyRuleSourcePort], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o NetSelfFwStagedPolicyRuleSource) Identity() (NetSelfFwStagedPolicyRuleSourceIdentity, error) {
+	return blockOf[NetSelfFwStagedPolicyRuleSourceIdentity](o.node, "identity")
+}
+
+// NetSelfFwStagedPolicyRuleSourceAddress is an object of the kind net/self/fw-staged-policy-rules/source/addresses.
+//
+// net/self/fw-staged-policy-rules/source/addresses.
+//
+// Kind net/self/fw-staged-policy-rules/source/addresses. Access: read.
+type NetSelfFwStagedPolicyRuleSourceAddress struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleSourceAddress is the kind of [NetSelfFwStagedPolicyRuleSourceAddress], for a load.
+const KindNetSelfFwStagedPolicyRuleSourceAddress = "net/self/fw-staged-policy-rules/source/addresses"
+
+// Kind returns net/self/fw-staged-policy-rules/source/addresses.
+func (NetSelfFwStagedPolicyRuleSourceAddress) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleSourceAddress) Ref() Ref[NetSelfFwStagedPolicyRuleSourceAddress] {
+	return Ref[NetSelfFwStagedPolicyRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwStagedPolicyRuleSourceAddress.AppService] with its state.
+func (o NetSelfFwStagedPolicyRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwStagedPolicyRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleSourceFqdns is an object of the kind net/self/fw-staged-policy-rules/source/fqdns.
+//
+// net/self/fw-staged-policy-rules/source/fqdns.
+//
+// Kind net/self/fw-staged-policy-rules/source/fqdns. Access: read.
+type NetSelfFwStagedPolicyRuleSourceFqdns struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleSourceFqdns is the kind of [NetSelfFwStagedPolicyRuleSourceFqdns], for a load.
+const KindNetSelfFwStagedPolicyRuleSourceFqdns = "net/self/fw-staged-policy-rules/source/fqdns"
+
+// Kind returns net/self/fw-staged-policy-rules/source/fqdns.
+func (NetSelfFwStagedPolicyRuleSourceFqdns) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleSourceFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleSourceFqdns) Ref() Ref[NetSelfFwStagedPolicyRuleSourceFqdns] {
+	return Ref[NetSelfFwStagedPolicyRuleSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwStagedPolicyRuleSourceFqdns.AppService] with its state.
+func (o NetSelfFwStagedPolicyRuleSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwStagedPolicyRuleSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleSourceFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleSourceGeo is an object of the kind net/self/fw-staged-policy-rules/source/geo.
+//
+// net/self/fw-staged-policy-rules/source/geo.
+//
+// Kind net/self/fw-staged-policy-rules/source/geo. Access: read.
+type NetSelfFwStagedPolicyRuleSourceGeo struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleSourceGeo is the kind of [NetSelfFwStagedPolicyRuleSourceGeo], for a load.
+const KindNetSelfFwStagedPolicyRuleSourceGeo = "net/self/fw-staged-policy-rules/source/geo"
+
+// Kind returns net/self/fw-staged-policy-rules/source/geo.
+func (NetSelfFwStagedPolicyRuleSourceGeo) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleSourceGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleSourceGeo) Ref() Ref[NetSelfFwStagedPolicyRuleSourceGeo] {
+	return Ref[NetSelfFwStagedPolicyRuleSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwStagedPolicyRuleSourceGeo.AppService] with its state.
+func (o NetSelfFwStagedPolicyRuleSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwStagedPolicyRuleSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleSourceGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleSourceIdentity is an object of the kind net/self/fw-staged-policy-rules/source/identity.
+//
+// net/self/fw-staged-policy-rules/source/identity.
+//
+// Kind net/self/fw-staged-policy-rules/source/identity. Access: read.
+type NetSelfFwStagedPolicyRuleSourceIdentity struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleSourceIdentity is the kind of [NetSelfFwStagedPolicyRuleSourceIdentity], for a load.
+const KindNetSelfFwStagedPolicyRuleSourceIdentity = "net/self/fw-staged-policy-rules/source/identity"
+
+// Kind returns net/self/fw-staged-policy-rules/source/identity.
+func (NetSelfFwStagedPolicyRuleSourceIdentity) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleSourceIdentity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleSourceIdentity) Ref() Ref[NetSelfFwStagedPolicyRuleSourceIdentity] {
+	return Ref[NetSelfFwStagedPolicyRuleSourceIdentity]{o.NativeKey()}
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o NetSelfFwStagedPolicyRuleSourceIdentity) SubscriberGroups() (Parts[NetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o NetSelfFwStagedPolicyRuleSourceIdentity) Subscribers() (Parts[NetSelfFwStagedPolicyRuleSourceIdentitySubscriber], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o NetSelfFwStagedPolicyRuleSourceIdentity) UserGroups() (Parts[NetSelfFwStagedPolicyRuleSourceIdentityUserGroup], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o NetSelfFwStagedPolicyRuleSourceIdentity) Users() (Parts[NetSelfFwStagedPolicyRuleSourceIdentityUser], error) {
+	return partsOf[NetSelfFwStagedPolicyRuleSourceIdentityUser](o.node, "users")
+}
+
+// NetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup is an object of the kind net/self/fw-staged-policy-rules/source/identity/subscriber-groups.
+//
+// net/self/fw-staged-policy-rules/source/identity/subscriber-groups.
+//
+// Kind net/self/fw-staged-policy-rules/source/identity/subscriber-groups. Access: read.
+type NetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup is the kind of [NetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup], for a load.
+const KindNetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup = "net/self/fw-staged-policy-rules/source/identity/subscriber-groups"
+
+// Kind returns net/self/fw-staged-policy-rules/source/identity/subscriber-groups.
+func (NetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup) Ref() Ref[NetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup] {
+	return Ref[NetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleSourceIdentitySubscriber is an object of the kind net/self/fw-staged-policy-rules/source/identity/subscribers.
+//
+// net/self/fw-staged-policy-rules/source/identity/subscribers.
+//
+// Kind net/self/fw-staged-policy-rules/source/identity/subscribers. Access: read.
+type NetSelfFwStagedPolicyRuleSourceIdentitySubscriber struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleSourceIdentitySubscriber is the kind of [NetSelfFwStagedPolicyRuleSourceIdentitySubscriber], for a load.
+const KindNetSelfFwStagedPolicyRuleSourceIdentitySubscriber = "net/self/fw-staged-policy-rules/source/identity/subscribers"
+
+// Kind returns net/self/fw-staged-policy-rules/source/identity/subscribers.
+func (NetSelfFwStagedPolicyRuleSourceIdentitySubscriber) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleSourceIdentitySubscriber) Ref() Ref[NetSelfFwStagedPolicyRuleSourceIdentitySubscriber] {
+	return Ref[NetSelfFwStagedPolicyRuleSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleSourceIdentityUserGroup is an object of the kind net/self/fw-staged-policy-rules/source/identity/user-groups.
+//
+// net/self/fw-staged-policy-rules/source/identity/user-groups.
+//
+// Kind net/self/fw-staged-policy-rules/source/identity/user-groups. Access: read.
+type NetSelfFwStagedPolicyRuleSourceIdentityUserGroup struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleSourceIdentityUserGroup is the kind of [NetSelfFwStagedPolicyRuleSourceIdentityUserGroup], for a load.
+const KindNetSelfFwStagedPolicyRuleSourceIdentityUserGroup = "net/self/fw-staged-policy-rules/source/identity/user-groups"
+
+// Kind returns net/self/fw-staged-policy-rules/source/identity/user-groups.
+func (NetSelfFwStagedPolicyRuleSourceIdentityUserGroup) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleSourceIdentityUserGroup) Ref() Ref[NetSelfFwStagedPolicyRuleSourceIdentityUserGroup] {
+	return Ref[NetSelfFwStagedPolicyRuleSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleSourceIdentityUser is an object of the kind net/self/fw-staged-policy-rules/source/identity/users.
+//
+// net/self/fw-staged-policy-rules/source/identity/users.
+//
+// Kind net/self/fw-staged-policy-rules/source/identity/users. Access: read.
+type NetSelfFwStagedPolicyRuleSourceIdentityUser struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleSourceIdentityUser is the kind of [NetSelfFwStagedPolicyRuleSourceIdentityUser], for a load.
+const KindNetSelfFwStagedPolicyRuleSourceIdentityUser = "net/self/fw-staged-policy-rules/source/identity/users"
+
+// Kind returns net/self/fw-staged-policy-rules/source/identity/users.
+func (NetSelfFwStagedPolicyRuleSourceIdentityUser) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleSourceIdentityUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleSourceIdentityUser) Ref() Ref[NetSelfFwStagedPolicyRuleSourceIdentityUser] {
+	return Ref[NetSelfFwStagedPolicyRuleSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// NetSelfFwStagedPolicyRuleSourcePort is an object of the kind net/self/fw-staged-policy-rules/source/ports.
+//
+// net/self/fw-staged-policy-rules/source/ports.
+//
+// Kind net/self/fw-staged-policy-rules/source/ports. Access: read.
+type NetSelfFwStagedPolicyRuleSourcePort struct{ node }
+
+// KindNetSelfFwStagedPolicyRuleSourcePort is the kind of [NetSelfFwStagedPolicyRuleSourcePort], for a load.
+const KindNetSelfFwStagedPolicyRuleSourcePort = "net/self/fw-staged-policy-rules/source/ports"
+
+// Kind returns net/self/fw-staged-policy-rules/source/ports.
+func (NetSelfFwStagedPolicyRuleSourcePort) Kind() string {
+	return KindNetSelfFwStagedPolicyRuleSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetSelfFwStagedPolicyRuleSourcePort) Ref() Ref[NetSelfFwStagedPolicyRuleSourcePort] {
+	return Ref[NetSelfFwStagedPolicyRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [NetSelfFwStagedPolicyRuleSourcePort.AppService] with its state.
+func (o NetSelfFwStagedPolicyRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetSelfFwStagedPolicyRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o NetSelfFwStagedPolicyRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
 }
 
 // NetServicePolicy is an object of the kind net/service-policy.
@@ -6436,6 +12946,14 @@ func (o NetStp) Priority() (int64, error) { return integer(o.node, "priority") }
 // VLANs follows the links vlans. vlans.
 func (o NetStp) VLANs() Links[NetVLAN] { return linksOf[NetVLAN](o.node, "vlans", "") }
 
+// Interfaces returns the parts interfaces. interfaces.
+func (o NetStp) Interfaces() (Parts[NetStpInterface], error) {
+	return partsOf[NetStpInterface](o.node, "interfaces")
+}
+
+// Trunks returns the parts trunks. trunks.
+func (o NetStp) Trunks() (Parts[NetStpTrunk], error) { return partsOf[NetStpTrunk](o.node, "trunks") }
+
 // NetStpGlobalsMode is a word of the method Mode of [NetStpGlobals]. A device of a later version
 // can give another word.
 type NetStpGlobalsMode string
@@ -6503,6 +13021,82 @@ func (o NetStpGlobals) Mode() (NetStpGlobalsMode, error) {
 // TransmitHold returns transmit-hold. transmit-hold. Default: 6.
 func (o NetStpGlobals) TransmitHold() (int64, error) { return integer(o.node, "transmit-hold") }
 
+// NetStpInterface is an object of the kind net/stp/interfaces.
+//
+// net/stp/interfaces.
+//
+// Kind net/stp/interfaces. Access: read.
+type NetStpInterface struct{ node }
+
+// KindNetStpInterface is the kind of [NetStpInterface], for a load.
+const KindNetStpInterface = "net/stp/interfaces"
+
+// Kind returns net/stp/interfaces.
+func (NetStpInterface) Kind() string { return KindNetStpInterface }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetStpInterface) Ref() Ref[NetStpInterface] { return Ref[NetStpInterface]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [NetStpInterface.AppService] with its state.
+func (o NetStpInterface) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetStpInterface) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// ExternalPathCost returns external-path-cost. external-path-cost. Default: 0.
+func (o NetStpInterface) ExternalPathCost() (int64, error) {
+	return integer(o.node, "external-path-cost")
+}
+
+// InternalPathCost returns internal-path-cost. internal-path-cost. Default: 0.
+func (o NetStpInterface) InternalPathCost() (int64, error) {
+	return integer(o.node, "internal-path-cost")
+}
+
+// Priority returns priority. priority. Default: 128.
+func (o NetStpInterface) Priority() (int64, error) { return integer(o.node, "priority") }
+
+// Type returns type. type. Default: interface.
+func (o NetStpInterface) Type() (string, error) { return text(o.node, "type") }
+
+// NetStpTrunk is an object of the kind net/stp/trunks.
+//
+// net/stp/trunks.
+//
+// Kind net/stp/trunks. Access: read.
+type NetStpTrunk struct{ node }
+
+// KindNetStpTrunk is the kind of [NetStpTrunk], for a load.
+const KindNetStpTrunk = "net/stp/trunks"
+
+// Kind returns net/stp/trunks.
+func (NetStpTrunk) Kind() string { return KindNetStpTrunk }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetStpTrunk) Ref() Ref[NetStpTrunk] { return Ref[NetStpTrunk]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [NetStpTrunk.AppService] with its state.
+func (o NetStpTrunk) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o NetStpTrunk) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// ExternalPathCost returns external-path-cost. external-path-cost. Default: 0.
+func (o NetStpTrunk) ExternalPathCost() (int64, error) { return integer(o.node, "external-path-cost") }
+
+// InternalPathCost returns internal-path-cost. internal-path-cost. Default: 0.
+func (o NetStpTrunk) InternalPathCost() (int64, error) { return integer(o.node, "internal-path-cost") }
+
+// Priority returns priority. priority. Default: 128.
+func (o NetStpTrunk) Priority() (int64, error) { return integer(o.node, "priority") }
+
+// Type returns type. type. Default: interface.
+func (o NetStpTrunk) Type() (string, error) { return text(o.node, "type") }
+
 // NetTimerPolicy is an object of the kind net/timer-policy.
 //
 // net/timer-policy.
@@ -6537,6 +13131,66 @@ func (o NetTimerPolicy) TmPartitionLink() Link[AuthPartition] {
 
 // TmPartition follows the link tm-partition. tm-partition.
 func (o NetTimerPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// Rules returns the parts rules. rules.
+func (o NetTimerPolicy) Rules() (Parts[NetTimerPolicyRule], error) {
+	return partsOf[NetTimerPolicyRule](o.node, "rules")
+}
+
+// NetTimerPolicyRule is an object of the kind net/timer-policy/rules.
+//
+// net/timer-policy/rules.
+//
+// Kind net/timer-policy/rules. Access: read.
+type NetTimerPolicyRule struct{ node }
+
+// KindNetTimerPolicyRule is the kind of [NetTimerPolicyRule], for a load.
+const KindNetTimerPolicyRule = "net/timer-policy/rules"
+
+// Kind returns net/timer-policy/rules.
+func (NetTimerPolicyRule) Kind() string { return KindNetTimerPolicyRule }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetTimerPolicyRule) Ref() Ref[NetTimerPolicyRule] {
+	return Ref[NetTimerPolicyRule]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o NetTimerPolicyRule) Description() (string, error) { return text(o.node, "description") }
+
+// IPProtocol returns ip-protocol. ip-protocol. Default: 0.
+func (o NetTimerPolicyRule) IPProtocol() (string, error) { return text(o.node, "ip-protocol") }
+
+// DestinationPorts returns destination-ports. destination-ports.
+func (o NetTimerPolicyRule) DestinationPorts() ([]string, error) {
+	return list(o.node, "destination-ports", asWord[string])
+}
+
+// Timers returns the parts timers. timers.
+func (o NetTimerPolicyRule) Timers() (Parts[NetTimerPolicyRuleTimer], error) {
+	return partsOf[NetTimerPolicyRuleTimer](o.node, "timers")
+}
+
+// NetTimerPolicyRuleTimer is an object of the kind net/timer-policy/rules/timers.
+//
+// net/timer-policy/rules/timers.
+//
+// Kind net/timer-policy/rules/timers. Access: read.
+type NetTimerPolicyRuleTimer struct{ node }
+
+// KindNetTimerPolicyRuleTimer is the kind of [NetTimerPolicyRuleTimer], for a load.
+const KindNetTimerPolicyRuleTimer = "net/timer-policy/rules/timers"
+
+// Kind returns net/timer-policy/rules/timers.
+func (NetTimerPolicyRuleTimer) Kind() string { return KindNetTimerPolicyRuleTimer }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetTimerPolicyRuleTimer) Ref() Ref[NetTimerPolicyRuleTimer] {
+	return Ref[NetTimerPolicyRuleTimer]{o.NativeKey()}
+}
+
+// Value returns value. value.
+func (o NetTimerPolicyRuleTimer) Value() (string, error) { return text(o.node, "value") }
 
 // NetTrunkDistributionHash is a word of the method DistributionHash of [NetTrunk]. A device of a later version
 // can give another word.
@@ -8273,6 +14927,9 @@ func (o NetVLAN) Ipv6PrefixLen() (int64, error) { return integer(o.node, "ipv6-p
 // Nti returns nti. nti. Default: 0.
 func (o NetVLAN) Nti() (int64, error) { return integer(o.node, "nti") }
 
+// Sflow returns sflow. sflow.
+func (o NetVLAN) Sflow() (NetVLANSflow, error) { return blockOf[NetVLANSflow](o.node, "sflow") }
+
 // NetVLANAllowed is an object of the kind net/vlan-allowed.
 //
 // net/vlan-allowed.
@@ -8478,6 +15135,34 @@ func (o NetVLANInterface) Tagged() (bool, error) { return flag(o.node, "tagged")
 
 // Untagged returns untagged. untagged. Default: false.
 func (o NetVLANInterface) Untagged() (bool, error) { return flag(o.node, "untagged") }
+
+// NetVLANSflow is an object of the kind net/vlan/sflow.
+//
+// net/vlan/sflow.
+//
+// Kind net/vlan/sflow. Access: read.
+type NetVLANSflow struct{ node }
+
+// KindNetVLANSflow is the kind of [NetVLANSflow], for a load.
+const KindNetVLANSflow = "net/vlan/sflow"
+
+// Kind returns net/vlan/sflow.
+func (NetVLANSflow) Kind() string { return KindNetVLANSflow }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o NetVLANSflow) Ref() Ref[NetVLANSflow] { return Ref[NetVLANSflow]{o.NativeKey()} }
+
+// PollInterval returns poll-interval. poll-interval. Default: 0.
+func (o NetVLANSflow) PollInterval() (int64, error) { return integer(o.node, "poll-interval") }
+
+// PollIntervalGlobal returns poll-interval-global. poll-interval-global. Default: yes.
+func (o NetVLANSflow) PollIntervalGlobal() (bool, error) { return flag(o.node, "poll-interval-global") }
+
+// SamplingRate returns sampling-rate. sampling-rate. Default: 0.
+func (o NetVLANSflow) SamplingRate() (int64, error) { return integer(o.node, "sampling-rate") }
+
+// SamplingRateGlobal returns sampling-rate-global. sampling-rate-global. Default: yes.
+func (o NetVLANSflow) SamplingRateGlobal() (bool, error) { return flag(o.node, "sampling-rate-global") }
 
 // NetWccp is an object of the kind net/wccp.
 //

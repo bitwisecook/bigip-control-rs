@@ -316,6 +316,38 @@ static inline bigip_got bigip_vcmp_guest_next_vlans(bigip_vcmp_guest object, siz
     return bigip_model_next_link(object.object, "vlans", NULL, NULL, cursor, &target->object,
                                  error);
 }
+/** capabilities. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_vcmp_guest_get_capabilities(bigip_vcmp_guest object, const char *name,
+                                                          bigip_vcmp_guest_capability *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "capabilities", "vcmp/guest/capabilities", name,
+                             &block->object, error);
+}
+/** capabilities. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_vcmp_guest_next_capabilities(bigip_vcmp_guest object, size_t *cursor,
+                                                           bigip_vcmp_guest_capability *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "capabilities", "vcmp/guest/capabilities", cursor,
+                                  &block->object, error);
+}
+
+// vcmp/guest/capabilities
+
+/** The kind `vcmp/guest/capabilities`. */
+#define BIGIP_VCMP_GUEST_CAPABILITY_KIND "vcmp/guest/capabilities"
+/** The access to `vcmp/guest/capabilities`: `read`. */
+#define BIGIP_VCMP_GUEST_CAPABILITY_ACCESS "read"
+/** True, and the struct, if an object has the kind `vcmp/guest/capabilities`. */
+static inline bool bigip_vcmp_guest_capability_of(bigip_object any,
+                                                  bigip_vcmp_guest_capability *object) {
+    return bigip_model_of(any, "vcmp/guest/capabilities", &object->object);
+}
+/** value. */
+static inline bigip_got bigip_vcmp_guest_capability_get_value(bigip_vcmp_guest_capability object,
+                                                              int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "value", value, error);
+}
 
 // vcmp/health/ha-status
 

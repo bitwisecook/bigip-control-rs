@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import io.github.bitwisecook.bigip.errors.BigipException;
 import io.github.bitwisecook.bigip.errors.NotFoundException;
 import io.github.bitwisecook.bigip.model.BigipObject;
@@ -68,7 +69,8 @@ public final class View {
      */
     public Optional<Observation> observation(Key key) {
         if (key.parent().isEmpty()) return Optional.ofNullable(objects.get(key));
-        return observation(key.parent().get()).flatMap(owner -> owner.parts().values().stream()
+        return observation(key.parent().get()).flatMap(owner -> Stream.concat(
+                owner.parts().values().stream(), owner.blocks().values().stream().flatMap(List::stream))
             .filter(part -> part.key().equals(key)).findFirst());
     }
 

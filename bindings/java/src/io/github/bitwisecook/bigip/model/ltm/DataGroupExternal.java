@@ -131,6 +131,17 @@ public final class DataGroupExternal extends TypedObject implements Named<DataGr
         return readWord("type", Type.values());
     }
 
+    /**
+     * records.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DataGroupExternalRecords> records() {
+        return readBlock("records", DataGroupExternalRecords.class);
+    }
+
     /** The words of <code>type</code>. */
     public enum Type implements Word {
         /** <code>integer</code>. */

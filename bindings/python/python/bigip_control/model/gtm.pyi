@@ -94,6 +94,35 @@ class Datacenter(Object):
     @property
     def prober_preference(self) -> DatacenterProberPreference | None:
         """prober-preference. Default: ``inside-datacenter``."""
+    @property
+    def metadata(self) -> Mapping[str, DatacenterMetadata]:
+        """metadata."""
+
+class DatacenterMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/datacenter/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DatacenterMetadata(Object):
+    """gtm/datacenter/metadata.
+
+    Kind ``gtm/datacenter/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> DatacenterMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class DistributedAppDependencyLevel(Word):
     """The words of ``DistributedApp.dependency_level``."""
@@ -147,6 +176,52 @@ class DistributedApp(Object):
     @property
     def ttl_persistence(self) -> int | None:
         """ttl-persistence. Default: ``3600``."""
+    @property
+    def disabled_contexts(self) -> Mapping[str, DistributedAppDisabledContext]:
+        """disabled-contexts."""
+    @property
+    def wideips(self) -> Mapping[str, DistributedAppWideip]:
+        """wideips."""
+
+class DistributedAppDisabledContextLinks(ObjectLinks):
+    """The state of each link of a ``gtm/distributed-app/disabled-contexts``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DistributedAppDisabledContext(Object):
+    """gtm/distributed-app/disabled-contexts.
+
+    Kind ``gtm/distributed-app/disabled-contexts``. Access: read.
+    """
+
+    @property
+    def links(self) -> DistributedAppDisabledContextLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class DistributedAppWideipLinks(ObjectLinks):
+    """The state of each link of a ``gtm/distributed-app/wideips``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DistributedAppWideip(Object):
+    """gtm/distributed-app/wideips.
+
+    Kind ``gtm/distributed-app/wideips``. Access: read.
+    """
+
+    @property
+    def links(self) -> DistributedAppWideipLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
 
 class GlobalSettingsGeneralDomainNameCheck(Word):
     """The words of ``GlobalSettingsGeneral.domain_name_check``."""
@@ -563,6 +638,38 @@ class LinkObject(Object):
     @property
     def of(self) -> tuple[str, ...] | None:
         """of."""
+    @property
+    def router_addresses(self) -> Mapping[str, LinkRouterAddress]:
+        """router-addresses."""
+
+class LinkRouterAddressLinks(ObjectLinks):
+    """The state of each link of a ``gtm/link/router-addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class LinkRouterAddress(Object):
+    """gtm/link/router-addresses.
+
+    Kind ``gtm/link/router-addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> LinkRouterAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def device_name(self) -> str | None:
+        """device-name."""
+    @property
+    def translation(self) -> bool | None:
+        """translation."""
 
 class ListenerAutoLasthop(Word):
     """The words of ``Listener.auto_lasthop``."""
@@ -686,6 +793,12 @@ class Listener(Object):
     @property
     def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
         """vlans."""
+    @property
+    def source_address_translation(self) -> ListenerSourceAddressTranslation | None:
+        """source-address-translation."""
+    @property
+    def persist(self) -> Mapping[str, ListenerPersist]:
+        """persist."""
 
 class ListenerDohProxyAutoLasthop(Word):
     """The words of ``ListenerDohProxy.auto_lasthop``."""
@@ -787,6 +900,11 @@ class ListenerDohProxy(Object):
     @property
     def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
         """vlans."""
+    @property
+    def source_address_translation(
+        self,
+    ) -> ListenerDohProxySourceAddressTranslation | None:
+        """source-address-translation."""
 
 class ListenerDohProxyProfileContext(Word):
     """The words of ``ListenerDohProxyProfile.context``."""
@@ -804,6 +922,36 @@ class ListenerDohProxyProfile(Object):
     @property
     def context(self) -> ListenerDohProxyProfileContext | None:
         """context."""
+
+class ListenerDohProxySourceAddressTranslationType(Word):
+    """The words of ``ListenerDohProxySourceAddressTranslation.type``."""
+
+    AUTOMAP = "automap"
+    SNAT = "snat"
+    NONE = "none"
+
+class ListenerDohProxySourceAddressTranslationLinks(ObjectLinks):
+    """The state of each link of a ``gtm/listener-doh-proxy/source-address-translation``."""
+
+    @property
+    def pool(self) -> Link[_ltm.Snatpool]:
+        """pool."""
+
+class ListenerDohProxySourceAddressTranslation(Object):
+    """gtm/listener-doh-proxy/source-address-translation.
+
+    Kind ``gtm/listener-doh-proxy/source-address-translation``. Access: read.
+    """
+
+    @property
+    def links(self) -> ListenerDohProxySourceAddressTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def pool(self) -> _ltm.Snatpool | None:
+        """pool."""
+    @property
+    def type(self) -> ListenerDohProxySourceAddressTranslationType | None:
+        """type."""
 
 class ListenerDohServerAutoLasthop(Word):
     """The words of ``ListenerDohServer.auto_lasthop``."""
@@ -905,6 +1053,11 @@ class ListenerDohServer(Object):
     @property
     def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
         """vlans."""
+    @property
+    def source_address_translation(
+        self,
+    ) -> ListenerDohServerSourceAddressTranslation | None:
+        """source-address-translation."""
 
 class ListenerDohServerProfileContext(Word):
     """The words of ``ListenerDohServerProfile.context``."""
@@ -923,6 +1076,46 @@ class ListenerDohServerProfile(Object):
     def context(self) -> ListenerDohServerProfileContext | None:
         """context."""
 
+class ListenerDohServerSourceAddressTranslationType(Word):
+    """The words of ``ListenerDohServerSourceAddressTranslation.type``."""
+
+    AUTOMAP = "automap"
+    SNAT = "snat"
+    NONE = "none"
+
+class ListenerDohServerSourceAddressTranslationLinks(ObjectLinks):
+    """The state of each link of a ``gtm/listener-doh-server/source-address-translation``."""
+
+    @property
+    def pool(self) -> Link[_ltm.Snatpool]:
+        """pool."""
+
+class ListenerDohServerSourceAddressTranslation(Object):
+    """gtm/listener-doh-server/source-address-translation.
+
+    Kind ``gtm/listener-doh-server/source-address-translation``. Access: read.
+    """
+
+    @property
+    def links(self) -> ListenerDohServerSourceAddressTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def pool(self) -> _ltm.Snatpool | None:
+        """pool."""
+    @property
+    def type(self) -> ListenerDohServerSourceAddressTranslationType | None:
+        """type."""
+
+class ListenerPersist(Object):
+    """gtm/listener/persist.
+
+    Kind ``gtm/listener/persist``. Access: read.
+    """
+
+    @property
+    def default(self) -> bool | None:
+        """default. Default: ``no``."""
+
 class ListenerProfileContext(Word):
     """The words of ``ListenerProfile.context``."""
 
@@ -939,6 +1132,36 @@ class ListenerProfile(Object):
     @property
     def context(self) -> ListenerProfileContext | None:
         """context. Default: ``all``."""
+
+class ListenerSourceAddressTranslationType(Word):
+    """The words of ``ListenerSourceAddressTranslation.type``."""
+
+    AUTOMAP = "automap"
+    SNAT = "snat"
+    NONE = "none"
+
+class ListenerSourceAddressTranslationLinks(ObjectLinks):
+    """The state of each link of a ``gtm/listener/source-address-translation``."""
+
+    @property
+    def pool(self) -> Link[_ltm.Snatpool]:
+        """pool."""
+
+class ListenerSourceAddressTranslation(Object):
+    """gtm/listener/source-address-translation.
+
+    Kind ``gtm/listener/source-address-translation``. Access: read.
+    """
+
+    @property
+    def links(self) -> ListenerSourceAddressTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def pool(self) -> _ltm.Snatpool | None:
+        """pool."""
+    @property
+    def type(self) -> ListenerSourceAddressTranslationType | None:
+        """type. Default: ``none``."""
 
 class MonitorBigipAggregateDynamicRatios(Word):
     """The words of ``MonitorBigip.aggregate_dynamic_ratios``."""
@@ -3424,6 +3647,9 @@ class PoolA(Object):
     @property
     def require(self) -> int | None:
         """require."""
+    @property
+    def metadata(self) -> Mapping[str, PoolAMetadata]:
+        """metadata."""
 
 class PoolAMember(Object):
     """gtm/pool/a/members.
@@ -3446,6 +3672,32 @@ class PoolAMember(Object):
     @property
     def monitor(self) -> str | None:
         """monitor. Default: ``default``."""
+
+class PoolAMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/pool/a/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PoolAMetadata(Object):
+    """gtm/pool/a/metadata.
+
+    Kind ``gtm/pool/a/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> PoolAMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class PoolAaaaAlternateMode(Word):
     """The words of ``PoolAaaa.alternate_mode``."""
@@ -3638,6 +3890,9 @@ class PoolAaaa(Object):
     @property
     def require(self) -> int | None:
         """require."""
+    @property
+    def metadata(self) -> Mapping[str, PoolAaaaMetadata]:
+        """metadata."""
 
 class PoolAaaaMember(Object):
     """gtm/pool/aaaa/members.
@@ -3660,6 +3915,32 @@ class PoolAaaaMember(Object):
     @property
     def monitor(self) -> str | None:
         """monitor. Default: ``default``."""
+
+class PoolAaaaMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/pool/aaaa/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PoolAaaaMetadata(Object):
+    """gtm/pool/aaaa/metadata.
+
+    Kind ``gtm/pool/aaaa/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> PoolAaaaMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class PoolCnameAlternateMode(Word):
     """The words of ``PoolCname.alternate_mode``."""
@@ -3810,6 +4091,9 @@ class PoolCname(Object):
     @property
     def ratio(self) -> bool | None:
         """ratio."""
+    @property
+    def metadata(self) -> Mapping[str, PoolCnameMetadata]:
+        """metadata."""
 
 class PoolCnameMember(Object):
     """gtm/pool/cname/members.
@@ -3829,6 +4113,32 @@ class PoolCnameMember(Object):
     @property
     def description(self) -> str | None:
         """description."""
+
+class PoolCnameMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/pool/cname/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PoolCnameMetadata(Object):
+    """gtm/pool/cname/metadata.
+
+    Kind ``gtm/pool/cname/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> PoolCnameMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class PoolHttpsAlternateMode(Word):
     """The words of ``PoolHttps.alternate_mode``."""
@@ -3976,6 +4286,9 @@ class PoolHttps(Object):
     @property
     def members(self) -> Mapping[str, PoolHttpsMember]:
         """members."""
+    @property
+    def metadata(self) -> Mapping[str, PoolHttpsMetadata]:
+        """metadata."""
 
 class PoolHttpsMember(Object):
     """gtm/pool/https/members.
@@ -3995,6 +4308,32 @@ class PoolHttpsMember(Object):
     @property
     def description(self) -> str | None:
         """description."""
+
+class PoolHttpsMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/pool/https/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PoolHttpsMetadata(Object):
+    """gtm/pool/https/metadata.
+
+    Kind ``gtm/pool/https/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> PoolHttpsMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class PoolMxAlternateMode(Word):
     """The words of ``PoolMx.alternate_mode``."""
@@ -4148,6 +4487,9 @@ class PoolMx(Object):
     @property
     def ratio(self) -> bool | None:
         """ratio."""
+    @property
+    def metadata(self) -> Mapping[str, PoolMxMetadata]:
+        """metadata."""
 
 class PoolMxMember(Object):
     """gtm/pool/mx/members.
@@ -4167,6 +4509,32 @@ class PoolMxMember(Object):
     @property
     def description(self) -> str | None:
         """description."""
+
+class PoolMxMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/pool/mx/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PoolMxMetadata(Object):
+    """gtm/pool/mx/metadata.
+
+    Kind ``gtm/pool/mx/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> PoolMxMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class PoolNaptrAlternateMode(Word):
     """The words of ``PoolNaptr.alternate_mode``."""
@@ -4320,6 +4688,9 @@ class PoolNaptr(Object):
     @property
     def ratio(self) -> bool | None:
         """ratio."""
+    @property
+    def metadata(self) -> Mapping[str, PoolNaptrMetadata]:
+        """metadata."""
 
 class PoolNaptrMember(Object):
     """gtm/pool/naptr/members.
@@ -4339,6 +4710,32 @@ class PoolNaptrMember(Object):
     @property
     def description(self) -> str | None:
         """description."""
+
+class PoolNaptrMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/pool/naptr/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PoolNaptrMetadata(Object):
+    """gtm/pool/naptr/metadata.
+
+    Kind ``gtm/pool/naptr/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> PoolNaptrMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class PoolSrvAlternateMode(Word):
     """The words of ``PoolSrv.alternate_mode``."""
@@ -4492,6 +4889,9 @@ class PoolSrv(Object):
     @property
     def ratio(self) -> bool | None:
         """ratio."""
+    @property
+    def metadata(self) -> Mapping[str, PoolSrvMetadata]:
+        """metadata."""
 
 class PoolSrvMember(Object):
     """gtm/pool/srv/members.
@@ -4511,6 +4911,32 @@ class PoolSrvMember(Object):
     @property
     def description(self) -> str | None:
         """description."""
+
+class PoolSrvMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/pool/srv/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PoolSrvMetadata(Object):
+    """gtm/pool/srv/metadata.
+
+    Kind ``gtm/pool/srv/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> PoolSrvMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class PoolSvcbAlternateMode(Word):
     """The words of ``PoolSvcb.alternate_mode``."""
@@ -4658,6 +5084,9 @@ class PoolSvcb(Object):
     @property
     def members(self) -> Mapping[str, PoolSvcbMember]:
         """members."""
+    @property
+    def metadata(self) -> Mapping[str, PoolSvcbMetadata]:
+        """metadata."""
 
 class PoolSvcbMember(Object):
     """gtm/pool/svcb/members.
@@ -4677,6 +5106,32 @@ class PoolSvcbMember(Object):
     @property
     def description(self) -> str | None:
         """description."""
+
+class PoolSvcbMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/pool/svcb/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PoolSvcbMetadata(Object):
+    """gtm/pool/svcb/metadata.
+
+    Kind ``gtm/pool/svcb/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> PoolSvcbMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ProberPoolLoadBalancingMode(Word):
     """The words of ``ProberPool.load_balancing_mode``."""
@@ -4844,6 +5299,29 @@ class Region(Object):
     @property
     def state(self) -> str | None:
         """state."""
+    @property
+    def region_members(self) -> RegionRegionMembers | None:
+        """region-members."""
+
+class RegionRegionMembersLinks(ObjectLinks):
+    """The state of each link of a ``gtm/region/region-members``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RegionRegionMembers(Object):
+    """gtm/region/region-members.
+
+    Kind ``gtm/region/region-members``. Access: read.
+    """
+
+    @property
+    def links(self) -> RegionRegionMembersLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
 
 class RuleLinks(ObjectLinks):
     """The state of each link of a ``gtm/rule``."""
@@ -4879,6 +5357,9 @@ class Rule(Object):
     @property
     def when(self) -> str | None:
         """when."""
+    @property
+    def metadata(self) -> Mapping[str, RuleMetadata]:
+        """metadata."""
     def _edit(self) -> RuleEdit: ...
 
 class RuleEdit(Edit):
@@ -4920,6 +5401,32 @@ class RuleEdit(Edit):
     @when.setter
     def when(self, value: str) -> None: ...
     def clear_when(self) -> None: ...
+
+class RuleMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/rule/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RuleMetadata(Object):
+    """gtm/rule/metadata.
+
+    Kind ``gtm/rule/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> RuleMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ServerLinkDiscovery(Word):
     """The words of ``Server.link_discovery``."""
@@ -5076,6 +5583,44 @@ class Server(Object):
     @property
     def require(self) -> int | None:
         """require."""
+    @property
+    def addresses(self) -> ServerAddresses | None:
+        """addresses."""
+    @property
+    def metadata(self) -> Mapping[str, ServerMetadata]:
+        """metadata."""
+
+class ServerAddressesLinks(ObjectLinks):
+    """The state of each link of a ``gtm/server/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ServerAddresses(Object):
+    """gtm/server/addresses.
+
+    Kind ``gtm/server/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> ServerAddressesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def device_name(self) -> str | None:
+        """device-name."""
+    @property
+    def explicit_link_name(self) -> str | None:
+        """explicit-link-name."""
+    @property
+    def translation(self) -> str | None:
+        """translation."""
 
 class ServerDevice(Object):
     """gtm/server/devices.
@@ -5089,6 +5634,32 @@ class ServerDevice(Object):
     @property
     def description(self) -> str | None:
         """description."""
+
+class ServerMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/server/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ServerMetadata(Object):
+    """gtm/server/metadata.
+
+    Kind ``gtm/server/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> ServerMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ServerVirtualServerLinks(ObjectLinks):
     """The state of each link of a ``gtm/server/virtual-servers``."""
@@ -5158,6 +5729,9 @@ class ServerVirtualServer(Object):
     def translation_port(self) -> int | None:
         """translation-port. Default: ``0``."""
     @property
+    def depends_on(self) -> Mapping[str, ServerVirtualServerDependsOn]:
+        """depends-on."""
+    @property
     def from_(self) -> tuple[str, ...] | None:
         """from."""
     @property
@@ -5169,6 +5743,26 @@ class ServerVirtualServer(Object):
     @property
     def require(self) -> int | None:
         """require."""
+
+class ServerVirtualServerDependsOnLinks(ObjectLinks):
+    """The state of each link of a ``gtm/server/virtual-servers/depends-on``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ServerVirtualServerDependsOn(Object):
+    """gtm/server/virtual-servers/depends-on.
+
+    Kind ``gtm/server/virtual-servers/depends-on``. Access: read.
+    """
+
+    @property
+    def links(self) -> ServerVirtualServerDependsOnLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
 
 class TopologyLinks(ObjectLinks):
     """The state of each link of a ``gtm/topology``."""
@@ -5309,8 +5903,40 @@ class WideipA(Object):
     def topology_prefer_edns0_client_subnet(self) -> bool | None:
         """topology-prefer-edns0-client-subnet."""
     @property
+    def metadata(self) -> Mapping[str, WideipAMetadata]:
+        """metadata."""
+    @property
+    def pools_cname(self) -> Mapping[str, WideipAPoolsCname]:
+        """pools-cname."""
+    @property
     def pools(self) -> Mapping[str, WideipAPool]:
         """pools."""
+
+class WideipAMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/a/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipAMetadata(Object):
+    """gtm/wideip/a/metadata.
+
+    Kind ``gtm/wideip/a/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipAMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class WideipAPool(Object):
     """gtm/wideip/a/pools.
@@ -5324,6 +5950,35 @@ class WideipAPool(Object):
     @property
     def ratio(self) -> int | None:
         """ratio."""
+
+class WideipAPoolsCnameLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/a/pools-cname``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipAPoolsCname(Object):
+    """gtm/wideip/a/pools-cname.
+
+    Kind ``gtm/wideip/a/pools-cname``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipAPoolsCnameLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class WideipAaaaFailureRcode(Word):
     """The words of ``WideipAaaa.failure_rcode``."""
@@ -5429,8 +6084,40 @@ class WideipAaaa(Object):
     def topology_prefer_edns0_client_subnet(self) -> bool | None:
         """topology-prefer-edns0-client-subnet."""
     @property
+    def metadata(self) -> Mapping[str, WideipAaaaMetadata]:
+        """metadata."""
+    @property
+    def pools_cname(self) -> Mapping[str, WideipAaaaPoolsCname]:
+        """pools-cname."""
+    @property
     def pools(self) -> Mapping[str, WideipAaaaPool]:
         """pools."""
+
+class WideipAaaaMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/aaaa/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipAaaaMetadata(Object):
+    """gtm/wideip/aaaa/metadata.
+
+    Kind ``gtm/wideip/aaaa/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipAaaaMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class WideipAaaaPool(Object):
     """gtm/wideip/aaaa/pools.
@@ -5444,6 +6131,35 @@ class WideipAaaaPool(Object):
     @property
     def ratio(self) -> int | None:
         """ratio."""
+
+class WideipAaaaPoolsCnameLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/aaaa/pools-cname``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipAaaaPoolsCname(Object):
+    """gtm/wideip/aaaa/pools-cname.
+
+    Kind ``gtm/wideip/aaaa/pools-cname``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipAaaaPoolsCnameLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class WideipCnameFailureRcode(Word):
     """The words of ``WideipCname.failure_rcode``."""
@@ -5549,8 +6265,37 @@ class WideipCname(Object):
     def topology_prefer_edns0_client_subnet(self) -> bool | None:
         """topology-prefer-edns0-client-subnet."""
     @property
+    def metadata(self) -> Mapping[str, WideipCnameMetadata]:
+        """metadata."""
+    @property
     def pools(self) -> Mapping[str, WideipCnamePool]:
         """pools."""
+
+class WideipCnameMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/cname/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipCnameMetadata(Object):
+    """gtm/wideip/cname/metadata.
+
+    Kind ``gtm/wideip/cname/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipCnameMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class WideipCnamePool(Object):
     """gtm/wideip/cname/pools.
@@ -5662,8 +6407,24 @@ class WideipHttps(Object):
     def ttl_persistence(self) -> int | None:
         """ttl-persistence."""
     @property
+    def metadata(self) -> Mapping[str, WideipHttpsMetadata]:
+        """metadata."""
+    @property
     def pools(self) -> Mapping[str, WideipHttpsPool]:
         """pools."""
+
+class WideipHttpsMetadata(Object):
+    """gtm/wideip/https/metadata.
+
+    Kind ``gtm/wideip/https/metadata``. Access: read.
+    """
+
+    @property
+    def persist(self) -> bool | None:
+        """persist."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class WideipHttpsPool(Object):
     """gtm/wideip/https/pools.
@@ -5782,8 +6543,40 @@ class WideipMx(Object):
     def topology_prefer_edns0_client_subnet(self) -> bool | None:
         """topology-prefer-edns0-client-subnet."""
     @property
+    def metadata(self) -> Mapping[str, WideipMxMetadata]:
+        """metadata."""
+    @property
+    def pools_cname(self) -> Mapping[str, WideipMxPoolsCname]:
+        """pools-cname."""
+    @property
     def pools(self) -> Mapping[str, WideipMxPool]:
         """pools."""
+
+class WideipMxMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/mx/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipMxMetadata(Object):
+    """gtm/wideip/mx/metadata.
+
+    Kind ``gtm/wideip/mx/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipMxMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class WideipMxPool(Object):
     """gtm/wideip/mx/pools.
@@ -5797,6 +6590,35 @@ class WideipMxPool(Object):
     @property
     def ratio(self) -> int | None:
         """ratio."""
+
+class WideipMxPoolsCnameLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/mx/pools-cname``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipMxPoolsCname(Object):
+    """gtm/wideip/mx/pools-cname.
+
+    Kind ``gtm/wideip/mx/pools-cname``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipMxPoolsCnameLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class WideipNaptrFailureRcode(Word):
     """The words of ``WideipNaptr.failure_rcode``."""
@@ -5902,8 +6724,40 @@ class WideipNaptr(Object):
     def topology_prefer_edns0_client_subnet(self) -> bool | None:
         """topology-prefer-edns0-client-subnet."""
     @property
+    def metadata(self) -> Mapping[str, WideipNaptrMetadata]:
+        """metadata."""
+    @property
+    def pools_cname(self) -> Mapping[str, WideipNaptrPoolsCname]:
+        """pools-cname."""
+    @property
     def pools(self) -> Mapping[str, WideipNaptrPool]:
         """pools."""
+
+class WideipNaptrMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/naptr/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipNaptrMetadata(Object):
+    """gtm/wideip/naptr/metadata.
+
+    Kind ``gtm/wideip/naptr/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipNaptrMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class WideipNaptrPool(Object):
     """gtm/wideip/naptr/pools.
@@ -5917,6 +6771,35 @@ class WideipNaptrPool(Object):
     @property
     def ratio(self) -> int | None:
         """ratio."""
+
+class WideipNaptrPoolsCnameLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/naptr/pools-cname``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipNaptrPoolsCname(Object):
+    """gtm/wideip/naptr/pools-cname.
+
+    Kind ``gtm/wideip/naptr/pools-cname``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipNaptrPoolsCnameLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class WideipSrvFailureRcode(Word):
     """The words of ``WideipSrv.failure_rcode``."""
@@ -6022,8 +6905,40 @@ class WideipSrv(Object):
     def topology_prefer_edns0_client_subnet(self) -> bool | None:
         """topology-prefer-edns0-client-subnet."""
     @property
+    def metadata(self) -> Mapping[str, WideipSrvMetadata]:
+        """metadata."""
+    @property
+    def pools_cname(self) -> Mapping[str, WideipSrvPoolsCname]:
+        """pools-cname."""
+    @property
     def pools(self) -> Mapping[str, WideipSrvPool]:
         """pools."""
+
+class WideipSrvMetadataLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/srv/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipSrvMetadata(Object):
+    """gtm/wideip/srv/metadata.
+
+    Kind ``gtm/wideip/srv/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipSrvMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class WideipSrvPool(Object):
     """gtm/wideip/srv/pools.
@@ -6037,6 +6952,35 @@ class WideipSrvPool(Object):
     @property
     def ratio(self) -> int | None:
         """ratio."""
+
+class WideipSrvPoolsCnameLinks(ObjectLinks):
+    """The state of each link of a ``gtm/wideip/srv/pools-cname``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WideipSrvPoolsCname(Object):
+    """gtm/wideip/srv/pools-cname.
+
+    Kind ``gtm/wideip/srv/pools-cname``. Access: read.
+    """
+
+    @property
+    def links(self) -> WideipSrvPoolsCnameLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class WideipSvcbFailureRcode(Word):
     """The words of ``WideipSvcb.failure_rcode``."""
@@ -6135,8 +7079,24 @@ class WideipSvcb(Object):
     def ttl_persistence(self) -> int | None:
         """ttl-persistence."""
     @property
+    def metadata(self) -> Mapping[str, WideipSvcbMetadata]:
+        """metadata."""
+    @property
     def pools(self) -> Mapping[str, WideipSvcbPool]:
         """pools."""
+
+class WideipSvcbMetadata(Object):
+    """gtm/wideip/svcb/metadata.
+
+    Kind ``gtm/wideip/svcb/metadata``. Access: read.
+    """
+
+    @property
+    def persist(self) -> bool | None:
+        """persist."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class WideipSvcbPool(Object):
     """gtm/wideip/svcb/pools.
@@ -6154,11 +7114,17 @@ class WideipSvcbPool(Object):
 __all__ = [
     "Datacenter",
     "DatacenterLinks",
+    "DatacenterMetadata",
+    "DatacenterMetadataLinks",
     "DatacenterProberFallback",
     "DatacenterProberPreference",
     "DistributedApp",
     "DistributedAppDependencyLevel",
+    "DistributedAppDisabledContext",
+    "DistributedAppDisabledContextLinks",
     "DistributedAppLinks",
+    "DistributedAppWideip",
+    "DistributedAppWideipLinks",
     "GlobalSettingsGeneral",
     "GlobalSettingsGeneralAllowNxdomainOverride",
     "GlobalSettingsGeneralDomainNameCheck",
@@ -6177,6 +7143,8 @@ __all__ = [
     "Ldns",
     "LinkObject",
     "LinkObjectLinks",
+    "LinkRouterAddress",
+    "LinkRouterAddressLinks",
     "LinkWeighting",
     "Listener",
     "ListenerAutoLasthop",
@@ -6185,17 +7153,27 @@ __all__ = [
     "ListenerDohProxyLinks",
     "ListenerDohProxyProfile",
     "ListenerDohProxyProfileContext",
+    "ListenerDohProxySourceAddressTranslation",
+    "ListenerDohProxySourceAddressTranslationLinks",
+    "ListenerDohProxySourceAddressTranslationType",
     "ListenerDohProxySourcePort",
     "ListenerDohServer",
     "ListenerDohServerAutoLasthop",
     "ListenerDohServerLinks",
     "ListenerDohServerProfile",
     "ListenerDohServerProfileContext",
+    "ListenerDohServerSourceAddressTranslation",
+    "ListenerDohServerSourceAddressTranslationLinks",
+    "ListenerDohServerSourceAddressTranslationType",
     "ListenerDohServerSourcePort",
     "ListenerIpProtocol",
     "ListenerLinks",
+    "ListenerPersist",
     "ListenerProfile",
     "ListenerProfileContext",
+    "ListenerSourceAddressTranslation",
+    "ListenerSourceAddressTranslationLinks",
+    "ListenerSourceAddressTranslationType",
     "ListenerSourcePort",
     "MonitorBigip",
     "MonitorBigipAggregateDynamicRatios",
@@ -6281,6 +7259,8 @@ __all__ = [
     "PoolALinks",
     "PoolALoadBalancingMode",
     "PoolAMember",
+    "PoolAMetadata",
+    "PoolAMetadataLinks",
     "PoolAMinMembersUpMode",
     "PoolAaaa",
     "PoolAaaaAlternateMode",
@@ -6288,18 +7268,24 @@ __all__ = [
     "PoolAaaaLinks",
     "PoolAaaaLoadBalancingMode",
     "PoolAaaaMember",
+    "PoolAaaaMetadata",
+    "PoolAaaaMetadataLinks",
     "PoolCname",
     "PoolCnameAlternateMode",
     "PoolCnameFallbackMode",
     "PoolCnameLinks",
     "PoolCnameLoadBalancingMode",
     "PoolCnameMember",
+    "PoolCnameMetadata",
+    "PoolCnameMetadataLinks",
     "PoolHttps",
     "PoolHttpsAlternateMode",
     "PoolHttpsFallbackMode",
     "PoolHttpsLinks",
     "PoolHttpsLoadBalancingMode",
     "PoolHttpsMember",
+    "PoolHttpsMetadata",
+    "PoolHttpsMetadataLinks",
     "PoolHttpsMinMembersUpMode",
     "PoolMx",
     "PoolMxAlternateMode",
@@ -6307,24 +7293,32 @@ __all__ = [
     "PoolMxLinks",
     "PoolMxLoadBalancingMode",
     "PoolMxMember",
+    "PoolMxMetadata",
+    "PoolMxMetadataLinks",
     "PoolNaptr",
     "PoolNaptrAlternateMode",
     "PoolNaptrFallbackMode",
     "PoolNaptrLinks",
     "PoolNaptrLoadBalancingMode",
     "PoolNaptrMember",
+    "PoolNaptrMetadata",
+    "PoolNaptrMetadataLinks",
     "PoolSrv",
     "PoolSrvAlternateMode",
     "PoolSrvFallbackMode",
     "PoolSrvLinks",
     "PoolSrvLoadBalancingMode",
     "PoolSrvMember",
+    "PoolSrvMetadata",
+    "PoolSrvMetadataLinks",
     "PoolSvcb",
     "PoolSvcbAlternateMode",
     "PoolSvcbFallbackMode",
     "PoolSvcbLinks",
     "PoolSvcbLoadBalancingMode",
     "PoolSvcbMember",
+    "PoolSvcbMetadata",
+    "PoolSvcbMetadataLinks",
     "PoolSvcbMinMembersUpMode",
     "ProberPool",
     "ProberPoolLinks",
@@ -6336,16 +7330,26 @@ __all__ = [
     "RegionIsp",
     "RegionLinks",
     "RegionNot",
+    "RegionRegionMembers",
+    "RegionRegionMembersLinks",
     "Rule",
     "RuleEdit",
     "RuleLinks",
+    "RuleMetadata",
+    "RuleMetadataLinks",
     "Server",
+    "ServerAddresses",
+    "ServerAddressesLinks",
     "ServerDevice",
     "ServerLinkDiscovery",
     "ServerLinks",
+    "ServerMetadata",
+    "ServerMetadataLinks",
     "ServerProberFallback",
     "ServerProberPreference",
     "ServerVirtualServer",
+    "ServerVirtualServerDependsOn",
+    "ServerVirtualServerDependsOnLinks",
     "ServerVirtualServerDiscovery",
     "ServerVirtualServerLinks",
     "Topology",
@@ -6354,43 +7358,67 @@ __all__ = [
     "WideipA",
     "WideipAFailureRcode",
     "WideipALinks",
+    "WideipAMetadata",
+    "WideipAMetadataLinks",
     "WideipAPool",
     "WideipAPoolLbMode",
+    "WideipAPoolsCname",
+    "WideipAPoolsCnameLinks",
     "WideipAaaa",
     "WideipAaaaFailureRcode",
     "WideipAaaaLinks",
+    "WideipAaaaMetadata",
+    "WideipAaaaMetadataLinks",
     "WideipAaaaPool",
     "WideipAaaaPoolLbMode",
+    "WideipAaaaPoolsCname",
+    "WideipAaaaPoolsCnameLinks",
     "WideipCname",
     "WideipCnameFailureRcode",
     "WideipCnameLinks",
+    "WideipCnameMetadata",
+    "WideipCnameMetadataLinks",
     "WideipCnamePool",
     "WideipCnamePoolLbMode",
     "WideipHttps",
     "WideipHttpsFailureRcode",
     "WideipHttpsLinks",
     "WideipHttpsLoadBalancingDecisionLogVerbosity",
+    "WideipHttpsMetadata",
     "WideipHttpsPool",
     "WideipHttpsPoolLbMode",
     "WideipMx",
     "WideipMxFailureRcode",
     "WideipMxLinks",
+    "WideipMxMetadata",
+    "WideipMxMetadataLinks",
     "WideipMxPool",
     "WideipMxPoolLbMode",
+    "WideipMxPoolsCname",
+    "WideipMxPoolsCnameLinks",
     "WideipNaptr",
     "WideipNaptrFailureRcode",
     "WideipNaptrLinks",
+    "WideipNaptrMetadata",
+    "WideipNaptrMetadataLinks",
     "WideipNaptrPool",
     "WideipNaptrPoolLbMode",
+    "WideipNaptrPoolsCname",
+    "WideipNaptrPoolsCnameLinks",
     "WideipSrv",
     "WideipSrvFailureRcode",
     "WideipSrvLinks",
+    "WideipSrvMetadata",
+    "WideipSrvMetadataLinks",
     "WideipSrvPool",
     "WideipSrvPoolLbMode",
+    "WideipSrvPoolsCname",
+    "WideipSrvPoolsCnameLinks",
     "WideipSvcb",
     "WideipSvcbFailureRcode",
     "WideipSvcbLinks",
     "WideipSvcbLoadBalancingDecisionLogVerbosity",
+    "WideipSvcbMetadata",
     "WideipSvcbPool",
     "WideipSvcbPoolLbMode",
 ]

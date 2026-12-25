@@ -194,6 +194,32 @@ func (o VcmpGuest) VirtualDisk() (VcmpVirtualDisk, error) { return o.VirtualDisk
 // VLANs follows the links vlans. vlans.
 func (o VcmpGuest) VLANs() Links[NetVLAN] { return linksOf[NetVLAN](o.node, "vlans", "") }
 
+// Capabilities returns the parts capabilities. capabilities.
+func (o VcmpGuest) Capabilities() (Parts[VcmpGuestCapability], error) {
+	return partsOf[VcmpGuestCapability](o.node, "capabilities")
+}
+
+// VcmpGuestCapability is an object of the kind vcmp/guest/capabilities.
+//
+// vcmp/guest/capabilities.
+//
+// Kind vcmp/guest/capabilities. Access: read.
+type VcmpGuestCapability struct{ node }
+
+// KindVcmpGuestCapability is the kind of [VcmpGuestCapability], for a load.
+const KindVcmpGuestCapability = "vcmp/guest/capabilities"
+
+// Kind returns vcmp/guest/capabilities.
+func (VcmpGuestCapability) Kind() string { return KindVcmpGuestCapability }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o VcmpGuestCapability) Ref() Ref[VcmpGuestCapability] {
+	return Ref[VcmpGuestCapability]{o.NativeKey()}
+}
+
+// Value returns value. value.
+func (o VcmpGuestCapability) Value() (int64, error) { return integer(o.node, "value") }
+
 // VcmpHealthHaStatus is an object of the kind vcmp/health/ha-status.
 //
 // vcmp/health/ha-status.

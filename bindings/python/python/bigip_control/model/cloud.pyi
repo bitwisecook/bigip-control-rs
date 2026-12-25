@@ -75,6 +75,38 @@ class LtmPools(Object):
     @property
     def pool_member_references(self) -> Links[LtmPoolMembers]:
         """pool-member-references."""
+    @property
+    def stats_context(self) -> LtmPoolsStatsContext | None:
+        """stats-context."""
+
+class LtmPoolsStatsContext(Object):
+    """cloud/ltm/pools/stats-context.
+
+    Kind ``cloud/ltm/pools/stats-context``. Access: read.
+    """
+
+    @property
+    def stats(self) -> Mapping[str, LtmPoolsStatsContextStat]:
+        """stats."""
+
+class LtmPoolsStatsContextStat(Object):
+    """cloud/ltm/pools/stats-context/stats.
+
+    Kind ``cloud/ltm/pools/stats-context/stats``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def update_type(self) -> str | None:
+        """update-type."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class LtmVirtualServersLinks(ObjectLinks):
     """The state of each link of a ``cloud/ltm/virtual-servers``."""
@@ -116,6 +148,38 @@ class LtmVirtualServers(Object):
     @property
     def port(self) -> int | None:
         """port."""
+    @property
+    def stats_context(self) -> LtmVirtualServersStatsContext | None:
+        """stats-context."""
+
+class LtmVirtualServersStatsContext(Object):
+    """cloud/ltm/virtual-servers/stats-context.
+
+    Kind ``cloud/ltm/virtual-servers/stats-context``. Access: read.
+    """
+
+    @property
+    def stats(self) -> Mapping[str, LtmVirtualServersStatsContextStat]:
+        """stats."""
+
+class LtmVirtualServersStatsContextStat(Object):
+    """cloud/ltm/virtual-servers/stats-context/stats.
+
+    Kind ``cloud/ltm/virtual-servers/stats-context/stats``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def update_type(self) -> str | None:
+        """update-type."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ServicesIapp(Object):
     """cloud/services/iapp.
@@ -136,7 +200,11 @@ __all__ = [
     "LtmPoolMembers",
     "LtmPools",
     "LtmPoolsLinks",
+    "LtmPoolsStatsContext",
+    "LtmPoolsStatsContextStat",
     "LtmVirtualServers",
     "LtmVirtualServersLinks",
+    "LtmVirtualServersStatsContext",
+    "LtmVirtualServersStatsContextStat",
     "ServicesIapp",
 ]

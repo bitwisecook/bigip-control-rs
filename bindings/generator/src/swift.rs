@@ -300,6 +300,16 @@ fn read_struct(out: &mut String, interface: &Interface, kind: &Kind) {
     out.push_str("    }\n");
 }
 
+fn blocks(interface: &Interface, field: &Field) -> Option<(String, String)> {
+    let block = full(part(interface, field)?, "");
+    let call = format!("_blocks(\"{}\")", field.id);
+    Some(if field.shape() == Shape::Block {
+        (format!("{block}?"), format!("{call}.first"))
+    } else {
+        (format!("[{block}]"), call)
+    })
+}
+
 fn property(out: &mut String, interface: &Interface, kind: &Kind, field: &Field) {
     let name = field.name(SWIFT);
     let base = name.strip_suffix('_').unwrap_or(&name).to_owned();
@@ -382,7 +392,13 @@ fn property(out: &mut String, interface: &Interface, kind: &Kind, field: &Field)
             }
             return;
         }
-        Shape::Parts => return parts(out, &name, &text),
+        Shape::Parts | Shape::BlockMap => return parts(out, &name, &text),
+        Shape::Block | Shape::BlockList => {
+            if let Some((result, call)) = blocks(interface, field) {
+                getter(out, &text, &name, &result, &call);
+            }
+            return;
+        }
     };
     getter(
         out,
@@ -416,7 +432,13 @@ fn setting(interface: &Interface, kind: &Kind, field: &Field) -> (String, String
         format!("[{}]", kinds.join(", "))
     };
     match field.shape() {
-        Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => plain("Swift.String"),
+        Shape::Text
+        | Shape::Target
+        | Shape::Parts
+        | Shape::Attachments
+        | Shape::Block
+        | Shape::BlockList
+        | Shape::BlockMap => plain("Swift.String"),
         Shape::Integer => plain("Swift.Int"),
         Shape::IntegerOrWord => plain("BigipModel.NumberOrWord"),
         Shape::Flag => plain("Swift.Bool"),

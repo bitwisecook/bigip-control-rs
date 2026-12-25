@@ -46,37 +46,49 @@ namespace bigip::model::net {
 
 class Net;
 class AddressList;
+class AddressListAddressList;
+class AddressListAddress;
+class AddressListGeo;
 class Arp;
 class BwcPolicy;
+class BwcPolicyCategory;
 class BwcPriorityGroup;
 class BwcPriorityGroupPriorityClass;
 class BwcProbe;
 class BwcTrafficGroup;
+class BwcTrafficGroupPriorityClass;
 class CloneStats;
 class Cmetrics;
+class CmetricsApiRawValues;
 class CosGlobalSettings;
 class CosMap8021p;
 class CosMapDscp;
 class CosTrafficPriority;
 class DagGlobals;
 class DnsResolver;
+class DnsResolverForwardZone;
+class DnsResolverForwardZoneNameserver;
 class DnsValidatingResolver;
 class F5optics;
 class FdbTunnel;
 class FdbTunnelRecord;
 class FdbVlan;
+class FdbVlanRecord;
 class IkeEvtStat;
 class IkeMsgStat;
 class Interface;
 class InterfaceCos;
 class InterfaceDdm;
+class InterfaceSflow;
 class IpsecStat;
 class IpsecAccessIpsec;
 class IpsecIkeDaemon;
 class IpsecIkePeer;
 class IpsecIkeSa;
+class IpsecIkeSaApiRawValues;
 class IpsecIpsecPolicy;
 class IpsecIpsecSa;
+class IpsecIpsecSaApiRawValues;
 class IpsecManualSecurityAssociation;
 class IpsecTrafficSelector;
 class Ipv6SubscriberPrefix;
@@ -91,6 +103,8 @@ class PacketFilter;
 class PacketFilterTrusted;
 class PacketTesterSecurity;
 class PortList;
+class PortListPortList;
+class PortListPort;
 class PortMirror;
 class RateShapingClass;
 class RateShapingColorPolicer;
@@ -100,9 +114,64 @@ class RateShapingShapingPolicy;
 class Route;
 class RouteDomain;
 class RouteDomainFwActive;
+class RouteDomainFwActiveDestination;
+class RouteDomainFwActiveDestinationAddress;
+class RouteDomainFwActiveDestinationFqdns;
+class RouteDomainFwActiveDestinationGeo;
+class RouteDomainFwActiveDestinationPort;
+class RouteDomainFwActiveIcmp;
+class RouteDomainFwActiveSource;
+class RouteDomainFwActiveSourceAddress;
+class RouteDomainFwActiveSourceFqdns;
+class RouteDomainFwActiveSourceGeo;
+class RouteDomainFwActiveSourceIdentity;
+class RouteDomainFwActiveSourceIdentitySubscriberGroup;
+class RouteDomainFwActiveSourceIdentitySubscriber;
+class RouteDomainFwActiveSourceIdentityUserGroup;
+class RouteDomainFwActiveSourceIdentityUser;
+class RouteDomainFwActiveSourcePort;
 class RouteDomainFwEnforcedPolicyRule;
+class RouteDomainFwEnforcedPolicyRuleDestination;
+class RouteDomainFwEnforcedPolicyRuleDestinationAddress;
+class RouteDomainFwEnforcedPolicyRuleDestinationFqdns;
+class RouteDomainFwEnforcedPolicyRuleDestinationGeo;
+class RouteDomainFwEnforcedPolicyRuleDestinationPort;
+class RouteDomainFwEnforcedPolicyRuleIcmp;
+class RouteDomainFwEnforcedPolicyRuleSource;
+class RouteDomainFwEnforcedPolicyRuleSourceAddress;
+class RouteDomainFwEnforcedPolicyRuleSourceFqdns;
+class RouteDomainFwEnforcedPolicyRuleSourceGeo;
+class RouteDomainFwEnforcedPolicyRuleSourceIdentity;
+class RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup;
+class RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber;
+class RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup;
+class RouteDomainFwEnforcedPolicyRuleSourceIdentityUser;
+class RouteDomainFwEnforcedPolicyRuleSourcePort;
 class RouteDomainFwStagedPolicyRule;
+class RouteDomainFwStagedPolicyRuleDestination;
+class RouteDomainFwStagedPolicyRuleDestinationAddress;
+class RouteDomainFwStagedPolicyRuleDestinationFqdns;
+class RouteDomainFwStagedPolicyRuleDestinationGeo;
+class RouteDomainFwStagedPolicyRuleDestinationPort;
+class RouteDomainFwStagedPolicyRuleIcmp;
+class RouteDomainFwStagedPolicyRuleSource;
+class RouteDomainFwStagedPolicyRuleSourceAddress;
+class RouteDomainFwStagedPolicyRuleSourceFqdns;
+class RouteDomainFwStagedPolicyRuleSourceGeo;
+class RouteDomainFwStagedPolicyRuleSourceIdentity;
+class RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup;
+class RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber;
+class RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup;
+class RouteDomainFwStagedPolicyRuleSourceIdentityUser;
+class RouteDomainFwStagedPolicyRuleSourcePort;
 class RouteDomainSecurityNatRule;
+class RouteDomainSecurityNatRuleDestination;
+class RouteDomainSecurityNatRuleDestinationAddress;
+class RouteDomainSecurityNatRuleDestinationPort;
+class RouteDomainSecurityNatRuleSource;
+class RouteDomainSecurityNatRuleSourceAddress;
+class RouteDomainSecurityNatRuleSourcePort;
+class RouteDomainSecurityNatRuleTranslation;
 class RouterAdvertisement;
 class RouterAdvertisementPrefix;
 class RoutingAccessList;
@@ -113,10 +182,46 @@ class RoutingBfd;
 class RoutingBfdMultihopPeer;
 class RoutingBfdVlan;
 class RoutingBgp;
+class RoutingBgpAddressFamily;
+class RoutingBgpAddressFamilyAggregateAddress;
+class RoutingBgpAddressFamilyDistance;
+class RoutingBgpAddressFamilyRedistribute;
+class RoutingBgpBestpath;
+class RoutingBgpBestpathMed;
+class RoutingBgpConfederation;
+class RoutingBgpDampening;
 class RoutingBgpDistance;
+class RoutingBgpGracefulRestart;
+class RoutingBgpGracefulShutdown;
 class RoutingBgpNeighbor;
+class RoutingBgpNeighborAddressFamily;
+class RoutingBgpNeighborAddressFamilyAttributeUnchanged;
+class RoutingBgpNeighborAddressFamilyCapability;
+class RoutingBgpNeighborAddressFamilyCapabilityOrf;
+class RoutingBgpNeighborAddressFamilyDefaultOriginate;
+class RoutingBgpNeighborAddressFamilyDistributeList;
+class RoutingBgpNeighborAddressFamilyFilterList;
+class RoutingBgpNeighborAddressFamilyMaximumPrefix;
+class RoutingBgpNeighborAddressFamilyPrefixList;
+class RoutingBgpNeighborAddressFamilyRouteMap;
+class RoutingBgpNeighborCapability;
+class RoutingBgpNeighborCapabilityNegotiate;
+class RoutingBgpNeighborGracefulShutdown;
 class RoutingBgpNetwork;
 class RoutingBgpPeerGroup;
+class RoutingBgpPeerGroupAddressFamily;
+class RoutingBgpPeerGroupAddressFamilyAttributeUnchanged;
+class RoutingBgpPeerGroupAddressFamilyCapability;
+class RoutingBgpPeerGroupAddressFamilyCapabilityOrf;
+class RoutingBgpPeerGroupAddressFamilyDefaultOriginate;
+class RoutingBgpPeerGroupAddressFamilyDistributeList;
+class RoutingBgpPeerGroupAddressFamilyFilterList;
+class RoutingBgpPeerGroupAddressFamilyMaximumPrefix;
+class RoutingBgpPeerGroupAddressFamilyPrefixList;
+class RoutingBgpPeerGroupAddressFamilyRouteMap;
+class RoutingBgpPeerGroupCapability;
+class RoutingBgpPeerGroupCapabilityNegotiate;
+class RoutingBgpPeerGroupGracefulShutdown;
 class RoutingCommunityList;
 class RoutingCommunityListEntry;
 class RoutingDebug;
@@ -125,14 +230,86 @@ class RoutingExtcommunityListEntry;
 class RoutingPrefixList;
 class RoutingPrefixListEntry;
 class RoutingProfileBgp;
+class RoutingProfileBgpMaxPaths;
+class RoutingProfileBgpNexthopTrigger;
+class RoutingProfileBgpRfc1771;
 class RoutingRouteMap;
 class RoutingRouteMapEntry;
+class RoutingRouteMapEntryMatch;
+class RoutingRouteMapEntryMatchCommunity;
+class RoutingRouteMapEntryMatchExtcommunity;
+class RoutingRouteMapEntryMatchIpv4;
+class RoutingRouteMapEntryMatchIpv4Address;
+class RoutingRouteMapEntryMatchIpv4NextHop;
+class RoutingRouteMapEntryMatchIpv4Peer;
+class RoutingRouteMapEntryMatchIpv6;
+class RoutingRouteMapEntryMatchIpv6Address;
+class RoutingRouteMapEntryMatchIpv6NextHop;
+class RoutingRouteMapEntryMatchIpv6Peer;
+class RoutingRouteMapEntrySet;
+class RoutingRouteMapEntrySetAggregator;
+class RoutingRouteMapEntrySetCommunity;
+class RoutingRouteMapEntrySetDampening;
+class RoutingRouteMapEntrySetExtcommunity;
+class RoutingRouteMapEntrySetIp;
+class RoutingRouteMapEntrySetIpNextHop;
+class RoutingRouteMapEntrySetIpv6;
+class RoutingRouteMapEntrySetIpv6NextHop;
+class RoutingRouteMapEntrySetMetric;
 class RstCause;
 class Self;
 class SelfAllow;
 class SelfFwActive;
+class SelfFwActiveDestination;
+class SelfFwActiveDestinationAddress;
+class SelfFwActiveDestinationFqdns;
+class SelfFwActiveDestinationGeo;
+class SelfFwActiveDestinationPort;
+class SelfFwActiveIcmp;
+class SelfFwActiveSource;
+class SelfFwActiveSourceAddress;
+class SelfFwActiveSourceFqdns;
+class SelfFwActiveSourceGeo;
+class SelfFwActiveSourceIdentity;
+class SelfFwActiveSourceIdentitySubscriberGroup;
+class SelfFwActiveSourceIdentitySubscriber;
+class SelfFwActiveSourceIdentityUserGroup;
+class SelfFwActiveSourceIdentityUser;
+class SelfFwActiveSourcePort;
 class SelfFwEnforcedPolicyRule;
+class SelfFwEnforcedPolicyRuleDestination;
+class SelfFwEnforcedPolicyRuleDestinationAddress;
+class SelfFwEnforcedPolicyRuleDestinationFqdns;
+class SelfFwEnforcedPolicyRuleDestinationGeo;
+class SelfFwEnforcedPolicyRuleDestinationPort;
+class SelfFwEnforcedPolicyRuleIcmp;
+class SelfFwEnforcedPolicyRuleSource;
+class SelfFwEnforcedPolicyRuleSourceAddress;
+class SelfFwEnforcedPolicyRuleSourceFqdns;
+class SelfFwEnforcedPolicyRuleSourceGeo;
+class SelfFwEnforcedPolicyRuleSourceIdentity;
+class SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup;
+class SelfFwEnforcedPolicyRuleSourceIdentitySubscriber;
+class SelfFwEnforcedPolicyRuleSourceIdentityUserGroup;
+class SelfFwEnforcedPolicyRuleSourceIdentityUser;
+class SelfFwEnforcedPolicyRuleSourcePort;
 class SelfFwStagedPolicyRule;
+class SelfFwStagedPolicyRuleDestination;
+class SelfFwStagedPolicyRuleDestinationAddress;
+class SelfFwStagedPolicyRuleDestinationFqdns;
+class SelfFwStagedPolicyRuleDestinationGeo;
+class SelfFwStagedPolicyRuleDestinationPort;
+class SelfFwStagedPolicyRuleIcmp;
+class SelfFwStagedPolicyRuleSource;
+class SelfFwStagedPolicyRuleSourceAddress;
+class SelfFwStagedPolicyRuleSourceFqdns;
+class SelfFwStagedPolicyRuleSourceGeo;
+class SelfFwStagedPolicyRuleSourceIdentity;
+class SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup;
+class SelfFwStagedPolicyRuleSourceIdentitySubscriber;
+class SelfFwStagedPolicyRuleSourceIdentityUserGroup;
+class SelfFwStagedPolicyRuleSourceIdentityUser;
+class SelfFwStagedPolicyRuleSourcePort;
 class ServicePolicy;
 class SfcStats;
 class SfcChain;
@@ -141,7 +318,11 @@ class SfcHop;
 class SfcSf;
 class Stp;
 class StpGlobals;
+class StpInterface;
+class StpTrunk;
 class TimerPolicy;
+class TimerPolicyRule;
+class TimerPolicyRuleTimer;
 class Trunk;
 class TunnelsEndpoint;
 class TunnelsEtherip;
@@ -164,6 +345,7 @@ class Vlan;
 class VlanAllowed;
 class VlanGroup;
 class VlanInterface;
+class VlanSflow;
 class Wccp;
 class WccpService;
 
@@ -205,6 +387,67 @@ class AddressList : public ::bigip::model::Typed<AddressList> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** fqdns. */
     ::std::optional<::std::vector<::std::string>> fqdns() const { return list_<::std::string>("fqdns"); }
+    /** address-lists. */
+    ::bigip::model::Parts<::bigip::model::net::AddressListAddressList> address_lists() const {
+        return block_map_<::bigip::model::net::AddressListAddressList>("address-lists",
+                                                                       "net/address-list/address-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::AddressListAddress> addresses() const {
+        return block_map_<::bigip::model::net::AddressListAddress>("addresses", "net/address-list/addresses");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::AddressListGeo> geo() const {
+        return block_map_<::bigip::model::net::AddressListGeo>("geo", "net/address-list/geo");
+    }
+};
+
+/**
+ * net/address-list/address-lists.
+ *
+ * Kind `net/address-list/address-lists`. Access: read.
+ */
+class AddressListAddressList : public ::bigip::model::Typed<AddressListAddressList> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/address-list/address-lists";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AddressListAddressList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AddressListAddressList>(::std::move(view), observation) {}
+};
+
+/**
+ * net/address-list/addresses.
+ *
+ * Kind `net/address-list/addresses`. Access: read.
+ */
+class AddressListAddress : public ::bigip::model::Typed<AddressListAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/address-list/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AddressListAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AddressListAddress>(::std::move(view), observation) {}
+};
+
+/**
+ * net/address-list/geo.
+ *
+ * Kind `net/address-list/geo`. Access: read.
+ */
+class AddressListGeo : public ::bigip::model::Typed<AddressListGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/address-list/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AddressListGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AddressListGeo>(::std::move(view), observation) {}
 };
 
 /**
@@ -283,6 +526,44 @@ class BwcPolicy : public ::bigip::model::Typed<BwcPolicy> {
     }
     /** traffic-priority-map. */
     ::std::optional<::std::string> traffic_priority_map() const { return text_("traffic-priority-map"); }
+    /** categories. */
+    ::bigip::model::Parts<::bigip::model::net::BwcPolicyCategory> categories() const {
+        return block_map_<::bigip::model::net::BwcPolicyCategory>("categories", "net/bwc/policy/categories");
+    }
+};
+
+/**
+ * net/bwc/policy/categories.
+ *
+ * Kind `net/bwc/policy/categories`. Access: read.
+ */
+class BwcPolicyCategory : public ::bigip::model::Typed<BwcPolicyCategory> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/bwc/policy/categories";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BwcPolicyCategory(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BwcPolicyCategory>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** ip-tos. Default: `255`. */
+    ::std::optional<::bigip::model::NumberOrWord> ip_tos() const { return number_("ip-tos"); }
+    /** link-qos. Default: `255`. */
+    ::std::optional<::bigip::model::NumberOrWord> link_qos() const { return number_("link-qos"); }
+    /** max-cat-rate. */
+    ::std::optional<::std::int64_t> max_cat_rate() const { return integer_("max-cat-rate"); }
+    /** max-cat-rate-percentage. */
+    ::std::optional<::std::int64_t> max_cat_rate_percentage() const { return integer_("max-cat-rate-percentage"); }
+    /** traffic-priority-map. */
+    ::bigip::model::Link<::bigip::model::net::BwcPriorityGroup> traffic_priority_map() const {
+        return link_<::bigip::model::net::BwcPriorityGroup>("traffic-priority-map");
+    }
 };
 
 /**
@@ -384,6 +665,29 @@ class BwcTrafficGroup : public ::bigip::model::Typed<BwcTrafficGroup> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dynamic. */
     ::std::optional<::std::string> dynamic() const { return text_("dynamic"); }
+    /** priority-classes. */
+    ::bigip::model::Parts<::bigip::model::net::BwcTrafficGroupPriorityClass> priority_classes() const {
+        return block_map_<::bigip::model::net::BwcTrafficGroupPriorityClass>("priority-classes",
+                                                                             "net/bwc/traffic-group/priority-classes");
+    }
+};
+
+/**
+ * net/bwc/traffic-group/priority-classes.
+ *
+ * Kind `net/bwc/traffic-group/priority-classes`. Access: read.
+ */
+class BwcTrafficGroupPriorityClass : public ::bigip::model::Typed<BwcTrafficGroupPriorityClass> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/bwc/traffic-group/priority-classes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BwcTrafficGroupPriorityClass(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BwcTrafficGroupPriorityClass>(::std::move(view), observation) {}
+    /** weight-percentage. */
+    ::std::optional<::std::int64_t> weight_percentage() const { return integer_("weight-percentage"); }
 };
 
 /**
@@ -432,6 +736,28 @@ class Cmetrics : public ::bigip::model::Typed<Cmetrics> {
     ::std::optional<::std::int64_t> ssthresh() const { return integer_("ssthresh"); }
     /** tmm. */
     ::std::optional<::std::int64_t> tmm() const { return integer_("tmm"); }
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::net::CmetricsApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::net::CmetricsApiRawValues>("api-raw-values", "net/cmetrics/api-raw-values");
+    }
+};
+
+/**
+ * net/cmetrics/api-raw-values.
+ *
+ * Kind `net/cmetrics/api-raw-values`. Access: read.
+ */
+class CmetricsApiRawValues : public ::bigip::model::Typed<CmetricsApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/cmetrics/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CmetricsApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CmetricsApiRawValues>(::std::move(view), observation) {}
+    /** api-anonymous. */
+    ::std::optional<::std::string> api_anonymous() const { return text_("api-anonymous"); }
 };
 
 /** The words of `precedence` of `net/cos/global-settings`. A field gives them as a bigip::model::Word. */
@@ -693,6 +1019,48 @@ class DnsResolver : public ::bigip::model::Typed<DnsResolver> {
     ::std::optional<::bigip::model::Word<DnsResolverQnameMinimisation>> qname_minimisation() const {
         return word_<DnsResolverQnameMinimisation>("qname-minimisation");
     }
+    /** forward-zones. */
+    ::bigip::model::Parts<::bigip::model::net::DnsResolverForwardZone> forward_zones() const {
+        return block_map_<::bigip::model::net::DnsResolverForwardZone>("forward-zones",
+                                                                       "net/dns-resolver/forward-zones");
+    }
+};
+
+/**
+ * net/dns-resolver/forward-zones.
+ *
+ * Kind `net/dns-resolver/forward-zones`. Access: read.
+ */
+class DnsResolverForwardZone : public ::bigip::model::Typed<DnsResolverForwardZone> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/dns-resolver/forward-zones";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsResolverForwardZone(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsResolverForwardZone>(::std::move(view), observation) {}
+    /** nameservers. */
+    ::bigip::model::Parts<::bigip::model::net::DnsResolverForwardZoneNameserver> nameservers() const {
+        return block_map_<::bigip::model::net::DnsResolverForwardZoneNameserver>(
+            "nameservers", "net/dns-resolver/forward-zones/nameservers");
+    }
+};
+
+/**
+ * net/dns-resolver/forward-zones/nameservers.
+ *
+ * Kind `net/dns-resolver/forward-zones/nameservers`. Access: read.
+ */
+class DnsResolverForwardZoneNameserver : public ::bigip::model::Typed<DnsResolverForwardZoneNameserver> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/dns-resolver/forward-zones/nameservers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsResolverForwardZoneNameserver(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsResolverForwardZoneNameserver>(::std::move(view), observation) {}
 };
 
 /** The words of `answer-default-zones` of `net/dns-validating-resolver`. A field gives them as a bigip::model::Word. */
@@ -974,6 +1342,40 @@ class FdbVlan : public ::bigip::model::Typed<FdbVlan> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** records. */
+    ::bigip::model::Parts<::bigip::model::net::FdbVlanRecord> records() const {
+        return block_map_<::bigip::model::net::FdbVlanRecord>("records", "net/fdb/vlan/records");
+    }
+};
+
+/**
+ * net/fdb/vlan/records.
+ *
+ * Kind `net/fdb/vlan/records`. Access: read.
+ */
+class FdbVlanRecord : public ::bigip::model::Typed<FdbVlanRecord> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/fdb/vlan/records";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FdbVlanRecord(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FdbVlanRecord>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** interface. */
+    ::bigip::model::Link<::bigip::model::net::Interface> interface() const {
+        return link_<::bigip::model::net::Interface>("interface");
+    }
+    /** trunk. */
+    ::bigip::model::Link<::bigip::model::net::Trunk> trunk() const {
+        return link_<::bigip::model::net::Trunk>("trunk");
+    }
 };
 
 /**
@@ -1232,6 +1634,10 @@ class Interface : public ::bigip::model::Typed<Interface> {
     ::std::optional<bool> link_traps_enabled() const { return flag_("link-traps-enabled"); }
     /** span-mode. */
     ::std::optional<bool> span_mode() const { return flag_("span-mode"); }
+    /** sflow. */
+    ::bigip::model::Block<::bigip::model::net::InterfaceSflow> sflow() const {
+        return block_<::bigip::model::net::InterfaceSflow>("sflow", "net/interface/sflow");
+    }
 };
 
 /**
@@ -1264,6 +1670,26 @@ class InterfaceDdm : public ::bigip::model::Typed<InterfaceDdm> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     InterfaceDdm(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<InterfaceDdm>(::std::move(view), observation) {}
+};
+
+/**
+ * net/interface/sflow.
+ *
+ * Kind `net/interface/sflow`. Access: read.
+ */
+class InterfaceSflow : public ::bigip::model::Typed<InterfaceSflow> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/interface/sflow";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    InterfaceSflow(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<InterfaceSflow>(::std::move(view), observation) {}
+    /** poll-interval. Default: `0`. */
+    ::std::optional<::std::int64_t> poll_interval() const { return integer_("poll-interval"); }
+    /** poll-interval-global. Default: `yes`. */
+    ::std::optional<bool> poll_interval_global() const { return flag_("poll-interval-global"); }
 };
 
 /**
@@ -1767,6 +2193,28 @@ class IpsecIkeSa : public ::bigip::model::Typed<IpsecIkeSa> {
     ::bigip::model::Link<::bigip::model::net::IpsecTrafficSelector> traffic_selector() const {
         return link_<::bigip::model::net::IpsecTrafficSelector>("traffic-selector");
     }
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::net::IpsecIkeSaApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::net::IpsecIkeSaApiRawValues>("api-raw-values", "net/ipsec/ike-sa/api-raw-values");
+    }
+};
+
+/**
+ * net/ipsec/ike-sa/api-raw-values.
+ *
+ * Kind `net/ipsec/ike-sa/api-raw-values`. Access: read.
+ */
+class IpsecIkeSaApiRawValues : public ::bigip::model::Typed<IpsecIkeSaApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/ipsec/ike-sa/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IpsecIkeSaApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IpsecIkeSaApiRawValues>(::std::move(view), observation) {}
+    /** api-anonymous. */
+    ::std::optional<::std::string> api_anonymous() const { return text_("api-anonymous"); }
 };
 
 /** The words of `ike-phase2-auth-algorithm` of `net/ipsec/ipsec-policy`. A field gives them as a bigip::model::Word. */
@@ -1980,6 +2428,29 @@ class IpsecIpsecSa : public ::bigip::model::Typed<IpsecIpsecSa> {
     ::bigip::model::Link<::bigip::model::net::IpsecTrafficSelector> traffic_selector() const {
         return link_<::bigip::model::net::IpsecTrafficSelector>("traffic-selector");
     }
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::net::IpsecIpsecSaApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::net::IpsecIpsecSaApiRawValues>("api-raw-values",
+                                                                     "net/ipsec/ipsec-sa/api-raw-values");
+    }
+};
+
+/**
+ * net/ipsec/ipsec-sa/api-raw-values.
+ *
+ * Kind `net/ipsec/ipsec-sa/api-raw-values`. Access: read.
+ */
+class IpsecIpsecSaApiRawValues : public ::bigip::model::Typed<IpsecIpsecSaApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/ipsec/ipsec-sa/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IpsecIpsecSaApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IpsecIpsecSaApiRawValues>(::std::move(view), observation) {}
+    /** api-anonymous. */
+    ::std::optional<::std::string> api_anonymous() const { return text_("api-anonymous"); }
 };
 
 /** The words of `encrypt-algorithm` of `net/ipsec/manual-security-association`. A field gives them as a
@@ -2466,6 +2937,46 @@ class PortList : public ::bigip::model::Typed<PortList> {
     }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+    /** port-lists. */
+    ::bigip::model::Parts<::bigip::model::net::PortListPortList> port_lists() const {
+        return block_map_<::bigip::model::net::PortListPortList>("port-lists", "net/port-list/port-lists");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::PortListPort> ports() const {
+        return block_map_<::bigip::model::net::PortListPort>("ports", "net/port-list/ports");
+    }
+};
+
+/**
+ * net/port-list/port-lists.
+ *
+ * Kind `net/port-list/port-lists`. Access: read.
+ */
+class PortListPortList : public ::bigip::model::Typed<PortListPortList> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/port-list/port-lists";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PortListPortList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PortListPortList>(::std::move(view), observation) {}
+};
+
+/**
+ * net/port-list/ports.
+ *
+ * Kind `net/port-list/ports`. Access: read.
+ */
+class PortListPort : public ::bigip::model::Typed<PortListPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/port-list/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PortListPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PortListPort>(::std::move(view), observation) {}
 };
 
 /**
@@ -2924,6 +3435,424 @@ class RouteDomainFwActive : public ::bigip::model::Typed<RouteDomainFwActive> {
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** virtual-server. */
     ::std::optional<::std::string> virtual_server() const { return text_("virtual-server"); }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainFwActiveDestination> destination() const {
+        return block_<::bigip::model::net::RouteDomainFwActiveDestination>("destination",
+                                                                           "net/route-domain/fw-active/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainFwActiveSource> source() const {
+        return block_<::bigip::model::net::RouteDomainFwActiveSource>("source", "net/route-domain/fw-active/source");
+    }
+    /** icmp. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveIcmp> icmp() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveIcmp>("icmp", "net/route-domain/fw-active/icmp");
+    }
+};
+
+/**
+ * net/route-domain/fw-active/destination.
+ *
+ * Kind `net/route-domain/fw-active/destination`. Access: read.
+ */
+class RouteDomainFwActiveDestination : public ::bigip::model::Typed<RouteDomainFwActiveDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveDestinationAddress>(
+            "addresses", "net/route-domain/fw-active/destination/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveDestinationFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveDestinationFqdns>(
+            "fqdns", "net/route-domain/fw-active/destination/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveDestinationGeo> geo() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveDestinationGeo>(
+            "geo", "net/route-domain/fw-active/destination/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveDestinationPort> ports() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveDestinationPort>(
+            "ports", "net/route-domain/fw-active/destination/ports");
+    }
+};
+
+/**
+ * net/route-domain/fw-active/destination/addresses.
+ *
+ * Kind `net/route-domain/fw-active/destination/addresses`. Access: read.
+ */
+class RouteDomainFwActiveDestinationAddress : public ::bigip::model::Typed<RouteDomainFwActiveDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/destination/fqdns.
+ *
+ * Kind `net/route-domain/fw-active/destination/fqdns`. Access: read.
+ */
+class RouteDomainFwActiveDestinationFqdns : public ::bigip::model::Typed<RouteDomainFwActiveDestinationFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/destination/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveDestinationFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveDestinationFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/destination/geo.
+ *
+ * Kind `net/route-domain/fw-active/destination/geo`. Access: read.
+ */
+class RouteDomainFwActiveDestinationGeo : public ::bigip::model::Typed<RouteDomainFwActiveDestinationGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/destination/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveDestinationGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveDestinationGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/destination/ports.
+ *
+ * Kind `net/route-domain/fw-active/destination/ports`. Access: read.
+ */
+class RouteDomainFwActiveDestinationPort : public ::bigip::model::Typed<RouteDomainFwActiveDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/icmp.
+ *
+ * Kind `net/route-domain/fw-active/icmp`. Access: read.
+ */
+class RouteDomainFwActiveIcmp : public ::bigip::model::Typed<RouteDomainFwActiveIcmp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/icmp";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveIcmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveIcmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/source.
+ *
+ * Kind `net/route-domain/fw-active/source`. Access: read.
+ */
+class RouteDomainFwActiveSource : public ::bigip::model::Typed<RouteDomainFwActiveSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveSourceAddress> addresses() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveSourceAddress>(
+            "addresses", "net/route-domain/fw-active/source/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveSourceFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveSourceFqdns>(
+            "fqdns", "net/route-domain/fw-active/source/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveSourceGeo> geo() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveSourceGeo>("geo",
+                                                                             "net/route-domain/fw-active/source/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveSourcePort> ports() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveSourcePort>(
+            "ports", "net/route-domain/fw-active/source/ports");
+    }
+    /** identity. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainFwActiveSourceIdentity> identity() const {
+        return block_<::bigip::model::net::RouteDomainFwActiveSourceIdentity>(
+            "identity", "net/route-domain/fw-active/source/identity");
+    }
+};
+
+/**
+ * net/route-domain/fw-active/source/addresses.
+ *
+ * Kind `net/route-domain/fw-active/source/addresses`. Access: read.
+ */
+class RouteDomainFwActiveSourceAddress : public ::bigip::model::Typed<RouteDomainFwActiveSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/source/fqdns.
+ *
+ * Kind `net/route-domain/fw-active/source/fqdns`. Access: read.
+ */
+class RouteDomainFwActiveSourceFqdns : public ::bigip::model::Typed<RouteDomainFwActiveSourceFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/source/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveSourceFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveSourceFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/source/geo.
+ *
+ * Kind `net/route-domain/fw-active/source/geo`. Access: read.
+ */
+class RouteDomainFwActiveSourceGeo : public ::bigip::model::Typed<RouteDomainFwActiveSourceGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/source/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveSourceGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveSourceGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/source/identity.
+ *
+ * Kind `net/route-domain/fw-active/source/identity`. Access: read.
+ */
+class RouteDomainFwActiveSourceIdentity : public ::bigip::model::Typed<RouteDomainFwActiveSourceIdentity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/source/identity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveSourceIdentity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveSourceIdentity>(::std::move(view), observation) {}
+    /** subscriber-groups. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveSourceIdentitySubscriberGroup>
+    subscriber_groups() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveSourceIdentitySubscriberGroup>(
+            "subscriber-groups", "net/route-domain/fw-active/source/identity/subscriber-groups");
+    }
+    /** subscribers. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveSourceIdentitySubscriber> subscribers() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveSourceIdentitySubscriber>(
+            "subscribers", "net/route-domain/fw-active/source/identity/subscribers");
+    }
+    /** user-groups. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveSourceIdentityUserGroup> user_groups() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveSourceIdentityUserGroup>(
+            "user-groups", "net/route-domain/fw-active/source/identity/user-groups");
+    }
+    /** users. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActiveSourceIdentityUser> users() const {
+        return block_map_<::bigip::model::net::RouteDomainFwActiveSourceIdentityUser>(
+            "users", "net/route-domain/fw-active/source/identity/users");
+    }
+};
+
+/**
+ * net/route-domain/fw-active/source/identity/subscriber-groups.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/subscriber-groups`. Access: read.
+ */
+class RouteDomainFwActiveSourceIdentitySubscriberGroup
+    : public ::bigip::model::Typed<RouteDomainFwActiveSourceIdentitySubscriberGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/source/identity/subscriber-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveSourceIdentitySubscriberGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveSourceIdentitySubscriberGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/source/identity/subscribers.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/subscribers`. Access: read.
+ */
+class RouteDomainFwActiveSourceIdentitySubscriber
+    : public ::bigip::model::Typed<RouteDomainFwActiveSourceIdentitySubscriber> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/source/identity/subscribers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveSourceIdentitySubscriber(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveSourceIdentitySubscriber>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/source/identity/user-groups.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/user-groups`. Access: read.
+ */
+class RouteDomainFwActiveSourceIdentityUserGroup
+    : public ::bigip::model::Typed<RouteDomainFwActiveSourceIdentityUserGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/source/identity/user-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveSourceIdentityUserGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveSourceIdentityUserGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/source/identity/users.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/users`. Access: read.
+ */
+class RouteDomainFwActiveSourceIdentityUser : public ::bigip::model::Typed<RouteDomainFwActiveSourceIdentityUser> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/source/identity/users";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveSourceIdentityUser(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveSourceIdentityUser>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-active/source/ports.
+ *
+ * Kind `net/route-domain/fw-active/source/ports`. Access: read.
+ */
+class RouteDomainFwActiveSourcePort : public ::bigip::model::Typed<RouteDomainFwActiveSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-active/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwActiveSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwActiveSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -2970,6 +3899,443 @@ class RouteDomainFwEnforcedPolicyRule : public ::bigip::model::Typed<RouteDomain
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** virtual-server. */
     ::std::optional<::std::string> virtual_server() const { return text_("virtual-server"); }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleDestination> destination() const {
+        return block_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleDestination>(
+            "destination", "net/route-domain/fw-enforced-policy-rules/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSource> source() const {
+        return block_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSource>(
+            "source", "net/route-domain/fw-enforced-policy-rules/source");
+    }
+    /** icmp. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleIcmp> icmp() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleIcmp>(
+            "icmp", "net/route-domain/fw-enforced-policy-rules/icmp");
+    }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleDestination
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleDestinationAddress>(
+            "addresses", "net/route-domain/fw-enforced-policy-rules/destination/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleDestinationFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleDestinationFqdns>(
+            "fqdns", "net/route-domain/fw-enforced-policy-rules/destination/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleDestinationGeo> geo() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleDestinationGeo>(
+            "geo", "net/route-domain/fw-enforced-policy-rules/destination/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleDestinationPort> ports() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleDestinationPort>(
+            "ports", "net/route-domain/fw-enforced-policy-rules/destination/ports");
+    }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/addresses.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/addresses`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleDestinationAddress
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/fqdns.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleDestinationFqdns
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleDestinationFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/destination/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleDestinationFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleDestinationFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/geo.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/geo`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleDestinationGeo
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleDestinationGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/destination/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleDestinationGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleDestinationGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/ports.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/ports`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleDestinationPort
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/icmp.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/icmp`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleIcmp : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleIcmp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/icmp";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleIcmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleIcmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleSource : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceAddress> addresses() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceAddress>(
+            "addresses", "net/route-domain/fw-enforced-policy-rules/source/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceFqdns>(
+            "fqdns", "net/route-domain/fw-enforced-policy-rules/source/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceGeo> geo() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceGeo>(
+            "geo", "net/route-domain/fw-enforced-policy-rules/source/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourcePort> ports() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourcePort>(
+            "ports", "net/route-domain/fw-enforced-policy-rules/source/ports");
+    }
+    /** identity. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceIdentity> identity() const {
+        return block_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceIdentity>(
+            "identity", "net/route-domain/fw-enforced-policy-rules/source/identity");
+    }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/addresses.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/addresses`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleSourceAddress
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/fqdns.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/fqdns`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleSourceFqdns
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/source/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleSourceFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/geo.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/geo`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleSourceGeo
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/source/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleSourceGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleSourceIdentity
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceIdentity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/source/identity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleSourceIdentity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceIdentity>(::std::move(view), observation) {}
+    /** subscriber-groups. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>
+    subscriber_groups() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>(
+            "subscriber-groups", "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups");
+    }
+    /** subscribers. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber>
+    subscribers() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber>(
+            "subscribers", "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers");
+    }
+    /** user-groups. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup>
+    user_groups() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup>(
+            "user-groups", "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups");
+    }
+    /** users. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceIdentityUser> users() const {
+        return block_map_<::bigip::model::net::RouteDomainFwEnforcedPolicyRuleSourceIdentityUser>(
+            "users", "net/route-domain/fw-enforced-policy-rules/source/identity/users");
+    }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>(::std::move(view),
+                                                                                              observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber>(::std::move(view),
+                                                                                         observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup>(::std::move(view),
+                                                                                        observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/users.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/users`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleSourceIdentityUser
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceIdentityUser> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/source/identity/users";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleSourceIdentityUser(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourceIdentityUser>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/ports.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/ports`. Access: read.
+ */
+class RouteDomainFwEnforcedPolicyRuleSourcePort
+    : public ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-enforced-policy-rules/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwEnforcedPolicyRuleSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwEnforcedPolicyRuleSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -3016,6 +4382,440 @@ class RouteDomainFwStagedPolicyRule : public ::bigip::model::Typed<RouteDomainFw
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** virtual-server. */
     ::std::optional<::std::string> virtual_server() const { return text_("virtual-server"); }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainFwStagedPolicyRuleDestination> destination() const {
+        return block_<::bigip::model::net::RouteDomainFwStagedPolicyRuleDestination>(
+            "destination", "net/route-domain/fw-staged-policy-rules/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainFwStagedPolicyRuleSource> source() const {
+        return block_<::bigip::model::net::RouteDomainFwStagedPolicyRuleSource>(
+            "source", "net/route-domain/fw-staged-policy-rules/source");
+    }
+    /** icmp. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleIcmp> icmp() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleIcmp>(
+            "icmp", "net/route-domain/fw-staged-policy-rules/icmp");
+    }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleDestination
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleDestinationAddress>(
+            "addresses", "net/route-domain/fw-staged-policy-rules/destination/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleDestinationFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleDestinationFqdns>(
+            "fqdns", "net/route-domain/fw-staged-policy-rules/destination/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleDestinationGeo> geo() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleDestinationGeo>(
+            "geo", "net/route-domain/fw-staged-policy-rules/destination/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleDestinationPort> ports() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleDestinationPort>(
+            "ports", "net/route-domain/fw-staged-policy-rules/destination/ports");
+    }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/addresses.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/addresses`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleDestinationAddress
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/fqdns.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/fqdns`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleDestinationFqdns
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleDestinationFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/destination/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleDestinationFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleDestinationFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/geo.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/geo`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleDestinationGeo
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleDestinationGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/destination/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleDestinationGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleDestinationGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/ports.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/ports`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleDestinationPort
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/icmp.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/icmp`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleIcmp : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleIcmp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/icmp";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleIcmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleIcmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleSource : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceAddress> addresses() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceAddress>(
+            "addresses", "net/route-domain/fw-staged-policy-rules/source/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceFqdns>(
+            "fqdns", "net/route-domain/fw-staged-policy-rules/source/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceGeo> geo() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceGeo>(
+            "geo", "net/route-domain/fw-staged-policy-rules/source/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourcePort> ports() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourcePort>(
+            "ports", "net/route-domain/fw-staged-policy-rules/source/ports");
+    }
+    /** identity. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceIdentity> identity() const {
+        return block_<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceIdentity>(
+            "identity", "net/route-domain/fw-staged-policy-rules/source/identity");
+    }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/addresses.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/addresses`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleSourceAddress
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/fqdns.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/fqdns`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleSourceFqdns
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/source/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleSourceFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/geo.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/geo`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleSourceGeo : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/source/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleSourceGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleSourceIdentity
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceIdentity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/source/identity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleSourceIdentity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceIdentity>(::std::move(view), observation) {}
+    /** subscriber-groups. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup>
+    subscriber_groups() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup>(
+            "subscriber-groups", "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups");
+    }
+    /** subscribers. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber>
+    subscribers() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber>(
+            "subscribers", "net/route-domain/fw-staged-policy-rules/source/identity/subscribers");
+    }
+    /** user-groups. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup>
+    user_groups() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup>(
+            "user-groups", "net/route-domain/fw-staged-policy-rules/source/identity/user-groups");
+    }
+    /** users. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceIdentityUser> users() const {
+        return block_map_<::bigip::model::net::RouteDomainFwStagedPolicyRuleSourceIdentityUser>(
+            "users", "net/route-domain/fw-staged-policy-rules/source/identity/users");
+    }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup>(::std::move(view),
+                                                                                            observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/source/identity/subscribers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber>(::std::move(view), observation) {
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/source/identity/user-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/users.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/users`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleSourceIdentityUser
+    : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceIdentityUser> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/source/identity/users";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleSourceIdentityUser(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourceIdentityUser>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/ports.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/ports`. Access: read.
+ */
+class RouteDomainFwStagedPolicyRuleSourcePort : public ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/fw-staged-policy-rules/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainFwStagedPolicyRuleSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainFwStagedPolicyRuleSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -3048,6 +4848,201 @@ class RouteDomainSecurityNatRule : public ::bigip::model::Typed<RouteDomainSecur
     ::std::optional<::std::string> place_before() const { return text_("place-before"); }
     /** status. Default: `enabled`. */
     ::std::optional<::std::string> status() const { return text_("status"); }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainSecurityNatRuleDestination> destination() const {
+        return block_<::bigip::model::net::RouteDomainSecurityNatRuleDestination>(
+            "destination", "net/route-domain/security-nat-rules/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainSecurityNatRuleSource> source() const {
+        return block_<::bigip::model::net::RouteDomainSecurityNatRuleSource>(
+            "source", "net/route-domain/security-nat-rules/source");
+    }
+    /** translation. */
+    ::bigip::model::Block<::bigip::model::net::RouteDomainSecurityNatRuleTranslation> translation() const {
+        return block_<::bigip::model::net::RouteDomainSecurityNatRuleTranslation>(
+            "translation", "net/route-domain/security-nat-rules/translation");
+    }
+};
+
+/**
+ * net/route-domain/security-nat-rules/destination.
+ *
+ * Kind `net/route-domain/security-nat-rules/destination`. Access: read.
+ */
+class RouteDomainSecurityNatRuleDestination : public ::bigip::model::Typed<RouteDomainSecurityNatRuleDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/security-nat-rules/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainSecurityNatRuleDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainSecurityNatRuleDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainSecurityNatRuleDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::net::RouteDomainSecurityNatRuleDestinationAddress>(
+            "addresses", "net/route-domain/security-nat-rules/destination/addresses");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainSecurityNatRuleDestinationPort> ports() const {
+        return block_map_<::bigip::model::net::RouteDomainSecurityNatRuleDestinationPort>(
+            "ports", "net/route-domain/security-nat-rules/destination/ports");
+    }
+};
+
+/**
+ * net/route-domain/security-nat-rules/destination/addresses.
+ *
+ * Kind `net/route-domain/security-nat-rules/destination/addresses`. Access: read.
+ */
+class RouteDomainSecurityNatRuleDestinationAddress
+    : public ::bigip::model::Typed<RouteDomainSecurityNatRuleDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/security-nat-rules/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainSecurityNatRuleDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainSecurityNatRuleDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/security-nat-rules/destination/ports.
+ *
+ * Kind `net/route-domain/security-nat-rules/destination/ports`. Access: read.
+ */
+class RouteDomainSecurityNatRuleDestinationPort
+    : public ::bigip::model::Typed<RouteDomainSecurityNatRuleDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/security-nat-rules/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainSecurityNatRuleDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainSecurityNatRuleDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/security-nat-rules/source.
+ *
+ * Kind `net/route-domain/security-nat-rules/source`. Access: read.
+ */
+class RouteDomainSecurityNatRuleSource : public ::bigip::model::Typed<RouteDomainSecurityNatRuleSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/security-nat-rules/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainSecurityNatRuleSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainSecurityNatRuleSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainSecurityNatRuleSourceAddress> addresses() const {
+        return block_map_<::bigip::model::net::RouteDomainSecurityNatRuleSourceAddress>(
+            "addresses", "net/route-domain/security-nat-rules/source/addresses");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainSecurityNatRuleSourcePort> ports() const {
+        return block_map_<::bigip::model::net::RouteDomainSecurityNatRuleSourcePort>(
+            "ports", "net/route-domain/security-nat-rules/source/ports");
+    }
+};
+
+/**
+ * net/route-domain/security-nat-rules/source/addresses.
+ *
+ * Kind `net/route-domain/security-nat-rules/source/addresses`. Access: read.
+ */
+class RouteDomainSecurityNatRuleSourceAddress : public ::bigip::model::Typed<RouteDomainSecurityNatRuleSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/security-nat-rules/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainSecurityNatRuleSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainSecurityNatRuleSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/security-nat-rules/source/ports.
+ *
+ * Kind `net/route-domain/security-nat-rules/source/ports`. Access: read.
+ */
+class RouteDomainSecurityNatRuleSourcePort : public ::bigip::model::Typed<RouteDomainSecurityNatRuleSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/security-nat-rules/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainSecurityNatRuleSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainSecurityNatRuleSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/route-domain/security-nat-rules/translation.
+ *
+ * Kind `net/route-domain/security-nat-rules/translation`. Access: read.
+ */
+class RouteDomainSecurityNatRuleTranslation : public ::bigip::model::Typed<RouteDomainSecurityNatRuleTranslation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/route-domain/security-nat-rules/translation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RouteDomainSecurityNatRuleTranslation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RouteDomainSecurityNatRuleTranslation>(::std::move(view), observation) {}
+    /** destination. */
+    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    /** source. */
+    ::std::optional<::std::string> source() const { return text_("source"); }
 };
 
 /**
@@ -3416,6 +5411,236 @@ class RoutingBgp : public ::bigip::model::Typed<RoutingBgp> {
     ::std::optional<::std::int64_t> update_delay() const { return integer_("update-delay"); }
     /** view. Default: `disabled`. */
     ::std::optional<bool> view_value() const { return flag_("view"); }
+    /** address-family. */
+    ::bigip::model::Parts<::bigip::model::net::RoutingBgpAddressFamily> address_family() const {
+        return block_map_<::bigip::model::net::RoutingBgpAddressFamily>("address-family",
+                                                                        "net/routing/bgp/address-family");
+    }
+    /** bestpath. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpBestpath> bestpath() const {
+        return block_<::bigip::model::net::RoutingBgpBestpath>("bestpath", "net/routing/bgp/bestpath");
+    }
+    /** confederation. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpConfederation> confederation() const {
+        return block_<::bigip::model::net::RoutingBgpConfederation>("confederation", "net/routing/bgp/confederation");
+    }
+    /** dampening. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpDampening> dampening() const {
+        return block_<::bigip::model::net::RoutingBgpDampening>("dampening", "net/routing/bgp/dampening");
+    }
+    /** graceful-restart. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpGracefulRestart> graceful_restart() const {
+        return block_<::bigip::model::net::RoutingBgpGracefulRestart>("graceful-restart",
+                                                                      "net/routing/bgp/graceful-restart");
+    }
+    /** graceful-shutdown. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpGracefulShutdown> graceful_shutdown() const {
+        return block_<::bigip::model::net::RoutingBgpGracefulShutdown>("graceful-shutdown",
+                                                                       "net/routing/bgp/graceful-shutdown");
+    }
+};
+
+/**
+ * net/routing/bgp/address-family.
+ *
+ * Kind `net/routing/bgp/address-family`. Access: read.
+ */
+class RoutingBgpAddressFamily : public ::bigip::model::Typed<RoutingBgpAddressFamily> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/address-family";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpAddressFamily(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpAddressFamily>(::std::move(view), observation) {}
+    /** auto-summary. */
+    ::std::optional<bool> auto_summary() const { return flag_("auto-summary"); }
+    /** network-synchronization. */
+    ::std::optional<bool> network_synchronization() const { return flag_("network-synchronization"); }
+    /** aggregate-address. */
+    ::bigip::model::Parts<::bigip::model::net::RoutingBgpAddressFamilyAggregateAddress> aggregate_address() const {
+        return block_map_<::bigip::model::net::RoutingBgpAddressFamilyAggregateAddress>(
+            "aggregate-address", "net/routing/bgp/address-family/aggregate-address");
+    }
+    /** distance. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpAddressFamilyDistance> distance() const {
+        return block_<::bigip::model::net::RoutingBgpAddressFamilyDistance>("distance",
+                                                                            "net/routing/bgp/address-family/distance");
+    }
+    /** redistribute. */
+    ::bigip::model::Parts<::bigip::model::net::RoutingBgpAddressFamilyRedistribute> redistribute() const {
+        return block_map_<::bigip::model::net::RoutingBgpAddressFamilyRedistribute>(
+            "redistribute", "net/routing/bgp/address-family/redistribute");
+    }
+};
+
+/**
+ * net/routing/bgp/address-family/aggregate-address.
+ *
+ * Kind `net/routing/bgp/address-family/aggregate-address`. Access: read.
+ */
+class RoutingBgpAddressFamilyAggregateAddress : public ::bigip::model::Typed<RoutingBgpAddressFamilyAggregateAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/address-family/aggregate-address";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpAddressFamilyAggregateAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpAddressFamilyAggregateAddress>(::std::move(view), observation) {}
+    /** as-set. */
+    ::std::optional<bool> as_set() const { return flag_("as-set"); }
+    /** summary-only. */
+    ::std::optional<bool> summary_only() const { return flag_("summary-only"); }
+};
+
+/**
+ * net/routing/bgp/address-family/distance.
+ *
+ * Kind `net/routing/bgp/address-family/distance`. Access: read.
+ */
+class RoutingBgpAddressFamilyDistance : public ::bigip::model::Typed<RoutingBgpAddressFamilyDistance> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/address-family/distance";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpAddressFamilyDistance(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpAddressFamilyDistance>(::std::move(view), observation) {}
+    /** external. */
+    ::std::optional<::std::int64_t> external() const { return integer_("external"); }
+    /** internal. */
+    ::std::optional<::std::int64_t> internal() const { return integer_("internal"); }
+    /** local. */
+    ::std::optional<::std::int64_t> local() const { return integer_("local"); }
+};
+
+/**
+ * net/routing/bgp/address-family/redistribute.
+ *
+ * Kind `net/routing/bgp/address-family/redistribute`. Access: read.
+ */
+class RoutingBgpAddressFamilyRedistribute : public ::bigip::model::Typed<RoutingBgpAddressFamilyRedistribute> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/address-family/redistribute";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpAddressFamilyRedistribute(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpAddressFamilyRedistribute>(::std::move(view), observation) {}
+    /** route-map. */
+    ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> route_map() const {
+        return link_<::bigip::model::net::RoutingRouteMap>("route-map");
+    }
+};
+
+/**
+ * net/routing/bgp/bestpath.
+ *
+ * Kind `net/routing/bgp/bestpath`. Access: read.
+ */
+class RoutingBgpBestpath : public ::bigip::model::Typed<RoutingBgpBestpath> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/bestpath";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpBestpath(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpBestpath>(::std::move(view), observation) {}
+    /** as-path-ignore. */
+    ::std::optional<bool> as_path_ignore() const { return flag_("as-path-ignore"); }
+    /** compare-confed-aspath. */
+    ::std::optional<bool> compare_confed_aspath() const { return flag_("compare-confed-aspath"); }
+    /** compare-originator-id. */
+    ::std::optional<bool> compare_originator_id() const { return flag_("compare-originator-id"); }
+    /** compare-routerid. */
+    ::std::optional<bool> compare_routerid() const { return flag_("compare-routerid"); }
+    /** tie-break-on-age. */
+    ::std::optional<bool> tie_break_on_age() const { return flag_("tie-break-on-age"); }
+    /** med. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpBestpathMed> med() const {
+        return block_<::bigip::model::net::RoutingBgpBestpathMed>("med", "net/routing/bgp/bestpath/med");
+    }
+};
+
+/**
+ * net/routing/bgp/bestpath/med.
+ *
+ * Kind `net/routing/bgp/bestpath/med`. Access: read.
+ */
+class RoutingBgpBestpathMed : public ::bigip::model::Typed<RoutingBgpBestpathMed> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/bestpath/med";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpBestpathMed(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpBestpathMed>(::std::move(view), observation) {}
+    /** confed. */
+    ::std::optional<bool> confed() const { return flag_("confed"); }
+    /** missing-as-worst. */
+    ::std::optional<bool> missing_as_worst() const { return flag_("missing-as-worst"); }
+    /** remove-recv-med. */
+    ::std::optional<bool> remove_recv_med() const { return flag_("remove-recv-med"); }
+    /** remove-send-med. */
+    ::std::optional<bool> remove_send_med() const { return flag_("remove-send-med"); }
+};
+
+/**
+ * net/routing/bgp/confederation.
+ *
+ * Kind `net/routing/bgp/confederation`. Access: read.
+ */
+class RoutingBgpConfederation : public ::bigip::model::Typed<RoutingBgpConfederation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/confederation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpConfederation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpConfederation>(::std::move(view), observation) {}
+    /** identifier. */
+    ::std::optional<::std::int64_t> identifier() const { return integer_("identifier"); }
+    /** peers. */
+    ::std::optional<::std::vector<::std::string>> peers() const { return list_<::std::string>("peers"); }
+};
+
+/**
+ * net/routing/bgp/dampening.
+ *
+ * Kind `net/routing/bgp/dampening`. Access: read.
+ */
+class RoutingBgpDampening : public ::bigip::model::Typed<RoutingBgpDampening> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/dampening";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpDampening(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpDampening>(::std::move(view), observation) {}
+    /** reachability-half-life. */
+    ::std::optional<::std::int64_t> reachability_half_life() const { return integer_("reachability-half-life"); }
+    /** reuse. */
+    ::std::optional<::std::int64_t> reuse() const { return integer_("reuse"); }
+    /** route-map. */
+    ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> route_map() const {
+        return link_<::bigip::model::net::RoutingRouteMap>("route-map");
+    }
+    /** state. */
+    ::std::optional<bool> state() const { return flag_("state"); }
+    /** suppress. */
+    ::std::optional<::std::int64_t> suppress() const { return integer_("suppress"); }
+    /** suppress-max. */
+    ::std::optional<::std::int64_t> suppress_max() const { return integer_("suppress-max"); }
+    /** unreachability-half-life. */
+    ::std::optional<::std::int64_t> unreachability_half_life() const { return integer_("unreachability-half-life"); }
 };
 
 /**
@@ -3438,6 +5663,50 @@ class RoutingBgpDistance : public ::bigip::model::Typed<RoutingBgpDistance> {
     }
     /** distance. */
     ::std::optional<::std::int64_t> distance() const { return integer_("distance"); }
+};
+
+/**
+ * net/routing/bgp/graceful-restart.
+ *
+ * Kind `net/routing/bgp/graceful-restart`. Access: read.
+ */
+class RoutingBgpGracefulRestart : public ::bigip::model::Typed<RoutingBgpGracefulRestart> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/graceful-restart";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpGracefulRestart(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpGracefulRestart>(::std::move(view), observation) {}
+    /** graceful-reset. */
+    ::std::optional<bool> graceful_reset() const { return flag_("graceful-reset"); }
+    /** restart-time. */
+    ::std::optional<::std::int64_t> restart_time() const { return integer_("restart-time"); }
+    /** stalepath-time. */
+    ::std::optional<::std::int64_t> stalepath_time() const { return integer_("stalepath-time"); }
+};
+
+/**
+ * net/routing/bgp/graceful-shutdown.
+ *
+ * Kind `net/routing/bgp/graceful-shutdown`. Access: read.
+ */
+class RoutingBgpGracefulShutdown : public ::bigip::model::Typed<RoutingBgpGracefulShutdown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/graceful-shutdown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpGracefulShutdown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpGracefulShutdown>(::std::move(view), observation) {}
+    /** capable. */
+    ::std::optional<bool> capable() const { return flag_("capable"); }
+    /** local-preference. */
+    ::std::optional<::std::int64_t> local_preference() const { return integer_("local-preference"); }
+    /** mode. */
+    ::std::optional<bool> mode() const { return flag_("mode"); }
 };
 
 /**
@@ -3496,6 +5765,375 @@ class RoutingBgpNeighbor : public ::bigip::model::Typed<RoutingBgpNeighbor> {
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
     /** vlan. */
     ::bigip::model::Link<::bigip::model::net::Vlan> vlan() const { return link_<::bigip::model::net::Vlan>("vlan"); }
+    /** address-family. */
+    ::bigip::model::Parts<::bigip::model::net::RoutingBgpNeighborAddressFamily> address_family() const {
+        return block_map_<::bigip::model::net::RoutingBgpNeighborAddressFamily>(
+            "address-family", "net/routing/bgp/neighbor/address-family");
+    }
+    /** capability. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborCapability> capability() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborCapability>("capability",
+                                                                         "net/routing/bgp/neighbor/capability");
+    }
+    /** capability-negotiate. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborCapabilityNegotiate> capability_negotiate() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborCapabilityNegotiate>(
+            "capability-negotiate", "net/routing/bgp/neighbor/capability-negotiate");
+    }
+    /** graceful-shutdown. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborGracefulShutdown> graceful_shutdown() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborGracefulShutdown>(
+            "graceful-shutdown", "net/routing/bgp/neighbor/graceful-shutdown");
+    }
+};
+
+/**
+ * net/routing/bgp/neighbor/address-family.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family`. Access: read.
+ */
+class RoutingBgpNeighborAddressFamily : public ::bigip::model::Typed<RoutingBgpNeighborAddressFamily> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/address-family";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborAddressFamily(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborAddressFamily>(::std::move(view), observation) {}
+    /** activate. */
+    ::std::optional<bool> activate() const { return flag_("activate"); }
+    /** allow-as-in. */
+    ::std::optional<::std::string> allow_as_in() const { return text_("allow-as-in"); }
+    /** as-override. */
+    ::std::optional<bool> as_override() const { return flag_("as-override"); }
+    /** next-hop-self. */
+    ::std::optional<bool> next_hop_self() const { return flag_("next-hop-self"); }
+    /** remove-private-as. */
+    ::std::optional<bool> remove_private_as() const { return flag_("remove-private-as"); }
+    /** route-reflector-client. */
+    ::std::optional<bool> route_reflector_client() const { return flag_("route-reflector-client"); }
+    /** route-server-client. */
+    ::std::optional<bool> route_server_client() const { return flag_("route-server-client"); }
+    /** soft-reconfiguration-inbound. */
+    ::std::optional<bool> soft_reconfiguration_inbound() const { return flag_("soft-reconfiguration-inbound"); }
+    /** unsuppress-map. */
+    ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> unsuppress_map() const {
+        return link_<::bigip::model::net::RoutingRouteMap>("unsuppress-map");
+    }
+    /** weight. */
+    ::std::optional<::std::string> weight() const { return text_("weight"); }
+    /** attribute-unchanged. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyAttributeUnchanged>
+    attribute_unchanged() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborAddressFamilyAttributeUnchanged>(
+            "attribute-unchanged", "net/routing/bgp/neighbor/address-family/attribute-unchanged");
+    }
+    /** capability. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyCapability> capability() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborAddressFamilyCapability>(
+            "capability", "net/routing/bgp/neighbor/address-family/capability");
+    }
+    /** default-originate. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyDefaultOriginate>
+    default_originate() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborAddressFamilyDefaultOriginate>(
+            "default-originate", "net/routing/bgp/neighbor/address-family/default-originate");
+    }
+    /** distribute-list. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyDistributeList> distribute_list() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborAddressFamilyDistributeList>(
+            "distribute-list", "net/routing/bgp/neighbor/address-family/distribute-list");
+    }
+    /** filter-list. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyFilterList> filter_list() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborAddressFamilyFilterList>(
+            "filter-list", "net/routing/bgp/neighbor/address-family/filter-list");
+    }
+    /** maximum-prefix. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyMaximumPrefix> maximum_prefix() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborAddressFamilyMaximumPrefix>(
+            "maximum-prefix", "net/routing/bgp/neighbor/address-family/maximum-prefix");
+    }
+    /** prefix-list. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyPrefixList> prefix_list() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborAddressFamilyPrefixList>(
+            "prefix-list", "net/routing/bgp/neighbor/address-family/prefix-list");
+    }
+    /** route-map. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyRouteMap> route_map() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborAddressFamilyRouteMap>(
+            "route-map", "net/routing/bgp/neighbor/address-family/route-map");
+    }
+};
+
+/**
+ * net/routing/bgp/neighbor/address-family/attribute-unchanged.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/attribute-unchanged`. Access: read.
+ */
+class RoutingBgpNeighborAddressFamilyAttributeUnchanged
+    : public ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyAttributeUnchanged> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/address-family/attribute-unchanged";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborAddressFamilyAttributeUnchanged(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyAttributeUnchanged>(::std::move(view), observation) {}
+    /** as-path. */
+    ::std::optional<bool> as_path() const { return flag_("as-path"); }
+    /** med. */
+    ::std::optional<bool> med() const { return flag_("med"); }
+    /** next-hop. */
+    ::std::optional<bool> next_hop() const { return flag_("next-hop"); }
+};
+
+/**
+ * net/routing/bgp/neighbor/address-family/capability.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/capability`. Access: read.
+ */
+class RoutingBgpNeighborAddressFamilyCapability
+    : public ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyCapability> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/address-family/capability";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborAddressFamilyCapability(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyCapability>(::std::move(view), observation) {}
+    /** graceful-restart. */
+    ::std::optional<bool> graceful_restart() const { return flag_("graceful-restart"); }
+    /** orf. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyCapabilityOrf> orf() const {
+        return block_<::bigip::model::net::RoutingBgpNeighborAddressFamilyCapabilityOrf>(
+            "orf", "net/routing/bgp/neighbor/address-family/capability/orf");
+    }
+};
+
+/**
+ * net/routing/bgp/neighbor/address-family/capability/orf.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/capability/orf`. Access: read.
+ */
+class RoutingBgpNeighborAddressFamilyCapabilityOrf
+    : public ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyCapabilityOrf> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/address-family/capability/orf";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborAddressFamilyCapabilityOrf(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyCapabilityOrf>(::std::move(view), observation) {}
+    /** prefix-list. */
+    ::std::optional<::std::string> prefix_list() const { return text_("prefix-list"); }
+};
+
+/**
+ * net/routing/bgp/neighbor/address-family/default-originate.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/default-originate`. Access: read.
+ */
+class RoutingBgpNeighborAddressFamilyDefaultOriginate
+    : public ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyDefaultOriginate> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/address-family/default-originate";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborAddressFamilyDefaultOriginate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyDefaultOriginate>(::std::move(view), observation) {}
+    /** route-map. */
+    ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> route_map() const {
+        return link_<::bigip::model::net::RoutingRouteMap>("route-map");
+    }
+    /** state. */
+    ::std::optional<bool> state() const { return flag_("state"); }
+};
+
+/**
+ * net/routing/bgp/neighbor/address-family/distribute-list.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/distribute-list`. Access: read.
+ */
+class RoutingBgpNeighborAddressFamilyDistributeList
+    : public ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyDistributeList> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/address-family/distribute-list";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborAddressFamilyDistributeList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyDistributeList>(::std::move(view), observation) {}
+    /** in. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> in() const {
+        return link_<::bigip::model::net::RoutingAccessList>("in");
+    }
+    /** out. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> out() const {
+        return link_<::bigip::model::net::RoutingAccessList>("out");
+    }
+};
+
+/**
+ * net/routing/bgp/neighbor/address-family/filter-list.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/filter-list`. Access: read.
+ */
+class RoutingBgpNeighborAddressFamilyFilterList
+    : public ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyFilterList> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/address-family/filter-list";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborAddressFamilyFilterList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyFilterList>(::std::move(view), observation) {}
+    /** in. */
+    ::std::optional<::std::string> in() const { return text_("in"); }
+    /** out. */
+    ::std::optional<::std::string> out() const { return text_("out"); }
+};
+
+/**
+ * net/routing/bgp/neighbor/address-family/maximum-prefix.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/maximum-prefix`. Access: read.
+ */
+class RoutingBgpNeighborAddressFamilyMaximumPrefix
+    : public ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyMaximumPrefix> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/address-family/maximum-prefix";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborAddressFamilyMaximumPrefix(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyMaximumPrefix>(::std::move(view), observation) {}
+    /** threshold. */
+    ::std::optional<::std::string> threshold() const { return text_("threshold"); }
+    /** value. */
+    ::std::optional<::std::int64_t> value() const { return integer_("value"); }
+    /** warning-only. */
+    ::std::optional<bool> warning_only() const { return flag_("warning-only"); }
+};
+
+/**
+ * net/routing/bgp/neighbor/address-family/prefix-list.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/prefix-list`. Access: read.
+ */
+class RoutingBgpNeighborAddressFamilyPrefixList
+    : public ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyPrefixList> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/address-family/prefix-list";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborAddressFamilyPrefixList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyPrefixList>(::std::move(view), observation) {}
+    /** in. */
+    ::bigip::model::Link<::bigip::model::net::RoutingPrefixList> in() const {
+        return link_<::bigip::model::net::RoutingPrefixList>("in");
+    }
+    /** out. */
+    ::bigip::model::Link<::bigip::model::net::RoutingPrefixList> out() const {
+        return link_<::bigip::model::net::RoutingPrefixList>("out");
+    }
+};
+
+/**
+ * net/routing/bgp/neighbor/address-family/route-map.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/route-map`. Access: read.
+ */
+class RoutingBgpNeighborAddressFamilyRouteMap : public ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyRouteMap> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/address-family/route-map";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborAddressFamilyRouteMap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyRouteMap>(::std::move(view), observation) {}
+    /** in. */
+    ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> in() const {
+        return link_<::bigip::model::net::RoutingRouteMap>("in");
+    }
+    /** out. */
+    ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> out() const {
+        return link_<::bigip::model::net::RoutingRouteMap>("out");
+    }
+};
+
+/**
+ * net/routing/bgp/neighbor/capability.
+ *
+ * Kind `net/routing/bgp/neighbor/capability`. Access: read.
+ */
+class RoutingBgpNeighborCapability : public ::bigip::model::Typed<RoutingBgpNeighborCapability> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/capability";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborCapability(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborCapability>(::std::move(view), observation) {}
+    /** dynamic. */
+    ::std::optional<bool> dynamic() const { return flag_("dynamic"); }
+    /** route-refresh. */
+    ::std::optional<bool> route_refresh() const { return flag_("route-refresh"); }
+};
+
+/**
+ * net/routing/bgp/neighbor/capability-negotiate.
+ *
+ * Kind `net/routing/bgp/neighbor/capability-negotiate`. Access: read.
+ */
+class RoutingBgpNeighborCapabilityNegotiate : public ::bigip::model::Typed<RoutingBgpNeighborCapabilityNegotiate> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/capability-negotiate";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborCapabilityNegotiate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborCapabilityNegotiate>(::std::move(view), observation) {}
+    /** override. */
+    ::std::optional<bool> override() const { return flag_("override"); }
+    /** state. */
+    ::std::optional<bool> state() const { return flag_("state"); }
+    /** strict-match. */
+    ::std::optional<bool> strict_match() const { return flag_("strict-match"); }
+};
+
+/**
+ * net/routing/bgp/neighbor/graceful-shutdown.
+ *
+ * Kind `net/routing/bgp/neighbor/graceful-shutdown`. Access: read.
+ */
+class RoutingBgpNeighborGracefulShutdown : public ::bigip::model::Typed<RoutingBgpNeighborGracefulShutdown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/neighbor/graceful-shutdown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpNeighborGracefulShutdown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpNeighborGracefulShutdown>(::std::move(view), observation) {}
+    /** mode. */
+    ::std::optional<bool> mode() const { return flag_("mode"); }
+    /** timer. */
+    ::std::optional<::std::int64_t> timer() const { return integer_("timer"); }
 };
 
 /**
@@ -3586,6 +6224,376 @@ class RoutingBgpPeerGroup : public ::bigip::model::Typed<RoutingBgpPeerGroup> {
     ::std::optional<::std::string> update_source() const { return text_("update-source"); }
     /** version. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
+    /** address-family. */
+    ::bigip::model::Parts<::bigip::model::net::RoutingBgpPeerGroupAddressFamily> address_family() const {
+        return block_map_<::bigip::model::net::RoutingBgpPeerGroupAddressFamily>(
+            "address-family", "net/routing/bgp/peer-group/address-family");
+    }
+    /** capability. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupCapability> capability() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupCapability>("capability",
+                                                                          "net/routing/bgp/peer-group/capability");
+    }
+    /** capability-negotiate. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupCapabilityNegotiate> capability_negotiate() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupCapabilityNegotiate>(
+            "capability-negotiate", "net/routing/bgp/peer-group/capability-negotiate");
+    }
+    /** graceful-shutdown. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupGracefulShutdown> graceful_shutdown() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupGracefulShutdown>(
+            "graceful-shutdown", "net/routing/bgp/peer-group/graceful-shutdown");
+    }
+};
+
+/**
+ * net/routing/bgp/peer-group/address-family.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family`. Access: read.
+ */
+class RoutingBgpPeerGroupAddressFamily : public ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamily> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/address-family";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupAddressFamily(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamily>(::std::move(view), observation) {}
+    /** activate. */
+    ::std::optional<bool> activate() const { return flag_("activate"); }
+    /** allow-as-in. */
+    ::std::optional<::std::string> allow_as_in() const { return text_("allow-as-in"); }
+    /** as-override. */
+    ::std::optional<bool> as_override() const { return flag_("as-override"); }
+    /** next-hop-self. */
+    ::std::optional<bool> next_hop_self() const { return flag_("next-hop-self"); }
+    /** remove-private-as. */
+    ::std::optional<bool> remove_private_as() const { return flag_("remove-private-as"); }
+    /** route-reflector-client. */
+    ::std::optional<bool> route_reflector_client() const { return flag_("route-reflector-client"); }
+    /** route-server-client. */
+    ::std::optional<bool> route_server_client() const { return flag_("route-server-client"); }
+    /** soft-reconfiguration-inbound. */
+    ::std::optional<bool> soft_reconfiguration_inbound() const { return flag_("soft-reconfiguration-inbound"); }
+    /** unsuppress-map. */
+    ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> unsuppress_map() const {
+        return link_<::bigip::model::net::RoutingRouteMap>("unsuppress-map");
+    }
+    /** weight. */
+    ::std::optional<::std::string> weight() const { return text_("weight"); }
+    /** attribute-unchanged. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyAttributeUnchanged>
+    attribute_unchanged() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyAttributeUnchanged>(
+            "attribute-unchanged", "net/routing/bgp/peer-group/address-family/attribute-unchanged");
+    }
+    /** capability. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyCapability> capability() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyCapability>(
+            "capability", "net/routing/bgp/peer-group/address-family/capability");
+    }
+    /** default-originate. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyDefaultOriginate>
+    default_originate() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyDefaultOriginate>(
+            "default-originate", "net/routing/bgp/peer-group/address-family/default-originate");
+    }
+    /** distribute-list. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyDistributeList> distribute_list() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyDistributeList>(
+            "distribute-list", "net/routing/bgp/peer-group/address-family/distribute-list");
+    }
+    /** filter-list. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyFilterList> filter_list() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyFilterList>(
+            "filter-list", "net/routing/bgp/peer-group/address-family/filter-list");
+    }
+    /** maximum-prefix. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyMaximumPrefix> maximum_prefix() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyMaximumPrefix>(
+            "maximum-prefix", "net/routing/bgp/peer-group/address-family/maximum-prefix");
+    }
+    /** prefix-list. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyPrefixList> prefix_list() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyPrefixList>(
+            "prefix-list", "net/routing/bgp/peer-group/address-family/prefix-list");
+    }
+    /** route-map. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyRouteMap> route_map() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyRouteMap>(
+            "route-map", "net/routing/bgp/peer-group/address-family/route-map");
+    }
+};
+
+/**
+ * net/routing/bgp/peer-group/address-family/attribute-unchanged.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/attribute-unchanged`. Access: read.
+ */
+class RoutingBgpPeerGroupAddressFamilyAttributeUnchanged
+    : public ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyAttributeUnchanged> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/address-family/attribute-unchanged";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupAddressFamilyAttributeUnchanged(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyAttributeUnchanged>(::std::move(view), observation) {}
+    /** as-path. */
+    ::std::optional<bool> as_path() const { return flag_("as-path"); }
+    /** med. */
+    ::std::optional<bool> med() const { return flag_("med"); }
+    /** next-hop. */
+    ::std::optional<bool> next_hop() const { return flag_("next-hop"); }
+};
+
+/**
+ * net/routing/bgp/peer-group/address-family/capability.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/capability`. Access: read.
+ */
+class RoutingBgpPeerGroupAddressFamilyCapability
+    : public ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyCapability> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/address-family/capability";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupAddressFamilyCapability(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyCapability>(::std::move(view), observation) {}
+    /** graceful-restart. */
+    ::std::optional<bool> graceful_restart() const { return flag_("graceful-restart"); }
+    /** orf. */
+    ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyCapabilityOrf> orf() const {
+        return block_<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyCapabilityOrf>(
+            "orf", "net/routing/bgp/peer-group/address-family/capability/orf");
+    }
+};
+
+/**
+ * net/routing/bgp/peer-group/address-family/capability/orf.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/capability/orf`. Access: read.
+ */
+class RoutingBgpPeerGroupAddressFamilyCapabilityOrf
+    : public ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyCapabilityOrf> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/address-family/capability/orf";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupAddressFamilyCapabilityOrf(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyCapabilityOrf>(::std::move(view), observation) {}
+    /** prefix-list. */
+    ::std::optional<::std::string> prefix_list() const { return text_("prefix-list"); }
+};
+
+/**
+ * net/routing/bgp/peer-group/address-family/default-originate.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/default-originate`. Access: read.
+ */
+class RoutingBgpPeerGroupAddressFamilyDefaultOriginate
+    : public ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyDefaultOriginate> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/address-family/default-originate";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupAddressFamilyDefaultOriginate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyDefaultOriginate>(::std::move(view), observation) {}
+    /** route-map. */
+    ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> route_map() const {
+        return link_<::bigip::model::net::RoutingRouteMap>("route-map");
+    }
+    /** state. */
+    ::std::optional<bool> state() const { return flag_("state"); }
+};
+
+/**
+ * net/routing/bgp/peer-group/address-family/distribute-list.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/distribute-list`. Access: read.
+ */
+class RoutingBgpPeerGroupAddressFamilyDistributeList
+    : public ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyDistributeList> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/address-family/distribute-list";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupAddressFamilyDistributeList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyDistributeList>(::std::move(view), observation) {}
+    /** in. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> in() const {
+        return link_<::bigip::model::net::RoutingAccessList>("in");
+    }
+    /** out. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> out() const {
+        return link_<::bigip::model::net::RoutingAccessList>("out");
+    }
+};
+
+/**
+ * net/routing/bgp/peer-group/address-family/filter-list.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/filter-list`. Access: read.
+ */
+class RoutingBgpPeerGroupAddressFamilyFilterList
+    : public ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyFilterList> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/address-family/filter-list";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupAddressFamilyFilterList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyFilterList>(::std::move(view), observation) {}
+    /** in. */
+    ::std::optional<::std::string> in() const { return text_("in"); }
+    /** out. */
+    ::std::optional<::std::string> out() const { return text_("out"); }
+};
+
+/**
+ * net/routing/bgp/peer-group/address-family/maximum-prefix.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/maximum-prefix`. Access: read.
+ */
+class RoutingBgpPeerGroupAddressFamilyMaximumPrefix
+    : public ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyMaximumPrefix> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/address-family/maximum-prefix";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupAddressFamilyMaximumPrefix(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyMaximumPrefix>(::std::move(view), observation) {}
+    /** threshold. */
+    ::std::optional<::std::string> threshold() const { return text_("threshold"); }
+    /** value. */
+    ::std::optional<::std::int64_t> value() const { return integer_("value"); }
+    /** warning-only. */
+    ::std::optional<bool> warning_only() const { return flag_("warning-only"); }
+};
+
+/**
+ * net/routing/bgp/peer-group/address-family/prefix-list.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/prefix-list`. Access: read.
+ */
+class RoutingBgpPeerGroupAddressFamilyPrefixList
+    : public ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyPrefixList> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/address-family/prefix-list";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupAddressFamilyPrefixList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyPrefixList>(::std::move(view), observation) {}
+    /** in. */
+    ::bigip::model::Link<::bigip::model::net::RoutingPrefixList> in() const {
+        return link_<::bigip::model::net::RoutingPrefixList>("in");
+    }
+    /** out. */
+    ::bigip::model::Link<::bigip::model::net::RoutingPrefixList> out() const {
+        return link_<::bigip::model::net::RoutingPrefixList>("out");
+    }
+};
+
+/**
+ * net/routing/bgp/peer-group/address-family/route-map.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/route-map`. Access: read.
+ */
+class RoutingBgpPeerGroupAddressFamilyRouteMap
+    : public ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyRouteMap> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/address-family/route-map";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupAddressFamilyRouteMap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyRouteMap>(::std::move(view), observation) {}
+    /** in. */
+    ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> in() const {
+        return link_<::bigip::model::net::RoutingRouteMap>("in");
+    }
+    /** out. */
+    ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> out() const {
+        return link_<::bigip::model::net::RoutingRouteMap>("out");
+    }
+};
+
+/**
+ * net/routing/bgp/peer-group/capability.
+ *
+ * Kind `net/routing/bgp/peer-group/capability`. Access: read.
+ */
+class RoutingBgpPeerGroupCapability : public ::bigip::model::Typed<RoutingBgpPeerGroupCapability> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/capability";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupCapability(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupCapability>(::std::move(view), observation) {}
+    /** dynamic. */
+    ::std::optional<bool> dynamic() const { return flag_("dynamic"); }
+    /** route-refresh. */
+    ::std::optional<bool> route_refresh() const { return flag_("route-refresh"); }
+};
+
+/**
+ * net/routing/bgp/peer-group/capability-negotiate.
+ *
+ * Kind `net/routing/bgp/peer-group/capability-negotiate`. Access: read.
+ */
+class RoutingBgpPeerGroupCapabilityNegotiate : public ::bigip::model::Typed<RoutingBgpPeerGroupCapabilityNegotiate> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/capability-negotiate";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupCapabilityNegotiate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupCapabilityNegotiate>(::std::move(view), observation) {}
+    /** override. */
+    ::std::optional<bool> override() const { return flag_("override"); }
+    /** state. */
+    ::std::optional<bool> state() const { return flag_("state"); }
+    /** strict-match. */
+    ::std::optional<bool> strict_match() const { return flag_("strict-match"); }
+};
+
+/**
+ * net/routing/bgp/peer-group/graceful-shutdown.
+ *
+ * Kind `net/routing/bgp/peer-group/graceful-shutdown`. Access: read.
+ */
+class RoutingBgpPeerGroupGracefulShutdown : public ::bigip::model::Typed<RoutingBgpPeerGroupGracefulShutdown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/bgp/peer-group/graceful-shutdown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingBgpPeerGroupGracefulShutdown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingBgpPeerGroupGracefulShutdown>(::std::move(view), observation) {}
+    /** mode. */
+    ::std::optional<bool> mode() const { return flag_("mode"); }
+    /** timer. */
+    ::std::optional<::std::int64_t> timer() const { return integer_("timer"); }
 };
 
 /** The words of `type` of `net/routing/community-list`. A field gives them as a bigip::model::Word. */
@@ -3905,6 +6913,79 @@ class RoutingProfileBgp : public ::bigip::model::Typed<RoutingProfileBgp> {
     ::std::optional<bool> extended_asn_cap() const { return flag_("extended-asn-cap"); }
     /** router-id. */
     ::std::optional<::bigip::Address> router_id() const { return address_("router-id"); }
+    /** max-paths. */
+    ::bigip::model::Block<::bigip::model::net::RoutingProfileBgpMaxPaths> max_paths() const {
+        return block_<::bigip::model::net::RoutingProfileBgpMaxPaths>("max-paths", "net/routing/profile/bgp/max-paths");
+    }
+    /** nexthop-trigger. */
+    ::bigip::model::Block<::bigip::model::net::RoutingProfileBgpNexthopTrigger> nexthop_trigger() const {
+        return block_<::bigip::model::net::RoutingProfileBgpNexthopTrigger>("nexthop-trigger",
+                                                                            "net/routing/profile/bgp/nexthop-trigger");
+    }
+    /** rfc1771. */
+    ::bigip::model::Block<::bigip::model::net::RoutingProfileBgpRfc1771> rfc1771() const {
+        return block_<::bigip::model::net::RoutingProfileBgpRfc1771>("rfc1771", "net/routing/profile/bgp/rfc1771");
+    }
+};
+
+/**
+ * net/routing/profile/bgp/max-paths.
+ *
+ * Kind `net/routing/profile/bgp/max-paths`. Access: read.
+ */
+class RoutingProfileBgpMaxPaths : public ::bigip::model::Typed<RoutingProfileBgpMaxPaths> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/profile/bgp/max-paths";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingProfileBgpMaxPaths(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingProfileBgpMaxPaths>(::std::move(view), observation) {}
+    /** ebgp. */
+    ::std::optional<::std::int64_t> ebgp() const { return integer_("ebgp"); }
+    /** ibgp. */
+    ::std::optional<::std::int64_t> ibgp() const { return integer_("ibgp"); }
+};
+
+/**
+ * net/routing/profile/bgp/nexthop-trigger.
+ *
+ * Kind `net/routing/profile/bgp/nexthop-trigger`. Access: read.
+ */
+class RoutingProfileBgpNexthopTrigger : public ::bigip::model::Typed<RoutingProfileBgpNexthopTrigger> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/profile/bgp/nexthop-trigger";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingProfileBgpNexthopTrigger(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingProfileBgpNexthopTrigger>(::std::move(view), observation) {}
+    /** delay. */
+    ::std::optional<::std::int64_t> delay() const { return integer_("delay"); }
+    /** state. */
+    ::std::optional<bool> state() const { return flag_("state"); }
+};
+
+/**
+ * net/routing/profile/bgp/rfc1771.
+ *
+ * Kind `net/routing/profile/bgp/rfc1771`. Access: read.
+ */
+class RoutingProfileBgpRfc1771 : public ::bigip::model::Typed<RoutingProfileBgpRfc1771> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/profile/bgp/rfc1771";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingProfileBgpRfc1771(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingProfileBgpRfc1771>(::std::move(view), observation) {}
+    /** path-select. */
+    ::std::optional<bool> path_select() const { return flag_("path-select"); }
+    /** strict. */
+    ::std::optional<bool> strict() const { return flag_("strict"); }
 };
 
 /**
@@ -3953,6 +7034,635 @@ class RoutingRouteMapEntry : public ::bigip::model::Typed<RoutingRouteMapEntry> 
         : ::bigip::model::Typed<RoutingRouteMapEntry>(::std::move(view), observation) {}
     /** action. */
     ::std::optional<::std::string> action() const { return text_("action"); }
+    /** match. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatch> match() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatch>("match", "net/routing/route-map/entries/match");
+    }
+    /** set. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySet> set() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntrySet>("set", "net/routing/route-map/entries/set");
+    }
+};
+
+/** The words of `origin` of `net/routing/route-map/entries/match`. A field gives them as a bigip::model::Word. */
+enum class RoutingRouteMapEntryMatchOrigin {
+    egp,         /**< `egp` */
+    igp,         /**< `igp` */
+    incomplete,  /**< `incomplete` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(RoutingRouteMapEntryMatchOrigin) noexcept {
+    return {{"egp", "igp", "incomplete", "none"}};
+}
+
+/** The words of `route-type` of `net/routing/route-map/entries/match`. A field gives them as a bigip::model::Word. */
+enum class RoutingRouteMapEntryMatchRouteType {
+    external_type_1, /**< `external-type-1` */
+    external_type_2, /**< `external-type-2` */
+    none,            /**< `none` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(RoutingRouteMapEntryMatchRouteType) noexcept {
+    return {{"external-type-1", "external-type-2", "none"}};
+}
+
+/**
+ * net/routing/route-map/entries/match.
+ *
+ * Kind `net/routing/route-map/entries/match`. Access: read.
+ */
+class RoutingRouteMapEntryMatch : public ::bigip::model::Typed<RoutingRouteMapEntryMatch> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatch(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatch>(::std::move(view), observation) {}
+    /** as-path. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAsPath> as_path() const {
+        return link_<::bigip::model::net::RoutingAsPath>("as-path");
+    }
+    /** metric. */
+    ::std::optional<::std::int64_t> metric() const { return integer_("metric"); }
+    /** origin. */
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntryMatchOrigin>> origin() const {
+        return word_<RoutingRouteMapEntryMatchOrigin>("origin");
+    }
+    /** route-type. */
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntryMatchRouteType>> route_type() const {
+        return word_<RoutingRouteMapEntryMatchRouteType>("route-type");
+    }
+    /** tag. */
+    ::std::optional<::std::int64_t> tag() const { return integer_("tag"); }
+    /** vlan. */
+    ::bigip::model::Link<::bigip::model::Object> vlan() const { return link_<::bigip::model::Object>("vlan"); }
+    /** community. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatchCommunity> community() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatchCommunity>(
+            "community", "net/routing/route-map/entries/match/community");
+    }
+    /** extcommunity. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatchExtcommunity> extcommunity() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatchExtcommunity>(
+            "extcommunity", "net/routing/route-map/entries/match/extcommunity");
+    }
+    /** ipv4. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatchIpv4> ipv4() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatchIpv4>("ipv4",
+                                                                          "net/routing/route-map/entries/match/ipv4");
+    }
+    /** ipv6. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatchIpv6> ipv6() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatchIpv6>("ipv6",
+                                                                          "net/routing/route-map/entries/match/ipv6");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/match/community.
+ *
+ * Kind `net/routing/route-map/entries/match/community`. Access: read.
+ */
+class RoutingRouteMapEntryMatchCommunity : public ::bigip::model::Typed<RoutingRouteMapEntryMatchCommunity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match/community";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatchCommunity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatchCommunity>(::std::move(view), observation) {}
+    /** exact-match. */
+    ::std::optional<::std::string> exact_match() const { return text_("exact-match"); }
+    /** list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingCommunityList> list() const {
+        return link_<::bigip::model::net::RoutingCommunityList>("list");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/match/extcommunity.
+ *
+ * Kind `net/routing/route-map/entries/match/extcommunity`. Access: read.
+ */
+class RoutingRouteMapEntryMatchExtcommunity : public ::bigip::model::Typed<RoutingRouteMapEntryMatchExtcommunity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match/extcommunity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatchExtcommunity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatchExtcommunity>(::std::move(view), observation) {}
+    /** exact-match. */
+    ::std::optional<::std::string> exact_match() const { return text_("exact-match"); }
+    /** list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingExtcommunityList> list() const {
+        return link_<::bigip::model::net::RoutingExtcommunityList>("list");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/match/ipv4.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4`. Access: read.
+ */
+class RoutingRouteMapEntryMatchIpv4 : public ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv4> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match/ipv4";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatchIpv4(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv4>(::std::move(view), observation) {}
+    /** address. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatchIpv4Address> address() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatchIpv4Address>(
+            "address", "net/routing/route-map/entries/match/ipv4/address");
+    }
+    /** next-hop. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatchIpv4NextHop> next_hop() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatchIpv4NextHop>(
+            "next-hop", "net/routing/route-map/entries/match/ipv4/next-hop");
+    }
+    /** peer. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatchIpv4Peer> peer() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatchIpv4Peer>(
+            "peer", "net/routing/route-map/entries/match/ipv4/peer");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/match/ipv4/address.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4/address`. Access: read.
+ */
+class RoutingRouteMapEntryMatchIpv4Address : public ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv4Address> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match/ipv4/address";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatchIpv4Address(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv4Address>(::std::move(view), observation) {}
+    /** access-list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> access_list() const {
+        return link_<::bigip::model::net::RoutingAccessList>("access-list");
+    }
+    /** prefix-list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingPrefixList> prefix_list() const {
+        return link_<::bigip::model::net::RoutingPrefixList>("prefix-list");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/match/ipv4/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4/next-hop`. Access: read.
+ */
+class RoutingRouteMapEntryMatchIpv4NextHop : public ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv4NextHop> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match/ipv4/next-hop";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatchIpv4NextHop(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv4NextHop>(::std::move(view), observation) {}
+    /** access-list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> access_list() const {
+        return link_<::bigip::model::net::RoutingAccessList>("access-list");
+    }
+    /** prefix-list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingPrefixList> prefix_list() const {
+        return link_<::bigip::model::net::RoutingPrefixList>("prefix-list");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/match/ipv4/peer.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4/peer`. Access: read.
+ */
+class RoutingRouteMapEntryMatchIpv4Peer : public ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv4Peer> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match/ipv4/peer";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatchIpv4Peer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv4Peer>(::std::move(view), observation) {}
+    /** access-list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> access_list() const {
+        return link_<::bigip::model::net::RoutingAccessList>("access-list");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/match/ipv6.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6`. Access: read.
+ */
+class RoutingRouteMapEntryMatchIpv6 : public ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv6> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match/ipv6";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatchIpv6(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv6>(::std::move(view), observation) {}
+    /** address. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatchIpv6Address> address() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatchIpv6Address>(
+            "address", "net/routing/route-map/entries/match/ipv6/address");
+    }
+    /** next-hop. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatchIpv6NextHop> next_hop() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatchIpv6NextHop>(
+            "next-hop", "net/routing/route-map/entries/match/ipv6/next-hop");
+    }
+    /** peer. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatchIpv6Peer> peer() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntryMatchIpv6Peer>(
+            "peer", "net/routing/route-map/entries/match/ipv6/peer");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/match/ipv6/address.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6/address`. Access: read.
+ */
+class RoutingRouteMapEntryMatchIpv6Address : public ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv6Address> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match/ipv6/address";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatchIpv6Address(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv6Address>(::std::move(view), observation) {}
+    /** access-list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> access_list() const {
+        return link_<::bigip::model::net::RoutingAccessList>("access-list");
+    }
+    /** prefix-list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingPrefixList> prefix_list() const {
+        return link_<::bigip::model::net::RoutingPrefixList>("prefix-list");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/match/ipv6/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6/next-hop`. Access: read.
+ */
+class RoutingRouteMapEntryMatchIpv6NextHop : public ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv6NextHop> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match/ipv6/next-hop";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatchIpv6NextHop(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv6NextHop>(::std::move(view), observation) {}
+    /** access-list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> access_list() const {
+        return link_<::bigip::model::net::RoutingAccessList>("access-list");
+    }
+    /** prefix-list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingPrefixList> prefix_list() const {
+        return link_<::bigip::model::net::RoutingPrefixList>("prefix-list");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/match/ipv6/peer.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6/peer`. Access: read.
+ */
+class RoutingRouteMapEntryMatchIpv6Peer : public ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv6Peer> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/match/ipv6/peer";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntryMatchIpv6Peer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntryMatchIpv6Peer>(::std::move(view), observation) {}
+    /** access-list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> access_list() const {
+        return link_<::bigip::model::net::RoutingAccessList>("access-list");
+    }
+};
+
+/** The words of `level` of `net/routing/route-map/entries/set`. A field gives them as a bigip::model::Word. */
+enum class RoutingRouteMapEntrySetLevel {
+    level_1,     /**< `level-1` */
+    level_1_2,   /**< `level-1-2` */
+    level_2,     /**< `level-2` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(RoutingRouteMapEntrySetLevel) noexcept {
+    return {{"level-1", "level-1-2", "level-2", "none"}};
+}
+
+/** The words of `origin` of `net/routing/route-map/entries/set`. A field gives them as a bigip::model::Word. */
+enum class RoutingRouteMapEntrySetOrigin {
+    egp,         /**< `egp` */
+    igp,         /**< `igp` */
+    incomplete,  /**< `incomplete` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(RoutingRouteMapEntrySetOrigin) noexcept {
+    return {{"egp", "igp", "incomplete", "none"}};
+}
+
+/**
+ * net/routing/route-map/entries/set.
+ *
+ * Kind `net/routing/route-map/entries/set`. Access: read.
+ */
+class RoutingRouteMapEntrySet : public ::bigip::model::Typed<RoutingRouteMapEntrySet> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/set";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntrySet(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntrySet>(::std::move(view), observation) {}
+    /** as-path-prepend. */
+    ::std::optional<::std::int64_t> as_path_prepend() const { return integer_("as-path-prepend"); }
+    /** atomic-aggregate. */
+    ::std::optional<::std::string> atomic_aggregate() const { return text_("atomic-aggregate"); }
+    /** level. */
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntrySetLevel>> level() const {
+        return word_<RoutingRouteMapEntrySetLevel>("level");
+    }
+    /** local-preference. */
+    ::std::optional<::std::int64_t> local_preference() const { return integer_("local-preference"); }
+    /** origin. */
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntrySetOrigin>> origin() const {
+        return word_<RoutingRouteMapEntrySetOrigin>("origin");
+    }
+    /** originator-id. */
+    ::std::optional<::bigip::Address> originator_id() const { return address_("originator-id"); }
+    /** tag. */
+    ::std::optional<::std::int64_t> tag() const { return integer_("tag"); }
+    /** weight. */
+    ::std::optional<::std::int64_t> weight() const { return integer_("weight"); }
+    /** aggregator. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySetAggregator> aggregator() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntrySetAggregator>(
+            "aggregator", "net/routing/route-map/entries/set/aggregator");
+    }
+    /** community. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySetCommunity> community() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntrySetCommunity>(
+            "community", "net/routing/route-map/entries/set/community");
+    }
+    /** dampening. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySetDampening> dampening() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntrySetDampening>(
+            "dampening", "net/routing/route-map/entries/set/dampening");
+    }
+    /** extcommunity. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySetExtcommunity> extcommunity() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntrySetExtcommunity>(
+            "extcommunity", "net/routing/route-map/entries/set/extcommunity");
+    }
+    /** ip. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySetIp> ip() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntrySetIp>("ip", "net/routing/route-map/entries/set/ip");
+    }
+    /** ipv6. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySetIpv6> ipv6() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntrySetIpv6>("ipv6",
+                                                                        "net/routing/route-map/entries/set/ipv6");
+    }
+    /** metric. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySetMetric> metric() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntrySetMetric>("metric",
+                                                                          "net/routing/route-map/entries/set/metric");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/set/aggregator.
+ *
+ * Kind `net/routing/route-map/entries/set/aggregator`. Access: read.
+ */
+class RoutingRouteMapEntrySetAggregator : public ::bigip::model::Typed<RoutingRouteMapEntrySetAggregator> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/set/aggregator";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntrySetAggregator(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntrySetAggregator>(::std::move(view), observation) {}
+    /** address. */
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
+    /** as. */
+    ::std::optional<::std::int64_t> as_value() const { return integer_("as"); }
+};
+
+/**
+ * net/routing/route-map/entries/set/community.
+ *
+ * Kind `net/routing/route-map/entries/set/community`. Access: read.
+ */
+class RoutingRouteMapEntrySetCommunity : public ::bigip::model::Typed<RoutingRouteMapEntrySetCommunity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/set/community";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntrySetCommunity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntrySetCommunity>(::std::move(view), observation) {}
+    /** additive. */
+    ::std::optional<::std::string> additive() const { return text_("additive"); }
+    /** exact-set. */
+    ::std::optional<::std::string> exact_set() const { return text_("exact-set"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
+/**
+ * net/routing/route-map/entries/set/dampening.
+ *
+ * Kind `net/routing/route-map/entries/set/dampening`. Access: read.
+ */
+class RoutingRouteMapEntrySetDampening : public ::bigip::model::Typed<RoutingRouteMapEntrySetDampening> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/set/dampening";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntrySetDampening(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntrySetDampening>(::std::move(view), observation) {}
+    /** reachability-half-life. */
+    ::std::optional<::std::int64_t> reachability_half_life() const { return integer_("reachability-half-life"); }
+    /** reuse. */
+    ::std::optional<::std::int64_t> reuse() const { return integer_("reuse"); }
+    /** suppress. */
+    ::std::optional<::std::int64_t> suppress() const { return integer_("suppress"); }
+    /** suppress-max. */
+    ::std::optional<::std::int64_t> suppress_max() const { return integer_("suppress-max"); }
+    /** unreachability-half-life. */
+    ::std::optional<::std::int64_t> unreachability_half_life() const { return integer_("unreachability-half-life"); }
+};
+
+/**
+ * net/routing/route-map/entries/set/extcommunity.
+ *
+ * Kind `net/routing/route-map/entries/set/extcommunity`. Access: read.
+ */
+class RoutingRouteMapEntrySetExtcommunity : public ::bigip::model::Typed<RoutingRouteMapEntrySetExtcommunity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/set/extcommunity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntrySetExtcommunity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntrySetExtcommunity>(::std::move(view), observation) {}
+    /** rt. */
+    ::std::optional<::std::string> rt() const { return text_("rt"); }
+    /** soo. */
+    ::std::optional<::std::string> soo() const { return text_("soo"); }
+};
+
+/**
+ * net/routing/route-map/entries/set/ip.
+ *
+ * Kind `net/routing/route-map/entries/set/ip`. Access: read.
+ */
+class RoutingRouteMapEntrySetIp : public ::bigip::model::Typed<RoutingRouteMapEntrySetIp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/set/ip";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntrySetIp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntrySetIp>(::std::move(view), observation) {}
+    /** next-hop. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySetIpNextHop> next_hop() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntrySetIpNextHop>(
+            "next-hop", "net/routing/route-map/entries/set/ip/next-hop");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/set/ip/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/set/ip/next-hop`. Access: read.
+ */
+class RoutingRouteMapEntrySetIpNextHop : public ::bigip::model::Typed<RoutingRouteMapEntrySetIpNextHop> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/set/ip/next-hop";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntrySetIpNextHop(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntrySetIpNextHop>(::std::move(view), observation) {}
+    /** address. */
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
+};
+
+/**
+ * net/routing/route-map/entries/set/ipv6.
+ *
+ * Kind `net/routing/route-map/entries/set/ipv6`. Access: read.
+ */
+class RoutingRouteMapEntrySetIpv6 : public ::bigip::model::Typed<RoutingRouteMapEntrySetIpv6> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/set/ipv6";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntrySetIpv6(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntrySetIpv6>(::std::move(view), observation) {}
+    /** next-hop. */
+    ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySetIpv6NextHop> next_hop() const {
+        return block_<::bigip::model::net::RoutingRouteMapEntrySetIpv6NextHop>(
+            "next-hop", "net/routing/route-map/entries/set/ipv6/next-hop");
+    }
+};
+
+/**
+ * net/routing/route-map/entries/set/ipv6/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/set/ipv6/next-hop`. Access: read.
+ */
+class RoutingRouteMapEntrySetIpv6NextHop : public ::bigip::model::Typed<RoutingRouteMapEntrySetIpv6NextHop> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/set/ipv6/next-hop";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntrySetIpv6NextHop(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntrySetIpv6NextHop>(::std::move(view), observation) {}
+    /** address. */
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
+    /** local. */
+    ::std::optional<::bigip::Address> local() const { return address_("local"); }
+};
+
+/** The words of `type` of `net/routing/route-map/entries/set/metric`. A field gives them as a bigip::model::Word. */
+enum class RoutingRouteMapEntrySetMetricType {
+    external,    /**< `external` */
+    internal,    /**< `internal` */
+    none,        /**< `none` */
+    type_1,      /**< `type-1` */
+    type_2,      /**< `type-2` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(RoutingRouteMapEntrySetMetricType) noexcept {
+    return {{"external", "internal", "none", "type-1", "type-2"}};
+}
+
+/**
+ * net/routing/route-map/entries/set/metric.
+ *
+ * Kind `net/routing/route-map/entries/set/metric`. Access: read.
+ */
+class RoutingRouteMapEntrySetMetric : public ::bigip::model::Typed<RoutingRouteMapEntrySetMetric> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/routing/route-map/entries/set/metric";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RoutingRouteMapEntrySetMetric(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RoutingRouteMapEntrySetMetric>(::std::move(view), observation) {}
+    /** type. */
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntrySetMetricType>> type() const {
+        return word_<RoutingRouteMapEntrySetMetricType>("type");
+    }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -4122,6 +7832,416 @@ class SelfFwActive : public ::bigip::model::Typed<SelfFwActive> {
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** virtual-server. */
     ::std::optional<::std::string> virtual_server() const { return text_("virtual-server"); }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::net::SelfFwActiveDestination> destination() const {
+        return block_<::bigip::model::net::SelfFwActiveDestination>("destination", "net/self/fw-active/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::net::SelfFwActiveSource> source() const {
+        return block_<::bigip::model::net::SelfFwActiveSource>("source", "net/self/fw-active/source");
+    }
+    /** icmp. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveIcmp> icmp() const {
+        return block_map_<::bigip::model::net::SelfFwActiveIcmp>("icmp", "net/self/fw-active/icmp");
+    }
+};
+
+/**
+ * net/self/fw-active/destination.
+ *
+ * Kind `net/self/fw-active/destination`. Access: read.
+ */
+class SelfFwActiveDestination : public ::bigip::model::Typed<SelfFwActiveDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::net::SelfFwActiveDestinationAddress>(
+            "addresses", "net/self/fw-active/destination/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveDestinationFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::SelfFwActiveDestinationFqdns>("fqdns",
+                                                                             "net/self/fw-active/destination/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveDestinationGeo> geo() const {
+        return block_map_<::bigip::model::net::SelfFwActiveDestinationGeo>("geo", "net/self/fw-active/destination/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveDestinationPort> ports() const {
+        return block_map_<::bigip::model::net::SelfFwActiveDestinationPort>("ports",
+                                                                            "net/self/fw-active/destination/ports");
+    }
+};
+
+/**
+ * net/self/fw-active/destination/addresses.
+ *
+ * Kind `net/self/fw-active/destination/addresses`. Access: read.
+ */
+class SelfFwActiveDestinationAddress : public ::bigip::model::Typed<SelfFwActiveDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/destination/fqdns.
+ *
+ * Kind `net/self/fw-active/destination/fqdns`. Access: read.
+ */
+class SelfFwActiveDestinationFqdns : public ::bigip::model::Typed<SelfFwActiveDestinationFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/destination/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveDestinationFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveDestinationFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/destination/geo.
+ *
+ * Kind `net/self/fw-active/destination/geo`. Access: read.
+ */
+class SelfFwActiveDestinationGeo : public ::bigip::model::Typed<SelfFwActiveDestinationGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/destination/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveDestinationGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveDestinationGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/destination/ports.
+ *
+ * Kind `net/self/fw-active/destination/ports`. Access: read.
+ */
+class SelfFwActiveDestinationPort : public ::bigip::model::Typed<SelfFwActiveDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/icmp.
+ *
+ * Kind `net/self/fw-active/icmp`. Access: read.
+ */
+class SelfFwActiveIcmp : public ::bigip::model::Typed<SelfFwActiveIcmp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/icmp";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveIcmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveIcmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/source.
+ *
+ * Kind `net/self/fw-active/source`. Access: read.
+ */
+class SelfFwActiveSource : public ::bigip::model::Typed<SelfFwActiveSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveSourceAddress> addresses() const {
+        return block_map_<::bigip::model::net::SelfFwActiveSourceAddress>("addresses",
+                                                                          "net/self/fw-active/source/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveSourceFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::SelfFwActiveSourceFqdns>("fqdns", "net/self/fw-active/source/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveSourceGeo> geo() const {
+        return block_map_<::bigip::model::net::SelfFwActiveSourceGeo>("geo", "net/self/fw-active/source/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveSourcePort> ports() const {
+        return block_map_<::bigip::model::net::SelfFwActiveSourcePort>("ports", "net/self/fw-active/source/ports");
+    }
+    /** identity. */
+    ::bigip::model::Block<::bigip::model::net::SelfFwActiveSourceIdentity> identity() const {
+        return block_<::bigip::model::net::SelfFwActiveSourceIdentity>("identity",
+                                                                       "net/self/fw-active/source/identity");
+    }
+};
+
+/**
+ * net/self/fw-active/source/addresses.
+ *
+ * Kind `net/self/fw-active/source/addresses`. Access: read.
+ */
+class SelfFwActiveSourceAddress : public ::bigip::model::Typed<SelfFwActiveSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/source/fqdns.
+ *
+ * Kind `net/self/fw-active/source/fqdns`. Access: read.
+ */
+class SelfFwActiveSourceFqdns : public ::bigip::model::Typed<SelfFwActiveSourceFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/source/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveSourceFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveSourceFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/source/geo.
+ *
+ * Kind `net/self/fw-active/source/geo`. Access: read.
+ */
+class SelfFwActiveSourceGeo : public ::bigip::model::Typed<SelfFwActiveSourceGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/source/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveSourceGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveSourceGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/source/identity.
+ *
+ * Kind `net/self/fw-active/source/identity`. Access: read.
+ */
+class SelfFwActiveSourceIdentity : public ::bigip::model::Typed<SelfFwActiveSourceIdentity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/source/identity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveSourceIdentity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveSourceIdentity>(::std::move(view), observation) {}
+    /** subscriber-groups. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveSourceIdentitySubscriberGroup> subscriber_groups() const {
+        return block_map_<::bigip::model::net::SelfFwActiveSourceIdentitySubscriberGroup>(
+            "subscriber-groups", "net/self/fw-active/source/identity/subscriber-groups");
+    }
+    /** subscribers. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveSourceIdentitySubscriber> subscribers() const {
+        return block_map_<::bigip::model::net::SelfFwActiveSourceIdentitySubscriber>(
+            "subscribers", "net/self/fw-active/source/identity/subscribers");
+    }
+    /** user-groups. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveSourceIdentityUserGroup> user_groups() const {
+        return block_map_<::bigip::model::net::SelfFwActiveSourceIdentityUserGroup>(
+            "user-groups", "net/self/fw-active/source/identity/user-groups");
+    }
+    /** users. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActiveSourceIdentityUser> users() const {
+        return block_map_<::bigip::model::net::SelfFwActiveSourceIdentityUser>(
+            "users", "net/self/fw-active/source/identity/users");
+    }
+};
+
+/**
+ * net/self/fw-active/source/identity/subscriber-groups.
+ *
+ * Kind `net/self/fw-active/source/identity/subscriber-groups`. Access: read.
+ */
+class SelfFwActiveSourceIdentitySubscriberGroup
+    : public ::bigip::model::Typed<SelfFwActiveSourceIdentitySubscriberGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/source/identity/subscriber-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveSourceIdentitySubscriberGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveSourceIdentitySubscriberGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/source/identity/subscribers.
+ *
+ * Kind `net/self/fw-active/source/identity/subscribers`. Access: read.
+ */
+class SelfFwActiveSourceIdentitySubscriber : public ::bigip::model::Typed<SelfFwActiveSourceIdentitySubscriber> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/source/identity/subscribers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveSourceIdentitySubscriber(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveSourceIdentitySubscriber>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/source/identity/user-groups.
+ *
+ * Kind `net/self/fw-active/source/identity/user-groups`. Access: read.
+ */
+class SelfFwActiveSourceIdentityUserGroup : public ::bigip::model::Typed<SelfFwActiveSourceIdentityUserGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/source/identity/user-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveSourceIdentityUserGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveSourceIdentityUserGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/source/identity/users.
+ *
+ * Kind `net/self/fw-active/source/identity/users`. Access: read.
+ */
+class SelfFwActiveSourceIdentityUser : public ::bigip::model::Typed<SelfFwActiveSourceIdentityUser> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/source/identity/users";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveSourceIdentityUser(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveSourceIdentityUser>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-active/source/ports.
+ *
+ * Kind `net/self/fw-active/source/ports`. Access: read.
+ */
+class SelfFwActiveSourcePort : public ::bigip::model::Typed<SelfFwActiveSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-active/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwActiveSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwActiveSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -4168,6 +8288,430 @@ class SelfFwEnforcedPolicyRule : public ::bigip::model::Typed<SelfFwEnforcedPoli
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** virtual-server. */
     ::std::optional<::std::string> virtual_server() const { return text_("virtual-server"); }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::net::SelfFwEnforcedPolicyRuleDestination> destination() const {
+        return block_<::bigip::model::net::SelfFwEnforcedPolicyRuleDestination>(
+            "destination", "net/self/fw-enforced-policy-rules/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::net::SelfFwEnforcedPolicyRuleSource> source() const {
+        return block_<::bigip::model::net::SelfFwEnforcedPolicyRuleSource>("source",
+                                                                           "net/self/fw-enforced-policy-rules/source");
+    }
+    /** icmp. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleIcmp> icmp() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleIcmp>("icmp",
+                                                                             "net/self/fw-enforced-policy-rules/icmp");
+    }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/destination.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleDestination : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleDestinationAddress>(
+            "addresses", "net/self/fw-enforced-policy-rules/destination/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleDestinationFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleDestinationFqdns>(
+            "fqdns", "net/self/fw-enforced-policy-rules/destination/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleDestinationGeo> geo() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleDestinationGeo>(
+            "geo", "net/self/fw-enforced-policy-rules/destination/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleDestinationPort> ports() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleDestinationPort>(
+            "ports", "net/self/fw-enforced-policy-rules/destination/ports");
+    }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/addresses.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/addresses`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleDestinationAddress
+    : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/fqdns.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleDestinationFqdns
+    : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleDestinationFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/destination/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleDestinationFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleDestinationFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/geo.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/geo`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleDestinationGeo : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleDestinationGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/destination/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleDestinationGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleDestinationGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/ports.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/ports`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleDestinationPort : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/icmp.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/icmp`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleIcmp : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleIcmp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/icmp";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleIcmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleIcmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/source.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleSource : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceAddress> addresses() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceAddress>(
+            "addresses", "net/self/fw-enforced-policy-rules/source/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceFqdns>(
+            "fqdns", "net/self/fw-enforced-policy-rules/source/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceGeo> geo() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceGeo>(
+            "geo", "net/self/fw-enforced-policy-rules/source/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleSourcePort> ports() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleSourcePort>(
+            "ports", "net/self/fw-enforced-policy-rules/source/ports");
+    }
+    /** identity. */
+    ::bigip::model::Block<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceIdentity> identity() const {
+        return block_<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceIdentity>(
+            "identity", "net/self/fw-enforced-policy-rules/source/identity");
+    }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/source/addresses.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/addresses`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleSourceAddress : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/source/fqdns.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/fqdns`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleSourceFqdns : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/source/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleSourceFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/source/geo.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/geo`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleSourceGeo : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/source/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleSourceGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleSourceIdentity : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceIdentity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/source/identity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleSourceIdentity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceIdentity>(::std::move(view), observation) {}
+    /** subscriber-groups. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>
+    subscriber_groups() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>(
+            "subscriber-groups", "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups");
+    }
+    /** subscribers. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceIdentitySubscriber> subscribers() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceIdentitySubscriber>(
+            "subscribers", "net/self/fw-enforced-policy-rules/source/identity/subscribers");
+    }
+    /** user-groups. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceIdentityUserGroup> user_groups() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceIdentityUserGroup>(
+            "user-groups", "net/self/fw-enforced-policy-rules/source/identity/user-groups");
+    }
+    /** users. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceIdentityUser> users() const {
+        return block_map_<::bigip::model::net::SelfFwEnforcedPolicyRuleSourceIdentityUser>(
+            "users", "net/self/fw-enforced-policy-rules/source/identity/users");
+    }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+    : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>(::std::move(view), observation) {
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleSourceIdentitySubscriber
+    : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceIdentitySubscriber> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/source/identity/subscribers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleSourceIdentitySubscriber(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceIdentitySubscriber>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleSourceIdentityUserGroup
+    : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceIdentityUserGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/source/identity/user-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleSourceIdentityUserGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceIdentityUserGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/users.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/users`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleSourceIdentityUser
+    : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceIdentityUser> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/source/identity/users";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleSourceIdentityUser(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourceIdentityUser>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-enforced-policy-rules/source/ports.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/ports`. Access: read.
+ */
+class SelfFwEnforcedPolicyRuleSourcePort : public ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-enforced-policy-rules/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwEnforcedPolicyRuleSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwEnforcedPolicyRuleSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -4214,6 +8758,428 @@ class SelfFwStagedPolicyRule : public ::bigip::model::Typed<SelfFwStagedPolicyRu
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** virtual-server. */
     ::std::optional<::std::string> virtual_server() const { return text_("virtual-server"); }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::net::SelfFwStagedPolicyRuleDestination> destination() const {
+        return block_<::bigip::model::net::SelfFwStagedPolicyRuleDestination>(
+            "destination", "net/self/fw-staged-policy-rules/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::net::SelfFwStagedPolicyRuleSource> source() const {
+        return block_<::bigip::model::net::SelfFwStagedPolicyRuleSource>("source",
+                                                                         "net/self/fw-staged-policy-rules/source");
+    }
+    /** icmp. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleIcmp> icmp() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleIcmp>("icmp",
+                                                                           "net/self/fw-staged-policy-rules/icmp");
+    }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/destination.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination`. Access: read.
+ */
+class SelfFwStagedPolicyRuleDestination : public ::bigip::model::Typed<SelfFwStagedPolicyRuleDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleDestinationAddress>(
+            "addresses", "net/self/fw-staged-policy-rules/destination/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleDestinationFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleDestinationFqdns>(
+            "fqdns", "net/self/fw-staged-policy-rules/destination/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleDestinationGeo> geo() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleDestinationGeo>(
+            "geo", "net/self/fw-staged-policy-rules/destination/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleDestinationPort> ports() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleDestinationPort>(
+            "ports", "net/self/fw-staged-policy-rules/destination/ports");
+    }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/destination/addresses.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/addresses`. Access: read.
+ */
+class SelfFwStagedPolicyRuleDestinationAddress
+    : public ::bigip::model::Typed<SelfFwStagedPolicyRuleDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/destination/fqdns.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/fqdns`. Access: read.
+ */
+class SelfFwStagedPolicyRuleDestinationFqdns : public ::bigip::model::Typed<SelfFwStagedPolicyRuleDestinationFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/destination/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleDestinationFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleDestinationFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/destination/geo.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/geo`. Access: read.
+ */
+class SelfFwStagedPolicyRuleDestinationGeo : public ::bigip::model::Typed<SelfFwStagedPolicyRuleDestinationGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/destination/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleDestinationGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleDestinationGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/destination/ports.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/ports`. Access: read.
+ */
+class SelfFwStagedPolicyRuleDestinationPort : public ::bigip::model::Typed<SelfFwStagedPolicyRuleDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/icmp.
+ *
+ * Kind `net/self/fw-staged-policy-rules/icmp`. Access: read.
+ */
+class SelfFwStagedPolicyRuleIcmp : public ::bigip::model::Typed<SelfFwStagedPolicyRuleIcmp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/icmp";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleIcmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleIcmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/source.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source`. Access: read.
+ */
+class SelfFwStagedPolicyRuleSource : public ::bigip::model::Typed<SelfFwStagedPolicyRuleSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleSourceAddress> addresses() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleSourceAddress>(
+            "addresses", "net/self/fw-staged-policy-rules/source/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleSourceFqdns> fqdns() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleSourceFqdns>(
+            "fqdns", "net/self/fw-staged-policy-rules/source/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleSourceGeo> geo() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleSourceGeo>(
+            "geo", "net/self/fw-staged-policy-rules/source/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleSourcePort> ports() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleSourcePort>(
+            "ports", "net/self/fw-staged-policy-rules/source/ports");
+    }
+    /** identity. */
+    ::bigip::model::Block<::bigip::model::net::SelfFwStagedPolicyRuleSourceIdentity> identity() const {
+        return block_<::bigip::model::net::SelfFwStagedPolicyRuleSourceIdentity>(
+            "identity", "net/self/fw-staged-policy-rules/source/identity");
+    }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/source/addresses.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/addresses`. Access: read.
+ */
+class SelfFwStagedPolicyRuleSourceAddress : public ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/source/fqdns.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/fqdns`. Access: read.
+ */
+class SelfFwStagedPolicyRuleSourceFqdns : public ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/source/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleSourceFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/source/geo.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/geo`. Access: read.
+ */
+class SelfFwStagedPolicyRuleSourceGeo : public ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/source/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleSourceGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity`. Access: read.
+ */
+class SelfFwStagedPolicyRuleSourceIdentity : public ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceIdentity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/source/identity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleSourceIdentity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceIdentity>(::std::move(view), observation) {}
+    /** subscriber-groups. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup>
+    subscriber_groups() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup>(
+            "subscriber-groups", "net/self/fw-staged-policy-rules/source/identity/subscriber-groups");
+    }
+    /** subscribers. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleSourceIdentitySubscriber> subscribers() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleSourceIdentitySubscriber>(
+            "subscribers", "net/self/fw-staged-policy-rules/source/identity/subscribers");
+    }
+    /** user-groups. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleSourceIdentityUserGroup> user_groups() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleSourceIdentityUserGroup>(
+            "user-groups", "net/self/fw-staged-policy-rules/source/identity/user-groups");
+    }
+    /** users. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRuleSourceIdentityUser> users() const {
+        return block_map_<::bigip::model::net::SelfFwStagedPolicyRuleSourceIdentityUser>(
+            "users", "net/self/fw-staged-policy-rules/source/identity/users");
+    }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+class SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup
+    : public ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/source/identity/subscriber-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+ */
+class SelfFwStagedPolicyRuleSourceIdentitySubscriber
+    : public ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceIdentitySubscriber> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/source/identity/subscribers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleSourceIdentitySubscriber(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceIdentitySubscriber>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+ */
+class SelfFwStagedPolicyRuleSourceIdentityUserGroup
+    : public ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceIdentityUserGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/source/identity/user-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleSourceIdentityUserGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceIdentityUserGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/users.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/users`. Access: read.
+ */
+class SelfFwStagedPolicyRuleSourceIdentityUser
+    : public ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceIdentityUser> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/source/identity/users";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleSourceIdentityUser(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleSourceIdentityUser>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * net/self/fw-staged-policy-rules/source/ports.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/ports`. Access: read.
+ */
+class SelfFwStagedPolicyRuleSourcePort : public ::bigip::model::Typed<SelfFwStagedPolicyRuleSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/self/fw-staged-policy-rules/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SelfFwStagedPolicyRuleSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SelfFwStagedPolicyRuleSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -4471,6 +9437,14 @@ class Stp : public ::bigip::model::Typed<Stp> {
     ::bigip::model::Links<::bigip::model::net::Vlan> vlans() const {
         return links_<::bigip::model::net::Vlan>("vlans");
     }
+    /** interfaces. */
+    ::bigip::model::Parts<::bigip::model::net::StpInterface> interfaces() const {
+        return block_map_<::bigip::model::net::StpInterface>("interfaces", "net/stp/interfaces");
+    }
+    /** trunks. */
+    ::bigip::model::Parts<::bigip::model::net::StpTrunk> trunks() const {
+        return block_map_<::bigip::model::net::StpTrunk>("trunks", "net/stp/trunks");
+    }
 };
 
 /** The words of `mode` of `net/stp-globals`. A field gives them as a bigip::model::Word. */
@@ -4522,6 +9496,62 @@ class StpGlobals : public ::bigip::model::Typed<StpGlobals> {
 };
 
 /**
+ * net/stp/interfaces.
+ *
+ * Kind `net/stp/interfaces`. Access: read.
+ */
+class StpInterface : public ::bigip::model::Typed<StpInterface> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/stp/interfaces";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    StpInterface(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<StpInterface>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** external-path-cost. Default: `0`. */
+    ::std::optional<::std::int64_t> external_path_cost() const { return integer_("external-path-cost"); }
+    /** internal-path-cost. Default: `0`. */
+    ::std::optional<::std::int64_t> internal_path_cost() const { return integer_("internal-path-cost"); }
+    /** priority. Default: `128`. */
+    ::std::optional<::std::int64_t> priority() const { return integer_("priority"); }
+    /** type. Default: `interface`. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
+};
+
+/**
+ * net/stp/trunks.
+ *
+ * Kind `net/stp/trunks`. Access: read.
+ */
+class StpTrunk : public ::bigip::model::Typed<StpTrunk> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/stp/trunks";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    StpTrunk(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<StpTrunk>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** external-path-cost. Default: `0`. */
+    ::std::optional<::std::int64_t> external_path_cost() const { return integer_("external-path-cost"); }
+    /** internal-path-cost. Default: `0`. */
+    ::std::optional<::std::int64_t> internal_path_cost() const { return integer_("internal-path-cost"); }
+    /** priority. Default: `128`. */
+    ::std::optional<::std::int64_t> priority() const { return integer_("priority"); }
+    /** type. Default: `interface`. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
+};
+
+/**
  * net/timer-policy.
  *
  * Kind `net/timer-policy`. Access: read.
@@ -4545,6 +9575,56 @@ class TimerPolicy : public ::bigip::model::Typed<TimerPolicy> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** rules. */
+    ::bigip::model::Parts<::bigip::model::net::TimerPolicyRule> rules() const {
+        return block_map_<::bigip::model::net::TimerPolicyRule>("rules", "net/timer-policy/rules");
+    }
+};
+
+/**
+ * net/timer-policy/rules.
+ *
+ * Kind `net/timer-policy/rules`. Access: read.
+ */
+class TimerPolicyRule : public ::bigip::model::Typed<TimerPolicyRule> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/timer-policy/rules";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TimerPolicyRule(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TimerPolicyRule>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** ip-protocol. Default: `0`. */
+    ::std::optional<::std::string> ip_protocol() const { return text_("ip-protocol"); }
+    /** destination-ports. */
+    ::std::optional<::std::vector<::std::string>> destination_ports() const {
+        return list_<::std::string>("destination-ports");
+    }
+    /** timers. */
+    ::bigip::model::Parts<::bigip::model::net::TimerPolicyRuleTimer> timers() const {
+        return block_map_<::bigip::model::net::TimerPolicyRuleTimer>("timers", "net/timer-policy/rules/timers");
+    }
+};
+
+/**
+ * net/timer-policy/rules/timers.
+ *
+ * Kind `net/timer-policy/rules/timers`. Access: read.
+ */
+class TimerPolicyRuleTimer : public ::bigip::model::Typed<TimerPolicyRuleTimer> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/timer-policy/rules/timers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TimerPolicyRuleTimer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TimerPolicyRuleTimer>(::std::move(view), observation) {}
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `distribution-hash` of `net/trunk`. A field gives them as a bigip::model::Word. */
@@ -5727,6 +10807,10 @@ class Vlan : public ::bigip::model::Typed<Vlan> {
     ::std::optional<::std::int64_t> ipv6_prefix_len() const { return integer_("ipv6-prefix-len"); }
     /** nti. Default: `0`. */
     ::std::optional<::std::int64_t> nti() const { return integer_("nti"); }
+    /** sflow. */
+    ::bigip::model::Block<::bigip::model::net::VlanSflow> sflow() const {
+        return block_<::bigip::model::net::VlanSflow>("sflow", "net/vlan/sflow");
+    }
 };
 
 /**
@@ -5873,6 +10957,30 @@ class VlanInterface : public ::bigip::model::Typed<VlanInterface> {
     ::std::optional<bool> tagged() const { return flag_("tagged"); }
     /** untagged. Default: `false`. */
     ::std::optional<bool> untagged() const { return flag_("untagged"); }
+};
+
+/**
+ * net/vlan/sflow.
+ *
+ * Kind `net/vlan/sflow`. Access: read.
+ */
+class VlanSflow : public ::bigip::model::Typed<VlanSflow> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "net/vlan/sflow";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VlanSflow(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VlanSflow>(::std::move(view), observation) {}
+    /** poll-interval. Default: `0`. */
+    ::std::optional<::std::int64_t> poll_interval() const { return integer_("poll-interval"); }
+    /** poll-interval-global. Default: `yes`. */
+    ::std::optional<bool> poll_interval_global() const { return flag_("poll-interval-global"); }
+    /** sampling-rate. Default: `0`. */
+    ::std::optional<::std::int64_t> sampling_rate() const { return integer_("sampling-rate"); }
+    /** sampling-rate-global. Default: `yes`. */
+    ::std::optional<bool> sampling_rate_global() const { return flag_("sampling-rate-global"); }
 };
 
 /**

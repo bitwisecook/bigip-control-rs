@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -80,6 +81,17 @@ public final class PacketFilterPolicyRule extends TypedObject
      */
     public Optional<Boolean> status() {
         return readFlag("status");
+    }
+
+    /**
+     * ipv6-extension-headers.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PacketFilterPolicyRuleIpv6ExtensionHeader> ipv6ExtensionHeaders() {
+        return readParts("ipv6-extension-headers", PacketFilterPolicyRuleIpv6ExtensionHeader.class);
     }
 
     /** The words of <code>action</code>. */

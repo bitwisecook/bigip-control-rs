@@ -550,6 +550,56 @@ func (o SysApplicationTemplateAction) RoleACL() ([]string, error) {
 	return list(o.node, "role-acl", asWord[string])
 }
 
+// Definition returns definition. definition.
+func (o SysApplicationTemplateAction) Definition() (SysApplicationTemplateActionDefinition, error) {
+	return blockOf[SysApplicationTemplateActionDefinition](o.node, "definition")
+}
+
+// SysApplicationTemplateActionDefinition is an object of the kind sys/application/template/actions/definition.
+//
+// sys/application/template/actions/definition.
+//
+// Kind sys/application/template/actions/definition. Access: read.
+type SysApplicationTemplateActionDefinition struct{ node }
+
+// KindSysApplicationTemplateActionDefinition is the kind of [SysApplicationTemplateActionDefinition], for a load.
+const KindSysApplicationTemplateActionDefinition = "sys/application/template/actions/definition"
+
+// Kind returns sys/application/template/actions/definition.
+func (SysApplicationTemplateActionDefinition) Kind() string {
+	return KindSysApplicationTemplateActionDefinition
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysApplicationTemplateActionDefinition) Ref() Ref[SysApplicationTemplateActionDefinition] {
+	return Ref[SysApplicationTemplateActionDefinition]{o.NativeKey()}
+}
+
+// HTMLHelp returns html-help. html-help.
+func (o SysApplicationTemplateActionDefinition) HTMLHelp() (string, error) {
+	return text(o.node, "html-help")
+}
+
+// Implementation returns implementation. implementation.
+func (o SysApplicationTemplateActionDefinition) Implementation() ([]string, error) {
+	return list(o.node, "implementation", asWord[string])
+}
+
+// Presentation returns presentation. presentation.
+func (o SysApplicationTemplateActionDefinition) Presentation() ([]string, error) {
+	return list(o.node, "presentation", asWord[string])
+}
+
+// RoleACL returns role-acl. role-acl.
+func (o SysApplicationTemplateActionDefinition) RoleACL() ([]string, error) {
+	return list(o.node, "role-acl", asWord[string])
+}
+
+// RunAs returns run-as. run-as.
+func (o SysApplicationTemplateActionDefinition) RunAs() (string, error) {
+	return text(o.node, "run-as")
+}
+
 // SysAutoscaleGroup is an object of the kind sys/autoscale-group.
 //
 // sys/autoscale-group.
@@ -667,6 +717,39 @@ func (o SysCluster) MinUpMembersEnabled() (bool, error) {
 
 // AltAddress returns alt-address. alt-address.
 func (o SysCluster) AltAddress() (model.Network, error) { return network(o.node, "alt-address") }
+
+// Members returns the parts members. members.
+func (o SysCluster) Members() (Parts[SysClusterMember], error) {
+	return partsOf[SysClusterMember](o.node, "members")
+}
+
+// SysClusterMember is an object of the kind sys/cluster/members.
+//
+// sys/cluster/members.
+//
+// Kind sys/cluster/members. Access: read.
+type SysClusterMember struct{ node }
+
+// KindSysClusterMember is the kind of [SysClusterMember], for a load.
+const KindSysClusterMember = "sys/cluster/members"
+
+// Kind returns sys/cluster/members.
+func (SysClusterMember) Kind() string { return KindSysClusterMember }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysClusterMember) Ref() Ref[SysClusterMember] { return Ref[SysClusterMember]{o.NativeKey()} }
+
+// Address returns address. address.
+func (o SysClusterMember) Address() (model.Address, error) { return address(o.node, "address") }
+
+// Enabled returns enabled. enabled. Default: true.
+func (o SysClusterMember) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// Priming returns priming. priming. Default: disabled.
+func (o SysClusterMember) Priming() (bool, error) { return flag(o.node, "priming") }
+
+// AltAddress returns alt-address. alt-address.
+func (o SysClusterMember) AltAddress() (model.Address, error) { return address(o.node, "alt-address") }
 
 // SysConfig is an object of the kind sys/config.
 //
@@ -1293,6 +1376,11 @@ func (o SysCryptoCert) CertValidators() (Parts[SysCryptoCertCertValidator], erro
 // Fingerprint returns fingerprint. fingerprint.
 func (o SysCryptoCert) Fingerprint() (string, error) { return text(o.node, "fingerprint") }
 
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o SysCryptoCert) APIRawValues() (SysCryptoCertAPIRawValues, error) {
+	return blockOf[SysCryptoCertAPIRawValues](o.node, "api-raw-values")
+}
+
 // SysCryptoCertOrderManagerAuthority is a word of the method Authority of [SysCryptoCertOrderManager]. A device of a later version
 // can give another word.
 type SysCryptoCertOrderManagerAuthority string
@@ -1627,6 +1715,45 @@ func (o SysCryptoCertValidatorOCSP) TrustedResponders() (SysFileSSLCert, error) 
 	return o.TrustedRespondersLink().Get()
 }
 
+// SysCryptoCertAPIRawValues is an object of the kind sys/crypto/cert/api-raw-values.
+//
+// sys/crypto/cert/api-raw-values.
+//
+// Kind sys/crypto/cert/api-raw-values. Access: read.
+type SysCryptoCertAPIRawValues struct{ node }
+
+// KindSysCryptoCertAPIRawValues is the kind of [SysCryptoCertAPIRawValues], for a load.
+const KindSysCryptoCertAPIRawValues = "sys/crypto/cert/api-raw-values"
+
+// Kind returns sys/crypto/cert/api-raw-values.
+func (SysCryptoCertAPIRawValues) Kind() string { return KindSysCryptoCertAPIRawValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysCryptoCertAPIRawValues) Ref() Ref[SysCryptoCertAPIRawValues] {
+	return Ref[SysCryptoCertAPIRawValues]{o.NativeKey()}
+}
+
+// CertificateKeyCurveName returns certificate-key-curve-name. certificate-key-curve-name.
+func (o SysCryptoCertAPIRawValues) CertificateKeyCurveName() (string, error) {
+	return text(o.node, "certificate-key-curve-name")
+}
+
+// CertificateKeySize returns certificate-key-size. certificate-key-size.
+func (o SysCryptoCertAPIRawValues) CertificateKeySize() (string, error) {
+	return text(o.node, "certificate-key-size")
+}
+
+// Expiration returns expiration. expiration.
+func (o SysCryptoCertAPIRawValues) Expiration() (string, error) { return text(o.node, "expiration") }
+
+// Issuer returns issuer. issuer.
+func (o SysCryptoCertAPIRawValues) Issuer() (string, error) { return text(o.node, "issuer") }
+
+// PublicKeyType returns public-key-type. public-key-type.
+func (o SysCryptoCertAPIRawValues) PublicKeyType() (string, error) {
+	return text(o.node, "public-key-type")
+}
+
 // SysCryptoCertCertValidator is an object of the kind sys/crypto/cert/cert-validators.
 //
 // sys/crypto/cert/cert-validators.
@@ -1956,7 +2083,7 @@ func (o SysCryptoFIPSExternalHsm) Pkcs11LibPath() (string, error) {
 //
 // sys/crypto/fips/key.
 //
-// Kind sys/crypto/fips/key. Access: refer.
+// Kind sys/crypto/fips/key. Access: read.
 type SysCryptoFIPSKey struct{ node }
 
 // KindSysCryptoFIPSKey is the kind of [SysCryptoFIPSKey], for a load.
@@ -1967,6 +2094,34 @@ func (SysCryptoFIPSKey) Kind() string { return KindSysCryptoFIPSKey }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysCryptoFIPSKey) Ref() Ref[SysCryptoFIPSKey] { return Ref[SysCryptoFIPSKey]{o.NativeKey()} }
+
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o SysCryptoFIPSKey) APIRawValues() (SysCryptoFIPSKeyAPIRawValues, error) {
+	return blockOf[SysCryptoFIPSKeyAPIRawValues](o.node, "api-raw-values")
+}
+
+// SysCryptoFIPSKeyAPIRawValues is an object of the kind sys/crypto/fips/key/api-raw-values.
+//
+// sys/crypto/fips/key/api-raw-values.
+//
+// Kind sys/crypto/fips/key/api-raw-values. Access: read.
+type SysCryptoFIPSKeyAPIRawValues struct{ node }
+
+// KindSysCryptoFIPSKeyAPIRawValues is the kind of [SysCryptoFIPSKeyAPIRawValues], for a load.
+const KindSysCryptoFIPSKeyAPIRawValues = "sys/crypto/fips/key/api-raw-values"
+
+// Kind returns sys/crypto/fips/key/api-raw-values.
+func (SysCryptoFIPSKeyAPIRawValues) Kind() string { return KindSysCryptoFIPSKeyAPIRawValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysCryptoFIPSKeyAPIRawValues) Ref() Ref[SysCryptoFIPSKeyAPIRawValues] {
+	return Ref[SysCryptoFIPSKeyAPIRawValues]{o.NativeKey()}
+}
+
+// APIAnonymous returns api-anonymous. api-anonymous.
+func (o SysCryptoFIPSKeyAPIRawValues) APIAnonymous() (string, error) {
+	return text(o.node, "api-anonymous")
+}
 
 // SysCryptoFIPSNethsmPartition is an object of the kind sys/crypto/fips/nethsm-partition.
 //
@@ -2203,7 +2358,7 @@ func (o SysCryptoKey) NethsmPartitionName() (string, error) {
 //
 // sys/crypto/key/acme-provider.
 //
-// Kind sys/crypto/key/acme-provider. Access: refer.
+// Kind sys/crypto/key/acme-provider. Access: read.
 type SysCryptoKeyAcmeProvider struct{ node }
 
 // KindSysCryptoKeyAcmeProvider is the kind of [SysCryptoKeyAcmeProvider], for a load.
@@ -2215,6 +2370,36 @@ func (SysCryptoKeyAcmeProvider) Kind() string { return KindSysCryptoKeyAcmeProvi
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysCryptoKeyAcmeProvider) Ref() Ref[SysCryptoKeyAcmeProvider] {
 	return Ref[SysCryptoKeyAcmeProvider]{o.NativeKey()}
+}
+
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o SysCryptoKeyAcmeProvider) APIRawValues() (SysCryptoKeyAcmeProviderAPIRawValues, error) {
+	return blockOf[SysCryptoKeyAcmeProviderAPIRawValues](o.node, "api-raw-values")
+}
+
+// SysCryptoKeyAcmeProviderAPIRawValues is an object of the kind sys/crypto/key/acme-provider/api-raw-values.
+//
+// sys/crypto/key/acme-provider/api-raw-values.
+//
+// Kind sys/crypto/key/acme-provider/api-raw-values. Access: read.
+type SysCryptoKeyAcmeProviderAPIRawValues struct{ node }
+
+// KindSysCryptoKeyAcmeProviderAPIRawValues is the kind of [SysCryptoKeyAcmeProviderAPIRawValues], for a load.
+const KindSysCryptoKeyAcmeProviderAPIRawValues = "sys/crypto/key/acme-provider/api-raw-values"
+
+// Kind returns sys/crypto/key/acme-provider/api-raw-values.
+func (SysCryptoKeyAcmeProviderAPIRawValues) Kind() string {
+	return KindSysCryptoKeyAcmeProviderAPIRawValues
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysCryptoKeyAcmeProviderAPIRawValues) Ref() Ref[SysCryptoKeyAcmeProviderAPIRawValues] {
+	return Ref[SysCryptoKeyAcmeProviderAPIRawValues]{o.NativeKey()}
+}
+
+// APIAnonymous returns api-anonymous. api-anonymous.
+func (o SysCryptoKeyAcmeProviderAPIRawValues) APIAnonymous() (string, error) {
+	return text(o.node, "api-anonymous")
 }
 
 // SysCryptoKeyCertOrderManagerOrderType is a word of the method OrderType of [SysCryptoKeyCertOrderManager]. A device of a later version
@@ -3419,6 +3604,34 @@ func (o SysDiskDirectory) Ref() Ref[SysDiskDirectory] { return Ref[SysDiskDirect
 // NewSize returns new-size. new-size.
 func (o SysDiskDirectory) NewSize() (int64, error) { return integer(o.node, "new-size") }
 
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o SysDiskDirectory) APIRawValues() (SysDiskDirectoryAPIRawValues, error) {
+	return blockOf[SysDiskDirectoryAPIRawValues](o.node, "api-raw-values")
+}
+
+// SysDiskDirectoryAPIRawValues is an object of the kind sys/disk/directory/api-raw-values.
+//
+// sys/disk/directory/api-raw-values.
+//
+// Kind sys/disk/directory/api-raw-values. Access: read.
+type SysDiskDirectoryAPIRawValues struct{ node }
+
+// KindSysDiskDirectoryAPIRawValues is the kind of [SysDiskDirectoryAPIRawValues], for a load.
+const KindSysDiskDirectoryAPIRawValues = "sys/disk/directory/api-raw-values"
+
+// Kind returns sys/disk/directory/api-raw-values.
+func (SysDiskDirectoryAPIRawValues) Kind() string { return KindSysDiskDirectoryAPIRawValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysDiskDirectoryAPIRawValues) Ref() Ref[SysDiskDirectoryAPIRawValues] {
+	return Ref[SysDiskDirectoryAPIRawValues]{o.NativeKey()}
+}
+
+// APIAnonymous returns api-anonymous. api-anonymous.
+func (o SysDiskDirectoryAPIRawValues) APIAnonymous() (string, error) {
+	return text(o.node, "api-anonymous")
+}
+
 // SysDiskLogicalDiskMode is a word of the method Mode of [SysDiskLogicalDisk]. A device of a later version
 // can give another word.
 type SysDiskLogicalDiskMode string
@@ -3651,6 +3864,46 @@ func (o SysEcmCloudProvider) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o SysEcmCloudProvider) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
+// PropertyTemplate returns the parts property-template. property-template.
+func (o SysEcmCloudProvider) PropertyTemplate() (Parts[SysEcmCloudProviderPropertyTemplate], error) {
+	return partsOf[SysEcmCloudProviderPropertyTemplate](o.node, "property-template")
+}
+
+// SysEcmCloudProviderPropertyTemplate is an object of the kind sys/ecm/cloud-provider/property-template.
+//
+// sys/ecm/cloud-provider/property-template.
+//
+// Kind sys/ecm/cloud-provider/property-template. Access: read.
+type SysEcmCloudProviderPropertyTemplate struct{ node }
+
+// KindSysEcmCloudProviderPropertyTemplate is the kind of [SysEcmCloudProviderPropertyTemplate], for a load.
+const KindSysEcmCloudProviderPropertyTemplate = "sys/ecm/cloud-provider/property-template"
+
+// Kind returns sys/ecm/cloud-provider/property-template.
+func (SysEcmCloudProviderPropertyTemplate) Kind() string {
+	return KindSysEcmCloudProviderPropertyTemplate
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysEcmCloudProviderPropertyTemplate) Ref() Ref[SysEcmCloudProviderPropertyTemplate] {
+	return Ref[SysEcmCloudProviderPropertyTemplate]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SysEcmCloudProviderPropertyTemplate.AppService] with its state.
+func (o SysEcmCloudProviderPropertyTemplate) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysEcmCloudProviderPropertyTemplate) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ValidValues returns valid-values. valid-values.
+func (o SysEcmCloudProviderPropertyTemplate) ValidValues() ([]string, error) {
+	return list(o.node, "valid-values", asWord[string])
+}
+
 // SysEcmConfig is an object of the kind sys/ecm/config.
 //
 // sys/ecm/config.
@@ -3805,6 +4058,32 @@ func (o SysFailover) Standby() (bool, error) { return flag(o.node, "standby") }
 
 // TrafficGroup returns traffic-group. traffic-group.
 func (o SysFailover) TrafficGroup() (string, error) { return text(o.node, "traffic-group") }
+
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o SysFailover) APIRawValues() (SysFailoverAPIRawValues, error) {
+	return blockOf[SysFailoverAPIRawValues](o.node, "api-raw-values")
+}
+
+// SysFailoverAPIRawValues is an object of the kind sys/failover/api-raw-values.
+//
+// sys/failover/api-raw-values.
+//
+// Kind sys/failover/api-raw-values. Access: read.
+type SysFailoverAPIRawValues struct{ node }
+
+// KindSysFailoverAPIRawValues is the kind of [SysFailoverAPIRawValues], for a load.
+const KindSysFailoverAPIRawValues = "sys/failover/api-raw-values"
+
+// Kind returns sys/failover/api-raw-values.
+func (SysFailoverAPIRawValues) Kind() string { return KindSysFailoverAPIRawValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysFailoverAPIRawValues) Ref() Ref[SysFailoverAPIRawValues] {
+	return Ref[SysFailoverAPIRawValues]{o.NativeKey()}
+}
+
+// APIAnonymous returns api-anonymous. api-anonymous.
+func (o SysFailoverAPIRawValues) APIAnonymous() (string, error) { return text(o.node, "api-anonymous") }
 
 // SysFeatureModule is an object of the kind sys/feature-module.
 //
@@ -6255,6 +6534,35 @@ func (o SysGlobalSettings) SSHRootSessionLimit() (bool, error) {
 // SSHSessionLimit returns ssh-session-limit. ssh-session-limit. Default: disabled.
 func (o SysGlobalSettings) SSHSessionLimit() (bool, error) { return flag(o.node, "ssh-session-limit") }
 
+// RemoteHost returns the parts remote-host. remote-host.
+func (o SysGlobalSettings) RemoteHost() (Parts[SysGlobalSettingsRemoteHost], error) {
+	return partsOf[SysGlobalSettingsRemoteHost](o.node, "remote-host")
+}
+
+// SysGlobalSettingsRemoteHost is an object of the kind sys/global-settings/remote-host.
+//
+// sys/global-settings/remote-host.
+//
+// Kind sys/global-settings/remote-host. Access: read.
+type SysGlobalSettingsRemoteHost struct{ node }
+
+// KindSysGlobalSettingsRemoteHost is the kind of [SysGlobalSettingsRemoteHost], for a load.
+const KindSysGlobalSettingsRemoteHost = "sys/global-settings/remote-host"
+
+// Kind returns sys/global-settings/remote-host.
+func (SysGlobalSettingsRemoteHost) Kind() string { return KindSysGlobalSettingsRemoteHost }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysGlobalSettingsRemoteHost) Ref() Ref[SysGlobalSettingsRemoteHost] {
+	return Ref[SysGlobalSettingsRemoteHost]{o.NativeKey()}
+}
+
+// Addr returns addr. addr.
+func (o SysGlobalSettingsRemoteHost) Addr() (model.Address, error) { return address(o.node, "addr") }
+
+// Hostname returns hostname. hostname.
+func (o SysGlobalSettingsRemoteHost) Hostname() (string, error) { return text(o.node, "hostname") }
+
 // SysHaGroup is an object of the kind sys/ha-group.
 //
 // sys/ha-group.
@@ -6290,6 +6598,161 @@ func (o SysHaGroup) Disabled() (bool, error) { return flag(o.node, "disabled") }
 
 // Enabled returns enabled. enabled. Default: true.
 func (o SysHaGroup) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// Clusters returns the parts clusters. clusters.
+func (o SysHaGroup) Clusters() (Parts[SysHaGroupCluster], error) {
+	return partsOf[SysHaGroupCluster](o.node, "clusters")
+}
+
+// Pools returns the parts pools. pools.
+func (o SysHaGroup) Pools() (Parts[SysHaGroupPool], error) {
+	return partsOf[SysHaGroupPool](o.node, "pools")
+}
+
+// Trunks returns the parts trunks. trunks.
+func (o SysHaGroup) Trunks() (Parts[SysHaGroupTrunk], error) {
+	return partsOf[SysHaGroupTrunk](o.node, "trunks")
+}
+
+// SysHaGroupCluster is an object of the kind sys/ha-group/clusters.
+//
+// sys/ha-group/clusters.
+//
+// Kind sys/ha-group/clusters. Access: read.
+type SysHaGroupCluster struct{ node }
+
+// KindSysHaGroupCluster is the kind of [SysHaGroupCluster], for a load.
+const KindSysHaGroupCluster = "sys/ha-group/clusters"
+
+// Kind returns sys/ha-group/clusters.
+func (SysHaGroupCluster) Kind() string { return KindSysHaGroupCluster }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysHaGroupCluster) Ref() Ref[SysHaGroupCluster] { return Ref[SysHaGroupCluster]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [SysHaGroupCluster.AppService] with its state.
+func (o SysHaGroupCluster) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysHaGroupCluster) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Attribute returns attribute. attribute. Default: percent-up-members.
+func (o SysHaGroupCluster) Attribute() (string, error) { return text(o.node, "attribute") }
+
+// MinimumThreshold returns minimum-threshold. minimum-threshold.
+func (o SysHaGroupCluster) MinimumThreshold() (int64, error) {
+	return integer(o.node, "minimum-threshold")
+}
+
+// PercentUp returns percent-up. percent-up.
+func (o SysHaGroupCluster) PercentUp() (int64, error) { return integer(o.node, "percent-up") }
+
+// SufficientThreshold returns sufficient-threshold. sufficient-threshold.
+func (o SysHaGroupCluster) SufficientThreshold() (string, error) {
+	return text(o.node, "sufficient-threshold")
+}
+
+// Threshold returns threshold. threshold.
+func (o SysHaGroupCluster) Threshold() (int64, error) { return integer(o.node, "threshold") }
+
+// Weight returns weight. weight.
+func (o SysHaGroupCluster) Weight() (int64, error) { return integer(o.node, "weight") }
+
+// SysHaGroupPool is an object of the kind sys/ha-group/pools.
+//
+// sys/ha-group/pools.
+//
+// Kind sys/ha-group/pools. Access: read.
+type SysHaGroupPool struct{ node }
+
+// KindSysHaGroupPool is the kind of [SysHaGroupPool], for a load.
+const KindSysHaGroupPool = "sys/ha-group/pools"
+
+// Kind returns sys/ha-group/pools.
+func (SysHaGroupPool) Kind() string { return KindSysHaGroupPool }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysHaGroupPool) Ref() Ref[SysHaGroupPool] { return Ref[SysHaGroupPool]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [SysHaGroupPool.AppService] with its state.
+func (o SysHaGroupPool) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysHaGroupPool) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Attribute returns attribute. attribute. Default: percent-up-members.
+func (o SysHaGroupPool) Attribute() (string, error) { return text(o.node, "attribute") }
+
+// MinimumThreshold returns minimum-threshold. minimum-threshold.
+func (o SysHaGroupPool) MinimumThreshold() (int64, error) {
+	return integer(o.node, "minimum-threshold")
+}
+
+// PercentUp returns percent-up. percent-up.
+func (o SysHaGroupPool) PercentUp() (int64, error) { return integer(o.node, "percent-up") }
+
+// SufficientThreshold returns sufficient-threshold. sufficient-threshold.
+func (o SysHaGroupPool) SufficientThreshold() (string, error) {
+	return text(o.node, "sufficient-threshold")
+}
+
+// Threshold returns threshold. threshold.
+func (o SysHaGroupPool) Threshold() (int64, error) { return integer(o.node, "threshold") }
+
+// Weight returns weight. weight.
+func (o SysHaGroupPool) Weight() (int64, error) { return integer(o.node, "weight") }
+
+// SysHaGroupTrunk is an object of the kind sys/ha-group/trunks.
+//
+// sys/ha-group/trunks.
+//
+// Kind sys/ha-group/trunks. Access: read.
+type SysHaGroupTrunk struct{ node }
+
+// KindSysHaGroupTrunk is the kind of [SysHaGroupTrunk], for a load.
+const KindSysHaGroupTrunk = "sys/ha-group/trunks"
+
+// Kind returns sys/ha-group/trunks.
+func (SysHaGroupTrunk) Kind() string { return KindSysHaGroupTrunk }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysHaGroupTrunk) Ref() Ref[SysHaGroupTrunk] { return Ref[SysHaGroupTrunk]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [SysHaGroupTrunk.AppService] with its state.
+func (o SysHaGroupTrunk) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysHaGroupTrunk) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Attribute returns attribute. attribute. Default: percent-up-members.
+func (o SysHaGroupTrunk) Attribute() (string, error) { return text(o.node, "attribute") }
+
+// MinimumThreshold returns minimum-threshold. minimum-threshold.
+func (o SysHaGroupTrunk) MinimumThreshold() (int64, error) {
+	return integer(o.node, "minimum-threshold")
+}
+
+// PercentUp returns percent-up. percent-up.
+func (o SysHaGroupTrunk) PercentUp() (int64, error) { return integer(o.node, "percent-up") }
+
+// SufficientThreshold returns sufficient-threshold. sufficient-threshold.
+func (o SysHaGroupTrunk) SufficientThreshold() (string, error) {
+	return text(o.node, "sufficient-threshold")
+}
+
+// Threshold returns threshold. threshold.
+func (o SysHaGroupTrunk) Threshold() (int64, error) { return integer(o.node, "threshold") }
+
+// Weight returns weight. weight.
+func (o SysHaGroupTrunk) Weight() (int64, error) { return integer(o.node, "weight") }
 
 // SysHaStatus is an object of the kind sys/ha-status.
 //
@@ -6916,6 +7379,63 @@ func (o SysIcallHandlerPerpetualSubscription) EventName() (string, error) {
 	return text(o.node, "event-name")
 }
 
+// Filters returns the parts filters. filters.
+func (o SysIcallHandlerPerpetualSubscription) Filters() (Parts[SysIcallHandlerPerpetualSubscriptionFilter], error) {
+	return partsOf[SysIcallHandlerPerpetualSubscriptionFilter](o.node, "filters")
+}
+
+// SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithm is a word of the method MatchAlgorithm of [SysIcallHandlerPerpetualSubscriptionFilter]. A device of a later version
+// can give another word.
+type SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithm string
+
+// The words that the catalogue has.
+const (
+	SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithmAcceptAll SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithm = "accept-all"
+	SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithmExact     SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithm = "exact"
+	SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithmSubnet    SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithm = "subnet"
+	SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithmGlob      SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithm = "glob"
+	SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithmRegex     SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithm = "regex"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithm) Known() bool {
+	switch word {
+	case SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithmAcceptAll, SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithmExact, SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithmSubnet, SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithmGlob, SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithmRegex:
+		return true
+	}
+	return false
+}
+
+// SysIcallHandlerPerpetualSubscriptionFilter is an object of the kind sys/icall/handler/perpetual/subscriptions/filters.
+//
+// sys/icall/handler/perpetual/subscriptions/filters.
+//
+// Kind sys/icall/handler/perpetual/subscriptions/filters. Access: read.
+type SysIcallHandlerPerpetualSubscriptionFilter struct{ node }
+
+// KindSysIcallHandlerPerpetualSubscriptionFilter is the kind of [SysIcallHandlerPerpetualSubscriptionFilter], for a load.
+const KindSysIcallHandlerPerpetualSubscriptionFilter = "sys/icall/handler/perpetual/subscriptions/filters"
+
+// Kind returns sys/icall/handler/perpetual/subscriptions/filters.
+func (SysIcallHandlerPerpetualSubscriptionFilter) Kind() string {
+	return KindSysIcallHandlerPerpetualSubscriptionFilter
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysIcallHandlerPerpetualSubscriptionFilter) Ref() Ref[SysIcallHandlerPerpetualSubscriptionFilter] {
+	return Ref[SysIcallHandlerPerpetualSubscriptionFilter]{o.NativeKey()}
+}
+
+// MatchAlgorithm returns match-algorithm. match-algorithm.
+func (o SysIcallHandlerPerpetualSubscriptionFilter) MatchAlgorithm() (SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithm, error) {
+	return word[SysIcallHandlerPerpetualSubscriptionFilterMatchAlgorithm](o.node, "match-algorithm")
+}
+
+// Value returns value. value.
+func (o SysIcallHandlerPerpetualSubscriptionFilter) Value() (string, error) {
+	return text(o.node, "value")
+}
+
 // SysIcallHandlerTriggeredStatus is a word of the method Status of [SysIcallHandlerTriggered]. A device of a later version
 // can give another word.
 type SysIcallHandlerTriggeredStatus string
@@ -7007,6 +7527,63 @@ func (o SysIcallHandlerTriggeredSubscription) Ref() Ref[SysIcallHandlerTriggered
 // EventName returns event-name. event-name.
 func (o SysIcallHandlerTriggeredSubscription) EventName() (string, error) {
 	return text(o.node, "event-name")
+}
+
+// Filters returns the parts filters. filters.
+func (o SysIcallHandlerTriggeredSubscription) Filters() (Parts[SysIcallHandlerTriggeredSubscriptionFilter], error) {
+	return partsOf[SysIcallHandlerTriggeredSubscriptionFilter](o.node, "filters")
+}
+
+// SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithm is a word of the method MatchAlgorithm of [SysIcallHandlerTriggeredSubscriptionFilter]. A device of a later version
+// can give another word.
+type SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithm string
+
+// The words that the catalogue has.
+const (
+	SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithmAcceptAll SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithm = "accept-all"
+	SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithmExact     SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithm = "exact"
+	SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithmSubnet    SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithm = "subnet"
+	SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithmGlob      SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithm = "glob"
+	SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithmRegex     SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithm = "regex"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithm) Known() bool {
+	switch word {
+	case SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithmAcceptAll, SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithmExact, SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithmSubnet, SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithmGlob, SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithmRegex:
+		return true
+	}
+	return false
+}
+
+// SysIcallHandlerTriggeredSubscriptionFilter is an object of the kind sys/icall/handler/triggered/subscriptions/filters.
+//
+// sys/icall/handler/triggered/subscriptions/filters.
+//
+// Kind sys/icall/handler/triggered/subscriptions/filters. Access: read.
+type SysIcallHandlerTriggeredSubscriptionFilter struct{ node }
+
+// KindSysIcallHandlerTriggeredSubscriptionFilter is the kind of [SysIcallHandlerTriggeredSubscriptionFilter], for a load.
+const KindSysIcallHandlerTriggeredSubscriptionFilter = "sys/icall/handler/triggered/subscriptions/filters"
+
+// Kind returns sys/icall/handler/triggered/subscriptions/filters.
+func (SysIcallHandlerTriggeredSubscriptionFilter) Kind() string {
+	return KindSysIcallHandlerTriggeredSubscriptionFilter
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysIcallHandlerTriggeredSubscriptionFilter) Ref() Ref[SysIcallHandlerTriggeredSubscriptionFilter] {
+	return Ref[SysIcallHandlerTriggeredSubscriptionFilter]{o.NativeKey()}
+}
+
+// MatchAlgorithm returns match-algorithm. match-algorithm.
+func (o SysIcallHandlerTriggeredSubscriptionFilter) MatchAlgorithm() (SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithm, error) {
+	return word[SysIcallHandlerTriggeredSubscriptionFilterMatchAlgorithm](o.node, "match-algorithm")
+}
+
+// Value returns value. value.
+func (o SysIcallHandlerTriggeredSubscriptionFilter) Value() (string, error) {
+	return text(o.node, "value")
 }
 
 // SysIcallIstatsTrigger is an object of the kind sys/icall/istats-trigger.
@@ -7116,6 +7693,39 @@ func (o SysIcallScript) Definition() (string, error) { return text(o.node, "defi
 
 // Description returns description. description.
 func (o SysIcallScript) Description() (string, error) { return text(o.node, "description") }
+
+// Events returns the parts events. events.
+func (o SysIcallScript) Events() (Parts[SysIcallScriptEvent], error) {
+	return partsOf[SysIcallScriptEvent](o.node, "events")
+}
+
+// SysIcallScriptEvent is an object of the kind sys/icall/script/events.
+//
+// sys/icall/script/events.
+//
+// Kind sys/icall/script/events. Access: read.
+type SysIcallScriptEvent struct{ node }
+
+// KindSysIcallScriptEvent is the kind of [SysIcallScriptEvent], for a load.
+const KindSysIcallScriptEvent = "sys/icall/script/events"
+
+// Kind returns sys/icall/script/events.
+func (SysIcallScriptEvent) Kind() string { return KindSysIcallScriptEvent }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysIcallScriptEvent) Ref() Ref[SysIcallScriptEvent] {
+	return Ref[SysIcallScriptEvent]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SysIcallScriptEvent.AppService] with its state.
+func (o SysIcallScriptEvent) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysIcallScriptEvent) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // SysICMPStat is an object of the kind sys/icmp-stat.
 //
@@ -8372,6 +8982,29 @@ func (o SysLogConfigPublisher) AppService() (SysApplicationService, error) {
 // Description returns description. description.
 func (o SysLogConfigPublisher) Description() (string, error) { return text(o.node, "description") }
 
+// Destinations returns the parts destinations. destinations.
+func (o SysLogConfigPublisher) Destinations() (Parts[SysLogConfigPublisherDestination], error) {
+	return partsOf[SysLogConfigPublisherDestination](o.node, "destinations")
+}
+
+// SysLogConfigPublisherDestination is an object of the kind sys/log-config/publisher/destinations.
+//
+// sys/log-config/publisher/destinations.
+//
+// Kind sys/log-config/publisher/destinations. Access: read.
+type SysLogConfigPublisherDestination struct{ node }
+
+// KindSysLogConfigPublisherDestination is the kind of [SysLogConfigPublisherDestination], for a load.
+const KindSysLogConfigPublisherDestination = "sys/log-config/publisher/destinations"
+
+// Kind returns sys/log-config/publisher/destinations.
+func (SysLogConfigPublisherDestination) Kind() string { return KindSysLogConfigPublisherDestination }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysLogConfigPublisherDestination) Ref() Ref[SysLogConfigPublisherDestination] {
+	return Ref[SysLogConfigPublisherDestination]{o.NativeKey()}
+}
+
 // SysLogRotate is an object of the kind sys/log-rotate.
 //
 // sys/log-rotate.
@@ -8669,6 +9302,34 @@ func (o SysManagementDHCP) RequestOptions() ([]SysManagementDHCPRequestOptions, 
 // SendOptions returns send-options. send-options.
 func (o SysManagementDHCP) SendOptions() ([]SysManagementDHCPSendOptions, error) {
 	return list(o.node, "send-options", asWord[SysManagementDHCPSendOptions])
+}
+
+// SupersedeOptions returns the parts supersede-options. supersede-options.
+func (o SysManagementDHCP) SupersedeOptions() (Parts[SysManagementDHCPSupersedeOptions], error) {
+	return partsOf[SysManagementDHCPSupersedeOptions](o.node, "supersede-options")
+}
+
+// SysManagementDHCPSupersedeOptions is an object of the kind sys/management-dhcp/supersede-options.
+//
+// sys/management-dhcp/supersede-options.
+//
+// Kind sys/management-dhcp/supersede-options. Access: read.
+type SysManagementDHCPSupersedeOptions struct{ node }
+
+// KindSysManagementDHCPSupersedeOptions is the kind of [SysManagementDHCPSupersedeOptions], for a load.
+const KindSysManagementDHCPSupersedeOptions = "sys/management-dhcp/supersede-options"
+
+// Kind returns sys/management-dhcp/supersede-options.
+func (SysManagementDHCPSupersedeOptions) Kind() string { return KindSysManagementDHCPSupersedeOptions }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysManagementDHCPSupersedeOptions) Ref() Ref[SysManagementDHCPSupersedeOptions] {
+	return Ref[SysManagementDHCPSupersedeOptions]{o.NativeKey()}
+}
+
+// Value returns value. value.
+func (o SysManagementDHCPSupersedeOptions) Value() ([]string, error) {
+	return list(o.node, "value", asWord[string])
 }
 
 // SysManagementIP is an object of the kind sys/management-ip.
@@ -9759,6 +10420,34 @@ func (o SysPPTPCallInfo) TransCallID() (int64, error) { return integer(o.node, "
 // TransIP returns trans-ip. trans-ip.
 func (o SysPPTPCallInfo) TransIP() (string, error) { return text(o.node, "trans-ip") }
 
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o SysPPTPCallInfo) APIRawValues() (SysPPTPCallInfoAPIRawValues, error) {
+	return blockOf[SysPPTPCallInfoAPIRawValues](o.node, "api-raw-values")
+}
+
+// SysPPTPCallInfoAPIRawValues is an object of the kind sys/pptp-call-info/api-raw-values.
+//
+// sys/pptp-call-info/api-raw-values.
+//
+// Kind sys/pptp-call-info/api-raw-values. Access: read.
+type SysPPTPCallInfoAPIRawValues struct{ node }
+
+// KindSysPPTPCallInfoAPIRawValues is the kind of [SysPPTPCallInfoAPIRawValues], for a load.
+const KindSysPPTPCallInfoAPIRawValues = "sys/pptp-call-info/api-raw-values"
+
+// Kind returns sys/pptp-call-info/api-raw-values.
+func (SysPPTPCallInfoAPIRawValues) Kind() string { return KindSysPPTPCallInfoAPIRawValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysPPTPCallInfoAPIRawValues) Ref() Ref[SysPPTPCallInfoAPIRawValues] {
+	return Ref[SysPPTPCallInfoAPIRawValues]{o.NativeKey()}
+}
+
+// APIAnonymous returns api-anonymous. api-anonymous.
+func (o SysPPTPCallInfoAPIRawValues) APIAnonymous() (string, error) {
+	return text(o.node, "api-anonymous")
+}
+
 // SysProcInfo is an object of the kind sys/proc-info.
 //
 // sys/proc-info.
@@ -10027,6 +10716,74 @@ func (o SysService) Reinit() (bool, error) { return flag(o.node, "reinit") }
 
 // Remove returns remove. remove.
 func (o SysService) Remove() (bool, error) { return flag(o.node, "remove") }
+
+// SysServiceID returns the parts sys-service-id. sys-service-id. The device sets it.
+func (o SysService) SysServiceID() (Parts[SysServiceSysServiceID], error) {
+	return partsOf[SysServiceSysServiceID](o.node, "sys-service-id")
+}
+
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o SysService) APIRawValues() (SysServiceAPIRawValues, error) {
+	return blockOf[SysServiceAPIRawValues](o.node, "api-raw-values")
+}
+
+// SysServiceAPIRawValues is an object of the kind sys/service/api-raw-values.
+//
+// sys/service/api-raw-values.
+//
+// Kind sys/service/api-raw-values. Access: read.
+type SysServiceAPIRawValues struct{ node }
+
+// KindSysServiceAPIRawValues is the kind of [SysServiceAPIRawValues], for a load.
+const KindSysServiceAPIRawValues = "sys/service/api-raw-values"
+
+// Kind returns sys/service/api-raw-values.
+func (SysServiceAPIRawValues) Kind() string { return KindSysServiceAPIRawValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysServiceAPIRawValues) Ref() Ref[SysServiceAPIRawValues] {
+	return Ref[SysServiceAPIRawValues]{o.NativeKey()}
+}
+
+// Boot returns boot. boot.
+func (o SysServiceAPIRawValues) Boot() (string, error) { return text(o.node, "boot") }
+
+// Default returns default. default.
+func (o SysServiceAPIRawValues) Default() (string, error) { return text(o.node, "default") }
+
+// SysServiceSysServiceID is an object of the kind sys/service/sys-service-id.
+//
+// sys/service/sys-service-id.
+//
+// Kind sys/service/sys-service-id. Access: read.
+type SysServiceSysServiceID struct{ node }
+
+// KindSysServiceSysServiceID is the kind of [SysServiceSysServiceID], for a load.
+const KindSysServiceSysServiceID = "sys/service/sys-service-id"
+
+// Kind returns sys/service/sys-service-id.
+func (SysServiceSysServiceID) Kind() string { return KindSysServiceSysServiceID }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysServiceSysServiceID) Ref() Ref[SysServiceSysServiceID] {
+	return Ref[SysServiceSysServiceID]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SysServiceSysServiceID.AppService] with its state.
+func (o SysServiceSysServiceID) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysServiceSysServiceID) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Boot returns boot. boot.
+func (o SysServiceSysServiceID) Boot() (string, error) { return text(o.node, "boot") }
+
+// Default returns default. default.
+func (o SysServiceSysServiceID) Default() (string, error) { return text(o.node, "default") }
 
 // SysSflowDataSourceHTTP is an object of the kind sys/sflow/data-source/http.
 //
@@ -10529,6 +11286,26 @@ func (o SysSNMP) Users() (Parts[SysSNMPUsers], error) { return partsOf[SysSNMPUs
 // Snmpv2 returns snmpv2. snmpv2.
 func (o SysSNMP) Snmpv2() (bool, error) { return flag(o.node, "snmpv2") }
 
+// DiskMonitors returns the parts disk-monitors. disk-monitors.
+func (o SysSNMP) DiskMonitors() (Parts[SysSNMPDiskMonitor], error) {
+	return partsOf[SysSNMPDiskMonitor](o.node, "disk-monitors")
+}
+
+// ProcessMonitors returns the parts process-monitors. process-monitors.
+func (o SysSNMP) ProcessMonitors() (Parts[SysSNMPProcessMonitor], error) {
+	return partsOf[SysSNMPProcessMonitor](o.node, "process-monitors")
+}
+
+// V1Traps returns the parts v1-traps. v1-traps.
+func (o SysSNMP) V1Traps() (Parts[SysSNMPV1Trap], error) {
+	return partsOf[SysSNMPV1Trap](o.node, "v1-traps")
+}
+
+// V2Traps returns the parts v2-traps. v2-traps.
+func (o SysSNMP) V2Traps() (Parts[SysSNMPV2Trap], error) {
+	return partsOf[SysSNMPV2Trap](o.node, "v2-traps")
+}
+
 // SysSNMPCommunitiesAccess is a word of the method AccessValue of [SysSNMPCommunities]. A device of a later version
 // can give another word.
 type SysSNMPCommunitiesAccess string
@@ -10585,6 +11362,87 @@ func (o SysSNMPCommunities) OIDSubset() (string, error) { return text(o.node, "o
 
 // Source returns source. source.
 func (o SysSNMPCommunities) Source() (string, error) { return text(o.node, "source") }
+
+// SysSNMPDiskMonitorMinspaceType is a word of the method MinspaceType of [SysSNMPDiskMonitor]. A device of a later version
+// can give another word.
+type SysSNMPDiskMonitorMinspaceType string
+
+// The words that the catalogue has.
+const (
+	SysSNMPDiskMonitorMinspaceTypeSize    SysSNMPDiskMonitorMinspaceType = "size"
+	SysSNMPDiskMonitorMinspaceTypePercent SysSNMPDiskMonitorMinspaceType = "percent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPDiskMonitorMinspaceType) Known() bool {
+	switch word {
+	case SysSNMPDiskMonitorMinspaceTypeSize, SysSNMPDiskMonitorMinspaceTypePercent:
+		return true
+	}
+	return false
+}
+
+// SysSNMPDiskMonitor is an object of the kind sys/snmp/disk-monitors.
+//
+// sys/snmp/disk-monitors.
+//
+// Kind sys/snmp/disk-monitors. Access: read.
+type SysSNMPDiskMonitor struct{ node }
+
+// KindSysSNMPDiskMonitor is the kind of [SysSNMPDiskMonitor], for a load.
+const KindSysSNMPDiskMonitor = "sys/snmp/disk-monitors"
+
+// Kind returns sys/snmp/disk-monitors.
+func (SysSNMPDiskMonitor) Kind() string { return KindSysSNMPDiskMonitor }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysSNMPDiskMonitor) Ref() Ref[SysSNMPDiskMonitor] {
+	return Ref[SysSNMPDiskMonitor]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SysSNMPDiskMonitor) Description() (string, error) { return text(o.node, "description") }
+
+// Minspace returns minspace. minspace.
+func (o SysSNMPDiskMonitor) Minspace() (int64, error) { return integer(o.node, "minspace") }
+
+// MinspaceType returns minspace-type. minspace-type.
+func (o SysSNMPDiskMonitor) MinspaceType() (SysSNMPDiskMonitorMinspaceType, error) {
+	return word[SysSNMPDiskMonitorMinspaceType](o.node, "minspace-type")
+}
+
+// Path returns path. path.
+func (o SysSNMPDiskMonitor) Path() (string, error) { return text(o.node, "path") }
+
+// SysSNMPProcessMonitor is an object of the kind sys/snmp/process-monitors.
+//
+// sys/snmp/process-monitors.
+//
+// Kind sys/snmp/process-monitors. Access: read.
+type SysSNMPProcessMonitor struct{ node }
+
+// KindSysSNMPProcessMonitor is the kind of [SysSNMPProcessMonitor], for a load.
+const KindSysSNMPProcessMonitor = "sys/snmp/process-monitors"
+
+// Kind returns sys/snmp/process-monitors.
+func (SysSNMPProcessMonitor) Kind() string { return KindSysSNMPProcessMonitor }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysSNMPProcessMonitor) Ref() Ref[SysSNMPProcessMonitor] {
+	return Ref[SysSNMPProcessMonitor]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SysSNMPProcessMonitor) Description() (string, error) { return text(o.node, "description") }
+
+// MaxProcesses returns max-processes. max-processes.
+func (o SysSNMPProcessMonitor) MaxProcesses() (Number, error) { return number(o.node, "max-processes") }
+
+// MinProcesses returns min-processes. min-processes.
+func (o SysSNMPProcessMonitor) MinProcesses() (int64, error) { return integer(o.node, "min-processes") }
+
+// Process returns process. process.
+func (o SysSNMPProcessMonitor) Process() (string, error) { return text(o.node, "process") }
 
 // SysSNMPTrapsAuthProtocol is a word of the method AuthProtocol of [SysSNMPTraps]. A device of a later version
 // can give another word.
@@ -10878,6 +11736,62 @@ func (o SysSNMPUsers) SecurityLevel() (SysSNMPUsersSecurityLevel, error) {
 
 // Username returns username. username.
 func (o SysSNMPUsers) Username() (string, error) { return text(o.node, "username") }
+
+// SysSNMPV1Trap is an object of the kind sys/snmp/v1-traps.
+//
+// sys/snmp/v1-traps.
+//
+// Kind sys/snmp/v1-traps. Access: read.
+type SysSNMPV1Trap struct{ node }
+
+// KindSysSNMPV1Trap is the kind of [SysSNMPV1Trap], for a load.
+const KindSysSNMPV1Trap = "sys/snmp/v1-traps"
+
+// Kind returns sys/snmp/v1-traps.
+func (SysSNMPV1Trap) Kind() string { return KindSysSNMPV1Trap }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysSNMPV1Trap) Ref() Ref[SysSNMPV1Trap] { return Ref[SysSNMPV1Trap]{o.NativeKey()} }
+
+// Community returns community. community.
+func (o SysSNMPV1Trap) Community() (string, error) { return text(o.node, "community") }
+
+// Description returns description. description.
+func (o SysSNMPV1Trap) Description() (string, error) { return text(o.node, "description") }
+
+// Host returns host. host.
+func (o SysSNMPV1Trap) Host() (string, error) { return text(o.node, "host") }
+
+// Port returns port. port.
+func (o SysSNMPV1Trap) Port() (int64, error) { return integer(o.node, "port") }
+
+// SysSNMPV2Trap is an object of the kind sys/snmp/v2-traps.
+//
+// sys/snmp/v2-traps.
+//
+// Kind sys/snmp/v2-traps. Access: read.
+type SysSNMPV2Trap struct{ node }
+
+// KindSysSNMPV2Trap is the kind of [SysSNMPV2Trap], for a load.
+const KindSysSNMPV2Trap = "sys/snmp/v2-traps"
+
+// Kind returns sys/snmp/v2-traps.
+func (SysSNMPV2Trap) Kind() string { return KindSysSNMPV2Trap }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysSNMPV2Trap) Ref() Ref[SysSNMPV2Trap] { return Ref[SysSNMPV2Trap]{o.NativeKey()} }
+
+// Community returns community. community.
+func (o SysSNMPV2Trap) Community() (string, error) { return text(o.node, "community") }
+
+// Description returns description. description.
+func (o SysSNMPV2Trap) Description() (string, error) { return text(o.node, "description") }
+
+// Host returns host. host.
+func (o SysSNMPV2Trap) Host() (string, error) { return text(o.node, "host") }
+
+// Port returns port. port.
+func (o SysSNMPV2Trap) Port() (int64, error) { return integer(o.node, "port") }
 
 // SysSoftwareBlockDeviceHotfix is an object of the kind sys/software/block-device-hotfix.
 //
@@ -11358,6 +12272,40 @@ func (o SysSoftwareVolume) Status() (SysSoftwareVolumeStatus, error) {
 
 // Version returns version. version.
 func (o SysSoftwareVolume) Version() (string, error) { return text(o.node, "version") }
+
+// Media returns the parts media. media.
+func (o SysSoftwareVolume) Media() (Parts[SysSoftwareVolumeMedia], error) {
+	return partsOf[SysSoftwareVolumeMedia](o.node, "media")
+}
+
+// SysSoftwareVolumeMedia is an object of the kind sys/software/volume/media.
+//
+// sys/software/volume/media.
+//
+// Kind sys/software/volume/media. Access: read.
+type SysSoftwareVolumeMedia struct{ node }
+
+// KindSysSoftwareVolumeMedia is the kind of [SysSoftwareVolumeMedia], for a load.
+const KindSysSoftwareVolumeMedia = "sys/software/volume/media"
+
+// Kind returns sys/software/volume/media.
+func (SysSoftwareVolumeMedia) Kind() string { return KindSysSoftwareVolumeMedia }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysSoftwareVolumeMedia) Ref() Ref[SysSoftwareVolumeMedia] {
+	return Ref[SysSoftwareVolumeMedia]{o.NativeKey()}
+}
+
+// DefaultBootLocation returns default-boot-location. default-boot-location.
+func (o SysSoftwareVolumeMedia) DefaultBootLocation() (bool, error) {
+	return flag(o.node, "default-boot-location")
+}
+
+// Media returns media. media.
+func (o SysSoftwareVolumeMedia) Media() (string, error) { return text(o.node, "media") }
+
+// Size returns size. size.
+func (o SysSoftwareVolumeMedia) Size() (string, error) { return text(o.node, "size") }
 
 // SysSshdLogLevel is a word of the method LogLevel of [SysSshd]. A device of a later version
 // can give another word.
@@ -12002,6 +12950,41 @@ func (o SysSyslog) UserLogTo() (SysSyslogUserLogTo, error) {
 // ClusteredHostName returns clustered-host-name. clustered-host-name.
 func (o SysSyslog) ClusteredHostName() (bool, error) { return flag(o.node, "clustered-host-name") }
 
+// RemoteServers returns the parts remote-servers. remote-servers.
+func (o SysSyslog) RemoteServers() (Parts[SysSyslogRemoteServer], error) {
+	return partsOf[SysSyslogRemoteServer](o.node, "remote-servers")
+}
+
+// SysSyslogRemoteServer is an object of the kind sys/syslog/remote-servers.
+//
+// sys/syslog/remote-servers.
+//
+// Kind sys/syslog/remote-servers. Access: read.
+type SysSyslogRemoteServer struct{ node }
+
+// KindSysSyslogRemoteServer is the kind of [SysSyslogRemoteServer], for a load.
+const KindSysSyslogRemoteServer = "sys/syslog/remote-servers"
+
+// Kind returns sys/syslog/remote-servers.
+func (SysSyslogRemoteServer) Kind() string { return KindSysSyslogRemoteServer }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysSyslogRemoteServer) Ref() Ref[SysSyslogRemoteServer] {
+	return Ref[SysSyslogRemoteServer]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SysSyslogRemoteServer) Description() (string, error) { return text(o.node, "description") }
+
+// Host returns host. host.
+func (o SysSyslogRemoteServer) Host() (string, error) { return text(o.node, "host") }
+
+// LocalIP returns local-ip. local-ip.
+func (o SysSyslogRemoteServer) LocalIP() (model.Address, error) { return address(o.node, "local-ip") }
+
+// RemotePort returns remote-port. remote-port.
+func (o SysSyslogRemoteServer) RemotePort() (int64, error) { return integer(o.node, "remote-port") }
+
 // SysTMMInfo is an object of the kind sys/tmm-info.
 //
 // sys/tmm-info.
@@ -12388,6 +13371,42 @@ func (o SysURLDBURLCategory) TmPartition() (AuthPartition, error) { return o.TmP
 
 // SeverityLevel returns severity-level. severity-level.
 func (o SysURLDBURLCategory) SeverityLevel() (int64, error) { return integer(o.node, "severity-level") }
+
+// URLs returns the parts urls. urls.
+func (o SysURLDBURLCategory) URLs() (Parts[SysURLDBURLCategoryURL], error) {
+	return partsOf[SysURLDBURLCategoryURL](o.node, "urls")
+}
+
+// SysURLDBURLCategoryURL is an object of the kind sys/url-db/url-category/urls.
+//
+// sys/url-db/url-category/urls.
+//
+// Kind sys/url-db/url-category/urls. Access: read.
+type SysURLDBURLCategoryURL struct{ node }
+
+// KindSysURLDBURLCategoryURL is the kind of [SysURLDBURLCategoryURL], for a load.
+const KindSysURLDBURLCategoryURL = "sys/url-db/url-category/urls"
+
+// Kind returns sys/url-db/url-category/urls.
+func (SysURLDBURLCategoryURL) Kind() string { return KindSysURLDBURLCategoryURL }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SysURLDBURLCategoryURL) Ref() Ref[SysURLDBURLCategoryURL] {
+	return Ref[SysURLDBURLCategoryURL]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SysURLDBURLCategoryURL.AppService] with its state.
+func (o SysURLDBURLCategoryURL) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysURLDBURLCategoryURL) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Type returns type. type. Default: exact-match.
+func (o SysURLDBURLCategoryURL) Type() (string, error) { return text(o.node, "type") }
 
 // SysVersion is an object of the kind sys/version.
 //

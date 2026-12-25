@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -293,6 +294,17 @@ public final class DnsResolver extends TypedObject implements Named<DnsResolver>
      */
     public Optional<ValueOrText<QnameMinimisation>> qnameMinimisation() {
         return readOpenWord("qname-minimisation", QnameMinimisation.values());
+    }
+
+    /**
+     * forward-zones.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DnsResolverForwardZone> forwardZones() {
+        return readParts("forward-zones", DnsResolverForwardZone.class);
     }
 
     /** The words of <code>qname-minimisation</code>. */

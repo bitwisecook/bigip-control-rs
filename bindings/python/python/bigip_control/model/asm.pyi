@@ -586,6 +586,22 @@ class EventsIncidents(Object):
     @property
     def virtual_server_name(self) -> str | None:
         """virtual-server-name."""
+    @property
+    def enforcement_state(self) -> EventsIncidentsEnforcementState | None:
+        """enforcement-state."""
+
+class EventsIncidentsEnforcementState(Object):
+    """asm/events/incidents/enforcement-state.
+
+    Kind ``asm/events/incidents/enforcement-state``. Access: read.
+    """
+
+    @property
+    def attack_type_references(self) -> tuple[str, ...] | None:
+        """attack-type-references."""
+    @property
+    def violation_references(self) -> tuple[str, ...] | None:
+        """violation-references."""
 
 class EventsRequests(Object):
     """asm/events/requests.
@@ -797,6 +813,138 @@ class EventsRequests(Object):
     @property
     def web_socket_message_type_enums(self) -> tuple[str, ...] | None:
         """web-socket-message-type-enums."""
+    @property
+    def enforcement_state(self) -> EventsRequestsEnforcementState | None:
+        """enforcement-state."""
+    @property
+    def raw_request(self) -> EventsRequestsRawRequest | None:
+        """raw-request."""
+    @property
+    def raw_response(self) -> EventsRequestsRawResponse | None:
+        """raw-response."""
+
+class EventsRequestsEnforcementState(Object):
+    """asm/events/requests/enforcement-state.
+
+    Kind ``asm/events/requests/enforcement-state``. Access: read.
+    """
+
+    @property
+    def attack_type_references(self) -> tuple[str, ...] | None:
+        """attack-type-references."""
+    @property
+    def has_likely_false_positive_violations(self) -> bool | None:
+        """has-likely-false-positive-violations."""
+    @property
+    def has_request_violations(self) -> bool | None:
+        """has-request-violations."""
+    @property
+    def has_response_violations(self) -> bool | None:
+        """has-response-violations."""
+    @property
+    def has_staging_violations(self) -> bool | None:
+        """has-staging-violations."""
+    @property
+    def has_violations(self) -> bool | None:
+        """has-violations."""
+    @property
+    def is_alarmed(self) -> bool | None:
+        """is-alarmed."""
+    @property
+    def is_blocked(self) -> bool | None:
+        """is-blocked."""
+    @property
+    def is_unblocked(self) -> bool | None:
+        """is-unblocked."""
+    @property
+    def rating(self) -> int | None:
+        """rating."""
+    @property
+    def severity(self) -> str | None:
+        """severity."""
+    @property
+    def severity_enums(self) -> tuple[str, ...] | None:
+        """severity-enums."""
+
+class EventsRequestsRawRequest(Object):
+    """asm/events/requests/raw-request.
+
+    Kind ``asm/events/requests/raw-request``. Access: read.
+    """
+
+    @property
+    def actual_size(self) -> int | None:
+        """actual-size."""
+    @property
+    def compression_method(self) -> str | None:
+        """compression-method."""
+    @property
+    def compression_method_enums(self) -> tuple[str, ...] | None:
+        """compression-method-enums."""
+    @property
+    def http_request(self) -> str | None:
+        """http-request."""
+    @property
+    def http_request_base64_encoded(self) -> bool | None:
+        """http-request-base64-encoded."""
+    @property
+    def http_request_unescaped(self) -> str | None:
+        """http-request-unescaped."""
+    @property
+    def http_request_unescaped_base64_encoded(self) -> bool | None:
+        """http-request-unescaped-base64-encoded."""
+    @property
+    def is_base64_encoded(self) -> bool | None:
+        """is-base64-encoded."""
+    @property
+    def is_truncated(self) -> bool | None:
+        """is-truncated."""
+    @property
+    def was_compressed(self) -> bool | None:
+        """was-compressed."""
+
+class EventsRequestsRawResponse(Object):
+    """asm/events/requests/raw-response.
+
+    Kind ``asm/events/requests/raw-response``. Access: read.
+    """
+
+    @property
+    def actual_size(self) -> int | None:
+        """actual-size."""
+    @property
+    def compression_method(self) -> str | None:
+        """compression-method."""
+    @property
+    def compression_method_enums(self) -> tuple[str, ...] | None:
+        """compression-method-enums."""
+    @property
+    def exclusion_reason(self) -> str | None:
+        """exclusion-reason."""
+    @property
+    def exclusion_reason_enums(self) -> tuple[str, ...] | None:
+        """exclusion-reason-enums."""
+    @property
+    def http_response(self) -> str | None:
+        """http-response."""
+    @property
+    def http_response_base64_encoded(self) -> bool | None:
+        """http-response-base64-encoded."""
+    @property
+    def http_response_unescaped(self) -> str | None:
+        """http-response-unescaped."""
+    @property
+    def http_response_unescaped_base64_encoded(self) -> bool | None:
+        """http-response-unescaped-base64-encoded."""
+    @property
+    def is_base64_encoded(self) -> bool | None:
+        """is-base64-encoded."""
+    @property
+    def is_truncated(self) -> bool | None:
+        """is-truncated."""
+    @property
+    def was_compressed(self) -> bool | None:
+        """was-compressed."""
 
 class FileContentDetectionFormats(Object):
     """asm/file-content-detection-formats.
@@ -976,6 +1124,57 @@ class OwaspPolicyScore(Object):
     @property
     def signature_staging_enabled(self) -> bool | None:
         """signature-staging-enabled. Default: ``false``."""
+    @property
+    def security_risks(self) -> Mapping[str, OwaspPolicyScoreSecurityRisk]:
+        """security-risks."""
+    @property
+    def signature_scores(self) -> OwaspPolicyScoreSignatureScores | None:
+        """signature-scores."""
+
+class OwaspPolicyScoreSecurityRisk(Object):
+    """asm/owasp/policy-score/security-risks.
+
+    Kind ``asm/owasp/policy-score/security-risks``. Access: read.
+    """
+
+    @property
+    def security_risk_score(self) -> int | None:
+        """security-risk-score."""
+
+class OwaspPolicyScoreSignatureScores(Object):
+    """asm/owasp/policy-score/signature-scores.
+
+    Kind ``asm/owasp/policy-score/signature-scores``. Access: read.
+    """
+
+    @property
+    def s_q_l_injection(self) -> OwaspPolicyScoreSignatureScoresSQLInjection | None:
+        """s-q-l--injection."""
+
+class OwaspPolicyScoreSignatureScoresSQLInjection(Object):
+    """asm/owasp/policy-score/signature-scores/s-q-l--injection.
+
+    Kind ``asm/owasp/policy-score/signature-scores/s-q-l--injection``. Access: read.
+    """
+
+    @property
+    def enforced(self) -> int | None:
+        """enforced."""
+    @property
+    def ignored(self) -> bool | None:
+        """ignored."""
+    @property
+    def name_value(self) -> str | None:
+        """name."""
+    @property
+    def score(self) -> int | None:
+        """score."""
+    @property
+    def staging(self) -> int | None:
+        """staging."""
+    @property
+    def total(self) -> int | None:
+        """total."""
 
 class OwaspPolicySetting(Object):
     """asm/owasp/policy-setting.
@@ -1260,6 +1459,50 @@ class PoliciesGraphqlProfile(Object):
     @property
     def signature_overrides(self) -> tuple[str, ...] | None:
         """signature-overrides."""
+    @property
+    def defense_attributes(self) -> PoliciesGraphqlProfileDefenseAttributes | None:
+        """defense-attributes."""
+    @property
+    def response_enforcement(self) -> PoliciesGraphqlProfileResponseEnforcement | None:
+        """response-enforcement."""
+
+class PoliciesGraphqlProfileDefenseAttributes(Object):
+    """asm/policies/graphql-profiles/defense-attributes.
+
+    Kind ``asm/policies/graphql-profiles/defense-attributes``. Access: read.
+    """
+
+    @property
+    def allow_introspection_queries(self) -> bool | None:
+        """allow-introspection-queries."""
+    @property
+    def maximum_batched_queries(self) -> int | str | None:
+        """maximum-batched-queries."""
+    @property
+    def maximum_query_cost(self) -> int | str | None:
+        """maximum-query-cost."""
+    @property
+    def maximum_structure_depth(self) -> int | str | None:
+        """maximum-structure-depth."""
+    @property
+    def maximum_total_length(self) -> int | str | None:
+        """maximum-total-length."""
+    @property
+    def maximum_value_length(self) -> int | str | None:
+        """maximum-value-length."""
+    @property
+    def tolerate_parsing_warnings(self) -> bool | None:
+        """tolerate-parsing-warnings."""
+
+class PoliciesGraphqlProfileResponseEnforcement(Object):
+    """asm/policies/graphql-profiles/response-enforcement.
+
+    Kind ``asm/policies/graphql-profiles/response-enforcement``. Access: read.
+    """
+
+    @property
+    def block_disallowed_patterns(self) -> bool | None:
+        """block-disallowed-patterns."""
 
 class PoliciesGwtProfile(Object):
     """asm/policies/gwt-profiles.
@@ -1291,6 +1534,25 @@ class PoliciesGwtProfile(Object):
     @property
     def signature_overrides(self) -> tuple[str, ...] | None:
         """signature-overrides."""
+    @property
+    def defense_attributes(self) -> PoliciesGwtProfileDefenseAttributes | None:
+        """defense-attributes."""
+
+class PoliciesGwtProfileDefenseAttributes(Object):
+    """asm/policies/gwt-profiles/defense-attributes.
+
+    Kind ``asm/policies/gwt-profiles/defense-attributes``. Access: read.
+    """
+
+    @property
+    def maximum_total_length_of_g_w_t_data(self) -> int | None:
+        """maximum-total-length-of-g-w-t-data."""
+    @property
+    def maximum_value_length(self) -> int | None:
+        """maximum-value-length."""
+    @property
+    def tolerate_g_w_t_parsing_warnings(self) -> bool | None:
+        """tolerate-g-w-t-parsing-warnings."""
 
 class PoliciesHistoryRevisionLinks(ObjectLinks):
     """The state of each link of a ``asm/policies/history-revisions``."""
@@ -1388,6 +1650,31 @@ class PoliciesJsonProfile(Object):
     @property
     def validation_files(self) -> tuple[str, ...] | None:
         """validation-files."""
+    @property
+    def defense_attributes(self) -> PoliciesJsonProfileDefenseAttributes | None:
+        """defense-attributes."""
+
+class PoliciesJsonProfileDefenseAttributes(Object):
+    """asm/policies/json-profiles/defense-attributes.
+
+    Kind ``asm/policies/json-profiles/defense-attributes``. Access: read.
+    """
+
+    @property
+    def maximum_array_length(self) -> int | str | None:
+        """maximum-array-length."""
+    @property
+    def maximum_structure_depth(self) -> int | str | None:
+        """maximum-structure-depth."""
+    @property
+    def maximum_total_length_of_j_s_o_n_data(self) -> int | str | None:
+        """maximum-total-length-of-j-s-o-n-data."""
+    @property
+    def maximum_value_length(self) -> int | str | None:
+        """maximum-value-length."""
+    @property
+    def tolerate_j_s_o_n_parsing_warnings(self) -> bool | None:
+        """tolerate-j-s-o-n-parsing-warnings."""
 
 class PoliciesJsonValidationFile(Object):
     """asm/policies/json-validation-files.
@@ -1444,6 +1731,25 @@ class PoliciesPlainTextProfile(Object):
     @property
     def signature_overrides(self) -> tuple[str, ...] | None:
         """signature-overrides."""
+    @property
+    def defense_attributes(self) -> PoliciesPlainTextProfileDefenseAttributes | None:
+        """defense-attributes."""
+
+class PoliciesPlainTextProfileDefenseAttributes(Object):
+    """asm/policies/plain-text-profiles/defense-attributes.
+
+    Kind ``asm/policies/plain-text-profiles/defense-attributes``. Access: read.
+    """
+
+    @property
+    def maximum_line_length(self) -> int | str | None:
+        """maximum-line-length."""
+    @property
+    def maximum_total_length(self) -> int | str | None:
+        """maximum-total-length."""
+    @property
+    def perform_percent_decoding(self) -> bool | None:
+        """perform-percent-decoding."""
 
 class PoliciesSensitiveParameter(Object):
     """asm/policies/sensitive-parameters.
@@ -2483,6 +2789,209 @@ class PolicyTemplates(Object):
     @property
     def title(self) -> str | None:
         """title."""
+    @property
+    def template_defaults(self) -> PolicyTemplatesTemplateDefaults | None:
+        """template-defaults."""
+
+class PolicyTemplatesTemplateDefaultsApplicationLanguage(Word):
+    """The words of ``PolicyTemplatesTemplateDefaults.application_language``."""
+
+    AUTO_DETECT = "auto-detect"
+    UTF_8 = "utf-8"
+
+class PolicyTemplatesTemplateDefaultsEnforcementMode(Word):
+    """The words of ``PolicyTemplatesTemplateDefaults.enforcement_mode``."""
+
+    BLOCKING = "blocking"
+    TRANSPARENT = "transparent"
+
+class PolicyTemplatesTemplateDefaultsLearningMode(Word):
+    """The words of ``PolicyTemplatesTemplateDefaults.learning_mode``."""
+
+    AUTOMATIC = "automatic"
+    DISABLED = "disabled"
+    MANUAL = "manual"
+
+class PolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures(Word):
+    """The words of ``PolicyTemplatesTemplateDefaults.minimum_accuracy_for_auto_added_signatures``."""
+
+    HIGH = "high"
+    MEDIUM = "medium"
+
+class PolicyTemplatesTemplateDefaults(Object):
+    """asm/policy-templates/template-defaults.
+
+    Kind ``asm/policy-templates/template-defaults``. Access: read.
+    """
+
+    @property
+    def application_language(
+        self,
+    ) -> PolicyTemplatesTemplateDefaultsApplicationLanguage | None:
+        """application-language."""
+    @property
+    def case_insensitive(self) -> bool | None:
+        """case-insensitive."""
+    @property
+    def enable_behavioral_enforcement(self) -> bool | None:
+        """enable-behavioral-enforcement."""
+    @property
+    def enable_passive_mode(self) -> bool | None:
+        """enable-passive-mode."""
+    @property
+    def enforcement_mode(self) -> PolicyTemplatesTemplateDefaultsEnforcementMode | None:
+        """enforcement-mode."""
+    @property
+    def enforcement_readiness_period(self) -> int | None:
+        """enforcement-readiness-period."""
+    @property
+    def fully_automatic(self) -> bool | None:
+        """fully-automatic."""
+    @property
+    def learning_mode(self) -> PolicyTemplatesTemplateDefaultsLearningMode | None:
+        """learning-mode."""
+    @property
+    def minimum_accuracy_for_auto_added_signatures(
+        self,
+    ) -> PolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures | None:
+        """minimum-accuracy-for-auto-added-signatures."""
+    @property
+    def protocol_independent(self) -> bool | None:
+        """protocol-independent."""
+    @property
+    def server_technologies(self) -> tuple[str, ...] | None:
+        """server-technologies."""
+    @property
+    def signature_staging(self) -> bool | None:
+        """signature-staging."""
+    @property
+    def type(self) -> str | None:
+        """type."""
+    @property
+    def learning_speed(self) -> PolicyTemplatesTemplateDefaultsLearningSpeed | None:
+        """learning-speed."""
+
+class PolicyTemplatesTemplateDefaultsLearningSpeed(Object):
+    """asm/policy-templates/template-defaults/learning-speed.
+
+    Kind ``asm/policy-templates/template-defaults/learning-speed``. Access: read.
+    """
+
+    @property
+    def traffic_tighten(
+        self,
+    ) -> PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten | None:
+        """traffic-tighten."""
+    @property
+    def trusted_traffic_loosen(
+        self,
+    ) -> PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen | None:
+        """trusted-traffic-loosen."""
+    @property
+    def trusted_traffic_site_change_tracking(
+        self,
+    ) -> (
+        PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking
+        | None
+    ):
+        """trusted-traffic-site-change-tracking."""
+    @property
+    def untrusted_traffic_loosen(
+        self,
+    ) -> PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen | None:
+        """untrusted-traffic-loosen."""
+    @property
+    def untrusted_traffic_site_change_tracking(
+        self,
+    ) -> (
+        PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking
+        | None
+    ):
+        """untrusted-traffic-site-change-tracking."""
+
+class PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten(Object):
+    """asm/policy-templates/template-defaults/learning-speed/traffic-tighten.
+
+    Kind ``asm/policy-templates/template-defaults/learning-speed/traffic-tighten``. Access: read.
+    """
+
+    @property
+    def max_modification_suggestion_score(self) -> int | None:
+        """max-modification-suggestion-score."""
+    @property
+    def min_days_between_samples(self) -> int | None:
+        """min-days-between-samples."""
+    @property
+    def total_requests(self) -> int | None:
+        """total-requests."""
+
+class PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen(Object):
+    """asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen.
+
+    Kind ``asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen``. Access: read.
+    """
+
+    @property
+    def different_sources(self) -> int | None:
+        """different-sources."""
+    @property
+    def max_days_between_samples(self) -> int | None:
+        """max-days-between-samples."""
+    @property
+    def min_hours_between_samples(self) -> int | None:
+        """min-hours-between-samples."""
+
+class PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking(
+    Object
+):
+    """asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking.
+
+    Kind ``asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking``. Access: read.
+    """
+
+    @property
+    def different_sources(self) -> int | None:
+        """different-sources."""
+    @property
+    def max_days_between_samples(self) -> int | None:
+        """max-days-between-samples."""
+    @property
+    def min_minutes_between_samples(self) -> int | None:
+        """min-minutes-between-samples."""
+
+class PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen(Object):
+    """asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen.
+
+    Kind ``asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen``. Access: read.
+    """
+
+    @property
+    def different_sources(self) -> int | None:
+        """different-sources."""
+    @property
+    def max_days_between_samples(self) -> int | None:
+        """max-days-between-samples."""
+    @property
+    def min_hours_between_samples(self) -> int | None:
+        """min-hours-between-samples."""
+
+class PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking(
+    Object
+):
+    """asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking.
+
+    Kind ``asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking``. Access: read.
+    """
+
+    @property
+    def different_sources(self) -> int | None:
+        """different-sources."""
+    @property
+    def max_days_between_samples(self) -> int | None:
+        """max-days-between-samples."""
+    @property
+    def min_minutes_between_samples(self) -> int | None:
+        """min-minutes-between-samples."""
 
 class PolicyAccessProfileLocationIn(Word):
     """The words of ``PolicyAccessProfile.location_in``."""
@@ -5849,6 +6358,24 @@ class ServerTechnologies(Object):
     @property
     def server_technology_name(self) -> str | None:
         """server-technology-name."""
+    @property
+    def server_technology_references(
+        self,
+    ) -> tuple[ServerTechnologiesServerTechnologyReference, ...]:
+        """server-technology-references."""
+
+class ServerTechnologiesServerTechnologyReference(Object):
+    """asm/server-technologies/server-technology-references.
+
+    Kind ``asm/server-technologies/server-technology-references``. Access: read.
+    """
+
+    @property
+    def link(self) -> str | None:
+        """link."""
+    @property
+    def server_technology_name(self) -> str | None:
+        """server-technology-name."""
 
 class SignatureSetsType(Word):
     """The words of ``SignatureSets.type``."""
@@ -5907,6 +6434,9 @@ class SignatureSets(Object):
     @property
     def signatures(self) -> str | None:
         """Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning."""
+    @property
+    def filter(self) -> SignatureSetsFilter | None:
+        """filter."""
     def _edit(self) -> SignatureSetsEdit: ...
 
 class SignatureSetsEdit(Edit):
@@ -5999,6 +6529,103 @@ class SignatureSetsEdit(Edit):
     def signatures(self, value: str) -> None: ...
     def clear_signatures(self) -> None: ...
 
+class SignatureSetsFilterAccuracyFilter(Word):
+    """The words of ``SignatureSetsFilter.accuracy_filter``."""
+
+    ALL = "all"
+    GE = "ge"
+
+class SignatureSetsFilterAccuracyValue(Word):
+    """The words of ``SignatureSetsFilter.accuracy_value``."""
+
+    ALL = "all"
+    HIGH = "high"
+    LOW = "low"
+    MEDIUM = "medium"
+
+class SignatureSetsFilterSignatureType(Word):
+    """The words of ``SignatureSetsFilter.signature_type``."""
+
+    ALL = "all"
+    REQUEST = "request"
+    RESPONSE = "response"
+
+class SignatureSetsFilterTagFilter(Word):
+    """The words of ``SignatureSetsFilter.tag_filter``."""
+
+    ALL = "all"
+    UNTAGGED = "untagged"
+
+class SignatureSetsFilter(Object):
+    """asm/signature-sets/filter.
+
+    Kind ``asm/signature-sets/filter``. Access: read.
+    """
+
+    @property
+    def accuracy_filter(self) -> SignatureSetsFilterAccuracyFilter | None:
+        """accuracy-filter."""
+    @property
+    def accuracy_filter_enums(self) -> tuple[str, ...] | None:
+        """accuracy-filter-enums."""
+    @property
+    def accuracy_value(self) -> SignatureSetsFilterAccuracyValue | None:
+        """accuracy-value."""
+    @property
+    def accuracy_value_enums(self) -> tuple[str, ...] | None:
+        """accuracy-value-enums."""
+    @property
+    def has_cve(self) -> str | None:
+        """has-cve."""
+    @property
+    def has_cve_enums(self) -> tuple[str, ...] | None:
+        """has-cve-enums."""
+    @property
+    def last_updated_filter(self) -> str | None:
+        """last-updated-filter."""
+    @property
+    def last_updated_filter_enums(self) -> tuple[str, ...] | None:
+        """last-updated-filter-enums."""
+    @property
+    def last_updated_value(self) -> str | None:
+        """last-updated-value."""
+    @property
+    def risk_filter(self) -> str | None:
+        """risk-filter."""
+    @property
+    def risk_filter_enums(self) -> tuple[str, ...] | None:
+        """risk-filter-enums."""
+    @property
+    def risk_value(self) -> str | None:
+        """risk-value."""
+    @property
+    def risk_value_enums(self) -> tuple[str, ...] | None:
+        """risk-value-enums."""
+    @property
+    def signature_type(self) -> SignatureSetsFilterSignatureType | None:
+        """signature-type."""
+    @property
+    def signature_type_enums(self) -> tuple[str, ...] | None:
+        """signature-type-enums."""
+    @property
+    def tag_filter(self) -> SignatureSetsFilterTagFilter | None:
+        """tag-filter."""
+    @property
+    def tag_filter_enums(self) -> tuple[str, ...] | None:
+        """tag-filter-enums."""
+    @property
+    def tag_policy_value(self) -> str | None:
+        """tag-policy-value."""
+    @property
+    def tag_value(self) -> str | None:
+        """tag-value."""
+    @property
+    def user_defined_filter(self) -> str | None:
+        """user-defined-filter."""
+    @property
+    def user_defined_filter_enums(self) -> tuple[str, ...] | None:
+        """user-defined-filter-enums."""
+
 class SignatureStatuses(Object):
     """asm/signature-statuses.
 
@@ -6090,6 +6717,21 @@ class SignatureSystemGroups(Object):
     @property
     def id(self) -> str | None:
         """id."""
+    @property
+    def signature_system_references(
+        self,
+    ) -> Mapping[str, SignatureSystemGroupsSignatureSystemReference]:
+        """signature-system-references."""
+
+class SignatureSystemGroupsSignatureSystemReference(Object):
+    """asm/signature-system-groups/signature-system-references.
+
+    Kind ``asm/signature-system-groups/signature-system-references``. Access: read.
+    """
+
+    @property
+    def link(self) -> str | None:
+        """link."""
 
 class SignatureSystems(Object):
     """asm/signature-systems.
@@ -6160,6 +6802,9 @@ class Signatures(Object):
     @property
     def tag(self) -> str | None:
         """Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it."""
+    @property
+    def references(self) -> tuple[SignaturesReference, ...]:
+        """references."""
     def _edit(self) -> SignaturesEdit: ...
 
 class SignaturesEdit(Edit):
@@ -6215,6 +6860,19 @@ class SignaturesEdit(Edit):
     @rule.setter
     def rule(self, value: str) -> None: ...
     def clear_rule(self) -> None: ...
+
+class SignaturesReference(Object):
+    """asm/signatures/references.
+
+    Kind ``asm/signatures/references``. Access: read.
+    """
+
+    @property
+    def type(self) -> str | None:
+        """type."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class SubViolationsEvasions(Object):
     """asm/sub-violations/evasions.
@@ -6335,6 +6993,19 @@ class TasksApiProtectionProfileConfig(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksApiProtectionProfileConfigResult | None:
+        """result."""
+
+class TasksApiProtectionProfileConfigResult(Object):
+    """asm/tasks/api-protection-profile-config/result.
+
+    Kind ``asm/tasks/api-protection-profile-config/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksApplyPolicyStatus(Word):
     """The words of ``TasksApplyPolicy.status``."""
@@ -6367,6 +7038,19 @@ class TasksApplyPolicy(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksApplyPolicyResult | None:
+        """result."""
+
+class TasksApplyPolicyResult(Object):
+    """asm/tasks/apply-policy/result.
+
+    Kind ``asm/tasks/apply-policy/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksApplyServerTechnologiesStatus(Word):
     """The words of ``TasksApplyServerTechnologies.status``."""
@@ -6411,6 +7095,19 @@ class TasksApplyServerTechnologies(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksApplyServerTechnologiesResult | None:
+        """result."""
+
+class TasksApplyServerTechnologiesResult(Object):
+    """asm/tasks/apply-server-technologies/result.
+
+    Kind ``asm/tasks/apply-server-technologies/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksAssociateIdlFilesToGraphqlProfileStatus(Word):
     """The words of ``TasksAssociateIdlFilesToGraphqlProfile.status``."""
@@ -6446,6 +7143,19 @@ class TasksAssociateIdlFilesToGraphqlProfile(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksAssociateIdlFilesToGraphqlProfileResult | None:
+        """result."""
+
+class TasksAssociateIdlFilesToGraphqlProfileResult(Object):
+    """asm/tasks/associate-idl-files-to-graphql-profile/result.
+
+    Kind ``asm/tasks/associate-idl-files-to-graphql-profile/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksAssociateJsonValidationFilesToJsonProfileStatus(Word):
     """The words of ``TasksAssociateJsonValidationFilesToJsonProfile.status``."""
@@ -6487,6 +7197,22 @@ class TasksAssociateJsonValidationFilesToJsonProfile(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksAssociateJsonValidationFilesToJsonProfileResult | None:
+        """result."""
+
+class TasksAssociateJsonValidationFilesToJsonProfileResult(Object):
+    """asm/tasks/associate-json-validation-files-to-json-profile/result.
+
+    Kind ``asm/tasks/associate-json-validation-files-to-json-profile/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def missing_files(self) -> tuple[str, ...] | None:
+        """missing-files."""
 
 class TasksAssociateXmlValidationFilesToXmlProfileStatus(Word):
     """The words of ``TasksAssociateXmlValidationFilesToXmlProfile.status``."""
@@ -6528,6 +7254,22 @@ class TasksAssociateXmlValidationFilesToXmlProfile(Object):
     @property
     def xml_validation_files(self) -> tuple[str, ...] | None:
         """xml-validation-files."""
+    @property
+    def result(self) -> TasksAssociateXmlValidationFilesToXmlProfileResult | None:
+        """result."""
+
+class TasksAssociateXmlValidationFilesToXmlProfileResult(Object):
+    """asm/tasks/associate-xml-validation-files-to-xml-profile/result.
+
+    Kind ``asm/tasks/associate-xml-validation-files-to-xml-profile/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def missing_files(self) -> tuple[str, ...] | None:
+        """missing-files."""
 
 class TasksBulkStatus(Word):
     """The words of ``TasksBulk.status``."""
@@ -6575,6 +7317,51 @@ class TasksBulk(Object):
     @property
     def transaction(self) -> bool | None:
         """transaction. Default: ``true``."""
+    @property
+    def commands(self) -> tuple[TasksBulkCommand, ...]:
+        """commands."""
+    @property
+    def result(self) -> TasksBulkResult | None:
+        """result."""
+
+class TasksBulkCommand(Object):
+    """asm/tasks/bulk/commands.
+
+    Kind ``asm/tasks/bulk/commands``. Access: read.
+    """
+
+    @property
+    def method(self) -> str | None:
+        """method."""
+    @property
+    def uri(self) -> str | None:
+        """uri."""
+    @property
+    def body(self) -> TasksBulkCommandBody | None:
+        """body."""
+
+class TasksBulkCommandBody(Object):
+    """asm/tasks/bulk/commands/body.
+
+    Kind ``asm/tasks/bulk/commands/body``. Access: read.
+    """
+
+    @property
+    def enforcement_mode(self) -> str | None:
+        """enforcement-mode."""
+
+class TasksBulkResult(Object):
+    """asm/tasks/bulk/result.
+
+    Kind ``asm/tasks/bulk/result``. Access: read.
+    """
+
+    @property
+    def file_size(self) -> int | None:
+        """file-size."""
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksCheckSignaturesStatus(Word):
     """The words of ``TasksCheckSignatures.status``."""
@@ -6610,6 +7397,22 @@ class TasksCheckSignatures(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksCheckSignaturesResult | None:
+        """result."""
+
+class TasksCheckSignaturesResult(Object):
+    """asm/tasks/check-signatures/result.
+
+    Kind ``asm/tasks/check-signatures/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def updates_available(self) -> bool | None:
+        """updates-available."""
 
 class TasksCheckThreatCampaignsStatus(Word):
     """The words of ``TasksCheckThreatCampaigns.status``."""
@@ -6645,6 +7448,22 @@ class TasksCheckThreatCampaigns(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksCheckThreatCampaignsResult | None:
+        """result."""
+
+class TasksCheckThreatCampaignsResult(Object):
+    """asm/tasks/check-threat-campaigns/result.
+
+    Kind ``asm/tasks/check-threat-campaigns/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def updates_available(self) -> bool | None:
+        """updates-available."""
 
 class TasksExportDataProtectionStatus(Word):
     """The words of ``TasksExportDataProtection.status``."""
@@ -6686,6 +7505,25 @@ class TasksExportDataProtection(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksExportDataProtectionResult | None:
+        """result."""
+
+class TasksExportDataProtectionResult(Object):
+    """asm/tasks/export-data-protection/result.
+
+    Kind ``asm/tasks/export-data-protection/result``. Access: read.
+    """
+
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def file_size(self) -> int | None:
+        """file-size."""
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksExportPolicyStatus(Word):
     """The words of ``TasksExportPolicy.status``."""
@@ -6745,6 +7583,9 @@ class TasksExportPolicy(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksExportPolicyResult | None:
+        """result."""
 
 class TasksExportPolicyTemplateStatus(Word):
     """The words of ``TasksExportPolicyTemplate.status``."""
@@ -6789,6 +7630,41 @@ class TasksExportPolicyTemplate(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksExportPolicyTemplateResult | None:
+        """result."""
+
+class TasksExportPolicyTemplateResult(Object):
+    """asm/tasks/export-policy-template/result.
+
+    Kind ``asm/tasks/export-policy-template/result``. Access: read.
+    """
+
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def file_size(self) -> int | None:
+        """file-size."""
+    @property
+    def message(self) -> str | None:
+        """message."""
+
+class TasksExportPolicyResult(Object):
+    """asm/tasks/export-policy/result.
+
+    Kind ``asm/tasks/export-policy/result``. Access: read.
+    """
+
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def file_size(self) -> int | None:
+        """file-size."""
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksExportRequestsStatus(Word):
     """The words of ``TasksExportRequests.status``."""
@@ -6839,6 +7715,22 @@ class TasksExportRequests(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksExportRequestsResult | None:
+        """result."""
+
+class TasksExportRequestsResult(Object):
+    """asm/tasks/export-requests/result.
+
+    Kind ``asm/tasks/export-requests/result``. Access: read.
+    """
+
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def file_size(self) -> int | None:
+        """file-size."""
 
 class TasksExportSignaturesStatus(Word):
     """The words of ``TasksExportSignatures.status``."""
@@ -6895,6 +7787,25 @@ class TasksExportSignatures(Object):
     @property
     def tag(self) -> str | None:
         """tag."""
+    @property
+    def result(self) -> TasksExportSignaturesResult | None:
+        """result."""
+
+class TasksExportSignaturesResult(Object):
+    """asm/tasks/export-signatures/result.
+
+    Kind ``asm/tasks/export-signatures/result``. Access: read.
+    """
+
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def file_size(self) -> int | None:
+        """file-size."""
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksExportSuggestionsStatus(Word):
     """The words of ``TasksExportSuggestions.status``."""
@@ -6936,6 +7847,22 @@ class TasksExportSuggestions(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksExportSuggestionsResult | None:
+        """result."""
+
+class TasksExportSuggestionsResult(Object):
+    """asm/tasks/export-suggestions/result.
+
+    Kind ``asm/tasks/export-suggestions/result``. Access: read.
+    """
+
+    @property
+    def file_size(self) -> int | None:
+        """file-size."""
+    @property
+    def suggestions(self) -> str | None:
+        """suggestions."""
 
 class TasksExportToFileStatus(Word):
     """The words of ``TasksExportToFile.status``."""
@@ -6992,6 +7919,22 @@ class TasksExportToFile(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksExportToFileResult | None:
+        """result."""
+
+class TasksExportToFileResult(Object):
+    """asm/tasks/export-to-file/result.
+
+    Kind ``asm/tasks/export-to-file/result``. Access: read.
+    """
+
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def file_size(self) -> int | None:
+        """file-size."""
 
 class TasksGetVulnerabilityAssessmentSubscriptionsStatus(Word):
     """The words of ``TasksGetVulnerabilityAssessmentSubscriptions.status``."""
@@ -7027,6 +7970,22 @@ class TasksGetVulnerabilityAssessmentSubscriptions(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksGetVulnerabilityAssessmentSubscriptionsResult | None:
+        """result."""
+
+class TasksGetVulnerabilityAssessmentSubscriptionsResult(Object):
+    """asm/tasks/get-vulnerability-assessment-subscriptions/result.
+
+    Kind ``asm/tasks/get-vulnerability-assessment-subscriptions/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def subscriptions(self) -> tuple[str, ...] | None:
+        """subscriptions."""
 
 class TasksImportCertificateStatus(Word):
     """The words of ``TasksImportCertificate.status``."""
@@ -7080,6 +8039,19 @@ class TasksImportCertificate(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksImportCertificateResult | None:
+        """result."""
+
+class TasksImportCertificateResult(Object):
+    """asm/tasks/import-certificate/result.
+
+    Kind ``asm/tasks/import-certificate/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksImportDataProtectionStatus(Word):
     """The words of ``TasksImportDataProtection.status``."""
@@ -7133,6 +8105,19 @@ class TasksImportDataProtection(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksImportDataProtectionResult | None:
+        """result."""
+
+class TasksImportDataProtectionResult(Object):
+    """asm/tasks/import-data-protection/result.
+
+    Kind ``asm/tasks/import-data-protection/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksImportOpenApiStatus(Word):
     """The words of ``TasksImportOpenApi.status``."""
@@ -7204,6 +8189,19 @@ class TasksImportOpenApi(Object):
     @property
     def username(self) -> str | None:
         """username."""
+    @property
+    def result(self) -> TasksImportOpenApiResult | None:
+        """result."""
+
+class TasksImportOpenApiResult(Object):
+    """asm/tasks/import-open-api/result.
+
+    Kind ``asm/tasks/import-open-api/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksImportPolicyStatus(Word):
     """The words of ``TasksImportPolicy.status``."""
@@ -7266,6 +8264,9 @@ class TasksImportPolicy(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksImportPolicyResult | None:
+        """result."""
 
 class TasksImportPolicyTemplateStatus(Word):
     """The words of ``TasksImportPolicyTemplate.status``."""
@@ -7316,6 +8317,35 @@ class TasksImportPolicyTemplate(Object):
     @property
     def title(self) -> str | None:
         """title."""
+    @property
+    def result(self) -> TasksImportPolicyTemplateResult | None:
+        """result."""
+
+class TasksImportPolicyTemplateResult(Object):
+    """asm/tasks/import-policy-template/result.
+
+    Kind ``asm/tasks/import-policy-template/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
+
+class TasksImportPolicyResult(Object):
+    """asm/tasks/import-policy/result.
+
+    Kind ``asm/tasks/import-policy/result``. Access: read.
+    """
+
+    @property
+    def allow_parent_policy(self) -> bool | None:
+        """allow-parent-policy."""
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def policy_attributes(self) -> str | None:
+        """policy-attributes."""
 
 class TasksImportVulnerabilitiesStatus(Word):
     """The words of ``TasksImportVulnerabilities.status``."""
@@ -7375,6 +8405,25 @@ class TasksImportVulnerabilities(Object):
     @property
     def subscription_id(self) -> str | None:
         """subscription-id."""
+    @property
+    def result(self) -> TasksImportVulnerabilitiesResult | None:
+        """result."""
+
+class TasksImportVulnerabilitiesResult(Object):
+    """asm/tasks/import-vulnerabilities/result.
+
+    Kind ``asm/tasks/import-vulnerabilities/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def total_vulnerability_count(self) -> int | None:
+        """total-vulnerability-count."""
+    @property
+    def vulnerable_hosts(self) -> tuple[str, ...] | None:
+        """vulnerable-hosts."""
 
 class TasksInitiateVulnerabilityAssessmentStatus(Word):
     """The words of ``TasksInitiateVulnerabilityAssessment.status``."""
@@ -7413,6 +8462,22 @@ class TasksInitiateVulnerabilityAssessment(Object):
     @property
     def subscription_id(self) -> str | None:
         """subscription-id."""
+    @property
+    def result(self) -> TasksInitiateVulnerabilityAssessmentResult | None:
+        """result."""
+
+class TasksInitiateVulnerabilityAssessmentResult(Object):
+    """asm/tasks/initiate-vulnerability-assessment/result.
+
+    Kind ``asm/tasks/initiate-vulnerability-assessment/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def scan_id(self) -> str | None:
+        """scan-id."""
 
 class TasksPolicyDiffStatus(Word):
     """The words of ``TasksPolicyDiff.status``."""
@@ -7448,6 +8513,19 @@ class TasksPolicyDiff(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksPolicyDiffResult | None:
+        """result."""
+
+class TasksPolicyDiffResult(Object):
+    """asm/tasks/policy-diff/result.
+
+    Kind ``asm/tasks/policy-diff/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksPolicyMergeStatus(Word):
     """The words of ``TasksPolicyMerge.status``."""
@@ -7498,6 +8576,19 @@ class TasksPolicyMerge(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksPolicyMergeResult | None:
+        """result."""
+
+class TasksPolicyMergeResult(Object):
+    """asm/tasks/policy-merge/result.
+
+    Kind ``asm/tasks/policy-merge/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksResolveVulnerabilitiesStatus(Word):
     """The words of ``TasksResolveVulnerabilities.status``."""
@@ -7542,6 +8633,19 @@ class TasksResolveVulnerabilities(Object):
     @property
     def vulnerability_references(self) -> tuple[str, ...] | None:
         """vulnerability-references."""
+    @property
+    def result(self) -> TasksResolveVulnerabilitiesResult | None:
+        """result."""
+
+class TasksResolveVulnerabilitiesResult(Object):
+    """asm/tasks/resolve-vulnerabilities/result.
+
+    Kind ``asm/tasks/resolve-vulnerabilities/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksTerminateVulnerabilityAssessmentStatus(Word):
     """The words of ``TasksTerminateVulnerabilityAssessment.status``."""
@@ -7577,6 +8681,19 @@ class TasksTerminateVulnerabilityAssessment(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksTerminateVulnerabilityAssessmentResult | None:
+        """result."""
+
+class TasksTerminateVulnerabilityAssessmentResult(Object):
+    """asm/tasks/terminate-vulnerability-assessment/result.
+
+    Kind ``asm/tasks/terminate-vulnerability-assessment/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksUpdateEnforcerStatus(Word):
     """The words of ``TasksUpdateEnforcer.status``."""
@@ -7612,6 +8729,19 @@ class TasksUpdateEnforcer(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksUpdateEnforcerResult | None:
+        """result."""
+
+class TasksUpdateEnforcerResult(Object):
+    """asm/tasks/update-enforcer/result.
+
+    Kind ``asm/tasks/update-enforcer/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksUpdateSignaturesStatus(Word):
     """The words of ``TasksUpdateSignatures.status``."""
@@ -7662,6 +8792,19 @@ class TasksUpdateSignatures(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksUpdateSignaturesResult | None:
+        """result."""
+
+class TasksUpdateSignaturesResult(Object):
+    """asm/tasks/update-signatures/result.
+
+    Kind ``asm/tasks/update-signatures/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class TasksUpdateThreatCampaignsStatus(Word):
     """The words of ``TasksUpdateThreatCampaigns.status``."""
@@ -7709,6 +8852,19 @@ class TasksUpdateThreatCampaigns(Object):
     @property
     def status_enums(self) -> tuple[str, ...] | None:
         """status-enums."""
+    @property
+    def result(self) -> TasksUpdateThreatCampaignsResult | None:
+        """result."""
+
+class TasksUpdateThreatCampaignsResult(Object):
+    """asm/tasks/update-threat-campaigns/result.
+
+    Kind ``asm/tasks/update-threat-campaigns/result``. Access: read.
+    """
+
+    @property
+    def message(self) -> str | None:
+        """message."""
 
 class ThreatCampaignStatuses(Object):
     """asm/threat-campaign-statuses.
@@ -7951,7 +9107,11 @@ __all__ = [
     "EventsBotIncidents",
     "EventsBruteForceAttacks",
     "EventsIncidents",
+    "EventsIncidentsEnforcementState",
     "EventsRequests",
+    "EventsRequestsEnforcementState",
+    "EventsRequestsRawRequest",
+    "EventsRequestsRawResponse",
     "FileContentDetectionFormats",
     "FileTransferDownloads",
     "FileTransferUploads",
@@ -7963,6 +9123,9 @@ __all__ = [
     "MonitorsBruteForceLoginPages",
     "MonitorsPolicyBuilderCentralConfigurationAddresses",
     "OwaspPolicyScore",
+    "OwaspPolicyScoreSecurityRisk",
+    "OwaspPolicyScoreSignatureScores",
+    "OwaspPolicyScoreSignatureScoresSQLInjection",
     "OwaspPolicySetting",
     "PoliciesActionItem",
     "PoliciesAuditLog",
@@ -7976,14 +9139,19 @@ __all__ = [
     "PoliciesDisabledActionItem",
     "PoliciesExtraction",
     "PoliciesGraphqlProfile",
+    "PoliciesGraphqlProfileDefenseAttributes",
+    "PoliciesGraphqlProfileResponseEnforcement",
     "PoliciesGwtProfile",
+    "PoliciesGwtProfileDefenseAttributes",
     "PoliciesHistoryRevision",
     "PoliciesHistoryRevisionLinks",
     "PoliciesIdlFile",
     "PoliciesJsonProfile",
+    "PoliciesJsonProfileDefenseAttributes",
     "PoliciesJsonValidationFile",
     "PoliciesOpenApiFile",
     "PoliciesPlainTextProfile",
+    "PoliciesPlainTextProfileDefenseAttributes",
     "PoliciesSensitiveParameter",
     "PoliciesSessionTrackingStatus",
     "PoliciesSignature",
@@ -8083,6 +9251,17 @@ __all__ = [
     "PolicySsrfHostAction",
     "PolicySsrfHostEdit",
     "PolicyTemplates",
+    "PolicyTemplatesTemplateDefaults",
+    "PolicyTemplatesTemplateDefaultsApplicationLanguage",
+    "PolicyTemplatesTemplateDefaultsEnforcementMode",
+    "PolicyTemplatesTemplateDefaultsLearningMode",
+    "PolicyTemplatesTemplateDefaultsLearningSpeed",
+    "PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten",
+    "PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen",
+    "PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking",
+    "PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen",
+    "PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking",
+    "PolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures",
     "PolicyTemplatesTemplateType",
     "PolicyUrl",
     "PolicyUrlCorsAllowOriginsMode",
@@ -8113,15 +9292,23 @@ __all__ = [
     "Sections",
     "SectionsSectionType",
     "ServerTechnologies",
+    "ServerTechnologiesServerTechnologyReference",
     "SignatureSets",
     "SignatureSetsEdit",
+    "SignatureSetsFilter",
+    "SignatureSetsFilterAccuracyFilter",
+    "SignatureSetsFilterAccuracyValue",
+    "SignatureSetsFilterSignatureType",
+    "SignatureSetsFilterTagFilter",
     "SignatureSetsType",
     "SignatureStatuses",
     "SignatureSystemGroups",
+    "SignatureSystemGroupsSignatureSystemReference",
     "SignatureSystems",
     "Signatures",
     "SignaturesAccuracy",
     "SignaturesEdit",
+    "SignaturesReference",
     "SignaturesRisk",
     "SignaturesSignatureType",
     "SubViolationsEvasions",
@@ -8129,66 +9316,99 @@ __all__ = [
     "SubViolationsWebServicesSecurities",
     "Tags",
     "TasksApiProtectionProfileConfig",
+    "TasksApiProtectionProfileConfigResult",
     "TasksApiProtectionProfileConfigStatus",
     "TasksApplyPolicy",
+    "TasksApplyPolicyResult",
     "TasksApplyPolicyStatus",
     "TasksApplyServerTechnologies",
+    "TasksApplyServerTechnologiesResult",
     "TasksApplyServerTechnologiesStatus",
     "TasksAssociateIdlFilesToGraphqlProfile",
+    "TasksAssociateIdlFilesToGraphqlProfileResult",
     "TasksAssociateIdlFilesToGraphqlProfileStatus",
     "TasksAssociateJsonValidationFilesToJsonProfile",
+    "TasksAssociateJsonValidationFilesToJsonProfileResult",
     "TasksAssociateJsonValidationFilesToJsonProfileStatus",
     "TasksAssociateXmlValidationFilesToXmlProfile",
+    "TasksAssociateXmlValidationFilesToXmlProfileResult",
     "TasksAssociateXmlValidationFilesToXmlProfileStatus",
     "TasksBulk",
+    "TasksBulkCommand",
+    "TasksBulkCommandBody",
+    "TasksBulkResult",
     "TasksBulkStatus",
     "TasksCheckSignatures",
+    "TasksCheckSignaturesResult",
     "TasksCheckSignaturesStatus",
     "TasksCheckThreatCampaigns",
+    "TasksCheckThreatCampaignsResult",
     "TasksCheckThreatCampaignsStatus",
     "TasksExportDataProtection",
+    "TasksExportDataProtectionResult",
     "TasksExportDataProtectionStatus",
     "TasksExportPolicy",
+    "TasksExportPolicyResult",
     "TasksExportPolicyStatus",
     "TasksExportPolicyTemplate",
+    "TasksExportPolicyTemplateResult",
     "TasksExportPolicyTemplateStatus",
     "TasksExportRequests",
+    "TasksExportRequestsResult",
     "TasksExportRequestsStatus",
     "TasksExportSignatures",
+    "TasksExportSignaturesResult",
     "TasksExportSignaturesStatus",
     "TasksExportSuggestions",
+    "TasksExportSuggestionsResult",
     "TasksExportSuggestionsStatus",
     "TasksExportToFile",
+    "TasksExportToFileResult",
     "TasksExportToFileStatus",
     "TasksGetVulnerabilityAssessmentSubscriptions",
+    "TasksGetVulnerabilityAssessmentSubscriptionsResult",
     "TasksGetVulnerabilityAssessmentSubscriptionsStatus",
     "TasksImportCertificate",
+    "TasksImportCertificateResult",
     "TasksImportCertificateStatus",
     "TasksImportDataProtection",
+    "TasksImportDataProtectionResult",
     "TasksImportDataProtectionStatus",
     "TasksImportOpenApi",
+    "TasksImportOpenApiResult",
     "TasksImportOpenApiStatus",
     "TasksImportPolicy",
+    "TasksImportPolicyResult",
     "TasksImportPolicyStatus",
     "TasksImportPolicyTemplate",
+    "TasksImportPolicyTemplateResult",
     "TasksImportPolicyTemplateStatus",
     "TasksImportVulnerabilities",
+    "TasksImportVulnerabilitiesResult",
     "TasksImportVulnerabilitiesStatus",
     "TasksInitiateVulnerabilityAssessment",
+    "TasksInitiateVulnerabilityAssessmentResult",
     "TasksInitiateVulnerabilityAssessmentStatus",
     "TasksPolicyDiff",
+    "TasksPolicyDiffResult",
     "TasksPolicyDiffStatus",
     "TasksPolicyMerge",
+    "TasksPolicyMergeResult",
     "TasksPolicyMergeStatus",
     "TasksResolveVulnerabilities",
+    "TasksResolveVulnerabilitiesResult",
     "TasksResolveVulnerabilitiesStatus",
     "TasksTerminateVulnerabilityAssessment",
+    "TasksTerminateVulnerabilityAssessmentResult",
     "TasksTerminateVulnerabilityAssessmentStatus",
     "TasksUpdateEnforcer",
+    "TasksUpdateEnforcerResult",
     "TasksUpdateEnforcerStatus",
     "TasksUpdateSignatures",
+    "TasksUpdateSignaturesResult",
     "TasksUpdateSignaturesStatus",
     "TasksUpdateThreatCampaigns",
+    "TasksUpdateThreatCampaignsResult",
     "TasksUpdateThreatCampaignsStatus",
     "ThreatCampaignStatuses",
     "ThreatCampaigns",

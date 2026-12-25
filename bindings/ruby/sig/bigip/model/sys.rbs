@@ -324,6 +324,32 @@ module BigIP
 
         # role-acl.
         def role_acl: () -> Array[String]?
+
+        # definition.
+        def definition: () -> ::BigIP::Model::Sys::ApplicationTemplateActionDefinition?
+      end
+
+      # sys/application/template/actions/definition.
+      #
+      # Kind <tt>sys/application/template/actions/definition</tt>. Access: read.
+      class ApplicationTemplateActionDefinition < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # html-help.
+        def html_help: () -> String?
+
+        # implementation.
+        def implementation: () -> Array[String]?
+
+        # presentation.
+        def presentation: () -> Array[String]?
+
+        # role-acl.
+        def role_acl: () -> Array[String]?
+
+        # run-as.
+        def run_as: () -> String?
       end
 
       # sys/autoscale-group.
@@ -395,6 +421,31 @@ module BigIP
 
         # alt-address.
         def alt_address: () -> ::BigIP::Network?
+
+        # members.
+        def members: () -> Hash[String, ::BigIP::Model::Sys::ClusterMember]
+      end
+
+      # sys/cluster/members.
+      #
+      # Kind <tt>sys/cluster/members</tt>. Access: read.
+      class ClusterMember < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # address.
+        def address: () -> ::BigIP::Address?
+
+        # enabled. Default: <tt>true</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # priming. Default: <tt>disabled</tt>.
+        def priming: () -> bool?
+        def priming?: () -> bool
+
+        # alt-address.
+        def alt_address: () -> ::BigIP::Address?
       end
 
       # sys/config.
@@ -743,6 +794,9 @@ module BigIP
 
         # fingerprint.
         def fingerprint: () -> String?
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Sys::CryptoCertApiRawValues?
       end
 
       # The state of each link of a <tt>sys/crypto/cert</tt>.
@@ -924,6 +978,29 @@ module BigIP
         def signer_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def signer_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
         def trusted_responders: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+      end
+
+      # sys/crypto/cert/api-raw-values.
+      #
+      # Kind <tt>sys/crypto/cert/api-raw-values</tt>. Access: read.
+      class CryptoCertApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # certificate-key-curve-name.
+        def certificate_key_curve_name: () -> String?
+
+        # certificate-key-size.
+        def certificate_key_size: () -> String?
+
+        # expiration.
+        def expiration: () -> String?
+
+        # issuer.
+        def issuer: () -> String?
+
+        # public-key-type.
+        def public_key_type: () -> String?
       end
 
       # sys/crypto/cert/cert-validators.
@@ -1135,10 +1212,24 @@ module BigIP
 
       # sys/crypto/fips/key.
       #
-      # Kind <tt>sys/crypto/fips/key</tt>. Access: refer.
+      # Kind <tt>sys/crypto/fips/key</tt>. Access: read.
       class CryptoFipsKey < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Sys::CryptoFipsKeyApiRawValues?
+      end
+
+      # sys/crypto/fips/key/api-raw-values.
+      #
+      # Kind <tt>sys/crypto/fips/key/api-raw-values</tt>. Access: read.
+      class CryptoFipsKeyApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # api-anonymous.
+        def api_anonymous: () -> String?
       end
 
       # sys/crypto/fips/nethsm-partition.
@@ -1239,10 +1330,24 @@ module BigIP
 
       # sys/crypto/key/acme-provider.
       #
-      # Kind <tt>sys/crypto/key/acme-provider</tt>. Access: refer.
+      # Kind <tt>sys/crypto/key/acme-provider</tt>. Access: read.
       class CryptoKeyAcmeProvider < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Sys::CryptoKeyAcmeProviderApiRawValues?
+      end
+
+      # sys/crypto/key/acme-provider/api-raw-values.
+      #
+      # Kind <tt>sys/crypto/key/acme-provider/api-raw-values</tt>. Access: read.
+      class CryptoKeyAcmeProviderApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # api-anonymous.
+        def api_anonymous: () -> String?
       end
 
       # sys/crypto/key/cert-order-manager.
@@ -1743,6 +1848,20 @@ module BigIP
 
         # new-size.
         def new_size: () -> Integer?
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Sys::DiskDirectoryApiRawValues?
+      end
+
+      # sys/disk/directory/api-raw-values.
+      #
+      # Kind <tt>sys/disk/directory/api-raw-values</tt>. Access: read.
+      class DiskDirectoryApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # api-anonymous.
+        def api_anonymous: () -> String?
       end
 
       # sys/disk/logical-disk.
@@ -1873,12 +1992,37 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # property-template.
+        def property_template: () -> Hash[String, ::BigIP::Model::Sys::EcmCloudProviderPropertyTemplate]
       end
 
       # The state of each link of a <tt>sys/ecm/cloud-provider</tt>.
       class EcmCloudProviderLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # sys/ecm/cloud-provider/property-template.
+      #
+      # Kind <tt>sys/ecm/cloud-provider/property-template</tt>. Access: read.
+      class EcmCloudProviderPropertyTemplate < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> EcmCloudProviderPropertyTemplateLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # valid-values.
+        def valid_values: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>sys/ecm/cloud-provider/property-template</tt>.
+      class EcmCloudProviderPropertyTemplateLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # sys/ecm/config.
@@ -2010,11 +2154,25 @@ module BigIP
 
         # traffic-group.
         def traffic_group: () -> String?
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Sys::FailoverApiRawValues?
       end
 
       # The state of each link of a <tt>sys/failover</tt>.
       class FailoverLinks < ::BigIP::Model::ObjectLinks
         def device: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceObject]
+      end
+
+      # sys/failover/api-raw-values.
+      #
+      # Kind <tt>sys/failover/api-raw-values</tt>. Access: read.
+      class FailoverApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # api-anonymous.
+        def api_anonymous: () -> String?
       end
 
       # sys/feature-module.
@@ -3574,6 +3732,23 @@ module BigIP
         # ssh-session-limit. Default: <tt>disabled</tt>.
         def ssh_session_limit: () -> bool?
         def ssh_session_limit?: () -> bool
+
+        # remote-host.
+        def remote_host: () -> Hash[String, ::BigIP::Model::Sys::GlobalSettingsRemoteHost]
+      end
+
+      # sys/global-settings/remote-host.
+      #
+      # Kind <tt>sys/global-settings/remote-host</tt>. Access: read.
+      class GlobalSettingsRemoteHost < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # addr.
+        def addr: () -> ::BigIP::Address?
+
+        # hostname.
+        def hostname: () -> String?
       end
 
       # sys/ha-group.
@@ -3602,10 +3777,130 @@ module BigIP
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
         def enabled?: () -> bool
+
+        # clusters.
+        def clusters: () -> Hash[String, ::BigIP::Model::Sys::HaGroupCluster]
+
+        # pools.
+        def pools: () -> Hash[String, ::BigIP::Model::Sys::HaGroupPool]
+
+        # trunks.
+        def trunks: () -> Hash[String, ::BigIP::Model::Sys::HaGroupTrunk]
       end
 
       # The state of each link of a <tt>sys/ha-group</tt>.
       class HaGroupLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # sys/ha-group/clusters.
+      #
+      # Kind <tt>sys/ha-group/clusters</tt>. Access: read.
+      class HaGroupCluster < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> HaGroupClusterLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # attribute. Default: <tt>percent-up-members</tt>.
+        def attribute: () -> String?
+
+        # minimum-threshold.
+        def minimum_threshold: () -> Integer?
+
+        # percent-up.
+        def percent_up: () -> Integer?
+
+        # sufficient-threshold.
+        def sufficient_threshold: () -> String?
+
+        # threshold.
+        def threshold: () -> Integer?
+
+        # weight.
+        def weight: () -> Integer?
+      end
+
+      # The state of each link of a <tt>sys/ha-group/clusters</tt>.
+      class HaGroupClusterLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # sys/ha-group/pools.
+      #
+      # Kind <tt>sys/ha-group/pools</tt>. Access: read.
+      class HaGroupPool < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> HaGroupPoolLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # attribute. Default: <tt>percent-up-members</tt>.
+        def attribute: () -> String?
+
+        # minimum-threshold.
+        def minimum_threshold: () -> Integer?
+
+        # percent-up.
+        def percent_up: () -> Integer?
+
+        # sufficient-threshold.
+        def sufficient_threshold: () -> String?
+
+        # threshold.
+        def threshold: () -> Integer?
+
+        # weight.
+        def weight: () -> Integer?
+      end
+
+      # The state of each link of a <tt>sys/ha-group/pools</tt>.
+      class HaGroupPoolLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # sys/ha-group/trunks.
+      #
+      # Kind <tt>sys/ha-group/trunks</tt>. Access: read.
+      class HaGroupTrunk < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> HaGroupTrunkLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # attribute. Default: <tt>percent-up-members</tt>.
+        def attribute: () -> String?
+
+        # minimum-threshold.
+        def minimum_threshold: () -> Integer?
+
+        # percent-up.
+        def percent_up: () -> Integer?
+
+        # sufficient-threshold.
+        def sufficient_threshold: () -> String?
+
+        # threshold.
+        def threshold: () -> Integer?
+
+        # weight.
+        def weight: () -> Integer?
+      end
+
+      # The state of each link of a <tt>sys/ha-group/trunks</tt>.
+      class HaGroupTrunkLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -3883,6 +4178,23 @@ module BigIP
 
         # event-name.
         def event_name: () -> String?
+
+        # filters.
+        def filters: () -> Hash[String, ::BigIP::Model::Sys::IcallHandlerPerpetualSubscriptionFilter]
+      end
+
+      # sys/icall/handler/perpetual/subscriptions/filters.
+      #
+      # Kind <tt>sys/icall/handler/perpetual/subscriptions/filters</tt>. Access: read.
+      class IcallHandlerPerpetualSubscriptionFilter < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # match-algorithm.
+        def match_algorithm: () -> (:accept_all | :exact | :subnet | :glob | :regex | String)?
+
+        # value.
+        def value: () -> String?
       end
 
       # sys/icall/handler/triggered.
@@ -3926,6 +4238,23 @@ module BigIP
 
         # event-name.
         def event_name: () -> String?
+
+        # filters.
+        def filters: () -> Hash[String, ::BigIP::Model::Sys::IcallHandlerTriggeredSubscriptionFilter]
+      end
+
+      # sys/icall/handler/triggered/subscriptions/filters.
+      #
+      # Kind <tt>sys/icall/handler/triggered/subscriptions/filters</tt>. Access: read.
+      class IcallHandlerTriggeredSubscriptionFilter < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # match-algorithm.
+        def match_algorithm: () -> (:accept_all | :exact | :subnet | :glob | :regex | String)?
+
+        # value.
+        def value: () -> String?
       end
 
       # sys/icall/istats-trigger.
@@ -4008,10 +4337,32 @@ module BigIP
 
         # description.
         def description: () -> String?
+
+        # events.
+        def events: () -> Hash[String, ::BigIP::Model::Sys::IcallScriptEvent]
       end
 
       # The state of each link of a <tt>sys/icall/script</tt>.
       class IcallScriptLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # sys/icall/script/events.
+      #
+      # Kind <tt>sys/icall/script/events</tt>. Access: read.
+      class IcallScriptEvent < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> IcallScriptEventLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>sys/icall/script/events</tt>.
+      class IcallScriptEventLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -4473,11 +4824,22 @@ module BigIP
 
         # description.
         def description: () -> String?
+
+        # destinations.
+        def destinations: () -> Hash[String, ::BigIP::Model::Sys::LogConfigPublisherDestination]
       end
 
       # The state of each link of a <tt>sys/log-config/publisher</tt>.
       class LogConfigPublisherLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # sys/log-config/publisher/destinations.
+      #
+      # Kind <tt>sys/log-config/publisher/destinations</tt>. Access: read.
+      class LogConfigPublisherDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
       end
 
       # sys/log-rotate.
@@ -4673,6 +5035,20 @@ module BigIP
 
         # send-options.
         def send_options: () -> Array[:add | :delete | :modify | :replace_all_with | String]?
+
+        # supersede-options.
+        def supersede_options: () -> Hash[String, ::BigIP::Model::Sys::ManagementDhcpSupersedeOptions]
+      end
+
+      # sys/management-dhcp/supersede-options.
+      #
+      # Kind <tt>sys/management-dhcp/supersede-options</tt>. Access: read.
+      class ManagementDhcpSupersedeOptions < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # value.
+        def value: () -> Array[String]?
       end
 
       # sys/management-ip.
@@ -5116,6 +5492,20 @@ module BigIP
 
         # trans-ip.
         def trans_ip: () -> String?
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Sys::PptpCallInfoApiRawValues?
+      end
+
+      # sys/pptp-call-info/api-raw-values.
+      #
+      # Kind <tt>sys/pptp-call-info/api-raw-values</tt>. Access: read.
+      class PptpCallInfoApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # api-anonymous.
+        def api_anonymous: () -> String?
       end
 
       # sys/proc-info.
@@ -5257,10 +5647,55 @@ module BigIP
         # remove.
         def remove: () -> bool?
         def remove?: () -> bool
+
+        # sys-service-id. The device sets it.
+        def sys_service_id: () -> Hash[String, ::BigIP::Model::Sys::ServiceSysServiceId]
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Sys::ServiceApiRawValues?
       end
 
       # The state of each link of a <tt>sys/service</tt>.
       class ServiceLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # sys/service/api-raw-values.
+      #
+      # Kind <tt>sys/service/api-raw-values</tt>. Access: read.
+      class ServiceApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # boot.
+        def boot: () -> String?
+
+        # default.
+        def default: () -> String?
+      end
+
+      # sys/service/sys-service-id.
+      #
+      # Kind <tt>sys/service/sys-service-id</tt>. Access: read.
+      class ServiceSysServiceId < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ServiceSysServiceIdLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # boot.
+        def boot: () -> String?
+
+        # default.
+        def default: () -> String?
+      end
+
+      # The state of each link of a <tt>sys/service/sys-service-id</tt>.
+      class ServiceSysServiceIdLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -5576,6 +6011,18 @@ module BigIP
         # snmpv2.
         def snmpv2: () -> bool?
         def snmpv2?: () -> bool
+
+        # disk-monitors.
+        def disk_monitors: () -> Hash[String, ::BigIP::Model::Sys::SnmpDiskMonitor]
+
+        # process-monitors.
+        def process_monitors: () -> Hash[String, ::BigIP::Model::Sys::SnmpProcessMonitor]
+
+        # v1-traps.
+        def v1_traps: () -> Hash[String, ::BigIP::Model::Sys::SnmpV1Trap]
+
+        # v2-traps.
+        def v2_traps: () -> Hash[String, ::BigIP::Model::Sys::SnmpV2Trap]
       end
 
       # The state of each link of a <tt>sys/snmp</tt>.
@@ -5608,6 +6055,46 @@ module BigIP
 
         # source.
         def source: () -> String?
+      end
+
+      # sys/snmp/disk-monitors.
+      #
+      # Kind <tt>sys/snmp/disk-monitors</tt>. Access: read.
+      class SnmpDiskMonitor < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # minspace.
+        def minspace: () -> Integer?
+
+        # minspace-type.
+        def minspace_type: () -> (:size | :percent | String)?
+
+        # path.
+        def path: () -> String?
+      end
+
+      # sys/snmp/process-monitors.
+      #
+      # Kind <tt>sys/snmp/process-monitors</tt>. Access: read.
+      class SnmpProcessMonitor < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # max-processes.
+        def max_processes: () -> (Integer | :infinity | String)?
+
+        # min-processes.
+        def min_processes: () -> Integer?
+
+        # process.
+        def process: () -> String?
       end
 
       # sys/snmp/traps.
@@ -5702,6 +6189,46 @@ module BigIP
 
         # username.
         def username: () -> String?
+      end
+
+      # sys/snmp/v1-traps.
+      #
+      # Kind <tt>sys/snmp/v1-traps</tt>. Access: read.
+      class SnmpV1Trap < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # community.
+        def community: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # host.
+        def host: () -> String?
+
+        # port.
+        def port: () -> Integer?
+      end
+
+      # sys/snmp/v2-traps.
+      #
+      # Kind <tt>sys/snmp/v2-traps</tt>. Access: read.
+      class SnmpV2Trap < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # community.
+        def community: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # host.
+        def host: () -> String?
+
+        # port.
+        def port: () -> Integer?
       end
 
       # sys/software/block-device-hotfix.
@@ -6007,6 +6534,27 @@ module BigIP
 
         # version.
         def version: () -> String?
+
+        # media.
+        def media: () -> Hash[String, ::BigIP::Model::Sys::SoftwareVolumeMedia]
+      end
+
+      # sys/software/volume/media.
+      #
+      # Kind <tt>sys/software/volume/media</tt>. Access: read.
+      class SoftwareVolumeMedia < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # default-boot-location.
+        def default_boot_location: () -> bool?
+        def default_boot_location?: () -> bool
+
+        # media.
+        def media: () -> String?
+
+        # size.
+        def size: () -> String?
       end
 
       # sys/sshd.
@@ -6163,6 +6711,29 @@ module BigIP
         # clustered-host-name.
         def clustered_host_name: () -> bool?
         def clustered_host_name?: () -> bool
+
+        # remote-servers.
+        def remote_servers: () -> Hash[String, ::BigIP::Model::Sys::SyslogRemoteServer]
+      end
+
+      # sys/syslog/remote-servers.
+      #
+      # Kind <tt>sys/syslog/remote-servers</tt>. Access: read.
+      class SyslogRemoteServer < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # host.
+        def host: () -> String?
+
+        # local-ip.
+        def local_ip: () -> ::BigIP::Address?
+
+        # remote-port.
+        def remote_port: () -> Integer?
       end
 
       # sys/tmm-info.
@@ -6367,12 +6938,37 @@ module BigIP
 
         # severity-level.
         def severity_level: () -> Integer?
+
+        # urls.
+        def urls: () -> Hash[String, ::BigIP::Model::Sys::UrlDbUrlCategoryUrl]
       end
 
       # The state of each link of a <tt>sys/url-db/url-category</tt>.
       class UrlDbUrlCategoryLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # sys/url-db/url-category/urls.
+      #
+      # Kind <tt>sys/url-db/url-category/urls</tt>. Access: read.
+      class UrlDbUrlCategoryUrl < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> UrlDbUrlCategoryUrlLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # type. Default: <tt>exact-match</tt>.
+        def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>sys/url-db/url-category/urls</tt>.
+      class UrlDbUrlCategoryUrlLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # sys/version.

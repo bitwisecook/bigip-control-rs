@@ -23,11 +23,13 @@ public enum Sys {
         ApplicationService.self,
         ApplicationTemplate.self,
         ApplicationTemplateAction.self,
+        ApplicationTemplateActionDefinition.self,
         AutoscaleGroup.self,
         Availability.self,
         ClassificationSignature.self,
         Clock.self,
         Cluster.self,
+        ClusterMember.self,
         Config.self,
         ConfigDiff.self,
         Connection.self,
@@ -43,6 +45,7 @@ public enum Sys {
         CryptoCertValidationResponseOcsp.self,
         CryptoCertValidatorCrl.self,
         CryptoCertValidatorOcsp.self,
+        CryptoCertApiRawValues.self,
         CryptoCertCertValidator.self,
         CryptoCheckCert.self,
         CryptoClient.self,
@@ -52,9 +55,11 @@ public enum Sys {
         CryptoFipsByHandle.self,
         CryptoFipsExternalHsm.self,
         CryptoFipsKey.self,
+        CryptoFipsKeyApiRawValues.self,
         CryptoFipsNethsmPartition.self,
         CryptoKey.self,
         CryptoKeyAcmeProvider.self,
+        CryptoKeyAcmeProviderApiRawValues.self,
         CryptoKeyCertOrderManager.self,
         CryptoMasterKey.self,
         CryptoPkcs12.self,
@@ -75,6 +80,7 @@ public enum Sys {
         DiagsIhealthResult.self,
         DiskApplicationVolume.self,
         DiskDirectory.self,
+        DiskDirectoryApiRawValues.self,
         DiskLogicalDisk.self,
         Dns.self,
         DynadInstrumentation.self,
@@ -83,9 +89,11 @@ public enum Sys {
         DynadSettings.self,
         DynadStatus.self,
         EcmCloudProvider.self,
+        EcmCloudProviderPropertyTemplate.self,
         EcmConfig.self,
         EcmRegister.self,
         Failover.self,
+        FailoverApiRawValues.self,
         FeatureModule.self,
         FileApacheSslCert.self,
         FileApacheSslCertBundleCertificate.self,
@@ -115,7 +123,11 @@ public enum Sys {
         FpgaTurboflexProfile.self,
         Geoip.self,
         GlobalSettings.self,
+        GlobalSettingsRemoteHost.self,
         HaGroup.self,
+        HaGroupCluster.self,
+        HaGroupPool.self,
+        HaGroupTrunk.self,
         HaStatus.self,
         Hardware.self,
         HostInfo.self,
@@ -126,11 +138,14 @@ public enum Sys {
         IcallHandlerPeriodic.self,
         IcallHandlerPerpetual.self,
         IcallHandlerPerpetualSubscription.self,
+        IcallHandlerPerpetualSubscriptionFilter.self,
         IcallHandlerTriggered.self,
         IcallHandlerTriggeredSubscription.self,
+        IcallHandlerTriggeredSubscriptionFilter.self,
         IcallIstatsTrigger.self,
         IcallPublisher.self,
         IcallScript.self,
+        IcallScriptEvent.self,
         IcmpStat.self,
         IcontrolSoap.self,
         IntegrityStatusCheck.self,
@@ -154,6 +169,7 @@ public enum Sys {
         LogConfigDestinationSplunk.self,
         LogConfigFilter.self,
         LogConfigPublisher.self,
+        LogConfigPublisherDestination.self,
         LogRotate.self,
         LtcfgClass.self,
         LtcfgClassField.self,
@@ -161,6 +177,7 @@ public enum Sys {
         LtcfgInstanceField.self,
         MacAddress.self,
         ManagementDhcp.self,
+        ManagementDhcpSupersedeOptions.self,
         ManagementIp.self,
         ManagementOvsdb.self,
         ManagementProxyConfig.self,
@@ -184,6 +201,7 @@ public enum Sys {
         PfmanConsumer.self,
         PfmanDevice.self,
         PptpCallInfo.self,
+        PptpCallInfoApiRawValues.self,
         ProcInfo.self,
         Provision.self,
         PvaTraffic.self,
@@ -194,6 +212,8 @@ public enum Sys {
         RestrictedModule.self,
         Scriptd.self,
         Service.self,
+        ServiceApiRawValues.self,
+        ServiceSysServiceId.self,
         SflowDataSourceHttp.self,
         SflowDataSourceInterface.self,
         SflowDataSourceSystem.self,
@@ -206,8 +226,12 @@ public enum Sys {
         SmtpServer.self,
         Snmp.self,
         SnmpCommunities.self,
+        SnmpDiskMonitor.self,
+        SnmpProcessMonitor.self,
         SnmpTraps.self,
         SnmpUsers.self,
+        SnmpV1Trap.self,
+        SnmpV2Trap.self,
         SoftwareBlockDeviceHotfix.self,
         SoftwareBlockDeviceImage.self,
         SoftwareDryRunHotfix.self,
@@ -219,10 +243,12 @@ public enum Sys {
         SoftwareUpdate.self,
         SoftwareUpdateStatus.self,
         SoftwareVolume.self,
+        SoftwareVolumeMedia.self,
         Sshd.self,
         StateMirroring.self,
         SyncSysFiles.self,
         Syslog.self,
+        SyslogRemoteServer.self,
         TmmInfo.self,
         TmmTraffic.self,
         Traffic.self,
@@ -235,6 +261,7 @@ public enum Sys {
         UrlDbDownloadResult.self,
         UrlDbDownloadSchedule.self,
         UrlDbUrlCategory.self,
+        UrlDbUrlCategoryUrl.self,
         Version.self,
     ]
 }
@@ -849,6 +876,52 @@ extension Sys {
         public var roleAcl: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("role-acl") }
         }
+
+        /// definition.
+        public var definition: BigipModel.Sys.ApplicationTemplateActionDefinition? {
+            get throws(BigipErrors.BigipError) { try _blocks("definition").first }
+        }
+    }
+
+    /// sys/application/template/actions/definition.
+    ///
+    /// Kind `sys/application/template/actions/definition`. Access: read.
+    public struct ApplicationTemplateActionDefinition: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/application/template/actions/definition"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// html-help.
+        public var htmlHelp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("html-help") }
+        }
+
+        /// implementation.
+        public var implementation: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("implementation") }
+        }
+
+        /// presentation.
+        public var presentation: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("presentation") }
+        }
+
+        /// role-acl.
+        public var roleAcl: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("role-acl") }
+        }
+
+        /// run-as.
+        public var runAs: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("run-as") }
+        }
     }
 
     /// sys/autoscale-group.
@@ -978,6 +1051,47 @@ extension Sys {
         /// alt-address.
         public var altAddress: BigipModel.IPNetwork? {
             get throws(BigipErrors.BigipError) { try _network("alt-address") }
+        }
+
+        /// members.
+        public var members: BigipModel.Parts<BigipModel.Sys.ClusterMember> {
+            get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+    }
+
+    /// sys/cluster/members.
+    ///
+    /// Kind `sys/cluster/members`. Access: read.
+    public struct ClusterMember: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/cluster/members"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address.
+        public var address: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("address") }
+        }
+
+        /// enabled. Default: `true`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// priming. Default: `disabled`.
+        public var priming: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("priming") }
+        }
+
+        /// alt-address.
+        public var altAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("alt-address") }
         }
     }
 
@@ -1719,6 +1833,11 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _text("fingerprint") }
         }
 
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Sys.CryptoCertApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
+
         /// The words of `cert-validation-options`.
         public enum CertValidationOptions: BigipModel.Word {
             /// `ocsp`
@@ -2160,6 +2279,47 @@ extension Sys {
         }
     }
 
+    /// sys/crypto/cert/api-raw-values.
+    ///
+    /// Kind `sys/crypto/cert/api-raw-values`. Access: read.
+    public struct CryptoCertApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/crypto/cert/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// certificate-key-curve-name.
+        public var certificateKeyCurveName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("certificate-key-curve-name") }
+        }
+
+        /// certificate-key-size.
+        public var certificateKeySize: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("certificate-key-size") }
+        }
+
+        /// expiration.
+        public var expiration: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("expiration") }
+        }
+
+        /// issuer.
+        public var issuer: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("issuer") }
+        }
+
+        /// public-key-type.
+        public var publicKeyType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("public-key-type") }
+        }
+    }
+
     /// sys/crypto/cert/cert-validators.
     ///
     /// Kind `sys/crypto/cert/cert-validators`. Access: refer.
@@ -2580,17 +2740,43 @@ extension Sys {
 
     /// sys/crypto/fips/key.
     ///
-    /// Kind `sys/crypto/fips/key`. Access: refer.
+    /// Kind `sys/crypto/fips/key`. Access: read.
     public struct CryptoFipsKey: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "sys/crypto/fips/key"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Sys.CryptoFipsKeyApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
+    }
+
+    /// sys/crypto/fips/key/api-raw-values.
+    ///
+    /// Kind `sys/crypto/fips/key/api-raw-values`. Access: read.
+    public struct CryptoFipsKeyApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/crypto/fips/key/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// api-anonymous.
+        public var apiAnonymous: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-anonymous") }
         }
     }
 
@@ -2939,17 +3125,43 @@ extension Sys {
 
     /// sys/crypto/key/acme-provider.
     ///
-    /// Kind `sys/crypto/key/acme-provider`. Access: refer.
+    /// Kind `sys/crypto/key/acme-provider`. Access: read.
     public struct CryptoKeyAcmeProvider: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "sys/crypto/key/acme-provider"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Sys.CryptoKeyAcmeProviderApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
+    }
+
+    /// sys/crypto/key/acme-provider/api-raw-values.
+    ///
+    /// Kind `sys/crypto/key/acme-provider/api-raw-values`. Access: read.
+    public struct CryptoKeyAcmeProviderApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/crypto/key/acme-provider/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// api-anonymous.
+        public var apiAnonymous: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-anonymous") }
         }
     }
 
@@ -4714,6 +4926,32 @@ extension Sys {
         public var newSize: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("new-size") }
         }
+
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Sys.DiskDirectoryApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
+    }
+
+    /// sys/disk/directory/api-raw-values.
+    ///
+    /// Kind `sys/disk/directory/api-raw-values`. Access: read.
+    public struct DiskDirectoryApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/disk/directory/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// api-anonymous.
+        public var apiAnonymous: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-anonymous") }
+        }
     }
 
     /// sys/disk/logical-disk.
@@ -4987,6 +5225,42 @@ extension Sys {
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
+
+        /// property-template.
+        public var propertyTemplate: BigipModel.Parts<BigipModel.Sys.EcmCloudProviderPropertyTemplate> {
+            get throws(BigipErrors.BigipError) { try _parts("property-template") }
+        }
+    }
+
+    /// sys/ecm/cloud-provider/property-template.
+    ///
+    /// Kind `sys/ecm/cloud-provider/property-template`. Access: read.
+    public struct EcmCloudProviderPropertyTemplate: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/ecm/cloud-provider/property-template"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// valid-values.
+        public var validValues: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("valid-values") }
+        }
     }
 
     /// sys/ecm/config.
@@ -5199,6 +5473,32 @@ extension Sys {
         /// traffic-group.
         public var trafficGroup: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("traffic-group") }
+        }
+
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Sys.FailoverApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
+    }
+
+    /// sys/failover/api-raw-values.
+    ///
+    /// Kind `sys/failover/api-raw-values`. Access: read.
+    public struct FailoverApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/failover/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// api-anonymous.
+        public var apiAnonymous: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-anonymous") }
         }
     }
 
@@ -8204,6 +8504,11 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _flag("ssh-session-limit") }
         }
 
+        /// remote-host.
+        public var remoteHost: BigipModel.Parts<BigipModel.Sys.GlobalSettingsRemoteHost> {
+            get throws(BigipErrors.BigipError) { try _parts("remote-host") }
+        }
+
         /// The words of `failsafe-action`.
         public enum FailsafeAction: BigipModel.Word {
             /// `go-offline`
@@ -8319,6 +8624,32 @@ extension Sys {
         }
     }
 
+    /// sys/global-settings/remote-host.
+    ///
+    /// Kind `sys/global-settings/remote-host`. Access: read.
+    public struct GlobalSettingsRemoteHost: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/global-settings/remote-host"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// addr.
+        public var addr: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("addr") }
+        }
+
+        /// hostname.
+        public var hostname: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("hostname") }
+        }
+    }
+
     /// sys/ha-group.
     ///
     /// Kind `sys/ha-group`. Access: read.
@@ -8362,6 +8693,189 @@ extension Sys {
         /// enabled. Default: `true`.
         public var enabled: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// clusters.
+        public var clusters: BigipModel.Parts<BigipModel.Sys.HaGroupCluster> {
+            get throws(BigipErrors.BigipError) { try _parts("clusters") }
+        }
+
+        /// pools.
+        public var pools: BigipModel.Parts<BigipModel.Sys.HaGroupPool> {
+            get throws(BigipErrors.BigipError) { try _parts("pools") }
+        }
+
+        /// trunks.
+        public var trunks: BigipModel.Parts<BigipModel.Sys.HaGroupTrunk> {
+            get throws(BigipErrors.BigipError) { try _parts("trunks") }
+        }
+    }
+
+    /// sys/ha-group/clusters.
+    ///
+    /// Kind `sys/ha-group/clusters`. Access: read.
+    public struct HaGroupCluster: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/ha-group/clusters"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// attribute. Default: `percent-up-members`.
+        public var attribute: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute") }
+        }
+
+        /// minimum-threshold.
+        public var minimumThreshold: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("minimum-threshold") }
+        }
+
+        /// percent-up.
+        public var percentUp: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("percent-up") }
+        }
+
+        /// sufficient-threshold.
+        public var sufficientThreshold: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("sufficient-threshold") }
+        }
+
+        /// threshold.
+        public var threshold: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("threshold") }
+        }
+
+        /// weight.
+        public var weight: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("weight") }
+        }
+    }
+
+    /// sys/ha-group/pools.
+    ///
+    /// Kind `sys/ha-group/pools`. Access: read.
+    public struct HaGroupPool: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/ha-group/pools"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// attribute. Default: `percent-up-members`.
+        public var attribute: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute") }
+        }
+
+        /// minimum-threshold.
+        public var minimumThreshold: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("minimum-threshold") }
+        }
+
+        /// percent-up.
+        public var percentUp: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("percent-up") }
+        }
+
+        /// sufficient-threshold.
+        public var sufficientThreshold: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("sufficient-threshold") }
+        }
+
+        /// threshold.
+        public var threshold: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("threshold") }
+        }
+
+        /// weight.
+        public var weight: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("weight") }
+        }
+    }
+
+    /// sys/ha-group/trunks.
+    ///
+    /// Kind `sys/ha-group/trunks`. Access: read.
+    public struct HaGroupTrunk: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/ha-group/trunks"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// attribute. Default: `percent-up-members`.
+        public var attribute: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute") }
+        }
+
+        /// minimum-threshold.
+        public var minimumThreshold: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("minimum-threshold") }
+        }
+
+        /// percent-up.
+        public var percentUp: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("percent-up") }
+        }
+
+        /// sufficient-threshold.
+        public var sufficientThreshold: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("sufficient-threshold") }
+        }
+
+        /// threshold.
+        public var threshold: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("threshold") }
+        }
+
+        /// weight.
+        public var weight: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("weight") }
         }
     }
 
@@ -9178,6 +9692,79 @@ extension Sys {
         public var eventName: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("event-name") }
         }
+
+        /// filters.
+        public var filters: BigipModel.Parts<BigipModel.Sys.IcallHandlerPerpetualSubscriptionFilter> {
+            get throws(BigipErrors.BigipError) { try _parts("filters") }
+        }
+    }
+
+    /// sys/icall/handler/perpetual/subscriptions/filters.
+    ///
+    /// Kind `sys/icall/handler/perpetual/subscriptions/filters`. Access: read.
+    public struct IcallHandlerPerpetualSubscriptionFilter: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/icall/handler/perpetual/subscriptions/filters"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// match-algorithm.
+        public var matchAlgorithm: MatchAlgorithm? {
+            get throws(BigipErrors.BigipError) { try _word("match-algorithm") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+
+        /// The words of `match-algorithm`.
+        public enum MatchAlgorithm: BigipModel.Word {
+            /// `accept-all`
+            case acceptAll
+            /// `exact`
+            case exact
+            /// `subnet`
+            case subnet
+            /// `glob`
+            case glob
+            /// `regex`
+            case regex
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "accept-all": self = .acceptAll
+                case "exact": self = .exact
+                case "subnet": self = .subnet
+                case "glob": self = .glob
+                case "regex": self = .regex
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .acceptAll: "accept-all"
+                case .exact: "exact"
+                case .subnet: "subnet"
+                case .glob: "glob"
+                case .regex: "regex"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// sys/icall/handler/triggered.
@@ -9279,6 +9866,79 @@ extension Sys {
         /// event-name.
         public var eventName: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("event-name") }
+        }
+
+        /// filters.
+        public var filters: BigipModel.Parts<BigipModel.Sys.IcallHandlerTriggeredSubscriptionFilter> {
+            get throws(BigipErrors.BigipError) { try _parts("filters") }
+        }
+    }
+
+    /// sys/icall/handler/triggered/subscriptions/filters.
+    ///
+    /// Kind `sys/icall/handler/triggered/subscriptions/filters`. Access: read.
+    public struct IcallHandlerTriggeredSubscriptionFilter: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/icall/handler/triggered/subscriptions/filters"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// match-algorithm.
+        public var matchAlgorithm: MatchAlgorithm? {
+            get throws(BigipErrors.BigipError) { try _word("match-algorithm") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+
+        /// The words of `match-algorithm`.
+        public enum MatchAlgorithm: BigipModel.Word {
+            /// `accept-all`
+            case acceptAll
+            /// `exact`
+            case exact
+            /// `subnet`
+            case subnet
+            /// `glob`
+            case glob
+            /// `regex`
+            case regex
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "accept-all": self = .acceptAll
+                case "exact": self = .exact
+                case "subnet": self = .subnet
+                case "glob": self = .glob
+                case "regex": self = .regex
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .acceptAll: "accept-all"
+                case .exact: "exact"
+                case .subnet: "subnet"
+                case .glob: "glob"
+                case .regex: "regex"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9407,6 +10067,37 @@ extension Sys {
         /// description.
         public var description: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// events.
+        public var events: BigipModel.Parts<BigipModel.Sys.IcallScriptEvent> {
+            get throws(BigipErrors.BigipError) { try _parts("events") }
+        }
+    }
+
+    /// sys/icall/script/events.
+    ///
+    /// Kind `sys/icall/script/events`. Access: read.
+    public struct IcallScriptEvent: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/icall/script/events"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
     }
 
@@ -11614,6 +12305,27 @@ extension Sys {
         public var description: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
+
+        /// destinations.
+        public var destinations: BigipModel.Parts<BigipModel.Sys.LogConfigPublisherDestination> {
+            get throws(BigipErrors.BigipError) { try _parts("destinations") }
+        }
+    }
+
+    /// sys/log-config/publisher/destinations.
+    ///
+    /// Kind `sys/log-config/publisher/destinations`. Access: read.
+    public struct LogConfigPublisherDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/log-config/publisher/destinations"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
     }
 
     /// sys/log-rotate.
@@ -11942,6 +12654,11 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _words("send-options") }
         }
 
+        /// supersede-options.
+        public var supersedeOptions: BigipModel.Parts<BigipModel.Sys.ManagementDhcpSupersedeOptions> {
+            get throws(BigipErrors.BigipError) { try _parts("supersede-options") }
+        }
+
         /// The words of `request-options`.
         public enum RequestOptions: BigipModel.Word {
             /// `add`
@@ -12016,6 +12733,27 @@ extension Sys {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// sys/management-dhcp/supersede-options.
+    ///
+    /// Kind `sys/management-dhcp/supersede-options`. Access: read.
+    public struct ManagementDhcpSupersedeOptions: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/management-dhcp/supersede-options"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// value.
+        public var value: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("value") }
         }
     }
 
@@ -13392,6 +14130,32 @@ extension Sys {
         public var transIp: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("trans-ip") }
         }
+
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Sys.PptpCallInfoApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
+    }
+
+    /// sys/pptp-call-info/api-raw-values.
+    ///
+    /// Kind `sys/pptp-call-info/api-raw-values`. Access: read.
+    public struct PptpCallInfoApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/pptp-call-info/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// api-anonymous.
+        public var apiAnonymous: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-anonymous") }
+        }
     }
 
     /// sys/proc-info.
@@ -13737,6 +14501,78 @@ extension Sys {
         /// remove.
         public var remove: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("remove") }
+        }
+
+        /// sys-service-id. The device sets it.
+        public var sysServiceId: BigipModel.Parts<BigipModel.Sys.ServiceSysServiceId> {
+            get throws(BigipErrors.BigipError) { try _parts("sys-service-id") }
+        }
+
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Sys.ServiceApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
+    }
+
+    /// sys/service/api-raw-values.
+    ///
+    /// Kind `sys/service/api-raw-values`. Access: read.
+    public struct ServiceApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/service/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// boot.
+        public var boot: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("boot") }
+        }
+
+        /// default.
+        public var default_: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("default") }
+        }
+    }
+
+    /// sys/service/sys-service-id.
+    ///
+    /// Kind `sys/service/sys-service-id`. Access: read.
+    public struct ServiceSysServiceId: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/service/sys-service-id"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// boot.
+        public var boot: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("boot") }
+        }
+
+        /// default.
+        public var default_: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("default") }
         }
     }
 
@@ -14284,6 +15120,26 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _flag("snmpv2") }
         }
 
+        /// disk-monitors.
+        public var diskMonitors: BigipModel.Parts<BigipModel.Sys.SnmpDiskMonitor> {
+            get throws(BigipErrors.BigipError) { try _parts("disk-monitors") }
+        }
+
+        /// process-monitors.
+        public var processMonitors: BigipModel.Parts<BigipModel.Sys.SnmpProcessMonitor> {
+            get throws(BigipErrors.BigipError) { try _parts("process-monitors") }
+        }
+
+        /// v1-traps.
+        public var v1Traps: BigipModel.Parts<BigipModel.Sys.SnmpV1Trap> {
+            get throws(BigipErrors.BigipError) { try _parts("v1-traps") }
+        }
+
+        /// v2-traps.
+        public var v2Traps: BigipModel.Parts<BigipModel.Sys.SnmpV2Trap> {
+            get throws(BigipErrors.BigipError) { try _parts("v2-traps") }
+        }
+
         /// The words of `snmpv1`.
         public enum Snmpv1: BigipModel.Word {
             /// `enabled`
@@ -14392,6 +15248,108 @@ extension Sys {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// sys/snmp/disk-monitors.
+    ///
+    /// Kind `sys/snmp/disk-monitors`. Access: read.
+    public struct SnmpDiskMonitor: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/snmp/disk-monitors"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// minspace.
+        public var minspace: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("minspace") }
+        }
+
+        /// minspace-type.
+        public var minspaceType: MinspaceType? {
+            get throws(BigipErrors.BigipError) { try _word("minspace-type") }
+        }
+
+        /// path.
+        public var path: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("path") }
+        }
+
+        /// The words of `minspace-type`.
+        public enum MinspaceType: BigipModel.Word {
+            /// `size`
+            case size
+            /// `percent`
+            case percent
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "size": self = .size
+                case "percent": self = .percent
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .size: "size"
+                case .percent: "percent"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// sys/snmp/process-monitors.
+    ///
+    /// Kind `sys/snmp/process-monitors`. Access: read.
+    public struct SnmpProcessMonitor: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/snmp/process-monitors"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// max-processes.
+        public var maxProcesses: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("max-processes") }
+        }
+
+        /// min-processes.
+        public var minProcesses: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min-processes") }
+        }
+
+        /// process.
+        public var process: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("process") }
         }
     }
 
@@ -14822,6 +15780,78 @@ extension Sys {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// sys/snmp/v1-traps.
+    ///
+    /// Kind `sys/snmp/v1-traps`. Access: read.
+    public struct SnmpV1Trap: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/snmp/v1-traps"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// community.
+        public var community: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("community") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// host.
+        public var host: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("host") }
+        }
+
+        /// port.
+        public var port: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("port") }
+        }
+    }
+
+    /// sys/snmp/v2-traps.
+    ///
+    /// Kind `sys/snmp/v2-traps`. Access: read.
+    public struct SnmpV2Trap: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/snmp/v2-traps"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// community.
+        public var community: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("community") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// host.
+        public var host: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("host") }
+        }
+
+        /// port.
+        public var port: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("port") }
         }
     }
 
@@ -15395,6 +16425,11 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _text("version") }
         }
 
+        /// media.
+        public var media: BigipModel.Parts<BigipModel.Sys.SoftwareVolumeMedia> {
+            get throws(BigipErrors.BigipError) { try _parts("media") }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `complete`
@@ -15423,6 +16458,37 @@ extension Sys {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// sys/software/volume/media.
+    ///
+    /// Kind `sys/software/volume/media`. Access: read.
+    public struct SoftwareVolumeMedia: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/software/volume/media"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// default-boot-location.
+        public var defaultBootLocation: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("default-boot-location") }
+        }
+
+        /// media.
+        public var media: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("media") }
+        }
+
+        /// size.
+        public var size: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("size") }
         }
     }
 
@@ -15740,6 +16806,11 @@ extension Sys {
         /// clustered-host-name.
         public var clusteredHostName: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("clustered-host-name") }
+        }
+
+        /// remote-servers.
+        public var remoteServers: BigipModel.Parts<BigipModel.Sys.SyslogRemoteServer> {
+            get throws(BigipErrors.BigipError) { try _parts("remote-servers") }
         }
 
         /// The words of `auth-priv-from`.
@@ -16607,6 +17678,42 @@ extension Sys {
         }
     }
 
+    /// sys/syslog/remote-servers.
+    ///
+    /// Kind `sys/syslog/remote-servers`. Access: read.
+    public struct SyslogRemoteServer: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/syslog/remote-servers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// host.
+        public var host: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("host") }
+        }
+
+        /// local-ip.
+        public var localIp: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("local-ip") }
+        }
+
+        /// remote-port.
+        public var remotePort: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("remote-port") }
+        }
+    }
+
     /// sys/tmm-info.
     ///
     /// Kind `sys/tmm-info`. Access: refer.
@@ -17022,6 +18129,11 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _integer("severity-level") }
         }
 
+        /// urls.
+        public var urls: BigipModel.Parts<BigipModel.Sys.UrlDbUrlCategoryUrl> {
+            get throws(BigipErrors.BigipError) { try _parts("urls") }
+        }
+
         /// The words of `default-action`.
         public enum DefaultAction: BigipModel.Word {
             /// `allow`
@@ -17054,6 +18166,37 @@ extension Sys {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// sys/url-db/url-category/urls.
+    ///
+    /// Kind `sys/url-db/url-category/urls`. Access: read.
+    public struct UrlDbUrlCategoryUrl: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "sys/url-db/url-category/urls"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// type. Default: `exact-match`.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 

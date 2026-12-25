@@ -151,6 +151,17 @@ public final class SsoFormBasedv2 extends TypedObject implements Named<SsoFormBa
         return readParts("forms", SsoFormBasedv2Form.class);
     }
 
+    /**
+     * headers.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SsoFormBasedv2Header> headers() {
+        return readParts("headers", SsoFormBasedv2Header.class);
+    }
+
     /** The words of <code>log-level</code>. */
     public enum LogLevel implements Word {
         /** <code>alert</code>. */

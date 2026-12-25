@@ -166,6 +166,73 @@ bigip_cloud_ltm_pools_next_pool_member_references(bigip_cloud_ltm_pools object, 
     return bigip_model_next_link(object.object, "pool-member-references", NULL, NULL, cursor,
                                  &target->object, error);
 }
+/** stats-context. */
+static inline bigip_got bigip_cloud_ltm_pools_get_stats_context(
+    bigip_cloud_ltm_pools object, bigip_cloud_ltm_pools_stats_context *block, bigip_error **error) {
+    return bigip_model_block(object.object, "stats-context", "cloud/ltm/pools/stats-context", NULL,
+                             &block->object, error);
+}
+
+// cloud/ltm/pools/stats-context
+
+/** The kind `cloud/ltm/pools/stats-context`. */
+#define BIGIP_CLOUD_LTM_POOLS_STATS_CONTEXT_KIND "cloud/ltm/pools/stats-context"
+/** The access to `cloud/ltm/pools/stats-context`: `read`. */
+#define BIGIP_CLOUD_LTM_POOLS_STATS_CONTEXT_ACCESS "read"
+/** True, and the struct, if an object has the kind `cloud/ltm/pools/stats-context`. */
+static inline bool
+bigip_cloud_ltm_pools_stats_context_of(bigip_object any,
+                                       bigip_cloud_ltm_pools_stats_context *object) {
+    return bigip_model_of(any, "cloud/ltm/pools/stats-context", &object->object);
+}
+/** stats. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_cloud_ltm_pools_stats_context_get_stats(
+    bigip_cloud_ltm_pools_stats_context object, const char *name,
+    bigip_cloud_ltm_pools_stats_context_stat *block, bigip_error **error) {
+    return bigip_model_block(object.object, "stats", "cloud/ltm/pools/stats-context/stats", name,
+                             &block->object, error);
+}
+/** stats. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_cloud_ltm_pools_stats_context_next_stats(
+    bigip_cloud_ltm_pools_stats_context object, size_t *cursor,
+    bigip_cloud_ltm_pools_stats_context_stat *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "stats", "cloud/ltm/pools/stats-context/stats",
+                                  cursor, &block->object, error);
+}
+
+// cloud/ltm/pools/stats-context/stats
+
+/** The kind `cloud/ltm/pools/stats-context/stats`. */
+#define BIGIP_CLOUD_LTM_POOLS_STATS_CONTEXT_STAT_KIND "cloud/ltm/pools/stats-context/stats"
+/** The access to `cloud/ltm/pools/stats-context/stats`: `read`. */
+#define BIGIP_CLOUD_LTM_POOLS_STATS_CONTEXT_STAT_ACCESS "read"
+/** True, and the struct, if an object has the kind `cloud/ltm/pools/stats-context/stats`. */
+static inline bool
+bigip_cloud_ltm_pools_stats_context_stat_of(bigip_object any,
+                                            bigip_cloud_ltm_pools_stats_context_stat *object) {
+    return bigip_model_of(any, "cloud/ltm/pools/stats-context/stats", &object->object);
+}
+/** description. */
+static inline bigip_got bigip_cloud_ltm_pools_stats_context_stat_get_description(
+    bigip_cloud_ltm_pools_stats_context_stat object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** last-update-micros. */
+static inline bigip_got bigip_cloud_ltm_pools_stats_context_stat_get_last_update_micros(
+    bigip_cloud_ltm_pools_stats_context_stat object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "last-update-micros", value, error);
+}
+/** update-type. */
+static inline bigip_got bigip_cloud_ltm_pools_stats_context_stat_get_update_type(
+    bigip_cloud_ltm_pools_stats_context_stat object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "update-type", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_cloud_ltm_pools_stats_context_stat_get_value(bigip_cloud_ltm_pools_stats_context_stat object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
 
 // cloud/ltm/virtual-servers
 
@@ -243,6 +310,80 @@ static inline bigip_got
 bigip_cloud_ltm_virtual_servers_get_port(bigip_cloud_ltm_virtual_servers object, int64_t *value,
                                          bigip_error **error) {
     return bigip_model_integer(object.object, "port", value, error);
+}
+/** stats-context. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_get_stats_context(
+    bigip_cloud_ltm_virtual_servers object, bigip_cloud_ltm_virtual_servers_stats_context *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "stats-context",
+                             "cloud/ltm/virtual-servers/stats-context", NULL, &block->object,
+                             error);
+}
+
+// cloud/ltm/virtual-servers/stats-context
+
+/** The kind `cloud/ltm/virtual-servers/stats-context`. */
+#define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_STATS_CONTEXT_KIND "cloud/ltm/virtual-servers/stats-context"
+/** The access to `cloud/ltm/virtual-servers/stats-context`: `read`. */
+#define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_STATS_CONTEXT_ACCESS "read"
+/** True, and the struct, if an object has the kind `cloud/ltm/virtual-servers/stats-context`. */
+static inline bool bigip_cloud_ltm_virtual_servers_stats_context_of(
+    bigip_object any, bigip_cloud_ltm_virtual_servers_stats_context *object) {
+    return bigip_model_of(any, "cloud/ltm/virtual-servers/stats-context", &object->object);
+}
+/** stats. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_stats_context_get_stats(
+    bigip_cloud_ltm_virtual_servers_stats_context object, const char *name,
+    bigip_cloud_ltm_virtual_servers_stats_context_stat *block, bigip_error **error) {
+    return bigip_model_block(object.object, "stats",
+                             "cloud/ltm/virtual-servers/stats-context/stats", name, &block->object,
+                             error);
+}
+/** stats. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_stats_context_next_stats(
+    bigip_cloud_ltm_virtual_servers_stats_context object, size_t *cursor,
+    bigip_cloud_ltm_virtual_servers_stats_context_stat *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "stats",
+                                  "cloud/ltm/virtual-servers/stats-context/stats", cursor,
+                                  &block->object, error);
+}
+
+// cloud/ltm/virtual-servers/stats-context/stats
+
+/** The kind `cloud/ltm/virtual-servers/stats-context/stats`. */
+#define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_STATS_CONTEXT_STAT_KIND                                    \
+    "cloud/ltm/virtual-servers/stats-context/stats"
+/** The access to `cloud/ltm/virtual-servers/stats-context/stats`: `read`. */
+#define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_STATS_CONTEXT_STAT_ACCESS "read"
+/** True, and the struct, if an object has the kind `cloud/ltm/virtual-servers/stats-context/stats`.
+ */
+static inline bool bigip_cloud_ltm_virtual_servers_stats_context_stat_of(
+    bigip_object any, bigip_cloud_ltm_virtual_servers_stats_context_stat *object) {
+    return bigip_model_of(any, "cloud/ltm/virtual-servers/stats-context/stats", &object->object);
+}
+/** description. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_stats_context_stat_get_description(
+    bigip_cloud_ltm_virtual_servers_stats_context_stat object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** last-update-micros. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_stats_context_stat_get_last_update_micros(
+    bigip_cloud_ltm_virtual_servers_stats_context_stat object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "last-update-micros", value, error);
+}
+/** update-type. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_stats_context_stat_get_update_type(
+    bigip_cloud_ltm_virtual_servers_stats_context_stat object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "update-type", value, error);
+}
+/** value. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_stats_context_stat_get_value(
+    bigip_cloud_ltm_virtual_servers_stats_context_stat object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // cloud/services/iapp

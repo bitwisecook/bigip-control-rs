@@ -376,6 +376,50 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
         return readParts("whitelist", BotDefenseProfileWhitelist.class);
     }
 
+    /**
+     * blocking-page.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseProfileBlockingPage> blockingPage() {
+        return readBlock("blocking-page", BotDefenseProfileBlockingPage.class);
+    }
+
+    /**
+     * captcha-response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseProfileCaptchaResponse> captchaResponse() {
+        return readBlock("captcha-response", BotDefenseProfileCaptchaResponse.class);
+    }
+
+    /**
+     * honeypot-page.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseProfileHoneypotPage> honeypotPage() {
+        return readBlock("honeypot-page", BotDefenseProfileHoneypotPage.class);
+    }
+
+    /**
+     * mobile-detection.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseProfileMobileDetection> mobileDetection() {
+        return readBlock("mobile-detection", BotDefenseProfileMobileDetection.class);
+    }
+
     /** The words of <code>browser-mitigation-action</code>. */
     public enum BrowserMitigationAction implements Word {
         /** <code>block</code>. */

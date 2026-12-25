@@ -247,4 +247,15 @@ public final class EventsIncidents extends TypedObject implements Named<EventsIn
     public Optional<String> virtualServerName() {
         return readText("virtual-server-name");
     }
+
+    /**
+     * enforcement-state.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<EventsIncidentsEnforcementState> enforcementState() {
+        return readBlock("enforcement-state", EventsIncidentsEnforcementState.class);
+    }
 }

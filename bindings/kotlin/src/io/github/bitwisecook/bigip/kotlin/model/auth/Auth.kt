@@ -30,6 +30,7 @@ import io.github.bitwisecook.bigip.model.auth.RemoteUser
 import io.github.bitwisecook.bigip.model.auth.Source
 import io.github.bitwisecook.bigip.model.auth.Tacacs
 import io.github.bitwisecook.bigip.model.auth.User
+import io.github.bitwisecook.bigip.model.auth.UserPartitionAccess
 
 /** app-service. */
 val ApmAuth.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -682,3 +683,11 @@ val User.sessionLimit: Long?
 /** where. */
 val User.where: String?
     get() = where().orElse(null)
+
+/** partition-access. */
+val User.partitionAccess: Map<String, UserPartitionAccess>
+    get() = partitionAccess()
+
+/** role. Default: `admin`. */
+val UserPartitionAccess.role: String?
+    get() = role().orElse(null)

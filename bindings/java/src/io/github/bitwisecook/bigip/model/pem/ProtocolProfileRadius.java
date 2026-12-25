@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -105,6 +106,28 @@ public final class ProtocolProfileRadius extends TypedObject
      */
     public Optional<SubscriberIdType> subscriberIdType() {
         return readWord("subscriber-id-type", SubscriberIdType.values());
+    }
+
+    /**
+     * messages.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProtocolProfileRadiusMessage> messages() {
+        return readParts("messages", ProtocolProfileRadiusMessage.class);
+    }
+
+    /**
+     * subscriber-id.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProtocolProfileRadiusSubscriberId> subscriberId() {
+        return readParts("subscriber-id", ProtocolProfileRadiusSubscriberId.class);
     }
 
     /** The words of <code>subscriber-id-type</code>. */

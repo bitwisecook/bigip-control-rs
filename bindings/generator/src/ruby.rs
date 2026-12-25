@@ -167,7 +167,9 @@ fn module_file(module: &Module) -> String {
 
 /// The part kind of a field with parts.
 fn part<'i>(interface: &'i Interface, field: &Field) -> Option<&'i Kind> {
-    matches!(field.shape(), Shape::Parts | Shape::Attachments)
+    field
+        .shape()
+        .is_nested()
         .then(|| field.to.first().and_then(|id| interface.kind(id)))
         .flatten()
 }
@@ -238,7 +240,11 @@ fn read_type(interface: &Interface, field: &Field) -> Option<String> {
         Shape::Links | Shape::Attachments => {
             format!("::BigIP::Model::Links[{}]", target(interface, field))
         }
-        Shape::Parts => format!("Hash[String, {}]", reference(part(interface, field)?, "")),
+        Shape::Parts | Shape::BlockMap => {
+            format!("Hash[String, {}]", reference(part(interface, field)?, ""))
+        }
+        Shape::BlockList => format!("Array[{}]", reference(part(interface, field)?, "")),
+        Shape::Block => format!("{}?", reference(part(interface, field)?, "")),
         Shape::List(item) => format!("Array[{}]?", item_type(field, item)),
         Shape::Monitors => "::BigIP::Model::MonitorRule?".into(),
         Shape::Text | Shape::Target => "String?".into(),
@@ -269,7 +275,13 @@ fn edit_type(interface: &Interface, field: &Field) -> String {
             "::BigIP::Model::MonitorRule | ::BigIP::Model::KindObject | ::BigIP::Key | String"
                 .into()
         }
-        Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => "String".into(),
+        Shape::Text
+        | Shape::Target
+        | Shape::Parts
+        | Shape::Attachments
+        | Shape::Block
+        | Shape::BlockList
+        | Shape::BlockMap => "String".into(),
     }
 }
 

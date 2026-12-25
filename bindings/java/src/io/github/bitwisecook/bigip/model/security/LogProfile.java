@@ -252,4 +252,158 @@ public final class LogProfile extends TypedObject implements Named<LogProfile> {
     public Optional<String> hidden() {
         return readText("hidden");
     }
+
+    /**
+     * ip-intelligence.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileIpIntelligence> ipIntelligence() {
+        return readBlock("ip-intelligence", LogProfileIpIntelligence.class);
+    }
+
+    /**
+     * nat.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileNat> nat() {
+        return readBlock("nat", LogProfileNat.class);
+    }
+
+    /**
+     * port-misuse.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfilePortMisuse> portMisuse() {
+        return readBlock("port-misuse", LogProfilePortMisuse.class);
+    }
+
+    /**
+     * traffic-statistics.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileTrafficStatistics> trafficStatistics() {
+        return readBlock("traffic-statistics", LogProfileTrafficStatistics.class);
+    }
+
+    /**
+     * bot-defense.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, LogProfileBotDefense> botDefense() {
+        return readParts("bot-defense", LogProfileBotDefense.class);
+    }
+
+    /**
+     * dos-application.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, LogProfileDosApplication> dosApplication() {
+        return readParts("dos-application", LogProfileDosApplication.class);
+    }
+
+    /**
+     * protocol-transfer.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, LogProfileProtocolTransfer> protocolTransfer() {
+        return readParts("protocol-transfer", LogProfileProtocolTransfer.class);
+    }
+
+    /**
+     * ssh-proxy.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, LogProfileSshProxy> sshProxy() {
+        return readParts("ssh-proxy", LogProfileSshProxy.class);
+    }
+
+    /**
+     * auto-discovery.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileAutoDiscovery> autoDiscovery() {
+        return readBlock("auto-discovery", LogProfileAutoDiscovery.class);
+    }
+
+    /**
+     * classification.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileClassification> classification() {
+        return readBlock("classification", LogProfileClassification.class);
+    }
+
+    /**
+     * flowspec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileFlowspec> flowspec() {
+        return readBlock("flowspec", LogProfileFlowspec.class);
+    }
+
+    /**
+     * netflow.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileNetflow> netflow() {
+        return readBlock("netflow", LogProfileNetflow.class);
+    }
+
+    /**
+     * packet-filter.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfilePacketFilter> packetFilter() {
+        return readBlock("packet-filter", LogProfilePacketFilter.class);
+    }
+
+    /**
+     * protocol-inspection.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileProtocolInspection> protocolInspection() {
+        return readBlock("protocol-inspection", LogProfileProtocolInspection.class);
+    }
 }

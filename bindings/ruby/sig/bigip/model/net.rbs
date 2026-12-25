@@ -33,11 +33,44 @@ module BigIP
 
         # fqdns.
         def fqdns: () -> Array[String]?
+
+        # address-lists.
+        def address_lists: () -> Hash[String, ::BigIP::Model::Net::AddressListAddressList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::AddressListAddress]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::AddressListGeo]
       end
 
       # The state of each link of a <tt>net/address-list</tt>.
       class AddressListLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/address-list/address-lists.
+      #
+      # Kind <tt>net/address-list/address-lists</tt>. Access: read.
+      class AddressListAddressList < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # net/address-list/addresses.
+      #
+      # Kind <tt>net/address-list/addresses</tt>. Access: read.
+      class AddressListAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # net/address-list/geo.
+      #
+      # Kind <tt>net/address-list/geo</tt>. Access: read.
+      class AddressListGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
       end
 
       # net/arp.
@@ -122,6 +155,9 @@ module BigIP
 
         # traffic-priority-map.
         def traffic_priority_map: () -> String?
+
+        # categories.
+        def categories: () -> Hash[String, ::BigIP::Model::Net::BwcPolicyCategory]
       end
 
       # The state of each link of a <tt>net/bwc/policy</tt>.
@@ -129,6 +165,44 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # net/bwc/policy/categories.
+      #
+      # Kind <tt>net/bwc/policy/categories</tt>. Access: read.
+      class BwcPolicyCategory < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BwcPolicyCategoryLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # ip-tos. Default: <tt>255</tt>.
+        def ip_tos: () -> (Integer | :pass_through | String)?
+
+        # link-qos. Default: <tt>255</tt>.
+        def link_qos: () -> (Integer | :pass_through | String)?
+
+        # max-cat-rate.
+        def max_cat_rate: () -> Integer?
+
+        # max-cat-rate-percentage.
+        def max_cat_rate_percentage: () -> Integer?
+
+        # traffic-priority-map.
+        def traffic_priority_map: () -> (::BigIP::Model::Net::BwcPriorityGroup)?
+      end
+
+      # The state of each link of a <tt>net/bwc/policy/categories</tt>.
+      class BwcPolicyCategoryLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def traffic_priority_map: () -> ::BigIP::Model::Link[::BigIP::Model::Net::BwcPriorityGroup]
       end
 
       # net/bwc/priority-group.
@@ -218,11 +292,25 @@ module BigIP
 
         # dynamic.
         def dynamic: () -> String?
+
+        # priority-classes.
+        def priority_classes: () -> Hash[String, ::BigIP::Model::Net::BwcTrafficGroupPriorityClass]
       end
 
       # The state of each link of a <tt>net/bwc/traffic-group</tt>.
       class BwcTrafficGroupLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/bwc/traffic-group/priority-classes.
+      #
+      # Kind <tt>net/bwc/traffic-group/priority-classes</tt>. Access: read.
+      class BwcTrafficGroupPriorityClass < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # weight-percentage.
+        def weight_percentage: () -> Integer?
       end
 
       # net/clone-stats.
@@ -263,6 +351,20 @@ module BigIP
 
         # tmm.
         def tmm: () -> Integer?
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Net::CmetricsApiRawValues?
+      end
+
+      # net/cmetrics/api-raw-values.
+      #
+      # Kind <tt>net/cmetrics/api-raw-values</tt>. Access: read.
+      class CmetricsApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # api-anonymous.
+        def api_anonymous: () -> String?
       end
 
       # net/cos/global-settings.
@@ -475,6 +577,9 @@ module BigIP
 
         # qname-minimisation. Default: <tt>no</tt>.
         def qname_minimisation: () -> (:no | :yes | String)?
+
+        # forward-zones.
+        def forward_zones: () -> Hash[String, ::BigIP::Model::Net::DnsResolverForwardZone]
       end
 
       # The state of each link of a <tt>net/dns-resolver</tt>.
@@ -482,6 +587,25 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
+      end
+
+      # net/dns-resolver/forward-zones.
+      #
+      # Kind <tt>net/dns-resolver/forward-zones</tt>. Access: read.
+      class DnsResolverForwardZone < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # nameservers.
+        def nameservers: () -> Hash[String, ::BigIP::Model::Net::DnsResolverForwardZoneNameserver]
+      end
+
+      # net/dns-resolver/forward-zones/nameservers.
+      #
+      # Kind <tt>net/dns-resolver/forward-zones/nameservers</tt>. Access: read.
+      class DnsResolverForwardZoneNameserver < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
       end
 
       # net/dns-validating-resolver.
@@ -649,12 +773,45 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # records.
+        def records: () -> Hash[String, ::BigIP::Model::Net::FdbVlanRecord]
       end
 
       # The state of each link of a <tt>net/fdb/vlan</tt>.
       class FdbVlanLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # net/fdb/vlan/records.
+      #
+      # Kind <tt>net/fdb/vlan/records</tt>. Access: read.
+      class FdbVlanRecord < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> FdbVlanRecordLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # interface.
+        def `interface`: () -> (::BigIP::Model::Net::Interface)?
+
+        # trunk.
+        def trunk: () -> (::BigIP::Model::Net::Trunk)?
+      end
+
+      # The state of each link of a <tt>net/fdb/vlan/records</tt>.
+      class FdbVlanRecordLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def `interface`: () -> ::BigIP::Model::Link[::BigIP::Model::Net::Interface]
+        def trunk: () -> ::BigIP::Model::Link[::BigIP::Model::Net::Trunk]
       end
 
       # net/ike-evt-stat.
@@ -796,6 +953,9 @@ module BigIP
         # span-mode.
         def span_mode: () -> bool?
         def span_mode?: () -> bool
+
+        # sflow.
+        def sflow: () -> ::BigIP::Model::Net::InterfaceSflow?
       end
 
       # net/interface-cos.
@@ -812,6 +972,21 @@ module BigIP
       class InterfaceDdm < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+      end
+
+      # net/interface/sflow.
+      #
+      # Kind <tt>net/interface/sflow</tt>. Access: read.
+      class InterfaceSflow < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # poll-interval. Default: <tt>0</tt>.
+        def poll_interval: () -> Integer?
+
+        # poll-interval-global. Default: <tt>yes</tt>.
+        def poll_interval_global: () -> bool?
+        def poll_interval_global?: () -> bool
       end
 
       # net/ipsec-stat.
@@ -1131,11 +1306,25 @@ module BigIP
 
         # traffic-selector.
         def traffic_selector: () -> (::BigIP::Model::Net::IpsecTrafficSelector)?
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Net::IpsecIkeSaApiRawValues?
       end
 
       # The state of each link of a <tt>net/ipsec/ike-sa</tt>.
       class IpsecIkeSaLinks < ::BigIP::Model::ObjectLinks
         def traffic_selector: () -> ::BigIP::Model::Link[::BigIP::Model::Net::IpsecTrafficSelector]
+      end
+
+      # net/ipsec/ike-sa/api-raw-values.
+      #
+      # Kind <tt>net/ipsec/ike-sa/api-raw-values</tt>. Access: read.
+      class IpsecIkeSaApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # api-anonymous.
+        def api_anonymous: () -> String?
       end
 
       # net/ipsec/ipsec-policy.
@@ -1230,11 +1419,25 @@ module BigIP
 
         # traffic-selector.
         def traffic_selector: () -> (::BigIP::Model::Net::IpsecTrafficSelector)?
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Net::IpsecIpsecSaApiRawValues?
       end
 
       # The state of each link of a <tt>net/ipsec/ipsec-sa</tt>.
       class IpsecIpsecSaLinks < ::BigIP::Model::ObjectLinks
         def traffic_selector: () -> ::BigIP::Model::Link[::BigIP::Model::Net::IpsecTrafficSelector]
+      end
+
+      # net/ipsec/ipsec-sa/api-raw-values.
+      #
+      # Kind <tt>net/ipsec/ipsec-sa/api-raw-values</tt>. Access: read.
+      class IpsecIpsecSaApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # api-anonymous.
+        def api_anonymous: () -> String?
       end
 
       # net/ipsec/manual-security-association.
@@ -1634,11 +1837,33 @@ module BigIP
 
         # description.
         def description: () -> String?
+
+        # port-lists.
+        def port_lists: () -> Hash[String, ::BigIP::Model::Net::PortListPortList]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::PortListPort]
       end
 
       # The state of each link of a <tt>net/port-list</tt>.
       class PortListLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/port-list/port-lists.
+      #
+      # Kind <tt>net/port-list/port-lists</tt>. Access: read.
+      class PortListPortList < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # net/port-list/ports.
+      #
+      # Kind <tt>net/port-list/ports</tt>. Access: read.
+      class PortListPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
       end
 
       # net/port-mirror.
@@ -2082,10 +2307,358 @@ module BigIP
 
         # virtual-server.
         def virtual_server: () -> String?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Net::RouteDomainFwActiveDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Net::RouteDomainFwActiveSource?
+
+        # icmp.
+        def icmp: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveIcmp]
       end
 
       # The state of each link of a <tt>net/route-domain/fw-active</tt>.
       class RouteDomainFwActiveLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-active/destination.
+      #
+      # Kind <tt>net/route-domain/fw-active/destination</tt>. Access: read.
+      class RouteDomainFwActiveDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveDestinationAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveDestinationFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveDestinationGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveDestinationPort]
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/destination</tt>.
+      class RouteDomainFwActiveDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # net/route-domain/fw-active/destination/addresses.
+      #
+      # Kind <tt>net/route-domain/fw-active/destination/addresses</tt>. Access: read.
+      class RouteDomainFwActiveDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/destination/addresses</tt>.
+      class RouteDomainFwActiveDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-active/destination/fqdns.
+      #
+      # Kind <tt>net/route-domain/fw-active/destination/fqdns</tt>. Access: read.
+      class RouteDomainFwActiveDestinationFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveDestinationFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/destination/fqdns</tt>.
+      class RouteDomainFwActiveDestinationFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-active/destination/geo.
+      #
+      # Kind <tt>net/route-domain/fw-active/destination/geo</tt>. Access: read.
+      class RouteDomainFwActiveDestinationGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveDestinationGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/destination/geo</tt>.
+      class RouteDomainFwActiveDestinationGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-active/destination/ports.
+      #
+      # Kind <tt>net/route-domain/fw-active/destination/ports</tt>. Access: read.
+      class RouteDomainFwActiveDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/destination/ports</tt>.
+      class RouteDomainFwActiveDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-active/icmp.
+      #
+      # Kind <tt>net/route-domain/fw-active/icmp</tt>. Access: read.
+      class RouteDomainFwActiveIcmp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveIcmpLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/icmp</tt>.
+      class RouteDomainFwActiveIcmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-active/source.
+      #
+      # Kind <tt>net/route-domain/fw-active/source</tt>. Access: read.
+      class RouteDomainFwActiveSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveSourceAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveSourceFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveSourceGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveSourcePort]
+
+        # identity.
+        def identity: () -> ::BigIP::Model::Net::RouteDomainFwActiveSourceIdentity?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/source</tt>.
+      class RouteDomainFwActiveSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # net/route-domain/fw-active/source/addresses.
+      #
+      # Kind <tt>net/route-domain/fw-active/source/addresses</tt>. Access: read.
+      class RouteDomainFwActiveSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/source/addresses</tt>.
+      class RouteDomainFwActiveSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-active/source/fqdns.
+      #
+      # Kind <tt>net/route-domain/fw-active/source/fqdns</tt>. Access: read.
+      class RouteDomainFwActiveSourceFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveSourceFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/source/fqdns</tt>.
+      class RouteDomainFwActiveSourceFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-active/source/geo.
+      #
+      # Kind <tt>net/route-domain/fw-active/source/geo</tt>. Access: read.
+      class RouteDomainFwActiveSourceGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveSourceGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/source/geo</tt>.
+      class RouteDomainFwActiveSourceGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-active/source/identity.
+      #
+      # Kind <tt>net/route-domain/fw-active/source/identity</tt>. Access: read.
+      class RouteDomainFwActiveSourceIdentity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # subscriber-groups.
+        def subscriber_groups: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveSourceIdentitySubscriberGroup]
+
+        # subscribers.
+        def subscribers: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveSourceIdentitySubscriber]
+
+        # user-groups.
+        def user_groups: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveSourceIdentityUserGroup]
+
+        # users.
+        def users: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActiveSourceIdentityUser]
+      end
+
+      # net/route-domain/fw-active/source/identity/subscriber-groups.
+      #
+      # Kind <tt>net/route-domain/fw-active/source/identity/subscriber-groups</tt>. Access: read.
+      class RouteDomainFwActiveSourceIdentitySubscriberGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-active/source/identity/subscribers.
+      #
+      # Kind <tt>net/route-domain/fw-active/source/identity/subscribers</tt>. Access: read.
+      class RouteDomainFwActiveSourceIdentitySubscriber < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-active/source/identity/user-groups.
+      #
+      # Kind <tt>net/route-domain/fw-active/source/identity/user-groups</tt>. Access: read.
+      class RouteDomainFwActiveSourceIdentityUserGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-active/source/identity/users.
+      #
+      # Kind <tt>net/route-domain/fw-active/source/identity/users</tt>. Access: read.
+      class RouteDomainFwActiveSourceIdentityUser < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-active/source/ports.
+      #
+      # Kind <tt>net/route-domain/fw-active/source/ports</tt>. Access: read.
+      class RouteDomainFwActiveSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwActiveSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-active/source/ports</tt>.
+      class RouteDomainFwActiveSourcePortLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -2140,10 +2713,358 @@ module BigIP
 
         # virtual-server.
         def virtual_server: () -> String?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleSource?
+
+        # icmp.
+        def icmp: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleIcmp]
       end
 
       # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules</tt>.
       class RouteDomainFwEnforcedPolicyRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/destination.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/destination</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleDestinationAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleDestinationFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleDestinationGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleDestinationPort]
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/destination</tt>.
+      class RouteDomainFwEnforcedPolicyRuleDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/destination/addresses.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/destination/addresses</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/destination/addresses</tt>.
+      class RouteDomainFwEnforcedPolicyRuleDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/destination/fqdns.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/destination/fqdns</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleDestinationFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleDestinationFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/destination/fqdns</tt>.
+      class RouteDomainFwEnforcedPolicyRuleDestinationFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/destination/geo.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/destination/geo</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleDestinationGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleDestinationGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/destination/geo</tt>.
+      class RouteDomainFwEnforcedPolicyRuleDestinationGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/destination/ports.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/destination/ports</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/destination/ports</tt>.
+      class RouteDomainFwEnforcedPolicyRuleDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/icmp.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/icmp</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleIcmp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleIcmpLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/icmp</tt>.
+      class RouteDomainFwEnforcedPolicyRuleIcmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/source.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/source</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleSourceAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleSourceFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleSourceGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleSourcePort]
+
+        # identity.
+        def identity: () -> ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleSourceIdentity?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/source</tt>.
+      class RouteDomainFwEnforcedPolicyRuleSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/source/addresses.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/source/addresses</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/source/addresses</tt>.
+      class RouteDomainFwEnforcedPolicyRuleSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/source/fqdns.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/source/fqdns</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleSourceFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleSourceFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/source/fqdns</tt>.
+      class RouteDomainFwEnforcedPolicyRuleSourceFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/source/geo.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/source/geo</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleSourceGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleSourceGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/source/geo</tt>.
+      class RouteDomainFwEnforcedPolicyRuleSourceGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/source/identity.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/source/identity</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleSourceIdentity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # subscriber-groups.
+        def subscriber_groups: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup]
+
+        # subscribers.
+        def subscribers: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber]
+
+        # user-groups.
+        def user_groups: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup]
+
+        # users.
+        def users: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRuleSourceIdentityUser]
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/source/identity/subscribers.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/source/identity/subscribers</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/source/identity/user-groups.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/source/identity/user-groups</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/source/identity/users.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/source/identity/users</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleSourceIdentityUser < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-enforced-policy-rules/source/ports.
+      #
+      # Kind <tt>net/route-domain/fw-enforced-policy-rules/source/ports</tt>. Access: read.
+      class RouteDomainFwEnforcedPolicyRuleSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwEnforcedPolicyRuleSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-enforced-policy-rules/source/ports</tt>.
+      class RouteDomainFwEnforcedPolicyRuleSourcePortLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -2198,10 +3119,358 @@ module BigIP
 
         # virtual-server.
         def virtual_server: () -> String?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleSource?
+
+        # icmp.
+        def icmp: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleIcmp]
       end
 
       # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules</tt>.
       class RouteDomainFwStagedPolicyRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/destination.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/destination</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleDestinationAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleDestinationFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleDestinationGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleDestinationPort]
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/destination</tt>.
+      class RouteDomainFwStagedPolicyRuleDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/destination/addresses.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/destination/addresses</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/destination/addresses</tt>.
+      class RouteDomainFwStagedPolicyRuleDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/destination/fqdns.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/destination/fqdns</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleDestinationFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleDestinationFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/destination/fqdns</tt>.
+      class RouteDomainFwStagedPolicyRuleDestinationFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/destination/geo.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/destination/geo</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleDestinationGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleDestinationGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/destination/geo</tt>.
+      class RouteDomainFwStagedPolicyRuleDestinationGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/destination/ports.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/destination/ports</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/destination/ports</tt>.
+      class RouteDomainFwStagedPolicyRuleDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/icmp.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/icmp</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleIcmp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleIcmpLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/icmp</tt>.
+      class RouteDomainFwStagedPolicyRuleIcmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/source.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/source</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleSourceAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleSourceFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleSourceGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleSourcePort]
+
+        # identity.
+        def identity: () -> ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleSourceIdentity?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/source</tt>.
+      class RouteDomainFwStagedPolicyRuleSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/source/addresses.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/source/addresses</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/source/addresses</tt>.
+      class RouteDomainFwStagedPolicyRuleSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/source/fqdns.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/source/fqdns</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleSourceFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleSourceFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/source/fqdns</tt>.
+      class RouteDomainFwStagedPolicyRuleSourceFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/source/geo.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/source/geo</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleSourceGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleSourceGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/source/geo</tt>.
+      class RouteDomainFwStagedPolicyRuleSourceGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/source/identity.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/source/identity</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleSourceIdentity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # subscriber-groups.
+        def subscriber_groups: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup]
+
+        # subscribers.
+        def subscribers: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber]
+
+        # user-groups.
+        def user_groups: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup]
+
+        # users.
+        def users: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRuleSourceIdentityUser]
+      end
+
+      # net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-staged-policy-rules/source/identity/subscribers.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/source/identity/subscribers</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-staged-policy-rules/source/identity/user-groups.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/source/identity/user-groups</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-staged-policy-rules/source/identity/users.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/source/identity/users</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleSourceIdentityUser < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/route-domain/fw-staged-policy-rules/source/ports.
+      #
+      # Kind <tt>net/route-domain/fw-staged-policy-rules/source/ports</tt>. Access: read.
+      class RouteDomainFwStagedPolicyRuleSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainFwStagedPolicyRuleSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/fw-staged-policy-rules/source/ports</tt>.
+      class RouteDomainFwStagedPolicyRuleSourcePortLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -2235,11 +3504,184 @@ module BigIP
 
         # status. Default: <tt>enabled</tt>.
         def status: () -> String?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Net::RouteDomainSecurityNatRuleDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Net::RouteDomainSecurityNatRuleSource?
+
+        # translation.
+        def translation: () -> ::BigIP::Model::Net::RouteDomainSecurityNatRuleTranslation?
       end
 
       # The state of each link of a <tt>net/route-domain/security-nat-rules</tt>.
       class RouteDomainSecurityNatRuleLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/security-nat-rules/destination.
+      #
+      # Kind <tt>net/route-domain/security-nat-rules/destination</tt>. Access: read.
+      class RouteDomainSecurityNatRuleDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainSecurityNatRuleDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::RouteDomainSecurityNatRuleDestinationAddress]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::RouteDomainSecurityNatRuleDestinationPort]
+      end
+
+      # The state of each link of a <tt>net/route-domain/security-nat-rules/destination</tt>.
+      class RouteDomainSecurityNatRuleDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # net/route-domain/security-nat-rules/destination/addresses.
+      #
+      # Kind <tt>net/route-domain/security-nat-rules/destination/addresses</tt>. Access: read.
+      class RouteDomainSecurityNatRuleDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainSecurityNatRuleDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/security-nat-rules/destination/addresses</tt>.
+      class RouteDomainSecurityNatRuleDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/security-nat-rules/destination/ports.
+      #
+      # Kind <tt>net/route-domain/security-nat-rules/destination/ports</tt>. Access: read.
+      class RouteDomainSecurityNatRuleDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainSecurityNatRuleDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/security-nat-rules/destination/ports</tt>.
+      class RouteDomainSecurityNatRuleDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/security-nat-rules/source.
+      #
+      # Kind <tt>net/route-domain/security-nat-rules/source</tt>. Access: read.
+      class RouteDomainSecurityNatRuleSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainSecurityNatRuleSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::RouteDomainSecurityNatRuleSourceAddress]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::RouteDomainSecurityNatRuleSourcePort]
+      end
+
+      # The state of each link of a <tt>net/route-domain/security-nat-rules/source</tt>.
+      class RouteDomainSecurityNatRuleSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # net/route-domain/security-nat-rules/source/addresses.
+      #
+      # Kind <tt>net/route-domain/security-nat-rules/source/addresses</tt>. Access: read.
+      class RouteDomainSecurityNatRuleSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainSecurityNatRuleSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/security-nat-rules/source/addresses</tt>.
+      class RouteDomainSecurityNatRuleSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/security-nat-rules/source/ports.
+      #
+      # Kind <tt>net/route-domain/security-nat-rules/source/ports</tt>. Access: read.
+      class RouteDomainSecurityNatRuleSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RouteDomainSecurityNatRuleSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/route-domain/security-nat-rules/source/ports</tt>.
+      class RouteDomainSecurityNatRuleSourcePortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/route-domain/security-nat-rules/translation.
+      #
+      # Kind <tt>net/route-domain/security-nat-rules/translation</tt>. Access: read.
+      class RouteDomainSecurityNatRuleTranslation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # destination.
+        def destination: () -> String?
+
+        # source.
+        def source: () -> String?
       end
 
       # net/router-advertisement.
@@ -2641,6 +4083,24 @@ module BigIP
         # view. Default: <tt>disabled</tt>.
         def view_value: () -> bool?
         def view_value?: () -> bool
+
+        # address-family.
+        def address_family: () -> Hash[String, ::BigIP::Model::Net::RoutingBgpAddressFamily]
+
+        # bestpath.
+        def bestpath: () -> ::BigIP::Model::Net::RoutingBgpBestpath?
+
+        # confederation.
+        def confederation: () -> ::BigIP::Model::Net::RoutingBgpConfederation?
+
+        # dampening.
+        def dampening: () -> ::BigIP::Model::Net::RoutingBgpDampening?
+
+        # graceful-restart.
+        def graceful_restart: () -> ::BigIP::Model::Net::RoutingBgpGracefulRestart?
+
+        # graceful-shutdown.
+        def graceful_shutdown: () -> ::BigIP::Model::Net::RoutingBgpGracefulShutdown?
       end
 
       # The state of each link of a <tt>net/routing/bgp</tt>.
@@ -2648,6 +4108,190 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def profile: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingProfileBgp]
         def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
+      end
+
+      # net/routing/bgp/address-family.
+      #
+      # Kind <tt>net/routing/bgp/address-family</tt>. Access: read.
+      class RoutingBgpAddressFamily < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # auto-summary.
+        def auto_summary: () -> bool?
+        def auto_summary?: () -> bool
+
+        # network-synchronization.
+        def network_synchronization: () -> bool?
+        def network_synchronization?: () -> bool
+
+        # aggregate-address.
+        def aggregate_address: () -> Hash[String, ::BigIP::Model::Net::RoutingBgpAddressFamilyAggregateAddress]
+
+        # distance.
+        def distance: () -> ::BigIP::Model::Net::RoutingBgpAddressFamilyDistance?
+
+        # redistribute.
+        def redistribute: () -> Hash[String, ::BigIP::Model::Net::RoutingBgpAddressFamilyRedistribute]
+      end
+
+      # net/routing/bgp/address-family/aggregate-address.
+      #
+      # Kind <tt>net/routing/bgp/address-family/aggregate-address</tt>. Access: read.
+      class RoutingBgpAddressFamilyAggregateAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # as-set.
+        def as_set: () -> bool?
+        def as_set?: () -> bool
+
+        # summary-only.
+        def summary_only: () -> bool?
+        def summary_only?: () -> bool
+      end
+
+      # net/routing/bgp/address-family/distance.
+      #
+      # Kind <tt>net/routing/bgp/address-family/distance</tt>. Access: read.
+      class RoutingBgpAddressFamilyDistance < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # external.
+        def external: () -> Integer?
+
+        # internal.
+        def internal: () -> Integer?
+
+        # local.
+        def local: () -> Integer?
+      end
+
+      # net/routing/bgp/address-family/redistribute.
+      #
+      # Kind <tt>net/routing/bgp/address-family/redistribute</tt>. Access: read.
+      class RoutingBgpAddressFamilyRedistribute < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpAddressFamilyRedistributeLinks
+
+        # route-map.
+        def route_map: () -> (::BigIP::Model::Net::RoutingRouteMap)?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/address-family/redistribute</tt>.
+      class RoutingBgpAddressFamilyRedistributeLinks < ::BigIP::Model::ObjectLinks
+        def route_map: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingRouteMap]
+      end
+
+      # net/routing/bgp/bestpath.
+      #
+      # Kind <tt>net/routing/bgp/bestpath</tt>. Access: read.
+      class RoutingBgpBestpath < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # as-path-ignore.
+        def as_path_ignore: () -> bool?
+        def as_path_ignore?: () -> bool
+
+        # compare-confed-aspath.
+        def compare_confed_aspath: () -> bool?
+        def compare_confed_aspath?: () -> bool
+
+        # compare-originator-id.
+        def compare_originator_id: () -> bool?
+        def compare_originator_id?: () -> bool
+
+        # compare-routerid.
+        def compare_routerid: () -> bool?
+        def compare_routerid?: () -> bool
+
+        # tie-break-on-age.
+        def tie_break_on_age: () -> bool?
+        def tie_break_on_age?: () -> bool
+
+        # med.
+        def med: () -> ::BigIP::Model::Net::RoutingBgpBestpathMed?
+      end
+
+      # net/routing/bgp/bestpath/med.
+      #
+      # Kind <tt>net/routing/bgp/bestpath/med</tt>. Access: read.
+      class RoutingBgpBestpathMed < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # confed.
+        def confed: () -> bool?
+        def confed?: () -> bool
+
+        # missing-as-worst.
+        def missing_as_worst: () -> bool?
+        def missing_as_worst?: () -> bool
+
+        # remove-recv-med.
+        def remove_recv_med: () -> bool?
+        def remove_recv_med?: () -> bool
+
+        # remove-send-med.
+        def remove_send_med: () -> bool?
+        def remove_send_med?: () -> bool
+      end
+
+      # net/routing/bgp/confederation.
+      #
+      # Kind <tt>net/routing/bgp/confederation</tt>. Access: read.
+      class RoutingBgpConfederation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # identifier.
+        def identifier: () -> Integer?
+
+        # peers.
+        def peers: () -> Array[String]?
+      end
+
+      # net/routing/bgp/dampening.
+      #
+      # Kind <tt>net/routing/bgp/dampening</tt>. Access: read.
+      class RoutingBgpDampening < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpDampeningLinks
+
+        # reachability-half-life.
+        def reachability_half_life: () -> Integer?
+
+        # reuse.
+        def reuse: () -> Integer?
+
+        # route-map.
+        def route_map: () -> (::BigIP::Model::Net::RoutingRouteMap)?
+
+        # state.
+        def state: () -> bool?
+        def state?: () -> bool
+
+        # suppress.
+        def suppress: () -> Integer?
+
+        # suppress-max.
+        def suppress_max: () -> Integer?
+
+        # unreachability-half-life.
+        def unreachability_half_life: () -> Integer?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/dampening</tt>.
+      class RoutingBgpDampeningLinks < ::BigIP::Model::ObjectLinks
+        def route_map: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingRouteMap]
       end
 
       # net/routing/bgp/distance.
@@ -2670,6 +4314,43 @@ module BigIP
       # The state of each link of a <tt>net/routing/bgp/distance</tt>.
       class RoutingBgpDistanceLinks < ::BigIP::Model::ObjectLinks
         def access_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+      end
+
+      # net/routing/bgp/graceful-restart.
+      #
+      # Kind <tt>net/routing/bgp/graceful-restart</tt>. Access: read.
+      class RoutingBgpGracefulRestart < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # graceful-reset.
+        def graceful_reset: () -> bool?
+        def graceful_reset?: () -> bool
+
+        # restart-time.
+        def restart_time: () -> Integer?
+
+        # stalepath-time.
+        def stalepath_time: () -> Integer?
+      end
+
+      # net/routing/bgp/graceful-shutdown.
+      #
+      # Kind <tt>net/routing/bgp/graceful-shutdown</tt>. Access: read.
+      class RoutingBgpGracefulShutdown < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # capable.
+        def capable: () -> bool?
+        def capable?: () -> bool
+
+        # local-preference.
+        def local_preference: () -> Integer?
+
+        # mode.
+        def mode: () -> bool?
+        def mode?: () -> bool
       end
 
       # net/routing/bgp/neighbor.
@@ -2749,11 +4430,321 @@ module BigIP
 
         # vlan.
         def vlan: () -> (::BigIP::Model::Net::Vlan)?
+
+        # address-family.
+        def address_family: () -> Hash[String, ::BigIP::Model::Net::RoutingBgpNeighborAddressFamily]
+
+        # capability.
+        def capability: () -> ::BigIP::Model::Net::RoutingBgpNeighborCapability?
+
+        # capability-negotiate.
+        def capability_negotiate: () -> ::BigIP::Model::Net::RoutingBgpNeighborCapabilityNegotiate?
+
+        # graceful-shutdown.
+        def graceful_shutdown: () -> ::BigIP::Model::Net::RoutingBgpNeighborGracefulShutdown?
       end
 
       # The state of each link of a <tt>net/routing/bgp/neighbor</tt>.
       class RoutingBgpNeighborLinks < ::BigIP::Model::ObjectLinks
         def vlan: () -> ::BigIP::Model::Link[::BigIP::Model::Net::Vlan]
+      end
+
+      # net/routing/bgp/neighbor/address-family.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/address-family</tt>. Access: read.
+      class RoutingBgpNeighborAddressFamily < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpNeighborAddressFamilyLinks
+
+        # activate.
+        def activate: () -> bool?
+        def activate?: () -> bool
+
+        # allow-as-in.
+        def allow_as_in: () -> String?
+
+        # as-override.
+        def as_override: () -> bool?
+        def as_override?: () -> bool
+
+        # next-hop-self.
+        def next_hop_self: () -> bool?
+        def next_hop_self?: () -> bool
+
+        # remove-private-as.
+        def remove_private_as: () -> bool?
+        def remove_private_as?: () -> bool
+
+        # route-reflector-client.
+        def route_reflector_client: () -> bool?
+        def route_reflector_client?: () -> bool
+
+        # route-server-client.
+        def route_server_client: () -> bool?
+        def route_server_client?: () -> bool
+
+        # soft-reconfiguration-inbound.
+        def soft_reconfiguration_inbound: () -> bool?
+        def soft_reconfiguration_inbound?: () -> bool
+
+        # unsuppress-map.
+        def unsuppress_map: () -> (::BigIP::Model::Net::RoutingRouteMap)?
+
+        # weight.
+        def weight: () -> String?
+
+        # attribute-unchanged.
+        def attribute_unchanged: () -> ::BigIP::Model::Net::RoutingBgpNeighborAddressFamilyAttributeUnchanged?
+
+        # capability.
+        def capability: () -> ::BigIP::Model::Net::RoutingBgpNeighborAddressFamilyCapability?
+
+        # default-originate.
+        def default_originate: () -> ::BigIP::Model::Net::RoutingBgpNeighborAddressFamilyDefaultOriginate?
+
+        # distribute-list.
+        def distribute_list: () -> ::BigIP::Model::Net::RoutingBgpNeighborAddressFamilyDistributeList?
+
+        # filter-list.
+        def filter_list: () -> ::BigIP::Model::Net::RoutingBgpNeighborAddressFamilyFilterList?
+
+        # maximum-prefix.
+        def maximum_prefix: () -> ::BigIP::Model::Net::RoutingBgpNeighborAddressFamilyMaximumPrefix?
+
+        # prefix-list.
+        def prefix_list: () -> ::BigIP::Model::Net::RoutingBgpNeighborAddressFamilyPrefixList?
+
+        # route-map.
+        def route_map: () -> ::BigIP::Model::Net::RoutingBgpNeighborAddressFamilyRouteMap?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/neighbor/address-family</tt>.
+      class RoutingBgpNeighborAddressFamilyLinks < ::BigIP::Model::ObjectLinks
+        def unsuppress_map: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingRouteMap]
+      end
+
+      # net/routing/bgp/neighbor/address-family/attribute-unchanged.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/address-family/attribute-unchanged</tt>. Access: read.
+      class RoutingBgpNeighborAddressFamilyAttributeUnchanged < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # as-path.
+        def as_path: () -> bool?
+        def as_path?: () -> bool
+
+        # med.
+        def med: () -> bool?
+        def med?: () -> bool
+
+        # next-hop.
+        def next_hop: () -> bool?
+        def next_hop?: () -> bool
+      end
+
+      # net/routing/bgp/neighbor/address-family/capability.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/address-family/capability</tt>. Access: read.
+      class RoutingBgpNeighborAddressFamilyCapability < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # graceful-restart.
+        def graceful_restart: () -> bool?
+        def graceful_restart?: () -> bool
+
+        # orf.
+        def orf: () -> ::BigIP::Model::Net::RoutingBgpNeighborAddressFamilyCapabilityOrf?
+      end
+
+      # net/routing/bgp/neighbor/address-family/capability/orf.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/address-family/capability/orf</tt>. Access: read.
+      class RoutingBgpNeighborAddressFamilyCapabilityOrf < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # prefix-list.
+        def prefix_list: () -> String?
+      end
+
+      # net/routing/bgp/neighbor/address-family/default-originate.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/address-family/default-originate</tt>. Access: read.
+      class RoutingBgpNeighborAddressFamilyDefaultOriginate < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpNeighborAddressFamilyDefaultOriginateLinks
+
+        # route-map.
+        def route_map: () -> (::BigIP::Model::Net::RoutingRouteMap)?
+
+        # state.
+        def state: () -> bool?
+        def state?: () -> bool
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/neighbor/address-family/default-originate</tt>.
+      class RoutingBgpNeighborAddressFamilyDefaultOriginateLinks < ::BigIP::Model::ObjectLinks
+        def route_map: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingRouteMap]
+      end
+
+      # net/routing/bgp/neighbor/address-family/distribute-list.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/address-family/distribute-list</tt>. Access: read.
+      class RoutingBgpNeighborAddressFamilyDistributeList < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpNeighborAddressFamilyDistributeListLinks
+
+        # in.
+        def in_: () -> (::BigIP::Model::Net::RoutingAccessList)?
+
+        # out.
+        def `out`: () -> (::BigIP::Model::Net::RoutingAccessList)?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/neighbor/address-family/distribute-list</tt>.
+      class RoutingBgpNeighborAddressFamilyDistributeListLinks < ::BigIP::Model::ObjectLinks
+        def in_: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+        def `out`: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+      end
+
+      # net/routing/bgp/neighbor/address-family/filter-list.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/address-family/filter-list</tt>. Access: read.
+      class RoutingBgpNeighborAddressFamilyFilterList < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # in.
+        def in_: () -> String?
+
+        # out.
+        def `out`: () -> String?
+      end
+
+      # net/routing/bgp/neighbor/address-family/maximum-prefix.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/address-family/maximum-prefix</tt>. Access: read.
+      class RoutingBgpNeighborAddressFamilyMaximumPrefix < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # threshold.
+        def threshold: () -> String?
+
+        # value.
+        def value: () -> Integer?
+
+        # warning-only.
+        def warning_only: () -> bool?
+        def warning_only?: () -> bool
+      end
+
+      # net/routing/bgp/neighbor/address-family/prefix-list.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/address-family/prefix-list</tt>. Access: read.
+      class RoutingBgpNeighborAddressFamilyPrefixList < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpNeighborAddressFamilyPrefixListLinks
+
+        # in.
+        def in_: () -> (::BigIP::Model::Net::RoutingPrefixList)?
+
+        # out.
+        def `out`: () -> (::BigIP::Model::Net::RoutingPrefixList)?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/neighbor/address-family/prefix-list</tt>.
+      class RoutingBgpNeighborAddressFamilyPrefixListLinks < ::BigIP::Model::ObjectLinks
+        def in_: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingPrefixList]
+        def `out`: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingPrefixList]
+      end
+
+      # net/routing/bgp/neighbor/address-family/route-map.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/address-family/route-map</tt>. Access: read.
+      class RoutingBgpNeighborAddressFamilyRouteMap < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpNeighborAddressFamilyRouteMapLinks
+
+        # in.
+        def in_: () -> (::BigIP::Model::Net::RoutingRouteMap)?
+
+        # out.
+        def `out`: () -> (::BigIP::Model::Net::RoutingRouteMap)?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/neighbor/address-family/route-map</tt>.
+      class RoutingBgpNeighborAddressFamilyRouteMapLinks < ::BigIP::Model::ObjectLinks
+        def in_: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingRouteMap]
+        def `out`: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingRouteMap]
+      end
+
+      # net/routing/bgp/neighbor/capability.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/capability</tt>. Access: read.
+      class RoutingBgpNeighborCapability < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # dynamic.
+        def dynamic: () -> bool?
+        def dynamic?: () -> bool
+
+        # route-refresh.
+        def route_refresh: () -> bool?
+        def route_refresh?: () -> bool
+      end
+
+      # net/routing/bgp/neighbor/capability-negotiate.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/capability-negotiate</tt>. Access: read.
+      class RoutingBgpNeighborCapabilityNegotiate < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # override.
+        def override: () -> bool?
+        def override?: () -> bool
+
+        # state.
+        def state: () -> bool?
+        def state?: () -> bool
+
+        # strict-match.
+        def strict_match: () -> bool?
+        def strict_match?: () -> bool
+      end
+
+      # net/routing/bgp/neighbor/graceful-shutdown.
+      #
+      # Kind <tt>net/routing/bgp/neighbor/graceful-shutdown</tt>. Access: read.
+      class RoutingBgpNeighborGracefulShutdown < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # mode.
+        def mode: () -> bool?
+        def mode?: () -> bool
+
+        # timer.
+        def timer: () -> Integer?
       end
 
       # net/routing/bgp/network.
@@ -2847,6 +4838,316 @@ module BigIP
 
         # version.
         def version: () -> Integer?
+
+        # address-family.
+        def address_family: () -> Hash[String, ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamily]
+
+        # capability.
+        def capability: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupCapability?
+
+        # capability-negotiate.
+        def capability_negotiate: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupCapabilityNegotiate?
+
+        # graceful-shutdown.
+        def graceful_shutdown: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupGracefulShutdown?
+      end
+
+      # net/routing/bgp/peer-group/address-family.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/address-family</tt>. Access: read.
+      class RoutingBgpPeerGroupAddressFamily < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpPeerGroupAddressFamilyLinks
+
+        # activate.
+        def activate: () -> bool?
+        def activate?: () -> bool
+
+        # allow-as-in.
+        def allow_as_in: () -> String?
+
+        # as-override.
+        def as_override: () -> bool?
+        def as_override?: () -> bool
+
+        # next-hop-self.
+        def next_hop_self: () -> bool?
+        def next_hop_self?: () -> bool
+
+        # remove-private-as.
+        def remove_private_as: () -> bool?
+        def remove_private_as?: () -> bool
+
+        # route-reflector-client.
+        def route_reflector_client: () -> bool?
+        def route_reflector_client?: () -> bool
+
+        # route-server-client.
+        def route_server_client: () -> bool?
+        def route_server_client?: () -> bool
+
+        # soft-reconfiguration-inbound.
+        def soft_reconfiguration_inbound: () -> bool?
+        def soft_reconfiguration_inbound?: () -> bool
+
+        # unsuppress-map.
+        def unsuppress_map: () -> (::BigIP::Model::Net::RoutingRouteMap)?
+
+        # weight.
+        def weight: () -> String?
+
+        # attribute-unchanged.
+        def attribute_unchanged: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamilyAttributeUnchanged?
+
+        # capability.
+        def capability: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamilyCapability?
+
+        # default-originate.
+        def default_originate: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamilyDefaultOriginate?
+
+        # distribute-list.
+        def distribute_list: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamilyDistributeList?
+
+        # filter-list.
+        def filter_list: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamilyFilterList?
+
+        # maximum-prefix.
+        def maximum_prefix: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamilyMaximumPrefix?
+
+        # prefix-list.
+        def prefix_list: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamilyPrefixList?
+
+        # route-map.
+        def route_map: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamilyRouteMap?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/peer-group/address-family</tt>.
+      class RoutingBgpPeerGroupAddressFamilyLinks < ::BigIP::Model::ObjectLinks
+        def unsuppress_map: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingRouteMap]
+      end
+
+      # net/routing/bgp/peer-group/address-family/attribute-unchanged.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/address-family/attribute-unchanged</tt>. Access: read.
+      class RoutingBgpPeerGroupAddressFamilyAttributeUnchanged < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # as-path.
+        def as_path: () -> bool?
+        def as_path?: () -> bool
+
+        # med.
+        def med: () -> bool?
+        def med?: () -> bool
+
+        # next-hop.
+        def next_hop: () -> bool?
+        def next_hop?: () -> bool
+      end
+
+      # net/routing/bgp/peer-group/address-family/capability.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/address-family/capability</tt>. Access: read.
+      class RoutingBgpPeerGroupAddressFamilyCapability < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # graceful-restart.
+        def graceful_restart: () -> bool?
+        def graceful_restart?: () -> bool
+
+        # orf.
+        def orf: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamilyCapabilityOrf?
+      end
+
+      # net/routing/bgp/peer-group/address-family/capability/orf.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/address-family/capability/orf</tt>. Access: read.
+      class RoutingBgpPeerGroupAddressFamilyCapabilityOrf < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # prefix-list.
+        def prefix_list: () -> String?
+      end
+
+      # net/routing/bgp/peer-group/address-family/default-originate.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/address-family/default-originate</tt>. Access: read.
+      class RoutingBgpPeerGroupAddressFamilyDefaultOriginate < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpPeerGroupAddressFamilyDefaultOriginateLinks
+
+        # route-map.
+        def route_map: () -> (::BigIP::Model::Net::RoutingRouteMap)?
+
+        # state.
+        def state: () -> bool?
+        def state?: () -> bool
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/peer-group/address-family/default-originate</tt>.
+      class RoutingBgpPeerGroupAddressFamilyDefaultOriginateLinks < ::BigIP::Model::ObjectLinks
+        def route_map: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingRouteMap]
+      end
+
+      # net/routing/bgp/peer-group/address-family/distribute-list.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/address-family/distribute-list</tt>. Access: read.
+      class RoutingBgpPeerGroupAddressFamilyDistributeList < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpPeerGroupAddressFamilyDistributeListLinks
+
+        # in.
+        def in_: () -> (::BigIP::Model::Net::RoutingAccessList)?
+
+        # out.
+        def `out`: () -> (::BigIP::Model::Net::RoutingAccessList)?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/peer-group/address-family/distribute-list</tt>.
+      class RoutingBgpPeerGroupAddressFamilyDistributeListLinks < ::BigIP::Model::ObjectLinks
+        def in_: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+        def `out`: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+      end
+
+      # net/routing/bgp/peer-group/address-family/filter-list.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/address-family/filter-list</tt>. Access: read.
+      class RoutingBgpPeerGroupAddressFamilyFilterList < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # in.
+        def in_: () -> String?
+
+        # out.
+        def `out`: () -> String?
+      end
+
+      # net/routing/bgp/peer-group/address-family/maximum-prefix.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/address-family/maximum-prefix</tt>. Access: read.
+      class RoutingBgpPeerGroupAddressFamilyMaximumPrefix < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # threshold.
+        def threshold: () -> String?
+
+        # value.
+        def value: () -> Integer?
+
+        # warning-only.
+        def warning_only: () -> bool?
+        def warning_only?: () -> bool
+      end
+
+      # net/routing/bgp/peer-group/address-family/prefix-list.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/address-family/prefix-list</tt>. Access: read.
+      class RoutingBgpPeerGroupAddressFamilyPrefixList < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpPeerGroupAddressFamilyPrefixListLinks
+
+        # in.
+        def in_: () -> (::BigIP::Model::Net::RoutingPrefixList)?
+
+        # out.
+        def `out`: () -> (::BigIP::Model::Net::RoutingPrefixList)?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/peer-group/address-family/prefix-list</tt>.
+      class RoutingBgpPeerGroupAddressFamilyPrefixListLinks < ::BigIP::Model::ObjectLinks
+        def in_: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingPrefixList]
+        def `out`: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingPrefixList]
+      end
+
+      # net/routing/bgp/peer-group/address-family/route-map.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/address-family/route-map</tt>. Access: read.
+      class RoutingBgpPeerGroupAddressFamilyRouteMap < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpPeerGroupAddressFamilyRouteMapLinks
+
+        # in.
+        def in_: () -> (::BigIP::Model::Net::RoutingRouteMap)?
+
+        # out.
+        def `out`: () -> (::BigIP::Model::Net::RoutingRouteMap)?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/peer-group/address-family/route-map</tt>.
+      class RoutingBgpPeerGroupAddressFamilyRouteMapLinks < ::BigIP::Model::ObjectLinks
+        def in_: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingRouteMap]
+        def `out`: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingRouteMap]
+      end
+
+      # net/routing/bgp/peer-group/capability.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/capability</tt>. Access: read.
+      class RoutingBgpPeerGroupCapability < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # dynamic.
+        def dynamic: () -> bool?
+        def dynamic?: () -> bool
+
+        # route-refresh.
+        def route_refresh: () -> bool?
+        def route_refresh?: () -> bool
+      end
+
+      # net/routing/bgp/peer-group/capability-negotiate.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/capability-negotiate</tt>. Access: read.
+      class RoutingBgpPeerGroupCapabilityNegotiate < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # override.
+        def override: () -> bool?
+        def override?: () -> bool
+
+        # state.
+        def state: () -> bool?
+        def state?: () -> bool
+
+        # strict-match.
+        def strict_match: () -> bool?
+        def strict_match?: () -> bool
+      end
+
+      # net/routing/bgp/peer-group/graceful-shutdown.
+      #
+      # Kind <tt>net/routing/bgp/peer-group/graceful-shutdown</tt>. Access: read.
+      class RoutingBgpPeerGroupGracefulShutdown < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # mode.
+        def mode: () -> bool?
+        def mode?: () -> bool
+
+        # timer.
+        def timer: () -> Integer?
       end
 
       # net/routing/community-list.
@@ -3065,12 +5366,66 @@ module BigIP
 
         # router-id.
         def router_id: () -> ::BigIP::Address?
+
+        # max-paths.
+        def max_paths: () -> ::BigIP::Model::Net::RoutingProfileBgpMaxPaths?
+
+        # nexthop-trigger.
+        def nexthop_trigger: () -> ::BigIP::Model::Net::RoutingProfileBgpNexthopTrigger?
+
+        # rfc1771.
+        def rfc1771: () -> ::BigIP::Model::Net::RoutingProfileBgpRfc1771?
       end
 
       # The state of each link of a <tt>net/routing/profile/bgp</tt>.
       class RoutingProfileBgpLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingProfileBgp]
+      end
+
+      # net/routing/profile/bgp/max-paths.
+      #
+      # Kind <tt>net/routing/profile/bgp/max-paths</tt>. Access: read.
+      class RoutingProfileBgpMaxPaths < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # ebgp.
+        def ebgp: () -> Integer?
+
+        # ibgp.
+        def ibgp: () -> Integer?
+      end
+
+      # net/routing/profile/bgp/nexthop-trigger.
+      #
+      # Kind <tt>net/routing/profile/bgp/nexthop-trigger</tt>. Access: read.
+      class RoutingProfileBgpNexthopTrigger < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # delay.
+        def delay: () -> Integer?
+
+        # state.
+        def state: () -> bool?
+        def state?: () -> bool
+      end
+
+      # net/routing/profile/bgp/rfc1771.
+      #
+      # Kind <tt>net/routing/profile/bgp/rfc1771</tt>. Access: read.
+      class RoutingProfileBgpRfc1771 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # path-select.
+        def path_select: () -> bool?
+        def path_select?: () -> bool
+
+        # strict.
+        def strict: () -> bool?
+        def strict?: () -> bool
       end
 
       # net/routing/route-map.
@@ -3111,6 +5466,449 @@ module BigIP
 
         # action.
         def action: () -> String?
+
+        # match.
+        def match: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatch?
+
+        # set.
+        def set: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySet?
+      end
+
+      # net/routing/route-map/entries/match.
+      #
+      # Kind <tt>net/routing/route-map/entries/match</tt>. Access: read.
+      class RoutingRouteMapEntryMatch < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingRouteMapEntryMatchLinks
+
+        # as-path.
+        def as_path: () -> (::BigIP::Model::Net::RoutingAsPath)?
+
+        # metric.
+        def metric: () -> Integer?
+
+        # origin.
+        def origin: () -> (:egp | :igp | :incomplete | :none | String)?
+
+        # route-type.
+        def route_type: () -> (:external_type_1 | :external_type_2 | :none | String)?
+
+        # tag.
+        def tag: () -> Integer?
+
+        # vlan.
+        def vlan: () -> (::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup)?
+
+        # community.
+        def community: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatchCommunity?
+
+        # extcommunity.
+        def extcommunity: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatchExtcommunity?
+
+        # ipv4.
+        def ipv4: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatchIpv4?
+
+        # ipv6.
+        def ipv6: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatchIpv6?
+      end
+
+      # The state of each link of a <tt>net/routing/route-map/entries/match</tt>.
+      class RoutingRouteMapEntryMatchLinks < ::BigIP::Model::ObjectLinks
+        def as_path: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAsPath]
+        def vlan: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+      end
+
+      # net/routing/route-map/entries/match/community.
+      #
+      # Kind <tt>net/routing/route-map/entries/match/community</tt>. Access: read.
+      class RoutingRouteMapEntryMatchCommunity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingRouteMapEntryMatchCommunityLinks
+
+        # exact-match.
+        def exact_match: () -> String?
+
+        # list.
+        def list: () -> (::BigIP::Model::Net::RoutingCommunityList)?
+      end
+
+      # The state of each link of a <tt>net/routing/route-map/entries/match/community</tt>.
+      class RoutingRouteMapEntryMatchCommunityLinks < ::BigIP::Model::ObjectLinks
+        def list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingCommunityList]
+      end
+
+      # net/routing/route-map/entries/match/extcommunity.
+      #
+      # Kind <tt>net/routing/route-map/entries/match/extcommunity</tt>. Access: read.
+      class RoutingRouteMapEntryMatchExtcommunity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingRouteMapEntryMatchExtcommunityLinks
+
+        # exact-match.
+        def exact_match: () -> String?
+
+        # list.
+        def list: () -> (::BigIP::Model::Net::RoutingExtcommunityList)?
+      end
+
+      # The state of each link of a <tt>net/routing/route-map/entries/match/extcommunity</tt>.
+      class RoutingRouteMapEntryMatchExtcommunityLinks < ::BigIP::Model::ObjectLinks
+        def list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingExtcommunityList]
+      end
+
+      # net/routing/route-map/entries/match/ipv4.
+      #
+      # Kind <tt>net/routing/route-map/entries/match/ipv4</tt>. Access: read.
+      class RoutingRouteMapEntryMatchIpv4 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # address.
+        def address: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatchIpv4Address?
+
+        # next-hop.
+        def next_hop: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatchIpv4NextHop?
+
+        # peer.
+        def peer: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatchIpv4Peer?
+      end
+
+      # net/routing/route-map/entries/match/ipv4/address.
+      #
+      # Kind <tt>net/routing/route-map/entries/match/ipv4/address</tt>. Access: read.
+      class RoutingRouteMapEntryMatchIpv4Address < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingRouteMapEntryMatchIpv4AddressLinks
+
+        # access-list.
+        def access_list: () -> (::BigIP::Model::Net::RoutingAccessList)?
+
+        # prefix-list.
+        def prefix_list: () -> (::BigIP::Model::Net::RoutingPrefixList)?
+      end
+
+      # The state of each link of a <tt>net/routing/route-map/entries/match/ipv4/address</tt>.
+      class RoutingRouteMapEntryMatchIpv4AddressLinks < ::BigIP::Model::ObjectLinks
+        def access_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+        def prefix_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingPrefixList]
+      end
+
+      # net/routing/route-map/entries/match/ipv4/next-hop.
+      #
+      # Kind <tt>net/routing/route-map/entries/match/ipv4/next-hop</tt>. Access: read.
+      class RoutingRouteMapEntryMatchIpv4NextHop < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingRouteMapEntryMatchIpv4NextHopLinks
+
+        # access-list.
+        def access_list: () -> (::BigIP::Model::Net::RoutingAccessList)?
+
+        # prefix-list.
+        def prefix_list: () -> (::BigIP::Model::Net::RoutingPrefixList)?
+      end
+
+      # The state of each link of a <tt>net/routing/route-map/entries/match/ipv4/next-hop</tt>.
+      class RoutingRouteMapEntryMatchIpv4NextHopLinks < ::BigIP::Model::ObjectLinks
+        def access_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+        def prefix_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingPrefixList]
+      end
+
+      # net/routing/route-map/entries/match/ipv4/peer.
+      #
+      # Kind <tt>net/routing/route-map/entries/match/ipv4/peer</tt>. Access: read.
+      class RoutingRouteMapEntryMatchIpv4Peer < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingRouteMapEntryMatchIpv4PeerLinks
+
+        # access-list.
+        def access_list: () -> (::BigIP::Model::Net::RoutingAccessList)?
+      end
+
+      # The state of each link of a <tt>net/routing/route-map/entries/match/ipv4/peer</tt>.
+      class RoutingRouteMapEntryMatchIpv4PeerLinks < ::BigIP::Model::ObjectLinks
+        def access_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+      end
+
+      # net/routing/route-map/entries/match/ipv6.
+      #
+      # Kind <tt>net/routing/route-map/entries/match/ipv6</tt>. Access: read.
+      class RoutingRouteMapEntryMatchIpv6 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # address.
+        def address: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatchIpv6Address?
+
+        # next-hop.
+        def next_hop: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatchIpv6NextHop?
+
+        # peer.
+        def peer: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatchIpv6Peer?
+      end
+
+      # net/routing/route-map/entries/match/ipv6/address.
+      #
+      # Kind <tt>net/routing/route-map/entries/match/ipv6/address</tt>. Access: read.
+      class RoutingRouteMapEntryMatchIpv6Address < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingRouteMapEntryMatchIpv6AddressLinks
+
+        # access-list.
+        def access_list: () -> (::BigIP::Model::Net::RoutingAccessList)?
+
+        # prefix-list.
+        def prefix_list: () -> (::BigIP::Model::Net::RoutingPrefixList)?
+      end
+
+      # The state of each link of a <tt>net/routing/route-map/entries/match/ipv6/address</tt>.
+      class RoutingRouteMapEntryMatchIpv6AddressLinks < ::BigIP::Model::ObjectLinks
+        def access_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+        def prefix_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingPrefixList]
+      end
+
+      # net/routing/route-map/entries/match/ipv6/next-hop.
+      #
+      # Kind <tt>net/routing/route-map/entries/match/ipv6/next-hop</tt>. Access: read.
+      class RoutingRouteMapEntryMatchIpv6NextHop < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingRouteMapEntryMatchIpv6NextHopLinks
+
+        # access-list.
+        def access_list: () -> (::BigIP::Model::Net::RoutingAccessList)?
+
+        # prefix-list.
+        def prefix_list: () -> (::BigIP::Model::Net::RoutingPrefixList)?
+      end
+
+      # The state of each link of a <tt>net/routing/route-map/entries/match/ipv6/next-hop</tt>.
+      class RoutingRouteMapEntryMatchIpv6NextHopLinks < ::BigIP::Model::ObjectLinks
+        def access_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+        def prefix_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingPrefixList]
+      end
+
+      # net/routing/route-map/entries/match/ipv6/peer.
+      #
+      # Kind <tt>net/routing/route-map/entries/match/ipv6/peer</tt>. Access: read.
+      class RoutingRouteMapEntryMatchIpv6Peer < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RoutingRouteMapEntryMatchIpv6PeerLinks
+
+        # access-list.
+        def access_list: () -> (::BigIP::Model::Net::RoutingAccessList)?
+      end
+
+      # The state of each link of a <tt>net/routing/route-map/entries/match/ipv6/peer</tt>.
+      class RoutingRouteMapEntryMatchIpv6PeerLinks < ::BigIP::Model::ObjectLinks
+        def access_list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+      end
+
+      # net/routing/route-map/entries/set.
+      #
+      # Kind <tt>net/routing/route-map/entries/set</tt>. Access: read.
+      class RoutingRouteMapEntrySet < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # as-path-prepend.
+        def as_path_prepend: () -> Integer?
+
+        # atomic-aggregate.
+        def atomic_aggregate: () -> String?
+
+        # level.
+        def level: () -> (:level_1 | :level_1_2 | :level_2 | :none | String)?
+
+        # local-preference.
+        def local_preference: () -> Integer?
+
+        # origin.
+        def origin: () -> (:egp | :igp | :incomplete | :none | String)?
+
+        # originator-id.
+        def originator_id: () -> ::BigIP::Address?
+
+        # tag.
+        def tag: () -> Integer?
+
+        # weight.
+        def weight: () -> Integer?
+
+        # aggregator.
+        def aggregator: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySetAggregator?
+
+        # community.
+        def community: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySetCommunity?
+
+        # dampening.
+        def dampening: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySetDampening?
+
+        # extcommunity.
+        def extcommunity: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySetExtcommunity?
+
+        # ip.
+        def ip: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySetIp?
+
+        # ipv6.
+        def ipv6: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySetIpv6?
+
+        # metric.
+        def metric: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySetMetric?
+      end
+
+      # net/routing/route-map/entries/set/aggregator.
+      #
+      # Kind <tt>net/routing/route-map/entries/set/aggregator</tt>. Access: read.
+      class RoutingRouteMapEntrySetAggregator < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # address.
+        def address: () -> ::BigIP::Address?
+
+        # as.
+        def as: () -> Integer?
+      end
+
+      # net/routing/route-map/entries/set/community.
+      #
+      # Kind <tt>net/routing/route-map/entries/set/community</tt>. Access: read.
+      class RoutingRouteMapEntrySetCommunity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # additive.
+        def additive: () -> String?
+
+        # exact-set.
+        def exact_set: () -> String?
+
+        # value.
+        def value: () -> String?
+      end
+
+      # net/routing/route-map/entries/set/dampening.
+      #
+      # Kind <tt>net/routing/route-map/entries/set/dampening</tt>. Access: read.
+      class RoutingRouteMapEntrySetDampening < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # reachability-half-life.
+        def reachability_half_life: () -> Integer?
+
+        # reuse.
+        def reuse: () -> Integer?
+
+        # suppress.
+        def suppress: () -> Integer?
+
+        # suppress-max.
+        def suppress_max: () -> Integer?
+
+        # unreachability-half-life.
+        def unreachability_half_life: () -> Integer?
+      end
+
+      # net/routing/route-map/entries/set/extcommunity.
+      #
+      # Kind <tt>net/routing/route-map/entries/set/extcommunity</tt>. Access: read.
+      class RoutingRouteMapEntrySetExtcommunity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # rt.
+        def rt: () -> String?
+
+        # soo.
+        def soo: () -> String?
+      end
+
+      # net/routing/route-map/entries/set/ip.
+      #
+      # Kind <tt>net/routing/route-map/entries/set/ip</tt>. Access: read.
+      class RoutingRouteMapEntrySetIp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # next-hop.
+        def next_hop: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySetIpNextHop?
+      end
+
+      # net/routing/route-map/entries/set/ip/next-hop.
+      #
+      # Kind <tt>net/routing/route-map/entries/set/ip/next-hop</tt>. Access: read.
+      class RoutingRouteMapEntrySetIpNextHop < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # address.
+        def address: () -> ::BigIP::Address?
+      end
+
+      # net/routing/route-map/entries/set/ipv6.
+      #
+      # Kind <tt>net/routing/route-map/entries/set/ipv6</tt>. Access: read.
+      class RoutingRouteMapEntrySetIpv6 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # next-hop.
+        def next_hop: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySetIpv6NextHop?
+      end
+
+      # net/routing/route-map/entries/set/ipv6/next-hop.
+      #
+      # Kind <tt>net/routing/route-map/entries/set/ipv6/next-hop</tt>. Access: read.
+      class RoutingRouteMapEntrySetIpv6NextHop < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # address.
+        def address: () -> ::BigIP::Address?
+
+        # local.
+        def local: () -> ::BigIP::Address?
+      end
+
+      # net/routing/route-map/entries/set/metric.
+      #
+      # Kind <tt>net/routing/route-map/entries/set/metric</tt>. Access: read.
+      class RoutingRouteMapEntrySetMetric < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # type.
+        def `type`: () -> (:external | :internal | :none | :type_1 | :type_2 | String)?
+
+        # value.
+        def value: () -> String?
       end
 
       # net/rst-cause.
@@ -3259,10 +6057,358 @@ module BigIP
 
         # virtual-server.
         def virtual_server: () -> String?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Net::SelfFwActiveDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Net::SelfFwActiveSource?
+
+        # icmp.
+        def icmp: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveIcmp]
       end
 
       # The state of each link of a <tt>net/self/fw-active</tt>.
       class SelfFwActiveLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-active/destination.
+      #
+      # Kind <tt>net/self/fw-active/destination</tt>. Access: read.
+      class SelfFwActiveDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveDestinationAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveDestinationFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveDestinationGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveDestinationPort]
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/destination</tt>.
+      class SelfFwActiveDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # net/self/fw-active/destination/addresses.
+      #
+      # Kind <tt>net/self/fw-active/destination/addresses</tt>. Access: read.
+      class SelfFwActiveDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/destination/addresses</tt>.
+      class SelfFwActiveDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-active/destination/fqdns.
+      #
+      # Kind <tt>net/self/fw-active/destination/fqdns</tt>. Access: read.
+      class SelfFwActiveDestinationFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveDestinationFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/destination/fqdns</tt>.
+      class SelfFwActiveDestinationFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-active/destination/geo.
+      #
+      # Kind <tt>net/self/fw-active/destination/geo</tt>. Access: read.
+      class SelfFwActiveDestinationGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveDestinationGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/destination/geo</tt>.
+      class SelfFwActiveDestinationGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-active/destination/ports.
+      #
+      # Kind <tt>net/self/fw-active/destination/ports</tt>. Access: read.
+      class SelfFwActiveDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/destination/ports</tt>.
+      class SelfFwActiveDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-active/icmp.
+      #
+      # Kind <tt>net/self/fw-active/icmp</tt>. Access: read.
+      class SelfFwActiveIcmp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveIcmpLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/icmp</tt>.
+      class SelfFwActiveIcmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-active/source.
+      #
+      # Kind <tt>net/self/fw-active/source</tt>. Access: read.
+      class SelfFwActiveSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveSourceAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveSourceFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveSourceGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveSourcePort]
+
+        # identity.
+        def identity: () -> ::BigIP::Model::Net::SelfFwActiveSourceIdentity?
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/source</tt>.
+      class SelfFwActiveSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # net/self/fw-active/source/addresses.
+      #
+      # Kind <tt>net/self/fw-active/source/addresses</tt>. Access: read.
+      class SelfFwActiveSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/source/addresses</tt>.
+      class SelfFwActiveSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-active/source/fqdns.
+      #
+      # Kind <tt>net/self/fw-active/source/fqdns</tt>. Access: read.
+      class SelfFwActiveSourceFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveSourceFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/source/fqdns</tt>.
+      class SelfFwActiveSourceFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-active/source/geo.
+      #
+      # Kind <tt>net/self/fw-active/source/geo</tt>. Access: read.
+      class SelfFwActiveSourceGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveSourceGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/source/geo</tt>.
+      class SelfFwActiveSourceGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-active/source/identity.
+      #
+      # Kind <tt>net/self/fw-active/source/identity</tt>. Access: read.
+      class SelfFwActiveSourceIdentity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # subscriber-groups.
+        def subscriber_groups: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveSourceIdentitySubscriberGroup]
+
+        # subscribers.
+        def subscribers: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveSourceIdentitySubscriber]
+
+        # user-groups.
+        def user_groups: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveSourceIdentityUserGroup]
+
+        # users.
+        def users: () -> Hash[String, ::BigIP::Model::Net::SelfFwActiveSourceIdentityUser]
+      end
+
+      # net/self/fw-active/source/identity/subscriber-groups.
+      #
+      # Kind <tt>net/self/fw-active/source/identity/subscriber-groups</tt>. Access: read.
+      class SelfFwActiveSourceIdentitySubscriberGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-active/source/identity/subscribers.
+      #
+      # Kind <tt>net/self/fw-active/source/identity/subscribers</tt>. Access: read.
+      class SelfFwActiveSourceIdentitySubscriber < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-active/source/identity/user-groups.
+      #
+      # Kind <tt>net/self/fw-active/source/identity/user-groups</tt>. Access: read.
+      class SelfFwActiveSourceIdentityUserGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-active/source/identity/users.
+      #
+      # Kind <tt>net/self/fw-active/source/identity/users</tt>. Access: read.
+      class SelfFwActiveSourceIdentityUser < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-active/source/ports.
+      #
+      # Kind <tt>net/self/fw-active/source/ports</tt>. Access: read.
+      class SelfFwActiveSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwActiveSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-active/source/ports</tt>.
+      class SelfFwActiveSourcePortLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -3317,10 +6463,358 @@ module BigIP
 
         # virtual-server.
         def virtual_server: () -> String?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleSource?
+
+        # icmp.
+        def icmp: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleIcmp]
       end
 
       # The state of each link of a <tt>net/self/fw-enforced-policy-rules</tt>.
       class SelfFwEnforcedPolicyRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-enforced-policy-rules/destination.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/destination</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleDestinationAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleDestinationFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleDestinationGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleDestinationPort]
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/destination</tt>.
+      class SelfFwEnforcedPolicyRuleDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # net/self/fw-enforced-policy-rules/destination/addresses.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/destination/addresses</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/destination/addresses</tt>.
+      class SelfFwEnforcedPolicyRuleDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-enforced-policy-rules/destination/fqdns.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/destination/fqdns</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleDestinationFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleDestinationFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/destination/fqdns</tt>.
+      class SelfFwEnforcedPolicyRuleDestinationFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-enforced-policy-rules/destination/geo.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/destination/geo</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleDestinationGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleDestinationGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/destination/geo</tt>.
+      class SelfFwEnforcedPolicyRuleDestinationGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-enforced-policy-rules/destination/ports.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/destination/ports</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/destination/ports</tt>.
+      class SelfFwEnforcedPolicyRuleDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-enforced-policy-rules/icmp.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/icmp</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleIcmp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleIcmpLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/icmp</tt>.
+      class SelfFwEnforcedPolicyRuleIcmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-enforced-policy-rules/source.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/source</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleSourceAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleSourceFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleSourceGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleSourcePort]
+
+        # identity.
+        def identity: () -> ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleSourceIdentity?
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/source</tt>.
+      class SelfFwEnforcedPolicyRuleSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # net/self/fw-enforced-policy-rules/source/addresses.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/source/addresses</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/source/addresses</tt>.
+      class SelfFwEnforcedPolicyRuleSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-enforced-policy-rules/source/fqdns.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/source/fqdns</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleSourceFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleSourceFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/source/fqdns</tt>.
+      class SelfFwEnforcedPolicyRuleSourceFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-enforced-policy-rules/source/geo.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/source/geo</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleSourceGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleSourceGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/source/geo</tt>.
+      class SelfFwEnforcedPolicyRuleSourceGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-enforced-policy-rules/source/identity.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/source/identity</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleSourceIdentity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # subscriber-groups.
+        def subscriber_groups: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup]
+
+        # subscribers.
+        def subscribers: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleSourceIdentitySubscriber]
+
+        # user-groups.
+        def user_groups: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleSourceIdentityUserGroup]
+
+        # users.
+        def users: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRuleSourceIdentityUser]
+      end
+
+      # net/self/fw-enforced-policy-rules/source/identity/subscriber-groups.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/source/identity/subscriber-groups</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-enforced-policy-rules/source/identity/subscribers.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/source/identity/subscribers</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleSourceIdentitySubscriber < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-enforced-policy-rules/source/identity/user-groups.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/source/identity/user-groups</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleSourceIdentityUserGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-enforced-policy-rules/source/identity/users.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/source/identity/users</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleSourceIdentityUser < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-enforced-policy-rules/source/ports.
+      #
+      # Kind <tt>net/self/fw-enforced-policy-rules/source/ports</tt>. Access: read.
+      class SelfFwEnforcedPolicyRuleSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwEnforcedPolicyRuleSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-enforced-policy-rules/source/ports</tt>.
+      class SelfFwEnforcedPolicyRuleSourcePortLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -3375,10 +6869,358 @@ module BigIP
 
         # virtual-server.
         def virtual_server: () -> String?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Net::SelfFwStagedPolicyRuleDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Net::SelfFwStagedPolicyRuleSource?
+
+        # icmp.
+        def icmp: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleIcmp]
       end
 
       # The state of each link of a <tt>net/self/fw-staged-policy-rules</tt>.
       class SelfFwStagedPolicyRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-staged-policy-rules/destination.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/destination</tt>. Access: read.
+      class SelfFwStagedPolicyRuleDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleDestinationAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleDestinationFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleDestinationGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleDestinationPort]
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/destination</tt>.
+      class SelfFwStagedPolicyRuleDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # net/self/fw-staged-policy-rules/destination/addresses.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/destination/addresses</tt>. Access: read.
+      class SelfFwStagedPolicyRuleDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/destination/addresses</tt>.
+      class SelfFwStagedPolicyRuleDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-staged-policy-rules/destination/fqdns.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/destination/fqdns</tt>. Access: read.
+      class SelfFwStagedPolicyRuleDestinationFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleDestinationFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/destination/fqdns</tt>.
+      class SelfFwStagedPolicyRuleDestinationFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-staged-policy-rules/destination/geo.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/destination/geo</tt>. Access: read.
+      class SelfFwStagedPolicyRuleDestinationGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleDestinationGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/destination/geo</tt>.
+      class SelfFwStagedPolicyRuleDestinationGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-staged-policy-rules/destination/ports.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/destination/ports</tt>. Access: read.
+      class SelfFwStagedPolicyRuleDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/destination/ports</tt>.
+      class SelfFwStagedPolicyRuleDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-staged-policy-rules/icmp.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/icmp</tt>. Access: read.
+      class SelfFwStagedPolicyRuleIcmp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleIcmpLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/icmp</tt>.
+      class SelfFwStagedPolicyRuleIcmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-staged-policy-rules/source.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/source</tt>. Access: read.
+      class SelfFwStagedPolicyRuleSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleSourceAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleSourceFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleSourceGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleSourcePort]
+
+        # identity.
+        def identity: () -> ::BigIP::Model::Net::SelfFwStagedPolicyRuleSourceIdentity?
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/source</tt>.
+      class SelfFwStagedPolicyRuleSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # net/self/fw-staged-policy-rules/source/addresses.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/source/addresses</tt>. Access: read.
+      class SelfFwStagedPolicyRuleSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/source/addresses</tt>.
+      class SelfFwStagedPolicyRuleSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-staged-policy-rules/source/fqdns.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/source/fqdns</tt>. Access: read.
+      class SelfFwStagedPolicyRuleSourceFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleSourceFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/source/fqdns</tt>.
+      class SelfFwStagedPolicyRuleSourceFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-staged-policy-rules/source/geo.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/source/geo</tt>. Access: read.
+      class SelfFwStagedPolicyRuleSourceGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleSourceGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/source/geo</tt>.
+      class SelfFwStagedPolicyRuleSourceGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/self/fw-staged-policy-rules/source/identity.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/source/identity</tt>. Access: read.
+      class SelfFwStagedPolicyRuleSourceIdentity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # subscriber-groups.
+        def subscriber_groups: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup]
+
+        # subscribers.
+        def subscribers: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleSourceIdentitySubscriber]
+
+        # user-groups.
+        def user_groups: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleSourceIdentityUserGroup]
+
+        # users.
+        def users: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRuleSourceIdentityUser]
+      end
+
+      # net/self/fw-staged-policy-rules/source/identity/subscriber-groups.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/source/identity/subscriber-groups</tt>. Access: read.
+      class SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-staged-policy-rules/source/identity/subscribers.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/source/identity/subscribers</tt>. Access: read.
+      class SelfFwStagedPolicyRuleSourceIdentitySubscriber < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-staged-policy-rules/source/identity/user-groups.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/source/identity/user-groups</tt>. Access: read.
+      class SelfFwStagedPolicyRuleSourceIdentityUserGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-staged-policy-rules/source/identity/users.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/source/identity/users</tt>. Access: read.
+      class SelfFwStagedPolicyRuleSourceIdentityUser < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # net/self/fw-staged-policy-rules/source/ports.
+      #
+      # Kind <tt>net/self/fw-staged-policy-rules/source/ports</tt>. Access: read.
+      class SelfFwStagedPolicyRuleSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SelfFwStagedPolicyRuleSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>net/self/fw-staged-policy-rules/source/ports</tt>.
+      class SelfFwStagedPolicyRuleSourcePortLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -3605,6 +7447,12 @@ module BigIP
 
         # vlans.
         def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::Vlan]
+
+        # interfaces.
+        def interfaces: () -> Hash[String, ::BigIP::Model::Net::StpInterface]
+
+        # trunks.
+        def trunks: () -> Hash[String, ::BigIP::Model::Net::StpTrunk]
       end
 
       # The state of each link of a <tt>net/stp</tt>.
@@ -3648,6 +7496,68 @@ module BigIP
         def transmit_hold: () -> Integer?
       end
 
+      # net/stp/interfaces.
+      #
+      # Kind <tt>net/stp/interfaces</tt>. Access: read.
+      class StpInterface < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> StpInterfaceLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # external-path-cost. Default: <tt>0</tt>.
+        def external_path_cost: () -> Integer?
+
+        # internal-path-cost. Default: <tt>0</tt>.
+        def internal_path_cost: () -> Integer?
+
+        # priority. Default: <tt>128</tt>.
+        def priority: () -> Integer?
+
+        # type. Default: <tt>interface</tt>.
+        def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>net/stp/interfaces</tt>.
+      class StpInterfaceLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/stp/trunks.
+      #
+      # Kind <tt>net/stp/trunks</tt>. Access: read.
+      class StpTrunk < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> StpTrunkLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # external-path-cost. Default: <tt>0</tt>.
+        def external_path_cost: () -> Integer?
+
+        # internal-path-cost. Default: <tt>0</tt>.
+        def internal_path_cost: () -> Integer?
+
+        # priority. Default: <tt>128</tt>.
+        def priority: () -> Integer?
+
+        # type. Default: <tt>interface</tt>.
+        def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>net/stp/trunks</tt>.
+      class StpTrunkLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # net/timer-policy.
       #
       # Kind <tt>net/timer-policy</tt>. Access: read.
@@ -3666,12 +7576,46 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # rules.
+        def rules: () -> Hash[String, ::BigIP::Model::Net::TimerPolicyRule]
       end
 
       # The state of each link of a <tt>net/timer-policy</tt>.
       class TimerPolicyLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # net/timer-policy/rules.
+      #
+      # Kind <tt>net/timer-policy/rules</tt>. Access: read.
+      class TimerPolicyRule < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # ip-protocol. Default: <tt>0</tt>.
+        def ip_protocol: () -> String?
+
+        # destination-ports.
+        def destination_ports: () -> Array[String]?
+
+        # timers.
+        def timers: () -> Hash[String, ::BigIP::Model::Net::TimerPolicyRuleTimer]
+      end
+
+      # net/timer-policy/rules/timers.
+      #
+      # Kind <tt>net/timer-policy/rules/timers</tt>. Access: read.
+      class TimerPolicyRuleTimer < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # value.
+        def value: () -> String?
       end
 
       # net/trunk.
@@ -4547,6 +8491,9 @@ module BigIP
 
         # nti. Default: <tt>0</tt>.
         def nti: () -> Integer?
+
+        # sflow.
+        def sflow: () -> ::BigIP::Model::Net::VlanSflow?
       end
 
       # The state of each link of a <tt>net/vlan</tt>.
@@ -4652,6 +8599,28 @@ module BigIP
       # The state of each link of a <tt>net/vlan/interfaces</tt>.
       class VlanInterfaceLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # net/vlan/sflow.
+      #
+      # Kind <tt>net/vlan/sflow</tt>. Access: read.
+      class VlanSflow < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # poll-interval. Default: <tt>0</tt>.
+        def poll_interval: () -> Integer?
+
+        # poll-interval-global. Default: <tt>yes</tt>.
+        def poll_interval_global: () -> bool?
+        def poll_interval_global?: () -> bool
+
+        # sampling-rate. Default: <tt>0</tt>.
+        def sampling_rate: () -> Integer?
+
+        # sampling-rate-global. Default: <tt>yes</tt>.
+        def sampling_rate_global: () -> bool?
+        def sampling_rate_global?: () -> bool
       end
 
       # net/wccp.

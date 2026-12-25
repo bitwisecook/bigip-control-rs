@@ -852,6 +852,19 @@ class User(Object):
     @property
     def where(self) -> str | None:
         """where."""
+    @property
+    def partition_access(self) -> Mapping[str, UserPartitionAccess]:
+        """partition-access."""
+
+class UserPartitionAccess(Object):
+    """auth/user/partition-access.
+
+    Kind ``auth/user/partition-access``. Access: read.
+    """
+
+    @property
+    def role(self) -> str | None:
+        """role. Default: ``admin``."""
 
 __all__ = [
     "ApmAuth",
@@ -895,5 +908,6 @@ __all__ = [
     "TacacsLinks",
     "User",
     "UserLinks",
+    "UserPartitionAccess",
     "UserShell",
 ]

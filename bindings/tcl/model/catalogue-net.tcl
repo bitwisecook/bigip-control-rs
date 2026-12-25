@@ -13,6 +13,15 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         fqdns {fqdns texts 1 {} {} 0 {}}
+        address_lists {address-lists block-map 0 net/address-list/address-lists {} 0 {}}
+        addresses {addresses block-map 0 net/address-list/addresses {} 0 {}}
+        geo {geo block-map 0 net/address-list/geo {} 0 {}}
+    }}
+    AddressListAddressList {read {
+    }}
+    AddressListAddress {read {
+    }}
+    AddressListGeo {read {
     }}
     Arp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -35,6 +44,16 @@
         measure {measure switch 1 {} {enabled disabled} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         traffic_priority_map {traffic-priority-map text 1 {} {} 0 {}}
+        categories {categories block-map 0 net/bwc/policy/categories {} 0 {}}
+    }}
+    BwcPolicyCategory {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        ip_tos {ip-tos integer-or-word 1 {} pass-through 0 {}}
+        link_qos {link-qos integer-or-word 1 {} pass-through 0 {}}
+        max_cat_rate {max-cat-rate integer 1 {} {} 0 {}}
+        max_cat_rate_percentage {max-cat-rate-percentage integer 1 {} {} 0 {}}
+        traffic_priority_map {traffic-priority-map link 1 net/bwc/priority-group {} 0 {}}
     }}
     BwcPriorityGroup {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -55,6 +74,10 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         dynamic {dynamic text 1 {} {} 0 {}}
+        priority_classes {priority-classes block-map 0 net/bwc/traffic-group/priority-classes {} 0 {}}
+    }}
+    BwcTrafficGroupPriorityClass {read {
+        weight_percentage {weight-percentage integer 1 {} {} 0 {}}
     }}
     CloneStats {refer {
     }}
@@ -67,6 +90,10 @@
         rttvar {rttvar integer 1 {} {} 0 {}}
         ssthresh {ssthresh integer 1 {} {} 0 {}}
         tmm {tmm integer 1 {} {} 0 {}}
+        api_raw_values {api-raw-values block 0 net/cmetrics/api-raw-values {} 0 {}}
+    }}
+    CmetricsApiRawValues {read {
+        api_anonymous {api-anonymous text 1 {} {} 0 {}}
     }}
     CosGlobalSettings {read {
         default_map_8021p {default-map-8021p links 1 net/cos/map-8021p {} 0 {}}
@@ -118,6 +145,12 @@
         outbound_msg_retry {outbound-msg-retry integer 1 {} {} 0 {}}
         prefetch {prefetch text 1 {} no 0 {}}
         qname_minimisation {qname-minimisation words 1 {} {no yes} 0 {}}
+        forward_zones {forward-zones block-map 0 net/dns-resolver/forward-zones {} 0 {}}
+    }}
+    DnsResolverForwardZone {read {
+        nameservers {nameservers block-map 0 net/dns-resolver/forward-zones/nameservers {} 0 {}}
+    }}
+    DnsResolverForwardZoneNameserver {read {
     }}
     DnsValidatingResolver {read {
         answer_default_zones {answer-default-zones words 1 {} {no yes} 0 {}}
@@ -158,6 +191,13 @@
     FdbVlan {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        records {records block-map 0 net/fdb/vlan/records {} 0 {}}
+    }}
+    FdbVlanRecord {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        interface {interface link 1 net/interface {} 0 {}}
+        trunk {trunk link 1 net/trunk {} 0 {}}
     }}
     IkeEvtStat {refer {
     }}
@@ -200,10 +240,15 @@
         lacp_port_priority {lacp-port-priority integer 1 {} {} 0 {}}
         link_traps_enabled {link-traps-enabled switch 1 {} {true false} 1 {}}
         span_mode {span-mode switch 1 {} {true false} 1 {}}
+        sflow {sflow block 0 net/interface/sflow {} 0 {}}
     }}
     InterfaceCos {refer {
     }}
     InterfaceDdm {refer {
+    }}
+    InterfaceSflow {read {
+        poll_interval {poll-interval integer 1 {} {} 0 {}}
+        poll_interval_global {poll-interval-global switch 1 {} {yes no} 1 {}}
     }}
     IpsecStat {refer {
     }}
@@ -294,6 +339,10 @@
         peer_name {peer-name text 1 {} {} 0 {}}
         route_domain {route-domain integer 1 {} {} 0 {}}
         traffic_selector {traffic-selector link 1 net/ipsec/traffic-selector {} 0 {}}
+        api_raw_values {api-raw-values block 0 net/ipsec/ike-sa/api-raw-values {} 0 {}}
+    }}
+    IpsecIkeSaApiRawValues {read {
+        api_anonymous {api-anonymous text 1 {} {} 0 {}}
     }}
     IpsecIpsecPolicy {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -320,6 +369,10 @@
         spi {spi integer 1 {} {} 0 {}}
         src_addr {src-addr text 1 {} {} 0 {}}
         traffic_selector {traffic-selector link 1 net/ipsec/traffic-selector {} 0 {}}
+        api_raw_values {api-raw-values block 0 net/ipsec/ipsec-sa/api-raw-values {} 0 {}}
+    }}
+    IpsecIpsecSaApiRawValues {read {
+        api_anonymous {api-anonymous text 1 {} {} 0 {}}
     }}
     IpsecManualSecurityAssociation {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -424,6 +477,12 @@
     PortList {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
+        port_lists {port-lists block-map 0 net/port-list/port-lists {} 0 {}}
+        ports {ports block-map 0 net/port-list/ports {} 0 {}}
+    }}
+    PortListPortList {read {
+    }}
+    PortListPort {read {
     }}
     PortMirror {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -536,6 +595,81 @@
         service_policy {service-policy text 1 {} {} 0 {}}
         status {status text 1 {} {} 0 {}}
         virtual_server {virtual-server text 1 {} {} 0 {}}
+        destination {destination block 0 net/route-domain/fw-active/destination {} 0 {}}
+        source {source block 0 net/route-domain/fw-active/source {} 0 {}}
+        icmp {icmp block-map 0 net/route-domain/fw-active/icmp {} 0 {}}
+    }}
+    RouteDomainFwActiveDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 net/route-domain/fw-active/destination/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/route-domain/fw-active/destination/fqdns {} 0 {}}
+        geo {geo block-map 0 net/route-domain/fw-active/destination/geo {} 0 {}}
+        ports {ports block-map 0 net/route-domain/fw-active/destination/ports {} 0 {}}
+    }}
+    RouteDomainFwActiveDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveDestinationFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveDestinationGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveIcmp {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 net/route-domain/fw-active/source/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/route-domain/fw-active/source/fqdns {} 0 {}}
+        geo {geo block-map 0 net/route-domain/fw-active/source/geo {} 0 {}}
+        ports {ports block-map 0 net/route-domain/fw-active/source/ports {} 0 {}}
+        identity {identity block 0 net/route-domain/fw-active/source/identity {} 0 {}}
+    }}
+    RouteDomainFwActiveSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveSourceFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveSourceGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveSourceIdentity {read {
+        subscriber_groups {subscriber-groups block-map 0 net/route-domain/fw-active/source/identity/subscriber-groups {} 0 {}}
+        subscribers {subscribers block-map 0 net/route-domain/fw-active/source/identity/subscribers {} 0 {}}
+        user_groups {user-groups block-map 0 net/route-domain/fw-active/source/identity/user-groups {} 0 {}}
+        users {users block-map 0 net/route-domain/fw-active/source/identity/users {} 0 {}}
+    }}
+    RouteDomainFwActiveSourceIdentitySubscriberGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveSourceIdentitySubscriber {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveSourceIdentityUserGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveSourceIdentityUser {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwActiveSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
     }}
     RouteDomainFwEnforcedPolicyRule {read {
         action {action text 1 {} {} 0 {}}
@@ -552,6 +686,81 @@
         service_policy {service-policy text 1 {} {} 0 {}}
         status {status text 1 {} {} 0 {}}
         virtual_server {virtual-server text 1 {} {} 0 {}}
+        destination {destination block 0 net/route-domain/fw-enforced-policy-rules/destination {} 0 {}}
+        source {source block 0 net/route-domain/fw-enforced-policy-rules/source {} 0 {}}
+        icmp {icmp block-map 0 net/route-domain/fw-enforced-policy-rules/icmp {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 net/route-domain/fw-enforced-policy-rules/destination/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/route-domain/fw-enforced-policy-rules/destination/fqdns {} 0 {}}
+        geo {geo block-map 0 net/route-domain/fw-enforced-policy-rules/destination/geo {} 0 {}}
+        ports {ports block-map 0 net/route-domain/fw-enforced-policy-rules/destination/ports {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleDestinationFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleDestinationGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleIcmp {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 net/route-domain/fw-enforced-policy-rules/source/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/route-domain/fw-enforced-policy-rules/source/fqdns {} 0 {}}
+        geo {geo block-map 0 net/route-domain/fw-enforced-policy-rules/source/geo {} 0 {}}
+        ports {ports block-map 0 net/route-domain/fw-enforced-policy-rules/source/ports {} 0 {}}
+        identity {identity block 0 net/route-domain/fw-enforced-policy-rules/source/identity {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleSourceFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleSourceGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleSourceIdentity {read {
+        subscriber_groups {subscriber-groups block-map 0 net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups {} 0 {}}
+        subscribers {subscribers block-map 0 net/route-domain/fw-enforced-policy-rules/source/identity/subscribers {} 0 {}}
+        user_groups {user-groups block-map 0 net/route-domain/fw-enforced-policy-rules/source/identity/user-groups {} 0 {}}
+        users {users block-map 0 net/route-domain/fw-enforced-policy-rules/source/identity/users {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleSourceIdentityUser {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwEnforcedPolicyRuleSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
     }}
     RouteDomainFwStagedPolicyRule {read {
         action {action text 1 {} {} 0 {}}
@@ -568,6 +777,81 @@
         service_policy {service-policy text 1 {} {} 0 {}}
         status {status text 1 {} {} 0 {}}
         virtual_server {virtual-server text 1 {} {} 0 {}}
+        destination {destination block 0 net/route-domain/fw-staged-policy-rules/destination {} 0 {}}
+        source {source block 0 net/route-domain/fw-staged-policy-rules/source {} 0 {}}
+        icmp {icmp block-map 0 net/route-domain/fw-staged-policy-rules/icmp {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 net/route-domain/fw-staged-policy-rules/destination/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/route-domain/fw-staged-policy-rules/destination/fqdns {} 0 {}}
+        geo {geo block-map 0 net/route-domain/fw-staged-policy-rules/destination/geo {} 0 {}}
+        ports {ports block-map 0 net/route-domain/fw-staged-policy-rules/destination/ports {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleDestinationFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleDestinationGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleIcmp {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 net/route-domain/fw-staged-policy-rules/source/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/route-domain/fw-staged-policy-rules/source/fqdns {} 0 {}}
+        geo {geo block-map 0 net/route-domain/fw-staged-policy-rules/source/geo {} 0 {}}
+        ports {ports block-map 0 net/route-domain/fw-staged-policy-rules/source/ports {} 0 {}}
+        identity {identity block 0 net/route-domain/fw-staged-policy-rules/source/identity {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleSourceFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleSourceGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleSourceIdentity {read {
+        subscriber_groups {subscriber-groups block-map 0 net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups {} 0 {}}
+        subscribers {subscribers block-map 0 net/route-domain/fw-staged-policy-rules/source/identity/subscribers {} 0 {}}
+        user_groups {user-groups block-map 0 net/route-domain/fw-staged-policy-rules/source/identity/user-groups {} 0 {}}
+        users {users block-map 0 net/route-domain/fw-staged-policy-rules/source/identity/users {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleSourceIdentityUser {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainFwStagedPolicyRuleSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
     }}
     RouteDomainSecurityNatRule {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -577,6 +861,42 @@
         place_after {place-after text 1 {} {} 0 {}}
         place_before {place-before text 1 {} {} 0 {}}
         status {status text 1 {} {} 0 {}}
+        destination {destination block 0 net/route-domain/security-nat-rules/destination {} 0 {}}
+        source {source block 0 net/route-domain/security-nat-rules/source {} 0 {}}
+        translation {translation block 0 net/route-domain/security-nat-rules/translation {} 0 {}}
+    }}
+    RouteDomainSecurityNatRuleDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 net/route-domain/security-nat-rules/destination/addresses {} 0 {}}
+        ports {ports block-map 0 net/route-domain/security-nat-rules/destination/ports {} 0 {}}
+    }}
+    RouteDomainSecurityNatRuleDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainSecurityNatRuleDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainSecurityNatRuleSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 net/route-domain/security-nat-rules/source/addresses {} 0 {}}
+        ports {ports block-map 0 net/route-domain/security-nat-rules/source/ports {} 0 {}}
+    }}
+    RouteDomainSecurityNatRuleSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainSecurityNatRuleSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    RouteDomainSecurityNatRuleTranslation {read {
+        destination {destination text 1 {} {} 0 {}}
+        source {source text 1 {} {} 0 {}}
     }}
     RouterAdvertisement {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -680,10 +1000,72 @@
         synchronization {synchronization switch 1 {} {enabled disabled} 1 {}}
         update_delay {update-delay integer 1 {} {} 0 {}}
         view_value {view switch 1 {} {enabled disabled} 1 {}}
+        address_family {address-family block-map 0 net/routing/bgp/address-family {} 0 {}}
+        bestpath {bestpath block 0 net/routing/bgp/bestpath {} 0 {}}
+        confederation {confederation block 0 net/routing/bgp/confederation {} 0 {}}
+        dampening {dampening block 0 net/routing/bgp/dampening {} 0 {}}
+        graceful_restart {graceful-restart block 0 net/routing/bgp/graceful-restart {} 0 {}}
+        graceful_shutdown {graceful-shutdown block 0 net/routing/bgp/graceful-shutdown {} 0 {}}
+    }}
+    RoutingBgpAddressFamily {read {
+        auto_summary {auto-summary switch 1 {} {enabled disabled} 1 {}}
+        network_synchronization {network-synchronization switch 1 {} {enabled disabled} 1 {}}
+        aggregate_address {aggregate-address block-map 0 net/routing/bgp/address-family/aggregate-address {} 0 {}}
+        distance {distance block 0 net/routing/bgp/address-family/distance {} 0 {}}
+        redistribute {redistribute block-map 0 net/routing/bgp/address-family/redistribute {} 0 {}}
+    }}
+    RoutingBgpAddressFamilyAggregateAddress {read {
+        as_set {as-set switch 1 {} {enabled disabled} 1 {}}
+        summary_only {summary-only switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpAddressFamilyDistance {read {
+        external {external integer 1 {} {} 0 {}}
+        internal {internal integer 1 {} {} 0 {}}
+        local {local integer 1 {} {} 0 {}}
+    }}
+    RoutingBgpAddressFamilyRedistribute {read {
+        route_map {route-map link 1 net/routing/route-map {} 0 {}}
+    }}
+    RoutingBgpBestpath {read {
+        as_path_ignore {as-path-ignore switch 1 {} {enabled disabled} 1 {}}
+        compare_confed_aspath {compare-confed-aspath switch 1 {} {enabled disabled} 1 {}}
+        compare_originator_id {compare-originator-id switch 1 {} {enabled disabled} 1 {}}
+        compare_routerid {compare-routerid switch 1 {} {enabled disabled} 1 {}}
+        tie_break_on_age {tie-break-on-age switch 1 {} {enabled disabled} 1 {}}
+        med {med block 0 net/routing/bgp/bestpath/med {} 0 {}}
+    }}
+    RoutingBgpBestpathMed {read {
+        confed {confed switch 1 {} {enabled disabled} 1 {}}
+        missing_as_worst {missing-as-worst switch 1 {} {enabled disabled} 1 {}}
+        remove_recv_med {remove-recv-med switch 1 {} {enabled disabled} 1 {}}
+        remove_send_med {remove-send-med switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpConfederation {read {
+        identifier {identifier integer 1 {} {} 0 {}}
+        peers {peers texts 1 {} {} 0 {}}
+    }}
+    RoutingBgpDampening {read {
+        reachability_half_life {reachability-half-life integer 1 {} {} 0 {}}
+        reuse {reuse integer 1 {} {} 0 {}}
+        route_map {route-map link 1 net/routing/route-map {} 0 {}}
+        state {state switch 1 {} {enabled disabled} 1 {}}
+        suppress {suppress integer 1 {} {} 0 {}}
+        suppress_max {suppress-max integer 1 {} {} 0 {}}
+        unreachability_half_life {unreachability-half-life integer 1 {} {} 0 {}}
     }}
     RoutingBgpDistance {read {
         access_list {access-list link 1 net/routing/access-list {} 0 {}}
         distance {distance integer 1 {} {} 0 {}}
+    }}
+    RoutingBgpGracefulRestart {read {
+        graceful_reset {graceful-reset switch 1 {} {enabled disabled} 1 {}}
+        restart_time {restart-time integer 1 {} {} 0 {}}
+        stalepath_time {stalepath-time integer 1 {} {} 0 {}}
+    }}
+    RoutingBgpGracefulShutdown {read {
+        capable {capable switch 1 {} {enabled disabled} 1 {}}
+        local_preference {local-preference integer 1 {} {} 0 {}}
+        mode {mode switch 1 {} {enabled disabled} 1 {}}
     }}
     RoutingBgpNeighbor {read {
         advertisement_interval {advertisement-interval integer 1 {} {} 0 {}}
@@ -707,6 +1089,80 @@
         update_source {update-source text 1 {} {} 0 {}}
         version {version integer 1 {} {} 0 {}}
         vlan {vlan link 1 net/vlan {} 0 {}}
+        address_family {address-family block-map 0 net/routing/bgp/neighbor/address-family {} 0 {}}
+        capability {capability block 0 net/routing/bgp/neighbor/capability {} 0 {}}
+        capability_negotiate {capability-negotiate block 0 net/routing/bgp/neighbor/capability-negotiate {} 0 {}}
+        graceful_shutdown {graceful-shutdown block 0 net/routing/bgp/neighbor/graceful-shutdown {} 0 {}}
+    }}
+    RoutingBgpNeighborAddressFamily {read {
+        activate {activate switch 1 {} {enabled disabled} 1 {}}
+        allow_as_in {allow-as-in text 1 {} {} 0 {}}
+        as_override {as-override switch 1 {} {enabled disabled} 1 {}}
+        next_hop_self {next-hop-self switch 1 {} {enabled disabled} 1 {}}
+        remove_private_as {remove-private-as switch 1 {} {enabled disabled} 1 {}}
+        route_reflector_client {route-reflector-client switch 1 {} {enabled disabled} 1 {}}
+        route_server_client {route-server-client switch 1 {} {enabled disabled} 1 {}}
+        soft_reconfiguration_inbound {soft-reconfiguration-inbound switch 1 {} {enabled disabled} 1 {}}
+        unsuppress_map {unsuppress-map link 1 net/routing/route-map {} 0 {}}
+        weight {weight text 1 {} {} 0 {}}
+        attribute_unchanged {attribute-unchanged block 0 net/routing/bgp/neighbor/address-family/attribute-unchanged {} 0 {}}
+        capability {capability block 0 net/routing/bgp/neighbor/address-family/capability {} 0 {}}
+        default_originate {default-originate block 0 net/routing/bgp/neighbor/address-family/default-originate {} 0 {}}
+        distribute_list {distribute-list block 0 net/routing/bgp/neighbor/address-family/distribute-list {} 0 {}}
+        filter_list {filter-list block 0 net/routing/bgp/neighbor/address-family/filter-list {} 0 {}}
+        maximum_prefix {maximum-prefix block 0 net/routing/bgp/neighbor/address-family/maximum-prefix {} 0 {}}
+        prefix_list {prefix-list block 0 net/routing/bgp/neighbor/address-family/prefix-list {} 0 {}}
+        route_map {route-map block 0 net/routing/bgp/neighbor/address-family/route-map {} 0 {}}
+    }}
+    RoutingBgpNeighborAddressFamilyAttributeUnchanged {read {
+        as_path {as-path switch 1 {} {enabled disabled} 1 {}}
+        med {med switch 1 {} {enabled disabled} 1 {}}
+        next_hop {next-hop switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpNeighborAddressFamilyCapability {read {
+        graceful_restart {graceful-restart switch 1 {} {enabled disabled} 1 {}}
+        orf {orf block 0 net/routing/bgp/neighbor/address-family/capability/orf {} 0 {}}
+    }}
+    RoutingBgpNeighborAddressFamilyCapabilityOrf {read {
+        prefix_list {prefix-list text 1 {} {} 0 {}}
+    }}
+    RoutingBgpNeighborAddressFamilyDefaultOriginate {read {
+        route_map {route-map link 1 net/routing/route-map {} 0 {}}
+        state {state switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpNeighborAddressFamilyDistributeList {read {
+        in {in link 1 net/routing/access-list {} 0 {}}
+        out {out link 1 net/routing/access-list {} 0 {}}
+    }}
+    RoutingBgpNeighborAddressFamilyFilterList {read {
+        in {in text 1 {} {} 0 {}}
+        out {out text 1 {} {} 0 {}}
+    }}
+    RoutingBgpNeighborAddressFamilyMaximumPrefix {read {
+        threshold {threshold text 1 {} {} 0 {}}
+        value {value integer 1 {} {} 0 {}}
+        warning_only {warning-only switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpNeighborAddressFamilyPrefixList {read {
+        in {in link 1 net/routing/prefix-list {} 0 {}}
+        out {out link 1 net/routing/prefix-list {} 0 {}}
+    }}
+    RoutingBgpNeighborAddressFamilyRouteMap {read {
+        in {in link 1 net/routing/route-map {} 0 {}}
+        out {out link 1 net/routing/route-map {} 0 {}}
+    }}
+    RoutingBgpNeighborCapability {read {
+        dynamic {dynamic switch 1 {} {enabled disabled} 1 {}}
+        route_refresh {route-refresh switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpNeighborCapabilityNegotiate {read {
+        override {override switch 1 {} {enabled disabled} 1 {}}
+        state {state switch 1 {} {enabled disabled} 1 {}}
+        strict_match {strict-match switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpNeighborGracefulShutdown {read {
+        mode {mode switch 1 {} {enabled disabled} 1 {}}
+        timer {timer integer 1 {} {} 0 {}}
     }}
     RoutingBgpNetwork {read {
         backdoor {backdoor switch 1 {} {enabled disabled} 1 {}}
@@ -732,6 +1188,80 @@
         restart_time {restart-time integer 1 {} {} 0 {}}
         update_source {update-source text 1 {} {} 0 {}}
         version {version integer 1 {} {} 0 {}}
+        address_family {address-family block-map 0 net/routing/bgp/peer-group/address-family {} 0 {}}
+        capability {capability block 0 net/routing/bgp/peer-group/capability {} 0 {}}
+        capability_negotiate {capability-negotiate block 0 net/routing/bgp/peer-group/capability-negotiate {} 0 {}}
+        graceful_shutdown {graceful-shutdown block 0 net/routing/bgp/peer-group/graceful-shutdown {} 0 {}}
+    }}
+    RoutingBgpPeerGroupAddressFamily {read {
+        activate {activate switch 1 {} {enabled disabled} 1 {}}
+        allow_as_in {allow-as-in text 1 {} {} 0 {}}
+        as_override {as-override switch 1 {} {enabled disabled} 1 {}}
+        next_hop_self {next-hop-self switch 1 {} {enabled disabled} 1 {}}
+        remove_private_as {remove-private-as switch 1 {} {enabled disabled} 1 {}}
+        route_reflector_client {route-reflector-client switch 1 {} {enabled disabled} 1 {}}
+        route_server_client {route-server-client switch 1 {} {enabled disabled} 1 {}}
+        soft_reconfiguration_inbound {soft-reconfiguration-inbound switch 1 {} {enabled disabled} 1 {}}
+        unsuppress_map {unsuppress-map link 1 net/routing/route-map {} 0 {}}
+        weight {weight text 1 {} {} 0 {}}
+        attribute_unchanged {attribute-unchanged block 0 net/routing/bgp/peer-group/address-family/attribute-unchanged {} 0 {}}
+        capability {capability block 0 net/routing/bgp/peer-group/address-family/capability {} 0 {}}
+        default_originate {default-originate block 0 net/routing/bgp/peer-group/address-family/default-originate {} 0 {}}
+        distribute_list {distribute-list block 0 net/routing/bgp/peer-group/address-family/distribute-list {} 0 {}}
+        filter_list {filter-list block 0 net/routing/bgp/peer-group/address-family/filter-list {} 0 {}}
+        maximum_prefix {maximum-prefix block 0 net/routing/bgp/peer-group/address-family/maximum-prefix {} 0 {}}
+        prefix_list {prefix-list block 0 net/routing/bgp/peer-group/address-family/prefix-list {} 0 {}}
+        route_map {route-map block 0 net/routing/bgp/peer-group/address-family/route-map {} 0 {}}
+    }}
+    RoutingBgpPeerGroupAddressFamilyAttributeUnchanged {read {
+        as_path {as-path switch 1 {} {enabled disabled} 1 {}}
+        med {med switch 1 {} {enabled disabled} 1 {}}
+        next_hop {next-hop switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpPeerGroupAddressFamilyCapability {read {
+        graceful_restart {graceful-restart switch 1 {} {enabled disabled} 1 {}}
+        orf {orf block 0 net/routing/bgp/peer-group/address-family/capability/orf {} 0 {}}
+    }}
+    RoutingBgpPeerGroupAddressFamilyCapabilityOrf {read {
+        prefix_list {prefix-list text 1 {} {} 0 {}}
+    }}
+    RoutingBgpPeerGroupAddressFamilyDefaultOriginate {read {
+        route_map {route-map link 1 net/routing/route-map {} 0 {}}
+        state {state switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpPeerGroupAddressFamilyDistributeList {read {
+        in {in link 1 net/routing/access-list {} 0 {}}
+        out {out link 1 net/routing/access-list {} 0 {}}
+    }}
+    RoutingBgpPeerGroupAddressFamilyFilterList {read {
+        in {in text 1 {} {} 0 {}}
+        out {out text 1 {} {} 0 {}}
+    }}
+    RoutingBgpPeerGroupAddressFamilyMaximumPrefix {read {
+        threshold {threshold text 1 {} {} 0 {}}
+        value {value integer 1 {} {} 0 {}}
+        warning_only {warning-only switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpPeerGroupAddressFamilyPrefixList {read {
+        in {in link 1 net/routing/prefix-list {} 0 {}}
+        out {out link 1 net/routing/prefix-list {} 0 {}}
+    }}
+    RoutingBgpPeerGroupAddressFamilyRouteMap {read {
+        in {in link 1 net/routing/route-map {} 0 {}}
+        out {out link 1 net/routing/route-map {} 0 {}}
+    }}
+    RoutingBgpPeerGroupCapability {read {
+        dynamic {dynamic switch 1 {} {enabled disabled} 1 {}}
+        route_refresh {route-refresh switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpPeerGroupCapabilityNegotiate {read {
+        override {override switch 1 {} {enabled disabled} 1 {}}
+        state {state switch 1 {} {enabled disabled} 1 {}}
+        strict_match {strict-match switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingBgpPeerGroupGracefulShutdown {read {
+        mode {mode switch 1 {} {enabled disabled} 1 {}}
+        timer {timer integer 1 {} {} 0 {}}
     }}
     RoutingCommunityList {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -785,6 +1315,21 @@
         description {description text 1 {} {} 0 {}}
         extended_asn_cap {extended-asn-cap switch 1 {} {enabled disabled} 1 {}}
         router_id {router-id address 1 {} any6 0 {}}
+        max_paths {max-paths block 0 net/routing/profile/bgp/max-paths {} 0 {}}
+        nexthop_trigger {nexthop-trigger block 0 net/routing/profile/bgp/nexthop-trigger {} 0 {}}
+        rfc1771 {rfc1771 block 0 net/routing/profile/bgp/rfc1771 {} 0 {}}
+    }}
+    RoutingProfileBgpMaxPaths {read {
+        ebgp {ebgp integer 1 {} {} 0 {}}
+        ibgp {ibgp integer 1 {} {} 0 {}}
+    }}
+    RoutingProfileBgpNexthopTrigger {read {
+        delay {delay integer 1 {} {} 0 {}}
+        state {state switch 1 {} {enabled disabled} 1 {}}
+    }}
+    RoutingProfileBgpRfc1771 {read {
+        path_select {path-select switch 1 {} {enabled disabled} 1 {}}
+        strict {strict switch 1 {} {enabled disabled} 1 {}}
     }}
     RoutingRouteMap {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -794,6 +1339,114 @@
     }}
     RoutingRouteMapEntry {read {
         action {action text 1 {} {} 0 {}}
+        match {match block 0 net/routing/route-map/entries/match {} 0 {}}
+        set {set block 0 net/routing/route-map/entries/set {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatch {read {
+        as_path {as-path link 1 net/routing/as-path {} 0 {}}
+        metric {metric integer 1 {} {} 0 {}}
+        origin {origin words 1 {} {egp igp incomplete none} 0 {}}
+        route_type {route-type words 1 {} {external-type-1 external-type-2 none} 0 {}}
+        tag {tag integer 1 {} {} 0 {}}
+        vlan {vlan link 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        community {community block 0 net/routing/route-map/entries/match/community {} 0 {}}
+        extcommunity {extcommunity block 0 net/routing/route-map/entries/match/extcommunity {} 0 {}}
+        ipv4 {ipv4 block 0 net/routing/route-map/entries/match/ipv4 {} 0 {}}
+        ipv6 {ipv6 block 0 net/routing/route-map/entries/match/ipv6 {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatchCommunity {read {
+        exact_match {exact-match text 1 {} {} 0 {}}
+        list {list link 1 net/routing/community-list {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatchExtcommunity {read {
+        exact_match {exact-match text 1 {} {} 0 {}}
+        list {list link 1 net/routing/extcommunity-list {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatchIpv4 {read {
+        address {address block 0 net/routing/route-map/entries/match/ipv4/address {} 0 {}}
+        next_hop {next-hop block 0 net/routing/route-map/entries/match/ipv4/next-hop {} 0 {}}
+        peer {peer block 0 net/routing/route-map/entries/match/ipv4/peer {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatchIpv4Address {read {
+        access_list {access-list link 1 net/routing/access-list {} 0 {}}
+        prefix_list {prefix-list link 1 net/routing/prefix-list {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatchIpv4NextHop {read {
+        access_list {access-list link 1 net/routing/access-list {} 0 {}}
+        prefix_list {prefix-list link 1 net/routing/prefix-list {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatchIpv4Peer {read {
+        access_list {access-list link 1 net/routing/access-list {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatchIpv6 {read {
+        address {address block 0 net/routing/route-map/entries/match/ipv6/address {} 0 {}}
+        next_hop {next-hop block 0 net/routing/route-map/entries/match/ipv6/next-hop {} 0 {}}
+        peer {peer block 0 net/routing/route-map/entries/match/ipv6/peer {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatchIpv6Address {read {
+        access_list {access-list link 1 net/routing/access-list {} 0 {}}
+        prefix_list {prefix-list link 1 net/routing/prefix-list {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatchIpv6NextHop {read {
+        access_list {access-list link 1 net/routing/access-list {} 0 {}}
+        prefix_list {prefix-list link 1 net/routing/prefix-list {} 0 {}}
+    }}
+    RoutingRouteMapEntryMatchIpv6Peer {read {
+        access_list {access-list link 1 net/routing/access-list {} 0 {}}
+    }}
+    RoutingRouteMapEntrySet {read {
+        as_path_prepend {as-path-prepend integer 1 {} {} 0 {}}
+        atomic_aggregate {atomic-aggregate text 1 {} {} 0 {}}
+        level {level words 1 {} {level-1 level-1-2 level-2 none} 0 {}}
+        local_preference {local-preference integer 1 {} {} 0 {}}
+        origin {origin words 1 {} {egp igp incomplete none} 0 {}}
+        originator_id {originator-id address 1 {} {} 0 {}}
+        tag {tag integer 1 {} {} 0 {}}
+        weight {weight integer 1 {} {} 0 {}}
+        aggregator {aggregator block 0 net/routing/route-map/entries/set/aggregator {} 0 {}}
+        community {community block 0 net/routing/route-map/entries/set/community {} 0 {}}
+        dampening {dampening block 0 net/routing/route-map/entries/set/dampening {} 0 {}}
+        extcommunity {extcommunity block 0 net/routing/route-map/entries/set/extcommunity {} 0 {}}
+        ip {ip block 0 net/routing/route-map/entries/set/ip {} 0 {}}
+        ipv6 {ipv6 block 0 net/routing/route-map/entries/set/ipv6 {} 0 {}}
+        metric {metric block 0 net/routing/route-map/entries/set/metric {} 0 {}}
+    }}
+    RoutingRouteMapEntrySetAggregator {read {
+        address {address address 1 {} {} 0 {}}
+        as {as integer 1 {} {} 0 {}}
+    }}
+    RoutingRouteMapEntrySetCommunity {read {
+        additive {additive text 1 {} {} 0 {}}
+        exact_set {exact-set text 1 {} {} 0 {}}
+        value {value text 1 {} {} 0 {}}
+    }}
+    RoutingRouteMapEntrySetDampening {read {
+        reachability_half_life {reachability-half-life integer 1 {} {} 0 {}}
+        reuse {reuse integer 1 {} {} 0 {}}
+        suppress {suppress integer 1 {} {} 0 {}}
+        suppress_max {suppress-max integer 1 {} {} 0 {}}
+        unreachability_half_life {unreachability-half-life integer 1 {} {} 0 {}}
+    }}
+    RoutingRouteMapEntrySetExtcommunity {read {
+        rt {rt text 1 {} {} 0 {}}
+        soo {soo text 1 {} {} 0 {}}
+    }}
+    RoutingRouteMapEntrySetIp {read {
+        next_hop {next-hop block 0 net/routing/route-map/entries/set/ip/next-hop {} 0 {}}
+    }}
+    RoutingRouteMapEntrySetIpNextHop {read {
+        address {address address 1 {} {} 0 {}}
+    }}
+    RoutingRouteMapEntrySetIpv6 {read {
+        next_hop {next-hop block 0 net/routing/route-map/entries/set/ipv6/next-hop {} 0 {}}
+    }}
+    RoutingRouteMapEntrySetIpv6NextHop {read {
+        address {address address 1 {} {} 0 {}}
+        local {local address 1 {} {} 0 {}}
+    }}
+    RoutingRouteMapEntrySetMetric {read {
+        type {type words 1 {} {external internal none type-1 type-2} 0 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     RstCause {refer {
     }}
@@ -835,6 +1488,81 @@
         service_policy {service-policy text 1 {} {} 0 {}}
         status {status text 1 {} {} 0 {}}
         virtual_server {virtual-server text 1 {} {} 0 {}}
+        destination {destination block 0 net/self/fw-active/destination {} 0 {}}
+        source {source block 0 net/self/fw-active/source {} 0 {}}
+        icmp {icmp block-map 0 net/self/fw-active/icmp {} 0 {}}
+    }}
+    SelfFwActiveDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 net/self/fw-active/destination/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/self/fw-active/destination/fqdns {} 0 {}}
+        geo {geo block-map 0 net/self/fw-active/destination/geo {} 0 {}}
+        ports {ports block-map 0 net/self/fw-active/destination/ports {} 0 {}}
+    }}
+    SelfFwActiveDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveDestinationFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveDestinationGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveIcmp {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 net/self/fw-active/source/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/self/fw-active/source/fqdns {} 0 {}}
+        geo {geo block-map 0 net/self/fw-active/source/geo {} 0 {}}
+        ports {ports block-map 0 net/self/fw-active/source/ports {} 0 {}}
+        identity {identity block 0 net/self/fw-active/source/identity {} 0 {}}
+    }}
+    SelfFwActiveSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveSourceFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveSourceGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveSourceIdentity {read {
+        subscriber_groups {subscriber-groups block-map 0 net/self/fw-active/source/identity/subscriber-groups {} 0 {}}
+        subscribers {subscribers block-map 0 net/self/fw-active/source/identity/subscribers {} 0 {}}
+        user_groups {user-groups block-map 0 net/self/fw-active/source/identity/user-groups {} 0 {}}
+        users {users block-map 0 net/self/fw-active/source/identity/users {} 0 {}}
+    }}
+    SelfFwActiveSourceIdentitySubscriberGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveSourceIdentitySubscriber {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveSourceIdentityUserGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveSourceIdentityUser {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwActiveSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
     }}
     SelfFwEnforcedPolicyRule {read {
         action {action text 1 {} {} 0 {}}
@@ -851,6 +1579,81 @@
         service_policy {service-policy text 1 {} {} 0 {}}
         status {status text 1 {} {} 0 {}}
         virtual_server {virtual-server text 1 {} {} 0 {}}
+        destination {destination block 0 net/self/fw-enforced-policy-rules/destination {} 0 {}}
+        source {source block 0 net/self/fw-enforced-policy-rules/source {} 0 {}}
+        icmp {icmp block-map 0 net/self/fw-enforced-policy-rules/icmp {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 net/self/fw-enforced-policy-rules/destination/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/self/fw-enforced-policy-rules/destination/fqdns {} 0 {}}
+        geo {geo block-map 0 net/self/fw-enforced-policy-rules/destination/geo {} 0 {}}
+        ports {ports block-map 0 net/self/fw-enforced-policy-rules/destination/ports {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleDestinationFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleDestinationGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleIcmp {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 net/self/fw-enforced-policy-rules/source/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/self/fw-enforced-policy-rules/source/fqdns {} 0 {}}
+        geo {geo block-map 0 net/self/fw-enforced-policy-rules/source/geo {} 0 {}}
+        ports {ports block-map 0 net/self/fw-enforced-policy-rules/source/ports {} 0 {}}
+        identity {identity block 0 net/self/fw-enforced-policy-rules/source/identity {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleSourceFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleSourceGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleSourceIdentity {read {
+        subscriber_groups {subscriber-groups block-map 0 net/self/fw-enforced-policy-rules/source/identity/subscriber-groups {} 0 {}}
+        subscribers {subscribers block-map 0 net/self/fw-enforced-policy-rules/source/identity/subscribers {} 0 {}}
+        user_groups {user-groups block-map 0 net/self/fw-enforced-policy-rules/source/identity/user-groups {} 0 {}}
+        users {users block-map 0 net/self/fw-enforced-policy-rules/source/identity/users {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleSourceIdentitySubscriber {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleSourceIdentityUserGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleSourceIdentityUser {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwEnforcedPolicyRuleSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
     }}
     SelfFwStagedPolicyRule {read {
         action {action text 1 {} {} 0 {}}
@@ -867,6 +1670,81 @@
         service_policy {service-policy text 1 {} {} 0 {}}
         status {status text 1 {} {} 0 {}}
         virtual_server {virtual-server text 1 {} {} 0 {}}
+        destination {destination block 0 net/self/fw-staged-policy-rules/destination {} 0 {}}
+        source {source block 0 net/self/fw-staged-policy-rules/source {} 0 {}}
+        icmp {icmp block-map 0 net/self/fw-staged-policy-rules/icmp {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 net/self/fw-staged-policy-rules/destination/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/self/fw-staged-policy-rules/destination/fqdns {} 0 {}}
+        geo {geo block-map 0 net/self/fw-staged-policy-rules/destination/geo {} 0 {}}
+        ports {ports block-map 0 net/self/fw-staged-policy-rules/destination/ports {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleDestinationFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleDestinationGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleIcmp {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 net/self/fw-staged-policy-rules/source/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 net/self/fw-staged-policy-rules/source/fqdns {} 0 {}}
+        geo {geo block-map 0 net/self/fw-staged-policy-rules/source/geo {} 0 {}}
+        ports {ports block-map 0 net/self/fw-staged-policy-rules/source/ports {} 0 {}}
+        identity {identity block 0 net/self/fw-staged-policy-rules/source/identity {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleSourceFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleSourceGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleSourceIdentity {read {
+        subscriber_groups {subscriber-groups block-map 0 net/self/fw-staged-policy-rules/source/identity/subscriber-groups {} 0 {}}
+        subscribers {subscribers block-map 0 net/self/fw-staged-policy-rules/source/identity/subscribers {} 0 {}}
+        user_groups {user-groups block-map 0 net/self/fw-staged-policy-rules/source/identity/user-groups {} 0 {}}
+        users {users block-map 0 net/self/fw-staged-policy-rules/source/identity/users {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleSourceIdentitySubscriber {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleSourceIdentityUserGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleSourceIdentityUser {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    SelfFwStagedPolicyRuleSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
     }}
     ServicePolicy {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -920,6 +1798,8 @@
         instance_id {instance-id integer 1 {} {} 0 {}}
         priority {priority integer 1 {} {} 0 {}}
         vlans {vlans links 1 net/vlan {} 0 {}}
+        interfaces {interfaces block-map 0 net/stp/interfaces {} 0 {}}
+        trunks {trunks block-map 0 net/stp/trunks {} 0 {}}
     }}
     StpGlobals {read {
         config_name {config-name text 1 {} {} 0 {}}
@@ -932,10 +1812,34 @@
         mode {mode words 1 {} {disabled mstp passthru rstp stp} 1 {}}
         transmit_hold {transmit-hold integer 1 {} {} 0 {}}
     }}
+    StpInterface {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        external_path_cost {external-path-cost integer 1 {} {} 0 {}}
+        internal_path_cost {internal-path-cost integer 1 {} {} 0 {}}
+        priority {priority integer 1 {} {} 0 {}}
+        type {type text 1 {} {} 0 {}}
+    }}
+    StpTrunk {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        external_path_cost {external-path-cost integer 1 {} {} 0 {}}
+        internal_path_cost {internal-path-cost integer 1 {} {} 0 {}}
+        priority {priority integer 1 {} {} 0 {}}
+        type {type text 1 {} {} 0 {}}
+    }}
     TimerPolicy {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        rules {rules block-map 0 net/timer-policy/rules {} 0 {}}
+    }}
+    TimerPolicyRule {read {
+        description {description text 1 {} {} 0 {}}
+        ip_protocol {ip-protocol text 1 {} {} 0 {}}
+        destination_ports {destination-ports texts 1 {} {} 0 {}}
+        timers {timers block-map 0 net/timer-policy/rules/timers {} 0 {}}
+    }}
+    TimerPolicyRuleTimer {read {
+        value {value text 1 {} {} 0 {}}
     }}
     Trunk {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1127,6 +2031,7 @@
         fwd_mode {fwd-mode words 1 {} {l3 passive virtual-wire none} 1 {}}
         ipv6_prefix_len {ipv6-prefix-len integer 1 {} {} 0 {}}
         nti {nti integer 1 {} {} 0 {}}
+        sflow {sflow block 0 net/vlan/sflow {} 0 {}}
     }}
     VlanAllowed {refer {
     }}
@@ -1150,6 +2055,12 @@
         tag_mode {tag-mode words 1 {} {customer double none} 0 {}}
         tagged {tagged flag 1 {} {} 0 {}}
         untagged {untagged flag 1 {} {} 0 {}}
+    }}
+    VlanSflow {read {
+        poll_interval {poll-interval integer 1 {} {} 0 {}}
+        poll_interval_global {poll-interval-global switch 1 {} {yes no} 1 {}}
+        sampling_rate {sampling-rate integer 1 {} {} 0 {}}
+        sampling_rate_global {sampling-rate-global switch 1 {} {yes no} 1 {}}
     }}
     Wccp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}

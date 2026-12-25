@@ -674,11 +674,25 @@ module BigIP
 
         # where.
         def where: () -> String?
+
+        # partition-access.
+        def partition_access: () -> Hash[String, ::BigIP::Model::Auth::UserPartitionAccess]
       end
 
       # The state of each link of a <tt>auth/user</tt>.
       class UserLinks < ::BigIP::Model::ObjectLinks
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # auth/user/partition-access.
+      #
+      # Kind <tt>auth/user/partition-access</tt>. Access: read.
+      class UserPartitionAccess < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # role. Default: <tt>admin</tt>.
+        def role: () -> String?
       end
     end
   end

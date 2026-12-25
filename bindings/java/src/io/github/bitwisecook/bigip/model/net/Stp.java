@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -105,5 +106,27 @@ public final class Stp extends TypedObject implements Named<Stp> {
      */
     public Links<Vlan> vlans() {
         return readLinks("vlans", null, Vlan.class);
+    }
+
+    /**
+     * interfaces.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, StpInterface> interfaces() {
+        return readParts("interfaces", StpInterface.class);
+    }
+
+    /**
+     * trunks.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, StpTrunk> trunks() {
+        return readParts("trunks", StpTrunk.class);
     }
 }

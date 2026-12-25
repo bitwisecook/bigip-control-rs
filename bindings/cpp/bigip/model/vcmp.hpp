@@ -27,6 +27,7 @@ namespace bigip::model::vcmp {
 class Vcmp;
 class Global;
 class Guest;
+class GuestCapability;
 class HealthHaStatus;
 class HealthModuleProvision;
 class HealthPrompt;
@@ -167,6 +168,28 @@ class Guest : public ::bigip::model::Typed<Guest> {
     ::bigip::model::Links<::bigip::model::net::Vlan> vlans() const {
         return links_<::bigip::model::net::Vlan>("vlans");
     }
+    /** capabilities. */
+    ::bigip::model::Parts<::bigip::model::vcmp::GuestCapability> capabilities() const {
+        return block_map_<::bigip::model::vcmp::GuestCapability>("capabilities", "vcmp/guest/capabilities");
+    }
+};
+
+/**
+ * vcmp/guest/capabilities.
+ *
+ * Kind `vcmp/guest/capabilities`. Access: read.
+ */
+class GuestCapability : public ::bigip::model::Typed<GuestCapability> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "vcmp/guest/capabilities";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GuestCapability(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GuestCapability>(::std::move(view), observation) {}
+    /** value. */
+    ::std::optional<::std::int64_t> value() const { return integer_("value"); }
 };
 
 /**

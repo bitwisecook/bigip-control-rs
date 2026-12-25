@@ -26,7 +26,9 @@ public enum Cm {
         SniffUpdates.self,
         SyncStatus.self,
         TrafficGroup.self,
+        TrafficGroupMonitor.self,
         TrustDomain.self,
+        TrustDomainAddDevice.self,
         WatchDevicegroupDevice.self,
         WatchSysDevice.self,
         WatchTrafficgroupDevice.self,
@@ -1173,6 +1175,11 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _links("ha-order") }
         }
 
+        /// monitor.
+        public var monitor: BigipModel.Cm.TrafficGroupMonitor? {
+            get throws(BigipErrors.BigipError) { try _blocks("monitor").first }
+        }
+
         /// The words of `auto-failback-enabled`.
         public enum AutoFailbackEnabled: BigipModel.Word {
             /// `enabled`
@@ -1265,6 +1272,32 @@ extension Cm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// cm/traffic-group/monitor.
+    ///
+    /// Kind `cm/traffic-group/monitor`. Access: read.
+    public struct TrafficGroupMonitor: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "cm/traffic-group/monitor"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// ha-group.
+        public var haGroup: BigipModel.Sys.HaGroup? {
+            get throws(BigipErrors.BigipError) { try haGroupLink?.target }
+        }
+
+        /// The link of `haGroup`, with the name of its target. It does not follow the link.
+        public var haGroupLink: BigipModel.Link<BigipModel.Sys.HaGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("ha-group") }
         }
     }
 
@@ -1413,6 +1446,11 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _texts("delete") }
         }
 
+        /// add-device.
+        public var addDevice: BigipModel.Cm.TrustDomainAddDevice? {
+            get throws(BigipErrors.BigipError) { try _blocks("add-device").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `initialized`
@@ -1441,6 +1479,57 @@ extension Cm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// cm/trust-domain/add-device.
+    ///
+    /// Kind `cm/trust-domain/add-device`. Access: read.
+    public struct TrustDomainAddDevice: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "cm/trust-domain/add-device"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// ca-device.
+        public var caDevice: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ca-device") }
+        }
+
+        /// device-ip.
+        public var deviceIp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device-ip") }
+        }
+
+        /// device-name.
+        public var deviceName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device-name") }
+        }
+
+        /// device-port.
+        public var devicePort: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device-port") }
+        }
+
+        /// password.
+        public var password: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("password") }
+        }
+
+        /// sha1-fingerprint.
+        public var sha1Fingerprint: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("sha1-fingerprint") }
+        }
+
+        /// username.
+        public var username: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("username") }
         }
     }
 

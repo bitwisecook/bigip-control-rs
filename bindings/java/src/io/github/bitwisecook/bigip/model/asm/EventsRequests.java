@@ -786,4 +786,37 @@ public final class EventsRequests extends TypedObject implements Named<EventsReq
     public Optional<List<String>> webSocketMessageTypeEnums() {
         return readList("web-socket-message-type-enums", text -> text);
     }
+
+    /**
+     * enforcement-state.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<EventsRequestsEnforcementState> enforcementState() {
+        return readBlock("enforcement-state", EventsRequestsEnforcementState.class);
+    }
+
+    /**
+     * raw-request.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<EventsRequestsRawRequest> rawRequest() {
+        return readBlock("raw-request", EventsRequestsRawRequest.class);
+    }
+
+    /**
+     * raw-response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<EventsRequestsRawResponse> rawResponse() {
+        return readBlock("raw-response", EventsRequestsRawResponse.class);
+    }
 }

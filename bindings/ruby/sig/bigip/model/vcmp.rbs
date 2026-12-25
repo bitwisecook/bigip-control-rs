@@ -92,6 +92,9 @@ module BigIP
 
         # vlans.
         def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::Vlan]
+
+        # capabilities.
+        def capabilities: () -> Hash[String, ::BigIP::Model::Vcmp::GuestCapability]
       end
 
       # The state of each link of a <tt>vcmp/guest</tt>.
@@ -100,6 +103,17 @@ module BigIP
         def traffic_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Vcmp::TrafficProfile]
         def virtual_disk: () -> ::BigIP::Model::Link[::BigIP::Model::Vcmp::VirtualDisk]
         def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::Vlan]]
+      end
+
+      # vcmp/guest/capabilities.
+      #
+      # Kind <tt>vcmp/guest/capabilities</tt>. Access: read.
+      class GuestCapability < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # value.
+        def value: () -> Integer?
       end
 
       # vcmp/health/ha-status.

@@ -900,6 +900,37 @@ func (o CmTrafficGroup) UnitID() (int64, error) { return integer(o.node, "unit-i
 // HaOrder follows the links ha-order. ha-order.
 func (o CmTrafficGroup) HaOrder() Links[CmDevice] { return linksOf[CmDevice](o.node, "ha-order", "") }
 
+// Monitor returns monitor. monitor.
+func (o CmTrafficGroup) Monitor() (CmTrafficGroupMonitor, error) {
+	return blockOf[CmTrafficGroupMonitor](o.node, "monitor")
+}
+
+// CmTrafficGroupMonitor is an object of the kind cm/traffic-group/monitor.
+//
+// cm/traffic-group/monitor.
+//
+// Kind cm/traffic-group/monitor. Access: read.
+type CmTrafficGroupMonitor struct{ node }
+
+// KindCmTrafficGroupMonitor is the kind of [CmTrafficGroupMonitor], for a load.
+const KindCmTrafficGroupMonitor = "cm/traffic-group/monitor"
+
+// Kind returns cm/traffic-group/monitor.
+func (CmTrafficGroupMonitor) Kind() string { return KindCmTrafficGroupMonitor }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o CmTrafficGroupMonitor) Ref() Ref[CmTrafficGroupMonitor] {
+	return Ref[CmTrafficGroupMonitor]{o.NativeKey()}
+}
+
+// HaGroupLink returns the link of [CmTrafficGroupMonitor.HaGroup] with its state.
+func (o CmTrafficGroupMonitor) HaGroupLink() Link[SysHaGroup] {
+	return linkOf[SysHaGroup](o.node, "ha-group")
+}
+
+// HaGroup follows the link ha-group. ha-group.
+func (o CmTrafficGroupMonitor) HaGroup() (SysHaGroup, error) { return o.HaGroupLink().Get() }
+
 // CmTrustDomainStatus is a word of the method Status of [CmTrustDomain]. A device of a later version
 // can give another word.
 type CmTrustDomainStatus string
@@ -1026,6 +1057,52 @@ func (o CmTrustDomain) Username() (string, error) { return text(o.node, "usernam
 
 // Delete returns delete. delete.
 func (o CmTrustDomain) Delete() ([]string, error) { return list(o.node, "delete", asWord[string]) }
+
+// AddDevice returns add-device. add-device.
+func (o CmTrustDomain) AddDevice() (CmTrustDomainAddDevice, error) {
+	return blockOf[CmTrustDomainAddDevice](o.node, "add-device")
+}
+
+// CmTrustDomainAddDevice is an object of the kind cm/trust-domain/add-device.
+//
+// cm/trust-domain/add-device.
+//
+// Kind cm/trust-domain/add-device. Access: read.
+type CmTrustDomainAddDevice struct{ node }
+
+// KindCmTrustDomainAddDevice is the kind of [CmTrustDomainAddDevice], for a load.
+const KindCmTrustDomainAddDevice = "cm/trust-domain/add-device"
+
+// Kind returns cm/trust-domain/add-device.
+func (CmTrustDomainAddDevice) Kind() string { return KindCmTrustDomainAddDevice }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o CmTrustDomainAddDevice) Ref() Ref[CmTrustDomainAddDevice] {
+	return Ref[CmTrustDomainAddDevice]{o.NativeKey()}
+}
+
+// CADevice returns ca-device. ca-device.
+func (o CmTrustDomainAddDevice) CADevice() (string, error) { return text(o.node, "ca-device") }
+
+// DeviceIP returns device-ip. device-ip.
+func (o CmTrustDomainAddDevice) DeviceIP() (string, error) { return text(o.node, "device-ip") }
+
+// DeviceName returns device-name. device-name.
+func (o CmTrustDomainAddDevice) DeviceName() (string, error) { return text(o.node, "device-name") }
+
+// DevicePort returns device-port. device-port.
+func (o CmTrustDomainAddDevice) DevicePort() (string, error) { return text(o.node, "device-port") }
+
+// Password returns password. password.
+func (o CmTrustDomainAddDevice) Password() (string, error) { return text(o.node, "password") }
+
+// Sha1Fingerprint returns sha1-fingerprint. sha1-fingerprint.
+func (o CmTrustDomainAddDevice) Sha1Fingerprint() (string, error) {
+	return text(o.node, "sha1-fingerprint")
+}
+
+// Username returns username. username.
+func (o CmTrustDomainAddDevice) Username() (string, error) { return text(o.node, "username") }
 
 // CmWatchDevicegroupDevice is an object of the kind cm/watch-devicegroup-device.
 //

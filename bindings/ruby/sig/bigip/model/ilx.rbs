@@ -95,6 +95,12 @@ module BigIP
 
         # extensions.
         def extensions: () -> Hash[String, ::BigIP::Model::Ilx::PluginExtension]
+
+        # directories.
+        def directories: () -> ::BigIP::Model::Ilx::PluginDirectories?
+
+        # files.
+        def files: () -> ::BigIP::Model::Ilx::PluginFiles?
       end
 
       # The state of each link of a <tt>ilx/plugin</tt>.
@@ -103,6 +109,31 @@ module BigIP
         def from_workspace: () -> ::BigIP::Model::Link[::BigIP::Model::Ilx::Workspace]
         def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ilx/plugin/directories.
+      #
+      # Kind <tt>ilx/plugin/directories</tt>. Access: read.
+      class PluginDirectories < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PluginDirectoriesLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # directory-names. The device sets it.
+        def directory_names: () -> String?
+
+        # file-names. The device sets it.
+        def file_names: () -> String?
+      end
+
+      # The state of each link of a <tt>ilx/plugin/directories</tt>.
+      class PluginDirectoriesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # ilx/plugin/extensions.
@@ -177,6 +208,31 @@ module BigIP
         def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
+      # ilx/plugin/files.
+      #
+      # Kind <tt>ilx/plugin/files</tt>. Access: read.
+      class PluginFiles < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PluginFilesLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # directory-names. The device sets it.
+        def directory_names: () -> String?
+
+        # file-names. The device sets it.
+        def file_names: () -> String?
+      end
+
+      # The state of each link of a <tt>ilx/plugin/files</tt>.
+      class PluginFilesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # ilx/workspace.
       #
       # Kind <tt>ilx/workspace</tt>. Access: read.
@@ -229,6 +285,15 @@ module BigIP
 
         # rule.
         def rule: () -> String?
+
+        # extensions.
+        def extensions: () -> ::BigIP::Model::Ilx::WorkspaceExtensions?
+
+        # files.
+        def files: () -> ::BigIP::Model::Ilx::WorkspaceFiles?
+
+        # rules.
+        def rules: () -> ::BigIP::Model::Ilx::WorkspaceRules?
       end
 
       # The state of each link of a <tt>ilx/workspace</tt>.
@@ -237,6 +302,63 @@ module BigIP
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def from_plugin: () -> ::BigIP::Model::Link[::BigIP::Model::Ilx::Plugin]
         def from_workspace: () -> ::BigIP::Model::Link[::BigIP::Model::Ilx::Workspace]
+      end
+
+      # ilx/workspace/extensions.
+      #
+      # Kind <tt>ilx/workspace/extensions</tt>. Access: read.
+      class WorkspaceExtensions < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WorkspaceExtensionsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>ilx/workspace/extensions</tt>.
+      class WorkspaceExtensionsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ilx/workspace/files.
+      #
+      # Kind <tt>ilx/workspace/files</tt>. Access: read.
+      class WorkspaceFiles < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WorkspaceFilesLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>ilx/workspace/files</tt>.
+      class WorkspaceFilesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ilx/workspace/rules.
+      #
+      # Kind <tt>ilx/workspace/rules</tt>. Access: read.
+      class WorkspaceRules < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WorkspaceRulesLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>ilx/workspace/rules</tt>.
+      class WorkspaceRulesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
     end
   end

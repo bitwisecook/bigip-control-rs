@@ -198,6 +198,51 @@ public final class ProfileAnalyticsTrafficCapture extends TypedObject
         return readList("virtual-servers", text -> text);
     }
 
+    /**
+     * methods.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileAnalyticsTrafficCaptureMethods> methods() {
+        return readBlock("methods", ProfileAnalyticsTrafficCaptureMethods.class);
+    }
+
+    /**
+     * response-codes.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileAnalyticsTrafficCaptureResponseCodes> responseCodes() {
+        return readBlock("response-codes", ProfileAnalyticsTrafficCaptureResponseCodes.class);
+    }
+
+    /**
+     * url-path-prefixes.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileAnalyticsTrafficCaptureUrlPathPrefixes> urlPathPrefixes() {
+        return readBlock("url-path-prefixes", ProfileAnalyticsTrafficCaptureUrlPathPrefixes.class);
+    }
+
+    /**
+     * user-agent-substrings.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileAnalyticsTrafficCaptureUserAgentSubstrings> userAgentSubstrings() {
+        return readBlock(
+                "user-agent-substrings", ProfileAnalyticsTrafficCaptureUserAgentSubstrings.class);
+    }
+
     /** The words of <code>captured-protocols</code>. */
     public enum CapturedProtocols implements Word {
         /** <code>all</code>. */

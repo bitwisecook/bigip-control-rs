@@ -645,6 +645,17 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
         return readLinks("log-settings", null, LogSetting.class);
     }
 
+    /**
+     * sandboxes.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProfileAccessSandbox> sandboxes() {
+        return readParts("sandboxes", ProfileAccessSandbox.class);
+    }
+
     /** The words of <code>domain-mode</code>. */
     public enum DomainMode implements Word {
         /** <code>single-domain</code>. */

@@ -14,6 +14,11 @@ public enum Ltm {
     static let kinds: [any BigipModel.TypedObject.Type] = [
         Ltm.self,
         AlgLogProfile.self,
+        AlgLogProfileEndControlChannel.self,
+        AlgLogProfileEndDataChannel.self,
+        AlgLogProfileInboundTransaction.self,
+        AlgLogProfileStartControlChannel.self,
+        AlgLogProfileStartDataChannel.self,
         AuthCrldpServer.self,
         AuthKerberosDelegation.self,
         AuthLdap.self,
@@ -48,6 +53,7 @@ public enum Ltm {
         ClientsslProxyCachedCerts.self,
         ClientsslOcspStaplingResponses.self,
         DataGroupExternal.self,
+        DataGroupExternalRecords.self,
         DataGroupInternal.self,
         DataGroupInternalRecord.self,
         DefaultNodeMonitor.self,
@@ -59,8 +65,13 @@ public enum Ltm {
         DnsCacheRecordsNameserver.self,
         DnsCacheRecordsRrset.self,
         DnsCacheResolver.self,
+        DnsCacheResolverForwardZone.self,
+        DnsCacheResolverResponsePolicyZone.self,
         DnsCacheTransparent.self,
+        DnsCacheTransparentResponsePolicyZone.self,
         DnsCacheValidatingResolver.self,
+        DnsCacheValidatingResolverForwardZone.self,
+        DnsCacheValidatingResolverResponsePolicyZone.self,
         DnsDnsExpressDb.self,
         DnsDnssecKey.self,
         DnsDnssecZone.self,
@@ -71,6 +82,18 @@ public enum Ltm {
         DnsTsigKey.self,
         DnsZone.self,
         EvictionPolicy.self,
+        EvictionPolicySlowFlow.self,
+        EvictionPolicyStrategies.self,
+        EvictionPolicyStrategiesBiasBytes.self,
+        EvictionPolicyStrategiesBiasFast.self,
+        EvictionPolicyStrategiesBiasIdle.self,
+        EvictionPolicyStrategiesBiasOldest.self,
+        EvictionPolicyStrategiesBiasSlow.self,
+        EvictionPolicyStrategiesLowPriorityGeographies.self,
+        EvictionPolicyStrategiesLowPriorityPort.self,
+        EvictionPolicyStrategiesLowPriorityPortPort.self,
+        EvictionPolicyStrategiesLowPriorityRouteDomain.self,
+        EvictionPolicyStrategiesLowPriorityVirtualServer.self,
         GlobalSettingsConnection.self,
         GlobalSettingsGeneral.self,
         GlobalSettingsRule.self,
@@ -78,17 +101,34 @@ public enum Ltm {
         HtmlRuleCommentRaiseEvent.self,
         HtmlRuleCommentRemove.self,
         HtmlRuleTagAppendHtml.self,
+        HtmlRuleTagAppendHtmlAction.self,
+        HtmlRuleTagAppendHtmlMatch.self,
         HtmlRuleTagPrependHtml.self,
+        HtmlRuleTagPrependHtmlAction.self,
+        HtmlRuleTagPrependHtmlMatch.self,
         HtmlRuleTagRaiseEvent.self,
+        HtmlRuleTagRaiseEventMatch.self,
         HtmlRuleTagRemove.self,
         HtmlRuleTagRemoveAttribute.self,
+        HtmlRuleTagRemoveAttributeAction.self,
+        HtmlRuleTagRemoveAttributeMatch.self,
+        HtmlRuleTagRemoveMatch.self,
         Ifile.self,
         IruleCmd.self,
         IruleEvent.self,
         IruleManIndex.self,
         IruleNs.self,
         LsnLogProfile.self,
+        LsnLogProfileEndInboundSession.self,
+        LsnLogProfileEndOutboundSession.self,
+        LsnLogProfileErrors.self,
+        LsnLogProfileQuotaExceeded.self,
+        LsnLogProfileStartInboundSession.self,
+        LsnLogProfileStartOutboundSession.self,
         LsnPool.self,
+        LsnPoolPcp.self,
+        LsnPoolPersistence.self,
+        LsnPoolPortBlockAllocation.self,
         MessageRoutingDiameterPeer.self,
         MessageRoutingDiameterPmbrStatsRouter.self,
         MessageRoutingDiameterPmbrStatsSession.self,
@@ -97,6 +137,7 @@ public enum Ltm {
         MessageRoutingDiameterRoute.self,
         MessageRoutingDiameterTransportConfig.self,
         MessageRoutingDiameterTransportConfigProfile.self,
+        MessageRoutingDiameterTransportConfigSourceAddressTranslation.self,
         MessageRoutingGenericPeer.self,
         MessageRoutingGenericPmbrStatsProtocol.self,
         MessageRoutingGenericPmbrStatsRouter.self,
@@ -105,6 +146,7 @@ public enum Ltm {
         MessageRoutingGenericRouter.self,
         MessageRoutingGenericTransportConfig.self,
         MessageRoutingGenericTransportConfigProfile.self,
+        MessageRoutingGenericTransportConfigSourceAddressTranslation.self,
         MessageRoutingMqttPeer.self,
         MessageRoutingMqttPmbrStatsRouter.self,
         MessageRoutingMqttPmbrStatsSession.self,
@@ -113,14 +155,19 @@ public enum Ltm {
         MessageRoutingMqttRoute.self,
         MessageRoutingMqttTransportConfig.self,
         MessageRoutingMqttTransportConfigProfile.self,
+        MessageRoutingMqttTransportConfigSourceAddressTranslation.self,
         MessageRoutingSipPeer.self,
         MessageRoutingSipPmbrStatsRouter.self,
         MessageRoutingSipPmbrStatsSession.self,
         MessageRoutingSipProfileRouter.self,
+        MessageRoutingSipProfileRouterMediaProxy.self,
+        MessageRoutingSipProfileRouterSession.self,
         MessageRoutingSipProfileSession.self,
+        MessageRoutingSipProfileSessionPersistence.self,
         MessageRoutingSipRoute.self,
         MessageRoutingSipTransportConfig.self,
         MessageRoutingSipTransportConfigProfile.self,
+        MessageRoutingSipTransportConfigSourceAddressTranslation.self,
         MonitorArp.self,
         MonitorDiameter.self,
         MonitorDns.self,
@@ -166,6 +213,7 @@ public enum Ltm {
         Nat.self,
         NatStats.self,
         Node.self,
+        NodeMetadata.self,
         PersistenceCookie.self,
         PersistenceDestAddr.self,
         PersistenceGlobalSettings.self,
@@ -181,15 +229,25 @@ public enum Ltm {
         Policy.self,
         PolicyStrategy.self,
         PolicyStrategyOperand.self,
+        PolicyReferences.self,
+        PolicyReferencesCeProfiles.self,
+        PolicyReferencesVirtualServers.self,
         PolicyRule.self,
         PolicyRuleAction.self,
         PolicyRuleCondition.self,
         Pool.self,
         PoolMember.self,
+        PoolMemberMetadata.self,
+        PoolMetadata.self,
         ProfileAimcp.self,
         ProfileAnalytics.self,
         ProfileAnalyticsAlert.self,
+        ProfileAnalyticsSubnetMask.self,
         ProfileAnalyticsTrafficCapture.self,
+        ProfileAnalyticsTrafficCaptureMethods.self,
+        ProfileAnalyticsTrafficCaptureResponseCodes.self,
+        ProfileAnalyticsTrafficCaptureUrlPathPrefixes.self,
+        ProfileAnalyticsTrafficCaptureUserAgentSubstrings.self,
         ProfileCertificateAuthority.self,
         ProfileClassification.self,
         ProfileClientLdap.self,
@@ -197,7 +255,20 @@ public enum Ltm {
         ProfileClientSslCertKeyChain.self,
         ProfileConnector.self,
         ProfileDhcpv4.self,
+        ProfileDhcpv4Authentication.self,
+        ProfileDhcpv4AuthenticationUserName.self,
+        ProfileDhcpv4RelayAgentId.self,
+        ProfileDhcpv4RelayAgentIdSuboption.self,
+        ProfileDhcpv4RelayAgentIdSuboptions.self,
+        ProfileDhcpv4SubscriberDiscovery.self,
+        ProfileDhcpv4SubscriberDiscoverySubscriberId.self,
         ProfileDhcpv6.self,
+        ProfileDhcpv6Authentication.self,
+        ProfileDhcpv6AuthenticationUserName.self,
+        ProfileDhcpv6RemoteIdOption.self,
+        ProfileDhcpv6SubscriberDiscovery.self,
+        ProfileDhcpv6SubscriberDiscoverySubscriberId.self,
+        ProfileDhcpv6SubscriberIdOption.self,
         ProfileDiameter.self,
         ProfileDns.self,
         ProfileDnsLogging.self,
@@ -213,6 +284,10 @@ public enum Ltm {
         ProfileHttp.self,
         ProfileHttpCompression.self,
         ProfileHttpProxyConnect.self,
+        ProfileHttpEnforcement.self,
+        ProfileHttpExplicitProxy.self,
+        ProfileHttpHsts.self,
+        ProfileHttpSflow.self,
         ProfileHttp2.self,
         ProfileHttp3.self,
         ProfileHttprouter.self,
@@ -228,6 +303,16 @@ public enum Ltm {
         ProfileMqtt.self,
         ProfileMrRatelimit.self,
         ProfileMrRatelimitAction.self,
+        ProfileMrRatelimitActionEgress.self,
+        ProfileMrRatelimitActionEgressLimit100.self,
+        ProfileMrRatelimitActionEgressLimit50.self,
+        ProfileMrRatelimitActionEgressLimit75.self,
+        ProfileMrRatelimitActionEgressLimit90.self,
+        ProfileMrRatelimitActionIngress.self,
+        ProfileMrRatelimitActionIngressLimit100.self,
+        ProfileMrRatelimitActionIngressLimit50.self,
+        ProfileMrRatelimitActionIngressLimit75.self,
+        ProfileMrRatelimitActionIngressLimit90.self,
         ProfileMssql.self,
         ProfileNatStats.self,
         ProfileNetflow.self,
@@ -246,7 +331,14 @@ public enum Ltm {
         ProfileRequestLog.self,
         ProfileResponseAdapt.self,
         ProfileRewrite.self,
+        ProfileRewriteRequest.self,
+        ProfileRewriteResponse.self,
+        ProfileRewriteSetCookieRule.self,
+        ProfileRewriteSetCookieRuleClient.self,
+        ProfileRewriteSetCookieRuleServer.self,
         ProfileRewriteUriRule.self,
+        ProfileRewriteUriRuleClient.self,
+        ProfileRewriteUriRuleServer.self,
         ProfileRtsp.self,
         ProfileSctp.self,
         ProfileServerLdap.self,
@@ -265,6 +357,10 @@ public enum Ltm {
         ProfileTcpAnalytics.self,
         ProfileTdr.self,
         ProfileTdrFilter.self,
+        ProfileTdrFilterConditionPattern1.self,
+        ProfileTdrFilterConditionPattern2.self,
+        ProfileTdrFilterConditionPattern3.self,
+        ProfileTdrFilterConditionPattern4.self,
         ProfileTftp.self,
         ProfileTrafficAcceleration.self,
         ProfileUdp.self,
@@ -275,8 +371,12 @@ public enum Ltm {
         ProfileXml.self,
         Rule.self,
         RuleProfiler.self,
+        RuleApiRawValues.self,
+        RuleMetadata.self,
         Snat.self,
         SnatTranslation.self,
+        SnatMetadata.self,
+        SnatOrigin.self,
         Snatpool.self,
         TacdbCustomdb.self,
         TacdbCustomdbFile.self,
@@ -289,12 +389,74 @@ public enum Ltm {
         UrlcatQuery.self,
         Virtual.self,
         VirtualAddress.self,
+        VirtualAddressMetadata.self,
+        VirtualClonePool.self,
         VirtualFwActive.self,
+        VirtualFwActiveDestination.self,
+        VirtualFwActiveDestinationAddress.self,
+        VirtualFwActiveDestinationFqdns.self,
+        VirtualFwActiveDestinationGeo.self,
+        VirtualFwActiveDestinationPort.self,
+        VirtualFwActiveIcmp.self,
+        VirtualFwActiveSource.self,
+        VirtualFwActiveSourceAddress.self,
+        VirtualFwActiveSourceFqdns.self,
+        VirtualFwActiveSourceGeo.self,
+        VirtualFwActiveSourceIdentity.self,
+        VirtualFwActiveSourceIdentitySubscriberGroup.self,
+        VirtualFwActiveSourceIdentitySubscriber.self,
+        VirtualFwActiveSourceIdentityUserGroup.self,
+        VirtualFwActiveSourceIdentityUser.self,
+        VirtualFwActiveSourcePort.self,
         VirtualFwEnforcedPolicyRule.self,
+        VirtualFwEnforcedPolicyRuleDestination.self,
+        VirtualFwEnforcedPolicyRuleDestinationAddress.self,
+        VirtualFwEnforcedPolicyRuleDestinationFqdns.self,
+        VirtualFwEnforcedPolicyRuleDestinationGeo.self,
+        VirtualFwEnforcedPolicyRuleDestinationPort.self,
+        VirtualFwEnforcedPolicyRuleIcmp.self,
+        VirtualFwEnforcedPolicyRuleSource.self,
+        VirtualFwEnforcedPolicyRuleSourceAddress.self,
+        VirtualFwEnforcedPolicyRuleSourceFqdns.self,
+        VirtualFwEnforcedPolicyRuleSourceGeo.self,
+        VirtualFwEnforcedPolicyRuleSourceIdentity.self,
+        VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup.self,
+        VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber.self,
+        VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup.self,
+        VirtualFwEnforcedPolicyRuleSourceIdentityUser.self,
+        VirtualFwEnforcedPolicyRuleSourcePort.self,
         VirtualFwStagedPolicyRule.self,
+        VirtualFwStagedPolicyRuleDestination.self,
+        VirtualFwStagedPolicyRuleDestinationAddress.self,
+        VirtualFwStagedPolicyRuleDestinationFqdns.self,
+        VirtualFwStagedPolicyRuleDestinationGeo.self,
+        VirtualFwStagedPolicyRuleDestinationPort.self,
+        VirtualFwStagedPolicyRuleIcmp.self,
+        VirtualFwStagedPolicyRuleSource.self,
+        VirtualFwStagedPolicyRuleSourceAddress.self,
+        VirtualFwStagedPolicyRuleSourceFqdns.self,
+        VirtualFwStagedPolicyRuleSourceGeo.self,
+        VirtualFwStagedPolicyRuleSourceIdentity.self,
+        VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup.self,
+        VirtualFwStagedPolicyRuleSourceIdentitySubscriber.self,
+        VirtualFwStagedPolicyRuleSourceIdentityUserGroup.self,
+        VirtualFwStagedPolicyRuleSourceIdentityUser.self,
+        VirtualFwStagedPolicyRuleSourcePort.self,
+        VirtualMetadata.self,
+        VirtualPersist.self,
         VirtualPolicy.self,
         VirtualProfile.self,
+        VirtualSecurityNatPolicy.self,
         VirtualSecurityNatRule.self,
+        VirtualSecurityNatRuleDestination.self,
+        VirtualSecurityNatRuleDestinationAddress.self,
+        VirtualSecurityNatRuleDestinationPort.self,
+        VirtualSecurityNatRuleSource.self,
+        VirtualSecurityNatRuleSourceAddress.self,
+        VirtualSecurityNatRuleSourcePort.self,
+        VirtualSecurityNatRuleTranslation.self,
+        VirtualSourceAddressTranslation.self,
+        VirtualVirtualPersist.self,
     ]
 }
 
@@ -368,6 +530,292 @@ extension Ltm {
         /// The link of `tmPartition`, with the name of its target. It does not follow the link.
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
+        }
+
+        /// end-control-channel.
+        public var endControlChannel: BigipModel.Ltm.AlgLogProfileEndControlChannel? {
+            get throws(BigipErrors.BigipError) { try _blocks("end-control-channel").first }
+        }
+
+        /// end-data-channel.
+        public var endDataChannel: BigipModel.Ltm.AlgLogProfileEndDataChannel? {
+            get throws(BigipErrors.BigipError) { try _blocks("end-data-channel").first }
+        }
+
+        /// inbound-transaction.
+        public var inboundTransaction: BigipModel.Ltm.AlgLogProfileInboundTransaction? {
+            get throws(BigipErrors.BigipError) { try _blocks("inbound-transaction").first }
+        }
+
+        /// start-control-channel.
+        public var startControlChannel: BigipModel.Ltm.AlgLogProfileStartControlChannel? {
+            get throws(BigipErrors.BigipError) { try _blocks("start-control-channel").first }
+        }
+
+        /// start-data-channel.
+        public var startDataChannel: BigipModel.Ltm.AlgLogProfileStartDataChannel? {
+            get throws(BigipErrors.BigipError) { try _blocks("start-data-channel").first }
+        }
+    }
+
+    /// ltm/alg-log-profile/end-control-channel.
+    ///
+    /// Kind `ltm/alg-log-profile/end-control-channel`. Access: read.
+    public struct AlgLogProfileEndControlChannel: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/alg-log-profile/end-control-channel"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// elements.
+        public var elements: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("elements") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// `backup-allocation-only`
+            case backupAllocationOnly
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                case "backup-allocation-only": self = .backupAllocationOnly
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .backupAllocationOnly: "backup-allocation-only"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/alg-log-profile/end-data-channel.
+    ///
+    /// Kind `ltm/alg-log-profile/end-data-channel`. Access: read.
+    public struct AlgLogProfileEndDataChannel: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/alg-log-profile/end-data-channel"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// elements.
+        public var elements: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("elements") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// `backup-allocation-only`
+            case backupAllocationOnly
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                case "backup-allocation-only": self = .backupAllocationOnly
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .backupAllocationOnly: "backup-allocation-only"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/alg-log-profile/inbound-transaction.
+    ///
+    /// Kind `ltm/alg-log-profile/inbound-transaction`. Access: read.
+    public struct AlgLogProfileInboundTransaction: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/alg-log-profile/inbound-transaction"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("action") }
+        }
+    }
+
+    /// ltm/alg-log-profile/start-control-channel.
+    ///
+    /// Kind `ltm/alg-log-profile/start-control-channel`. Access: read.
+    public struct AlgLogProfileStartControlChannel: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/alg-log-profile/start-control-channel"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// elements.
+        public var elements: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("elements") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// `backup-allocation-only`
+            case backupAllocationOnly
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                case "backup-allocation-only": self = .backupAllocationOnly
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .backupAllocationOnly: "backup-allocation-only"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/alg-log-profile/start-data-channel.
+    ///
+    /// Kind `ltm/alg-log-profile/start-data-channel`. Access: read.
+    public struct AlgLogProfileStartDataChannel: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/alg-log-profile/start-data-channel"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// elements.
+        public var elements: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("elements") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// `backup-allocation-only`
+            case backupAllocationOnly
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                case "backup-allocation-only": self = .backupAllocationOnly
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .backupAllocationOnly: "backup-allocation-only"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -3272,6 +3720,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _word("type") }
         }
 
+        /// records.
+        public var records: BigipModel.Ltm.DataGroupExternalRecords? {
+            get throws(BigipErrors.BigipError) { try _blocks("records").first }
+        }
+
         /// The words of `type`.
         public enum TypeObject: BigipModel.Word {
             /// `integer`
@@ -3342,6 +3795,37 @@ extension Ltm {
         public var type: BigipModel.Ltm.DataGroupExternal.TypeObject? {
             get { _get("type") }
             nonmutating set { _set("type", word: newValue) }
+        }
+    }
+
+    /// ltm/data-group/external/records.
+    ///
+    /// Kind `ltm/data-group/external/records`. Access: read.
+    public struct DataGroupExternalRecords: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/data-group/external/records"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// data.
+        public var data: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("data") }
         }
     }
 
@@ -3915,6 +4399,16 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("qname-minimisation") }
         }
 
+        /// forward-zones.
+        public var forwardZones: BigipModel.Parts<BigipModel.Ltm.DnsCacheResolverForwardZone> {
+            get throws(BigipErrors.BigipError) { try _parts("forward-zones") }
+        }
+
+        /// response-policy-zones.
+        public var responsePolicyZones: BigipModel.Parts<BigipModel.Ltm.DnsCacheResolverResponsePolicyZone> {
+            get throws(BigipErrors.BigipError) { try _parts("response-policy-zones") }
+        }
+
         /// The words of `rrset-rotate`.
         public enum RrsetRotate: BigipModel.Word {
             /// `none`
@@ -3936,6 +4430,122 @@ extension Ltm {
                 switch self {
                 case .none_: "none"
                 case .queryId: "query-id"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/dns/cache/resolver/forward-zones.
+    ///
+    /// Kind `ltm/dns/cache/resolver/forward-zones`. Access: read.
+    public struct DnsCacheResolverForwardZone: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/dns/cache/resolver/forward-zones"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// nameservers.
+        public var nameservers: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("nameservers") }
+        }
+    }
+
+    /// ltm/dns/cache/resolver/response-policy-zones.
+    ///
+    /// Kind `ltm/dns/cache/resolver/response-policy-zones`. Access: read.
+    public struct DnsCacheResolverResponsePolicyZone: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/dns/cache/resolver/response-policy-zones"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `donotuse`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// logs-and-stats-only. Default: `no`.
+        public var logsAndStatsOnly: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("logs-and-stats-only") }
+        }
+
+        /// walled-garden.
+        public var walledGarden: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("walled-garden") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `donotuse`
+            case donotuse
+            /// `nxdomain`
+            case nxdomain
+            /// `walled-garden`
+            case walledGarden
+            /// `disabled`
+            case disabled
+            /// `drop`
+            case drop
+            /// `given`
+            case given
+            /// `nodata`
+            case nodata
+            /// `passthru`
+            case passthru
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "donotuse": self = .donotuse
+                case "nxdomain": self = .nxdomain
+                case "walled-garden": self = .walledGarden
+                case "disabled": self = .disabled
+                case "drop": self = .drop
+                case "given": self = .given
+                case "nodata": self = .nodata
+                case "passthru": self = .passthru
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .donotuse: "donotuse"
+                case .nxdomain: "nxdomain"
+                case .walledGarden: "walled-garden"
+                case .disabled: "disabled"
+                case .drop: "drop"
+                case .given: "given"
+                case .nodata: "nodata"
+                case .passthru: "passthru"
                 case .unrecognised(let text): text
                 }
             }
@@ -4021,6 +4631,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
+        /// response-policy-zones.
+        public var responsePolicyZones: BigipModel.Parts<BigipModel.Ltm.DnsCacheTransparentResponsePolicyZone> {
+            get throws(BigipErrors.BigipError) { try _parts("response-policy-zones") }
+        }
+
         /// The words of `rrset-rotate`.
         public enum RrsetRotate: BigipModel.Word {
             /// `none`
@@ -4042,6 +4657,101 @@ extension Ltm {
                 switch self {
                 case .none_: "none"
                 case .queryId: "query-id"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/dns/cache/transparent/response-policy-zones.
+    ///
+    /// Kind `ltm/dns/cache/transparent/response-policy-zones`. Access: read.
+    public struct DnsCacheTransparentResponsePolicyZone: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/dns/cache/transparent/response-policy-zones"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `donotuse`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// logs-and-stats-only. Default: `no`.
+        public var logsAndStatsOnly: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("logs-and-stats-only") }
+        }
+
+        /// walled-garden.
+        public var walledGarden: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("walled-garden") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `donotuse`
+            case donotuse
+            /// `nxdomain`
+            case nxdomain
+            /// `walled-garden`
+            case walledGarden
+            /// `disabled`
+            case disabled
+            /// `drop`
+            case drop
+            /// `given`
+            case given
+            /// `nodata`
+            case nodata
+            /// `passthru`
+            case passthru
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "donotuse": self = .donotuse
+                case "nxdomain": self = .nxdomain
+                case "walled-garden": self = .walledGarden
+                case "disabled": self = .disabled
+                case "drop": self = .drop
+                case "given": self = .given
+                case "nodata": self = .nodata
+                case "passthru": self = .passthru
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .donotuse: "donotuse"
+                case .nxdomain: "nxdomain"
+                case .walledGarden: "walled-garden"
+                case .disabled: "disabled"
+                case .drop: "drop"
+                case .given: "given"
+                case .nodata: "nodata"
+                case .passthru: "passthru"
                 case .unrecognised(let text): text
                 }
             }
@@ -4247,6 +4957,16 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("qname-minimisation") }
         }
 
+        /// forward-zones.
+        public var forwardZones: BigipModel.Parts<BigipModel.Ltm.DnsCacheValidatingResolverForwardZone> {
+            get throws(BigipErrors.BigipError) { try _parts("forward-zones") }
+        }
+
+        /// response-policy-zones.
+        public var responsePolicyZones: BigipModel.Parts<BigipModel.Ltm.DnsCacheValidatingResolverResponsePolicyZone> {
+            get throws(BigipErrors.BigipError) { try _parts("response-policy-zones") }
+        }
+
         /// The words of `rrset-rotate`.
         public enum RrsetRotate: BigipModel.Word {
             /// `none`
@@ -4268,6 +4988,122 @@ extension Ltm {
                 switch self {
                 case .none_: "none"
                 case .queryId: "query-id"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/dns/cache/validating-resolver/forward-zones.
+    ///
+    /// Kind `ltm/dns/cache/validating-resolver/forward-zones`. Access: read.
+    public struct DnsCacheValidatingResolverForwardZone: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/dns/cache/validating-resolver/forward-zones"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// nameservers.
+        public var nameservers: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("nameservers") }
+        }
+    }
+
+    /// ltm/dns/cache/validating-resolver/response-policy-zones.
+    ///
+    /// Kind `ltm/dns/cache/validating-resolver/response-policy-zones`. Access: read.
+    public struct DnsCacheValidatingResolverResponsePolicyZone: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/dns/cache/validating-resolver/response-policy-zones"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `donotuse`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// logs-and-stats-only. Default: `no`.
+        public var logsAndStatsOnly: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("logs-and-stats-only") }
+        }
+
+        /// walled-garden.
+        public var walledGarden: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("walled-garden") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `donotuse`
+            case donotuse
+            /// `nxdomain`
+            case nxdomain
+            /// `walled-garden`
+            case walledGarden
+            /// `disabled`
+            case disabled
+            /// `drop`
+            case drop
+            /// `given`
+            case given
+            /// `nodata`
+            case nodata
+            /// `passthru`
+            case passthru
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "donotuse": self = .donotuse
+                case "nxdomain": self = .nxdomain
+                case "walled-garden": self = .walledGarden
+                case "disabled": self = .disabled
+                case "drop": self = .drop
+                case "given": self = .given
+                case "nodata": self = .nodata
+                case "passthru": self = .passthru
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .donotuse: "donotuse"
+                case .nxdomain: "nxdomain"
+                case .walledGarden: "walled-garden"
+                case .disabled: "disabled"
+                case .drop: "drop"
+                case .given: "given"
+                case .nodata: "nodata"
+                case .passthru: "passthru"
                 case .unrecognised(let text): text
                 }
             }
@@ -5142,6 +5978,451 @@ extension Ltm {
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
+
+        /// slow-flow.
+        public var slowFlow: BigipModel.Ltm.EvictionPolicySlowFlow? {
+            get throws(BigipErrors.BigipError) { try _blocks("slow-flow").first }
+        }
+
+        /// strategies.
+        public var strategies: BigipModel.Ltm.EvictionPolicyStrategies? {
+            get throws(BigipErrors.BigipError) { try _blocks("strategies").first }
+        }
+    }
+
+    /// ltm/eviction-policy/slow-flow.
+    ///
+    /// Kind `ltm/eviction-policy/slow-flow`. Access: read.
+    public struct EvictionPolicySlowFlow: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/slow-flow"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// eviction-type. Default: `percent`.
+        public var evictionType: EvictionType? {
+            get throws(BigipErrors.BigipError) { try _word("eviction-type") }
+        }
+
+        /// grace-period. Default: `10`.
+        public var gracePeriod: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("grace-period") }
+        }
+
+        /// maximum. Default: `100`.
+        public var maximum: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("maximum") }
+        }
+
+        /// threshold-bps. Default: `32`.
+        public var thresholdBps: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("threshold-bps") }
+        }
+
+        /// throttling. Default: `disabled`.
+        public var throttling: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("throttling") }
+        }
+
+        /// The words of `eviction-type`.
+        public enum EvictionType: BigipModel.Word {
+            /// `count`
+            case count
+            /// `percent`
+            case percent
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "count": self = .count
+                case "percent": self = .percent
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .count: "count"
+                case .percent: "percent"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies.
+    ///
+    /// Kind `ltm/eviction-policy/strategies`. Access: read.
+    public struct EvictionPolicyStrategies: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// bias-bytes.
+        public var biasBytes: BigipModel.Ltm.EvictionPolicyStrategiesBiasBytes? {
+            get throws(BigipErrors.BigipError) { try _blocks("bias-bytes").first }
+        }
+
+        /// bias-fast.
+        public var biasFast: BigipModel.Ltm.EvictionPolicyStrategiesBiasFast? {
+            get throws(BigipErrors.BigipError) { try _blocks("bias-fast").first }
+        }
+
+        /// bias-idle.
+        public var biasIdle: BigipModel.Ltm.EvictionPolicyStrategiesBiasIdle? {
+            get throws(BigipErrors.BigipError) { try _blocks("bias-idle").first }
+        }
+
+        /// bias-oldest.
+        public var biasOldest: BigipModel.Ltm.EvictionPolicyStrategiesBiasOldest? {
+            get throws(BigipErrors.BigipError) { try _blocks("bias-oldest").first }
+        }
+
+        /// bias-slow.
+        public var biasSlow: BigipModel.Ltm.EvictionPolicyStrategiesBiasSlow? {
+            get throws(BigipErrors.BigipError) { try _blocks("bias-slow").first }
+        }
+
+        /// low-priority-geographies.
+        public var lowPriorityGeographies: BigipModel.Ltm.EvictionPolicyStrategiesLowPriorityGeographies? {
+            get throws(BigipErrors.BigipError) { try _blocks("low-priority-geographies").first }
+        }
+
+        /// low-priority-port.
+        public var lowPriorityPort: BigipModel.Ltm.EvictionPolicyStrategiesLowPriorityPort? {
+            get throws(BigipErrors.BigipError) { try _blocks("low-priority-port").first }
+        }
+
+        /// low-priority-route-domain.
+        public var lowPriorityRouteDomain: BigipModel.Ltm.EvictionPolicyStrategiesLowPriorityRouteDomain? {
+            get throws(BigipErrors.BigipError) { try _blocks("low-priority-route-domain").first }
+        }
+
+        /// low-priority-virtual-server.
+        public var lowPriorityVirtualServer: BigipModel.Ltm.EvictionPolicyStrategiesLowPriorityVirtualServer? {
+            get throws(BigipErrors.BigipError) { try _blocks("low-priority-virtual-server").first }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies/bias-bytes.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/bias-bytes`. Access: read.
+    public struct EvictionPolicyStrategiesBiasBytes: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies/bias-bytes"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// delay.
+        public var delay: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("delay") }
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies/bias-fast.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/bias-fast`. Access: read.
+    public struct EvictionPolicyStrategiesBiasFast: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies/bias-fast"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// delay.
+        public var delay: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("delay") }
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies/bias-idle.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/bias-idle`. Access: read.
+    public struct EvictionPolicyStrategiesBiasIdle: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies/bias-idle"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies/bias-oldest.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/bias-oldest`. Access: read.
+    public struct EvictionPolicyStrategiesBiasOldest: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies/bias-oldest"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies/bias-slow.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/bias-slow`. Access: read.
+    public struct EvictionPolicyStrategiesBiasSlow: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies/bias-slow"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// delay.
+        public var delay: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("delay") }
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies/low-priority-geographies.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/low-priority-geographies`. Access: read.
+    public struct EvictionPolicyStrategiesLowPriorityGeographies: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies/low-priority-geographies"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// countries.
+        public var countries: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("countries") }
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies/low-priority-port.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/low-priority-port`. Access: read.
+    public struct EvictionPolicyStrategiesLowPriorityPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies/low-priority-port"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Ltm.EvictionPolicyStrategiesLowPriorityPortPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies/low-priority-port/ports.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/low-priority-port/ports`. Access: read.
+    public struct EvictionPolicyStrategiesLowPriorityPortPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies/low-priority-port/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// port-number.
+        public var portNumber: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("port-number") }
+        }
+
+        /// protocol.
+        public var protocol_: ProtocolObject? {
+            get throws(BigipErrors.BigipError) { try _word("protocol") }
+        }
+
+        /// The words of `protocol`.
+        public enum ProtocolObject: BigipModel.Word {
+            /// `any`
+            case any_
+            /// `sctp`
+            case sctp
+            /// `tcp`
+            case tcp
+            /// `udp`
+            case udp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "any": self = .any_
+                case "sctp": self = .sctp
+                case "tcp": self = .tcp
+                case "udp": self = .udp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .any_: "any"
+                case .sctp: "sctp"
+                case .tcp: "tcp"
+                case .udp: "udp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies/low-priority-route-domain.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/low-priority-route-domain`. Access: read.
+    public struct EvictionPolicyStrategiesLowPriorityRouteDomain: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies/low-priority-route-domain"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// names.
+        public var names: BigipModel.Links<BigipModel.Net.RouteDomain> {
+            get throws(BigipErrors.BigipError) { try _links("names") }
+        }
+    }
+
+    /// ltm/eviction-policy/strategies/low-priority-virtual-server.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/low-priority-virtual-server`. Access: read.
+    public struct EvictionPolicyStrategiesLowPriorityVirtualServer: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/eviction-policy/strategies/low-priority-virtual-server"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// names.
+        public var names: BigipModel.Links<BigipModel.Ltm.Virtual> {
+            get throws(BigipErrors.BigipError) { try _links("names") }
+        }
     }
 
     /// ltm/global-settings/connection.
@@ -5523,6 +6804,68 @@ extension Ltm {
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
+
+        /// action.
+        public var action: BigipModel.Ltm.HtmlRuleTagAppendHtmlAction? {
+            get throws(BigipErrors.BigipError) { try _blocks("action").first }
+        }
+
+        /// match.
+        public var match: BigipModel.Ltm.HtmlRuleTagAppendHtmlMatch? {
+            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+        }
+    }
+
+    /// ltm/html-rule/tag-append-html/action.
+    ///
+    /// Kind `ltm/html-rule/tag-append-html/action`. Access: read.
+    public struct HtmlRuleTagAppendHtmlAction: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/html-rule/tag-append-html/action"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// text.
+        public var text: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("text") }
+        }
+    }
+
+    /// ltm/html-rule/tag-append-html/match.
+    ///
+    /// Kind `ltm/html-rule/tag-append-html/match`. Access: read.
+    public struct HtmlRuleTagAppendHtmlMatch: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/html-rule/tag-append-html/match"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// attribute-name.
+        public var attributeName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-name") }
+        }
+
+        /// attribute-value.
+        public var attributeValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-value") }
+        }
+
+        /// tag-name.
+        public var tagName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tag-name") }
+        }
     }
 
     /// ltm/html-rule/tag-prepend-html.
@@ -5563,6 +6906,68 @@ extension Ltm {
         /// The link of `tmPartition`, with the name of its target. It does not follow the link.
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
+        }
+
+        /// action.
+        public var action: BigipModel.Ltm.HtmlRuleTagPrependHtmlAction? {
+            get throws(BigipErrors.BigipError) { try _blocks("action").first }
+        }
+
+        /// match.
+        public var match: BigipModel.Ltm.HtmlRuleTagPrependHtmlMatch? {
+            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+        }
+    }
+
+    /// ltm/html-rule/tag-prepend-html/action.
+    ///
+    /// Kind `ltm/html-rule/tag-prepend-html/action`. Access: read.
+    public struct HtmlRuleTagPrependHtmlAction: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/html-rule/tag-prepend-html/action"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// text.
+        public var text: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("text") }
+        }
+    }
+
+    /// ltm/html-rule/tag-prepend-html/match.
+    ///
+    /// Kind `ltm/html-rule/tag-prepend-html/match`. Access: read.
+    public struct HtmlRuleTagPrependHtmlMatch: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/html-rule/tag-prepend-html/match"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// attribute-name.
+        public var attributeName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-name") }
+        }
+
+        /// attribute-value.
+        public var attributeValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-value") }
+        }
+
+        /// tag-name.
+        public var tagName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tag-name") }
         }
     }
 
@@ -5605,6 +7010,42 @@ extension Ltm {
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
+
+        /// match.
+        public var match: BigipModel.Ltm.HtmlRuleTagRaiseEventMatch? {
+            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+        }
+    }
+
+    /// ltm/html-rule/tag-raise-event/match.
+    ///
+    /// Kind `ltm/html-rule/tag-raise-event/match`. Access: read.
+    public struct HtmlRuleTagRaiseEventMatch: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/html-rule/tag-raise-event/match"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// attribute-name.
+        public var attributeName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-name") }
+        }
+
+        /// attribute-value.
+        public var attributeValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-value") }
+        }
+
+        /// tag-name.
+        public var tagName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tag-name") }
+        }
     }
 
     /// ltm/html-rule/tag-remove.
@@ -5646,6 +7087,11 @@ extension Ltm {
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
+
+        /// match.
+        public var match: BigipModel.Ltm.HtmlRuleTagRemoveMatch? {
+            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+        }
     }
 
     /// ltm/html-rule/tag-remove-attribute.
@@ -5686,6 +7132,99 @@ extension Ltm {
         /// The link of `tmPartition`, with the name of its target. It does not follow the link.
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
+        }
+
+        /// action.
+        public var action: BigipModel.Ltm.HtmlRuleTagRemoveAttributeAction? {
+            get throws(BigipErrors.BigipError) { try _blocks("action").first }
+        }
+
+        /// match.
+        public var match: BigipModel.Ltm.HtmlRuleTagRemoveAttributeMatch? {
+            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+        }
+    }
+
+    /// ltm/html-rule/tag-remove-attribute/action.
+    ///
+    /// Kind `ltm/html-rule/tag-remove-attribute/action`. Access: read.
+    public struct HtmlRuleTagRemoveAttributeAction: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/html-rule/tag-remove-attribute/action"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// attribute-name.
+        public var attributeName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-name") }
+        }
+    }
+
+    /// ltm/html-rule/tag-remove-attribute/match.
+    ///
+    /// Kind `ltm/html-rule/tag-remove-attribute/match`. Access: read.
+    public struct HtmlRuleTagRemoveAttributeMatch: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/html-rule/tag-remove-attribute/match"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// attribute-name.
+        public var attributeName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-name") }
+        }
+
+        /// attribute-value.
+        public var attributeValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-value") }
+        }
+
+        /// tag-name.
+        public var tagName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tag-name") }
+        }
+    }
+
+    /// ltm/html-rule/tag-remove/match.
+    ///
+    /// Kind `ltm/html-rule/tag-remove/match`. Access: read.
+    public struct HtmlRuleTagRemoveMatch: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/html-rule/tag-remove/match"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// attribute-name.
+        public var attributeName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-name") }
+        }
+
+        /// attribute-value.
+        public var attributeValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("attribute-value") }
+        }
+
+        /// tag-name.
+        public var tagName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tag-name") }
         }
     }
 
@@ -5863,6 +7402,308 @@ extension Ltm {
         public var subscriberId: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("subscriber-id") }
         }
+
+        /// end-inbound-session.
+        public var endInboundSession: BigipModel.Ltm.LsnLogProfileEndInboundSession? {
+            get throws(BigipErrors.BigipError) { try _blocks("end-inbound-session").first }
+        }
+
+        /// end-outbound-session.
+        public var endOutboundSession: BigipModel.Ltm.LsnLogProfileEndOutboundSession? {
+            get throws(BigipErrors.BigipError) { try _blocks("end-outbound-session").first }
+        }
+
+        /// errors.
+        public var errors: BigipModel.Ltm.LsnLogProfileErrors? {
+            get throws(BigipErrors.BigipError) { try _blocks("errors").first }
+        }
+
+        /// quota-exceeded.
+        public var quotaExceeded: BigipModel.Ltm.LsnLogProfileQuotaExceeded? {
+            get throws(BigipErrors.BigipError) { try _blocks("quota-exceeded").first }
+        }
+
+        /// start-inbound-session.
+        public var startInboundSession: BigipModel.Ltm.LsnLogProfileStartInboundSession? {
+            get throws(BigipErrors.BigipError) { try _blocks("start-inbound-session").first }
+        }
+
+        /// start-outbound-session.
+        public var startOutboundSession: BigipModel.Ltm.LsnLogProfileStartOutboundSession? {
+            get throws(BigipErrors.BigipError) { try _blocks("start-outbound-session").first }
+        }
+    }
+
+    /// ltm/lsn-log-profile/end-inbound-session.
+    ///
+    /// Kind `ltm/lsn-log-profile/end-inbound-session`. Access: read.
+    public struct LsnLogProfileEndInboundSession: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/lsn-log-profile/end-inbound-session"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// `backup-allocation-only`
+            case backupAllocationOnly
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                case "backup-allocation-only": self = .backupAllocationOnly
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .backupAllocationOnly: "backup-allocation-only"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/lsn-log-profile/end-outbound-session.
+    ///
+    /// Kind `ltm/lsn-log-profile/end-outbound-session`. Access: read.
+    public struct LsnLogProfileEndOutboundSession: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/lsn-log-profile/end-outbound-session"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// elements.
+        public var elements: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("elements") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// `backup-allocation-only`
+            case backupAllocationOnly
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                case "backup-allocation-only": self = .backupAllocationOnly
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .backupAllocationOnly: "backup-allocation-only"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/lsn-log-profile/errors.
+    ///
+    /// Kind `ltm/lsn-log-profile/errors`. Access: read.
+    public struct LsnLogProfileErrors: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/lsn-log-profile/errors"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("action") }
+        }
+    }
+
+    /// ltm/lsn-log-profile/quota-exceeded.
+    ///
+    /// Kind `ltm/lsn-log-profile/quota-exceeded`. Access: read.
+    public struct LsnLogProfileQuotaExceeded: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/lsn-log-profile/quota-exceeded"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("action") }
+        }
+    }
+
+    /// ltm/lsn-log-profile/start-inbound-session.
+    ///
+    /// Kind `ltm/lsn-log-profile/start-inbound-session`. Access: read.
+    public struct LsnLogProfileStartInboundSession: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/lsn-log-profile/start-inbound-session"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// `backup-allocation-only`
+            case backupAllocationOnly
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                case "backup-allocation-only": self = .backupAllocationOnly
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .backupAllocationOnly: "backup-allocation-only"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/lsn-log-profile/start-outbound-session.
+    ///
+    /// Kind `ltm/lsn-log-profile/start-outbound-session`. Access: read.
+    public struct LsnLogProfileStartOutboundSession: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/lsn-log-profile/start-outbound-session"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// action. Default: `disabled`.
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// elements.
+        public var elements: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("elements") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// `backup-allocation-only`
+            case backupAllocationOnly
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                case "backup-allocation-only": self = .backupAllocationOnly
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .backupAllocationOnly: "backup-allocation-only"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// ltm/lsn-pool.
@@ -5990,6 +7831,21 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _values("members") }
         }
 
+        /// pcp.
+        public var pcp: BigipModel.Ltm.LsnPoolPcp? {
+            get throws(BigipErrors.BigipError) { try _blocks("pcp").first }
+        }
+
+        /// persistence.
+        public var persistence: BigipModel.Ltm.LsnPoolPersistence? {
+            get throws(BigipErrors.BigipError) { try _blocks("persistence").first }
+        }
+
+        /// port-block-allocation.
+        public var portBlockAllocation: BigipModel.Ltm.LsnPoolPortBlockAllocation? {
+            get throws(BigipErrors.BigipError) { try _blocks("port-block-allocation").first }
+        }
+
         /// The words of `inbound-connections`.
         public enum InboundConnections: BigipModel.Word {
             /// `automatic`
@@ -6056,6 +7912,149 @@ extension Ltm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// ltm/lsn-pool/pcp.
+    ///
+    /// Kind `ltm/lsn-pool/pcp`. Access: read.
+    public struct LsnPoolPcp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/lsn-pool/pcp"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// dslite.
+        public var dslite: BigipModel.Net.TunnelsTunnel? {
+            get throws(BigipErrors.BigipError) { try dsliteLink?.target }
+        }
+
+        /// The link of `dslite`, with the name of its target. It does not follow the link.
+        public var dsliteLink: BigipModel.Link<BigipModel.Net.TunnelsTunnel>? {
+            get throws(BigipErrors.BigipError) { try _link("dslite") }
+        }
+
+        /// profile.
+        public var profile: BigipModel.Ltm.ProfilePcp? {
+            get throws(BigipErrors.BigipError) { try profileLink?.target }
+        }
+
+        /// The link of `profile`, with the name of its target. It does not follow the link.
+        public var profileLink: BigipModel.Link<BigipModel.Ltm.ProfilePcp>? {
+            get throws(BigipErrors.BigipError) { try _link("profile") }
+        }
+
+        /// selfip.
+        public var selfip: BigipModel.Net.SelfObject? {
+            get throws(BigipErrors.BigipError) { try selfipLink?.target }
+        }
+
+        /// The link of `selfip`, with the name of its target. It does not follow the link.
+        public var selfipLink: BigipModel.Link<BigipModel.Net.SelfObject>? {
+            get throws(BigipErrors.BigipError) { try _link("selfip") }
+        }
+    }
+
+    /// ltm/lsn-pool/persistence.
+    ///
+    /// Kind `ltm/lsn-pool/persistence`. Access: read.
+    public struct LsnPoolPersistence: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/lsn-pool/persistence"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// mode. Default: `none`.
+        public var mode: Mode? {
+            get throws(BigipErrors.BigipError) { try _word("mode") }
+        }
+
+        /// timeout. Default: `300`.
+        public var timeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("timeout") }
+        }
+
+        /// The words of `mode`.
+        public enum Mode: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `address-port`
+            case addressPort
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "address-port": self = .addressPort
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .addressPort: "address-port"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/lsn-pool/port-block-allocation.
+    ///
+    /// Kind `ltm/lsn-pool/port-block-allocation`. Access: read.
+    public struct LsnPoolPortBlockAllocation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/lsn-pool/port-block-allocation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// block-idle-timeout. Default: `3600`.
+        public var blockIdleTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("block-idle-timeout") }
+        }
+
+        /// block-lifetime. Default: `0`.
+        public var blockLifetime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("block-lifetime") }
+        }
+
+        /// block-size. Default: `64`.
+        public var blockSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("block-size") }
+        }
+
+        /// client-block-limit. Default: `1`.
+        public var clientBlockLimit: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("client-block-limit") }
+        }
+
+        /// zombie-timeout. Default: `0`.
+        public var zombieTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("zombie-timeout") }
         }
     }
 
@@ -6938,6 +8937,13 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _word("source-port-mode") }
         }
 
+        /// source-address-translation.
+        public var sourceAddressTranslation:
+            BigipModel.Ltm.MessageRoutingDiameterTransportConfigSourceAddressTranslation?
+        {
+            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+        }
+
         /// The words of `source-port-mode`.
         public enum SourcePortMode: BigipModel.Word {
             /// `change`
@@ -7018,6 +9024,71 @@ extension Ltm {
                 case .all: "all"
                 case .clientside: "clientside"
                 case .serverside: "serverside"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/message-routing/diameter/transport-config/source-address-translation.
+    ///
+    /// Kind `ltm/message-routing/diameter/transport-config/source-address-translation`. Access: read.
+    public struct MessageRoutingDiameterTransportConfigSourceAddressTranslation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/message-routing/diameter/transport-config/source-address-translation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// pool.
+        public var pool: BigipModel.Ltm.Snatpool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Snatpool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// type.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `automap`
+            case automap
+            /// `snat`
+            case snat
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "automap": self = .automap
+                case "snat": self = .snat
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .automap: "automap"
+                case .snat: "snat"
+                case .none_: "none"
                 case .unrecognised(let text): text
                 }
             }
@@ -7518,6 +9589,13 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _word("source-port-mode") }
         }
 
+        /// source-address-translation.
+        public var sourceAddressTranslation:
+            BigipModel.Ltm.MessageRoutingGenericTransportConfigSourceAddressTranslation?
+        {
+            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+        }
+
         /// The words of `source-port-mode`.
         public enum SourcePortMode: BigipModel.Word {
             /// `change`
@@ -7598,6 +9676,71 @@ extension Ltm {
                 case .all: "all"
                 case .clientside: "clientside"
                 case .serverside: "serverside"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/message-routing/generic/transport-config/source-address-translation.
+    ///
+    /// Kind `ltm/message-routing/generic/transport-config/source-address-translation`. Access: read.
+    public struct MessageRoutingGenericTransportConfigSourceAddressTranslation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/message-routing/generic/transport-config/source-address-translation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// pool.
+        public var pool: BigipModel.Ltm.Snatpool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Snatpool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// type.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `automap`
+            case automap
+            /// `snat`
+            case snat
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "automap": self = .automap
+                case "snat": self = .snat
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .automap: "automap"
+                case .snat: "snat"
+                case .none_: "none"
                 case .unrecognised(let text): text
                 }
             }
@@ -7954,6 +10097,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _word("source-port-mode") }
         }
 
+        /// source-address-translation.
+        public var sourceAddressTranslation: BigipModel.Ltm.MessageRoutingMqttTransportConfigSourceAddressTranslation? {
+            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+        }
+
         /// The words of `source-port-mode`.
         public enum SourcePortMode: BigipModel.Word {
             /// `change`
@@ -8034,6 +10182,71 @@ extension Ltm {
                 case .all: "all"
                 case .clientside: "clientside"
                 case .serverside: "serverside"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/message-routing/mqtt/transport-config/source-address-translation.
+    ///
+    /// Kind `ltm/message-routing/mqtt/transport-config/source-address-translation`. Access: read.
+    public struct MessageRoutingMqttTransportConfigSourceAddressTranslation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/message-routing/mqtt/transport-config/source-address-translation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// pool.
+        public var pool: BigipModel.Ltm.Snatpool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Snatpool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// type.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `automap`
+            case automap
+            /// `snat`
+            case snat
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "automap": self = .automap
+                case "snat": self = .snat
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .automap: "automap"
+                case .snat: "snat"
+                case .none_: "none"
                 case .unrecognised(let text): text
                 }
             }
@@ -8371,6 +10584,16 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("use-local-connection") }
         }
 
+        /// media-proxy.
+        public var mediaProxy: BigipModel.Ltm.MessageRoutingSipProfileRouterMediaProxy? {
+            get throws(BigipErrors.BigipError) { try _blocks("media-proxy").first }
+        }
+
+        /// session.
+        public var session: BigipModel.Ltm.MessageRoutingSipProfileRouterSession? {
+            get throws(BigipErrors.BigipError) { try _blocks("session").first }
+        }
+
         /// The words of `operation-mode`.
         public enum OperationMode: BigipModel.Word {
             /// `load-balancing`
@@ -8399,6 +10622,58 @@ extension Ltm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// ltm/message-routing/sip/profile/router/media-proxy.
+    ///
+    /// Kind `ltm/message-routing/sip/profile/router/media-proxy`. Access: read.
+    public struct MessageRoutingSipProfileRouterMediaProxy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/message-routing/sip/profile/router/media-proxy"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// max-media-sessions.
+        public var maxMediaSessions: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-media-sessions") }
+        }
+
+        /// media-inactivity-timeout.
+        public var mediaInactivityTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("media-inactivity-timeout") }
+        }
+    }
+
+    /// ltm/message-routing/sip/profile/router/session.
+    ///
+    /// Kind `ltm/message-routing/sip/profile/router/session`. Access: read.
+    public struct MessageRoutingSipProfileRouterSession: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/message-routing/sip/profile/router/session"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// max-session-timeout.
+        public var maxSessionTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-session-timeout") }
+        }
+
+        /// transaction-timeout.
+        public var transactionTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("transaction-timeout") }
         }
     }
 
@@ -8542,6 +10817,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _integer("service-port") }
         }
 
+        /// persistence.
+        public var persistence: BigipModel.Ltm.MessageRoutingSipProfileSessionPersistence? {
+            get throws(BigipErrors.BigipError) { try _blocks("persistence").first }
+        }
+
         /// The words of `honor-route-mode`.
         public enum HonorRouteMode: BigipModel.Word {
             /// `loose`
@@ -8623,6 +10903,101 @@ extension Ltm {
                 switch self {
                 case .single: "single"
                 case .double: "double"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/message-routing/sip/profile/session/persistence.
+    ///
+    /// Kind `ltm/message-routing/sip/profile/session/persistence`. Access: read.
+    public struct MessageRoutingSipProfileSessionPersistence: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/message-routing/sip/profile/session/persistence"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// persist-key.
+        public var persistKey: PersistKey? {
+            get throws(BigipErrors.BigipError) { try _word("persist-key") }
+        }
+
+        /// persist-timeout.
+        public var persistTimeout: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("persist-timeout") }
+        }
+
+        /// persist-type.
+        public var persistType: PersistType? {
+            get throws(BigipErrors.BigipError) { try _word("persist-type") }
+        }
+
+        /// The words of `persist-key`.
+        public enum PersistKey: BigipModel.Word {
+            /// `Call-ID`
+            case callId
+            /// `Custom`
+            case custom
+            /// `Src-Addr`
+            case srcAddr
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "Call-ID": self = .callId
+                case "Custom": self = .custom
+                case "Src-Addr": self = .srcAddr
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .callId: "Call-ID"
+                case .custom: "Custom"
+                case .srcAddr: "Src-Addr"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `persist-type`.
+        public enum PersistType: BigipModel.Word {
+            /// `session`
+            case session
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "session": self = .session
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .session: "session"
+                case .none_: "none"
                 case .unrecognised(let text): text
                 }
             }
@@ -8779,6 +11154,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _word("source-port-mode") }
         }
 
+        /// source-address-translation.
+        public var sourceAddressTranslation: BigipModel.Ltm.MessageRoutingSipTransportConfigSourceAddressTranslation? {
+            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+        }
+
         /// The words of `source-port-mode`.
         public enum SourcePortMode: BigipModel.Word {
             /// `change`
@@ -8859,6 +11239,71 @@ extension Ltm {
                 case .all: "all"
                 case .clientside: "clientside"
                 case .serverside: "serverside"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/message-routing/sip/transport-config/source-address-translation.
+    ///
+    /// Kind `ltm/message-routing/sip/transport-config/source-address-translation`. Access: read.
+    public struct MessageRoutingSipTransportConfigSourceAddressTranslation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/message-routing/sip/transport-config/source-address-translation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// pool.
+        public var pool: BigipModel.Ltm.Snatpool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Snatpool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// type.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `automap`
+            case automap
+            /// `snat`
+            case snat
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "automap": self = .automap
+                case "snat": self = .snat
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .automap: "automap"
+                case .snat: "snat"
+                case .none_: "none"
                 case .unrecognised(let text): text
                 }
             }
@@ -14826,6 +17271,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Ltm.NodeMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
         /// fqdn. Default: `none`. Only a replacement of the object changes it.
         public var fqdn: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("fqdn") }
@@ -15053,6 +17503,42 @@ extension Ltm {
         public var fqdnInterval: Swift.String? {
             get { _get("fqdn-interval") }
             nonmutating set { _set("fqdn-interval", newValue) }
+        }
+    }
+
+    /// ltm/node/metadata.
+    ///
+    /// Kind `ltm/node/metadata`. Access: read.
+    public struct NodeMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/node/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -16533,6 +19019,11 @@ extension Ltm {
         public var rules: BigipModel.Parts<BigipModel.Ltm.PolicyRule> {
             get throws(BigipErrors.BigipError) { try _parts("rules") }
         }
+
+        /// references.
+        public var references: BigipModel.Ltm.PolicyReferences? {
+            get throws(BigipErrors.BigipError) { try _blocks("references").first }
+        }
     }
 
     /// ltm/policy-strategy.
@@ -17003,6 +19494,109 @@ extension Ltm {
         /// websocket.
         public var websocket: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("websocket") }
+        }
+    }
+
+    /// ltm/policy/references.
+    ///
+    /// Kind `ltm/policy/references`. Access: read.
+    public struct PolicyReferences: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/policy/references"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// ce-profiles.
+        public var ceProfiles: BigipModel.Ltm.PolicyReferencesCeProfiles? {
+            get throws(BigipErrors.BigipError) { try _blocks("ce-profiles").first }
+        }
+
+        /// virtual-servers.
+        public var virtualServers: BigipModel.Ltm.PolicyReferencesVirtualServers? {
+            get throws(BigipErrors.BigipError) { try _blocks("virtual-servers").first }
+        }
+    }
+
+    /// ltm/policy/references/ce-profiles.
+    ///
+    /// Kind `ltm/policy/references/ce-profiles`. Access: read.
+    public struct PolicyReferencesCeProfiles: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/policy/references/ce-profiles"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// unsupported-controls.
+        public var unsupportedControls: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("unsupported-controls") }
+        }
+
+        /// unsupported-requires.
+        public var unsupportedRequires: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("unsupported-requires") }
+        }
+    }
+
+    /// ltm/policy/references/virtual-servers.
+    ///
+    /// Kind `ltm/policy/references/virtual-servers`. Access: read.
+    public struct PolicyReferencesVirtualServers: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/policy/references/virtual-servers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// missing-controls.
+        public var missingControls: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("missing-controls") }
+        }
+
+        /// missing-requires.
+        public var missingRequires: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("missing-requires") }
+        }
+
+        /// redundant-controls.
+        public var redundantControls: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("redundant-controls") }
         }
     }
 
@@ -18390,6 +20984,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _links("profiles") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Ltm.PoolMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
         /// The words of `load-balancing-mode`.
         public enum LoadBalancingMode: BigipModel.Word {
             /// `dynamic-ratio-member`
@@ -18850,6 +21449,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _links("profiles") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Ltm.PoolMemberMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
         /// fqdn. Default: `none`. Only a replacement of the object changes it.
         public var fqdn: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("fqdn") }
@@ -19054,6 +21658,78 @@ extension Ltm {
         public var fqdnAutopopulate: Swift.Bool? {
             get { _get("fqdn-autopopulate") }
             nonmutating set { _set("fqdn-autopopulate", newValue, "enabled", "disabled") }
+        }
+    }
+
+    /// ltm/pool/members/metadata.
+    ///
+    /// Kind `ltm/pool/members/metadata`. Access: read.
+    public struct PoolMemberMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/pool/members/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
+    /// ltm/pool/metadata.
+    ///
+    /// Kind `ltm/pool/metadata`. Access: read.
+    public struct PoolMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/pool/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -19333,6 +22009,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _texts("urls-for-stat-collection") }
         }
 
+        /// subnet-masks.
+        public var subnetMasks: BigipModel.Parts<BigipModel.Ltm.ProfileAnalyticsSubnetMask> {
+            get throws(BigipErrors.BigipError) { try _parts("subnet-masks") }
+        }
+
         /// The words of `session-cookie-security`.
         public enum SessionCookieSecurity: BigipModel.Word {
             /// `always-secure`
@@ -19545,6 +22226,37 @@ extension Ltm {
         }
     }
 
+    /// ltm/profile/analytics/subnet-masks.
+    ///
+    /// Kind `ltm/profile/analytics/subnet-masks`. Access: read.
+    public struct ProfileAnalyticsSubnetMask: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/analytics/subnet-masks"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// subnet.
+        public var subnet: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("subnet") }
+        }
+    }
+
     /// ltm/profile/analytics/traffic-capture.
     ///
     /// Kind `ltm/profile/analytics/traffic-capture`. Access: read.
@@ -19628,6 +22340,26 @@ extension Ltm {
         /// virtual-servers.
         public var virtualServers: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("virtual-servers") }
+        }
+
+        /// methods.
+        public var methods: BigipModel.Ltm.ProfileAnalyticsTrafficCaptureMethods? {
+            get throws(BigipErrors.BigipError) { try _blocks("methods").first }
+        }
+
+        /// response-codes.
+        public var responseCodes: BigipModel.Ltm.ProfileAnalyticsTrafficCaptureResponseCodes? {
+            get throws(BigipErrors.BigipError) { try _blocks("response-codes").first }
+        }
+
+        /// url-path-prefixes.
+        public var urlPathPrefixes: BigipModel.Ltm.ProfileAnalyticsTrafficCaptureUrlPathPrefixes? {
+            get throws(BigipErrors.BigipError) { try _blocks("url-path-prefixes").first }
+        }
+
+        /// user-agent-substrings.
+        public var userAgentSubstrings: BigipModel.Ltm.ProfileAnalyticsTrafficCaptureUserAgentSubstrings? {
+            get throws(BigipErrors.BigipError) { try _blocks("user-agent-substrings").first }
         }
 
         /// The words of `captured-protocols`.
@@ -19882,6 +22614,90 @@ extension Ltm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// ltm/profile/analytics/traffic-capture/methods.
+    ///
+    /// Kind `ltm/profile/analytics/traffic-capture/methods`. Access: read.
+    public struct ProfileAnalyticsTrafficCaptureMethods: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/analytics/traffic-capture/methods"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// method.
+        public var method: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("method") }
+        }
+    }
+
+    /// ltm/profile/analytics/traffic-capture/response-codes.
+    ///
+    /// Kind `ltm/profile/analytics/traffic-capture/response-codes`. Access: read.
+    public struct ProfileAnalyticsTrafficCaptureResponseCodes: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/analytics/traffic-capture/response-codes"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// response-code.
+        public var responseCode: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("response-code") }
+        }
+    }
+
+    /// ltm/profile/analytics/traffic-capture/url-path-prefixes.
+    ///
+    /// Kind `ltm/profile/analytics/traffic-capture/url-path-prefixes`. Access: read.
+    public struct ProfileAnalyticsTrafficCaptureUrlPathPrefixes: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/analytics/traffic-capture/url-path-prefixes"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// url-path-prefix.
+        public var urlPathPrefix: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("url-path-prefix") }
+        }
+    }
+
+    /// ltm/profile/analytics/traffic-capture/user-agent-substrings.
+    ///
+    /// Kind `ltm/profile/analytics/traffic-capture/user-agent-substrings`. Access: read.
+    public struct ProfileAnalyticsTrafficCaptureUserAgentSubstrings: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/analytics/traffic-capture/user-agent-substrings"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// user-agent-substring.
+        public var userAgentSubstring: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("user-agent-substring") }
         }
     }
 
@@ -22092,6 +24908,21 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("lease-query-only") }
         }
 
+        /// authentication.
+        public var authentication: BigipModel.Ltm.ProfileDhcpv4Authentication? {
+            get throws(BigipErrors.BigipError) { try _blocks("authentication").first }
+        }
+
+        /// relay-agent-id.
+        public var relayAgentId: BigipModel.Ltm.ProfileDhcpv4RelayAgentId? {
+            get throws(BigipErrors.BigipError) { try _blocks("relay-agent-id").first }
+        }
+
+        /// subscriber-discovery.
+        public var subscriberDiscovery: BigipModel.Ltm.ProfileDhcpv4SubscriberDiscovery? {
+            get throws(BigipErrors.BigipError) { try _blocks("subscriber-discovery").first }
+        }
+
         /// The words of `mode`.
         public enum Mode: BigipModel.Word {
             /// `relay`
@@ -22151,6 +24982,348 @@ extension Ltm {
                 case .by1: "by-1"
                 case .by2: "by-2"
                 case .by4: "by-4"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/dhcpv4/authentication.
+    ///
+    /// Kind `ltm/profile/dhcpv4/authentication`. Access: read.
+    public struct ProfileDhcpv4Authentication: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv4/authentication"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// virtual.
+        public var virtual: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try virtualLink?.target }
+        }
+
+        /// The link of `virtual`, with the name of its target. It does not follow the link.
+        public var virtualLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("virtual") }
+        }
+
+        /// user-name.
+        public var userName: BigipModel.Ltm.ProfileDhcpv4AuthenticationUserName? {
+            get throws(BigipErrors.BigipError) { try _blocks("user-name").first }
+        }
+    }
+
+    /// ltm/profile/dhcpv4/authentication/user-name.
+    ///
+    /// Kind `ltm/profile/dhcpv4/authentication/user-name`. Access: read.
+    public struct ProfileDhcpv4AuthenticationUserName: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv4/authentication/user-name"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// format. Default: `mac-address`.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// separator1. Default: `@`.
+        public var separator1: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("separator1") }
+        }
+
+        /// separator2. Default: `@`.
+        public var separator2: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("separator2") }
+        }
+
+        /// suboption-id1. Default: `1`.
+        public var suboptionId1: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("suboption-id1") }
+        }
+
+        /// suboption-id2. Default: `2`.
+        public var suboptionId2: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("suboption-id2") }
+        }
+
+        /// tcl.
+        public var tcl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tcl") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `mac-address`
+            case macAddress
+            /// `mac-and-relay-option`
+            case macAndRelayOption
+            /// `relay-option`
+            case relayOption
+            /// `tcl-snippet`
+            case tclSnippet
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "mac-address": self = .macAddress
+                case "mac-and-relay-option": self = .macAndRelayOption
+                case "relay-option": self = .relayOption
+                case "tcl-snippet": self = .tclSnippet
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .macAddress: "mac-address"
+                case .macAndRelayOption: "mac-and-relay-option"
+                case .relayOption: "relay-option"
+                case .tclSnippet: "tcl-snippet"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/dhcpv4/relay-agent-id.
+    ///
+    /// Kind `ltm/profile/dhcpv4/relay-agent-id`. Access: read.
+    public struct ProfileDhcpv4RelayAgentId: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv4/relay-agent-id"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// add. Default: `false`.
+        public var add: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("add") }
+        }
+
+        /// remove. Default: `false`.
+        public var remove: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("remove") }
+        }
+
+        /// suboptions.
+        public var suboptions: BigipModel.Ltm.ProfileDhcpv4RelayAgentIdSuboptions? {
+            get throws(BigipErrors.BigipError) { try _blocks("suboptions").first }
+        }
+
+        /// suboption.
+        public var suboption: BigipModel.Ltm.ProfileDhcpv4RelayAgentIdSuboption? {
+            get throws(BigipErrors.BigipError) { try _blocks("suboption").first }
+        }
+    }
+
+    /// ltm/profile/dhcpv4/relay-agent-id/suboption.
+    ///
+    /// Kind `ltm/profile/dhcpv4/relay-agent-id/suboption`. Access: read.
+    public struct ProfileDhcpv4RelayAgentIdSuboption: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv4/relay-agent-id/suboption"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// id1.
+        public var id1: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("id1") }
+        }
+
+        /// id2.
+        public var id2: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("id2") }
+        }
+
+        /// value1.
+        public var value1: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value1") }
+        }
+
+        /// value2.
+        public var value2: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value2") }
+        }
+    }
+
+    /// ltm/profile/dhcpv4/relay-agent-id/suboptions.
+    ///
+    /// Kind `ltm/profile/dhcpv4/relay-agent-id/suboptions`. Access: read.
+    public struct ProfileDhcpv4RelayAgentIdSuboptions: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv4/relay-agent-id/suboptions"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// id1. Default: `1`.
+        public var id1: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("id1") }
+        }
+
+        /// id2.
+        public var id2: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("id2") }
+        }
+
+        /// value1. Default: `2`.
+        public var value1: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value1") }
+        }
+
+        /// value2.
+        public var value2: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value2") }
+        }
+    }
+
+    /// ltm/profile/dhcpv4/subscriber-discovery.
+    ///
+    /// Kind `ltm/profile/dhcpv4/subscriber-discovery`. Access: read.
+    public struct ProfileDhcpv4SubscriberDiscovery: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv4/subscriber-discovery"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// subscriber-id.
+        public var subscriberId: BigipModel.Ltm.ProfileDhcpv4SubscriberDiscoverySubscriberId? {
+            get throws(BigipErrors.BigipError) { try _blocks("subscriber-id").first }
+        }
+    }
+
+    /// ltm/profile/dhcpv4/subscriber-discovery/subscriber-id.
+    ///
+    /// Kind `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`. Access: read.
+    public struct ProfileDhcpv4SubscriberDiscoverySubscriberId: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv4/subscriber-discovery/subscriber-id"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// format. Default: `mac-address`.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// separator1. Default: `@`.
+        public var separator1: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("separator1") }
+        }
+
+        /// separator2. Default: `@`.
+        public var separator2: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("separator2") }
+        }
+
+        /// suboption-id1. Default: `1`.
+        public var suboptionId1: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("suboption-id1") }
+        }
+
+        /// suboption-id2. Default: `2`.
+        public var suboptionId2: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("suboption-id2") }
+        }
+
+        /// tcl.
+        public var tcl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tcl") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `mac-address`
+            case macAddress
+            /// `mac-and-relay-id`
+            case macAndRelayId
+            /// `tcl-snippet`
+            case tclSnippet
+            /// `mac-and-relay-option`
+            case macAndRelayOption
+            /// `relay-option`
+            case relayOption
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "mac-address": self = .macAddress
+                case "mac-and-relay-id": self = .macAndRelayId
+                case "tcl-snippet": self = .tclSnippet
+                case "mac-and-relay-option": self = .macAndRelayOption
+                case "relay-option": self = .relayOption
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .macAddress: "mac-address"
+                case .macAndRelayId: "mac-and-relay-id"
+                case .tclSnippet: "tcl-snippet"
+                case .macAndRelayOption: "mac-and-relay-option"
+                case .relayOption: "relay-option"
                 case .unrecognised(let text): text
                 }
             }
@@ -22241,6 +25414,26 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("lease-query-only") }
         }
 
+        /// authentication.
+        public var authentication: BigipModel.Ltm.ProfileDhcpv6Authentication? {
+            get throws(BigipErrors.BigipError) { try _blocks("authentication").first }
+        }
+
+        /// remote-id-option.
+        public var remoteIdOption: BigipModel.Ltm.ProfileDhcpv6RemoteIdOption? {
+            get throws(BigipErrors.BigipError) { try _blocks("remote-id-option").first }
+        }
+
+        /// subscriber-discovery.
+        public var subscriberDiscovery: BigipModel.Ltm.ProfileDhcpv6SubscriberDiscovery? {
+            get throws(BigipErrors.BigipError) { try _blocks("subscriber-discovery").first }
+        }
+
+        /// subscriber-id-option.
+        public var subscriberIdOption: BigipModel.Ltm.ProfileDhcpv6SubscriberIdOption? {
+            get throws(BigipErrors.BigipError) { try _blocks("subscriber-id-option").first }
+        }
+
         /// The words of `mode`.
         public enum Mode: BigipModel.Word {
             /// `relay`
@@ -22269,6 +25462,315 @@ extension Ltm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// ltm/profile/dhcpv6/authentication.
+    ///
+    /// Kind `ltm/profile/dhcpv6/authentication`. Access: read.
+    public struct ProfileDhcpv6Authentication: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv6/authentication"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// virtual.
+        public var virtual: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try virtualLink?.target }
+        }
+
+        /// The link of `virtual`, with the name of its target. It does not follow the link.
+        public var virtualLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("virtual") }
+        }
+
+        /// user-name.
+        public var userName: BigipModel.Ltm.ProfileDhcpv6AuthenticationUserName? {
+            get throws(BigipErrors.BigipError) { try _blocks("user-name").first }
+        }
+    }
+
+    /// ltm/profile/dhcpv6/authentication/user-name.
+    ///
+    /// Kind `ltm/profile/dhcpv6/authentication/user-name`. Access: read.
+    public struct ProfileDhcpv6AuthenticationUserName: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv6/authentication/user-name"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// format. Default: `mac-address`.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// separator1. Default: `@`.
+        public var separator1: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("separator1") }
+        }
+
+        /// separator2. Default: `@`.
+        public var separator2: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("separator2") }
+        }
+
+        /// tcl.
+        public var tcl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tcl") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `mac-address`
+            case macAddress
+            /// `option37`
+            case option37
+            /// `mac-and-option37`
+            case macAndOption37
+            /// `option38`
+            case option38
+            /// `mac-and-option38`
+            case macAndOption38
+            /// `option37-and-option38`
+            case option37AndOption38
+            /// `mac-and-option37-and-option38`
+            case macAndOption37AndOption38
+            /// `tcl-snippet`
+            case tclSnippet
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "mac-address": self = .macAddress
+                case "option37": self = .option37
+                case "mac-and-option37": self = .macAndOption37
+                case "option38": self = .option38
+                case "mac-and-option38": self = .macAndOption38
+                case "option37-and-option38": self = .option37AndOption38
+                case "mac-and-option37-and-option38": self = .macAndOption37AndOption38
+                case "tcl-snippet": self = .tclSnippet
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .macAddress: "mac-address"
+                case .option37: "option37"
+                case .macAndOption37: "mac-and-option37"
+                case .option38: "option38"
+                case .macAndOption38: "mac-and-option38"
+                case .option37AndOption38: "option37-and-option38"
+                case .macAndOption37AndOption38: "mac-and-option37-and-option38"
+                case .tclSnippet: "tcl-snippet"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/dhcpv6/remote-id-option.
+    ///
+    /// Kind `ltm/profile/dhcpv6/remote-id-option`. Access: read.
+    public struct ProfileDhcpv6RemoteIdOption: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv6/remote-id-option"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// add. Default: `false`.
+        public var add: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("add") }
+        }
+
+        /// enterprise-number.
+        public var enterpriseNumber: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("enterprise-number") }
+        }
+
+        /// remove. Default: `false`.
+        public var remove: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("remove") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
+    /// ltm/profile/dhcpv6/subscriber-discovery.
+    ///
+    /// Kind `ltm/profile/dhcpv6/subscriber-discovery`. Access: read.
+    public struct ProfileDhcpv6SubscriberDiscovery: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv6/subscriber-discovery"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `false`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// subscriber-id.
+        public var subscriberId: BigipModel.Ltm.ProfileDhcpv6SubscriberDiscoverySubscriberId? {
+            get throws(BigipErrors.BigipError) { try _blocks("subscriber-id").first }
+        }
+    }
+
+    /// ltm/profile/dhcpv6/subscriber-discovery/subscriber-id.
+    ///
+    /// Kind `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`. Access: read.
+    public struct ProfileDhcpv6SubscriberDiscoverySubscriberId: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv6/subscriber-discovery/subscriber-id"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// format. Default: `mac-address`.
+        public var format: Format? {
+            get throws(BigipErrors.BigipError) { try _word("format") }
+        }
+
+        /// separator1. Default: `@`.
+        public var separator1: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("separator1") }
+        }
+
+        /// separator2. Default: `@`.
+        public var separator2: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("separator2") }
+        }
+
+        /// tcl.
+        public var tcl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tcl") }
+        }
+
+        /// The words of `format`.
+        public enum Format: BigipModel.Word {
+            /// `mac-address`
+            case macAddress
+            /// `option37`
+            case option37
+            /// `mac-and-option37`
+            case macAndOption37
+            /// `option38`
+            case option38
+            /// `mac-and-option38`
+            case macAndOption38
+            /// `option37-and-option38`
+            case option37AndOption38
+            /// `mac-and-option37-and-option38`
+            case macAndOption37AndOption38
+            /// `tcl-snippet`
+            case tclSnippet
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "mac-address": self = .macAddress
+                case "option37": self = .option37
+                case "mac-and-option37": self = .macAndOption37
+                case "option38": self = .option38
+                case "mac-and-option38": self = .macAndOption38
+                case "option37-and-option38": self = .option37AndOption38
+                case "mac-and-option37-and-option38": self = .macAndOption37AndOption38
+                case "tcl-snippet": self = .tclSnippet
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .macAddress: "mac-address"
+                case .option37: "option37"
+                case .macAndOption37: "mac-and-option37"
+                case .option38: "option38"
+                case .macAndOption38: "mac-and-option38"
+                case .option37AndOption38: "option37-and-option38"
+                case .macAndOption37AndOption38: "mac-and-option37-and-option38"
+                case .tclSnippet: "tcl-snippet"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/dhcpv6/subscriber-id-option.
+    ///
+    /// Kind `ltm/profile/dhcpv6/subscriber-id-option`. Access: read.
+    public struct ProfileDhcpv6SubscriberIdOption: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/dhcpv6/subscriber-id-option"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// add. Default: `false`.
+        public var add: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("add") }
+        }
+
+        /// remove. Default: `false`.
+        public var remove: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("remove") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -24959,6 +28461,26 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("oneconnect-status-reuse") }
         }
 
+        /// enforcement.
+        public var enforcement: BigipModel.Ltm.ProfileHttpEnforcement? {
+            get throws(BigipErrors.BigipError) { try _blocks("enforcement").first }
+        }
+
+        /// explicit-proxy.
+        public var explicitProxy: BigipModel.Ltm.ProfileHttpExplicitProxy? {
+            get throws(BigipErrors.BigipError) { try _blocks("explicit-proxy").first }
+        }
+
+        /// hsts.
+        public var hsts: BigipModel.Ltm.ProfileHttpHsts? {
+            get throws(BigipErrors.BigipError) { try _blocks("hsts").first }
+        }
+
+        /// sflow.
+        public var sflow: BigipModel.Ltm.ProfileHttpSflow? {
+            get throws(BigipErrors.BigipError) { try _blocks("sflow").first }
+        }
+
         /// The words of `proxy-type`.
         public enum ProxyType: BigipModel.Word {
             /// `reverse`
@@ -25715,6 +29237,348 @@ extension Ltm {
         /// The link of `tmPartition`, with the name of its target. It does not follow the link.
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
+        }
+    }
+
+    /// ltm/profile/http/enforcement.
+    ///
+    /// Kind `ltm/profile/http/enforcement`. Access: read.
+    public struct ProfileHttpEnforcement: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/http/enforcement"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// excess-client-headers. Default: `reject`.
+        public var excessClientHeaders: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("excess-client-headers") }
+        }
+
+        /// excess-server-headers. Default: `reject`.
+        public var excessServerHeaders: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("excess-server-headers") }
+        }
+
+        /// known-methods. Default: `CONNECT DELETE GET HEAD LOCK OPTIONS POST PROPFIND PUT TRACE UNLOCK`.
+        public var knownMethods: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("known-methods") }
+        }
+
+        /// max-header-count. Default: `64`.
+        public var maxHeaderCount: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-header-count") }
+        }
+
+        /// max-header-size. Default: `32768`.
+        public var maxHeaderSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-header-size") }
+        }
+
+        /// max-requests.
+        public var maxRequests: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-requests") }
+        }
+
+        /// oversize-client-headers. Default: `reject`.
+        public var oversizeClientHeaders: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("oversize-client-headers") }
+        }
+
+        /// oversize-server-headers. Default: `reject`.
+        public var oversizeServerHeaders: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("oversize-server-headers") }
+        }
+
+        /// pipeline. Default: `allow`.
+        public var pipeline: Pipeline? {
+            get throws(BigipErrors.BigipError) { try _word("pipeline") }
+        }
+
+        /// truncated-redirects. Default: `disabled`.
+        public var truncatedRedirects: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("truncated-redirects") }
+        }
+
+        /// unknown-method. Default: `allow`.
+        public var unknownMethod: UnknownMethod? {
+            get throws(BigipErrors.BigipError) { try _word("unknown-method") }
+        }
+
+        /// allow-ws-header-name.
+        public var allowWsHeaderName: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("allow-ws-header-name") }
+        }
+
+        /// rfc-compliance.
+        public var rfcCompliance: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("rfc-compliance") }
+        }
+
+        /// The words of `pipeline`.
+        public enum Pipeline: BigipModel.Word {
+            /// `allow`
+            case allow
+            /// `pass-through`
+            case passThrough
+            /// `reject`
+            case reject
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "allow": self = .allow
+                case "pass-through": self = .passThrough
+                case "reject": self = .reject
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .allow: "allow"
+                case .passThrough: "pass-through"
+                case .reject: "reject"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `unknown-method`.
+        public enum UnknownMethod: BigipModel.Word {
+            /// `allow`
+            case allow
+            /// `pass-through`
+            case passThrough
+            /// `reject`
+            case reject
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "allow": self = .allow
+                case "pass-through": self = .passThrough
+                case "reject": self = .reject
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .allow: "allow"
+                case .passThrough: "pass-through"
+                case .reject: "reject"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/http/explicit-proxy.
+    ///
+    /// Kind `ltm/profile/http/explicit-proxy`. Access: read.
+    public struct ProfileHttpExplicitProxy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/http/explicit-proxy"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// bad-request-message.
+        public var badRequestMessage: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("bad-request-message") }
+        }
+
+        /// bad-response-message.
+        public var badResponseMessage: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("bad-response-message") }
+        }
+
+        /// connect-error-message.
+        public var connectErrorMessage: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("connect-error-message") }
+        }
+
+        /// default-connect-handling. Default: `deny`.
+        public var defaultConnectHandling: DefaultConnectHandling? {
+            get throws(BigipErrors.BigipError) { try _word("default-connect-handling") }
+        }
+
+        /// dns-error-message.
+        public var dnsErrorMessage: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("dns-error-message") }
+        }
+
+        /// dns-resolver.
+        public var dnsResolver: BigipModel.Net.DnsResolver? {
+            get throws(BigipErrors.BigipError) { try dnsResolverLink?.target }
+        }
+
+        /// The link of `dnsResolver`, with the name of its target. It does not follow the link.
+        public var dnsResolverLink: BigipModel.Link<BigipModel.Net.DnsResolver>? {
+            get throws(BigipErrors.BigipError) { try _link("dns-resolver") }
+        }
+
+        /// host-names.
+        public var hostNames: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("host-names") }
+        }
+
+        /// route-domain.
+        public var routeDomain: BigipModel.Net.RouteDomain? {
+            get throws(BigipErrors.BigipError) { try routeDomainLink?.target }
+        }
+
+        /// The link of `routeDomain`, with the name of its target. It does not follow the link.
+        public var routeDomainLink: BigipModel.Link<BigipModel.Net.RouteDomain>? {
+            get throws(BigipErrors.BigipError) { try _link("route-domain") }
+        }
+
+        /// tunnel-name.
+        public var tunnelName: BigipModel.Net.TunnelsTunnel? {
+            get throws(BigipErrors.BigipError) { try tunnelNameLink?.target }
+        }
+
+        /// The link of `tunnelName`, with the name of its target. It does not follow the link.
+        public var tunnelNameLink: BigipModel.Link<BigipModel.Net.TunnelsTunnel>? {
+            get throws(BigipErrors.BigipError) { try _link("tunnel-name") }
+        }
+
+        /// enabled.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// ipv6.
+        public var ipv6: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ipv6") }
+        }
+
+        /// tunnel-on-any-request.
+        public var tunnelOnAnyRequest: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("tunnel-on-any-request") }
+        }
+
+        /// The words of `default-connect-handling`.
+        public enum DefaultConnectHandling: BigipModel.Word {
+            /// `deny`
+            case deny
+            /// `allow`
+            case allow
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "deny": self = .deny
+                case "allow": self = .allow
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .deny: "deny"
+                case .allow: "allow"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/http/hsts.
+    ///
+    /// Kind `ltm/profile/http/hsts`. Access: read.
+    public struct ProfileHttpHsts: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/http/hsts"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// include-subdomains. Default: `enabled`.
+        public var includeSubdomains: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-subdomains") }
+        }
+
+        /// maximum-age. Default: `16070400`.
+        public var maximumAge: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("maximum-age") }
+        }
+
+        /// mode. Default: `disabled`.
+        public var mode: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mode") }
+        }
+
+        /// preload. Default: `disabled`.
+        public var preload: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("preload") }
+        }
+    }
+
+    /// ltm/profile/http/sflow.
+    ///
+    /// Kind `ltm/profile/http/sflow`. Access: read.
+    public struct ProfileHttpSflow: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/http/sflow"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// poll-interval. Default: `0`.
+        public var pollInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("poll-interval") }
+        }
+
+        /// poll-interval-global. Default: `yes`.
+        public var pollIntervalGlobal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("poll-interval-global") }
+        }
+
+        /// sampling-rate. Default: `0`.
+        public var samplingRate: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("sampling-rate") }
+        }
+
+        /// sampling-rate-global. Default: `yes`.
+        public var samplingRateGlobal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("sampling-rate-global") }
         }
     }
 
@@ -26876,6 +30740,16 @@ extension Ltm {
         public var ingressMsgRateThresholdPerConn: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ingress-msg-rate-threshold-per-conn") }
         }
+
+        /// action-egress.
+        public var actionEgress: BigipModel.Ltm.ProfileMrRatelimitActionEgress? {
+            get throws(BigipErrors.BigipError) { try _blocks("action-egress").first }
+        }
+
+        /// action-ingress.
+        public var actionIngress: BigipModel.Ltm.ProfileMrRatelimitActionIngress? {
+            get throws(BigipErrors.BigipError) { try _blocks("action-ingress").first }
+        }
     }
 
     /// ltm/profile/mr-ratelimit-action.
@@ -26906,6 +30780,2350 @@ extension Ltm {
         /// description.
         public var description: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// priority-1.
+        public var priority1: Priority1? {
+            get throws(BigipErrors.BigipError) { try _word("priority-1") }
+        }
+
+        /// priority-2.
+        public var priority2: Priority2? {
+            get throws(BigipErrors.BigipError) { try _word("priority-2") }
+        }
+
+        /// priority-3.
+        public var priority3: Priority3? {
+            get throws(BigipErrors.BigipError) { try _word("priority-3") }
+        }
+
+        /// priority-4.
+        public var priority4: Priority4? {
+            get throws(BigipErrors.BigipError) { try _word("priority-4") }
+        }
+
+        /// The words of `priority-1`.
+        public enum Priority1: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-2`.
+        public enum Priority2: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-3`.
+        public enum Priority3: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-4`.
+        public enum Priority4: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/mr-ratelimit/action-egress.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-egress`. Access: read.
+    public struct ProfileMrRatelimitActionEgress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/mr-ratelimit/action-egress"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// limit-100.
+        public var limit100: BigipModel.Ltm.ProfileMrRatelimitActionEgressLimit100? {
+            get throws(BigipErrors.BigipError) { try _blocks("limit-100").first }
+        }
+
+        /// limit-50.
+        public var limit50: BigipModel.Ltm.ProfileMrRatelimitActionEgressLimit50? {
+            get throws(BigipErrors.BigipError) { try _blocks("limit-50").first }
+        }
+
+        /// limit-75.
+        public var limit75: BigipModel.Ltm.ProfileMrRatelimitActionEgressLimit75? {
+            get throws(BigipErrors.BigipError) { try _blocks("limit-75").first }
+        }
+
+        /// limit-90.
+        public var limit90: BigipModel.Ltm.ProfileMrRatelimitActionEgressLimit90? {
+            get throws(BigipErrors.BigipError) { try _blocks("limit-90").first }
+        }
+    }
+
+    /// ltm/profile/mr-ratelimit/action-egress/limit-100.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-egress/limit-100`. Access: read.
+    public struct ProfileMrRatelimitActionEgressLimit100: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/mr-ratelimit/action-egress/limit-100"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// priority-1.
+        public var priority1: Priority1? {
+            get throws(BigipErrors.BigipError) { try _word("priority-1") }
+        }
+
+        /// priority-2.
+        public var priority2: Priority2? {
+            get throws(BigipErrors.BigipError) { try _word("priority-2") }
+        }
+
+        /// priority-3.
+        public var priority3: Priority3? {
+            get throws(BigipErrors.BigipError) { try _word("priority-3") }
+        }
+
+        /// priority-4.
+        public var priority4: Priority4? {
+            get throws(BigipErrors.BigipError) { try _word("priority-4") }
+        }
+
+        /// The words of `priority-1`.
+        public enum Priority1: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-2`.
+        public enum Priority2: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-3`.
+        public enum Priority3: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-4`.
+        public enum Priority4: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/mr-ratelimit/action-egress/limit-50.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-egress/limit-50`. Access: read.
+    public struct ProfileMrRatelimitActionEgressLimit50: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/mr-ratelimit/action-egress/limit-50"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// priority-1.
+        public var priority1: Priority1? {
+            get throws(BigipErrors.BigipError) { try _word("priority-1") }
+        }
+
+        /// priority-2.
+        public var priority2: Priority2? {
+            get throws(BigipErrors.BigipError) { try _word("priority-2") }
+        }
+
+        /// priority-3.
+        public var priority3: Priority3? {
+            get throws(BigipErrors.BigipError) { try _word("priority-3") }
+        }
+
+        /// priority-4.
+        public var priority4: Priority4? {
+            get throws(BigipErrors.BigipError) { try _word("priority-4") }
+        }
+
+        /// The words of `priority-1`.
+        public enum Priority1: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-2`.
+        public enum Priority2: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-3`.
+        public enum Priority3: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-4`.
+        public enum Priority4: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/mr-ratelimit/action-egress/limit-75.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-egress/limit-75`. Access: read.
+    public struct ProfileMrRatelimitActionEgressLimit75: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/mr-ratelimit/action-egress/limit-75"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// priority-1.
+        public var priority1: Priority1? {
+            get throws(BigipErrors.BigipError) { try _word("priority-1") }
+        }
+
+        /// priority-2.
+        public var priority2: Priority2? {
+            get throws(BigipErrors.BigipError) { try _word("priority-2") }
+        }
+
+        /// priority-3.
+        public var priority3: Priority3? {
+            get throws(BigipErrors.BigipError) { try _word("priority-3") }
+        }
+
+        /// priority-4.
+        public var priority4: Priority4? {
+            get throws(BigipErrors.BigipError) { try _word("priority-4") }
+        }
+
+        /// The words of `priority-1`.
+        public enum Priority1: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-2`.
+        public enum Priority2: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-3`.
+        public enum Priority3: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-4`.
+        public enum Priority4: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/mr-ratelimit/action-egress/limit-90.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-egress/limit-90`. Access: read.
+    public struct ProfileMrRatelimitActionEgressLimit90: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/mr-ratelimit/action-egress/limit-90"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// priority-1.
+        public var priority1: Priority1? {
+            get throws(BigipErrors.BigipError) { try _word("priority-1") }
+        }
+
+        /// priority-2.
+        public var priority2: Priority2? {
+            get throws(BigipErrors.BigipError) { try _word("priority-2") }
+        }
+
+        /// priority-3.
+        public var priority3: Priority3? {
+            get throws(BigipErrors.BigipError) { try _word("priority-3") }
+        }
+
+        /// priority-4.
+        public var priority4: Priority4? {
+            get throws(BigipErrors.BigipError) { try _word("priority-4") }
+        }
+
+        /// The words of `priority-1`.
+        public enum Priority1: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-2`.
+        public enum Priority2: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-3`.
+        public enum Priority3: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-4`.
+        public enum Priority4: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/mr-ratelimit/action-ingress.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-ingress`. Access: read.
+    public struct ProfileMrRatelimitActionIngress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/mr-ratelimit/action-ingress"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// limit-100.
+        public var limit100: BigipModel.Ltm.ProfileMrRatelimitActionIngressLimit100? {
+            get throws(BigipErrors.BigipError) { try _blocks("limit-100").first }
+        }
+
+        /// limit-50.
+        public var limit50: BigipModel.Ltm.ProfileMrRatelimitActionIngressLimit50? {
+            get throws(BigipErrors.BigipError) { try _blocks("limit-50").first }
+        }
+
+        /// limit-75.
+        public var limit75: BigipModel.Ltm.ProfileMrRatelimitActionIngressLimit75? {
+            get throws(BigipErrors.BigipError) { try _blocks("limit-75").first }
+        }
+
+        /// limit-90.
+        public var limit90: BigipModel.Ltm.ProfileMrRatelimitActionIngressLimit90? {
+            get throws(BigipErrors.BigipError) { try _blocks("limit-90").first }
+        }
+    }
+
+    /// ltm/profile/mr-ratelimit/action-ingress/limit-100.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-ingress/limit-100`. Access: read.
+    public struct ProfileMrRatelimitActionIngressLimit100: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/mr-ratelimit/action-ingress/limit-100"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// priority-1.
+        public var priority1: Priority1? {
+            get throws(BigipErrors.BigipError) { try _word("priority-1") }
+        }
+
+        /// priority-2.
+        public var priority2: Priority2? {
+            get throws(BigipErrors.BigipError) { try _word("priority-2") }
+        }
+
+        /// priority-3.
+        public var priority3: Priority3? {
+            get throws(BigipErrors.BigipError) { try _word("priority-3") }
+        }
+
+        /// priority-4.
+        public var priority4: Priority4? {
+            get throws(BigipErrors.BigipError) { try _word("priority-4") }
+        }
+
+        /// The words of `priority-1`.
+        public enum Priority1: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-2`.
+        public enum Priority2: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-3`.
+        public enum Priority3: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-4`.
+        public enum Priority4: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/mr-ratelimit/action-ingress/limit-50.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-ingress/limit-50`. Access: read.
+    public struct ProfileMrRatelimitActionIngressLimit50: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/mr-ratelimit/action-ingress/limit-50"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// priority-1.
+        public var priority1: Priority1? {
+            get throws(BigipErrors.BigipError) { try _word("priority-1") }
+        }
+
+        /// priority-2.
+        public var priority2: Priority2? {
+            get throws(BigipErrors.BigipError) { try _word("priority-2") }
+        }
+
+        /// priority-3.
+        public var priority3: Priority3? {
+            get throws(BigipErrors.BigipError) { try _word("priority-3") }
+        }
+
+        /// priority-4.
+        public var priority4: Priority4? {
+            get throws(BigipErrors.BigipError) { try _word("priority-4") }
+        }
+
+        /// The words of `priority-1`.
+        public enum Priority1: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-2`.
+        public enum Priority2: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-3`.
+        public enum Priority3: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-4`.
+        public enum Priority4: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/mr-ratelimit/action-ingress/limit-75.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-ingress/limit-75`. Access: read.
+    public struct ProfileMrRatelimitActionIngressLimit75: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/mr-ratelimit/action-ingress/limit-75"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// priority-1.
+        public var priority1: Priority1? {
+            get throws(BigipErrors.BigipError) { try _word("priority-1") }
+        }
+
+        /// priority-2.
+        public var priority2: Priority2? {
+            get throws(BigipErrors.BigipError) { try _word("priority-2") }
+        }
+
+        /// priority-3.
+        public var priority3: Priority3? {
+            get throws(BigipErrors.BigipError) { try _word("priority-3") }
+        }
+
+        /// priority-4.
+        public var priority4: Priority4? {
+            get throws(BigipErrors.BigipError) { try _word("priority-4") }
+        }
+
+        /// The words of `priority-1`.
+        public enum Priority1: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-2`.
+        public enum Priority2: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-3`.
+        public enum Priority3: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `priority-4`.
+        public enum Priority4: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `delay-25`
+            case delay25
+            /// `delay-50`
+            case delay50
+            /// `delay-100`
+            case delay100
+            /// `return-25`
+            case return25
+            /// `return-50`
+            case return50
+            /// `return-100`
+            case return100
+            /// `drop-25`
+            case drop25
+            /// `drop-50`
+            case drop50
+            /// `drop-100`
+            case drop100
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "delay-25": self = .delay25
+                case "delay-50": self = .delay50
+                case "delay-100": self = .delay100
+                case "return-25": self = .return25
+                case "return-50": self = .return50
+                case "return-100": self = .return100
+                case "drop-25": self = .drop25
+                case "drop-50": self = .drop50
+                case "drop-100": self = .drop100
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .delay25: "delay-25"
+                case .delay50: "delay-50"
+                case .delay100: "delay-100"
+                case .return25: "return-25"
+                case .return50: "return-50"
+                case .return100: "return-100"
+                case .drop25: "drop-25"
+                case .drop50: "drop-50"
+                case .drop100: "drop-100"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/mr-ratelimit/action-ingress/limit-90.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-ingress/limit-90`. Access: read.
+    public struct ProfileMrRatelimitActionIngressLimit90: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/mr-ratelimit/action-ingress/limit-90"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
         }
 
         /// priority-1.
@@ -29097,6 +35315,21 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _parts("uri-rules") }
         }
 
+        /// request.
+        public var request: BigipModel.Ltm.ProfileRewriteRequest? {
+            get throws(BigipErrors.BigipError) { try _blocks("request").first }
+        }
+
+        /// response.
+        public var response: BigipModel.Ltm.ProfileRewriteResponse? {
+            get throws(BigipErrors.BigipError) { try _blocks("response").first }
+        }
+
+        /// set-cookie-rules.
+        public var setCookieRules: BigipModel.Parts<BigipModel.Ltm.ProfileRewriteSetCookieRule> {
+            get throws(BigipErrors.BigipError) { try _parts("set-cookie-rules") }
+        }
+
         /// The words of `client-caching-type`.
         public enum ClientCachingType: BigipModel.Word {
             /// `cache-all`
@@ -29166,6 +35399,156 @@ extension Ltm {
         }
     }
 
+    /// ltm/profile/rewrite/request.
+    ///
+    /// Kind `ltm/profile/rewrite/request`. Access: read.
+    public struct ProfileRewriteRequest: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/rewrite/request"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// insert-xforwarded-for. Default: `enabled`.
+        public var insertXforwardedFor: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("insert-xforwarded-for") }
+        }
+
+        /// insert-xforwarded-host. Default: `disabled`.
+        public var insertXforwardedHost: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("insert-xforwarded-host") }
+        }
+
+        /// insert-xforwarded-proto. Default: `disabled`.
+        public var insertXforwardedProto: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("insert-xforwarded-proto") }
+        }
+
+        /// rewrite-headers. Default: `enabled`.
+        public var rewriteHeaders: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("rewrite-headers") }
+        }
+    }
+
+    /// ltm/profile/rewrite/response.
+    ///
+    /// Kind `ltm/profile/rewrite/response`. Access: read.
+    public struct ProfileRewriteResponse: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/rewrite/response"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// rewrite-content. Default: `enabled`.
+        public var rewriteContent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("rewrite-content") }
+        }
+
+        /// rewrite-headers. Default: `enabled`.
+        public var rewriteHeaders: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("rewrite-headers") }
+        }
+    }
+
+    /// ltm/profile/rewrite/set-cookie-rules.
+    ///
+    /// Kind `ltm/profile/rewrite/set-cookie-rules`. Access: read.
+    public struct ProfileRewriteSetCookieRule: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/rewrite/set-cookie-rules"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// client.
+        public var client: BigipModel.Ltm.ProfileRewriteSetCookieRuleClient? {
+            get throws(BigipErrors.BigipError) { try _blocks("client").first }
+        }
+
+        /// server.
+        public var server: BigipModel.Ltm.ProfileRewriteSetCookieRuleServer? {
+            get throws(BigipErrors.BigipError) { try _blocks("server").first }
+        }
+    }
+
+    /// ltm/profile/rewrite/set-cookie-rules/client.
+    ///
+    /// Kind `ltm/profile/rewrite/set-cookie-rules/client`. Access: read.
+    public struct ProfileRewriteSetCookieRuleClient: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/rewrite/set-cookie-rules/client"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// domain.
+        public var domain: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("domain") }
+        }
+
+        /// path.
+        public var path: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("path") }
+        }
+    }
+
+    /// ltm/profile/rewrite/set-cookie-rules/server.
+    ///
+    /// Kind `ltm/profile/rewrite/set-cookie-rules/server`. Access: read.
+    public struct ProfileRewriteSetCookieRuleServer: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/rewrite/set-cookie-rules/server"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// domain.
+        public var domain: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("domain") }
+        }
+
+        /// path.
+        public var path: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("path") }
+        }
+    }
+
     /// ltm/profile/rewrite/uri-rules.
     ///
     /// Kind `ltm/profile/rewrite/uri-rules`. Access: read.
@@ -29184,6 +35567,16 @@ extension Ltm {
         /// type.
         public var type: TypeObject? {
             get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// client.
+        public var client: BigipModel.Ltm.ProfileRewriteUriRuleClient? {
+            get throws(BigipErrors.BigipError) { try _blocks("client").first }
+        }
+
+        /// server.
+        public var server: BigipModel.Ltm.ProfileRewriteUriRuleServer? {
+            get throws(BigipErrors.BigipError) { try _blocks("server").first }
         }
 
         /// The words of `type`.
@@ -29218,6 +35611,78 @@ extension Ltm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// ltm/profile/rewrite/uri-rules/client.
+    ///
+    /// Kind `ltm/profile/rewrite/uri-rules/client`. Access: read.
+    public struct ProfileRewriteUriRuleClient: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/rewrite/uri-rules/client"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// host.
+        public var host: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("host") }
+        }
+
+        /// path.
+        public var path: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("path") }
+        }
+
+        /// port.
+        public var port: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("port") }
+        }
+
+        /// scheme.
+        public var scheme: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("scheme") }
+        }
+    }
+
+    /// ltm/profile/rewrite/uri-rules/server.
+    ///
+    /// Kind `ltm/profile/rewrite/uri-rules/server`. Access: read.
+    public struct ProfileRewriteUriRuleServer: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/rewrite/uri-rules/server"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// host.
+        public var host: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("host") }
+        }
+
+        /// path.
+        public var path: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("path") }
+        }
+
+        /// port.
+        public var port: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("port") }
+        }
+
+        /// scheme.
+        public var scheme: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("scheme") }
         }
     }
 
@@ -33638,6 +40103,26 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _word("traffic-direction") }
         }
 
+        /// condition-pattern-1.
+        public var conditionPattern1: BigipModel.Ltm.ProfileTdrFilterConditionPattern1? {
+            get throws(BigipErrors.BigipError) { try _blocks("condition-pattern-1").first }
+        }
+
+        /// condition-pattern-2.
+        public var conditionPattern2: BigipModel.Ltm.ProfileTdrFilterConditionPattern2? {
+            get throws(BigipErrors.BigipError) { try _blocks("condition-pattern-2").first }
+        }
+
+        /// condition-pattern-3.
+        public var conditionPattern3: BigipModel.Ltm.ProfileTdrFilterConditionPattern3? {
+            get throws(BigipErrors.BigipError) { try _blocks("condition-pattern-3").first }
+        }
+
+        /// condition-pattern-4.
+        public var conditionPattern4: BigipModel.Ltm.ProfileTdrFilterConditionPattern4? {
+            get throws(BigipErrors.BigipError) { try _blocks("condition-pattern-4").first }
+        }
+
         /// The words of `message-type`.
         public enum MessageType: BigipModel.Word {
             /// `all`
@@ -33697,6 +40182,314 @@ extension Ltm {
                 case .all: "all"
                 case .egress: "egress"
                 case .ingress: "ingress"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/tdr/filters/condition-pattern-1.
+    ///
+    /// Kind `ltm/profile/tdr/filters/condition-pattern-1`. Access: read.
+    public struct ProfileTdrFilterConditionPattern1: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/tdr/filters/condition-pattern-1"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// cmp-operator.
+        public var cmpOperator: CmpOperator? {
+            get throws(BigipErrors.BigipError) { try _word("cmp-operator") }
+        }
+
+        /// field-name.
+        public var fieldName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("field-name") }
+        }
+
+        /// field-value.
+        public var fieldValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("field-value") }
+        }
+
+        /// The words of `cmp-operator`.
+        public enum CmpOperator: BigipModel.Word {
+            /// `contains`
+            case contains
+            /// `ends-with`
+            case endsWith
+            /// `equal`
+            case equal
+            /// `none`
+            case none_
+            /// `not-equal`
+            case notEqual
+            /// `starts-with`
+            case startsWith
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "contains": self = .contains
+                case "ends-with": self = .endsWith
+                case "equal": self = .equal
+                case "none": self = .none_
+                case "not-equal": self = .notEqual
+                case "starts-with": self = .startsWith
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .contains: "contains"
+                case .endsWith: "ends-with"
+                case .equal: "equal"
+                case .none_: "none"
+                case .notEqual: "not-equal"
+                case .startsWith: "starts-with"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/tdr/filters/condition-pattern-2.
+    ///
+    /// Kind `ltm/profile/tdr/filters/condition-pattern-2`. Access: read.
+    public struct ProfileTdrFilterConditionPattern2: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/tdr/filters/condition-pattern-2"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// cmp-operator.
+        public var cmpOperator: CmpOperator? {
+            get throws(BigipErrors.BigipError) { try _word("cmp-operator") }
+        }
+
+        /// field-name.
+        public var fieldName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("field-name") }
+        }
+
+        /// field-value.
+        public var fieldValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("field-value") }
+        }
+
+        /// The words of `cmp-operator`.
+        public enum CmpOperator: BigipModel.Word {
+            /// `contains`
+            case contains
+            /// `ends-with`
+            case endsWith
+            /// `equal`
+            case equal
+            /// `none`
+            case none_
+            /// `not-equal`
+            case notEqual
+            /// `starts-with`
+            case startsWith
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "contains": self = .contains
+                case "ends-with": self = .endsWith
+                case "equal": self = .equal
+                case "none": self = .none_
+                case "not-equal": self = .notEqual
+                case "starts-with": self = .startsWith
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .contains: "contains"
+                case .endsWith: "ends-with"
+                case .equal: "equal"
+                case .none_: "none"
+                case .notEqual: "not-equal"
+                case .startsWith: "starts-with"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/tdr/filters/condition-pattern-3.
+    ///
+    /// Kind `ltm/profile/tdr/filters/condition-pattern-3`. Access: read.
+    public struct ProfileTdrFilterConditionPattern3: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/tdr/filters/condition-pattern-3"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// cmp-operator.
+        public var cmpOperator: CmpOperator? {
+            get throws(BigipErrors.BigipError) { try _word("cmp-operator") }
+        }
+
+        /// field-name.
+        public var fieldName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("field-name") }
+        }
+
+        /// field-value.
+        public var fieldValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("field-value") }
+        }
+
+        /// The words of `cmp-operator`.
+        public enum CmpOperator: BigipModel.Word {
+            /// `contains`
+            case contains
+            /// `ends-with`
+            case endsWith
+            /// `equal`
+            case equal
+            /// `none`
+            case none_
+            /// `not-equal`
+            case notEqual
+            /// `starts-with`
+            case startsWith
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "contains": self = .contains
+                case "ends-with": self = .endsWith
+                case "equal": self = .equal
+                case "none": self = .none_
+                case "not-equal": self = .notEqual
+                case "starts-with": self = .startsWith
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .contains: "contains"
+                case .endsWith: "ends-with"
+                case .equal: "equal"
+                case .none_: "none"
+                case .notEqual: "not-equal"
+                case .startsWith: "starts-with"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/profile/tdr/filters/condition-pattern-4.
+    ///
+    /// Kind `ltm/profile/tdr/filters/condition-pattern-4`. Access: read.
+    public struct ProfileTdrFilterConditionPattern4: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/profile/tdr/filters/condition-pattern-4"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// cmp-operator.
+        public var cmpOperator: CmpOperator? {
+            get throws(BigipErrors.BigipError) { try _word("cmp-operator") }
+        }
+
+        /// field-name.
+        public var fieldName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("field-name") }
+        }
+
+        /// field-value.
+        public var fieldValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("field-value") }
+        }
+
+        /// The words of `cmp-operator`.
+        public enum CmpOperator: BigipModel.Word {
+            /// `contains`
+            case contains
+            /// `ends-with`
+            case endsWith
+            /// `equal`
+            case equal
+            /// `none`
+            case none_
+            /// `not-equal`
+            case notEqual
+            /// `starts-with`
+            case startsWith
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "contains": self = .contains
+                case "ends-with": self = .endsWith
+                case "equal": self = .equal
+                case "none": self = .none_
+                case "not-equal": self = .notEqual
+                case "starts-with": self = .startsWith
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .contains: "contains"
+                case .endsWith: "ends-with"
+                case .equal: "equal"
+                case .none_: "none"
+                case .notEqual: "not-equal"
+                case .startsWith: "starts-with"
                 case .unrecognised(let text): text
                 }
             }
@@ -34807,6 +41600,16 @@ extension Ltm {
         public var publicCert: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("public-cert") }
         }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Ltm.RuleMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Ltm.RuleApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
     }
 
     /// The changes to one `ltm/rule`. A property sets a field, and nil gives it its default.
@@ -34948,6 +41751,63 @@ extension Ltm {
         }
     }
 
+    /// ltm/rule/api-raw-values.
+    ///
+    /// Kind `ltm/rule/api-raw-values`. Access: read.
+    public struct RuleApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/rule/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// verification-status.
+        public var verificationStatus: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("verification-status") }
+        }
+    }
+
+    /// ltm/rule/metadata.
+    ///
+    /// Kind `ltm/rule/metadata`. Access: read.
+    public struct RuleMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/rule/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// ltm/snat.
     ///
     /// Kind `ltm/snat`. Access: read.
@@ -35041,6 +41901,16 @@ extension Ltm {
         /// vlans.
         public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
             get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Ltm.SnatMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
+        /// origins.
+        public var origins: BigipModel.Parts<BigipModel.Ltm.SnatOrigin> {
+            get throws(BigipErrors.BigipError) { try _parts("origins") }
         }
 
         /// The words of `auto-lasthop`.
@@ -35240,6 +42110,73 @@ extension Ltm {
         /// unit. Default: `1`.
         public var unit: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("unit") }
+        }
+    }
+
+    /// ltm/snat/metadata.
+    ///
+    /// Kind `ltm/snat/metadata`. Access: read.
+    public struct SnatMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/snat/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
+    /// ltm/snat/origins.
+    ///
+    /// Kind `ltm/snat/origins`. Access: read.
+    public struct SnatOrigin: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/snat/origins"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// listener-syncookie.
+        public var listenerSyncookie: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("listener-syncookie") }
         }
     }
 
@@ -36369,6 +43306,36 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _time("last-modified-time") }
         }
 
+        /// security-nat-policy.
+        public var securityNatPolicy: BigipModel.Ltm.VirtualSecurityNatPolicy? {
+            get throws(BigipErrors.BigipError) { try _blocks("security-nat-policy").first }
+        }
+
+        /// source-address-translation.
+        public var sourceAddressTranslation: BigipModel.Ltm.VirtualSourceAddressTranslation? {
+            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+        }
+
+        /// clone-pools.
+        public var clonePools: BigipModel.Parts<BigipModel.Ltm.VirtualClonePool> {
+            get throws(BigipErrors.BigipError) { try _parts("clone-pools") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Ltm.VirtualMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
+        /// persist.
+        public var persist: BigipModel.Parts<BigipModel.Ltm.VirtualPersist> {
+            get throws(BigipErrors.BigipError) { try _parts("persist") }
+        }
+
+        /// virtual-persist.
+        public var virtualPersist: BigipModel.Parts<BigipModel.Ltm.VirtualVirtualPersist> {
+            get throws(BigipErrors.BigipError) { try _parts("virtual-persist") }
+        }
+
         /// The words of `auto-lasthop`.
         public enum AutoLasthop: BigipModel.Word {
             /// `default`
@@ -37145,6 +44112,11 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _integer("unit") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Ltm.VirtualAddressMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
         /// The words of `icmp-echo`.
         public enum IcmpEcho: BigipModel.Word {
             /// `enabled`
@@ -37272,6 +44244,93 @@ extension Ltm {
         }
     }
 
+    /// ltm/virtual-address/metadata.
+    ///
+    /// Kind `ltm/virtual-address/metadata`. Access: read.
+    public struct VirtualAddressMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual-address/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
+    /// ltm/virtual/clone-pools.
+    ///
+    /// Kind `ltm/virtual/clone-pools`. Access: read.
+    public struct VirtualClonePool: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/clone-pools"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// context.
+        public var context: Context? {
+            get throws(BigipErrors.BigipError) { try _word("context") }
+        }
+
+        /// The words of `context`.
+        public enum Context: BigipModel.Word {
+            /// `clientside`
+            case clientside
+            /// `serverside`
+            case serverside
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "clientside": self = .clientside
+                case "serverside": self = .serverside
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .clientside: "clientside"
+                case .serverside: "serverside"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
     /// ltm/virtual/fw-active.
     ///
     /// Kind `ltm/virtual/fw-active`. Access: read.
@@ -37385,6 +44444,522 @@ extension Ltm {
         /// The link of `virtualServer`, with the name of its target. It does not follow the link.
         public var virtualServerLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
             get throws(BigipErrors.BigipError) { try _link("virtual-server") }
+        }
+
+        /// destination.
+        public var destination: BigipModel.Ltm.VirtualFwActiveDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Ltm.VirtualFwActiveSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// icmp.
+        public var icmp: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveIcmp> {
+            get throws(BigipErrors.BigipError) { try _parts("icmp") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/destination.
+    ///
+    /// Kind `ltm/virtual/fw-active/destination`. Access: read.
+    public struct VirtualFwActiveDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveDestinationFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveDestinationGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/destination/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-active/destination/addresses`. Access: read.
+    public struct VirtualFwActiveDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/destination/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-active/destination/fqdns`. Access: read.
+    public struct VirtualFwActiveDestinationFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/destination/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/destination/geo.
+    ///
+    /// Kind `ltm/virtual/fw-active/destination/geo`. Access: read.
+    public struct VirtualFwActiveDestinationGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/destination/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/destination/ports.
+    ///
+    /// Kind `ltm/virtual/fw-active/destination/ports`. Access: read.
+    public struct VirtualFwActiveDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/icmp.
+    ///
+    /// Kind `ltm/virtual/fw-active/icmp`. Access: read.
+    public struct VirtualFwActiveIcmp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/icmp"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/source.
+    ///
+    /// Kind `ltm/virtual/fw-active/source`. Access: read.
+    public struct VirtualFwActiveSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveSourceFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveSourceGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+
+        /// identity.
+        public var identity: BigipModel.Ltm.VirtualFwActiveSourceIdentity? {
+            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+        }
+    }
+
+    /// ltm/virtual/fw-active/source/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/addresses`. Access: read.
+    public struct VirtualFwActiveSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/source/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/fqdns`. Access: read.
+    public struct VirtualFwActiveSourceFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/source/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/source/geo.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/geo`. Access: read.
+    public struct VirtualFwActiveSourceGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/source/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/source/identity.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/identity`. Access: read.
+    public struct VirtualFwActiveSourceIdentity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/source/identity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// subscriber-groups.
+        public var subscriberGroups: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveSourceIdentitySubscriberGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-groups") }
+        }
+
+        /// subscribers.
+        public var subscribers: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveSourceIdentitySubscriber> {
+            get throws(BigipErrors.BigipError) { try _parts("subscribers") }
+        }
+
+        /// user-groups.
+        public var userGroups: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveSourceIdentityUserGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("user-groups") }
+        }
+
+        /// users.
+        public var users: BigipModel.Parts<BigipModel.Ltm.VirtualFwActiveSourceIdentityUser> {
+            get throws(BigipErrors.BigipError) { try _parts("users") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/source/identity/subscriber-groups.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/identity/subscriber-groups`. Access: read.
+    public struct VirtualFwActiveSourceIdentitySubscriberGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/source/identity/subscriber-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/source/identity/subscribers.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/identity/subscribers`. Access: read.
+    public struct VirtualFwActiveSourceIdentitySubscriber: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/source/identity/subscribers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/source/identity/user-groups.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/identity/user-groups`. Access: read.
+    public struct VirtualFwActiveSourceIdentityUserGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/source/identity/user-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/source/identity/users.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/identity/users`. Access: read.
+    public struct VirtualFwActiveSourceIdentityUser: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/source/identity/users"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-active/source/ports.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/ports`. Access: read.
+    public struct VirtualFwActiveSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-active/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
     }
 
@@ -37502,6 +45077,524 @@ extension Ltm {
         public var virtualServerLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
             get throws(BigipErrors.BigipError) { try _link("virtual-server") }
         }
+
+        /// destination.
+        public var destination: BigipModel.Ltm.VirtualFwEnforcedPolicyRuleDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// icmp.
+        public var icmp: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleIcmp> {
+            get throws(BigipErrors.BigipError) { try _parts("icmp") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/destination.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/destination`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleDestinationFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleDestinationGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/destination/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/destination/addresses`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/destination/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleDestinationFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/destination/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/destination/geo.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/destination/geo`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleDestinationGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/destination/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/destination/ports.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/destination/ports`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/icmp.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/icmp`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleIcmp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/icmp"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/source.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSourceFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSourceGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+
+        /// identity.
+        public var identity: BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSourceIdentity? {
+            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/source/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/addresses`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/source/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/fqdns`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleSourceFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/source/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/source/geo.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/geo`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleSourceGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/source/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/source/identity.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/identity`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleSourceIdentity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/source/identity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// subscriber-groups.
+        public var subscriberGroups:
+            BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-groups") }
+        }
+
+        /// subscribers.
+        public var subscribers: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber> {
+            get throws(BigipErrors.BigipError) { try _parts("subscribers") }
+        }
+
+        /// user-groups.
+        public var userGroups: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("user-groups") }
+        }
+
+        /// users.
+        public var users: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSourceIdentityUser> {
+            get throws(BigipErrors.BigipError) { try _parts("users") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/source/identity/users.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/users`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleSourceIdentityUser: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/source/identity/users"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-enforced-policy-rules/source/ports.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/ports`. Access: read.
+    public struct VirtualFwEnforcedPolicyRuleSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-enforced-policy-rules/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
     }
 
     /// ltm/virtual/fw-staged-policy-rules.
@@ -37617,6 +45710,581 @@ extension Ltm {
         /// The link of `virtualServer`, with the name of its target. It does not follow the link.
         public var virtualServerLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
             get throws(BigipErrors.BigipError) { try _link("virtual-server") }
+        }
+
+        /// destination.
+        public var destination: BigipModel.Ltm.VirtualFwStagedPolicyRuleDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Ltm.VirtualFwStagedPolicyRuleSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// icmp.
+        public var icmp: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleIcmp> {
+            get throws(BigipErrors.BigipError) { try _parts("icmp") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/destination.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/destination`. Access: read.
+    public struct VirtualFwStagedPolicyRuleDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleDestinationFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleDestinationGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/destination/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/destination/addresses`. Access: read.
+    public struct VirtualFwStagedPolicyRuleDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/destination/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/destination/fqdns`. Access: read.
+    public struct VirtualFwStagedPolicyRuleDestinationFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/destination/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/destination/geo.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/destination/geo`. Access: read.
+    public struct VirtualFwStagedPolicyRuleDestinationGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/destination/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/destination/ports.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/destination/ports`. Access: read.
+    public struct VirtualFwStagedPolicyRuleDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/icmp.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/icmp`. Access: read.
+    public struct VirtualFwStagedPolicyRuleIcmp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/icmp"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/source.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source`. Access: read.
+    public struct VirtualFwStagedPolicyRuleSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleSourceFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleSourceGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+
+        /// identity.
+        public var identity: BigipModel.Ltm.VirtualFwStagedPolicyRuleSourceIdentity? {
+            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/source/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/addresses`. Access: read.
+    public struct VirtualFwStagedPolicyRuleSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/source/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/fqdns`. Access: read.
+    public struct VirtualFwStagedPolicyRuleSourceFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/source/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/source/geo.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/geo`. Access: read.
+    public struct VirtualFwStagedPolicyRuleSourceGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/source/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/source/identity.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/identity`. Access: read.
+    public struct VirtualFwStagedPolicyRuleSourceIdentity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/source/identity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// subscriber-groups.
+        public var subscriberGroups:
+            BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-groups") }
+        }
+
+        /// subscribers.
+        public var subscribers: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleSourceIdentitySubscriber> {
+            get throws(BigipErrors.BigipError) { try _parts("subscribers") }
+        }
+
+        /// user-groups.
+        public var userGroups: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleSourceIdentityUserGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("user-groups") }
+        }
+
+        /// users.
+        public var users: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRuleSourceIdentityUser> {
+            get throws(BigipErrors.BigipError) { try _parts("users") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+    public struct VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+    public struct VirtualFwStagedPolicyRuleSourceIdentitySubscriber: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+    public struct VirtualFwStagedPolicyRuleSourceIdentityUserGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/source/identity/users.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/identity/users`. Access: read.
+    public struct VirtualFwStagedPolicyRuleSourceIdentityUser: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/source/identity/users"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/fw-staged-policy-rules/source/ports.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/ports`. Access: read.
+    public struct VirtualFwStagedPolicyRuleSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/fw-staged-policy-rules/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/metadata.
+    ///
+    /// Kind `ltm/virtual/metadata`. Access: read.
+    public struct VirtualMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
+    /// ltm/virtual/persist.
+    ///
+    /// Kind `ltm/virtual/persist`. Access: read.
+    public struct VirtualPersist: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/persist"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// default. Default: `no`.
+        public var default_: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("default") }
         }
     }
 
@@ -37764,6 +46432,42 @@ extension Ltm {
         }
     }
 
+    /// ltm/virtual/security-nat-policy.
+    ///
+    /// Kind `ltm/virtual/security-nat-policy`. Access: read.
+    public struct VirtualSecurityNatPolicy: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/security-nat-policy"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// policy.
+        public var policy: BigipModel.Security.NatPolicy? {
+            get throws(BigipErrors.BigipError) { try policyLink?.target }
+        }
+
+        /// The link of `policy`, with the name of its target. It does not follow the link.
+        public var policyLink: BigipModel.Link<BigipModel.Security.NatPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("policy") }
+        }
+
+        /// use-device-policy. Default: `no`.
+        public var useDevicePolicy: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-device-policy") }
+        }
+
+        /// use-route-domain-policy. Default: `no`.
+        public var useRouteDomainPolicy: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-route-domain-policy") }
+        }
+    }
+
     /// ltm/virtual/security-nat-rules.
     ///
     /// Kind `ltm/virtual/security-nat-rules`. Access: read.
@@ -37817,6 +46521,353 @@ extension Ltm {
         /// status. Default: `enabled`.
         public var status: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("status") }
+        }
+
+        /// destination.
+        public var destination: BigipModel.Ltm.VirtualSecurityNatRuleDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Ltm.VirtualSecurityNatRuleSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// translation.
+        public var translation: BigipModel.Ltm.VirtualSecurityNatRuleTranslation? {
+            get throws(BigipErrors.BigipError) { try _blocks("translation").first }
+        }
+    }
+
+    /// ltm/virtual/security-nat-rules/destination.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/destination`. Access: read.
+    public struct VirtualSecurityNatRuleDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/security-nat-rules/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Ltm.VirtualSecurityNatRuleDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Ltm.VirtualSecurityNatRuleDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// ltm/virtual/security-nat-rules/destination/addresses.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/destination/addresses`. Access: read.
+    public struct VirtualSecurityNatRuleDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/security-nat-rules/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/security-nat-rules/destination/ports.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/destination/ports`. Access: read.
+    public struct VirtualSecurityNatRuleDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/security-nat-rules/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/security-nat-rules/source.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/source`. Access: read.
+    public struct VirtualSecurityNatRuleSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/security-nat-rules/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Ltm.VirtualSecurityNatRuleSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Ltm.VirtualSecurityNatRuleSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// ltm/virtual/security-nat-rules/source/addresses.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/source/addresses`. Access: read.
+    public struct VirtualSecurityNatRuleSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/security-nat-rules/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/security-nat-rules/source/ports.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/source/ports`. Access: read.
+    public struct VirtualSecurityNatRuleSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/security-nat-rules/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// ltm/virtual/security-nat-rules/translation.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/translation`. Access: read.
+    public struct VirtualSecurityNatRuleTranslation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/security-nat-rules/translation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// destination.
+        public var destination: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("destination") }
+        }
+
+        /// source.
+        public var source: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("source") }
+        }
+    }
+
+    /// ltm/virtual/source-address-translation.
+    ///
+    /// Kind `ltm/virtual/source-address-translation`. Access: read.
+    public struct VirtualSourceAddressTranslation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/source-address-translation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// pool.
+        public var pool: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// type. Default: `none`.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `automap`
+            case automap
+            /// `lsn`
+            case lsn
+            /// `snat`
+            case snat
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "automap": self = .automap
+                case "lsn": self = .lsn
+                case "snat": self = .snat
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .automap: "automap"
+                case .lsn: "lsn"
+                case .snat: "snat"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// ltm/virtual/virtual-persist.
+    ///
+    /// Kind `ltm/virtual/virtual-persist`. Access: read.
+    public struct VirtualVirtualPersist: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/virtual/virtual-persist"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// mode.
+        public var mode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mode") }
+        }
+
+        /// partition. Default: `Common`.
+        public var partition: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("partition") }
         }
     }
 }

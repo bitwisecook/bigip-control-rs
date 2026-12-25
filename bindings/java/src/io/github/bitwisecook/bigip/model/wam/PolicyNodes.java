@@ -1135,6 +1135,17 @@ public final class PolicyNodes extends TypedObject implements Named<PolicyNodes>
         return readInteger("webp-quality");
     }
 
+    /**
+     * values.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyNodesValue> values() {
+        return readParts("values", PolicyNodesValue.class);
+    }
+
     /** The words of <code>arg-direction</code>. */
     public enum ArgDirection implements Word {
         /** <code>left-to-right</code>. */

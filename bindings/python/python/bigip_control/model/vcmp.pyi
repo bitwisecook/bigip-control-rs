@@ -140,6 +140,19 @@ class Guest(Object):
     @property
     def vlans(self) -> Links[_net.Vlan]:
         """vlans."""
+    @property
+    def capabilities(self) -> Mapping[str, GuestCapability]:
+        """capabilities."""
+
+class GuestCapability(Object):
+    """vcmp/guest/capabilities.
+
+    Kind ``vcmp/guest/capabilities``. Access: read.
+    """
+
+    @property
+    def value(self) -> int | None:
+        """value."""
 
 class HealthHaStatus(Object):
     """vcmp/health/ha-status.
@@ -214,6 +227,7 @@ class VirtualDiskTemplate(Object):
 __all__ = [
     "Global",
     "Guest",
+    "GuestCapability",
     "GuestLinks",
     "GuestManagementIp",
     "GuestManagementNetwork",

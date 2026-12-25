@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -105,6 +106,28 @@ public final class NatDestinationTranslation extends TypedObject
      */
     public Optional<Type> type() {
         return readWord("type", Type.values());
+    }
+
+    /**
+     * addresses.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, NatDestinationTranslationAddress> addresses() {
+        return readParts("addresses", NatDestinationTranslationAddress.class);
+    }
+
+    /**
+     * ports.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, NatDestinationTranslationPort> ports() {
+        return readParts("ports", NatDestinationTranslationPort.class);
     }
 
     /** The words of <code>type</code>. */

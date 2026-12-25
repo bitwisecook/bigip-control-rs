@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -338,6 +339,17 @@ public final class SsoOauthBearer extends TypedObject implements Named<SsoOauthB
      */
     public Optional<ValueOrText<TokenValidationMode>> tokenValidationMode() {
         return readOpenWord("token-validation-mode", TokenValidationMode.values());
+    }
+
+    /**
+     * headers.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SsoOauthBearerHeader> headers() {
+        return readParts("headers", SsoOauthBearerHeader.class);
     }
 
     /** The words of <code>jwt-type</code>. */

@@ -375,6 +375,28 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
         return readFlag("use-local-connection");
     }
 
+    /**
+     * media-proxy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MessageRoutingSipProfileRouterMediaProxy> mediaProxy() {
+        return readBlock("media-proxy", MessageRoutingSipProfileRouterMediaProxy.class);
+    }
+
+    /**
+     * session.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MessageRoutingSipProfileRouterSession> session() {
+        return readBlock("session", MessageRoutingSipProfileRouterSession.class);
+    }
+
     /** The words of <code>operation-mode</code>. */
     public enum OperationMode implements Word {
         /** <code>load-balancing</code>. */

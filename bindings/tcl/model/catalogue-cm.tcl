@@ -155,6 +155,10 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         unit_id {unit-id integer 1 {} {} 0 {}}
         ha_order {ha-order links 1 cm/device {} 0 {}}
+        monitor {monitor block 0 cm/traffic-group/monitor {} 0 {}}
+    }}
+    TrafficGroupMonitor {read {
+        ha_group {ha-group link 1 sys/ha-group {} 0 {}}
     }}
     TrustDomain {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -177,6 +181,16 @@
         trust_group {trust-group link 1 cm/device-group {} 0 {}}
         username {username text 1 {} {} 0 {}}
         delete {delete texts 1 {} {} 0 {}}
+        add_device {add-device block 0 cm/trust-domain/add-device {} 0 {}}
+    }}
+    TrustDomainAddDevice {read {
+        ca_device {ca-device text 1 {} {} 0 {}}
+        device_ip {device-ip text 1 {} {} 0 {}}
+        device_name {device-name text 1 {} {} 0 {}}
+        device_port {device-port text 1 {} {} 0 {}}
+        password {password secret 1 {} {} 0 {}}
+        sha1_fingerprint {sha1-fingerprint text 1 {} {} 0 {}}
+        username {username text 1 {} {} 0 {}}
     }}
     WatchDevicegroupDevice {refer {
     }}

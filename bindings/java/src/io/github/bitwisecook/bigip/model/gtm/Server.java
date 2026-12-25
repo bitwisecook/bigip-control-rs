@@ -452,6 +452,28 @@ public final class Server extends TypedObject implements Named<Server> {
         return readInteger("require");
     }
 
+    /**
+     * addresses.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ServerAddresses> addresses() {
+        return readBlock("addresses", ServerAddresses.class);
+    }
+
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ServerMetadata> metadata() {
+        return readParts("metadata", ServerMetadata.class);
+    }
+
     /** The words of <code>link-discovery</code>. */
     public enum LinkDiscovery implements Word {
         /** <code>disabled</code>. */

@@ -632,6 +632,29 @@ class TrafficGroup(Object):
     @property
     def ha_order(self) -> Links[DeviceObject]:
         """ha-order."""
+    @property
+    def monitor(self) -> TrafficGroupMonitor | None:
+        """monitor."""
+
+class TrafficGroupMonitorLinks(ObjectLinks):
+    """The state of each link of a ``cm/traffic-group/monitor``."""
+
+    @property
+    def ha_group(self) -> Link[_sys.HaGroup]:
+        """ha-group."""
+
+class TrafficGroupMonitor(Object):
+    """cm/traffic-group/monitor.
+
+    Kind ``cm/traffic-group/monitor``. Access: read.
+    """
+
+    @property
+    def links(self) -> TrafficGroupMonitorLinks:
+        """Each link of the object with its state."""
+    @property
+    def ha_group(self) -> _sys.HaGroup | None:
+        """ha-group."""
 
 class TrustDomainStatus(Word):
     """The words of ``TrustDomain.status``."""
@@ -736,6 +759,37 @@ class TrustDomain(Object):
     @property
     def delete(self) -> tuple[str, ...] | None:
         """delete."""
+    @property
+    def add_device(self) -> TrustDomainAddDevice | None:
+        """add-device."""
+
+class TrustDomainAddDevice(Object):
+    """cm/trust-domain/add-device.
+
+    Kind ``cm/trust-domain/add-device``. Access: read.
+    """
+
+    @property
+    def ca_device(self) -> str | None:
+        """ca-device."""
+    @property
+    def device_ip(self) -> str | None:
+        """device-ip."""
+    @property
+    def device_name(self) -> str | None:
+        """device-name."""
+    @property
+    def device_port(self) -> str | None:
+        """device-port."""
+    @property
+    def password(self) -> str | None:
+        """password."""
+    @property
+    def sha1_fingerprint(self) -> str | None:
+        """sha1-fingerprint."""
+    @property
+    def username(self) -> str | None:
+        """username."""
 
 class WatchDevicegroupDevice(Object):
     """cm/watch-devicegroup-device.
@@ -785,7 +839,10 @@ __all__ = [
     "TrafficGroupFailoverMethod",
     "TrafficGroupIsFloating",
     "TrafficGroupLinks",
+    "TrafficGroupMonitor",
+    "TrafficGroupMonitorLinks",
     "TrustDomain",
+    "TrustDomainAddDevice",
     "TrustDomainLinks",
     "TrustDomainStatus",
     "WatchDevicegroupDevice",

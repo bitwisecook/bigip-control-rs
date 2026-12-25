@@ -15,6 +15,7 @@
  */
 
 namespace bigip::model::api_protection {
+class RateLimitingConfig;
 class Response;
 class Server;
 } // namespace bigip::model::api_protection
@@ -46,6 +47,7 @@ namespace bigip::model::sys {
 class ApplicationService;
 class FileSslCert;
 class FileSslKey;
+class LogConfigPublisher;
 class SmtpServer;
 } // namespace bigip::model::sys
 
@@ -55,21 +57,27 @@ namespace bigip::model::apm {
 class Apm;
 class AaaActiveDirectory;
 class AaaActiveDirectoryTrustedDomains;
+class AaaActiveDirectoryDomainController;
 class AaaCrldp;
 class AaaEndpointManagementSystem;
+class AaaEndpointManagementSystemSyncState;
 class AaaF5MfaConfiguration;
 class AaaF5ServiceConnector;
 class AaaHttp;
 class AaaHttpConnectorRequest;
 class AaaHttpConnectorTransport;
+class AaaHttpHeader;
 class AaaKerberos;
 class AaaKerberosKeytabFile;
 class AaaLdap;
+class AaaLdapSchemaAttr;
 class AaaLocaldb;
 class AaaOam;
 class AaaOamAccessgate;
 class AaaOauthProvider;
 class AaaOauthRequest;
+class AaaOauthRequestHeader;
+class AaaOauthRequestParameter;
 class AaaOauthServer;
 class AaaOcsp;
 class AaaOktaConnector;
@@ -78,7 +86,10 @@ class AaaRadius;
 class AaaRsaAa;
 class AaaSaml;
 class AaaSamlIdpAutomation;
+class AaaSamlIdpAutomationConnectionProperty;
 class AaaSamlIdpConnector;
+class AaaSamlAttributeConsumingService;
+class AaaSamlIdpConnectorEntry;
 class AaaSecurid;
 class AaaSecuridConfigFile;
 class AaaTacacsplus;
@@ -89,6 +100,11 @@ class Application;
 class ApplicationFamily;
 class ApplicationFilter;
 class ClientPackaging;
+class ClientPackagingMacEc;
+class ClientPackagingWinDialup;
+class ClientPackagingWinEc;
+class ClientPackagingWinFeature;
+class ClientPackagingWmEc;
 class ClientImage;
 class ConfigurationCaptcha;
 class EphemeralAuthAccessConfig;
@@ -99,17 +115,27 @@ class EphemeralAuthRadiusAuthClientHostGroup;
 class EphemeralAuthRadiusAuthProfile;
 class EphemeralAuthRadiusAuthProfileClient;
 class EphemeralAuthSshSecurityConfig;
+class EphemeralAuthSshSecurityConfigCipher;
+class EphemeralAuthSshSecurityConfigCompression;
+class EphemeralAuthSshSecurityConfigHmac;
+class EphemeralAuthSshSecurityConfigKexMethod;
 class EpsecEpsecPackage;
 class EpsecSoftwareStatus;
 class KerberosKerberosAuth;
 class License;
 class LogSetting;
+class LogSettingAccess;
+class LogSettingAccessLogLevel;
+class LogSettingUrlFilter;
+class LogSettingUrlFilterFilter;
 class NtlmMachineAccount;
 class NtlmNtlmAuth;
 class OauthDbInstance;
 class OauthJwkConfig;
 class OauthJwtConfig;
 class OauthJwtConfigAllowedKey;
+class OauthJwtConfigBlacklistAccessToken;
+class OauthJwtConfigBlacklistAccessTokenValueList;
 class OauthJwtConfigBlockedKey;
 class OauthJwtProviderList;
 class OauthJwtProviderListProvider;
@@ -125,6 +151,8 @@ class OauthPurgedEntries;
 class OauthTokenDetails;
 class PolicyAccessPolicy;
 class PolicyAccessPolicyEdit;
+class PolicyAccessPolicyPerReqPolicyProperty;
+class PolicyAccessPolicySubroutineProperty;
 class PolicyAgentAaaActiveDirectory;
 class PolicyAgentAaaClientCert;
 class PolicyAgentAaaCrldp;
@@ -133,12 +161,14 @@ class PolicyAgentAaaF5MfaUserVerification;
 class PolicyAgentAaaHttp;
 class PolicyAgentAaaIdentity;
 class PolicyAgentAaaLdap;
+class PolicyAgentAaaLdapLdapmodAttribute;
 class PolicyAgentAaaLocaldb;
 class PolicyAgentAaaMadm;
 class PolicyAgentAaaManagedEndpointNotification;
 class PolicyAgentAaaManagedEndpointQuery;
 class PolicyAgentAaaManagedEndpointStatus;
 class PolicyAgentAaaOauth;
+class PolicyAgentAaaOauthScopeDataRequest;
 class PolicyAgentAaaOcsp;
 class PolicyAgentAaaRadius;
 class PolicyAgentAaaRsaAa;
@@ -148,6 +178,7 @@ class PolicyAgentAcctRadius;
 class PolicyAgentAcctTacacsplus;
 class PolicyAgentApiAuthentication;
 class PolicyAgentApiRateLimiting;
+class PolicyAgentApiRateLimitingRateLimitingConfig;
 class PolicyAgentApiServerSelection;
 class PolicyAgentApplicationFilterLookup;
 class PolicyAgentApplicationLookup;
@@ -155,6 +186,7 @@ class PolicyAgentCategoryLookup;
 class PolicyAgentClientInformation;
 class PolicyAgentDecisionBox;
 class PolicyAgentDynamicAcl;
+class PolicyAgentDynamicAclEntry;
 class PolicyAgentEmail;
 class PolicyAgentEndingAbort;
 class PolicyAgentEndingAllow;
@@ -180,17 +212,25 @@ class PolicyAgentEventWait;
 class PolicyAgentExternalLogonPage;
 class PolicyAgentHttpConnector;
 class PolicyAgentHttpHeaderModify;
+class PolicyAgentHttpHeaderModifyCookieEntry;
+class PolicyAgentHttpHeaderModifyHeaderEntry;
 class PolicyAgentIpGeolocationLookup;
 class PolicyAgentIpReputationLookup;
 class PolicyAgentIruleEvent;
 class PolicyAgentKerberos;
 class PolicyAgentL7ProtocolLookup;
 class PolicyAgentLocaldb;
+class PolicyAgentLocaldbEntry;
 class PolicyAgentLogging;
 class PolicyAgentLogonPage;
 class PolicyAgentMessageBox;
 class PolicyAgentOam;
 class PolicyAgentOauthAuthz;
+class PolicyAgentOauthAuthzEntry;
+class PolicyAgentOauthAuthzEntryIdTokenClaimEntry;
+class PolicyAgentOauthAuthzEntryJwtAccessTokenClaimEntry;
+class PolicyAgentOauthAuthzEntryScopeEntry;
+class PolicyAgentOauthAuthzEntryUserinfoClaimEntry;
 class PolicyAgentOktaMfa;
 class PolicyAgentOtpGenerate;
 class PolicyAgentOtpVerify;
@@ -214,12 +254,14 @@ class PolicyAgentUrlFilterLookup;
 class PolicyAgentVariableAssign;
 class PolicyCustomizationGroup;
 class PolicyCustomizationGroupSet;
+class PolicyCustomizationGroupImage;
 class PolicyCustomizationGroupTemplate;
 class PolicyCustomizationLanguages;
 class PolicyCustomizationSource;
 class PolicyImageFile;
 class PolicyPolicyItem;
 class PolicyPolicyItemEdit;
+class PolicyPolicyItemRule;
 class PolicyPsyncData;
 class PolicyPsyncDataFile;
 class PolicyPsyncDynamicResource;
@@ -229,8 +271,18 @@ class PolicyWindowsGroupPolicyFile;
 class ProfileAccess;
 class ProfileAccessEdit;
 class ProfileAccessDomainGroup;
+class ProfileAccessSandbox;
 class ProfileConnectivity;
 class ProfileConnectivityClientPolicy;
+class ProfileConnectivityClientPolicyAndroidEc;
+class ProfileConnectivityClientPolicyAndroidEp;
+class ProfileConnectivityClientPolicyChromeosEc;
+class ProfileConnectivityClientPolicyEc;
+class ProfileConnectivityClientPolicyIosEc;
+class ProfileConnectivityClientPolicyIosEp;
+class ProfileConnectivityClientPolicyMacosEc;
+class ProfileConnectivityClientPolicyOauth;
+class ProfileConnectivityClientPolicyServers;
 class ProfileEca;
 class ProfileExchange;
 class ProfileOauth;
@@ -259,7 +311,9 @@ class ResourceClientRateClass;
 class ResourceClientTrafficClassifier;
 class ResourceClientTrafficClassifierEntry;
 class ResourceIpv6Leasepool;
+class ResourceIpv6LeasepoolMember;
 class ResourceLeasepool;
+class ResourceLeasepoolMember;
 class ResourceNetworkAccess;
 class ResourceNetworkAccessAddressSpaceExclude;
 class ResourceNetworkAccessAddressSpaceInclude;
@@ -270,6 +324,7 @@ class ResourceRemoteDesktopCitrix;
 class ResourceRemoteDesktopCitrixClientBundle;
 class ResourceRemoteDesktopCitrixClientPackageFile;
 class ResourceRemoteDesktopQuest;
+class ResourceRemoteDesktopQuestCustomizationGroup;
 class ResourceRemoteDesktopRdp;
 class ResourceRemoteDesktopVmwareView;
 class ResourceSandbox;
@@ -278,20 +333,30 @@ class ResourceWebsshResource;
 class ResourceWebtop;
 class ResourceWebtopLink;
 class ResourceWebtopSection;
+class ResourceWebtopSectionResource;
 class RiskClass;
 class SamlArtifactResolutionService;
 class SamlAttributeConsumingService;
 class SamlAttributeConsumingServiceAttribute;
 class SamlAuthContextClassList;
+class SamlAuthContextClassListClass;
 class Session;
 class SsoBasic;
+class SsoBasicHeader;
 class SsoFormBased;
+class SsoFormBasedHeader;
 class SsoFormBasedv2;
 class SsoFormBasedv2Form;
+class SsoFormBasedv2FormControl;
+class SsoFormBasedv2Header;
 class SsoKerberos;
+class SsoKerberosHeader;
 class SsoNtlmv1;
+class SsoNtlmv1Header;
 class SsoNtlmv2;
+class SsoNtlmv2Header;
 class SsoOauthBearer;
+class SsoOauthBearerHeader;
 class SsoOauthBearerJwtAccessTokenClaim;
 class SsoSaml;
 class SsoSamlResource;
@@ -419,6 +484,11 @@ class AaaActiveDirectory : public ::bigip::model::Typed<AaaActiveDirectory> {
     ::std::optional<::std::string> keytab_file_obj() const { return text_("keytab-file-obj"); }
     /** service-name. */
     ::std::optional<::std::string> service_name() const { return text_("service-name"); }
+    /** domain-controllers. */
+    ::bigip::model::Parts<::bigip::model::apm::AaaActiveDirectoryDomainController> domain_controllers() const {
+        return block_map_<::bigip::model::apm::AaaActiveDirectoryDomainController>(
+            "domain-controllers", "apm/aaa/active-directory/domain-controllers");
+    }
 };
 
 /**
@@ -451,6 +521,28 @@ class AaaActiveDirectoryTrustedDomains : public ::bigip::model::Typed<AaaActiveD
     ::bigip::model::Links<::bigip::model::apm::AaaActiveDirectory> trusted_domains() const {
         return links_<::bigip::model::apm::AaaActiveDirectory>("trusted-domains");
     }
+};
+
+/**
+ * apm/aaa/active-directory/domain-controllers.
+ *
+ * Kind `apm/aaa/active-directory/domain-controllers`. Access: read.
+ */
+class AaaActiveDirectoryDomainController : public ::bigip::model::Typed<AaaActiveDirectoryDomainController> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/aaa/active-directory/domain-controllers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaActiveDirectoryDomainController(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaActiveDirectoryDomainController>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** ip. */
+    ::std::optional<::bigip::Address> ip() const { return address_("ip"); }
 };
 
 /**
@@ -594,6 +686,53 @@ class AaaEndpointManagementSystem : public ::bigip::model::Typed<AaaEndpointMana
     ::std::optional<::std::string> graph_url() const { return text_("graph-url"); }
     /** tenant-id. */
     ::std::optional<::std::string> tenant_id() const { return text_("tenant-id"); }
+    /** sync-state. */
+    ::bigip::model::Block<::bigip::model::apm::AaaEndpointManagementSystemSyncState> sync_state() const {
+        return block_<::bigip::model::apm::AaaEndpointManagementSystemSyncState>(
+            "sync-state", "apm/aaa/endpoint-management-system/sync-state");
+    }
+};
+
+/**
+ * apm/aaa/endpoint-management-system/sync-state.
+ *
+ * Kind `apm/aaa/endpoint-management-system/sync-state`. Access: read.
+ */
+class AaaEndpointManagementSystemSyncState : public ::bigip::model::Typed<AaaEndpointManagementSystemSyncState> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/aaa/endpoint-management-system/sync-state";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaEndpointManagementSystemSyncState(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaEndpointManagementSystemSyncState>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** attempt. */
+    ::std::optional<::std::int64_t> attempt() const { return integer_("attempt"); }
+    /** connector-name. */
+    ::std::optional<::std::string> connector_name() const { return text_("connector-name"); }
+    /** current-page. */
+    ::std::optional<::std::int64_t> current_page() const { return integer_("current-page"); }
+    /** devices-hidden. */
+    ::std::optional<::std::int64_t> devices_hidden() const { return integer_("devices-hidden"); }
+    /** devices-total. */
+    ::std::optional<::std::int64_t> devices_total() const { return integer_("devices-total"); }
+    /** devices-updated. */
+    ::std::optional<::std::int64_t> devices_updated() const { return integer_("devices-updated"); }
+    /** last-sync-time. */
+    ::std::optional<::std::string> last_sync_time() const { return text_("last-sync-time"); }
+    /** next-sync-time. */
+    ::std::optional<::std::string> next_sync_time() const { return text_("next-sync-time"); }
+    /** progress. */
+    ::std::optional<::std::string> progress() const { return text_("progress"); }
+    /** start-sync-time. */
+    ::std::optional<::std::string> start_sync_time() const { return text_("start-sync-time"); }
+    /** status. Default: `synchronized`. */
+    ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
 /** The words of `permitted-devices-types` of `apm/aaa/f5-mfa-configuration`. A field gives them as a
@@ -775,6 +914,10 @@ class AaaHttp : public ::bigip::model::Typed<AaaHttp> {
     ::std::optional<::std::string> form_params() const { return text_("form-params"); }
     /** request-timeout. Default: `60`. */
     ::std::optional<::std::int64_t> request_timeout() const { return integer_("request-timeout"); }
+    /** headers. */
+    ::bigip::model::Parts<::bigip::model::apm::AaaHttpHeader> headers() const {
+        return block_map_<::bigip::model::apm::AaaHttpHeader>("headers", "apm/aaa/http/headers");
+    }
 };
 
 /** The words of `auth` of `apm/aaa/http-connector-request`. A field gives them as a bigip::model::Word. */
@@ -884,6 +1027,32 @@ class AaaHttpConnectorTransport : public ::bigip::model::Typed<AaaHttpConnectorT
     }
     /** timeout. Default: `5`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
+};
+
+/**
+ * apm/aaa/http/headers.
+ *
+ * Kind `apm/aaa/http/headers`. Access: read.
+ */
+class AaaHttpHeader : public ::bigip::model::Typed<AaaHttpHeader> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/aaa/http/headers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaHttpHeader(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaHttpHeader>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+    /** hname. */
+    ::std::optional<::std::string> hname() const { return text_("hname"); }
+    /** hvalue. */
+    ::std::optional<::std::string> hvalue() const { return text_("hvalue"); }
 };
 
 /** The words of `spn-format` of `apm/aaa/kerberos`. A field gives them as a bigip::model::Word. */
@@ -1047,6 +1216,38 @@ class AaaLdap : public ::bigip::model::Typed<AaaLdap> {
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** use-pool. Default: `enabled`. */
     ::std::optional<bool> use_pool() const { return flag_("use-pool"); }
+    /** schema-attr. */
+    ::bigip::model::Block<::bigip::model::apm::AaaLdapSchemaAttr> schema_attr() const {
+        return block_<::bigip::model::apm::AaaLdapSchemaAttr>("schema-attr", "apm/aaa/ldap/schema-attr");
+    }
+};
+
+/**
+ * apm/aaa/ldap/schema-attr.
+ *
+ * Kind `apm/aaa/ldap/schema-attr`. Access: read.
+ */
+class AaaLdapSchemaAttr : public ::bigip::model::Typed<AaaLdapSchemaAttr> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/aaa/ldap/schema-attr";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaLdapSchemaAttr(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaLdapSchemaAttr>(::std::move(view), observation) {}
+    /** group-member. Default: `member`. */
+    ::std::optional<::std::string> group_member() const { return text_("group-member"); }
+    /** group-member-value. Default: `dn`. */
+    ::std::optional<::std::string> group_member_value() const { return text_("group-member-value"); }
+    /** group-memberof. Default: `memberOf`. */
+    ::std::optional<::std::string> group_memberof() const { return text_("group-memberof"); }
+    /** group-object-class. Default: `group`. */
+    ::std::optional<::std::string> group_object_class() const { return text_("group-object-class"); }
+    /** user-memberof. Default: `memberOf`. */
+    ::std::optional<::std::string> user_memberof() const { return text_("user-memberof"); }
+    /** user-object-class. Default: `user`. */
+    ::std::optional<::std::string> user_object_class() const { return text_("user-object-class"); }
 };
 
 /**
@@ -1353,6 +1554,78 @@ class AaaOauthRequest : public ::bigip::model::Typed<AaaOauthRequest> {
     }
     /** uri. */
     ::std::optional<::std::string> uri() const { return text_("uri"); }
+    /** headers. */
+    ::bigip::model::Parts<::bigip::model::apm::AaaOauthRequestHeader> headers() const {
+        return block_map_<::bigip::model::apm::AaaOauthRequestHeader>("headers", "apm/aaa/oauth-request/headers");
+    }
+    /** parameters. */
+    ::bigip::model::Parts<::bigip::model::apm::AaaOauthRequestParameter> parameters() const {
+        return block_map_<::bigip::model::apm::AaaOauthRequestParameter>("parameters",
+                                                                         "apm/aaa/oauth-request/parameters");
+    }
+};
+
+/**
+ * apm/aaa/oauth-request/headers.
+ *
+ * Kind `apm/aaa/oauth-request/headers`. Access: read.
+ */
+class AaaOauthRequestHeader : public ::bigip::model::Typed<AaaOauthRequestHeader> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/aaa/oauth-request/headers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaOauthRequestHeader(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaOauthRequestHeader>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
+/** The words of `type` of `apm/aaa/oauth-request/parameters`. A field gives them as a bigip::model::Word. */
+enum class AaaOauthRequestParameterType {
+    custom,                 /**< `custom` */
+    client_secret,          /**< `client-secret` */
+    grant_type,             /**< `grant-type` */
+    nonce,                  /**< `nonce` */
+    resource_server_secret, /**< `resource-server-secret` */
+    vendor_specific,        /**< `vendor-specific` */
+    unrecognised            /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(AaaOauthRequestParameterType) noexcept {
+    return {{"custom", "client-secret", "grant-type", "nonce", "resource-server-secret", "vendor-specific"}};
+}
+
+/**
+ * apm/aaa/oauth-request/parameters.
+ *
+ * Kind `apm/aaa/oauth-request/parameters`. Access: read.
+ */
+class AaaOauthRequestParameter : public ::bigip::model::Typed<AaaOauthRequestParameter> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/aaa/oauth-request/parameters";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaOauthRequestParameter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaOauthRequestParameter>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** type. Default: `custom`. */
+    ::std::optional<::bigip::model::Word<AaaOauthRequestParameterType>> type() const {
+        return word_<AaaOauthRequestParameterType>("type");
+    }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `mode` of `apm/aaa/oauth-server`. A field gives them as a bigip::model::Word. */
@@ -1915,6 +2188,16 @@ class AaaSaml : public ::bigip::model::Typed<AaaSaml> {
     }
     /** provider-name. */
     ::std::optional<::std::string> provider_name() const { return text_("provider-name"); }
+    /** idp-connectors. */
+    ::bigip::model::Parts<::bigip::model::apm::AaaSamlIdpConnectorEntry> idp_connectors() const {
+        return block_map_<::bigip::model::apm::AaaSamlIdpConnectorEntry>("idp-connectors",
+                                                                         "apm/aaa/saml/idp-connectors");
+    }
+    /** attribute-consuming-services. */
+    ::bigip::model::Parts<::bigip::model::apm::AaaSamlAttributeConsumingService> attribute_consuming_services() const {
+        return block_map_<::bigip::model::apm::AaaSamlAttributeConsumingService>(
+            "attribute-consuming-services", "apm/aaa/saml/attribute-consuming-services");
+    }
 };
 
 /**
@@ -1956,6 +2239,39 @@ class AaaSamlIdpAutomation : public ::bigip::model::Typed<AaaSamlIdpAutomation> 
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** connection-properties. */
+    ::bigip::model::Parts<::bigip::model::apm::AaaSamlIdpAutomationConnectionProperty> connection_properties() const {
+        return block_map_<::bigip::model::apm::AaaSamlIdpAutomationConnectionProperty>(
+            "connection-properties", "apm/aaa/saml-idp-automation/connection-properties");
+    }
+};
+
+/**
+ * apm/aaa/saml-idp-automation/connection-properties.
+ *
+ * Kind `apm/aaa/saml-idp-automation/connection-properties`. Access: read.
+ */
+class AaaSamlIdpAutomationConnectionProperty : public ::bigip::model::Typed<AaaSamlIdpAutomationConnectionProperty> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/aaa/saml-idp-automation/connection-properties";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaSamlIdpAutomationConnectionProperty(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaSamlIdpAutomationConnectionProperty>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** dns-resolver-name. */
+    ::bigip::model::Link<::bigip::model::net::DnsResolver> dns_resolver_name() const {
+        return link_<::bigip::model::net::DnsResolver>("dns-resolver-name");
+    }
+    /** serverssl-profile-name. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> serverssl_profile_name() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("serverssl-profile-name");
     }
 };
 
@@ -2091,6 +2407,46 @@ class AaaSamlIdpConnector : public ::bigip::model::Typed<AaaSamlIdpConnector> {
     ::std::optional<bool> want_detached_signature() const { return flag_("want-detached-signature"); }
     /** name-qualifier. */
     ::std::optional<::std::string> name_qualifier() const { return text_("name-qualifier"); }
+};
+
+/**
+ * apm/aaa/saml/attribute-consuming-services.
+ *
+ * Kind `apm/aaa/saml/attribute-consuming-services`. Access: read.
+ */
+class AaaSamlAttributeConsumingService : public ::bigip::model::Typed<AaaSamlAttributeConsumingService> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/aaa/saml/attribute-consuming-services";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaSamlAttributeConsumingService(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaSamlAttributeConsumingService>(::std::move(view), observation) {}
+    /** attribute-consuming-service-index. */
+    ::std::optional<::std::int64_t> attribute_consuming_service_index() const {
+        return integer_("attribute-consuming-service-index");
+    }
+};
+
+/**
+ * apm/aaa/saml/idp-connectors.
+ *
+ * Kind `apm/aaa/saml/idp-connectors`. Access: read.
+ */
+class AaaSamlIdpConnectorEntry : public ::bigip::model::Typed<AaaSamlIdpConnectorEntry> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/aaa/saml/idp-connectors";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AaaSamlIdpConnectorEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AaaSamlIdpConnectorEntry>(::std::move(view), observation) {}
+    /** idp-matching-source. */
+    ::std::optional<::std::string> idp_matching_source() const { return text_("idp-matching-source"); }
+    /** idp-matching-value. */
+    ::std::optional<::std::string> idp_matching_value() const { return text_("idp-matching-value"); }
 };
 
 /**
@@ -2523,6 +2879,190 @@ class ClientPackaging : public ::bigip::model::Typed<ClientPackaging> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** mac-ec. */
+    ::bigip::model::Block<::bigip::model::apm::ClientPackagingMacEc> mac_ec() const {
+        return block_<::bigip::model::apm::ClientPackagingMacEc>("mac-ec", "apm/client-packaging/mac-ec");
+    }
+    /** win-dialup. */
+    ::bigip::model::Block<::bigip::model::apm::ClientPackagingWinDialup> win_dialup() const {
+        return block_<::bigip::model::apm::ClientPackagingWinDialup>("win-dialup", "apm/client-packaging/win-dialup");
+    }
+    /** win-ec. */
+    ::bigip::model::Block<::bigip::model::apm::ClientPackagingWinEc> win_ec() const {
+        return block_<::bigip::model::apm::ClientPackagingWinEc>("win-ec", "apm/client-packaging/win-ec");
+    }
+    /** win-feature. */
+    ::bigip::model::Block<::bigip::model::apm::ClientPackagingWinFeature> win_feature() const {
+        return block_<::bigip::model::apm::ClientPackagingWinFeature>("win-feature",
+                                                                      "apm/client-packaging/win-feature");
+    }
+    /** wm-ec. */
+    ::bigip::model::Block<::bigip::model::apm::ClientPackagingWmEc> wm_ec() const {
+        return block_<::bigip::model::apm::ClientPackagingWmEc>("wm-ec", "apm/client-packaging/wm-ec");
+    }
+};
+
+/**
+ * apm/client-packaging/mac-ec.
+ *
+ * Kind `apm/client-packaging/mac-ec`. Access: read.
+ */
+class ClientPackagingMacEc : public ::bigip::model::Typed<ClientPackagingMacEc> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/client-packaging/mac-ec";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ClientPackagingMacEc(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ClientPackagingMacEc>(::std::move(view), observation) {}
+    /** auto-launch. Default: `true`. */
+    ::std::optional<bool> auto_launch() const { return flag_("auto-launch"); }
+};
+
+/**
+ * apm/client-packaging/win-dialup.
+ *
+ * Kind `apm/client-packaging/win-dialup`. Access: read.
+ */
+class ClientPackagingWinDialup : public ::bigip::model::Typed<ClientPackagingWinDialup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/client-packaging/win-dialup";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ClientPackagingWinDialup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ClientPackagingWinDialup>(::std::move(view), observation) {}
+    /** enforce-access-policy. Default: `false`. */
+    ::std::optional<bool> enforce_access_policy() const { return flag_("enforce-access-policy"); }
+    /** include-logon-domain. Default: `false`. */
+    ::std::optional<bool> include_logon_domain() const { return flag_("include-logon-domain"); }
+    /** phonebook-entry. */
+    ::std::optional<::std::string> phonebook_entry() const { return text_("phonebook-entry"); }
+    /** promote-alternate-server. Default: `false`. */
+    ::std::optional<bool> promote_alternate_server() const { return flag_("promote-alternate-server"); }
+    /** prompt-address. Default: `true`. */
+    ::std::optional<bool> prompt_address() const { return flag_("prompt-address"); }
+    /** prompt-user-password. Default: `true`. */
+    ::std::optional<bool> prompt_user_password() const { return flag_("prompt-user-password"); }
+    /** reconnect-attempt. Default: `3`. */
+    ::std::optional<::std::int64_t> reconnect_attempt() const { return integer_("reconnect-attempt"); }
+    /** reconnect-delay. Default: `60`. */
+    ::std::optional<::std::int64_t> reconnect_delay() const { return integer_("reconnect-delay"); }
+    /** show-dialing-progress. Default: `true`. */
+    ::std::optional<bool> show_dialing_progress() const { return flag_("show-dialing-progress"); }
+    /** show-taskbar-monitor. Default: `true`. */
+    ::std::optional<bool> show_taskbar_monitor() const { return flag_("show-taskbar-monitor"); }
+    /** use-alternate-server. Default: `true`. */
+    ::std::optional<bool> use_alternate_server() const { return flag_("use-alternate-server"); }
+};
+
+/** The words of `disconnected-vpn-traffic-option` of `apm/client-packaging/win-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ClientPackagingWinEcDisconnectedVpnTrafficOption {
+    block,                   /**< `block` */
+    allow,                   /**< `allow` */
+    allow_in_enterprise_lan, /**< `allow-in-enterprise-lan` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(ClientPackagingWinEcDisconnectedVpnTrafficOption) noexcept {
+    return {{"block", "allow", "allow-in-enterprise-lan"}};
+}
+
+/**
+ * apm/client-packaging/win-ec.
+ *
+ * Kind `apm/client-packaging/win-ec`. Access: read.
+ */
+class ClientPackagingWinEc : public ::bigip::model::Typed<ClientPackagingWinEc> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/client-packaging/win-ec";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ClientPackagingWinEc(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ClientPackagingWinEc>(::std::move(view), observation) {}
+    /** add-virtuals-to-trusted. Default: `true`. */
+    ::std::optional<bool> add_virtuals_to_trusted() const { return flag_("add-virtuals-to-trusted"); }
+    /** always-connected-mode-exclusions. */
+    ::std::optional<::std::vector<::std::string>> always_connected_mode_exclusions() const {
+        return list_<::std::string>("always-connected-mode-exclusions");
+    }
+    /** auto-launch. Default: `true`. */
+    ::std::optional<bool> auto_launch() const { return flag_("auto-launch"); }
+    /** disconnected-vpn-traffic-option. Default: `block`. */
+    ::std::optional<::bigip::model::Word<ClientPackagingWinEcDisconnectedVpnTrafficOption>>
+    disconnected_vpn_traffic_option() const {
+        return word_<ClientPackagingWinEcDisconnectedVpnTrafficOption>("disconnected-vpn-traffic-option");
+    }
+    /** enable-always-connected-mode. Default: `false`. */
+    ::std::optional<bool> enable_always_connected_mode() const { return flag_("enable-always-connected-mode"); }
+};
+
+/**
+ * apm/client-packaging/win-feature.
+ *
+ * Kind `apm/client-packaging/win-feature`. Access: read.
+ */
+class ClientPackagingWinFeature : public ::bigip::model::Typed<ClientPackagingWinFeature> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/client-packaging/win-feature";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ClientPackagingWinFeature(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ClientPackagingWinFeature>(::std::move(view), observation) {}
+    /** client-api. Default: `true`. */
+    ::std::optional<bool> client_api() const { return flag_("client-api"); }
+    /** dialup-entry. Default: `true`. */
+    ::std::optional<bool> dialup_entry() const { return flag_("dialup-entry"); }
+    /** dns-relay-service. Default: `true`. */
+    ::std::optional<bool> dns_relay_service() const { return flag_("dns-relay-service"); }
+    /** endpoint-security. Default: `true`. */
+    ::std::optional<bool> endpoint_security() const { return flag_("endpoint-security"); }
+    /** installer-service. Default: `true`. */
+    ::std::optional<bool> installer_service() const { return flag_("installer-service"); }
+    /** logon-credentials-service. Default: `false`. */
+    ::std::optional<bool> logon_credentials_service() const { return flag_("logon-credentials-service"); }
+    /** standalone-client. Default: `true`. */
+    ::std::optional<bool> standalone_client() const { return flag_("standalone-client"); }
+    /** traffic-control-service. Default: `true`. */
+    ::std::optional<bool> traffic_control_service() const { return flag_("traffic-control-service"); }
+    /** web-client-controls. Default: `true`. */
+    ::std::optional<bool> web_client_controls() const { return flag_("web-client-controls"); }
+    /** inspection-host-service. */
+    ::std::optional<bool> inspection_host_service() const { return flag_("inspection-host-service"); }
+    /** machine-cert-service. */
+    ::std::optional<bool> machine_cert_service() const { return flag_("machine-cert-service"); }
+    /** machine-tunnel-service. */
+    ::std::optional<bool> machine_tunnel_service() const { return flag_("machine-tunnel-service"); }
+};
+
+/**
+ * apm/client-packaging/wm-ec.
+ *
+ * Kind `apm/client-packaging/wm-ec`. Access: read.
+ */
+class ClientPackagingWmEc : public ::bigip::model::Typed<ClientPackagingWmEc> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/client-packaging/wm-ec";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ClientPackagingWmEc(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ClientPackagingWmEc>(::std::move(view), observation) {}
+    /** server. */
+    ::std::optional<::std::string> server() const { return text_("server"); }
+    /** work-url-exception-list. */
+    ::std::optional<::std::vector<::std::string>> work_url_exception_list() const {
+        return list_<::std::string>("work-url-exception-list");
+    }
 };
 
 /**
@@ -2915,6 +3455,174 @@ class EphemeralAuthSshSecurityConfig : public ::bigip::model::Typed<EphemeralAut
     }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+    /** ciphers. */
+    ::bigip::model::Parts<::bigip::model::apm::EphemeralAuthSshSecurityConfigCipher> ciphers() const {
+        return block_map_<::bigip::model::apm::EphemeralAuthSshSecurityConfigCipher>(
+            "ciphers", "apm/ephemeral-auth/ssh-security-config/ciphers");
+    }
+    /** compressions. */
+    ::bigip::model::Parts<::bigip::model::apm::EphemeralAuthSshSecurityConfigCompression> compressions() const {
+        return block_map_<::bigip::model::apm::EphemeralAuthSshSecurityConfigCompression>(
+            "compressions", "apm/ephemeral-auth/ssh-security-config/compressions");
+    }
+    /** hmacs. */
+    ::bigip::model::Parts<::bigip::model::apm::EphemeralAuthSshSecurityConfigHmac> hmacs() const {
+        return block_map_<::bigip::model::apm::EphemeralAuthSshSecurityConfigHmac>(
+            "hmacs", "apm/ephemeral-auth/ssh-security-config/hmacs");
+    }
+    /** kex-methods. */
+    ::bigip::model::Parts<::bigip::model::apm::EphemeralAuthSshSecurityConfigKexMethod> kex_methods() const {
+        return block_map_<::bigip::model::apm::EphemeralAuthSshSecurityConfigKexMethod>(
+            "kex-methods", "apm/ephemeral-auth/ssh-security-config/kex-methods");
+    }
+};
+
+/** The words of `cipher-name` of `apm/ephemeral-auth/ssh-security-config/ciphers`. A field gives them as a
+ * bigip::model::Word. */
+enum class EphemeralAuthSshSecurityConfigCipherCipherName {
+    n3des_cbc,    /**< `3des-cbc` */
+    aes128_cbc,   /**< `aes128-cbc` */
+    aes192_cbc,   /**< `aes192-cbc` */
+    aes256_cbc,   /**< `aes256-cbc` */
+    arcfour,      /**< `arcfour` */
+    arcfour128,   /**< `arcfour128` */
+    blowfish_cbc, /**< `blowfish-cbc` */
+    cast128_cbc,  /**< `cast128-cbc` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(EphemeralAuthSshSecurityConfigCipherCipherName) noexcept {
+    return {
+        {"3des-cbc", "aes128-cbc", "aes192-cbc", "aes256-cbc", "arcfour", "arcfour128", "blowfish-cbc", "cast128-cbc"}};
+}
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/ciphers.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/ciphers`. Access: read.
+ */
+class EphemeralAuthSshSecurityConfigCipher : public ::bigip::model::Typed<EphemeralAuthSshSecurityConfigCipher> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/ephemeral-auth/ssh-security-config/ciphers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthSshSecurityConfigCipher(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthSshSecurityConfigCipher>(::std::move(view), observation) {}
+    /** cipher-name. */
+    ::std::optional<::bigip::model::Word<EphemeralAuthSshSecurityConfigCipherCipherName>> cipher_name() const {
+        return word_<EphemeralAuthSshSecurityConfigCipherCipherName>("cipher-name");
+    }
+};
+
+/** The words of `compression-name` of `apm/ephemeral-auth/ssh-security-config/compressions`. A field gives them as a
+ * bigip::model::Word. */
+enum class EphemeralAuthSshSecurityConfigCompressionCompressionName {
+    zlib,         /**< `zlib` */
+    zlib_openssh, /**< `zlib-openssh` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(EphemeralAuthSshSecurityConfigCompressionCompressionName) noexcept {
+    return {{"zlib", "zlib-openssh"}};
+}
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/compressions.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/compressions`. Access: read.
+ */
+class EphemeralAuthSshSecurityConfigCompression
+    : public ::bigip::model::Typed<EphemeralAuthSshSecurityConfigCompression> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/ephemeral-auth/ssh-security-config/compressions";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthSshSecurityConfigCompression(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthSshSecurityConfigCompression>(::std::move(view), observation) {}
+    /** compression-name. */
+    ::std::optional<::bigip::model::Word<EphemeralAuthSshSecurityConfigCompressionCompressionName>>
+    compression_name() const {
+        return word_<EphemeralAuthSshSecurityConfigCompressionCompressionName>("compression-name");
+    }
+};
+
+/** The words of `hmac-name` of `apm/ephemeral-auth/ssh-security-config/hmacs`. A field gives them as a
+ * bigip::model::Word. */
+enum class EphemeralAuthSshSecurityConfigHmacHmacName {
+    hmac_md5,       /**< `hmac-md5` */
+    hmac_md5_96,    /**< `hmac-md5-96` */
+    hmac_ripemd160, /**< `hmac-ripemd160` */
+    hmac_sha1,      /**< `hmac-sha1` */
+    hmac_sha1_96,   /**< `hmac-sha1-96` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(EphemeralAuthSshSecurityConfigHmacHmacName) noexcept {
+    return {{"hmac-md5", "hmac-md5-96", "hmac-ripemd160", "hmac-sha1", "hmac-sha1-96"}};
+}
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/hmacs.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/hmacs`. Access: read.
+ */
+class EphemeralAuthSshSecurityConfigHmac : public ::bigip::model::Typed<EphemeralAuthSshSecurityConfigHmac> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/ephemeral-auth/ssh-security-config/hmacs";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthSshSecurityConfigHmac(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthSshSecurityConfigHmac>(::std::move(view), observation) {}
+    /** hmac-name. */
+    ::std::optional<::bigip::model::Word<EphemeralAuthSshSecurityConfigHmacHmacName>> hmac_name() const {
+        return word_<EphemeralAuthSshSecurityConfigHmacHmacName>("hmac-name");
+    }
+};
+
+/** The words of `kex-method-name` of `apm/ephemeral-auth/ssh-security-config/kex-methods`. A field gives them as a
+ * bigip::model::Word. */
+enum class EphemeralAuthSshSecurityConfigKexMethodKexMethodName {
+    diffie_hellman_group_exchange_sha1,   /**< `diffie-hellman-group-exchange-sha1` */
+    diffie_hellman_group_exchange_sha256, /**< `diffie-hellman-group-exchange-sha256` */
+    diffie_hellman_group1_sha1,           /**< `diffie-hellman-group1-sha1` */
+    diffie_hellman_group14_sha1,          /**< `diffie-hellman-group14-sha1` */
+    ecdh_sha2_nistp384,                   /**< `ecdh-sha2-nistp384` */
+    ecdh_sha2_nistp521,                   /**< `ecdh-sha2-nistp521` */
+    unrecognised                          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6>
+catalogue_words(EphemeralAuthSshSecurityConfigKexMethodKexMethodName) noexcept {
+    return {{"diffie-hellman-group-exchange-sha1", "diffie-hellman-group-exchange-sha256", "diffie-hellman-group1-sha1",
+             "diffie-hellman-group14-sha1", "ecdh-sha2-nistp384", "ecdh-sha2-nistp521"}};
+}
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/kex-methods.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/kex-methods`. Access: read.
+ */
+class EphemeralAuthSshSecurityConfigKexMethod : public ::bigip::model::Typed<EphemeralAuthSshSecurityConfigKexMethod> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/ephemeral-auth/ssh-security-config/kex-methods";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EphemeralAuthSshSecurityConfigKexMethod(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EphemeralAuthSshSecurityConfigKexMethod>(::std::move(view), observation) {}
+    /** kex-method-name. */
+    ::std::optional<::bigip::model::Word<EphemeralAuthSshSecurityConfigKexMethodKexMethodName>>
+    kex_method_name() const {
+        return word_<EphemeralAuthSshSecurityConfigKexMethodKexMethodName>("kex-method-name");
+    }
 };
 
 /**
@@ -3067,6 +3775,299 @@ class LogSetting : public ::bigip::model::Typed<LogSetting> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** access. */
+    ::bigip::model::Parts<::bigip::model::apm::LogSettingAccess> access_value() const {
+        return block_map_<::bigip::model::apm::LogSettingAccess>("access", "apm/log-setting/access");
+    }
+    /** url-filters. */
+    ::bigip::model::Parts<::bigip::model::apm::LogSettingUrlFilter> url_filters() const {
+        return block_map_<::bigip::model::apm::LogSettingUrlFilter>("url-filters", "apm/log-setting/url-filters");
+    }
+};
+
+/** The words of `type` of `apm/log-setting/access`. A field gives them as a bigip::model::Word. */
+enum class LogSettingAccessType {
+    access_value,     /**< `access` */
+    ssl_orchestrator, /**< `ssl-orchestrator` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(LogSettingAccessType) noexcept {
+    return {{"access", "ssl-orchestrator"}};
+}
+
+/**
+ * apm/log-setting/access.
+ *
+ * Kind `apm/log-setting/access`. Access: read.
+ */
+class LogSettingAccess : public ::bigip::model::Typed<LogSettingAccess> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/log-setting/access";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LogSettingAccess(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LogSettingAccess>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("publisher");
+    }
+    /** type. */
+    ::std::optional<::bigip::model::Word<LogSettingAccessType>> type() const {
+        return word_<LogSettingAccessType>("type");
+    }
+    /** log-level. */
+    ::bigip::model::Block<::bigip::model::apm::LogSettingAccessLogLevel> log_level() const {
+        return block_<::bigip::model::apm::LogSettingAccessLogLevel>("log-level", "apm/log-setting/access/log-level");
+    }
+};
+
+/** The words of `access-control` of `apm/log-setting/access/log-level`. A field gives them as a bigip::model::Word. */
+enum class LogSettingAccessLogLevelAccessControl {
+    emerg,       /**< `emerg` */
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    err,         /**< `err` */
+    warn,        /**< `warn` */
+    notice,      /**< `notice` */
+    info,        /**< `info` */
+    debug,       /**< `debug` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(LogSettingAccessLogLevelAccessControl) noexcept {
+    return {{"emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"}};
+}
+
+/** The words of `access-per-request` of `apm/log-setting/access/log-level`. A field gives them as a bigip::model::Word.
+ */
+enum class LogSettingAccessLogLevelAccessPerRequest {
+    emerg,       /**< `emerg` */
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    err,         /**< `err` */
+    warn,        /**< `warn` */
+    notice,      /**< `notice` */
+    info,        /**< `info` */
+    debug,       /**< `debug` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(LogSettingAccessLogLevelAccessPerRequest) noexcept {
+    return {{"emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"}};
+}
+
+/** The words of `apm-acl` of `apm/log-setting/access/log-level`. A field gives them as a bigip::model::Word. */
+enum class LogSettingAccessLogLevelApmAcl {
+    emerg,       /**< `emerg` */
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    err,         /**< `err` */
+    warn,        /**< `warn` */
+    notice,      /**< `notice` */
+    info,        /**< `info` */
+    debug,       /**< `debug` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(LogSettingAccessLogLevelApmAcl) noexcept {
+    return {{"emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"}};
+}
+
+/** The words of `eca` of `apm/log-setting/access/log-level`. A field gives them as a bigip::model::Word. */
+enum class LogSettingAccessLogLevelEca {
+    emerg,       /**< `emerg` */
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    err,         /**< `err` */
+    warn,        /**< `warn` */
+    notice,      /**< `notice` */
+    info,        /**< `info` */
+    debug,       /**< `debug` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(LogSettingAccessLogLevelEca) noexcept {
+    return {{"emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"}};
+}
+
+/** The words of `paa` of `apm/log-setting/access/log-level`. A field gives them as a bigip::model::Word. */
+enum class LogSettingAccessLogLevelPaa {
+    emerg,       /**< `emerg` */
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    err,         /**< `err` */
+    warn,        /**< `warn` */
+    notice,      /**< `notice` */
+    info,        /**< `info` */
+    debug,       /**< `debug` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(LogSettingAccessLogLevelPaa) noexcept {
+    return {{"emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"}};
+}
+
+/** The words of `sso` of `apm/log-setting/access/log-level`. A field gives them as a bigip::model::Word. */
+enum class LogSettingAccessLogLevelSso {
+    emerg,       /**< `emerg` */
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    err,         /**< `err` */
+    warn,        /**< `warn` */
+    notice,      /**< `notice` */
+    info,        /**< `info` */
+    debug,       /**< `debug` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(LogSettingAccessLogLevelSso) noexcept {
+    return {{"emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"}};
+}
+
+/** The words of `swg` of `apm/log-setting/access/log-level`. A field gives them as a bigip::model::Word. */
+enum class LogSettingAccessLogLevelSwg {
+    emerg,       /**< `emerg` */
+    alert,       /**< `alert` */
+    crit,        /**< `crit` */
+    err,         /**< `err` */
+    warn,        /**< `warn` */
+    notice,      /**< `notice` */
+    info,        /**< `info` */
+    debug,       /**< `debug` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(LogSettingAccessLogLevelSwg) noexcept {
+    return {{"emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"}};
+}
+
+/**
+ * apm/log-setting/access/log-level.
+ *
+ * Kind `apm/log-setting/access/log-level`. Access: read.
+ */
+class LogSettingAccessLogLevel : public ::bigip::model::Typed<LogSettingAccessLogLevel> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/log-setting/access/log-level";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LogSettingAccessLogLevel(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LogSettingAccessLogLevel>(::std::move(view), observation) {}
+    /** access-control. */
+    ::std::optional<::bigip::model::Word<LogSettingAccessLogLevelAccessControl>> access_control() const {
+        return word_<LogSettingAccessLogLevelAccessControl>("access-control");
+    }
+    /** access-per-request. */
+    ::std::optional<::bigip::model::Word<LogSettingAccessLogLevelAccessPerRequest>> access_per_request() const {
+        return word_<LogSettingAccessLogLevelAccessPerRequest>("access-per-request");
+    }
+    /** adfs-proxy. */
+    ::std::optional<::std::string> adfs_proxy() const { return text_("adfs-proxy"); }
+    /** api-protection. */
+    ::std::optional<::std::string> api_protection() const { return text_("api-protection"); }
+    /** apm-acl. */
+    ::std::optional<::bigip::model::Word<LogSettingAccessLogLevelApmAcl>> apm_acl() const {
+        return word_<LogSettingAccessLogLevelApmAcl>("apm-acl");
+    }
+    /** eca. */
+    ::std::optional<::bigip::model::Word<LogSettingAccessLogLevelEca>> eca() const {
+        return word_<LogSettingAccessLogLevelEca>("eca");
+    }
+    /** endpoint-management-system. */
+    ::std::optional<::std::string> endpoint_management_system() const { return text_("endpoint-management-system"); }
+    /** ftp. */
+    ::std::optional<::std::string> ftp() const { return text_("ftp"); }
+    /** htconnector. */
+    ::std::optional<::std::string> htconnector() const { return text_("htconnector"); }
+    /** imap. */
+    ::std::optional<::std::string> imap() const { return text_("imap"); }
+    /** oauth. */
+    ::std::optional<::std::string> oauth() const { return text_("oauth"); }
+    /** paa. */
+    ::std::optional<::bigip::model::Word<LogSettingAccessLogLevelPaa>> paa() const {
+        return word_<LogSettingAccessLogLevelPaa>("paa");
+    }
+    /** pop3. */
+    ::std::optional<::std::string> pop3() const { return text_("pop3"); }
+    /** smtps. */
+    ::std::optional<::std::string> smtps() const { return text_("smtps"); }
+    /** ssl-orchestrator. */
+    ::std::optional<::std::string> ssl_orchestrator() const { return text_("ssl-orchestrator"); }
+    /** sso. */
+    ::std::optional<::bigip::model::Word<LogSettingAccessLogLevelSso>> sso() const {
+        return word_<LogSettingAccessLogLevelSso>("sso");
+    }
+    /** swg. */
+    ::std::optional<::bigip::model::Word<LogSettingAccessLogLevelSwg>> swg() const {
+        return word_<LogSettingAccessLogLevelSwg>("swg");
+    }
+    /** vdi. */
+    ::std::optional<::std::string> vdi() const { return text_("vdi"); }
+    /** webssh. */
+    ::std::optional<::std::string> webssh() const { return text_("webssh"); }
+};
+
+/**
+ * apm/log-setting/url-filters.
+ *
+ * Kind `apm/log-setting/url-filters`. Access: read.
+ */
+class LogSettingUrlFilter : public ::bigip::model::Typed<LogSettingUrlFilter> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/log-setting/url-filters";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LogSettingUrlFilter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LogSettingUrlFilter>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("publisher");
+    }
+    /** filter. */
+    ::bigip::model::Block<::bigip::model::apm::LogSettingUrlFilterFilter> filter() const {
+        return block_<::bigip::model::apm::LogSettingUrlFilterFilter>("filter", "apm/log-setting/url-filters/filter");
+    }
+};
+
+/**
+ * apm/log-setting/url-filters/filter.
+ *
+ * Kind `apm/log-setting/url-filters/filter`. Access: read.
+ */
+class LogSettingUrlFilterFilter : public ::bigip::model::Typed<LogSettingUrlFilterFilter> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/log-setting/url-filters/filter";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LogSettingUrlFilterFilter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LogSettingUrlFilterFilter>(::std::move(view), observation) {}
+    /** log-allowed-url. */
+    ::std::optional<bool> log_allowed_url() const { return flag_("log-allowed-url"); }
+    /** log-blocked-url. */
+    ::std::optional<bool> log_blocked_url() const { return flag_("log-blocked-url"); }
+    /** log-confimed-url. */
+    ::std::optional<bool> log_confimed_url() const { return flag_("log-confimed-url"); }
 };
 
 /**
@@ -3471,6 +4472,11 @@ class OauthJwtConfig : public ::bigip::model::Typed<OauthJwtConfig> {
     use_jwt_provider_list_settings() const {
         return word_<OauthJwtConfigUseJwtProviderListSettings>("use-jwt-provider-list-settings");
     }
+    /** blacklist-access-tokens. */
+    ::bigip::model::Parts<::bigip::model::apm::OauthJwtConfigBlacklistAccessToken> blacklist_access_tokens() const {
+        return block_map_<::bigip::model::apm::OauthJwtConfigBlacklistAccessToken>(
+            "blacklist-access-tokens", "apm/oauth/jwt-config/blacklist-access-tokens");
+    }
 };
 
 /**
@@ -3487,6 +4493,50 @@ class OauthJwtConfigAllowedKey : public ::bigip::model::Typed<OauthJwtConfigAllo
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     OauthJwtConfigAllowedKey(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<OauthJwtConfigAllowedKey>(::std::move(view), observation) {}
+};
+
+/**
+ * apm/oauth/jwt-config/blacklist-access-tokens.
+ *
+ * Kind `apm/oauth/jwt-config/blacklist-access-tokens`. Access: read.
+ */
+class OauthJwtConfigBlacklistAccessToken : public ::bigip::model::Typed<OauthJwtConfigBlacklistAccessToken> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/oauth/jwt-config/blacklist-access-tokens";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthJwtConfigBlacklistAccessToken(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthJwtConfigBlacklistAccessToken>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** value-list. */
+    ::bigip::model::Block<::bigip::model::apm::OauthJwtConfigBlacklistAccessTokenValueList> value_list() const {
+        return block_<::bigip::model::apm::OauthJwtConfigBlacklistAccessTokenValueList>(
+            "value-list", "apm/oauth/jwt-config/blacklist-access-tokens/value-list");
+    }
+};
+
+/**
+ * apm/oauth/jwt-config/blacklist-access-tokens/value-list.
+ *
+ * Kind `apm/oauth/jwt-config/blacklist-access-tokens/value-list`. Access: read.
+ */
+class OauthJwtConfigBlacklistAccessTokenValueList
+    : public ::bigip::model::Typed<OauthJwtConfigBlacklistAccessTokenValueList> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/oauth/jwt-config/blacklist-access-tokens/value-list";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OauthJwtConfigBlacklistAccessTokenValueList(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OauthJwtConfigBlacklistAccessTokenValueList>(::std::move(view), observation) {}
+    /** name. */
+    ::std::optional<::std::string> name_value() const { return text_("name"); }
 };
 
 /**
@@ -4049,6 +5099,17 @@ class PolicyAccessPolicy : public ::bigip::model::Typed<PolicyAccessPolicy> {
     ::std::optional<::bigip::model::Word<PolicyAccessPolicyType>> type() const {
         return word_<PolicyAccessPolicyType>("type");
     }
+    /** subroutine-properties. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAccessPolicySubroutineProperty> subroutine_properties() const {
+        return block_map_<::bigip::model::apm::PolicyAccessPolicySubroutineProperty>(
+            "subroutine-properties", "apm/policy/access-policy/subroutine-properties");
+    }
+    /** per-req-policy-properties. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAccessPolicyPerReqPolicyProperty>
+    per_req_policy_properties() const {
+        return block_map_<::bigip::model::apm::PolicyAccessPolicyPerReqPolicyProperty>(
+            "per-req-policy-properties", "apm/policy/access-policy/per-req-policy-properties");
+    }
 };
 
 /**
@@ -4156,6 +5217,68 @@ class PolicyAccessPolicyEdit : public ::bigip::model::Edit {
         unset_("type");
         return *this;
     }
+};
+
+/** The words of `incomplete-action` of `apm/policy/access-policy/per-req-policy-properties`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyAccessPolicyPerReqPolicyPropertyIncompleteAction {
+    allow,       /**< `allow` */
+    deny,        /**< `deny` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(PolicyAccessPolicyPerReqPolicyPropertyIncompleteAction) noexcept {
+    return {{"allow", "deny"}};
+}
+
+/**
+ * apm/policy/access-policy/per-req-policy-properties.
+ *
+ * Kind `apm/policy/access-policy/per-req-policy-properties`. Access: read.
+ */
+class PolicyAccessPolicyPerReqPolicyProperty : public ::bigip::model::Typed<PolicyAccessPolicyPerReqPolicyProperty> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/access-policy/per-req-policy-properties";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAccessPolicyPerReqPolicyProperty(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAccessPolicyPerReqPolicyProperty>(::std::move(view), observation) {}
+    /** incomplete-action. */
+    ::std::optional<::bigip::model::Word<PolicyAccessPolicyPerReqPolicyPropertyIncompleteAction>>
+    incomplete_action() const {
+        return word_<PolicyAccessPolicyPerReqPolicyPropertyIncompleteAction>("incomplete-action");
+    }
+};
+
+/**
+ * apm/policy/access-policy/subroutine-properties.
+ *
+ * Kind `apm/policy/access-policy/subroutine-properties`. Access: read.
+ */
+class PolicyAccessPolicySubroutineProperty : public ::bigip::model::Typed<PolicyAccessPolicySubroutineProperty> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/access-policy/subroutine-properties";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAccessPolicySubroutineProperty(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAccessPolicySubroutineProperty>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** gating-criteria. */
+    ::std::optional<::std::string> gating_criteria() const { return text_("gating-criteria"); }
+    /** inactivity-timeout. Default: `300`. */
+    ::std::optional<::std::int64_t> inactivity_timeout() const { return integer_("inactivity-timeout"); }
+    /** max-subsession-lifetime. Default: `900`. */
+    ::std::optional<::std::int64_t> max_subsession_lifetime() const { return integer_("max-subsession-lifetime"); }
+    /** subroutine-timeout. Default: `120`. */
+    ::std::optional<::std::int64_t> subroutine_timeout() const { return integer_("subroutine-timeout"); }
 };
 
 /** The words of `type` of `apm/policy/agent/aaa-active-directory`. A field gives them as a bigip::model::Word. */
@@ -4516,6 +5639,35 @@ class PolicyAgentAaaLdap : public ::bigip::model::Typed<PolicyAgentAaaLdap> {
     }
     /** user-dn. */
     ::std::optional<::std::string> user_dn() const { return text_("user-dn"); }
+    /** ldapmod-attributes. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentAaaLdapLdapmodAttribute> ldapmod_attributes() const {
+        return block_map_<::bigip::model::apm::PolicyAgentAaaLdapLdapmodAttribute>(
+            "ldapmod-attributes", "apm/policy/agent/aaa-ldap/ldapmod-attributes");
+    }
+};
+
+/**
+ * apm/policy/agent/aaa-ldap/ldapmod-attributes.
+ *
+ * Kind `apm/policy/agent/aaa-ldap/ldapmod-attributes`. Access: read.
+ */
+class PolicyAgentAaaLdapLdapmodAttribute : public ::bigip::model::Typed<PolicyAgentAaaLdapLdapmodAttribute> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/aaa-ldap/ldapmod-attributes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaLdapLdapmodAttribute(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaLdapLdapmodAttribute>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** mod-op. Default: `add`. */
+    ::std::optional<::std::string> mod_op() const { return text_("mod-op"); }
+    /** mod-values. */
+    ::std::optional<::std::string> mod_values() const { return text_("mod-values"); }
 };
 
 /**
@@ -4803,6 +5955,33 @@ class PolicyAgentAaaOauth : public ::bigip::model::Typed<PolicyAgentAaaOauth> {
     }
     /** using-dynamic-server. Default: `disabled`. */
     ::std::optional<bool> using_dynamic_server() const { return flag_("using-dynamic-server"); }
+    /** scope-data-request. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentAaaOauthScopeDataRequest> scope_data_request() const {
+        return block_map_<::bigip::model::apm::PolicyAgentAaaOauthScopeDataRequest>(
+            "scope-data-request", "apm/policy/agent/aaa-oauth/scope-data-request");
+    }
+};
+
+/**
+ * apm/policy/agent/aaa-oauth/scope-data-request.
+ *
+ * Kind `apm/policy/agent/aaa-oauth/scope-data-request`. Access: read.
+ */
+class PolicyAgentAaaOauthScopeDataRequest : public ::bigip::model::Typed<PolicyAgentAaaOauthScopeDataRequest> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/aaa-oauth/scope-data-request";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentAaaOauthScopeDataRequest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentAaaOauthScopeDataRequest>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** request. */
+    ::std::optional<::std::string> request() const { return text_("request"); }
 };
 
 /** The words of `certificate-type` of `apm/policy/agent/aaa-ocsp`. A field gives them as a bigip::model::Word. */
@@ -5240,6 +6419,33 @@ class PolicyAgentApiRateLimiting : public ::bigip::model::Typed<PolicyAgentApiRa
     ::std::optional<bool> enable_whitelist() const { return flag_("enable-whitelist"); }
     /** response. */
     ::std::optional<::std::string> response() const { return text_("response"); }
+    /** rate-limiting-configs. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentApiRateLimitingRateLimitingConfig>
+    rate_limiting_configs() const {
+        return block_map_<::bigip::model::apm::PolicyAgentApiRateLimitingRateLimitingConfig>(
+            "rate-limiting-configs", "apm/policy/agent/api-rate-limiting/rate-limiting-configs");
+    }
+};
+
+/**
+ * apm/policy/agent/api-rate-limiting/rate-limiting-configs.
+ *
+ * Kind `apm/policy/agent/api-rate-limiting/rate-limiting-configs`. Access: read.
+ */
+class PolicyAgentApiRateLimitingRateLimitingConfig
+    : public ::bigip::model::Typed<PolicyAgentApiRateLimitingRateLimitingConfig> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/api-rate-limiting/rate-limiting-configs";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentApiRateLimitingRateLimitingConfig(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentApiRateLimitingRateLimitingConfig>(::std::move(view), observation) {}
+    /** rate-limiting-config. */
+    ::bigip::model::Link<::bigip::model::api_protection::RateLimitingConfig> rate_limiting_config() const {
+        return link_<::bigip::model::api_protection::RateLimitingConfig>("rate-limiting-config");
+    }
 };
 
 /**
@@ -5528,6 +6734,50 @@ class PolicyAgentDynamicAcl : public ::bigip::model::Typed<PolicyAgentDynamicAcl
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** entries. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentDynamicAclEntry> entries() const {
+        return block_map_<::bigip::model::apm::PolicyAgentDynamicAclEntry>("entries",
+                                                                           "apm/policy/agent/dynamic-acl/entries");
+    }
+};
+
+/** The words of `format` of `apm/policy/agent/dynamic-acl/entries`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentDynamicAclEntryFormat {
+    f5,          /**< `f5` */
+    cisco,       /**< `cisco` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyAgentDynamicAclEntryFormat) noexcept {
+    return {{"f5", "cisco"}};
+}
+
+/**
+ * apm/policy/agent/dynamic-acl/entries.
+ *
+ * Kind `apm/policy/agent/dynamic-acl/entries`. Access: read.
+ */
+class PolicyAgentDynamicAclEntry : public ::bigip::model::Typed<PolicyAgentDynamicAclEntry> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/dynamic-acl/entries";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentDynamicAclEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentDynamicAclEntry>(::std::move(view), observation) {}
+    /** acl. */
+    ::std::optional<::std::string> acl() const { return text_("acl"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** format. Default: `f5`. */
+    ::std::optional<::bigip::model::Word<PolicyAgentDynamicAclEntryFormat>> format() const {
+        return word_<PolicyAgentDynamicAclEntryFormat>("format");
+    }
+    /** source. */
+    ::std::optional<::std::string> source() const { return text_("source"); }
 };
 
 /**
@@ -6356,6 +7606,104 @@ class PolicyAgentHttpHeaderModify : public ::bigip::model::Typed<PolicyAgentHttp
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** cookie-entries. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentHttpHeaderModifyCookieEntry> cookie_entries() const {
+        return block_map_<::bigip::model::apm::PolicyAgentHttpHeaderModifyCookieEntry>(
+            "cookie-entries", "apm/policy/agent/http-header-modify/cookie-entries");
+    }
+    /** header-entries. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentHttpHeaderModifyHeaderEntry> header_entries() const {
+        return block_map_<::bigip::model::apm::PolicyAgentHttpHeaderModifyHeaderEntry>(
+            "header-entries", "apm/policy/agent/http-header-modify/header-entries");
+    }
+};
+
+/** The words of `cookie-operation` of `apm/policy/agent/http-header-modify/cookie-entries`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyAgentHttpHeaderModifyCookieEntryCookieOperation {
+    cookie_delete, /**< `cookie-delete` */
+    cookie_update, /**< `cookie-update` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(PolicyAgentHttpHeaderModifyCookieEntryCookieOperation) noexcept {
+    return {{"cookie-delete", "cookie-update"}};
+}
+
+/**
+ * apm/policy/agent/http-header-modify/cookie-entries.
+ *
+ * Kind `apm/policy/agent/http-header-modify/cookie-entries`. Access: read.
+ */
+class PolicyAgentHttpHeaderModifyCookieEntry : public ::bigip::model::Typed<PolicyAgentHttpHeaderModifyCookieEntry> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/http-header-modify/cookie-entries";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentHttpHeaderModifyCookieEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentHttpHeaderModifyCookieEntry>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** cookie-name. */
+    ::std::optional<::std::string> cookie_name() const { return text_("cookie-name"); }
+    /** cookie-operation. Default: `cookie-update`. */
+    ::std::optional<::bigip::model::Word<PolicyAgentHttpHeaderModifyCookieEntryCookieOperation>>
+    cookie_operation() const {
+        return word_<PolicyAgentHttpHeaderModifyCookieEntryCookieOperation>("cookie-operation");
+    }
+    /** cookie-value. */
+    ::std::optional<::std::string> cookie_value() const { return text_("cookie-value"); }
+};
+
+/** The words of `header-operation` of `apm/policy/agent/http-header-modify/header-entries`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyAgentHttpHeaderModifyHeaderEntryHeaderOperation {
+    header_append,  /**< `header-append` */
+    header_insert,  /**< `header-insert` */
+    header_remove,  /**< `header-remove` */
+    header_replace, /**< `header-replace` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4>
+catalogue_words(PolicyAgentHttpHeaderModifyHeaderEntryHeaderOperation) noexcept {
+    return {{"header-append", "header-insert", "header-remove", "header-replace"}};
+}
+
+/**
+ * apm/policy/agent/http-header-modify/header-entries.
+ *
+ * Kind `apm/policy/agent/http-header-modify/header-entries`. Access: read.
+ */
+class PolicyAgentHttpHeaderModifyHeaderEntry : public ::bigip::model::Typed<PolicyAgentHttpHeaderModifyHeaderEntry> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/http-header-modify/header-entries";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentHttpHeaderModifyHeaderEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentHttpHeaderModifyHeaderEntry>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** header-delimiter. */
+    ::std::optional<::std::string> header_delimiter() const { return text_("header-delimiter"); }
+    /** header-name. */
+    ::std::optional<::std::string> header_name() const { return text_("header-name"); }
+    /** header-operation. Default: `header-insert`. */
+    ::std::optional<::bigip::model::Word<PolicyAgentHttpHeaderModifyHeaderEntryHeaderOperation>>
+    header_operation() const {
+        return word_<PolicyAgentHttpHeaderModifyHeaderEntryHeaderOperation>("header-operation");
+    }
+    /** header-value. */
+    ::std::optional<::std::string> header_value() const { return text_("header-value"); }
 };
 
 /** The words of `input` of `apm/policy/agent/ip-geolocation-lookup`. A field gives them as a bigip::model::Word. */
@@ -6589,6 +7937,63 @@ class PolicyAgentLocaldb : public ::bigip::model::Typed<PolicyAgentLocaldb> {
     }
     /** user-name. Default: `session.logon.last.username`. */
     ::std::optional<::std::string> user_name() const { return text_("user-name"); }
+    /** entries. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentLocaldbEntry> entries() const {
+        return block_map_<::bigip::model::apm::PolicyAgentLocaldbEntry>("entries", "apm/policy/agent/localdb/entries");
+    }
+};
+
+/** The words of `action-type` of `apm/policy/agent/localdb/entries`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentLocaldbEntryActionType {
+    read,        /**< `read` */
+    write,       /**< `write` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyAgentLocaldbEntryActionType) noexcept {
+    return {{"read", "write"}};
+}
+
+/** The words of `db-property` of `apm/policy/agent/localdb/entries`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentLocaldbEntryDbProperty {
+    login_failures, /**< `login-failures` */
+    groups,         /**< `groups` */
+    locked_out,     /**< `locked-out` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyAgentLocaldbEntryDbProperty) noexcept {
+    return {{"login-failures", "groups", "locked-out"}};
+}
+
+/**
+ * apm/policy/agent/localdb/entries.
+ *
+ * Kind `apm/policy/agent/localdb/entries`. Access: read.
+ */
+class PolicyAgentLocaldbEntry : public ::bigip::model::Typed<PolicyAgentLocaldbEntry> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/localdb/entries";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentLocaldbEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentLocaldbEntry>(::std::move(view), observation) {}
+    /** action-type. Default: `read`. */
+    ::std::optional<::bigip::model::Word<PolicyAgentLocaldbEntryActionType>> action_type() const {
+        return word_<PolicyAgentLocaldbEntryActionType>("action-type");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** db-property. Default: `login-failures`. */
+    ::std::optional<::bigip::model::Word<PolicyAgentLocaldbEntryDbProperty>> db_property() const {
+        return word_<PolicyAgentLocaldbEntryDbProperty>("db-property");
+    }
+    /** session-var. */
+    ::std::optional<::std::string> session_var() const { return text_("session-var"); }
 };
 
 /**
@@ -6990,6 +8395,163 @@ class PolicyAgentOauthAuthz : public ::bigip::model::Typed<PolicyAgentOauthAuthz
     ::std::optional<::std::vector<::std::string>> audience() const { return list_<::std::string>("audience"); }
     /** subject. */
     ::std::optional<::std::string> subject() const { return text_("subject"); }
+    /** entries. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentOauthAuthzEntry> entries() const {
+        return block_map_<::bigip::model::apm::PolicyAgentOauthAuthzEntry>("entries",
+                                                                           "apm/policy/agent/oauth-authz/entries");
+    }
+};
+
+/**
+ * apm/policy/agent/oauth-authz/entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries`. Access: read.
+ */
+class PolicyAgentOauthAuthzEntry : public ::bigip::model::Typed<PolicyAgentOauthAuthzEntry> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/oauth-authz/entries";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentOauthAuthzEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentOauthAuthzEntry>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** expression. */
+    ::std::optional<::std::string> expression() const { return text_("expression"); }
+    /** id-token-claim-entries. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentOauthAuthzEntryIdTokenClaimEntry>
+    id_token_claim_entries() const {
+        return block_map_<::bigip::model::apm::PolicyAgentOauthAuthzEntryIdTokenClaimEntry>(
+            "id-token-claim-entries", "apm/policy/agent/oauth-authz/entries/id-token-claim-entries");
+    }
+    /** jwt-access-token-claim-entries. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentOauthAuthzEntryJwtAccessTokenClaimEntry>
+    jwt_access_token_claim_entries() const {
+        return block_map_<::bigip::model::apm::PolicyAgentOauthAuthzEntryJwtAccessTokenClaimEntry>(
+            "jwt-access-token-claim-entries", "apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries");
+    }
+    /** scope-entries. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentOauthAuthzEntryScopeEntry> scope_entries() const {
+        return block_map_<::bigip::model::apm::PolicyAgentOauthAuthzEntryScopeEntry>(
+            "scope-entries", "apm/policy/agent/oauth-authz/entries/scope-entries");
+    }
+    /** userinfo-claim-entries. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyAgentOauthAuthzEntryUserinfoClaimEntry>
+    userinfo_claim_entries() const {
+        return block_map_<::bigip::model::apm::PolicyAgentOauthAuthzEntryUserinfoClaimEntry>(
+            "userinfo-claim-entries", "apm/policy/agent/oauth-authz/entries/userinfo-claim-entries");
+    }
+};
+
+/**
+ * apm/policy/agent/oauth-authz/entries/id-token-claim-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/id-token-claim-entries`. Access: read.
+ */
+class PolicyAgentOauthAuthzEntryIdTokenClaimEntry
+    : public ::bigip::model::Typed<PolicyAgentOauthAuthzEntryIdTokenClaimEntry> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/oauth-authz/entries/id-token-claim-entries";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentOauthAuthzEntryIdTokenClaimEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentOauthAuthzEntryIdTokenClaimEntry>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** claim-name. */
+    ::bigip::model::Link<::bigip::model::apm::OauthOauthClaim> claim_name() const {
+        return link_<::bigip::model::apm::OauthOauthClaim>("claim-name");
+    }
+    /** claim-value. */
+    ::std::optional<::std::string> claim_value() const { return text_("claim-value"); }
+};
+
+/**
+ * apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries`. Access: read.
+ */
+class PolicyAgentOauthAuthzEntryJwtAccessTokenClaimEntry
+    : public ::bigip::model::Typed<PolicyAgentOauthAuthzEntryJwtAccessTokenClaimEntry> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentOauthAuthzEntryJwtAccessTokenClaimEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentOauthAuthzEntryJwtAccessTokenClaimEntry>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** claim-name. */
+    ::bigip::model::Link<::bigip::model::apm::OauthOauthClaim> claim_name() const {
+        return link_<::bigip::model::apm::OauthOauthClaim>("claim-name");
+    }
+    /** claim-value. */
+    ::std::optional<::std::string> claim_value() const { return text_("claim-value"); }
+};
+
+/**
+ * apm/policy/agent/oauth-authz/entries/scope-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/scope-entries`. Access: read.
+ */
+class PolicyAgentOauthAuthzEntryScopeEntry : public ::bigip::model::Typed<PolicyAgentOauthAuthzEntryScopeEntry> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/oauth-authz/entries/scope-entries";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentOauthAuthzEntryScopeEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentOauthAuthzEntryScopeEntry>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** scope-name. */
+    ::bigip::model::Link<::bigip::model::apm::OauthOauthScope> scope_name() const {
+        return link_<::bigip::model::apm::OauthOauthScope>("scope-name");
+    }
+    /** scope-value. */
+    ::std::optional<::std::string> scope_value() const { return text_("scope-value"); }
+};
+
+/**
+ * apm/policy/agent/oauth-authz/entries/userinfo-claim-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/userinfo-claim-entries`. Access: read.
+ */
+class PolicyAgentOauthAuthzEntryUserinfoClaimEntry
+    : public ::bigip::model::Typed<PolicyAgentOauthAuthzEntryUserinfoClaimEntry> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/agent/oauth-authz/entries/userinfo-claim-entries";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyAgentOauthAuthzEntryUserinfoClaimEntry(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyAgentOauthAuthzEntryUserinfoClaimEntry>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** claim-name. */
+    ::bigip::model::Link<::bigip::model::apm::OauthOauthClaim> claim_name() const {
+        return link_<::bigip::model::apm::OauthOauthClaim>("claim-name");
+    }
+    /** claim-value. */
+    ::std::optional<::std::string> claim_value() const { return text_("claim-value"); }
 };
 
 /**
@@ -7765,6 +9327,11 @@ class PolicyCustomizationGroup : public ::bigip::model::Typed<PolicyCustomizatio
     ::bigip::model::Link<::bigip::model::apm::PolicyCustomizationSource> source() const {
         return link_<::bigip::model::apm::PolicyCustomizationSource>("source");
     }
+    /** images. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyCustomizationGroupImage> images() const {
+        return block_map_<::bigip::model::apm::PolicyCustomizationGroupImage>("images",
+                                                                              "apm/policy/customization-group/images");
+    }
 };
 
 /**
@@ -7807,6 +9374,26 @@ class PolicyCustomizationGroupSet : public ::bigip::model::Typed<PolicyCustomiza
     }
     /** general-ui-group. */
     ::std::optional<::std::string> general_ui_group() const { return text_("general-ui-group"); }
+};
+
+/**
+ * apm/policy/customization-group/images.
+ *
+ * Kind `apm/policy/customization-group/images`. Access: read.
+ */
+class PolicyCustomizationGroupImage : public ::bigip::model::Typed<PolicyCustomizationGroupImage> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/customization-group/images";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyCustomizationGroupImage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyCustomizationGroupImage>(::std::move(view), observation) {}
+    /** locale. */
+    ::std::optional<::std::string> locale() const { return text_("locale"); }
+    /** property. */
+    ::std::optional<::std::string> property() const { return text_("property"); }
 };
 
 /**
@@ -7973,7 +9560,9 @@ class PolicyPolicyItem : public ::bigip::model::Typed<PolicyPolicyItem> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::bigip::model::Blocks<::bigip::model::apm::PolicyPolicyItemRule> rules() const {
+        return blocks_<::bigip::model::apm::PolicyPolicyItemRule>("rules", "apm/policy/policy-item/rules");
+    }
 };
 
 /**
@@ -8157,15 +9746,29 @@ class PolicyPolicyItemEdit : public ::bigip::model::Edit {
         unset_("tm-partition");
         return *this;
     }
-    /** rules. */
-    PolicyPolicyItemEdit &rules(::std::string_view value) {
-        assign_("rules", ::bigip::Value(value));
-        return *this;
-    }
-    /** Gives `rules` back its default. */
-    PolicyPolicyItemEdit &clear_rules() {
-        unset_("rules");
-        return *this;
+};
+
+/**
+ * apm/policy/policy-item/rules.
+ *
+ * Kind `apm/policy/policy-item/rules`. Access: read.
+ */
+class PolicyPolicyItemRule : public ::bigip::model::Typed<PolicyPolicyItemRule> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/policy-item/rules";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyPolicyItemRule(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyPolicyItemRule>(::std::move(view), observation) {}
+    /** caption. */
+    ::std::optional<::std::string> caption() const { return text_("caption"); }
+    /** expression. */
+    ::std::optional<::std::string> expression() const { return text_("expression"); }
+    /** next-item. */
+    ::bigip::model::Link<::bigip::model::apm::PolicyPolicyItem> next_item() const {
+        return link_<::bigip::model::apm::PolicyPolicyItem>("next-item");
     }
 };
 
@@ -8625,6 +10228,10 @@ class ProfileAccess : public ::bigip::model::Typed<ProfileAccess> {
     /** log-settings. */
     ::bigip::model::Links<::bigip::model::apm::LogSetting> log_settings() const {
         return links_<::bigip::model::apm::LogSetting>("log-settings");
+    }
+    /** sandboxes. */
+    ::bigip::model::Parts<::bigip::model::apm::ProfileAccessSandbox> sandboxes() const {
+        return block_map_<::bigip::model::apm::ProfileAccessSandbox>("sandboxes", "apm/profile/access/sandboxes");
     }
 };
 
@@ -9090,6 +10697,24 @@ class ProfileAccessDomainGroup : public ::bigip::model::Typed<ProfileAccessDomai
     ::std::optional<bool> secure_cookie() const { return flag_("secure-cookie"); }
 };
 
+/**
+ * apm/profile/access/sandboxes.
+ *
+ * Kind `apm/profile/access/sandboxes`. Access: read.
+ */
+class ProfileAccessSandbox : public ::bigip::model::Typed<ProfileAccessSandbox> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/access/sandboxes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileAccessSandbox(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileAccessSandbox>(::std::move(view), observation) {}
+    /** retain-public-access. Default: `false`. */
+    ::std::optional<bool> retain_public_access() const { return flag_("retain-public-access"); }
+};
+
 /** The words of `compress-preferred-method` of `apm/profile/connectivity`. A field gives them as a bigip::model::Word.
  */
 enum class ProfileConnectivityCompressPreferredMethod {
@@ -9226,6 +10851,631 @@ class ProfileConnectivityClientPolicy : public ::bigip::model::Typed<ProfileConn
         : ::bigip::model::Typed<ProfileConnectivityClientPolicy>(::std::move(view), observation) {}
     /** location-specific. */
     ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
+    /** android-ec. */
+    ::bigip::model::Block<::bigip::model::apm::ProfileConnectivityClientPolicyAndroidEc> android_ec() const {
+        return block_<::bigip::model::apm::ProfileConnectivityClientPolicyAndroidEc>(
+            "android-ec", "apm/profile/connectivity/client-policy/android-ec");
+    }
+    /** android-ep. */
+    ::bigip::model::Block<::bigip::model::apm::ProfileConnectivityClientPolicyAndroidEp> android_ep() const {
+        return block_<::bigip::model::apm::ProfileConnectivityClientPolicyAndroidEp>(
+            "android-ep", "apm/profile/connectivity/client-policy/android-ep");
+    }
+    /** chromeos-ec. */
+    ::bigip::model::Block<::bigip::model::apm::ProfileConnectivityClientPolicyChromeosEc> chromeos_ec() const {
+        return block_<::bigip::model::apm::ProfileConnectivityClientPolicyChromeosEc>(
+            "chromeos-ec", "apm/profile/connectivity/client-policy/chromeos-ec");
+    }
+    /** ec. */
+    ::bigip::model::Block<::bigip::model::apm::ProfileConnectivityClientPolicyEc> ec() const {
+        return block_<::bigip::model::apm::ProfileConnectivityClientPolicyEc>(
+            "ec", "apm/profile/connectivity/client-policy/ec");
+    }
+    /** ios-ec. */
+    ::bigip::model::Block<::bigip::model::apm::ProfileConnectivityClientPolicyIosEc> ios_ec() const {
+        return block_<::bigip::model::apm::ProfileConnectivityClientPolicyIosEc>(
+            "ios-ec", "apm/profile/connectivity/client-policy/ios-ec");
+    }
+    /** ios-ep. */
+    ::bigip::model::Block<::bigip::model::apm::ProfileConnectivityClientPolicyIosEp> ios_ep() const {
+        return block_<::bigip::model::apm::ProfileConnectivityClientPolicyIosEp>(
+            "ios-ep", "apm/profile/connectivity/client-policy/ios-ep");
+    }
+    /** macos-ec. */
+    ::bigip::model::Block<::bigip::model::apm::ProfileConnectivityClientPolicyMacosEc> macos_ec() const {
+        return block_<::bigip::model::apm::ProfileConnectivityClientPolicyMacosEc>(
+            "macos-ec", "apm/profile/connectivity/client-policy/macos-ec");
+    }
+    /** oauth. */
+    ::bigip::model::Block<::bigip::model::apm::ProfileConnectivityClientPolicyOauth> oauth() const {
+        return block_<::bigip::model::apm::ProfileConnectivityClientPolicyOauth>(
+            "oauth", "apm/profile/connectivity/client-policy/oauth");
+    }
+    /** servers. */
+    ::bigip::model::Block<::bigip::model::apm::ProfileConnectivityClientPolicyServers> servers() const {
+        return block_<::bigip::model::apm::ProfileConnectivityClientPolicyServers>(
+            "servers", "apm/profile/connectivity/client-policy/servers");
+    }
+};
+
+/** The words of `device-lock-complexity` of `apm/profile/connectivity/client-policy/android-ec`. A field gives them as
+ * a bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity {
+    none,        /**< `none` */
+    low,         /**< `low` */
+    medium,      /**< `medium` */
+    high,        /**< `high` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4>
+catalogue_words(ProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity) noexcept {
+    return {{"none", "low", "medium", "high"}};
+}
+
+/** The words of `device-lock-method` of `apm/profile/connectivity/client-policy/android-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyAndroidEcDeviceLockMethod {
+    alphabetic,   /**< `alphabetic` */
+    alphanumeric, /**< `alphanumeric` */
+    any,          /**< `any` */
+    numeric,      /**< `numeric` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4>
+catalogue_words(ProfileConnectivityClientPolicyAndroidEcDeviceLockMethod) noexcept {
+    return {{"alphabetic", "alphanumeric", "any", "numeric"}};
+}
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/android-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyAndroidEcLogonMode {
+    native,      /**< `native` */
+    web,         /**< `web` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyAndroidEcLogonMode) noexcept {
+    return {{"native", "web"}};
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/android-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyAndroidEcSavePasswordMethod {
+    disk,        /**< `disk` */
+    memory,      /**< `memory` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyAndroidEcSavePasswordMethod) noexcept {
+    return {{"disk", "memory"}};
+}
+
+/**
+ * apm/profile/connectivity/client-policy/android-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/android-ec`. Access: read.
+ */
+class ProfileConnectivityClientPolicyAndroidEc
+    : public ::bigip::model::Typed<ProfileConnectivityClientPolicyAndroidEc> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy/android-ec";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivityClientPolicyAndroidEc(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivityClientPolicyAndroidEc>(::std::move(view), observation) {}
+    /** device-lock-complexity. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity>>
+    device_lock_complexity() const {
+        return word_<ProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity>("device-lock-complexity");
+    }
+    /** device-lock-method. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEcDeviceLockMethod>>
+    device_lock_method() const {
+        return word_<ProfileConnectivityClientPolicyAndroidEcDeviceLockMethod>("device-lock-method");
+    }
+    /** enable-mobilesafe. */
+    ::std::optional<bool> enable_mobilesafe() const { return flag_("enable-mobilesafe"); }
+    /** enforce-device-lock. */
+    ::std::optional<bool> enforce_device_lock() const { return flag_("enforce-device-lock"); }
+    /** enforce-logon-mode. */
+    ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
+    /** logon-mode. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEcLogonMode>> logon_mode() const {
+        return word_<ProfileConnectivityClientPolicyAndroidEcLogonMode>("logon-mode");
+    }
+    /** max-inactivity-time. */
+    ::std::optional<::std::int64_t> max_inactivity_time() const { return integer_("max-inactivity-time"); }
+    /** min-passcode-length. */
+    ::std::optional<::std::int64_t> min_passcode_length() const { return integer_("min-passcode-length"); }
+    /** mobilesafe-server. */
+    ::std::optional<::std::string> mobilesafe_server() const { return text_("mobilesafe-server"); }
+    /** require-device-auth. */
+    ::std::optional<bool> require_device_auth() const { return flag_("require-device-auth"); }
+    /** save-password. */
+    ::std::optional<bool> save_password() const { return flag_("save-password"); }
+    /** save-password-method. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEcSavePasswordMethod>>
+    save_password_method() const {
+        return word_<ProfileConnectivityClientPolicyAndroidEcSavePasswordMethod>("save-password-method");
+    }
+    /** save-password-timeout. */
+    ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
+};
+
+/** The words of `device-lock-method` of `apm/profile/connectivity/client-policy/android-ep`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyAndroidEpDeviceLockMethod {
+    alphabetic,   /**< `alphabetic` */
+    alphanumeric, /**< `alphanumeric` */
+    any,          /**< `any` */
+    numeric,      /**< `numeric` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4>
+catalogue_words(ProfileConnectivityClientPolicyAndroidEpDeviceLockMethod) noexcept {
+    return {{"alphabetic", "alphanumeric", "any", "numeric"}};
+}
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/android-ep`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyAndroidEpLogonMode {
+    native,      /**< `native` */
+    web,         /**< `web` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyAndroidEpLogonMode) noexcept {
+    return {{"native", "web"}};
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/android-ep`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyAndroidEpSavePasswordMethod {
+    disk,        /**< `disk` */
+    memory,      /**< `memory` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyAndroidEpSavePasswordMethod) noexcept {
+    return {{"disk", "memory"}};
+}
+
+/**
+ * apm/profile/connectivity/client-policy/android-ep.
+ *
+ * Kind `apm/profile/connectivity/client-policy/android-ep`. Access: read.
+ */
+class ProfileConnectivityClientPolicyAndroidEp
+    : public ::bigip::model::Typed<ProfileConnectivityClientPolicyAndroidEp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy/android-ep";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivityClientPolicyAndroidEp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivityClientPolicyAndroidEp>(::std::move(view), observation) {}
+    /** device-lock-method. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEpDeviceLockMethod>>
+    device_lock_method() const {
+        return word_<ProfileConnectivityClientPolicyAndroidEpDeviceLockMethod>("device-lock-method");
+    }
+    /** enable-mobilesafe. */
+    ::std::optional<bool> enable_mobilesafe() const { return flag_("enable-mobilesafe"); }
+    /** enforce-device-lock. */
+    ::std::optional<bool> enforce_device_lock() const { return flag_("enforce-device-lock"); }
+    /** enforce-logon-mode. */
+    ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
+    /** logon-mode. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEpLogonMode>> logon_mode() const {
+        return word_<ProfileConnectivityClientPolicyAndroidEpLogonMode>("logon-mode");
+    }
+    /** max-inactivity-time. */
+    ::std::optional<::std::int64_t> max_inactivity_time() const { return integer_("max-inactivity-time"); }
+    /** min-passcode-length. */
+    ::std::optional<::std::int64_t> min_passcode_length() const { return integer_("min-passcode-length"); }
+    /** mobilesafe-server. */
+    ::std::optional<::std::string> mobilesafe_server() const { return text_("mobilesafe-server"); }
+    /** save-password. */
+    ::std::optional<bool> save_password() const { return flag_("save-password"); }
+    /** save-password-method. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEpSavePasswordMethod>>
+    save_password_method() const {
+        return word_<ProfileConnectivityClientPolicyAndroidEpSavePasswordMethod>("save-password-method");
+    }
+    /** save-password-timeout. */
+    ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
+};
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/chromeos-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyChromeosEcLogonMode {
+    native,      /**< `native` */
+    web,         /**< `web` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyChromeosEcLogonMode) noexcept {
+    return {{"native", "web"}};
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/chromeos-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyChromeosEcSavePasswordMethod {
+    disk,        /**< `disk` */
+    memory,      /**< `memory` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyChromeosEcSavePasswordMethod) noexcept {
+    return {{"disk", "memory"}};
+}
+
+/**
+ * apm/profile/connectivity/client-policy/chromeos-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/chromeos-ec`. Access: read.
+ */
+class ProfileConnectivityClientPolicyChromeosEc
+    : public ::bigip::model::Typed<ProfileConnectivityClientPolicyChromeosEc> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy/chromeos-ec";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivityClientPolicyChromeosEc(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivityClientPolicyChromeosEc>(::std::move(view), observation) {}
+    /** enforce-logon-mode. */
+    ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
+    /** logon-mode. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyChromeosEcLogonMode>> logon_mode() const {
+        return word_<ProfileConnectivityClientPolicyChromeosEcLogonMode>("logon-mode");
+    }
+    /** save-password. */
+    ::std::optional<bool> save_password() const { return flag_("save-password"); }
+    /** save-password-method. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyChromeosEcSavePasswordMethod>>
+    save_password_method() const {
+        return word_<ProfileConnectivityClientPolicyChromeosEcSavePasswordMethod>("save-password-method");
+    }
+    /** save-password-timeout. */
+    ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
+};
+
+/** The words of `component-update` of `apm/profile/connectivity/client-policy/ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyEcComponentUpdate {
+    yes,         /**< `yes` */
+    prompt,      /**< `prompt` */
+    no,          /**< `no` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(ProfileConnectivityClientPolicyEcComponentUpdate) noexcept {
+    return {{"yes", "prompt", "no"}};
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyEcSavePasswordMethod {
+    disk,        /**< `disk` */
+    memory,      /**< `memory` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyEcSavePasswordMethod) noexcept {
+    return {{"disk", "memory"}};
+}
+
+/**
+ * apm/profile/connectivity/client-policy/ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/ec`. Access: read.
+ */
+class ProfileConnectivityClientPolicyEc : public ::bigip::model::Typed<ProfileConnectivityClientPolicyEc> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy/ec";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivityClientPolicyEc(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivityClientPolicyEc>(::std::move(view), observation) {}
+    /** component-update. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyEcComponentUpdate>> component_update() const {
+        return word_<ProfileConnectivityClientPolicyEcComponentUpdate>("component-update");
+    }
+    /** enable-system-browser. */
+    ::std::optional<bool> enable_system_browser() const { return flag_("enable-system-browser"); }
+    /** location-dns. */
+    ::std::optional<::std::vector<::std::string>> location_dns() const { return list_<::std::string>("location-dns"); }
+    /** reuse-winlogon-creds. */
+    ::std::optional<bool> reuse_winlogon_creds() const { return flag_("reuse-winlogon-creds"); }
+    /** reuse-winlogon-session. */
+    ::std::optional<bool> reuse_winlogon_session() const { return flag_("reuse-winlogon-session"); }
+    /** run-logoff-script. */
+    ::std::optional<bool> run_logoff_script() const { return flag_("run-logoff-script"); }
+    /** save-password. */
+    ::std::optional<bool> save_password() const { return flag_("save-password"); }
+    /** save-password-method. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyEcSavePasswordMethod>>
+    save_password_method() const {
+        return word_<ProfileConnectivityClientPolicyEcSavePasswordMethod>("save-password-method");
+    }
+    /** save-password-timeout. */
+    ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
+    /** save-servers-on-exit. */
+    ::std::optional<bool> save_servers_on_exit() const { return flag_("save-servers-on-exit"); }
+    /** warn-before-script-launch. */
+    ::std::optional<bool> warn_before_script_launch() const { return flag_("warn-before-script-launch"); }
+};
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/ios-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyIosEcLogonMode {
+    native,      /**< `native` */
+    web,         /**< `web` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileConnectivityClientPolicyIosEcLogonMode) noexcept {
+    return {{"native", "web"}};
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/ios-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyIosEcSavePasswordMethod {
+    disk,        /**< `disk` */
+    memory,      /**< `memory` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyIosEcSavePasswordMethod) noexcept {
+    return {{"disk", "memory"}};
+}
+
+/**
+ * apm/profile/connectivity/client-policy/ios-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/ios-ec`. Access: read.
+ */
+class ProfileConnectivityClientPolicyIosEc : public ::bigip::model::Typed<ProfileConnectivityClientPolicyIosEc> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy/ios-ec";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivityClientPolicyIosEc(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivityClientPolicyIosEc>(::std::move(view), observation) {}
+    /** enable-mobilesafe. */
+    ::std::optional<bool> enable_mobilesafe() const { return flag_("enable-mobilesafe"); }
+    /** enforce-logon-mode. */
+    ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
+    /** logon-mode. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyIosEcLogonMode>> logon_mode() const {
+        return word_<ProfileConnectivityClientPolicyIosEcLogonMode>("logon-mode");
+    }
+    /** mobilesafe-server. */
+    ::std::optional<::std::string> mobilesafe_server() const { return text_("mobilesafe-server"); }
+    /** require-device-auth. */
+    ::std::optional<bool> require_device_auth() const { return flag_("require-device-auth"); }
+    /** save-password. */
+    ::std::optional<bool> save_password() const { return flag_("save-password"); }
+    /** save-password-method. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyIosEcSavePasswordMethod>>
+    save_password_method() const {
+        return word_<ProfileConnectivityClientPolicyIosEcSavePasswordMethod>("save-password-method");
+    }
+    /** save-password-timeout. */
+    ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
+    /** vod-disconnect-timeout. */
+    ::std::optional<::std::int64_t> vod_disconnect_timeout() const { return integer_("vod-disconnect-timeout"); }
+};
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/ios-ep`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyIosEpLogonMode {
+    native,      /**< `native` */
+    web,         /**< `web` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileConnectivityClientPolicyIosEpLogonMode) noexcept {
+    return {{"native", "web"}};
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/ios-ep`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyIosEpSavePasswordMethod {
+    disk,        /**< `disk` */
+    memory,      /**< `memory` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyIosEpSavePasswordMethod) noexcept {
+    return {{"disk", "memory"}};
+}
+
+/**
+ * apm/profile/connectivity/client-policy/ios-ep.
+ *
+ * Kind `apm/profile/connectivity/client-policy/ios-ep`. Access: read.
+ */
+class ProfileConnectivityClientPolicyIosEp : public ::bigip::model::Typed<ProfileConnectivityClientPolicyIosEp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy/ios-ep";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivityClientPolicyIosEp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivityClientPolicyIosEp>(::std::move(view), observation) {}
+    /** enable-mobilesafe. */
+    ::std::optional<bool> enable_mobilesafe() const { return flag_("enable-mobilesafe"); }
+    /** enforce-logon-mode. */
+    ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
+    /** enforce-pin-lock. */
+    ::std::optional<bool> enforce_pin_lock() const { return flag_("enforce-pin-lock"); }
+    /** logon-mode. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyIosEpLogonMode>> logon_mode() const {
+        return word_<ProfileConnectivityClientPolicyIosEpLogonMode>("logon-mode");
+    }
+    /** max-grace-period. */
+    ::std::optional<::std::int64_t> max_grace_period() const { return integer_("max-grace-period"); }
+    /** mobilesafe-server. */
+    ::std::optional<::std::string> mobilesafe_server() const { return text_("mobilesafe-server"); }
+    /** save-password. */
+    ::std::optional<bool> save_password() const { return flag_("save-password"); }
+    /** save-password-method. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyIosEpSavePasswordMethod>>
+    save_password_method() const {
+        return word_<ProfileConnectivityClientPolicyIosEpSavePasswordMethod>("save-password-method");
+    }
+    /** save-password-timeout. */
+    ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
+};
+
+/** The words of `component-update` of `apm/profile/connectivity/client-policy/macos-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyMacosEcComponentUpdate {
+    yes,         /**< `yes` */
+    prompt,      /**< `prompt` */
+    no,          /**< `no` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(ProfileConnectivityClientPolicyMacosEcComponentUpdate) noexcept {
+    return {{"yes", "prompt", "no"}};
+}
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/macos-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyMacosEcLogonMode {
+    native,      /**< `native` */
+    web,         /**< `web` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyMacosEcLogonMode) noexcept {
+    return {{"native", "web"}};
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/macos-ec`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileConnectivityClientPolicyMacosEcSavePasswordMethod {
+    disk,        /**< `disk` */
+    memory,      /**< `memory` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ProfileConnectivityClientPolicyMacosEcSavePasswordMethod) noexcept {
+    return {{"disk", "memory"}};
+}
+
+/**
+ * apm/profile/connectivity/client-policy/macos-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/macos-ec`. Access: read.
+ */
+class ProfileConnectivityClientPolicyMacosEc : public ::bigip::model::Typed<ProfileConnectivityClientPolicyMacosEc> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy/macos-ec";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivityClientPolicyMacosEc(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivityClientPolicyMacosEc>(::std::move(view), observation) {}
+    /** component-update. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyMacosEcComponentUpdate>>
+    component_update() const {
+        return word_<ProfileConnectivityClientPolicyMacosEcComponentUpdate>("component-update");
+    }
+    /** enforce-logon-mode. */
+    ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
+    /** location-dns. */
+    ::std::optional<::std::vector<::std::string>> location_dns() const { return list_<::std::string>("location-dns"); }
+    /** logon-mode. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyMacosEcLogonMode>> logon_mode() const {
+        return word_<ProfileConnectivityClientPolicyMacosEcLogonMode>("logon-mode");
+    }
+    /** save-password. */
+    ::std::optional<bool> save_password() const { return flag_("save-password"); }
+    /** save-password-method. */
+    ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyMacosEcSavePasswordMethod>>
+    save_password_method() const {
+        return word_<ProfileConnectivityClientPolicyMacosEcSavePasswordMethod>("save-password-method");
+    }
+    /** save-password-timeout. */
+    ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
+};
+
+/**
+ * apm/profile/connectivity/client-policy/oauth.
+ *
+ * Kind `apm/profile/connectivity/client-policy/oauth`. Access: read.
+ */
+class ProfileConnectivityClientPolicyOauth : public ::bigip::model::Typed<ProfileConnectivityClientPolicyOauth> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy/oauth";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivityClientPolicyOauth(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivityClientPolicyOauth>(::std::move(view), observation) {}
+    /** client-id. */
+    ::std::optional<::std::string> client_id() const { return text_("client-id"); }
+    /** done-uri. */
+    ::std::optional<::std::string> done_uri() const { return text_("done-uri"); }
+    /** provider-name. */
+    ::bigip::model::Link<::bigip::model::apm::AaaOauthProvider> provider_name() const {
+        return link_<::bigip::model::apm::AaaOauthProvider>("provider-name");
+    }
+    /** scopes. */
+    ::bigip::model::Link<::bigip::model::apm::OauthOauthScope> scopes() const {
+        return link_<::bigip::model::apm::OauthOauthScope>("scopes");
+    }
+};
+
+/**
+ * apm/profile/connectivity/client-policy/servers.
+ *
+ * Kind `apm/profile/connectivity/client-policy/servers`. Access: read.
+ */
+class ProfileConnectivityClientPolicyServers : public ::bigip::model::Typed<ProfileConnectivityClientPolicyServers> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/connectivity/client-policy/servers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileConnectivityClientPolicyServers(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileConnectivityClientPolicyServers>(::std::move(view), observation) {}
+    /** alias. */
+    ::std::optional<::std::string> alias() const { return text_("alias"); }
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
 };
 
 /**
@@ -10480,6 +12730,31 @@ class ResourceIpv6Leasepool : public ::bigip::model::Typed<ResourceIpv6Leasepool
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::apm::ResourceIpv6LeasepoolMember> members() const {
+        return block_map_<::bigip::model::apm::ResourceIpv6LeasepoolMember>("members",
+                                                                            "apm/resource/ipv6-leasepool/members");
+    }
+};
+
+/**
+ * apm/resource/ipv6-leasepool/members.
+ *
+ * Kind `apm/resource/ipv6-leasepool/members`. Access: read.
+ */
+class ResourceIpv6LeasepoolMember : public ::bigip::model::Typed<ResourceIpv6LeasepoolMember> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/resource/ipv6-leasepool/members";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceIpv6LeasepoolMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceIpv6LeasepoolMember>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
@@ -10507,6 +12782,30 @@ class ResourceLeasepool : public ::bigip::model::Typed<ResourceLeasepool> {
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::apm::ResourceLeasepoolMember> members() const {
+        return block_map_<::bigip::model::apm::ResourceLeasepoolMember>("members", "apm/resource/leasepool/members");
+    }
+};
+
+/**
+ * apm/resource/leasepool/members.
+ *
+ * Kind `apm/resource/leasepool/members`. Access: read.
+ */
+class ResourceLeasepoolMember : public ::bigip::model::Typed<ResourceLeasepoolMember> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/resource/leasepool/members";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceLeasepoolMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceLeasepoolMember>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
 };
 
@@ -11334,6 +13633,33 @@ class ResourceRemoteDesktopQuest : public ::bigip::model::Typed<ResourceRemoteDe
     ::std::optional<::bigip::model::Word<ResourceRemoteDesktopQuestUsernameSource>> username_source() const {
         return word_<ResourceRemoteDesktopQuestUsernameSource>("username-source");
     }
+    /** customization-group. */
+    ::bigip::model::Parts<::bigip::model::apm::ResourceRemoteDesktopQuestCustomizationGroup>
+    customization_group() const {
+        return block_map_<::bigip::model::apm::ResourceRemoteDesktopQuestCustomizationGroup>(
+            "customization-group", "apm/resource/remote-desktop/quest/customization-group");
+    }
+};
+
+/**
+ * apm/resource/remote-desktop/quest/customization-group.
+ *
+ * Kind `apm/resource/remote-desktop/quest/customization-group`. Access: read.
+ */
+class ResourceRemoteDesktopQuestCustomizationGroup
+    : public ::bigip::model::Typed<ResourceRemoteDesktopQuestCustomizationGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/resource/remote-desktop/quest/customization-group";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceRemoteDesktopQuestCustomizationGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceRemoteDesktopQuestCustomizationGroup>(::std::move(view), observation) {}
+    /** caption. */
+    ::std::optional<::std::string> caption() const { return text_("caption"); }
+    /** detailed-description. */
+    ::std::optional<::std::string> detailed_description() const { return text_("detailed-description"); }
 };
 
 /** The words of `domain-source` of `apm/resource/remote-desktop/rdp`. A field gives them as a bigip::model::Word. */
@@ -11952,6 +14278,57 @@ class ResourceWebtopSection : public ::bigip::model::Typed<ResourceWebtopSection
     ::std::optional<::bigip::model::Word<ResourceWebtopSectionSortResources>> sort_resources() const {
         return word_<ResourceWebtopSectionSortResources>("sort-resources");
     }
+    /** resources. */
+    ::bigip::model::Parts<::bigip::model::apm::ResourceWebtopSectionResource> resources() const {
+        return block_map_<::bigip::model::apm::ResourceWebtopSectionResource>("resources",
+                                                                              "apm/resource/webtop-section/resources");
+    }
+};
+
+/** The words of `resource-type` of `apm/resource/webtop-section/resources`. A field gives them as a bigip::model::Word.
+ */
+enum class ResourceWebtopSectionResourceResourceType {
+    portal_access,   /**< `portal-access` */
+    app_tunnel,      /**< `app-tunnel` */
+    network_access,  /**< `network-access` */
+    remote_desktop,  /**< `remote-desktop` */
+    saml_resource,   /**< `saml-resource` */
+    webssh_resource, /**< `webssh-resource` */
+    webtop_link,     /**< `webtop-link` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(ResourceWebtopSectionResourceResourceType) noexcept {
+    return {{"portal-access", "app-tunnel", "network-access", "remote-desktop", "saml-resource", "webssh-resource",
+             "webtop-link"}};
+}
+
+/**
+ * apm/resource/webtop-section/resources.
+ *
+ * Kind `apm/resource/webtop-section/resources`. Access: read.
+ */
+class ResourceWebtopSectionResource : public ::bigip::model::Typed<ResourceWebtopSectionResource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/resource/webtop-section/resources";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ResourceWebtopSectionResource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ResourceWebtopSectionResource>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** priority. Default: `0`. */
+    ::std::optional<::std::int64_t> priority() const { return integer_("priority"); }
+    /** resource-name. */
+    ::std::optional<::std::string> resource_name() const { return text_("resource-name"); }
+    /** resource-type. Default: `portal-access`. */
+    ::std::optional<::bigip::model::Word<ResourceWebtopSectionResourceResourceType>> resource_type() const {
+        return word_<ResourceWebtopSectionResourceResourceType>("resource-type");
+    }
 };
 
 /**
@@ -12135,6 +14512,35 @@ class SamlAuthContextClassList : public ::bigip::model::Typed<SamlAuthContextCla
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** classes. */
+    ::bigip::model::Parts<::bigip::model::apm::SamlAuthContextClassListClass> classes() const {
+        return block_map_<::bigip::model::apm::SamlAuthContextClassListClass>(
+            "classes", "apm/saml/auth-context-class-list/classes");
+    }
+};
+
+/**
+ * apm/saml/auth-context-class-list/classes.
+ *
+ * Kind `apm/saml/auth-context-class-list/classes`. Access: read.
+ */
+class SamlAuthContextClassListClass : public ::bigip::model::Typed<SamlAuthContextClassListClass> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/saml/auth-context-class-list/classes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SamlAuthContextClassListClass(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SamlAuthContextClassListClass>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -12236,6 +14642,36 @@ class SsoBasic : public ::bigip::model::Typed<SsoBasic> {
     }
     /** ephemeral-auth-auth-config. */
     ::std::optional<::std::string> ephemeral_auth_auth_config() const { return text_("ephemeral-auth-auth-config"); }
+    /** headers. */
+    ::bigip::model::Parts<::bigip::model::apm::SsoBasicHeader> headers() const {
+        return block_map_<::bigip::model::apm::SsoBasicHeader>("headers", "apm/sso/basic/headers");
+    }
+};
+
+/**
+ * apm/sso/basic/headers.
+ *
+ * Kind `apm/sso/basic/headers`. Access: read.
+ */
+class SsoBasicHeader : public ::bigip::model::Typed<SsoBasicHeader> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/sso/basic/headers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoBasicHeader(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoBasicHeader>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** hname. */
+    ::std::optional<::std::string> hname() const { return text_("hname"); }
+    /** hvalue. */
+    ::std::optional<::std::string> hvalue() const { return text_("hvalue"); }
+    /** location-specific. */
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
 };
 
 /** The words of `form-method` of `apm/sso/form-based`. A field gives them as a bigip::model::Word. */
@@ -12362,6 +14798,34 @@ class SsoFormBased : public ::bigip::model::Typed<SsoFormBased> {
     ::std::optional<::bigip::model::Word<SsoFormBasedExternalAccessManagement>> external_access_management() const {
         return word_<SsoFormBasedExternalAccessManagement>("external-access-management");
     }
+    /** headers. */
+    ::bigip::model::Parts<::bigip::model::apm::SsoFormBasedHeader> headers() const {
+        return block_map_<::bigip::model::apm::SsoFormBasedHeader>("headers", "apm/sso/form-based/headers");
+    }
+};
+
+/**
+ * apm/sso/form-based/headers.
+ *
+ * Kind `apm/sso/form-based/headers`. Access: read.
+ */
+class SsoFormBasedHeader : public ::bigip::model::Typed<SsoFormBasedHeader> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/sso/form-based/headers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoFormBasedHeader(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoFormBasedHeader>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** hname. */
+    ::std::optional<::std::string> hname() const { return text_("hname"); }
+    /** hvalue. */
+    ::std::optional<::std::string> hvalue() const { return text_("hvalue"); }
 };
 
 /** The words of `log-level` of `apm/sso/form-basedv2`. A field gives them as a bigip::model::Word. */
@@ -12418,6 +14882,10 @@ class SsoFormBasedv2 : public ::bigip::model::Typed<SsoFormBasedv2> {
     /** forms. */
     ::bigip::model::Parts<::bigip::model::apm::SsoFormBasedv2Form> forms() const {
         return parts_<::bigip::model::apm::SsoFormBasedv2Form>("forms", "apm/sso/form-basedv2/forms");
+    }
+    /** headers. */
+    ::bigip::model::Parts<::bigip::model::apm::SsoFormBasedv2Header> headers() const {
+        return block_map_<::bigip::model::apm::SsoFormBasedv2Header>("headers", "apm/sso/form-basedv2/headers");
     }
 };
 
@@ -12560,6 +15028,55 @@ class SsoFormBasedv2Form : public ::bigip::model::Typed<SsoFormBasedv2Form> {
     ::std::optional<::bigip::model::Word<SsoFormBasedv2FormSuccessMatchType>> success_match_type() const {
         return word_<SsoFormBasedv2FormSuccessMatchType>("success-match-type");
     }
+    /** controls. */
+    ::bigip::model::Parts<::bigip::model::apm::SsoFormBasedv2FormControl> controls() const {
+        return block_map_<::bigip::model::apm::SsoFormBasedv2FormControl>("controls",
+                                                                          "apm/sso/form-basedv2/forms/controls");
+    }
+};
+
+/**
+ * apm/sso/form-basedv2/forms/controls.
+ *
+ * Kind `apm/sso/form-basedv2/forms/controls`. Access: read.
+ */
+class SsoFormBasedv2FormControl : public ::bigip::model::Typed<SsoFormBasedv2FormControl> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/sso/form-basedv2/forms/controls";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoFormBasedv2FormControl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoFormBasedv2FormControl>(::std::move(view), observation) {}
+    /** secure. */
+    ::std::optional<bool> secure() const { return flag_("secure"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
+/**
+ * apm/sso/form-basedv2/headers.
+ *
+ * Kind `apm/sso/form-basedv2/headers`. Access: read.
+ */
+class SsoFormBasedv2Header : public ::bigip::model::Typed<SsoFormBasedv2Header> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/sso/form-basedv2/headers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoFormBasedv2Header(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoFormBasedv2Header>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `send-authorization` of `apm/sso/kerberos`. A field gives them as a bigip::model::Word. */
@@ -12625,6 +15142,34 @@ class SsoKerberos : public ::bigip::model::Typed<SsoKerberos> {
     ::std::optional<::std::string> username_source() const { return text_("username-source"); }
     /** upn-support. Default: `disabled`. */
     ::std::optional<bool> upn_support() const { return flag_("upn-support"); }
+    /** headers. */
+    ::bigip::model::Parts<::bigip::model::apm::SsoKerberosHeader> headers() const {
+        return block_map_<::bigip::model::apm::SsoKerberosHeader>("headers", "apm/sso/kerberos/headers");
+    }
+};
+
+/**
+ * apm/sso/kerberos/headers.
+ *
+ * Kind `apm/sso/kerberos/headers`. Access: read.
+ */
+class SsoKerberosHeader : public ::bigip::model::Typed<SsoKerberosHeader> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/sso/kerberos/headers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoKerberosHeader(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoKerberosHeader>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** hname. */
+    ::std::optional<::std::string> hname() const { return text_("hname"); }
+    /** hvalue. */
+    ::std::optional<::std::string> hvalue() const { return text_("hvalue"); }
 };
 
 /** The words of `domain-source` of `apm/sso/ntlmv1`. A field gives them as a bigip::model::Word. */
@@ -12725,6 +15270,34 @@ class SsoNtlmv1 : public ::bigip::model::Typed<SsoNtlmv1> {
     ::std::optional<::bigip::model::Word<SsoNtlmv1UsernameSource>> username_source() const {
         return word_<SsoNtlmv1UsernameSource>("username-source");
     }
+    /** headers. */
+    ::bigip::model::Parts<::bigip::model::apm::SsoNtlmv1Header> headers() const {
+        return block_map_<::bigip::model::apm::SsoNtlmv1Header>("headers", "apm/sso/ntlmv1/headers");
+    }
+};
+
+/**
+ * apm/sso/ntlmv1/headers.
+ *
+ * Kind `apm/sso/ntlmv1/headers`. Access: read.
+ */
+class SsoNtlmv1Header : public ::bigip::model::Typed<SsoNtlmv1Header> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/sso/ntlmv1/headers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoNtlmv1Header(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoNtlmv1Header>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** hname. */
+    ::std::optional<::std::string> hname() const { return text_("hname"); }
+    /** hvalue. */
+    ::std::optional<::std::string> hvalue() const { return text_("hvalue"); }
 };
 
 /** The words of `domain-source` of `apm/sso/ntlmv2`. A field gives them as a bigip::model::Word. */
@@ -12825,6 +15398,34 @@ class SsoNtlmv2 : public ::bigip::model::Typed<SsoNtlmv2> {
     ::std::optional<::bigip::model::Word<SsoNtlmv2UsernameSource>> username_source() const {
         return word_<SsoNtlmv2UsernameSource>("username-source");
     }
+    /** headers. */
+    ::bigip::model::Parts<::bigip::model::apm::SsoNtlmv2Header> headers() const {
+        return block_map_<::bigip::model::apm::SsoNtlmv2Header>("headers", "apm/sso/ntlmv2/headers");
+    }
+};
+
+/**
+ * apm/sso/ntlmv2/headers.
+ *
+ * Kind `apm/sso/ntlmv2/headers`. Access: read.
+ */
+class SsoNtlmv2Header : public ::bigip::model::Typed<SsoNtlmv2Header> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/sso/ntlmv2/headers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoNtlmv2Header(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoNtlmv2Header>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** hname. */
+    ::std::optional<::std::string> hname() const { return text_("hname"); }
+    /** hvalue. */
+    ::std::optional<::std::string> hvalue() const { return text_("hvalue"); }
 };
 
 /** The words of `jwt-type` of `apm/sso/oauth-bearer`. A field gives them as a bigip::model::Word. */
@@ -12934,6 +15535,36 @@ class SsoOauthBearer : public ::bigip::model::Typed<SsoOauthBearer> {
     ::std::optional<::bigip::model::Word<SsoOauthBearerTokenValidationMode>> token_validation_mode() const {
         return word_<SsoOauthBearerTokenValidationMode>("token-validation-mode");
     }
+    /** headers. */
+    ::bigip::model::Parts<::bigip::model::apm::SsoOauthBearerHeader> headers() const {
+        return block_map_<::bigip::model::apm::SsoOauthBearerHeader>("headers", "apm/sso/oauth-bearer/headers");
+    }
+};
+
+/**
+ * apm/sso/oauth-bearer/headers.
+ *
+ * Kind `apm/sso/oauth-bearer/headers`. Access: read.
+ */
+class SsoOauthBearerHeader : public ::bigip::model::Typed<SsoOauthBearerHeader> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/sso/oauth-bearer/headers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SsoOauthBearerHeader(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SsoOauthBearerHeader>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** hname. */
+    ::std::optional<::std::string> hname() const { return text_("hname"); }
+    /** hvalue. */
+    ::std::optional<::std::string> hvalue() const { return text_("hvalue"); }
+    /** location-specific. */
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
 };
 
 /**

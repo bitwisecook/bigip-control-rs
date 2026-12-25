@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -305,6 +306,39 @@ public final class FirewallRuleListRule extends TypedObject implements Named<Fir
      */
     public Optional<ValueOrText<Uuid>> uuid() {
         return readOpenWord("uuid", Uuid.values());
+    }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FirewallRuleListRuleDestination> destination() {
+        return readBlock("destination", FirewallRuleListRuleDestination.class);
+    }
+
+    /**
+     * source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FirewallRuleListRuleSource> source() {
+        return readBlock("source", FirewallRuleListRuleSource.class);
+    }
+
+    /**
+     * icmp.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, FirewallRuleListRuleIcmp> icmp() {
+        return readParts("icmp", FirewallRuleListRuleIcmp.class);
     }
 
     /** The words of <code>action</code>. */

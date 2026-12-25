@@ -218,6 +218,39 @@ public final class ProfileDhcpv4 extends TypedObject implements Named<ProfileDhc
         return readFlag("lease-query-only");
     }
 
+    /**
+     * authentication.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileDhcpv4Authentication> authentication() {
+        return readBlock("authentication", ProfileDhcpv4Authentication.class);
+    }
+
+    /**
+     * relay-agent-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileDhcpv4RelayAgentId> relayAgentId() {
+        return readBlock("relay-agent-id", ProfileDhcpv4RelayAgentId.class);
+    }
+
+    /**
+     * subscriber-discovery.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileDhcpv4SubscriberDiscovery> subscriberDiscovery() {
+        return readBlock("subscriber-discovery", ProfileDhcpv4SubscriberDiscovery.class);
+    }
+
     /** The words of <code>mode</code>. */
     public enum Mode implements Word {
         /** <code>relay</code>. */

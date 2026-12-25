@@ -1466,6 +1466,37 @@ static inline bigip_got bigip_cm_traffic_group_next_ha_order(bigip_cm_traffic_gr
     return bigip_model_next_link(object.object, "ha-order", NULL, NULL, cursor, &target->object,
                                  error);
 }
+/** monitor. */
+static inline bigip_got bigip_cm_traffic_group_get_monitor(bigip_cm_traffic_group object,
+                                                           bigip_cm_traffic_group_monitor *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "monitor", "cm/traffic-group/monitor", NULL,
+                             &block->object, error);
+}
+
+// cm/traffic-group/monitor
+
+/** The kind `cm/traffic-group/monitor`. */
+#define BIGIP_CM_TRAFFIC_GROUP_MONITOR_KIND "cm/traffic-group/monitor"
+/** The access to `cm/traffic-group/monitor`: `read`. */
+#define BIGIP_CM_TRAFFIC_GROUP_MONITOR_ACCESS "read"
+/** True, and the struct, if an object has the kind `cm/traffic-group/monitor`. */
+static inline bool bigip_cm_traffic_group_monitor_of(bigip_object any,
+                                                     bigip_cm_traffic_group_monitor *object) {
+    return bigip_model_of(any, "cm/traffic-group/monitor", &object->object);
+}
+/** ha-group. */
+static inline bigip_got
+bigip_cm_traffic_group_monitor_get_ha_group(bigip_cm_traffic_group_monitor object,
+                                            bigip_sys_ha_group *target, bigip_error **error) {
+    return bigip_model_link(object.object, "ha-group", &target->object, error);
+}
+/** The full path that `ha-group` gives. */
+static inline bigip_got
+bigip_cm_traffic_group_monitor_get_ha_group_name(bigip_cm_traffic_group_monitor object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "ha-group", value, error);
+}
 
 // cm/trust-domain
 
@@ -1671,6 +1702,67 @@ static inline bigip_got bigip_cm_trust_domain_get_username(bigip_cm_trust_domain
 static inline bigip_got bigip_cm_trust_domain_get_delete(bigip_cm_trust_domain object,
                                                          bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "delete", value, error);
+}
+/** add-device. */
+static inline bigip_got
+bigip_cm_trust_domain_get_add_device(bigip_cm_trust_domain object,
+                                     bigip_cm_trust_domain_add_device *block, bigip_error **error) {
+    return bigip_model_block(object.object, "add-device", "cm/trust-domain/add-device", NULL,
+                             &block->object, error);
+}
+
+// cm/trust-domain/add-device
+
+/** The kind `cm/trust-domain/add-device`. */
+#define BIGIP_CM_TRUST_DOMAIN_ADD_DEVICE_KIND "cm/trust-domain/add-device"
+/** The access to `cm/trust-domain/add-device`: `read`. */
+#define BIGIP_CM_TRUST_DOMAIN_ADD_DEVICE_ACCESS "read"
+/** True, and the struct, if an object has the kind `cm/trust-domain/add-device`. */
+static inline bool bigip_cm_trust_domain_add_device_of(bigip_object any,
+                                                       bigip_cm_trust_domain_add_device *object) {
+    return bigip_model_of(any, "cm/trust-domain/add-device", &object->object);
+}
+/** ca-device. */
+static inline bigip_got
+bigip_cm_trust_domain_add_device_get_ca_device(bigip_cm_trust_domain_add_device object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "ca-device", value, error);
+}
+/** device-ip. */
+static inline bigip_got
+bigip_cm_trust_domain_add_device_get_device_ip(bigip_cm_trust_domain_add_device object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "device-ip", value, error);
+}
+/** device-name. */
+static inline bigip_got
+bigip_cm_trust_domain_add_device_get_device_name(bigip_cm_trust_domain_add_device object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "device-name", value, error);
+}
+/** device-port. */
+static inline bigip_got
+bigip_cm_trust_domain_add_device_get_device_port(bigip_cm_trust_domain_add_device object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "device-port", value, error);
+}
+/** password. */
+static inline bigip_got
+bigip_cm_trust_domain_add_device_get_password(bigip_cm_trust_domain_add_device object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "password", value, error);
+}
+/** sha1-fingerprint. */
+static inline bigip_got
+bigip_cm_trust_domain_add_device_get_sha1_fingerprint(bigip_cm_trust_domain_add_device object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "sha1-fingerprint", value, error);
+}
+/** username. */
+static inline bigip_got
+bigip_cm_trust_domain_add_device_get_username(bigip_cm_trust_domain_add_device object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "username", value, error);
 }
 
 // cm/watch-devicegroup-device

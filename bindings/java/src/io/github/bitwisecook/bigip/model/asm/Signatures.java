@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -160,6 +161,17 @@ public final class Signatures extends TypedObject implements Named<Signatures> {
      */
     public Optional<String> tag() {
         return readText("tag");
+    }
+
+    /**
+     * references.
+     *
+     * @return each block, in the order of the device
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public List<SignaturesReference> references() {
+        return readBlocks("references", SignaturesReference.class);
     }
 
     /** The words of <code>signature-type</code>. */

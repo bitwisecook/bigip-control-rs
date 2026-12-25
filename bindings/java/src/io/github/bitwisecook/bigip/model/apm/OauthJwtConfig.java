@@ -191,6 +191,17 @@ public final class OauthJwtConfig extends TypedObject implements Named<OauthJwtC
         return readOpenWord("use-jwt-provider-list-settings", UseJwtProviderListSettings.values());
     }
 
+    /**
+     * blacklist-access-tokens.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, OauthJwtConfigBlacklistAccessToken> blacklistAccessTokens() {
+        return readParts("blacklist-access-tokens", OauthJwtConfigBlacklistAccessToken.class);
+    }
+
     /** The words of <code>allowed-signing-algorithms</code>. */
     public enum AllowedSigningAlgorithms implements Word {
         /** <code>HS256</code>. */

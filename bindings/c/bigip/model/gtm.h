@@ -524,6 +524,35 @@ bigip_gtm_listener_doh_proxy_profile_context_from(const char *text) {
         text, bigip_gtm_listener_doh_proxy_profile_context_words, 3);
 }
 
+/** The words of `type` of `gtm/listener-doh-proxy/source-address-translation`. */
+typedef enum bigip_gtm_listener_doh_proxy_source_address_translation_type {
+    BIGIP_GTM_LISTENER_DOH_PROXY_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_GTM_LISTENER_DOH_PROXY_SOURCE_ADDRESS_TRANSLATION_TYPE_AUTOMAP, /**< `automap` */
+    BIGIP_GTM_LISTENER_DOH_PROXY_SOURCE_ADDRESS_TRANSLATION_TYPE_SNAT,    /**< `snat` */
+    BIGIP_GTM_LISTENER_DOH_PROXY_SOURCE_ADDRESS_TRANSLATION_TYPE_NONE,    /**< `none` */
+} bigip_gtm_listener_doh_proxy_source_address_translation_type;
+
+static const char *const bigip_gtm_listener_doh_proxy_source_address_translation_type_words[] = {
+    "automap", "snat", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_GTM_LISTENER_DOH_PROXY_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline const char *bigip_gtm_listener_doh_proxy_source_address_translation_type_text(
+    bigip_gtm_listener_doh_proxy_source_address_translation_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_gtm_listener_doh_proxy_source_address_translation_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_GTM_LISTENER_DOH_PROXY_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline bigip_gtm_listener_doh_proxy_source_address_translation_type
+bigip_gtm_listener_doh_proxy_source_address_translation_type_from(const char *text) {
+    return (bigip_gtm_listener_doh_proxy_source_address_translation_type)bigip_model_word(
+        text, bigip_gtm_listener_doh_proxy_source_address_translation_type_words, 3);
+}
+
 /** The words of `auto-lasthop` of `gtm/listener-doh-server`. */
 typedef enum bigip_gtm_listener_doh_server_auto_lasthop {
     BIGIP_GTM_LISTENER_DOH_SERVER_AUTO_LASTHOP_UNRECOGNISED =
@@ -603,6 +632,35 @@ bigip_gtm_listener_doh_server_profile_context_from(const char *text) {
         text, bigip_gtm_listener_doh_server_profile_context_words, 3);
 }
 
+/** The words of `type` of `gtm/listener-doh-server/source-address-translation`. */
+typedef enum bigip_gtm_listener_doh_server_source_address_translation_type {
+    BIGIP_GTM_LISTENER_DOH_SERVER_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_GTM_LISTENER_DOH_SERVER_SOURCE_ADDRESS_TRANSLATION_TYPE_AUTOMAP, /**< `automap` */
+    BIGIP_GTM_LISTENER_DOH_SERVER_SOURCE_ADDRESS_TRANSLATION_TYPE_SNAT,    /**< `snat` */
+    BIGIP_GTM_LISTENER_DOH_SERVER_SOURCE_ADDRESS_TRANSLATION_TYPE_NONE,    /**< `none` */
+} bigip_gtm_listener_doh_server_source_address_translation_type;
+
+static const char *const bigip_gtm_listener_doh_server_source_address_translation_type_words[] = {
+    "automap", "snat", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_GTM_LISTENER_DOH_SERVER_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline const char *bigip_gtm_listener_doh_server_source_address_translation_type_text(
+    bigip_gtm_listener_doh_server_source_address_translation_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_gtm_listener_doh_server_source_address_translation_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_GTM_LISTENER_DOH_SERVER_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline bigip_gtm_listener_doh_server_source_address_translation_type
+bigip_gtm_listener_doh_server_source_address_translation_type_from(const char *text) {
+    return (bigip_gtm_listener_doh_server_source_address_translation_type)bigip_model_word(
+        text, bigip_gtm_listener_doh_server_source_address_translation_type_words, 3);
+}
+
 /** The words of `context` of `gtm/listener/profiles`. */
 typedef enum bigip_gtm_listener_profile_context {
     BIGIP_GTM_LISTENER_PROFILE_CONTEXT_UNRECOGNISED =
@@ -628,6 +686,34 @@ static inline bigip_gtm_listener_profile_context
 bigip_gtm_listener_profile_context_from(const char *text) {
     return (bigip_gtm_listener_profile_context)bigip_model_word(
         text, bigip_gtm_listener_profile_context_words, 3);
+}
+
+/** The words of `type` of `gtm/listener/source-address-translation`. */
+typedef enum bigip_gtm_listener_source_address_translation_type {
+    BIGIP_GTM_LISTENER_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_GTM_LISTENER_SOURCE_ADDRESS_TRANSLATION_TYPE_AUTOMAP, /**< `automap` */
+    BIGIP_GTM_LISTENER_SOURCE_ADDRESS_TRANSLATION_TYPE_SNAT,    /**< `snat` */
+    BIGIP_GTM_LISTENER_SOURCE_ADDRESS_TRANSLATION_TYPE_NONE,    /**< `none` */
+} bigip_gtm_listener_source_address_translation_type;
+
+static const char *const bigip_gtm_listener_source_address_translation_type_words[] = {
+    "automap", "snat", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_GTM_LISTENER_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline const char *bigip_gtm_listener_source_address_translation_type_text(
+    bigip_gtm_listener_source_address_translation_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_gtm_listener_source_address_translation_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_GTM_LISTENER_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline bigip_gtm_listener_source_address_translation_type
+bigip_gtm_listener_source_address_translation_type_from(const char *text) {
+    return (bigip_gtm_listener_source_address_translation_type)bigip_model_word(
+        text, bigip_gtm_listener_source_address_translation_type_words, 3);
 }
 
 /** The words of `aggregate-dynamic-ratios` of `gtm/monitor/bigip`. */
@@ -3153,6 +3239,59 @@ bigip_gtm_datacenter_get_prober_preference(bigip_gtm_datacenter object,
         *value = bigip_gtm_datacenter_prober_preference_from(text);
     return got;
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_datacenter_get_metadata(bigip_gtm_datacenter object,
+                                                          const char *name,
+                                                          bigip_gtm_datacenter_metadata *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/datacenter/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_datacenter_next_metadata(bigip_gtm_datacenter object,
+                                                           size_t *cursor,
+                                                           bigip_gtm_datacenter_metadata *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/datacenter/metadata", cursor,
+                                  &block->object, error);
+}
+
+// gtm/datacenter/metadata
+
+/** The kind `gtm/datacenter/metadata`. */
+#define BIGIP_GTM_DATACENTER_METADATA_KIND "gtm/datacenter/metadata"
+/** The access to `gtm/datacenter/metadata`: `read`. */
+#define BIGIP_GTM_DATACENTER_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/datacenter/metadata`. */
+static inline bool bigip_gtm_datacenter_metadata_of(bigip_object any,
+                                                    bigip_gtm_datacenter_metadata *object) {
+    return bigip_model_of(any, "gtm/datacenter/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_datacenter_metadata_get_app_service(bigip_gtm_datacenter_metadata object,
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_datacenter_metadata_get_app_service_name(bigip_gtm_datacenter_metadata object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_gtm_datacenter_metadata_get_persist(bigip_gtm_datacenter_metadata object, bool *value,
+                                          bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_datacenter_metadata_get_value(bigip_gtm_datacenter_metadata object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
 
 // gtm/distributed-app
 
@@ -3248,6 +3387,89 @@ static inline bigip_got
 bigip_gtm_distributed_app_get_ttl_persistence(bigip_gtm_distributed_app object, int64_t *value,
                                               bigip_error **error) {
     return bigip_model_integer(object.object, "ttl-persistence", value, error);
+}
+/** disabled-contexts. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_gtm_distributed_app_get_disabled_contexts(bigip_gtm_distributed_app object, const char *name,
+                                                bigip_gtm_distributed_app_disabled_context *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "disabled-contexts",
+                             "gtm/distributed-app/disabled-contexts", name, &block->object, error);
+}
+/** disabled-contexts. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_gtm_distributed_app_next_disabled_contexts(bigip_gtm_distributed_app object, size_t *cursor,
+                                                 bigip_gtm_distributed_app_disabled_context *block,
+                                                 bigip_error **error) {
+    return bigip_model_next_block(object.object, "disabled-contexts",
+                                  "gtm/distributed-app/disabled-contexts", cursor, &block->object,
+                                  error);
+}
+/** wideips. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_gtm_distributed_app_get_wideips(bigip_gtm_distributed_app object, const char *name,
+                                      bigip_gtm_distributed_app_wideip *block,
+                                      bigip_error **error) {
+    return bigip_model_block(object.object, "wideips", "gtm/distributed-app/wideips", name,
+                             &block->object, error);
+}
+/** wideips. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_gtm_distributed_app_next_wideips(bigip_gtm_distributed_app object, size_t *cursor,
+                                       bigip_gtm_distributed_app_wideip *block,
+                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "wideips", "gtm/distributed-app/wideips", cursor,
+                                  &block->object, error);
+}
+
+// gtm/distributed-app/disabled-contexts
+
+/** The kind `gtm/distributed-app/disabled-contexts`. */
+#define BIGIP_GTM_DISTRIBUTED_APP_DISABLED_CONTEXT_KIND "gtm/distributed-app/disabled-contexts"
+/** The access to `gtm/distributed-app/disabled-contexts`: `read`. */
+#define BIGIP_GTM_DISTRIBUTED_APP_DISABLED_CONTEXT_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/distributed-app/disabled-contexts`. */
+static inline bool
+bigip_gtm_distributed_app_disabled_context_of(bigip_object any,
+                                              bigip_gtm_distributed_app_disabled_context *object) {
+    return bigip_model_of(any, "gtm/distributed-app/disabled-contexts", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_distributed_app_disabled_context_get_app_service(
+    bigip_gtm_distributed_app_disabled_context object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_gtm_distributed_app_disabled_context_get_app_service_name(
+    bigip_gtm_distributed_app_disabled_context object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+
+// gtm/distributed-app/wideips
+
+/** The kind `gtm/distributed-app/wideips`. */
+#define BIGIP_GTM_DISTRIBUTED_APP_WIDEIP_KIND "gtm/distributed-app/wideips"
+/** The access to `gtm/distributed-app/wideips`: `read`. */
+#define BIGIP_GTM_DISTRIBUTED_APP_WIDEIP_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/distributed-app/wideips`. */
+static inline bool bigip_gtm_distributed_app_wideip_of(bigip_object any,
+                                                       bigip_gtm_distributed_app_wideip *object) {
+    return bigip_model_of(any, "gtm/distributed-app/wideips", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_distributed_app_wideip_get_app_service(bigip_gtm_distributed_app_wideip object,
+                                                 bigip_sys_application_service *target,
+                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_distributed_app_wideip_get_app_service_name(bigip_gtm_distributed_app_wideip object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 
 // gtm/global-settings/general
@@ -4015,6 +4237,64 @@ static inline bigip_got bigip_gtm_link_get_of(bigip_gtm_link object, bigip_texts
                                               bigip_error **error) {
     return bigip_model_texts(object.object, "of", value, error);
 }
+/** router-addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_link_get_router_addresses(bigip_gtm_link object, const char *name,
+                                                            bigip_gtm_link_router_address *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "router-addresses", "gtm/link/router-addresses", name,
+                             &block->object, error);
+}
+/** router-addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_gtm_link_next_router_addresses(bigip_gtm_link object, size_t *cursor,
+                                                             bigip_gtm_link_router_address *block,
+                                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "router-addresses", "gtm/link/router-addresses",
+                                  cursor, &block->object, error);
+}
+
+// gtm/link/router-addresses
+
+/** The kind `gtm/link/router-addresses`. */
+#define BIGIP_GTM_LINK_ROUTER_ADDRESS_KIND "gtm/link/router-addresses"
+/** The access to `gtm/link/router-addresses`: `read`. */
+#define BIGIP_GTM_LINK_ROUTER_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/link/router-addresses`. */
+static inline bool bigip_gtm_link_router_address_of(bigip_object any,
+                                                    bigip_gtm_link_router_address *object) {
+    return bigip_model_of(any, "gtm/link/router-addresses", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_link_router_address_get_app_service(bigip_gtm_link_router_address object,
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_link_router_address_get_app_service_name(bigip_gtm_link_router_address object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_gtm_link_router_address_get_description(bigip_gtm_link_router_address object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** device-name. */
+static inline bigip_got
+bigip_gtm_link_router_address_get_device_name(bigip_gtm_link_router_address object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "device-name", value, error);
+}
+/** translation. */
+static inline bigip_got
+bigip_gtm_link_router_address_get_translation(bigip_gtm_link_router_address object, bool *value,
+                                              bigip_error **error) {
+    return bigip_model_flag(object.object, "translation", value, error);
+}
 
 // gtm/listener
 
@@ -4243,6 +4523,28 @@ static inline bigip_got bigip_gtm_listener_next_vlans(bigip_gtm_listener object,
                                                       bigip_error **error) {
     return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
 }
+/** source-address-translation. */
+static inline bigip_got bigip_gtm_listener_get_source_address_translation(
+    bigip_gtm_listener object, bigip_gtm_listener_source_address_translation *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "source-address-translation",
+                             "gtm/listener/source-address-translation", NULL, &block->object,
+                             error);
+}
+/** persist. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_listener_get_persist(bigip_gtm_listener object, const char *name,
+                                                       bigip_gtm_listener_persist *block,
+                                                       bigip_error **error) {
+    return bigip_model_block(object.object, "persist", "gtm/listener/persist", name, &block->object,
+                             error);
+}
+/** persist. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_listener_next_persist(bigip_gtm_listener object, size_t *cursor,
+                                                        bigip_gtm_listener_persist *block,
+                                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "persist", "gtm/listener/persist", cursor,
+                                  &block->object, error);
+}
 
 // gtm/listener-doh-proxy
 
@@ -4453,6 +4755,14 @@ static inline bigip_got bigip_gtm_listener_doh_proxy_next_vlans(bigip_gtm_listen
                                                                 bigip_error **error) {
     return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
 }
+/** source-address-translation. */
+static inline bigip_got bigip_gtm_listener_doh_proxy_get_source_address_translation(
+    bigip_gtm_listener_doh_proxy object,
+    bigip_gtm_listener_doh_proxy_source_address_translation *block, bigip_error **error) {
+    return bigip_model_block(object.object, "source-address-translation",
+                             "gtm/listener-doh-proxy/source-address-translation", NULL,
+                             &block->object, error);
+}
 
 // gtm/listener-doh-proxy/profiles
 
@@ -4481,6 +4791,50 @@ static inline bigip_got bigip_gtm_listener_doh_proxy_profile_get_context(
         bigip_gtm_listener_doh_proxy_profile_get_context_text(object, &text, error);
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_gtm_listener_doh_proxy_profile_context_from(text);
+    return got;
+}
+
+// gtm/listener-doh-proxy/source-address-translation
+
+/** The kind `gtm/listener-doh-proxy/source-address-translation`. */
+#define BIGIP_GTM_LISTENER_DOH_PROXY_SOURCE_ADDRESS_TRANSLATION_KIND                               \
+    "gtm/listener-doh-proxy/source-address-translation"
+/** The access to `gtm/listener-doh-proxy/source-address-translation`: `read`. */
+#define BIGIP_GTM_LISTENER_DOH_PROXY_SOURCE_ADDRESS_TRANSLATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `gtm/listener-doh-proxy/source-address-translation`. */
+static inline bool bigip_gtm_listener_doh_proxy_source_address_translation_of(
+    bigip_object any, bigip_gtm_listener_doh_proxy_source_address_translation *object) {
+    return bigip_model_of(any, "gtm/listener-doh-proxy/source-address-translation",
+                          &object->object);
+}
+/** pool. */
+static inline bigip_got bigip_gtm_listener_doh_proxy_source_address_translation_get_pool(
+    bigip_gtm_listener_doh_proxy_source_address_translation object, bigip_ltm_snatpool *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "pool", &target->object, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got bigip_gtm_listener_doh_proxy_source_address_translation_get_pool_name(
+    bigip_gtm_listener_doh_proxy_source_address_translation object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got bigip_gtm_listener_doh_proxy_source_address_translation_get_type_text(
+    bigip_gtm_listener_doh_proxy_source_address_translation object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. */
+static inline bigip_got bigip_gtm_listener_doh_proxy_source_address_translation_get_type(
+    bigip_gtm_listener_doh_proxy_source_address_translation object,
+    bigip_gtm_listener_doh_proxy_source_address_translation_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_gtm_listener_doh_proxy_source_address_translation_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_gtm_listener_doh_proxy_source_address_translation_type_from(text);
     return got;
 }
 
@@ -4692,6 +5046,14 @@ bigip_gtm_listener_doh_server_next_vlans(bigip_gtm_listener_doh_server object, c
                                          bigip_error **error) {
     return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
 }
+/** source-address-translation. */
+static inline bigip_got bigip_gtm_listener_doh_server_get_source_address_translation(
+    bigip_gtm_listener_doh_server object,
+    bigip_gtm_listener_doh_server_source_address_translation *block, bigip_error **error) {
+    return bigip_model_block(object.object, "source-address-translation",
+                             "gtm/listener-doh-server/source-address-translation", NULL,
+                             &block->object, error);
+}
 
 // gtm/listener-doh-server/profiles
 
@@ -4723,6 +5085,67 @@ static inline bigip_got bigip_gtm_listener_doh_server_profile_get_context(
     return got;
 }
 
+// gtm/listener-doh-server/source-address-translation
+
+/** The kind `gtm/listener-doh-server/source-address-translation`. */
+#define BIGIP_GTM_LISTENER_DOH_SERVER_SOURCE_ADDRESS_TRANSLATION_KIND                              \
+    "gtm/listener-doh-server/source-address-translation"
+/** The access to `gtm/listener-doh-server/source-address-translation`: `read`. */
+#define BIGIP_GTM_LISTENER_DOH_SERVER_SOURCE_ADDRESS_TRANSLATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `gtm/listener-doh-server/source-address-translation`. */
+static inline bool bigip_gtm_listener_doh_server_source_address_translation_of(
+    bigip_object any, bigip_gtm_listener_doh_server_source_address_translation *object) {
+    return bigip_model_of(any, "gtm/listener-doh-server/source-address-translation",
+                          &object->object);
+}
+/** pool. */
+static inline bigip_got bigip_gtm_listener_doh_server_source_address_translation_get_pool(
+    bigip_gtm_listener_doh_server_source_address_translation object, bigip_ltm_snatpool *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "pool", &target->object, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got bigip_gtm_listener_doh_server_source_address_translation_get_pool_name(
+    bigip_gtm_listener_doh_server_source_address_translation object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got bigip_gtm_listener_doh_server_source_address_translation_get_type_text(
+    bigip_gtm_listener_doh_server_source_address_translation object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. */
+static inline bigip_got bigip_gtm_listener_doh_server_source_address_translation_get_type(
+    bigip_gtm_listener_doh_server_source_address_translation object,
+    bigip_gtm_listener_doh_server_source_address_translation_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_gtm_listener_doh_server_source_address_translation_get_type_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_gtm_listener_doh_server_source_address_translation_type_from(text);
+    return got;
+}
+
+// gtm/listener/persist
+
+/** The kind `gtm/listener/persist`. */
+#define BIGIP_GTM_LISTENER_PERSIST_KIND "gtm/listener/persist"
+/** The access to `gtm/listener/persist`: `read`. */
+#define BIGIP_GTM_LISTENER_PERSIST_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/listener/persist`. */
+static inline bool bigip_gtm_listener_persist_of(bigip_object any,
+                                                 bigip_gtm_listener_persist *object) {
+    return bigip_model_of(any, "gtm/listener/persist", &object->object);
+}
+/** default. Default: `no`. */
+static inline bigip_got bigip_gtm_listener_persist_get_default(bigip_gtm_listener_persist object,
+                                                               bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "default", value, error);
+}
+
 // gtm/listener/profiles
 
 /** The kind `gtm/listener/profiles`. */
@@ -4749,6 +5172,45 @@ bigip_gtm_listener_profile_get_context(bigip_gtm_listener_profile object,
     const bigip_got got = bigip_gtm_listener_profile_get_context_text(object, &text, error);
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_gtm_listener_profile_context_from(text);
+    return got;
+}
+
+// gtm/listener/source-address-translation
+
+/** The kind `gtm/listener/source-address-translation`. */
+#define BIGIP_GTM_LISTENER_SOURCE_ADDRESS_TRANSLATION_KIND "gtm/listener/source-address-translation"
+/** The access to `gtm/listener/source-address-translation`: `read`. */
+#define BIGIP_GTM_LISTENER_SOURCE_ADDRESS_TRANSLATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/listener/source-address-translation`. */
+static inline bool bigip_gtm_listener_source_address_translation_of(
+    bigip_object any, bigip_gtm_listener_source_address_translation *object) {
+    return bigip_model_of(any, "gtm/listener/source-address-translation", &object->object);
+}
+/** pool. */
+static inline bigip_got bigip_gtm_listener_source_address_translation_get_pool(
+    bigip_gtm_listener_source_address_translation object, bigip_ltm_snatpool *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "pool", &target->object, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got bigip_gtm_listener_source_address_translation_get_pool_name(
+    bigip_gtm_listener_source_address_translation object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got bigip_gtm_listener_source_address_translation_get_type_text(
+    bigip_gtm_listener_source_address_translation object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. Default: `none`. */
+static inline bigip_got bigip_gtm_listener_source_address_translation_get_type(
+    bigip_gtm_listener_source_address_translation object,
+    bigip_gtm_listener_source_address_translation_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_gtm_listener_source_address_translation_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_gtm_listener_source_address_translation_type_from(text);
     return got;
 }
 
@@ -9393,6 +9855,20 @@ static inline bigip_got bigip_gtm_pool_a_get_require(bigip_gtm_pool_a object, in
                                                      bigip_error **error) {
     return bigip_model_integer(object.object, "require", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_pool_a_get_metadata(bigip_gtm_pool_a object, const char *name,
+                                                      bigip_gtm_pool_a_metadata *block,
+                                                      bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/pool/a/metadata", name, &block->object,
+                             error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_pool_a_next_metadata(bigip_gtm_pool_a object, size_t *cursor,
+                                                       bigip_gtm_pool_a_metadata *block,
+                                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/pool/a/metadata", cursor,
+                                  &block->object, error);
+}
 
 // gtm/pool/a/members
 
@@ -9431,6 +9907,40 @@ static inline bigip_got bigip_gtm_pool_a_member_get_monitor(bigip_gtm_pool_a_mem
                                                             const char **value,
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "monitor", value, error);
+}
+
+// gtm/pool/a/metadata
+
+/** The kind `gtm/pool/a/metadata`. */
+#define BIGIP_GTM_POOL_A_METADATA_KIND "gtm/pool/a/metadata"
+/** The access to `gtm/pool/a/metadata`: `read`. */
+#define BIGIP_GTM_POOL_A_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/pool/a/metadata`. */
+static inline bool bigip_gtm_pool_a_metadata_of(bigip_object any,
+                                                bigip_gtm_pool_a_metadata *object) {
+    return bigip_model_of(any, "gtm/pool/a/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_pool_a_metadata_get_app_service(
+    bigip_gtm_pool_a_metadata object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_pool_a_metadata_get_app_service_name(bigip_gtm_pool_a_metadata object, const char **value,
+                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_gtm_pool_a_metadata_get_persist(bigip_gtm_pool_a_metadata object,
+                                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_gtm_pool_a_metadata_get_value(bigip_gtm_pool_a_metadata object,
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/pool/aaaa
@@ -9717,6 +10227,22 @@ static inline bigip_got bigip_gtm_pool_aaaa_get_require(bigip_gtm_pool_aaaa obje
                                                         bigip_error **error) {
     return bigip_model_integer(object.object, "require", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_pool_aaaa_get_metadata(bigip_gtm_pool_aaaa object,
+                                                         const char *name,
+                                                         bigip_gtm_pool_aaaa_metadata *block,
+                                                         bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/pool/aaaa/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_pool_aaaa_next_metadata(bigip_gtm_pool_aaaa object,
+                                                          size_t *cursor,
+                                                          bigip_gtm_pool_aaaa_metadata *block,
+                                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/pool/aaaa/metadata", cursor,
+                                  &block->object, error);
+}
 
 // gtm/pool/aaaa/members
 
@@ -9756,6 +10282,43 @@ static inline bigip_got bigip_gtm_pool_aaaa_member_get_monitor(bigip_gtm_pool_aa
                                                                const char **value,
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "monitor", value, error);
+}
+
+// gtm/pool/aaaa/metadata
+
+/** The kind `gtm/pool/aaaa/metadata`. */
+#define BIGIP_GTM_POOL_AAAA_METADATA_KIND "gtm/pool/aaaa/metadata"
+/** The access to `gtm/pool/aaaa/metadata`: `read`. */
+#define BIGIP_GTM_POOL_AAAA_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/pool/aaaa/metadata`. */
+static inline bool bigip_gtm_pool_aaaa_metadata_of(bigip_object any,
+                                                   bigip_gtm_pool_aaaa_metadata *object) {
+    return bigip_model_of(any, "gtm/pool/aaaa/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_pool_aaaa_metadata_get_app_service(bigip_gtm_pool_aaaa_metadata object,
+                                             bigip_sys_application_service *target,
+                                             bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_pool_aaaa_metadata_get_app_service_name(bigip_gtm_pool_aaaa_metadata object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_gtm_pool_aaaa_metadata_get_persist(bigip_gtm_pool_aaaa_metadata object, bool *value,
+                                         bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_gtm_pool_aaaa_metadata_get_value(bigip_gtm_pool_aaaa_metadata object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/pool/cname
@@ -9967,6 +10530,22 @@ static inline bigip_got bigip_gtm_pool_cname_get_ratio(bigip_gtm_pool_cname obje
                                                        bigip_error **error) {
     return bigip_model_flag(object.object, "ratio", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_pool_cname_get_metadata(bigip_gtm_pool_cname object,
+                                                          const char *name,
+                                                          bigip_gtm_pool_cname_metadata *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/pool/cname/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_pool_cname_next_metadata(bigip_gtm_pool_cname object,
+                                                           size_t *cursor,
+                                                           bigip_gtm_pool_cname_metadata *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/pool/cname/metadata", cursor,
+                                  &block->object, error);
+}
 
 // gtm/pool/cname/members
 
@@ -10000,6 +10579,43 @@ static inline bigip_got
 bigip_gtm_pool_cname_member_get_description(bigip_gtm_pool_cname_member object, const char **value,
                                             bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
+}
+
+// gtm/pool/cname/metadata
+
+/** The kind `gtm/pool/cname/metadata`. */
+#define BIGIP_GTM_POOL_CNAME_METADATA_KIND "gtm/pool/cname/metadata"
+/** The access to `gtm/pool/cname/metadata`: `read`. */
+#define BIGIP_GTM_POOL_CNAME_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/pool/cname/metadata`. */
+static inline bool bigip_gtm_pool_cname_metadata_of(bigip_object any,
+                                                    bigip_gtm_pool_cname_metadata *object) {
+    return bigip_model_of(any, "gtm/pool/cname/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_pool_cname_metadata_get_app_service(bigip_gtm_pool_cname_metadata object,
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_pool_cname_metadata_get_app_service_name(bigip_gtm_pool_cname_metadata object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_gtm_pool_cname_metadata_get_persist(bigip_gtm_pool_cname_metadata object, bool *value,
+                                          bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_pool_cname_metadata_get_value(bigip_gtm_pool_cname_metadata object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/pool/https
@@ -10201,6 +10817,22 @@ static inline bigip_got bigip_gtm_pool_https_next_members(bigip_gtm_pool_https o
     return bigip_model_next_part(object.object, "members", "gtm/pool/https/members", cursor,
                                  &part->object, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_pool_https_get_metadata(bigip_gtm_pool_https object,
+                                                          const char *name,
+                                                          bigip_gtm_pool_https_metadata *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/pool/https/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_pool_https_next_metadata(bigip_gtm_pool_https object,
+                                                           size_t *cursor,
+                                                           bigip_gtm_pool_https_metadata *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/pool/https/metadata", cursor,
+                                  &block->object, error);
+}
 
 // gtm/pool/https/members
 
@@ -10234,6 +10866,43 @@ static inline bigip_got
 bigip_gtm_pool_https_member_get_description(bigip_gtm_pool_https_member object, const char **value,
                                             bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
+}
+
+// gtm/pool/https/metadata
+
+/** The kind `gtm/pool/https/metadata`. */
+#define BIGIP_GTM_POOL_HTTPS_METADATA_KIND "gtm/pool/https/metadata"
+/** The access to `gtm/pool/https/metadata`: `read`. */
+#define BIGIP_GTM_POOL_HTTPS_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/pool/https/metadata`. */
+static inline bool bigip_gtm_pool_https_metadata_of(bigip_object any,
+                                                    bigip_gtm_pool_https_metadata *object) {
+    return bigip_model_of(any, "gtm/pool/https/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_pool_https_metadata_get_app_service(bigip_gtm_pool_https_metadata object,
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_pool_https_metadata_get_app_service_name(bigip_gtm_pool_https_metadata object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. */
+static inline bigip_got
+bigip_gtm_pool_https_metadata_get_persist(bigip_gtm_pool_https_metadata object, bool *value,
+                                          bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_pool_https_metadata_get_value(bigip_gtm_pool_https_metadata object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/pool/mx
@@ -10443,6 +11112,20 @@ static inline bigip_got bigip_gtm_pool_mx_get_ratio(bigip_gtm_pool_mx object, bo
                                                     bigip_error **error) {
     return bigip_model_flag(object.object, "ratio", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_pool_mx_get_metadata(bigip_gtm_pool_mx object, const char *name,
+                                                       bigip_gtm_pool_mx_metadata *block,
+                                                       bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/pool/mx/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_pool_mx_next_metadata(bigip_gtm_pool_mx object, size_t *cursor,
+                                                        bigip_gtm_pool_mx_metadata *block,
+                                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/pool/mx/metadata", cursor,
+                                  &block->object, error);
+}
 
 // gtm/pool/mx/members
 
@@ -10475,6 +11158,40 @@ static inline bigip_got bigip_gtm_pool_mx_member_get_description(bigip_gtm_pool_
                                                                  const char **value,
                                                                  bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
+}
+
+// gtm/pool/mx/metadata
+
+/** The kind `gtm/pool/mx/metadata`. */
+#define BIGIP_GTM_POOL_MX_METADATA_KIND "gtm/pool/mx/metadata"
+/** The access to `gtm/pool/mx/metadata`: `read`. */
+#define BIGIP_GTM_POOL_MX_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/pool/mx/metadata`. */
+static inline bool bigip_gtm_pool_mx_metadata_of(bigip_object any,
+                                                 bigip_gtm_pool_mx_metadata *object) {
+    return bigip_model_of(any, "gtm/pool/mx/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_pool_mx_metadata_get_app_service(
+    bigip_gtm_pool_mx_metadata object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_pool_mx_metadata_get_app_service_name(bigip_gtm_pool_mx_metadata object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_gtm_pool_mx_metadata_get_persist(bigip_gtm_pool_mx_metadata object,
+                                                               bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_gtm_pool_mx_metadata_get_value(bigip_gtm_pool_mx_metadata object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/pool/naptr
@@ -10692,6 +11409,22 @@ static inline bigip_got bigip_gtm_pool_naptr_get_ratio(bigip_gtm_pool_naptr obje
                                                        bigip_error **error) {
     return bigip_model_flag(object.object, "ratio", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_pool_naptr_get_metadata(bigip_gtm_pool_naptr object,
+                                                          const char *name,
+                                                          bigip_gtm_pool_naptr_metadata *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/pool/naptr/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_pool_naptr_next_metadata(bigip_gtm_pool_naptr object,
+                                                           size_t *cursor,
+                                                           bigip_gtm_pool_naptr_metadata *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/pool/naptr/metadata", cursor,
+                                  &block->object, error);
+}
 
 // gtm/pool/naptr/members
 
@@ -10725,6 +11458,43 @@ static inline bigip_got
 bigip_gtm_pool_naptr_member_get_description(bigip_gtm_pool_naptr_member object, const char **value,
                                             bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
+}
+
+// gtm/pool/naptr/metadata
+
+/** The kind `gtm/pool/naptr/metadata`. */
+#define BIGIP_GTM_POOL_NAPTR_METADATA_KIND "gtm/pool/naptr/metadata"
+/** The access to `gtm/pool/naptr/metadata`: `read`. */
+#define BIGIP_GTM_POOL_NAPTR_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/pool/naptr/metadata`. */
+static inline bool bigip_gtm_pool_naptr_metadata_of(bigip_object any,
+                                                    bigip_gtm_pool_naptr_metadata *object) {
+    return bigip_model_of(any, "gtm/pool/naptr/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_pool_naptr_metadata_get_app_service(bigip_gtm_pool_naptr_metadata object,
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_pool_naptr_metadata_get_app_service_name(bigip_gtm_pool_naptr_metadata object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_gtm_pool_naptr_metadata_get_persist(bigip_gtm_pool_naptr_metadata object, bool *value,
+                                          bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_pool_naptr_metadata_get_value(bigip_gtm_pool_naptr_metadata object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/pool/srv
@@ -10936,6 +11706,20 @@ static inline bigip_got bigip_gtm_pool_srv_get_ratio(bigip_gtm_pool_srv object, 
                                                      bigip_error **error) {
     return bigip_model_flag(object.object, "ratio", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_pool_srv_get_metadata(bigip_gtm_pool_srv object, const char *name,
+                                                        bigip_gtm_pool_srv_metadata *block,
+                                                        bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/pool/srv/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_pool_srv_next_metadata(bigip_gtm_pool_srv object, size_t *cursor,
+                                                         bigip_gtm_pool_srv_metadata *block,
+                                                         bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/pool/srv/metadata", cursor,
+                                  &block->object, error);
+}
 
 // gtm/pool/srv/members
 
@@ -10969,6 +11753,42 @@ static inline bigip_got bigip_gtm_pool_srv_member_get_description(bigip_gtm_pool
                                                                   const char **value,
                                                                   bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
+}
+
+// gtm/pool/srv/metadata
+
+/** The kind `gtm/pool/srv/metadata`. */
+#define BIGIP_GTM_POOL_SRV_METADATA_KIND "gtm/pool/srv/metadata"
+/** The access to `gtm/pool/srv/metadata`: `read`. */
+#define BIGIP_GTM_POOL_SRV_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/pool/srv/metadata`. */
+static inline bool bigip_gtm_pool_srv_metadata_of(bigip_object any,
+                                                  bigip_gtm_pool_srv_metadata *object) {
+    return bigip_model_of(any, "gtm/pool/srv/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_pool_srv_metadata_get_app_service(bigip_gtm_pool_srv_metadata object,
+                                            bigip_sys_application_service *target,
+                                            bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_pool_srv_metadata_get_app_service_name(bigip_gtm_pool_srv_metadata object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_gtm_pool_srv_metadata_get_persist(bigip_gtm_pool_srv_metadata object,
+                                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_gtm_pool_srv_metadata_get_value(bigip_gtm_pool_srv_metadata object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/pool/svcb
@@ -11166,6 +11986,22 @@ static inline bigip_got bigip_gtm_pool_svcb_next_members(bigip_gtm_pool_svcb obj
     return bigip_model_next_part(object.object, "members", "gtm/pool/svcb/members", cursor,
                                  &part->object, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_pool_svcb_get_metadata(bigip_gtm_pool_svcb object,
+                                                         const char *name,
+                                                         bigip_gtm_pool_svcb_metadata *block,
+                                                         bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/pool/svcb/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_pool_svcb_next_metadata(bigip_gtm_pool_svcb object,
+                                                          size_t *cursor,
+                                                          bigip_gtm_pool_svcb_metadata *block,
+                                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/pool/svcb/metadata", cursor,
+                                  &block->object, error);
+}
 
 // gtm/pool/svcb/members
 
@@ -11199,6 +12035,43 @@ static inline bigip_got
 bigip_gtm_pool_svcb_member_get_description(bigip_gtm_pool_svcb_member object, const char **value,
                                            bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
+}
+
+// gtm/pool/svcb/metadata
+
+/** The kind `gtm/pool/svcb/metadata`. */
+#define BIGIP_GTM_POOL_SVCB_METADATA_KIND "gtm/pool/svcb/metadata"
+/** The access to `gtm/pool/svcb/metadata`: `read`. */
+#define BIGIP_GTM_POOL_SVCB_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/pool/svcb/metadata`. */
+static inline bool bigip_gtm_pool_svcb_metadata_of(bigip_object any,
+                                                   bigip_gtm_pool_svcb_metadata *object) {
+    return bigip_model_of(any, "gtm/pool/svcb/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_pool_svcb_metadata_get_app_service(bigip_gtm_pool_svcb_metadata object,
+                                             bigip_sys_application_service *target,
+                                             bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_pool_svcb_metadata_get_app_service_name(bigip_gtm_pool_svcb_metadata object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. */
+static inline bigip_got
+bigip_gtm_pool_svcb_metadata_get_persist(bigip_gtm_pool_svcb_metadata object, bool *value,
+                                         bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_gtm_pool_svcb_metadata_get_value(bigip_gtm_pool_svcb_metadata object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/prober-pool
@@ -11474,6 +12347,38 @@ static inline bigip_got bigip_gtm_region_get_state(bigip_gtm_region object, cons
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "state", value, error);
 }
+/** region-members. */
+static inline bigip_got bigip_gtm_region_get_region_members(bigip_gtm_region object,
+                                                            bigip_gtm_region_region_members *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "region-members", "gtm/region/region-members", NULL,
+                             &block->object, error);
+}
+
+// gtm/region/region-members
+
+/** The kind `gtm/region/region-members`. */
+#define BIGIP_GTM_REGION_REGION_MEMBERS_KIND "gtm/region/region-members"
+/** The access to `gtm/region/region-members`: `read`. */
+#define BIGIP_GTM_REGION_REGION_MEMBERS_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/region/region-members`. */
+static inline bool bigip_gtm_region_region_members_of(bigip_object any,
+                                                      bigip_gtm_region_region_members *object) {
+    return bigip_model_of(any, "gtm/region/region-members", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_region_region_members_get_app_service(bigip_gtm_region_region_members object,
+                                                bigip_sys_application_service *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_region_region_members_get_app_service_name(bigip_gtm_region_region_members object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
 
 // gtm/rule
 
@@ -11536,6 +12441,20 @@ static inline bigip_got bigip_gtm_rule_get_when(bigip_gtm_rule object, const cha
                                                 bigip_error **error) {
     return bigip_model_text(object.object, "when", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_rule_get_metadata(bigip_gtm_rule object, const char *name,
+                                                    bigip_gtm_rule_metadata *block,
+                                                    bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/rule/metadata", name, &block->object,
+                             error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_rule_next_metadata(bigip_gtm_rule object, size_t *cursor,
+                                                     bigip_gtm_rule_metadata *block,
+                                                     bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/rule/metadata", cursor,
+                                  &block->object, error);
+}
 
 /** True, and the edit, if the key has the kind `gtm/rule`. The edit borrows the transaction and the
  * key. */
@@ -11592,6 +12511,38 @@ static inline bigip_result bigip_gtm_rule_set_when(bigip_gtm_rule_edit edit, con
 static inline bigip_result bigip_gtm_rule_clear_when(bigip_gtm_rule_edit edit,
                                                      bigip_error **error) {
     return bigip_model_clear(&edit.edit, "when", error);
+}
+
+// gtm/rule/metadata
+
+/** The kind `gtm/rule/metadata`. */
+#define BIGIP_GTM_RULE_METADATA_KIND "gtm/rule/metadata"
+/** The access to `gtm/rule/metadata`: `read`. */
+#define BIGIP_GTM_RULE_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/rule/metadata`. */
+static inline bool bigip_gtm_rule_metadata_of(bigip_object any, bigip_gtm_rule_metadata *object) {
+    return bigip_model_of(any, "gtm/rule/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_rule_metadata_get_app_service(
+    bigip_gtm_rule_metadata object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_gtm_rule_metadata_get_app_service_name(bigip_gtm_rule_metadata object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_gtm_rule_metadata_get_persist(bigip_gtm_rule_metadata object,
+                                                            bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_gtm_rule_metadata_get_value(bigip_gtm_rule_metadata object,
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/server
@@ -11890,6 +12841,74 @@ static inline bigip_got bigip_gtm_server_get_require(bigip_gtm_server object, in
                                                      bigip_error **error) {
     return bigip_model_integer(object.object, "require", value, error);
 }
+/** addresses. */
+static inline bigip_got bigip_gtm_server_get_addresses(bigip_gtm_server object,
+                                                       bigip_gtm_server_addresses *block,
+                                                       bigip_error **error) {
+    return bigip_model_block(object.object, "addresses", "gtm/server/addresses", NULL,
+                             &block->object, error);
+}
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_server_get_metadata(bigip_gtm_server object, const char *name,
+                                                      bigip_gtm_server_metadata *block,
+                                                      bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/server/metadata", name, &block->object,
+                             error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_server_next_metadata(bigip_gtm_server object, size_t *cursor,
+                                                       bigip_gtm_server_metadata *block,
+                                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/server/metadata", cursor,
+                                  &block->object, error);
+}
+
+// gtm/server/addresses
+
+/** The kind `gtm/server/addresses`. */
+#define BIGIP_GTM_SERVER_ADDRESSES_KIND "gtm/server/addresses"
+/** The access to `gtm/server/addresses`: `read`. */
+#define BIGIP_GTM_SERVER_ADDRESSES_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/server/addresses`. */
+static inline bool bigip_gtm_server_addresses_of(bigip_object any,
+                                                 bigip_gtm_server_addresses *object) {
+    return bigip_model_of(any, "gtm/server/addresses", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_server_addresses_get_app_service(
+    bigip_gtm_server_addresses object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_server_addresses_get_app_service_name(bigip_gtm_server_addresses object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_gtm_server_addresses_get_description(bigip_gtm_server_addresses object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** device-name. */
+static inline bigip_got
+bigip_gtm_server_addresses_get_device_name(bigip_gtm_server_addresses object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "device-name", value, error);
+}
+/** explicit-link-name. */
+static inline bigip_got
+bigip_gtm_server_addresses_get_explicit_link_name(bigip_gtm_server_addresses object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "explicit-link-name", value, error);
+}
+/** translation. */
+static inline bigip_got
+bigip_gtm_server_addresses_get_translation(bigip_gtm_server_addresses object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "translation", value, error);
+}
 
 // gtm/server/devices
 
@@ -11912,6 +12931,40 @@ static inline bigip_got bigip_gtm_server_device_get_description(bigip_gtm_server
                                                                 const char **value,
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
+}
+
+// gtm/server/metadata
+
+/** The kind `gtm/server/metadata`. */
+#define BIGIP_GTM_SERVER_METADATA_KIND "gtm/server/metadata"
+/** The access to `gtm/server/metadata`: `read`. */
+#define BIGIP_GTM_SERVER_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/server/metadata`. */
+static inline bool bigip_gtm_server_metadata_of(bigip_object any,
+                                                bigip_gtm_server_metadata *object) {
+    return bigip_model_of(any, "gtm/server/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_server_metadata_get_app_service(
+    bigip_gtm_server_metadata object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_server_metadata_get_app_service_name(bigip_gtm_server_metadata object, const char **value,
+                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_gtm_server_metadata_get_persist(bigip_gtm_server_metadata object,
+                                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_gtm_server_metadata_get_value(bigip_gtm_server_metadata object,
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/server/virtual-servers
@@ -12038,6 +13091,22 @@ bigip_gtm_server_virtual_server_get_translation_port(bigip_gtm_server_virtual_se
                                                      int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "translation-port", value, error);
 }
+/** depends-on. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_server_virtual_server_get_depends_on(
+    bigip_gtm_server_virtual_server object, const char *name,
+    bigip_gtm_server_virtual_server_depends_on *block, bigip_error **error) {
+    return bigip_model_block(object.object, "depends-on", "gtm/server/virtual-servers/depends-on",
+                             name, &block->object, error);
+}
+/** depends-on. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_gtm_server_virtual_server_next_depends_on(
+    bigip_gtm_server_virtual_server object, size_t *cursor,
+    bigip_gtm_server_virtual_server_depends_on *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "depends-on",
+                                  "gtm/server/virtual-servers/depends-on", cursor, &block->object,
+                                  error);
+}
 /** from. */
 static inline bigip_got
 bigip_gtm_server_virtual_server_get_from(bigip_gtm_server_virtual_server object, bigip_texts *value,
@@ -12061,6 +13130,30 @@ static inline bigip_got
 bigip_gtm_server_virtual_server_get_require(bigip_gtm_server_virtual_server object, int64_t *value,
                                             bigip_error **error) {
     return bigip_model_integer(object.object, "require", value, error);
+}
+
+// gtm/server/virtual-servers/depends-on
+
+/** The kind `gtm/server/virtual-servers/depends-on`. */
+#define BIGIP_GTM_SERVER_VIRTUAL_SERVER_DEPENDS_ON_KIND "gtm/server/virtual-servers/depends-on"
+/** The access to `gtm/server/virtual-servers/depends-on`: `read`. */
+#define BIGIP_GTM_SERVER_VIRTUAL_SERVER_DEPENDS_ON_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/server/virtual-servers/depends-on`. */
+static inline bool
+bigip_gtm_server_virtual_server_depends_on_of(bigip_object any,
+                                              bigip_gtm_server_virtual_server_depends_on *object) {
+    return bigip_model_of(any, "gtm/server/virtual-servers/depends-on", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_gtm_server_virtual_server_depends_on_get_app_service(
+    bigip_gtm_server_virtual_server_depends_on object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_gtm_server_virtual_server_depends_on_get_app_service_name(
+    bigip_gtm_server_virtual_server_depends_on object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 
 // gtm/topology
@@ -12316,6 +13409,37 @@ bigip_gtm_wideip_a_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_a ob
                                                            bigip_error **error) {
     return bigip_model_flag(object.object, "topology-prefer-edns0-client-subnet", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_wideip_a_get_metadata(bigip_gtm_wideip_a object, const char *name,
+                                                        bigip_gtm_wideip_a_metadata *block,
+                                                        bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/wideip/a/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_wideip_a_next_metadata(bigip_gtm_wideip_a object, size_t *cursor,
+                                                         bigip_gtm_wideip_a_metadata *block,
+                                                         bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/wideip/a/metadata", cursor,
+                                  &block->object, error);
+}
+/** pools-cname. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_wideip_a_get_pools_cname(bigip_gtm_wideip_a object,
+                                                           const char *name,
+                                                           bigip_gtm_wideip_a_pools_cname *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "pools-cname", "gtm/wideip/a/pools-cname", name,
+                             &block->object, error);
+}
+/** pools-cname. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_gtm_wideip_a_next_pools_cname(bigip_gtm_wideip_a object,
+                                                            size_t *cursor,
+                                                            bigip_gtm_wideip_a_pools_cname *block,
+                                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "pools-cname", "gtm/wideip/a/pools-cname", cursor,
+                                  &block->object, error);
+}
 /** pools. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_a_get_pools(bigip_gtm_wideip_a object, const char *name,
                                                      bigip_gtm_wideip_a_pool *part,
@@ -12329,6 +13453,42 @@ static inline bigip_got bigip_gtm_wideip_a_next_pools(bigip_gtm_wideip_a object,
                                                       bigip_error **error) {
     return bigip_model_next_part(object.object, "pools", "gtm/wideip/a/pools", cursor,
                                  &part->object, error);
+}
+
+// gtm/wideip/a/metadata
+
+/** The kind `gtm/wideip/a/metadata`. */
+#define BIGIP_GTM_WIDEIP_A_METADATA_KIND "gtm/wideip/a/metadata"
+/** The access to `gtm/wideip/a/metadata`: `read`. */
+#define BIGIP_GTM_WIDEIP_A_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/a/metadata`. */
+static inline bool bigip_gtm_wideip_a_metadata_of(bigip_object any,
+                                                  bigip_gtm_wideip_a_metadata *object) {
+    return bigip_model_of(any, "gtm/wideip/a/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_a_metadata_get_app_service(bigip_gtm_wideip_a_metadata object,
+                                            bigip_sys_application_service *target,
+                                            bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_a_metadata_get_app_service_name(bigip_gtm_wideip_a_metadata object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_gtm_wideip_a_metadata_get_persist(bigip_gtm_wideip_a_metadata object,
+                                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_gtm_wideip_a_metadata_get_value(bigip_gtm_wideip_a_metadata object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/wideip/a/pools
@@ -12350,6 +13510,49 @@ static inline bigip_got bigip_gtm_wideip_a_pool_get_order(bigip_gtm_wideip_a_poo
 static inline bigip_got bigip_gtm_wideip_a_pool_get_ratio(bigip_gtm_wideip_a_pool object,
                                                           int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "ratio", value, error);
+}
+
+// gtm/wideip/a/pools-cname
+
+/** The kind `gtm/wideip/a/pools-cname`. */
+#define BIGIP_GTM_WIDEIP_A_POOLS_CNAME_KIND "gtm/wideip/a/pools-cname"
+/** The access to `gtm/wideip/a/pools-cname`: `read`. */
+#define BIGIP_GTM_WIDEIP_A_POOLS_CNAME_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/a/pools-cname`. */
+static inline bool bigip_gtm_wideip_a_pools_cname_of(bigip_object any,
+                                                     bigip_gtm_wideip_a_pools_cname *object) {
+    return bigip_model_of(any, "gtm/wideip/a/pools-cname", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_a_pools_cname_get_app_service(bigip_gtm_wideip_a_pools_cname object,
+                                               bigip_sys_application_service *target,
+                                               bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_a_pools_cname_get_app_service_name(bigip_gtm_wideip_a_pools_cname object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** order. */
+static inline bigip_got
+bigip_gtm_wideip_a_pools_cname_get_order(bigip_gtm_wideip_a_pools_cname object, int64_t *value,
+                                         bigip_error **error) {
+    return bigip_model_integer(object.object, "order", value, error);
+}
+/** ratio. Default: `1`. */
+static inline bigip_got
+bigip_gtm_wideip_a_pools_cname_get_ratio(bigip_gtm_wideip_a_pools_cname object, int64_t *value,
+                                         bigip_error **error) {
+    return bigip_model_integer(object.object, "ratio", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_gtm_wideip_a_pools_cname_get_type(bigip_gtm_wideip_a_pools_cname object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
 }
 
 // gtm/wideip/aaaa
@@ -12534,6 +13737,39 @@ bigip_gtm_wideip_aaaa_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_a
                                                               bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "topology-prefer-edns0-client-subnet", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_wideip_aaaa_get_metadata(bigip_gtm_wideip_aaaa object,
+                                                           const char *name,
+                                                           bigip_gtm_wideip_aaaa_metadata *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/wideip/aaaa/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_wideip_aaaa_next_metadata(bigip_gtm_wideip_aaaa object,
+                                                            size_t *cursor,
+                                                            bigip_gtm_wideip_aaaa_metadata *block,
+                                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/wideip/aaaa/metadata", cursor,
+                                  &block->object, error);
+}
+/** pools-cname. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_get_pools_cname(bigip_gtm_wideip_aaaa object, const char *name,
+                                      bigip_gtm_wideip_aaaa_pools_cname *block,
+                                      bigip_error **error) {
+    return bigip_model_block(object.object, "pools-cname", "gtm/wideip/aaaa/pools-cname", name,
+                             &block->object, error);
+}
+/** pools-cname. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_next_pools_cname(bigip_gtm_wideip_aaaa object, size_t *cursor,
+                                       bigip_gtm_wideip_aaaa_pools_cname *block,
+                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "pools-cname", "gtm/wideip/aaaa/pools-cname",
+                                  cursor, &block->object, error);
+}
 /** pools. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_aaaa_get_pools(bigip_gtm_wideip_aaaa object,
                                                         const char *name,
@@ -12549,6 +13785,43 @@ static inline bigip_got bigip_gtm_wideip_aaaa_next_pools(bigip_gtm_wideip_aaaa o
                                                          bigip_error **error) {
     return bigip_model_next_part(object.object, "pools", "gtm/wideip/aaaa/pools", cursor,
                                  &part->object, error);
+}
+
+// gtm/wideip/aaaa/metadata
+
+/** The kind `gtm/wideip/aaaa/metadata`. */
+#define BIGIP_GTM_WIDEIP_AAAA_METADATA_KIND "gtm/wideip/aaaa/metadata"
+/** The access to `gtm/wideip/aaaa/metadata`: `read`. */
+#define BIGIP_GTM_WIDEIP_AAAA_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/aaaa/metadata`. */
+static inline bool bigip_gtm_wideip_aaaa_metadata_of(bigip_object any,
+                                                     bigip_gtm_wideip_aaaa_metadata *object) {
+    return bigip_model_of(any, "gtm/wideip/aaaa/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_metadata_get_app_service(bigip_gtm_wideip_aaaa_metadata object,
+                                               bigip_sys_application_service *target,
+                                               bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_metadata_get_app_service_name(bigip_gtm_wideip_aaaa_metadata object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_metadata_get_persist(bigip_gtm_wideip_aaaa_metadata object, bool *value,
+                                           bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_metadata_get_value(bigip_gtm_wideip_aaaa_metadata object, const char **value,
+                                         bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/wideip/aaaa/pools
@@ -12571,6 +13844,49 @@ static inline bigip_got bigip_gtm_wideip_aaaa_pool_get_order(bigip_gtm_wideip_aa
 static inline bigip_got bigip_gtm_wideip_aaaa_pool_get_ratio(bigip_gtm_wideip_aaaa_pool object,
                                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "ratio", value, error);
+}
+
+// gtm/wideip/aaaa/pools-cname
+
+/** The kind `gtm/wideip/aaaa/pools-cname`. */
+#define BIGIP_GTM_WIDEIP_AAAA_POOLS_CNAME_KIND "gtm/wideip/aaaa/pools-cname"
+/** The access to `gtm/wideip/aaaa/pools-cname`: `read`. */
+#define BIGIP_GTM_WIDEIP_AAAA_POOLS_CNAME_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/aaaa/pools-cname`. */
+static inline bool bigip_gtm_wideip_aaaa_pools_cname_of(bigip_object any,
+                                                        bigip_gtm_wideip_aaaa_pools_cname *object) {
+    return bigip_model_of(any, "gtm/wideip/aaaa/pools-cname", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_pools_cname_get_app_service(bigip_gtm_wideip_aaaa_pools_cname object,
+                                                  bigip_sys_application_service *target,
+                                                  bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_pools_cname_get_app_service_name(bigip_gtm_wideip_aaaa_pools_cname object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** order. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_pools_cname_get_order(bigip_gtm_wideip_aaaa_pools_cname object,
+                                            int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "order", value, error);
+}
+/** ratio. Default: `1`. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_pools_cname_get_ratio(bigip_gtm_wideip_aaaa_pools_cname object,
+                                            int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "ratio", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_gtm_wideip_aaaa_pools_cname_get_type(bigip_gtm_wideip_aaaa_pools_cname object,
+                                           const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
 }
 
 // gtm/wideip/cname
@@ -12760,6 +14076,22 @@ bigip_gtm_wideip_cname_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_
                                                                bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "topology-prefer-edns0-client-subnet", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_wideip_cname_get_metadata(bigip_gtm_wideip_cname object,
+                                                            const char *name,
+                                                            bigip_gtm_wideip_cname_metadata *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/wideip/cname/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_wideip_cname_next_metadata(bigip_gtm_wideip_cname object,
+                                                             size_t *cursor,
+                                                             bigip_gtm_wideip_cname_metadata *block,
+                                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/wideip/cname/metadata", cursor,
+                                  &block->object, error);
+}
 /** pools. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_cname_get_pools(bigip_gtm_wideip_cname object,
                                                          const char *name,
@@ -12775,6 +14107,43 @@ static inline bigip_got bigip_gtm_wideip_cname_next_pools(bigip_gtm_wideip_cname
                                                           bigip_error **error) {
     return bigip_model_next_part(object.object, "pools", "gtm/wideip/cname/pools", cursor,
                                  &part->object, error);
+}
+
+// gtm/wideip/cname/metadata
+
+/** The kind `gtm/wideip/cname/metadata`. */
+#define BIGIP_GTM_WIDEIP_CNAME_METADATA_KIND "gtm/wideip/cname/metadata"
+/** The access to `gtm/wideip/cname/metadata`: `read`. */
+#define BIGIP_GTM_WIDEIP_CNAME_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/cname/metadata`. */
+static inline bool bigip_gtm_wideip_cname_metadata_of(bigip_object any,
+                                                      bigip_gtm_wideip_cname_metadata *object) {
+    return bigip_model_of(any, "gtm/wideip/cname/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_cname_metadata_get_app_service(bigip_gtm_wideip_cname_metadata object,
+                                                bigip_sys_application_service *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_cname_metadata_get_app_service_name(bigip_gtm_wideip_cname_metadata object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_gtm_wideip_cname_metadata_get_persist(bigip_gtm_wideip_cname_metadata object, bool *value,
+                                            bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_wideip_cname_metadata_get_value(bigip_gtm_wideip_cname_metadata object,
+                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/wideip/cname/pools
@@ -12965,6 +14334,22 @@ static inline bigip_got bigip_gtm_wideip_https_get_ttl_persistence(bigip_gtm_wid
                                                                    bigip_error **error) {
     return bigip_model_integer(object.object, "ttl-persistence", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_wideip_https_get_metadata(bigip_gtm_wideip_https object,
+                                                            const char *name,
+                                                            bigip_gtm_wideip_https_metadata *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/wideip/https/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_wideip_https_next_metadata(bigip_gtm_wideip_https object,
+                                                             size_t *cursor,
+                                                             bigip_gtm_wideip_https_metadata *block,
+                                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/wideip/https/metadata", cursor,
+                                  &block->object, error);
+}
 /** pools. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_https_get_pools(bigip_gtm_wideip_https object,
                                                          const char *name,
@@ -12980,6 +14365,30 @@ static inline bigip_got bigip_gtm_wideip_https_next_pools(bigip_gtm_wideip_https
                                                           bigip_error **error) {
     return bigip_model_next_part(object.object, "pools", "gtm/wideip/https/pools", cursor,
                                  &part->object, error);
+}
+
+// gtm/wideip/https/metadata
+
+/** The kind `gtm/wideip/https/metadata`. */
+#define BIGIP_GTM_WIDEIP_HTTPS_METADATA_KIND "gtm/wideip/https/metadata"
+/** The access to `gtm/wideip/https/metadata`: `read`. */
+#define BIGIP_GTM_WIDEIP_HTTPS_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/https/metadata`. */
+static inline bool bigip_gtm_wideip_https_metadata_of(bigip_object any,
+                                                      bigip_gtm_wideip_https_metadata *object) {
+    return bigip_model_of(any, "gtm/wideip/https/metadata", &object->object);
+}
+/** persist. */
+static inline bigip_got
+bigip_gtm_wideip_https_metadata_get_persist(bigip_gtm_wideip_https_metadata object, bool *value,
+                                            bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_wideip_https_metadata_get_value(bigip_gtm_wideip_https_metadata object,
+                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/wideip/https/pools
@@ -13183,6 +14592,39 @@ bigip_gtm_wideip_mx_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_mx 
                                                             bigip_error **error) {
     return bigip_model_flag(object.object, "topology-prefer-edns0-client-subnet", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_wideip_mx_get_metadata(bigip_gtm_wideip_mx object,
+                                                         const char *name,
+                                                         bigip_gtm_wideip_mx_metadata *block,
+                                                         bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/wideip/mx/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_wideip_mx_next_metadata(bigip_gtm_wideip_mx object,
+                                                          size_t *cursor,
+                                                          bigip_gtm_wideip_mx_metadata *block,
+                                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/wideip/mx/metadata", cursor,
+                                  &block->object, error);
+}
+/** pools-cname. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_wideip_mx_get_pools_cname(bigip_gtm_wideip_mx object,
+                                                            const char *name,
+                                                            bigip_gtm_wideip_mx_pools_cname *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "pools-cname", "gtm/wideip/mx/pools-cname", name,
+                             &block->object, error);
+}
+/** pools-cname. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_gtm_wideip_mx_next_pools_cname(bigip_gtm_wideip_mx object,
+                                                             size_t *cursor,
+                                                             bigip_gtm_wideip_mx_pools_cname *block,
+                                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "pools-cname", "gtm/wideip/mx/pools-cname", cursor,
+                                  &block->object, error);
+}
 /** pools. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_mx_get_pools(bigip_gtm_wideip_mx object, const char *name,
                                                       bigip_gtm_wideip_mx_pool *part,
@@ -13196,6 +14638,43 @@ static inline bigip_got bigip_gtm_wideip_mx_next_pools(bigip_gtm_wideip_mx objec
                                                        bigip_error **error) {
     return bigip_model_next_part(object.object, "pools", "gtm/wideip/mx/pools", cursor,
                                  &part->object, error);
+}
+
+// gtm/wideip/mx/metadata
+
+/** The kind `gtm/wideip/mx/metadata`. */
+#define BIGIP_GTM_WIDEIP_MX_METADATA_KIND "gtm/wideip/mx/metadata"
+/** The access to `gtm/wideip/mx/metadata`: `read`. */
+#define BIGIP_GTM_WIDEIP_MX_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/mx/metadata`. */
+static inline bool bigip_gtm_wideip_mx_metadata_of(bigip_object any,
+                                                   bigip_gtm_wideip_mx_metadata *object) {
+    return bigip_model_of(any, "gtm/wideip/mx/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_mx_metadata_get_app_service(bigip_gtm_wideip_mx_metadata object,
+                                             bigip_sys_application_service *target,
+                                             bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_mx_metadata_get_app_service_name(bigip_gtm_wideip_mx_metadata object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_gtm_wideip_mx_metadata_get_persist(bigip_gtm_wideip_mx_metadata object, bool *value,
+                                         bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_gtm_wideip_mx_metadata_get_value(bigip_gtm_wideip_mx_metadata object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/wideip/mx/pools
@@ -13217,6 +14696,49 @@ static inline bigip_got bigip_gtm_wideip_mx_pool_get_order(bigip_gtm_wideip_mx_p
 static inline bigip_got bigip_gtm_wideip_mx_pool_get_ratio(bigip_gtm_wideip_mx_pool object,
                                                            int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "ratio", value, error);
+}
+
+// gtm/wideip/mx/pools-cname
+
+/** The kind `gtm/wideip/mx/pools-cname`. */
+#define BIGIP_GTM_WIDEIP_MX_POOLS_CNAME_KIND "gtm/wideip/mx/pools-cname"
+/** The access to `gtm/wideip/mx/pools-cname`: `read`. */
+#define BIGIP_GTM_WIDEIP_MX_POOLS_CNAME_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/mx/pools-cname`. */
+static inline bool bigip_gtm_wideip_mx_pools_cname_of(bigip_object any,
+                                                      bigip_gtm_wideip_mx_pools_cname *object) {
+    return bigip_model_of(any, "gtm/wideip/mx/pools-cname", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_mx_pools_cname_get_app_service(bigip_gtm_wideip_mx_pools_cname object,
+                                                bigip_sys_application_service *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_mx_pools_cname_get_app_service_name(bigip_gtm_wideip_mx_pools_cname object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** order. */
+static inline bigip_got
+bigip_gtm_wideip_mx_pools_cname_get_order(bigip_gtm_wideip_mx_pools_cname object, int64_t *value,
+                                          bigip_error **error) {
+    return bigip_model_integer(object.object, "order", value, error);
+}
+/** ratio. Default: `1`. */
+static inline bigip_got
+bigip_gtm_wideip_mx_pools_cname_get_ratio(bigip_gtm_wideip_mx_pools_cname object, int64_t *value,
+                                          bigip_error **error) {
+    return bigip_model_integer(object.object, "ratio", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_gtm_wideip_mx_pools_cname_get_type(bigip_gtm_wideip_mx_pools_cname object, const char **value,
+                                         bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
 }
 
 // gtm/wideip/naptr
@@ -13406,6 +14928,39 @@ bigip_gtm_wideip_naptr_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_
                                                                bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "topology-prefer-edns0-client-subnet", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_wideip_naptr_get_metadata(bigip_gtm_wideip_naptr object,
+                                                            const char *name,
+                                                            bigip_gtm_wideip_naptr_metadata *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/wideip/naptr/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_wideip_naptr_next_metadata(bigip_gtm_wideip_naptr object,
+                                                             size_t *cursor,
+                                                             bigip_gtm_wideip_naptr_metadata *block,
+                                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/wideip/naptr/metadata", cursor,
+                                  &block->object, error);
+}
+/** pools-cname. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_get_pools_cname(bigip_gtm_wideip_naptr object, const char *name,
+                                       bigip_gtm_wideip_naptr_pools_cname *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "pools-cname", "gtm/wideip/naptr/pools-cname", name,
+                             &block->object, error);
+}
+/** pools-cname. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_gtm_wideip_naptr_next_pools_cname(bigip_gtm_wideip_naptr object, size_t *cursor,
+                                        bigip_gtm_wideip_naptr_pools_cname *block,
+                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "pools-cname", "gtm/wideip/naptr/pools-cname",
+                                  cursor, &block->object, error);
+}
 /** pools. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_naptr_get_pools(bigip_gtm_wideip_naptr object,
                                                          const char *name,
@@ -13421,6 +14976,43 @@ static inline bigip_got bigip_gtm_wideip_naptr_next_pools(bigip_gtm_wideip_naptr
                                                           bigip_error **error) {
     return bigip_model_next_part(object.object, "pools", "gtm/wideip/naptr/pools", cursor,
                                  &part->object, error);
+}
+
+// gtm/wideip/naptr/metadata
+
+/** The kind `gtm/wideip/naptr/metadata`. */
+#define BIGIP_GTM_WIDEIP_NAPTR_METADATA_KIND "gtm/wideip/naptr/metadata"
+/** The access to `gtm/wideip/naptr/metadata`: `read`. */
+#define BIGIP_GTM_WIDEIP_NAPTR_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/naptr/metadata`. */
+static inline bool bigip_gtm_wideip_naptr_metadata_of(bigip_object any,
+                                                      bigip_gtm_wideip_naptr_metadata *object) {
+    return bigip_model_of(any, "gtm/wideip/naptr/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_metadata_get_app_service(bigip_gtm_wideip_naptr_metadata object,
+                                                bigip_sys_application_service *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_metadata_get_app_service_name(bigip_gtm_wideip_naptr_metadata object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_metadata_get_persist(bigip_gtm_wideip_naptr_metadata object, bool *value,
+                                            bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_metadata_get_value(bigip_gtm_wideip_naptr_metadata object,
+                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/wideip/naptr/pools
@@ -13443,6 +15035,50 @@ static inline bigip_got bigip_gtm_wideip_naptr_pool_get_order(bigip_gtm_wideip_n
 static inline bigip_got bigip_gtm_wideip_naptr_pool_get_ratio(bigip_gtm_wideip_naptr_pool object,
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "ratio", value, error);
+}
+
+// gtm/wideip/naptr/pools-cname
+
+/** The kind `gtm/wideip/naptr/pools-cname`. */
+#define BIGIP_GTM_WIDEIP_NAPTR_POOLS_CNAME_KIND "gtm/wideip/naptr/pools-cname"
+/** The access to `gtm/wideip/naptr/pools-cname`: `read`. */
+#define BIGIP_GTM_WIDEIP_NAPTR_POOLS_CNAME_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/naptr/pools-cname`. */
+static inline bool
+bigip_gtm_wideip_naptr_pools_cname_of(bigip_object any,
+                                      bigip_gtm_wideip_naptr_pools_cname *object) {
+    return bigip_model_of(any, "gtm/wideip/naptr/pools-cname", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_pools_cname_get_app_service(bigip_gtm_wideip_naptr_pools_cname object,
+                                                   bigip_sys_application_service *target,
+                                                   bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_pools_cname_get_app_service_name(bigip_gtm_wideip_naptr_pools_cname object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** order. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_pools_cname_get_order(bigip_gtm_wideip_naptr_pools_cname object,
+                                             int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "order", value, error);
+}
+/** ratio. Default: `1`. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_pools_cname_get_ratio(bigip_gtm_wideip_naptr_pools_cname object,
+                                             int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "ratio", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_gtm_wideip_naptr_pools_cname_get_type(bigip_gtm_wideip_naptr_pools_cname object,
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
 }
 
 // gtm/wideip/srv
@@ -13627,6 +15263,38 @@ bigip_gtm_wideip_srv_get_topology_prefer_edns0_client_subnet(bigip_gtm_wideip_sr
                                                              bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "topology-prefer-edns0-client-subnet", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_wideip_srv_get_metadata(bigip_gtm_wideip_srv object,
+                                                          const char *name,
+                                                          bigip_gtm_wideip_srv_metadata *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/wideip/srv/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_wideip_srv_next_metadata(bigip_gtm_wideip_srv object,
+                                                           size_t *cursor,
+                                                           bigip_gtm_wideip_srv_metadata *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/wideip/srv/metadata", cursor,
+                                  &block->object, error);
+}
+/** pools-cname. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_gtm_wideip_srv_get_pools_cname(bigip_gtm_wideip_srv object, const char *name,
+                                     bigip_gtm_wideip_srv_pools_cname *block, bigip_error **error) {
+    return bigip_model_block(object.object, "pools-cname", "gtm/wideip/srv/pools-cname", name,
+                             &block->object, error);
+}
+/** pools-cname. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_gtm_wideip_srv_next_pools_cname(bigip_gtm_wideip_srv object, size_t *cursor,
+                                      bigip_gtm_wideip_srv_pools_cname *block,
+                                      bigip_error **error) {
+    return bigip_model_next_block(object.object, "pools-cname", "gtm/wideip/srv/pools-cname",
+                                  cursor, &block->object, error);
+}
 /** pools. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_srv_get_pools(bigip_gtm_wideip_srv object,
                                                        const char *name,
@@ -13641,6 +15309,43 @@ static inline bigip_got bigip_gtm_wideip_srv_next_pools(bigip_gtm_wideip_srv obj
                                                         bigip_error **error) {
     return bigip_model_next_part(object.object, "pools", "gtm/wideip/srv/pools", cursor,
                                  &part->object, error);
+}
+
+// gtm/wideip/srv/metadata
+
+/** The kind `gtm/wideip/srv/metadata`. */
+#define BIGIP_GTM_WIDEIP_SRV_METADATA_KIND "gtm/wideip/srv/metadata"
+/** The access to `gtm/wideip/srv/metadata`: `read`. */
+#define BIGIP_GTM_WIDEIP_SRV_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/srv/metadata`. */
+static inline bool bigip_gtm_wideip_srv_metadata_of(bigip_object any,
+                                                    bigip_gtm_wideip_srv_metadata *object) {
+    return bigip_model_of(any, "gtm/wideip/srv/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_srv_metadata_get_app_service(bigip_gtm_wideip_srv_metadata object,
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_srv_metadata_get_app_service_name(bigip_gtm_wideip_srv_metadata object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_gtm_wideip_srv_metadata_get_persist(bigip_gtm_wideip_srv_metadata object, bool *value,
+                                          bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_wideip_srv_metadata_get_value(bigip_gtm_wideip_srv_metadata object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/wideip/srv/pools
@@ -13663,6 +15368,49 @@ static inline bigip_got bigip_gtm_wideip_srv_pool_get_order(bigip_gtm_wideip_srv
 static inline bigip_got bigip_gtm_wideip_srv_pool_get_ratio(bigip_gtm_wideip_srv_pool object,
                                                             int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "ratio", value, error);
+}
+
+// gtm/wideip/srv/pools-cname
+
+/** The kind `gtm/wideip/srv/pools-cname`. */
+#define BIGIP_GTM_WIDEIP_SRV_POOLS_CNAME_KIND "gtm/wideip/srv/pools-cname"
+/** The access to `gtm/wideip/srv/pools-cname`: `read`. */
+#define BIGIP_GTM_WIDEIP_SRV_POOLS_CNAME_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/srv/pools-cname`. */
+static inline bool bigip_gtm_wideip_srv_pools_cname_of(bigip_object any,
+                                                       bigip_gtm_wideip_srv_pools_cname *object) {
+    return bigip_model_of(any, "gtm/wideip/srv/pools-cname", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_gtm_wideip_srv_pools_cname_get_app_service(bigip_gtm_wideip_srv_pools_cname object,
+                                                 bigip_sys_application_service *target,
+                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_gtm_wideip_srv_pools_cname_get_app_service_name(bigip_gtm_wideip_srv_pools_cname object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** order. */
+static inline bigip_got
+bigip_gtm_wideip_srv_pools_cname_get_order(bigip_gtm_wideip_srv_pools_cname object, int64_t *value,
+                                           bigip_error **error) {
+    return bigip_model_integer(object.object, "order", value, error);
+}
+/** ratio. Default: `1`. */
+static inline bigip_got
+bigip_gtm_wideip_srv_pools_cname_get_ratio(bigip_gtm_wideip_srv_pools_cname object, int64_t *value,
+                                           bigip_error **error) {
+    return bigip_model_integer(object.object, "ratio", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_gtm_wideip_srv_pools_cname_get_type(bigip_gtm_wideip_srv_pools_cname object,
+                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
 }
 
 // gtm/wideip/svcb
@@ -13826,6 +15574,22 @@ static inline bigip_got bigip_gtm_wideip_svcb_get_ttl_persistence(bigip_gtm_wide
                                                                   bigip_error **error) {
     return bigip_model_integer(object.object, "ttl-persistence", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_wideip_svcb_get_metadata(bigip_gtm_wideip_svcb object,
+                                                           const char *name,
+                                                           bigip_gtm_wideip_svcb_metadata *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "gtm/wideip/svcb/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_gtm_wideip_svcb_next_metadata(bigip_gtm_wideip_svcb object,
+                                                            size_t *cursor,
+                                                            bigip_gtm_wideip_svcb_metadata *block,
+                                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "gtm/wideip/svcb/metadata", cursor,
+                                  &block->object, error);
+}
 /** pools. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_wideip_svcb_get_pools(bigip_gtm_wideip_svcb object,
                                                         const char *name,
@@ -13841,6 +15605,30 @@ static inline bigip_got bigip_gtm_wideip_svcb_next_pools(bigip_gtm_wideip_svcb o
                                                          bigip_error **error) {
     return bigip_model_next_part(object.object, "pools", "gtm/wideip/svcb/pools", cursor,
                                  &part->object, error);
+}
+
+// gtm/wideip/svcb/metadata
+
+/** The kind `gtm/wideip/svcb/metadata`. */
+#define BIGIP_GTM_WIDEIP_SVCB_METADATA_KIND "gtm/wideip/svcb/metadata"
+/** The access to `gtm/wideip/svcb/metadata`: `read`. */
+#define BIGIP_GTM_WIDEIP_SVCB_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/wideip/svcb/metadata`. */
+static inline bool bigip_gtm_wideip_svcb_metadata_of(bigip_object any,
+                                                     bigip_gtm_wideip_svcb_metadata *object) {
+    return bigip_model_of(any, "gtm/wideip/svcb/metadata", &object->object);
+}
+/** persist. */
+static inline bigip_got
+bigip_gtm_wideip_svcb_metadata_get_persist(bigip_gtm_wideip_svcb_metadata object, bool *value,
+                                           bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_wideip_svcb_metadata_get_value(bigip_gtm_wideip_svcb_metadata object, const char **value,
+                                         bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // gtm/wideip/svcb/pools

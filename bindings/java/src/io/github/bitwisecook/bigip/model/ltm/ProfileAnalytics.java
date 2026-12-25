@@ -532,6 +532,17 @@ public final class ProfileAnalytics extends TypedObject implements Named<Profile
         return readList("urls-for-stat-collection", text -> text);
     }
 
+    /**
+     * subnet-masks.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProfileAnalyticsSubnetMask> subnetMasks() {
+        return readParts("subnet-masks", ProfileAnalyticsSubnetMask.class);
+    }
+
     /** The words of <code>session-cookie-security</code>. */
     public enum SessionCookieSecurity implements Word {
         /** <code>always-secure</code>. */

@@ -242,6 +242,7 @@ module BigIP
     attr_reader revision: Integer?
     attr_reader fields: Hash[String, Field]
     attr_reader parts: Hash[String, Observation]
+    attr_reader blocks: Hash[String, Array[Observation]]
     attr_reader sources: Hash[String, String]
     attr_reader differences: Hash[String, Array[[String, Field]]]
 

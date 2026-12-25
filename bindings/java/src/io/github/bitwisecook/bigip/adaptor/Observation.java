@@ -21,6 +21,8 @@ import java.util.OptionalLong;
  *     {@link Long#toUnsignedString(long)} shows it
  * @param fields each field by catalogue name, in name order
  * @param parts each part by name, such as the members of a pool, in order
+ * @param blocks the nested blocks of each field, in the order of the source, such as the
+ *     {@code explicit-proxy} of an HTTP profile. A field with one block gives at most one
  * @param sources the driver of each field that another driver of the device gave, because the
  *     driver of {@code source} does not give it
  * @param differences each field that another driver gives with a different value: the driver and
@@ -28,6 +30,7 @@ import java.util.OptionalLong;
  */
 public record Observation(Key key, String source, Presence presence, OptionalLong revision,
                           Map<String, Field> fields, Map<String, Observation> parts,
+                          Map<String, List<Observation>> blocks,
                           Map<String, String> sources, Map<String, List<SourceDifference.Other>> differences) {
     /** Keeps immutable copies that keep their order. */
     public Observation {
@@ -37,6 +40,9 @@ public record Observation(Key key, String source, Presence presence, OptionalLon
         Objects.requireNonNull(revision, "revision");
         fields = Collections.unmodifiableMap(new LinkedHashMap<>(fields));
         parts = Collections.unmodifiableMap(new LinkedHashMap<>(parts));
+        var nested = new LinkedHashMap<String, List<Observation>>();
+        blocks.forEach((name, list) -> nested.put(name, List.copyOf(list)));
+        blocks = Collections.unmodifiableMap(nested);
         sources = Collections.unmodifiableMap(new LinkedHashMap<>(sources));
         var copy = new LinkedHashMap<String, List<SourceDifference.Other>>();
         differences.forEach((name, others) -> copy.put(name, List.copyOf(others)));

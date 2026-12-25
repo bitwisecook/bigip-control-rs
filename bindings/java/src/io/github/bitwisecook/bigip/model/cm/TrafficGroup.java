@@ -219,6 +219,17 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
         return readLinks("ha-order", null, DeviceObject.class);
     }
 
+    /**
+     * monitor.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<TrafficGroupMonitor> monitor() {
+        return readBlock("monitor", TrafficGroupMonitor.class);
+    }
+
     /** The words of <code>auto-failback-enabled</code>. */
     public enum AutoFailbackEnabled implements Word {
         /** <code>enabled</code>. */

@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -126,6 +127,28 @@ public final class SslOrchestratorServiceVirtualReport extends TypedObject
      */
     public Optional<String> viewBy() {
         return readText("view-by");
+    }
+
+    /**
+     * drilldown.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SslOrchestratorServiceVirtualReportDrilldown> drilldown() {
+        return readParts("drilldown", SslOrchestratorServiceVirtualReportDrilldown.class);
+    }
+
+    /**
+     * order-by.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SslOrchestratorServiceVirtualReportOrderBy> orderBy() {
+        return readParts("order-by", SslOrchestratorServiceVirtualReportOrderBy.class);
     }
 
     /** The words of <code>format</code>. */

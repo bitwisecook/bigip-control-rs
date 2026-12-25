@@ -14,8 +14,13 @@ import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.ilx.GlobalSettings
 import io.github.bitwisecook.bigip.model.ilx.Plugin
+import io.github.bitwisecook.bigip.model.ilx.PluginDirectories
 import io.github.bitwisecook.bigip.model.ilx.PluginExtension
+import io.github.bitwisecook.bigip.model.ilx.PluginFiles
 import io.github.bitwisecook.bigip.model.ilx.Workspace
+import io.github.bitwisecook.bigip.model.ilx.WorkspaceExtensions
+import io.github.bitwisecook.bigip.model.ilx.WorkspaceFiles
+import io.github.bitwisecook.bigip.model.ilx.WorkspaceRules
 
 /** debug-port-blacklist. */
 val GlobalSettings.debugPortBlacklist: Long?
@@ -96,6 +101,31 @@ val Plugin.stagedDirectory: String?
 /** extensions. */
 val Plugin.extensions: Map<String, PluginExtension>
     get() = extensions()
+
+/** directories. */
+val Plugin.directories: PluginDirectories?
+    get() = directories().orElse(null)
+
+/** files. */
+val Plugin.files: PluginFiles?
+    get() = files().orElse(null)
+
+/** app-service. */
+val PluginDirectories.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PluginDirectories.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** directory-names. The device sets it. */
+val PluginDirectories.directoryNames: String?
+    get() = directoryNames().orElse(null)
+
+/** file-names. The device sets it. */
+val PluginDirectories.fileNames: String?
+    get() = fileNames().orElse(null)
 
 /** allowed-route-domains. */
 val PluginExtension.allowedRouteDomains: String?
@@ -178,6 +208,22 @@ val PluginExtension.logPublisherLink:
     Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
     get() = logPublisherLink().orElse(null)
 
+/** app-service. */
+val PluginFiles.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PluginFiles.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** directory-names. The device sets it. */
+val PluginFiles.directoryNames: String?
+    get() = directoryNames().orElse(null)
+
+/** file-names. The device sets it. */
+val PluginFiles.fileNames: String?
+    get() = fileNames().orElse(null)
+
 /** tm-partition. */
 val Workspace.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
@@ -249,3 +295,40 @@ val Workspace.nodeVersion: String?
 /** rule. */
 val Workspace.rule: String?
     get() = rule().orElse(null)
+
+/** extensions. */
+val Workspace.extensions: WorkspaceExtensions?
+    get() = extensions().orElse(null)
+
+/** files. */
+val Workspace.files: WorkspaceFiles?
+    get() = files().orElse(null)
+
+/** rules. */
+val Workspace.rules: WorkspaceRules?
+    get() = rules().orElse(null)
+
+/** app-service. */
+val WorkspaceExtensions.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WorkspaceExtensions.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** app-service. */
+val WorkspaceFiles.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WorkspaceFiles.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** app-service. */
+val WorkspaceRules.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WorkspaceRules.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)

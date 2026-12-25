@@ -116,4 +116,26 @@ public final class FirewallUserDomain extends TypedObject implements Named<Firew
     public Optional<List<String>> ifmapService() {
         return readList("ifmap-service", text -> text);
     }
+
+    /**
+     * identity-server.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FirewallUserDomainIdentityServer> identityServer() {
+        return readBlock("identity-server", FirewallUserDomainIdentityServer.class);
+    }
+
+    /**
+     * ifmap-server.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FirewallUserDomainIfmapServer> ifmapServer() {
+        return readBlock("ifmap-server", FirewallUserDomainIfmapServer.class);
+    }
 }

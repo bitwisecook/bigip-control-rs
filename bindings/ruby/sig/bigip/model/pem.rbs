@@ -53,6 +53,9 @@ module BigIP
         # translate-service. Default: <tt>disabled</tt>.
         def translate_service: () -> bool?
         def translate_service?: () -> bool
+
+        # persistence.
+        def persistence: () -> ::BigIP::Model::Pem::ForwardingEndpointPersistence?
       end
 
       # The state of each link of a <tt>pem/forwarding-endpoint</tt>.
@@ -61,6 +64,46 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
         def snat_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
+      end
+
+      # pem/forwarding-endpoint/persistence.
+      #
+      # Kind <tt>pem/forwarding-endpoint/persistence</tt>. Access: read.
+      class ForwardingEndpointPersistence < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # fallback. Default: <tt>disabled</tt>.
+        def fallback: () -> (:destination_ip | :disabled | :source_ip | String)?
+
+        # type. Default: <tt>disabled</tt>.
+        def `type`: () -> (:destination_ip | :disabled | :hash | :source_ip | String)?
+
+        # hash-settings.
+        def hash_settings: () -> ::BigIP::Model::Pem::ForwardingEndpointPersistenceHashSettings?
+      end
+
+      # pem/forwarding-endpoint/persistence/hash-settings.
+      #
+      # Kind <tt>pem/forwarding-endpoint/persistence/hash-settings</tt>. Access: read.
+      class ForwardingEndpointPersistenceHashSettings < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # algorithm. Default: <tt>carp</tt>.
+        def algorithm: () -> String?
+
+        # length. Default: <tt>1024</tt>.
+        def length: () -> Integer?
+
+        # offset. Default: <tt>0</tt>.
+        def offset: () -> Integer?
+
+        # source. Default: <tt>uri</tt>.
+        def source: () -> (:tcl_snippet | :uri | String)?
+
+        # tcl-value.
+        def tcl_value: () -> String?
       end
 
       # pem/global-settings/analytics.
@@ -77,6 +120,31 @@ module BigIP
         # subscriber-aware. Default: <tt>disabled</tt>.
         def subscriber_aware: () -> bool?
         def subscriber_aware?: () -> bool
+
+        # logging.
+        def logging: () -> ::BigIP::Model::Pem::GlobalSettingsAnalyticsLogging?
+      end
+
+      # pem/global-settings/analytics/logging.
+      #
+      # Kind <tt>pem/global-settings/analytics/logging</tt>. Access: read.
+      class GlobalSettingsAnalyticsLogging < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # hsl.
+        def hsl: () -> ::BigIP::Model::Pem::GlobalSettingsAnalyticsLoggingHsl?
+      end
+
+      # pem/global-settings/analytics/logging/hsl.
+      #
+      # Kind <tt>pem/global-settings/analytics/logging/hsl</tt>. Access: read.
+      class GlobalSettingsAnalyticsLoggingHsl < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # endpoint-id.
+        def endpoint_id: () -> String?
       end
 
       # pem/global-settings/gx.
@@ -203,12 +271,68 @@ module BigIP
 
         # static-subscriber-ids.
         def static_subscriber_ids: () -> ::BigIP::Model::Links[::BigIP::Model::Pem::Subscriber]
+
+        # dynamic-subscriber-ids.
+        def dynamic_subscriber_ids: () -> Hash[String, ::BigIP::Model::Pem::GlobalSettingsSubscriberActivityLogDynamicSubscriberId]
+
+        # subscriber-ip-addresses.
+        def subscriber_ip_addresses: () -> Hash[String, ::BigIP::Model::Pem::GlobalSettingsSubscriberActivityLogSubscriberIpAddress]
       end
 
       # The state of each link of a <tt>pem/global-settings/subscriber-activity-log</tt>.
       class GlobalSettingsSubscriberActivityLogLinks < ::BigIP::Model::ObjectLinks
         def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
         def static_subscriber_ids: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Subscriber]]
+      end
+
+      # pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids.
+      #
+      # Kind <tt>pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids</tt>. Access: read.
+      class GlobalSettingsSubscriberActivityLogDynamicSubscriberId < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> GlobalSettingsSubscriberActivityLogDynamicSubscriberIdLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # globals.
+        def globals: () -> String?
+      end
+
+      # The state of each link of a <tt>pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids</tt>.
+      class GlobalSettingsSubscriberActivityLogDynamicSubscriberIdLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # pem/global-settings/subscriber-activity-log/subscriber-ip-addresses.
+      #
+      # Kind <tt>pem/global-settings/subscriber-activity-log/subscriber-ip-addresses</tt>. Access: read.
+      class GlobalSettingsSubscriberActivityLogSubscriberIpAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> GlobalSettingsSubscriberActivityLogSubscriberIpAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # globals.
+        def globals: () -> String?
+      end
+
+      # The state of each link of a <tt>pem/global-settings/subscriber-activity-log/subscriber-ip-addresses</tt>.
+      class GlobalSettingsSubscriberActivityLogSubscriberIpAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # pem/interception-endpoint.
@@ -262,10 +386,38 @@ module BigIP
 
         # when.
         def when_: () -> String?
+
+        # metadata.
+        def metadata: () -> ::BigIP::Model::Pem::IruleMetadata?
       end
 
       # The state of each link of a <tt>pem/irule</tt>.
       class IruleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # pem/irule/metadata.
+      #
+      # Kind <tt>pem/irule/metadata</tt>. Access: read.
+      class IruleMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> IruleMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> String?
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>pem/irule/metadata</tt>.
+      class IruleMetadataLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -406,11 +558,138 @@ module BigIP
 
         # flow-info-filters.
         def flow_info_filters: () -> Hash[String, ::BigIP::Model::Pem::PolicyRuleFlowInfoFilter]
+
+        # dtos-tethering.
+        def dtos_tethering: () -> ::BigIP::Model::Pem::PolicyRuleDtosTethering?
+
+        # forwarding.
+        def forwarding: () -> ::BigIP::Model::Pem::PolicyRuleForwarding?
+
+        # http-redirect.
+        def http_redirect: () -> ::BigIP::Model::Pem::PolicyRuleHttpRedirect?
+
+        # insert-content.
+        def insert_content: () -> ::BigIP::Model::Pem::PolicyRuleInsertContent?
+
+        # modify-http-hdr.
+        def modify_http_hdr: () -> ::BigIP::Model::Pem::PolicyRuleModifyHttpHdr?
+
+        # qoe-reporting.
+        def qoe_reporting: () -> ::BigIP::Model::Pem::PolicyRuleQoeReporting?
+
+        # quota.
+        def quota: () -> ::BigIP::Model::Pem::PolicyRuleQuota?
+
+        # ran-congestion.
+        def ran_congestion: () -> ::BigIP::Model::Pem::PolicyRuleRanCongestion?
+
+        # reporting.
+        def reporting: () -> ::BigIP::Model::Pem::PolicyRuleReporting?
+
+        # classification-filters.
+        def classification_filters: () -> Hash[String, ::BigIP::Model::Pem::PolicyRuleClassificationFilter]
+
+        # url-categorization-filters.
+        def url_categorization_filters: () -> Hash[String, ::BigIP::Model::Pem::PolicyRuleUrlCategorizationFilter]
+
+        # sfc-action.
+        def sfc_action: () -> ::BigIP::Model::Pem::PolicyRuleSfcAction?
       end
 
       # The state of each link of a <tt>pem/policy/rules</tt>.
       class PolicyRuleLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # pem/policy/rules/classification-filters.
+      #
+      # Kind <tt>pem/policy/rules/classification-filters</tt>. Access: read.
+      class PolicyRuleClassificationFilter < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyRuleClassificationFilterLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # application.
+        def application: () -> String?
+
+        # category.
+        def category: () -> String?
+
+        # operation. Default: <tt>match</tt>.
+        def operation: () -> (:match | :nomatch | String)?
+      end
+
+      # The state of each link of a <tt>pem/policy/rules/classification-filters</tt>.
+      class PolicyRuleClassificationFilterLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # pem/policy/rules/dtos-tethering.
+      #
+      # Kind <tt>pem/policy/rules/dtos-tethering</tt>. Access: read.
+      class PolicyRuleDtosTethering < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # dtos-detect. Default: <tt>disabled</tt>.
+        def dtos_detect: () -> bool?
+        def dtos_detect?: () -> bool
+
+        # tethering-detect. Default: <tt>disabled</tt>.
+        def tethering_detect: () -> bool?
+        def tethering_detect?: () -> bool
+
+        # report.
+        def report: () -> ::BigIP::Model::Pem::PolicyRuleDtosTetheringReport?
+      end
+
+      # pem/policy/rules/dtos-tethering/report.
+      #
+      # Kind <tt>pem/policy/rules/dtos-tethering/report</tt>. Access: read.
+      class PolicyRuleDtosTetheringReport < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # dest.
+        def dest: () -> ::BigIP::Model::Pem::PolicyRuleDtosTetheringReportDest?
+      end
+
+      # pem/policy/rules/dtos-tethering/report/dest.
+      #
+      # Kind <tt>pem/policy/rules/dtos-tethering/report/dest</tt>. Access: read.
+      class PolicyRuleDtosTetheringReportDest < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # hsl.
+        def hsl: () -> ::BigIP::Model::Pem::PolicyRuleDtosTetheringReportDestHsl?
+      end
+
+      # pem/policy/rules/dtos-tethering/report/dest/hsl.
+      #
+      # Kind <tt>pem/policy/rules/dtos-tethering/report/dest/hsl</tt>. Access: read.
+      class PolicyRuleDtosTetheringReportDestHsl < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyRuleDtosTetheringReportDestHslLinks
+
+        # format-script.
+        def format_script: () -> String?
+
+        # publisher.
+        def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>pem/policy/rules/dtos-tethering/report/dest/hsl</tt>.
+      class PolicyRuleDtosTetheringReportDestHslLinks < ::BigIP::Model::ObjectLinks
+        def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # pem/policy/rules/flow-info-filters.
@@ -467,6 +746,403 @@ module BigIP
         def from_vlan: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
       end
 
+      # pem/policy/rules/forwarding.
+      #
+      # Kind <tt>pem/policy/rules/forwarding</tt>. Access: read.
+      class PolicyRuleForwarding < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # endpoint.
+        def endpoint: () -> String?
+
+        # fallback-action. Default: <tt>drop</tt>.
+        def fallback_action: () -> (:drop | :continue | String)?
+
+        # icap-type. Default: <tt>none</tt>.
+        def icap_type: () -> (:request | :response | :both | :none | String)?
+
+        # internal-virtual.
+        def internal_virtual: () -> String?
+
+        # type. Default: <tt>none</tt>.
+        def `type`: () -> (:icap | :pool | :route_to_network | :none | String)?
+      end
+
+      # pem/policy/rules/http-redirect.
+      #
+      # Kind <tt>pem/policy/rules/http-redirect</tt>. Access: read.
+      class PolicyRuleHttpRedirect < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # fallback-action. Default: <tt>drop</tt>.
+        def fallback_action: () -> (:drop | :continue | String)?
+
+        # redirect-url.
+        def redirect_url: () -> String?
+      end
+
+      # pem/policy/rules/insert-content.
+      #
+      # Kind <tt>pem/policy/rules/insert-content</tt>. Access: read.
+      class PolicyRuleInsertContent < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # duration.
+        def duration: () -> Integer?
+
+        # frequency. Default: <tt>always</tt>.
+        def frequency: () -> (:always | :once | :once_every | String)?
+
+        # position. Default: <tt>append</tt>.
+        def position: () -> (:append | :prepend | String)?
+
+        # tag-name.
+        def tag_name: () -> String?
+
+        # value-content.
+        def value_content: () -> String?
+
+        # value-type. Default: <tt>string</tt>.
+        def value_type: () -> String?
+      end
+
+      # pem/policy/rules/modify-http-hdr.
+      #
+      # Kind <tt>pem/policy/rules/modify-http-hdr</tt>. Access: read.
+      class PolicyRuleModifyHttpHdr < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # name.
+        def name_value: () -> String?
+
+        # operation. Default: <tt>none</tt>.
+        def operation: () -> (:insert | :none | :remove | String)?
+
+        # value-content.
+        def value_content: () -> String?
+
+        # value-type. Default: <tt>string</tt>.
+        def value_type: () -> String?
+      end
+
+      # pem/policy/rules/qoe-reporting.
+      #
+      # Kind <tt>pem/policy/rules/qoe-reporting</tt>. Access: read.
+      class PolicyRuleQoeReporting < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # dest.
+        def dest: () -> ::BigIP::Model::Pem::PolicyRuleQoeReportingDest?
+      end
+
+      # pem/policy/rules/qoe-reporting/dest.
+      #
+      # Kind <tt>pem/policy/rules/qoe-reporting/dest</tt>. Access: read.
+      class PolicyRuleQoeReportingDest < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # hsl.
+        def hsl: () -> ::BigIP::Model::Pem::PolicyRuleQoeReportingDestHsl?
+      end
+
+      # pem/policy/rules/qoe-reporting/dest/hsl.
+      #
+      # Kind <tt>pem/policy/rules/qoe-reporting/dest/hsl</tt>. Access: read.
+      class PolicyRuleQoeReportingDestHsl < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyRuleQoeReportingDestHslLinks
+
+        # format-script.
+        def format_script: () -> String?
+
+        # publisher.
+        def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>pem/policy/rules/qoe-reporting/dest/hsl</tt>.
+      class PolicyRuleQoeReportingDestHslLinks < ::BigIP::Model::ObjectLinks
+        def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+      end
+
+      # pem/policy/rules/quota.
+      #
+      # Kind <tt>pem/policy/rules/quota</tt>. Access: read.
+      class PolicyRuleQuota < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # rating-group.
+        def rating_group: () -> String?
+
+        # reporting-level. Default: <tt>rating-group</tt>.
+        def reporting_level: () -> (:rating_group | :service_id | String)?
+      end
+
+      # pem/policy/rules/ran-congestion.
+      #
+      # Kind <tt>pem/policy/rules/ran-congestion</tt>. Access: read.
+      class PolicyRuleRanCongestion < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # detect. Default: <tt>disabled</tt>.
+        def detect: () -> bool?
+        def detect?: () -> bool
+
+        # lowerthreshold-bw. Default: <tt>1000</tt>.
+        def lowerthreshold_bw: () -> Integer?
+
+        # report.
+        def report: () -> ::BigIP::Model::Pem::PolicyRuleRanCongestionReport?
+      end
+
+      # pem/policy/rules/ran-congestion/report.
+      #
+      # Kind <tt>pem/policy/rules/ran-congestion/report</tt>. Access: read.
+      class PolicyRuleRanCongestionReport < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # dest.
+        def dest: () -> ::BigIP::Model::Pem::PolicyRuleRanCongestionReportDest?
+      end
+
+      # pem/policy/rules/ran-congestion/report/dest.
+      #
+      # Kind <tt>pem/policy/rules/ran-congestion/report/dest</tt>. Access: read.
+      class PolicyRuleRanCongestionReportDest < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # hsl.
+        def hsl: () -> ::BigIP::Model::Pem::PolicyRuleRanCongestionReportDestHsl?
+      end
+
+      # pem/policy/rules/ran-congestion/report/dest/hsl.
+      #
+      # Kind <tt>pem/policy/rules/ran-congestion/report/dest/hsl</tt>. Access: read.
+      class PolicyRuleRanCongestionReportDestHsl < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyRuleRanCongestionReportDestHslLinks
+
+        # format-script.
+        def format_script: () -> String?
+
+        # publisher.
+        def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
+      end
+
+      # The state of each link of a <tt>pem/policy/rules/ran-congestion/report/dest/hsl</tt>.
+      class PolicyRuleRanCongestionReportDestHslLinks < ::BigIP::Model::ObjectLinks
+        def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+      end
+
+      # pem/policy/rules/reporting.
+      #
+      # Kind <tt>pem/policy/rules/reporting</tt>. Access: read.
+      class PolicyRuleReporting < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # granularity. Default: <tt>session</tt>.
+        def granularity: () -> (:flow | :session | :transaction | String)?
+
+        # interval.
+        def interval: () -> Integer?
+
+        # dest.
+        def dest: () -> ::BigIP::Model::Pem::PolicyRuleReportingDest?
+
+        # transaction.
+        def transaction: () -> ::BigIP::Model::Pem::PolicyRuleReportingTransaction?
+
+        # volume.
+        def volume: () -> Hash[String, ::BigIP::Model::Pem::PolicyRuleReportingVolume]
+      end
+
+      # pem/policy/rules/reporting/dest.
+      #
+      # Kind <tt>pem/policy/rules/reporting/dest</tt>. Access: read.
+      class PolicyRuleReportingDest < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # gx.
+        def gx: () -> ::BigIP::Model::Pem::PolicyRuleReportingDestGx?
+
+        # hsl.
+        def hsl: () -> ::BigIP::Model::Pem::PolicyRuleReportingDestHsl?
+
+        # radius-accounting.
+        def radius_accounting: () -> ::BigIP::Model::Pem::PolicyRuleReportingDestRadiusAccounting?
+
+        # sd.
+        def sd: () -> ::BigIP::Model::Pem::PolicyRuleReportingDestSd?
+      end
+
+      # pem/policy/rules/reporting/dest/gx.
+      #
+      # Kind <tt>pem/policy/rules/reporting/dest/gx</tt>. Access: read.
+      class PolicyRuleReportingDestGx < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # application-reporting. Default: <tt>disabled</tt>.
+        def application_reporting: () -> bool?
+        def application_reporting?: () -> bool
+
+        # monitoring-key.
+        def monitoring_key: () -> String?
+      end
+
+      # pem/policy/rules/reporting/dest/hsl.
+      #
+      # Kind <tt>pem/policy/rules/reporting/dest/hsl</tt>. Access: read.
+      class PolicyRuleReportingDestHsl < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # flow-reporting-fields.
+        def flow_reporting_fields: () -> Array[String]?
+
+        # format-script.
+        def format_script: () -> String?
+
+        # publisher.
+        def publisher: () -> String?
+
+        # session-reporting-fields.
+        def session_reporting_fields: () -> Array[String]?
+
+        # transaction-reporting-fields.
+        def transaction_reporting_fields: () -> Array[String]?
+      end
+
+      # pem/policy/rules/reporting/dest/radius-accounting.
+      #
+      # Kind <tt>pem/policy/rules/reporting/dest/radius-accounting</tt>. Access: read.
+      class PolicyRuleReportingDestRadiusAccounting < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # radius-aaa-virtual.
+        def radius_aaa_virtual: () -> String?
+      end
+
+      # pem/policy/rules/reporting/dest/sd.
+      #
+      # Kind <tt>pem/policy/rules/reporting/dest/sd</tt>. Access: read.
+      class PolicyRuleReportingDestSd < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # application-reporting. Default: <tt>disabled</tt>.
+        def application_reporting: () -> bool?
+        def application_reporting?: () -> bool
+
+        # monitoring-key.
+        def monitoring_key: () -> String?
+      end
+
+      # pem/policy/rules/reporting/transaction.
+      #
+      # Kind <tt>pem/policy/rules/reporting/transaction</tt>. Access: read.
+      class PolicyRuleReportingTransaction < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # http.
+        def http: () -> ::BigIP::Model::Pem::PolicyRuleReportingTransactionHttp?
+      end
+
+      # pem/policy/rules/reporting/transaction/http.
+      #
+      # Kind <tt>pem/policy/rules/reporting/transaction/http</tt>. Access: read.
+      class PolicyRuleReportingTransactionHttp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # hostname-len. Default: <tt>0</tt>.
+        def hostname_len: () -> Integer?
+
+        # uri-len. Default: <tt>256</tt>.
+        def uri_len: () -> Integer?
+
+        # user-agent-len. Default: <tt>0</tt>.
+        def user_agent_len: () -> Integer?
+      end
+
+      # pem/policy/rules/reporting/volume.
+      #
+      # Kind <tt>pem/policy/rules/reporting/volume</tt>. Access: read.
+      class PolicyRuleReportingVolume < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # downlink.
+        def downlink: () -> Integer?
+
+        # total.
+        def total: () -> Integer?
+
+        # uplink.
+        def uplink: () -> Integer?
+      end
+
+      # pem/policy/rules/sfc-action.
+      #
+      # Kind <tt>pem/policy/rules/sfc-action</tt>. Access: read.
+      class PolicyRuleSfcAction < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # metadata-template.
+        def metadata_template: () -> String?
+
+        # path-name.
+        def path_name: () -> String?
+      end
+
+      # pem/policy/rules/url-categorization-filters.
+      #
+      # Kind <tt>pem/policy/rules/url-categorization-filters</tt>. Access: read.
+      class PolicyRuleUrlCategorizationFilter < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyRuleUrlCategorizationFilterLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # operation. Default: <tt>match</tt>.
+        def operation: () -> (:match | :nomatch | String)?
+
+        # url-category.
+        def url_category: () -> String?
+
+        # category.
+        def category: () -> String?
+      end
+
+      # The state of each link of a <tt>pem/policy/rules/url-categorization-filters</tt>.
+      class PolicyRuleUrlCategorizationFilterLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # pem/profile/diameter-endpoint.
       #
       # Kind <tt>pem/profile/diameter-endpoint</tt>. Access: read.
@@ -521,6 +1197,9 @@ module BigIP
 
         # sd-session-id-prefix.
         def sd_session_id_prefix: () -> String?
+
+        # fatal-grace-time.
+        def fatal_grace_time: () -> ::BigIP::Model::Pem::ProfileDiameterEndpointFatalGraceTime?
       end
 
       # The state of each link of a <tt>pem/profile/diameter-endpoint</tt>.
@@ -528,6 +1207,21 @@ module BigIP
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileDiameterEndpoint]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def pem_protocol_profile_gx: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProtocolProfileGx]
+      end
+
+      # pem/profile/diameter-endpoint/fatal-grace-time.
+      #
+      # Kind <tt>pem/profile/diameter-endpoint/fatal-grace-time</tt>. Access: read.
+      class ProfileDiameterEndpointFatalGraceTime < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # enabled. Default: <tt>yes</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # time. Default: <tt>500</tt>.
+        def time: () -> Integer?
       end
 
       # pem/profile/radius-aaa.
@@ -650,6 +1344,9 @@ module BigIP
         # sess-creation-from-server-side. Default: <tt>enabled</tt>.
         def sess_creation_from_server_side: () -> bool?
         def sess_creation_from_server_side?: () -> bool
+
+        # dhcp-lease-query.
+        def dhcp_lease_query: () -> ::BigIP::Model::Pem::ProfileSubscriberMgmtDhcpLeaseQuery?
       end
 
       # The state of each link of a <tt>pem/profile/subscriber-mgmt</tt>.
@@ -657,6 +1354,29 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileSubscriberMgmt]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # pem/profile/subscriber-mgmt/dhcp-lease-query.
+      #
+      # Kind <tt>pem/profile/subscriber-mgmt/dhcp-lease-query</tt>. Access: read.
+      class ProfileSubscriberMgmtDhcpLeaseQuery < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProfileSubscriberMgmtDhcpLeaseQueryLinks
+
+        # enabled.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # vs-name.
+        def vs_name: () -> (::BigIP::Model::Ltm::Virtual)?
+      end
+
+      # The state of each link of a <tt>pem/profile/subscriber-mgmt/dhcp-lease-query</tt>.
+      class ProfileSubscriberMgmtDhcpLeaseQueryLinks < ::BigIP::Model::ObjectLinks
+        def vs_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # pem/protocol/diameter-avp.
@@ -726,12 +1446,103 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # subscriber-id.
+        def subscriber_id: () -> ::BigIP::Model::Pem::ProtocolProfileGxSubscriberId?
+
+        # messages.
+        def messages: () -> Hash[String, ::BigIP::Model::Pem::ProtocolProfileGxMessage]
       end
 
       # The state of each link of a <tt>pem/protocol/profile/gx</tt>.
       class ProtocolProfileGxLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # pem/protocol/profile/gx/messages.
+      #
+      # Kind <tt>pem/protocol/profile/gx/messages</tt>. Access: read.
+      class ProtocolProfileGxMessage < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProtocolProfileGxMessageLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # direction. Default: <tt>any</tt>.
+        def direction: () -> (:any | :in | :out | String)?
+
+        # message-type. Default: <tt>ccr-i</tt>.
+        def message_type: () -> (:ccr_i | :cca_i | :ccr_u | :cca_u | :ccr_t | :rar | :raa | String)?
+
+        # avps.
+        def avps: () -> Hash[String, ::BigIP::Model::Pem::ProtocolProfileGxMessageAvp]
+      end
+
+      # The state of each link of a <tt>pem/protocol/profile/gx/messages</tt>.
+      class ProtocolProfileGxMessageLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # pem/protocol/profile/gx/messages/avps.
+      #
+      # Kind <tt>pem/protocol/profile/gx/messages/avps</tt>. Access: read.
+      class ProtocolProfileGxMessageAvp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # default.
+        def default: () -> String?
+
+        # diameter-avp.
+        def diameter_avp: () -> String?
+
+        # flag-mandatory.
+        def flag_mandatory: () -> bool?
+        def flag_mandatory?: () -> bool
+
+        # flag-protected.
+        def flag_protected: () -> bool?
+        def flag_protected?: () -> bool
+
+        # flag-vendor-specific.
+        def flag_vendor_specific: () -> bool?
+        def flag_vendor_specific?: () -> bool
+
+        # interim-message-include.
+        def interim_message_include: () -> bool?
+        def interim_message_include?: () -> bool
+
+        # parent-label.
+        def parent_label: () -> String?
+
+        # reporting-message-include.
+        def reporting_message_include: () -> bool?
+        def reporting_message_include?: () -> bool
+
+        # subscriber-attr.
+        def subscriber_attr: () -> String?
+      end
+
+      # pem/protocol/profile/gx/subscriber-id.
+      #
+      # Kind <tt>pem/protocol/profile/gx/subscriber-id</tt>. Access: read.
+      class ProtocolProfileGxSubscriberId < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # avp.
+        def avp: () -> String?
+
+        # type. Default: <tt>e164</tt>.
+        def `type`: () -> (:e164 | :imsi | :nai | :private | String)?
+
+        # type-avp.
+        def type_avp: () -> String?
       end
 
       # pem/protocol/profile/radius.
@@ -755,12 +1566,97 @@ module BigIP
 
         # subscriber-id-type. Default: <tt>e164</tt>.
         def subscriber_id_type: () -> (:e164 | :imsi | :nai | :private | String)?
+
+        # messages.
+        def messages: () -> Hash[String, ::BigIP::Model::Pem::ProtocolProfileRadiusMessage]
+
+        # subscriber-id.
+        def subscriber_id: () -> Hash[String, ::BigIP::Model::Pem::ProtocolProfileRadiusSubscriberId]
       end
 
       # The state of each link of a <tt>pem/protocol/profile/radius</tt>.
       class ProtocolProfileRadiusLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # pem/protocol/profile/radius/messages.
+      #
+      # Kind <tt>pem/protocol/profile/radius/messages</tt>. Access: read.
+      class ProtocolProfileRadiusMessage < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProtocolProfileRadiusMessageLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # direction. Default: <tt>any</tt>.
+        def direction: () -> (:any | :in | :out | String)?
+
+        # message-type. Default: <tt>acct-req-start</tt>.
+        def message_type: () -> (:acct_req_start | :acct_req_stop | :acct_req_interim_update | String)?
+
+        # avps.
+        def avps: () -> Hash[String, ::BigIP::Model::Pem::ProtocolProfileRadiusMessageAvp]
+      end
+
+      # The state of each link of a <tt>pem/protocol/profile/radius/messages</tt>.
+      class ProtocolProfileRadiusMessageLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # pem/protocol/profile/radius/messages/avps.
+      #
+      # Kind <tt>pem/protocol/profile/radius/messages/avps</tt>. Access: read.
+      class ProtocolProfileRadiusMessageAvp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # default.
+        def default: () -> String?
+
+        # ingress-op.
+        def ingress_op: () -> (:import | :none | String)?
+
+        # radius-avp.
+        def radius_avp: () -> String?
+
+        # subscriber-attr.
+        def subscriber_attr: () -> String?
+      end
+
+      # pem/protocol/profile/radius/subscriber-id.
+      #
+      # Kind <tt>pem/protocol/profile/radius/subscriber-id</tt>. Access: read.
+      class ProtocolProfileRadiusSubscriberId < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProtocolProfileRadiusSubscriberIdLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # order.
+        def order: () -> Integer?
+
+        # prefix.
+        def prefix: () -> String?
+
+        # radius-avp.
+        def radius_avp: () -> String?
+
+        # suffix.
+        def suffix: () -> String?
+      end
+
+      # The state of each link of a <tt>pem/protocol/profile/radius/subscriber-id</tt>.
+      class ProtocolProfileRadiusSubscriberIdLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # pem/protocol/radius-avp.
@@ -850,12 +1746,100 @@ module BigIP
 
         # default-breach-action.
         def default_breach_action: () -> (:terminate | :allow | :redirect | String)?
+
+        # default-quota.
+        def default_quota: () -> ::BigIP::Model::Pem::QuotaMgmtRatingGroupDefaultQuota?
+
+        # initial-quota-request.
+        def initial_quota_request: () -> ::BigIP::Model::Pem::QuotaMgmtRatingGroupInitialQuotaRequest?
       end
 
       # The state of each link of a <tt>pem/quota-mgmt/rating-group</tt>.
       class QuotaMgmtRatingGroupLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # pem/quota-mgmt/rating-group/default-quota.
+      #
+      # Kind <tt>pem/quota-mgmt/rating-group/default-quota</tt>. Access: read.
+      class QuotaMgmtRatingGroupDefaultQuota < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # interval.
+        def interval: () -> Integer?
+
+        # time.
+        def time: () -> Hash[String, ::BigIP::Model::Pem::QuotaMgmtRatingGroupDefaultQuotaTime]
+
+        # volume.
+        def volume: () -> Hash[String, ::BigIP::Model::Pem::QuotaMgmtRatingGroupDefaultQuotaVolume]
+      end
+
+      # pem/quota-mgmt/rating-group/default-quota/time.
+      #
+      # Kind <tt>pem/quota-mgmt/rating-group/default-quota/time</tt>. Access: read.
+      class QuotaMgmtRatingGroupDefaultQuotaTime < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # consumption-time. Default: <tt>0</tt>.
+        def consumption_time: () -> Integer?
+
+        # usage-time. Default: <tt>0</tt>.
+        def usage_time: () -> Integer?
+      end
+
+      # pem/quota-mgmt/rating-group/default-quota/volume.
+      #
+      # Kind <tt>pem/quota-mgmt/rating-group/default-quota/volume</tt>. Access: read.
+      class QuotaMgmtRatingGroupDefaultQuotaVolume < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # input-octets. Default: <tt>0</tt>.
+        def input_octets: () -> Integer?
+
+        # output-octets. Default: <tt>0</tt>.
+        def output_octets: () -> Integer?
+
+        # total-octets. Default: <tt>0</tt>.
+        def total_octets: () -> Integer?
+      end
+
+      # pem/quota-mgmt/rating-group/initial-quota-request.
+      #
+      # Kind <tt>pem/quota-mgmt/rating-group/initial-quota-request</tt>. Access: read.
+      class QuotaMgmtRatingGroupInitialQuotaRequest < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # time. Default: <tt>0</tt>.
+        def time: () -> Integer?
+
+        # interval.
+        def interval: () -> Integer?
+
+        # volume.
+        def volume: () -> Hash[String, ::BigIP::Model::Pem::QuotaMgmtRatingGroupInitialQuotaRequestVolume]
+      end
+
+      # pem/quota-mgmt/rating-group/initial-quota-request/volume.
+      #
+      # Kind <tt>pem/quota-mgmt/rating-group/initial-quota-request/volume</tt>. Access: read.
+      class QuotaMgmtRatingGroupInitialQuotaRequestVolume < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # input-octets. Default: <tt>0</tt>.
+        def input_octets: () -> Integer?
+
+        # output-octets. Default: <tt>0</tt>.
+        def output_octets: () -> Integer?
+
+        # total-octets. Default: <tt>0</tt>.
+        def total_octets: () -> Integer?
       end
 
       # pem/reporting/format-script.
@@ -902,12 +1886,57 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # service-endpoints.
+        def service_endpoints: () -> Hash[String, ::BigIP::Model::Pem::ServiceChainEndpointServiceEndpoint]
       end
 
       # The state of each link of a <tt>pem/service-chain-endpoint</tt>.
       class ServiceChainEndpointLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # pem/service-chain-endpoint/service-endpoints.
+      #
+      # Kind <tt>pem/service-chain-endpoint/service-endpoints</tt>. Access: read.
+      class ServiceChainEndpointServiceEndpoint < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ServiceChainEndpointServiceEndpointLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # from-vlan.
+        def from_vlan: () -> (::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup)?
+
+        # order. Default: <tt>0</tt>.
+        def order: () -> Integer?
+
+        # service-option. Default: <tt>optional</tt>.
+        def service_option: () -> (:optional | :mandatory | String)?
+
+        # steering-policy.
+        def steering_policy: () -> String?
+
+        # icap-type.
+        def icap_type: () -> (:request | :response | :both | :none | String)?
+
+        # internal-virtual.
+        def internal_virtual: () -> String?
+
+        # to-endpoint.
+        def to_endpoint: () -> (::BigIP::Model::Pem::ForwardingEndpoint)?
+      end
+
+      # The state of each link of a <tt>pem/service-chain-endpoint/service-endpoints</tt>.
+      class ServiceChainEndpointServiceEndpointLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def from_vlan: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+        def to_endpoint: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ForwardingEndpoint]
       end
 
       # pem/sessiondb.

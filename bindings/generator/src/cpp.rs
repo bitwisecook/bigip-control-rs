@@ -172,7 +172,9 @@ fn others(interface: &Interface, module: &Module) -> String {
                 add(part(interface, field));
                 add(through(interface, field).and_then(|link| target(interface, link)));
             }
-            Shape::Parts => add(part(interface, field)),
+            Shape::Parts | Shape::Block | Shape::BlockList | Shape::BlockMap => {
+                add(part(interface, field));
+            }
             _ => {}
         }
     }
@@ -292,13 +294,6 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
         );
     };
     let optional = |value: &str| format!("::std::optional<{value}>");
-    let parts = |part: &Kind| {
-        let class = full(interface, part);
-        (
-            format!("::bigip::model::Parts<{class}>"),
-            format!("parts_<{class}>(\"{id}\", \"{}\")", part.id),
-        )
-    };
     let (value, reader) = match field.shape() {
         Shape::Text | Shape::Target => ("::std::string".into(), "text_".into()),
         Shape::Integer => ("::std::int64_t".into(), "integer_".into()),
@@ -357,8 +352,7 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
                     field.through.as_deref().unwrap_or_default()
                 ),
             );
-            if let Some(part) = part(interface, field) {
-                let (result, body) = parts(part);
+            if let Some((result, body)) = nested(interface, field) {
                 let base = name.strip_suffix('_').unwrap_or(&name);
                 function(
                     &format!("The links of `{base}` with the settings of each."),
@@ -369,9 +363,8 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
             }
             return;
         }
-        Shape::Parts => {
-            if let Some(part) = part(interface, field) {
-                let (result, body) = parts(part);
+        Shape::Parts | Shape::Block | Shape::BlockList | Shape::BlockMap => {
+            if let Some((result, body)) = nested(interface, field) {
                 function(&field.doc(), &result, &name, &body);
             }
             return;
@@ -383,6 +376,22 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
         &name,
         &format!("{reader}(\"{id}\")"),
     );
+}
+
+/// The result and the body of the function that reads parts or nested blocks.
+fn nested(interface: &Interface, field: &Field) -> Option<(String, String)> {
+    let block = part(interface, field)?;
+    let class = full(interface, block);
+    let (result, reader) = match field.shape() {
+        Shape::Block => ("Block", "block_"),
+        Shape::BlockList => ("Blocks", "blocks_"),
+        Shape::BlockMap => ("Parts", "block_map_"),
+        _ => ("Parts", "parts_"),
+    };
+    Some((
+        format!("::bigip::model::{result}<{class}>"),
+        format!("{reader}<{class}>(\"{}\", \"{}\")", field.id, block.id),
+    ))
 }
 
 /// The type of an item of a list. An item that does not fit stays text.
@@ -410,9 +419,13 @@ fn setting(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -
         );
     }
     match field.shape() {
-        Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => {
-            ("::std::string_view value".into(), assign("value"))
-        }
+        Shape::Text
+        | Shape::Target
+        | Shape::Parts
+        | Shape::Attachments
+        | Shape::Block
+        | Shape::BlockList
+        | Shape::BlockMap => ("::std::string_view value".into(), assign("value")),
         Shape::Integer => ("::std::int64_t value".into(), assign("value")),
         Shape::IntegerOrWord => (
             "const ::bigip::model::NumberOrWord &value".into(),

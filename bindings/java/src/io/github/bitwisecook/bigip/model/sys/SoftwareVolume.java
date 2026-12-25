@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -113,6 +114,17 @@ public final class SoftwareVolume extends TypedObject implements Named<SoftwareV
      */
     public Optional<String> version() {
         return readText("version");
+    }
+
+    /**
+     * media.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SoftwareVolumeMedia> media() {
+        return readParts("media", SoftwareVolumeMedia.class);
     }
 
     /** The words of <code>status</code>. */

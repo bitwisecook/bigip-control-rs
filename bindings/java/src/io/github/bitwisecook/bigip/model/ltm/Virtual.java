@@ -1060,6 +1060,72 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
         return readTime("last-modified-time");
     }
 
+    /**
+     * security-nat-policy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<VirtualSecurityNatPolicy> securityNatPolicy() {
+        return readBlock("security-nat-policy", VirtualSecurityNatPolicy.class);
+    }
+
+    /**
+     * source-address-translation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<VirtualSourceAddressTranslation> sourceAddressTranslation() {
+        return readBlock("source-address-translation", VirtualSourceAddressTranslation.class);
+    }
+
+    /**
+     * clone-pools.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, VirtualClonePool> clonePools() {
+        return readParts("clone-pools", VirtualClonePool.class);
+    }
+
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, VirtualMetadata> metadata() {
+        return readParts("metadata", VirtualMetadata.class);
+    }
+
+    /**
+     * persist.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, VirtualPersist> persist() {
+        return readParts("persist", VirtualPersist.class);
+    }
+
+    /**
+     * virtual-persist.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, VirtualVirtualPersist> virtualPersist() {
+        return readParts("virtual-persist", VirtualVirtualPersist.class);
+    }
+
     /** The words of <code>auto-lasthop</code>. */
     public enum AutoLasthop implements Word {
         /** <code>default</code>. */

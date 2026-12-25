@@ -34,7 +34,11 @@ class EventsBotDefenseEvents;
 class EventsBotIncidents;
 class EventsBruteForceAttacks;
 class EventsIncidents;
+class EventsIncidentsEnforcementState;
 class EventsRequests;
+class EventsRequestsEnforcementState;
+class EventsRequestsRawRequest;
+class EventsRequestsRawResponse;
 class FileContentDetectionFormats;
 class FileTransferDownloads;
 class FileTransferUploads;
@@ -45,6 +49,9 @@ class IncidentTypes;
 class MonitorsBruteForceLoginPages;
 class MonitorsPolicyBuilderCentralConfigurationAddresses;
 class OwaspPolicyScore;
+class OwaspPolicyScoreSecurityRisk;
+class OwaspPolicyScoreSignatureScores;
+class OwaspPolicyScoreSignatureScoresSQLInjection;
 class OwaspPolicySetting;
 class PoliciesActionItem;
 class PoliciesAuditLog;
@@ -57,13 +64,18 @@ class PoliciesContentProfile;
 class PoliciesDisabledActionItem;
 class PoliciesExtraction;
 class PoliciesGraphqlProfile;
+class PoliciesGraphqlProfileDefenseAttributes;
+class PoliciesGraphqlProfileResponseEnforcement;
 class PoliciesGwtProfile;
+class PoliciesGwtProfileDefenseAttributes;
 class PoliciesHistoryRevision;
 class PoliciesIdlFile;
 class PoliciesJsonProfile;
+class PoliciesJsonProfileDefenseAttributes;
 class PoliciesJsonValidationFile;
 class PoliciesOpenApiFile;
 class PoliciesPlainTextProfile;
+class PoliciesPlainTextProfileDefenseAttributes;
 class PoliciesSensitiveParameter;
 class PoliciesSessionTrackingStatus;
 class PoliciesSignatureRequirement;
@@ -80,6 +92,13 @@ class PolicyBuildingDisallowedFiletypes;
 class PolicyDiffs;
 class PolicyGroups;
 class PolicyTemplates;
+class PolicyTemplatesTemplateDefaults;
+class PolicyTemplatesTemplateDefaultsLearningSpeed;
+class PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten;
+class PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen;
+class PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking;
+class PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen;
+class PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking;
 class PolicyAccessProfile;
 class PolicyAccessProfileEdit;
 class PolicyBruteForce;
@@ -143,48 +162,85 @@ class ResponseCodes;
 class SavedFilters;
 class Sections;
 class ServerTechnologies;
+class ServerTechnologiesServerTechnologyReference;
 class SignatureSets;
 class SignatureSetsEdit;
+class SignatureSetsFilter;
 class SignatureStatuses;
 class SignatureSystemGroups;
+class SignatureSystemGroupsSignatureSystemReference;
 class SignatureSystems;
 class Signatures;
 class SignaturesEdit;
+class SignaturesReference;
 class SubViolationsEvasions;
 class SubViolationsHttpProtocols;
 class SubViolationsWebServicesSecurities;
 class Tags;
 class TasksApiProtectionProfileConfig;
+class TasksApiProtectionProfileConfigResult;
 class TasksApplyPolicy;
+class TasksApplyPolicyResult;
 class TasksApplyServerTechnologies;
+class TasksApplyServerTechnologiesResult;
 class TasksAssociateIdlFilesToGraphqlProfile;
+class TasksAssociateIdlFilesToGraphqlProfileResult;
 class TasksAssociateJsonValidationFilesToJsonProfile;
+class TasksAssociateJsonValidationFilesToJsonProfileResult;
 class TasksAssociateXmlValidationFilesToXmlProfile;
+class TasksAssociateXmlValidationFilesToXmlProfileResult;
 class TasksBulk;
+class TasksBulkCommand;
+class TasksBulkCommandBody;
+class TasksBulkResult;
 class TasksCheckSignatures;
+class TasksCheckSignaturesResult;
 class TasksCheckThreatCampaigns;
+class TasksCheckThreatCampaignsResult;
 class TasksExportDataProtection;
+class TasksExportDataProtectionResult;
 class TasksExportPolicy;
 class TasksExportPolicyTemplate;
+class TasksExportPolicyTemplateResult;
+class TasksExportPolicyResult;
 class TasksExportRequests;
+class TasksExportRequestsResult;
 class TasksExportSignatures;
+class TasksExportSignaturesResult;
 class TasksExportSuggestions;
+class TasksExportSuggestionsResult;
 class TasksExportToFile;
+class TasksExportToFileResult;
 class TasksGetVulnerabilityAssessmentSubscriptions;
+class TasksGetVulnerabilityAssessmentSubscriptionsResult;
 class TasksImportCertificate;
+class TasksImportCertificateResult;
 class TasksImportDataProtection;
+class TasksImportDataProtectionResult;
 class TasksImportOpenApi;
+class TasksImportOpenApiResult;
 class TasksImportPolicy;
 class TasksImportPolicyTemplate;
+class TasksImportPolicyTemplateResult;
+class TasksImportPolicyResult;
 class TasksImportVulnerabilities;
+class TasksImportVulnerabilitiesResult;
 class TasksInitiateVulnerabilityAssessment;
+class TasksInitiateVulnerabilityAssessmentResult;
 class TasksPolicyDiff;
+class TasksPolicyDiffResult;
 class TasksPolicyMerge;
+class TasksPolicyMergeResult;
 class TasksResolveVulnerabilities;
+class TasksResolveVulnerabilitiesResult;
 class TasksTerminateVulnerabilityAssessment;
+class TasksTerminateVulnerabilityAssessmentResult;
 class TasksUpdateEnforcer;
+class TasksUpdateEnforcerResult;
 class TasksUpdateSignatures;
+class TasksUpdateSignaturesResult;
 class TasksUpdateThreatCampaigns;
+class TasksUpdateThreatCampaignsResult;
 class ThreatCampaignStatuses;
 class ThreatCampaigns;
 class Violations;
@@ -778,6 +834,35 @@ class EventsIncidents : public ::bigip::model::Typed<EventsIncidents> {
     ::std::optional<::std::int64_t> requests_blocked_percent() const { return integer_("requests-blocked-percent"); }
     /** virtual-server-name. */
     ::std::optional<::std::string> virtual_server_name() const { return text_("virtual-server-name"); }
+    /** enforcement-state. */
+    ::bigip::model::Block<::bigip::model::asm_::EventsIncidentsEnforcementState> enforcement_state() const {
+        return block_<::bigip::model::asm_::EventsIncidentsEnforcementState>("enforcement-state",
+                                                                             "asm/events/incidents/enforcement-state");
+    }
+};
+
+/**
+ * asm/events/incidents/enforcement-state.
+ *
+ * Kind `asm/events/incidents/enforcement-state`. Access: read.
+ */
+class EventsIncidentsEnforcementState : public ::bigip::model::Typed<EventsIncidentsEnforcementState> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/events/incidents/enforcement-state";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EventsIncidentsEnforcementState(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EventsIncidentsEnforcementState>(::std::move(view), observation) {}
+    /** attack-type-references. */
+    ::std::optional<::std::vector<::std::string>> attack_type_references() const {
+        return list_<::std::string>("attack-type-references");
+    }
+    /** violation-references. */
+    ::std::optional<::std::vector<::std::string>> violation_references() const {
+        return list_<::std::string>("violation-references");
+    }
 };
 
 /**
@@ -968,6 +1053,152 @@ class EventsRequests : public ::bigip::model::Typed<EventsRequests> {
     ::std::optional<::std::vector<::std::string>> web_socket_message_type_enums() const {
         return list_<::std::string>("web-socket-message-type-enums");
     }
+    /** enforcement-state. */
+    ::bigip::model::Block<::bigip::model::asm_::EventsRequestsEnforcementState> enforcement_state() const {
+        return block_<::bigip::model::asm_::EventsRequestsEnforcementState>("enforcement-state",
+                                                                            "asm/events/requests/enforcement-state");
+    }
+    /** raw-request. */
+    ::bigip::model::Block<::bigip::model::asm_::EventsRequestsRawRequest> raw_request() const {
+        return block_<::bigip::model::asm_::EventsRequestsRawRequest>("raw-request", "asm/events/requests/raw-request");
+    }
+    /** raw-response. */
+    ::bigip::model::Block<::bigip::model::asm_::EventsRequestsRawResponse> raw_response() const {
+        return block_<::bigip::model::asm_::EventsRequestsRawResponse>("raw-response",
+                                                                       "asm/events/requests/raw-response");
+    }
+};
+
+/**
+ * asm/events/requests/enforcement-state.
+ *
+ * Kind `asm/events/requests/enforcement-state`. Access: read.
+ */
+class EventsRequestsEnforcementState : public ::bigip::model::Typed<EventsRequestsEnforcementState> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/events/requests/enforcement-state";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EventsRequestsEnforcementState(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EventsRequestsEnforcementState>(::std::move(view), observation) {}
+    /** attack-type-references. */
+    ::std::optional<::std::vector<::std::string>> attack_type_references() const {
+        return list_<::std::string>("attack-type-references");
+    }
+    /** has-likely-false-positive-violations. */
+    ::std::optional<bool> has_likely_false_positive_violations() const {
+        return flag_("has-likely-false-positive-violations");
+    }
+    /** has-request-violations. */
+    ::std::optional<bool> has_request_violations() const { return flag_("has-request-violations"); }
+    /** has-response-violations. */
+    ::std::optional<bool> has_response_violations() const { return flag_("has-response-violations"); }
+    /** has-staging-violations. */
+    ::std::optional<bool> has_staging_violations() const { return flag_("has-staging-violations"); }
+    /** has-violations. */
+    ::std::optional<bool> has_violations() const { return flag_("has-violations"); }
+    /** is-alarmed. */
+    ::std::optional<bool> is_alarmed() const { return flag_("is-alarmed"); }
+    /** is-blocked. */
+    ::std::optional<bool> is_blocked() const { return flag_("is-blocked"); }
+    /** is-unblocked. */
+    ::std::optional<bool> is_unblocked() const { return flag_("is-unblocked"); }
+    /** rating. */
+    ::std::optional<::std::int64_t> rating() const { return integer_("rating"); }
+    /** severity. */
+    ::std::optional<::std::string> severity() const { return text_("severity"); }
+    /** severity-enums. */
+    ::std::optional<::std::vector<::std::string>> severity_enums() const {
+        return list_<::std::string>("severity-enums");
+    }
+};
+
+/**
+ * asm/events/requests/raw-request.
+ *
+ * Kind `asm/events/requests/raw-request`. Access: read.
+ */
+class EventsRequestsRawRequest : public ::bigip::model::Typed<EventsRequestsRawRequest> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/events/requests/raw-request";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EventsRequestsRawRequest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EventsRequestsRawRequest>(::std::move(view), observation) {}
+    /** actual-size. */
+    ::std::optional<::std::int64_t> actual_size() const { return integer_("actual-size"); }
+    /** compression-method. */
+    ::std::optional<::std::string> compression_method() const { return text_("compression-method"); }
+    /** compression-method-enums. */
+    ::std::optional<::std::vector<::std::string>> compression_method_enums() const {
+        return list_<::std::string>("compression-method-enums");
+    }
+    /** http-request. */
+    ::std::optional<::std::string> http_request() const { return text_("http-request"); }
+    /** http-request-base64-encoded. */
+    ::std::optional<bool> http_request_base64_encoded() const { return flag_("http-request-base64-encoded"); }
+    /** http-request-unescaped. */
+    ::std::optional<::std::string> http_request_unescaped() const { return text_("http-request-unescaped"); }
+    /** http-request-unescaped-base64-encoded. */
+    ::std::optional<bool> http_request_unescaped_base64_encoded() const {
+        return flag_("http-request-unescaped-base64-encoded");
+    }
+    /** is-base64-encoded. */
+    ::std::optional<bool> is_base64_encoded() const { return flag_("is-base64-encoded"); }
+    /** is-truncated. */
+    ::std::optional<bool> is_truncated() const { return flag_("is-truncated"); }
+    /** was-compressed. */
+    ::std::optional<bool> was_compressed() const { return flag_("was-compressed"); }
+};
+
+/**
+ * asm/events/requests/raw-response.
+ *
+ * Kind `asm/events/requests/raw-response`. Access: read.
+ */
+class EventsRequestsRawResponse : public ::bigip::model::Typed<EventsRequestsRawResponse> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/events/requests/raw-response";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EventsRequestsRawResponse(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EventsRequestsRawResponse>(::std::move(view), observation) {}
+    /** actual-size. */
+    ::std::optional<::std::int64_t> actual_size() const { return integer_("actual-size"); }
+    /** compression-method. */
+    ::std::optional<::std::string> compression_method() const { return text_("compression-method"); }
+    /** compression-method-enums. */
+    ::std::optional<::std::vector<::std::string>> compression_method_enums() const {
+        return list_<::std::string>("compression-method-enums");
+    }
+    /** exclusion-reason. */
+    ::std::optional<::std::string> exclusion_reason() const { return text_("exclusion-reason"); }
+    /** exclusion-reason-enums. */
+    ::std::optional<::std::vector<::std::string>> exclusion_reason_enums() const {
+        return list_<::std::string>("exclusion-reason-enums");
+    }
+    /** http-response. */
+    ::std::optional<::std::string> http_response() const { return text_("http-response"); }
+    /** http-response-base64-encoded. */
+    ::std::optional<bool> http_response_base64_encoded() const { return flag_("http-response-base64-encoded"); }
+    /** http-response-unescaped. */
+    ::std::optional<::std::string> http_response_unescaped() const { return text_("http-response-unescaped"); }
+    /** http-response-unescaped-base64-encoded. */
+    ::std::optional<bool> http_response_unescaped_base64_encoded() const {
+        return flag_("http-response-unescaped-base64-encoded");
+    }
+    /** is-base64-encoded. */
+    ::std::optional<bool> is_base64_encoded() const { return flag_("is-base64-encoded"); }
+    /** is-truncated. */
+    ::std::optional<bool> is_truncated() const { return flag_("is-truncated"); }
+    /** was-compressed. */
+    ::std::optional<bool> was_compressed() const { return flag_("was-compressed"); }
 };
 
 /**
@@ -1205,6 +1436,84 @@ class OwaspPolicyScore : public ::bigip::model::Typed<OwaspPolicyScore> {
     ::std::optional<::std::int64_t> policy_score() const { return integer_("policy-score"); }
     /** signature-staging-enabled. Default: `false`. */
     ::std::optional<bool> signature_staging_enabled() const { return flag_("signature-staging-enabled"); }
+    /** security-risks. */
+    ::bigip::model::Parts<::bigip::model::asm_::OwaspPolicyScoreSecurityRisk> security_risks() const {
+        return block_map_<::bigip::model::asm_::OwaspPolicyScoreSecurityRisk>("security-risks",
+                                                                              "asm/owasp/policy-score/security-risks");
+    }
+    /** signature-scores. */
+    ::bigip::model::Block<::bigip::model::asm_::OwaspPolicyScoreSignatureScores> signature_scores() const {
+        return block_<::bigip::model::asm_::OwaspPolicyScoreSignatureScores>("signature-scores",
+                                                                             "asm/owasp/policy-score/signature-scores");
+    }
+};
+
+/**
+ * asm/owasp/policy-score/security-risks.
+ *
+ * Kind `asm/owasp/policy-score/security-risks`. Access: read.
+ */
+class OwaspPolicyScoreSecurityRisk : public ::bigip::model::Typed<OwaspPolicyScoreSecurityRisk> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/owasp/policy-score/security-risks";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OwaspPolicyScoreSecurityRisk(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OwaspPolicyScoreSecurityRisk>(::std::move(view), observation) {}
+    /** security-risk-score. */
+    ::std::optional<::std::int64_t> security_risk_score() const { return integer_("security-risk-score"); }
+};
+
+/**
+ * asm/owasp/policy-score/signature-scores.
+ *
+ * Kind `asm/owasp/policy-score/signature-scores`. Access: read.
+ */
+class OwaspPolicyScoreSignatureScores : public ::bigip::model::Typed<OwaspPolicyScoreSignatureScores> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/owasp/policy-score/signature-scores";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OwaspPolicyScoreSignatureScores(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OwaspPolicyScoreSignatureScores>(::std::move(view), observation) {}
+    /** s-q-l--injection. */
+    ::bigip::model::Block<::bigip::model::asm_::OwaspPolicyScoreSignatureScoresSQLInjection> s_q_l_injection() const {
+        return block_<::bigip::model::asm_::OwaspPolicyScoreSignatureScoresSQLInjection>(
+            "s-q-l--injection", "asm/owasp/policy-score/signature-scores/s-q-l--injection");
+    }
+};
+
+/**
+ * asm/owasp/policy-score/signature-scores/s-q-l--injection.
+ *
+ * Kind `asm/owasp/policy-score/signature-scores/s-q-l--injection`. Access: read.
+ */
+class OwaspPolicyScoreSignatureScoresSQLInjection
+    : public ::bigip::model::Typed<OwaspPolicyScoreSignatureScoresSQLInjection> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/owasp/policy-score/signature-scores/s-q-l--injection";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    OwaspPolicyScoreSignatureScoresSQLInjection(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<OwaspPolicyScoreSignatureScoresSQLInjection>(::std::move(view), observation) {}
+    /** enforced. */
+    ::std::optional<::std::int64_t> enforced() const { return integer_("enforced"); }
+    /** ignored. */
+    ::std::optional<bool> ignored() const { return flag_("ignored"); }
+    /** name. */
+    ::std::optional<::std::string> name_value() const { return text_("name"); }
+    /** score. */
+    ::std::optional<::std::int64_t> score() const { return integer_("score"); }
+    /** staging. */
+    ::std::optional<::std::int64_t> staging() const { return integer_("staging"); }
+    /** total. */
+    ::std::optional<::std::int64_t> total() const { return integer_("total"); }
 };
 
 /**
@@ -1540,6 +1849,74 @@ class PoliciesGraphqlProfile : public ::bigip::model::Typed<PoliciesGraphqlProfi
     ::std::optional<::std::vector<::std::string>> signature_overrides() const {
         return list_<::std::string>("signature-overrides");
     }
+    /** defense-attributes. */
+    ::bigip::model::Block<::bigip::model::asm_::PoliciesGraphqlProfileDefenseAttributes> defense_attributes() const {
+        return block_<::bigip::model::asm_::PoliciesGraphqlProfileDefenseAttributes>(
+            "defense-attributes", "asm/policies/graphql-profiles/defense-attributes");
+    }
+    /** response-enforcement. */
+    ::bigip::model::Block<::bigip::model::asm_::PoliciesGraphqlProfileResponseEnforcement>
+    response_enforcement() const {
+        return block_<::bigip::model::asm_::PoliciesGraphqlProfileResponseEnforcement>(
+            "response-enforcement", "asm/policies/graphql-profiles/response-enforcement");
+    }
+};
+
+/**
+ * asm/policies/graphql-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/graphql-profiles/defense-attributes`. Access: read.
+ */
+class PoliciesGraphqlProfileDefenseAttributes : public ::bigip::model::Typed<PoliciesGraphqlProfileDefenseAttributes> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/graphql-profiles/defense-attributes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesGraphqlProfileDefenseAttributes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesGraphqlProfileDefenseAttributes>(::std::move(view), observation) {}
+    /** allow-introspection-queries. */
+    ::std::optional<bool> allow_introspection_queries() const { return flag_("allow-introspection-queries"); }
+    /** maximum-batched-queries. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_batched_queries() const {
+        return number_("maximum-batched-queries");
+    }
+    /** maximum-query-cost. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_query_cost() const { return number_("maximum-query-cost"); }
+    /** maximum-structure-depth. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_structure_depth() const {
+        return number_("maximum-structure-depth");
+    }
+    /** maximum-total-length. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_total_length() const {
+        return number_("maximum-total-length");
+    }
+    /** maximum-value-length. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_value_length() const {
+        return number_("maximum-value-length");
+    }
+    /** tolerate-parsing-warnings. */
+    ::std::optional<bool> tolerate_parsing_warnings() const { return flag_("tolerate-parsing-warnings"); }
+};
+
+/**
+ * asm/policies/graphql-profiles/response-enforcement.
+ *
+ * Kind `asm/policies/graphql-profiles/response-enforcement`. Access: read.
+ */
+class PoliciesGraphqlProfileResponseEnforcement
+    : public ::bigip::model::Typed<PoliciesGraphqlProfileResponseEnforcement> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/graphql-profiles/response-enforcement";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesGraphqlProfileResponseEnforcement(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesGraphqlProfileResponseEnforcement>(::std::move(view), observation) {}
+    /** block-disallowed-patterns. */
+    ::std::optional<bool> block_disallowed_patterns() const { return flag_("block-disallowed-patterns"); }
 };
 
 /**
@@ -1576,6 +1953,35 @@ class PoliciesGwtProfile : public ::bigip::model::Typed<PoliciesGwtProfile> {
     ::std::optional<::std::vector<::std::string>> signature_overrides() const {
         return list_<::std::string>("signature-overrides");
     }
+    /** defense-attributes. */
+    ::bigip::model::Block<::bigip::model::asm_::PoliciesGwtProfileDefenseAttributes> defense_attributes() const {
+        return block_<::bigip::model::asm_::PoliciesGwtProfileDefenseAttributes>(
+            "defense-attributes", "asm/policies/gwt-profiles/defense-attributes");
+    }
+};
+
+/**
+ * asm/policies/gwt-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/gwt-profiles/defense-attributes`. Access: read.
+ */
+class PoliciesGwtProfileDefenseAttributes : public ::bigip::model::Typed<PoliciesGwtProfileDefenseAttributes> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/gwt-profiles/defense-attributes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesGwtProfileDefenseAttributes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesGwtProfileDefenseAttributes>(::std::move(view), observation) {}
+    /** maximum-total-length-of-g-w-t-data. */
+    ::std::optional<::std::int64_t> maximum_total_length_of_g_w_t_data() const {
+        return integer_("maximum-total-length-of-g-w-t-data");
+    }
+    /** maximum-value-length. */
+    ::std::optional<::std::int64_t> maximum_value_length() const { return integer_("maximum-value-length"); }
+    /** tolerate-g-w-t-parsing-warnings. */
+    ::std::optional<bool> tolerate_g_w_t_parsing_warnings() const { return flag_("tolerate-g-w-t-parsing-warnings"); }
 };
 
 /**
@@ -1672,6 +2078,47 @@ class PoliciesJsonProfile : public ::bigip::model::Typed<PoliciesJsonProfile> {
     ::std::optional<::std::vector<::std::string>> validation_files() const {
         return list_<::std::string>("validation-files");
     }
+    /** defense-attributes. */
+    ::bigip::model::Block<::bigip::model::asm_::PoliciesJsonProfileDefenseAttributes> defense_attributes() const {
+        return block_<::bigip::model::asm_::PoliciesJsonProfileDefenseAttributes>(
+            "defense-attributes", "asm/policies/json-profiles/defense-attributes");
+    }
+};
+
+/**
+ * asm/policies/json-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/json-profiles/defense-attributes`. Access: read.
+ */
+class PoliciesJsonProfileDefenseAttributes : public ::bigip::model::Typed<PoliciesJsonProfileDefenseAttributes> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/json-profiles/defense-attributes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesJsonProfileDefenseAttributes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesJsonProfileDefenseAttributes>(::std::move(view), observation) {}
+    /** maximum-array-length. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_array_length() const {
+        return number_("maximum-array-length");
+    }
+    /** maximum-structure-depth. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_structure_depth() const {
+        return number_("maximum-structure-depth");
+    }
+    /** maximum-total-length-of-j-s-o-n-data. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_total_length_of_j_s_o_n_data() const {
+        return number_("maximum-total-length-of-j-s-o-n-data");
+    }
+    /** maximum-value-length. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_value_length() const {
+        return number_("maximum-value-length");
+    }
+    /** tolerate-j-s-o-n-parsing-warnings. */
+    ::std::optional<bool> tolerate_j_s_o_n_parsing_warnings() const {
+        return flag_("tolerate-j-s-o-n-parsing-warnings");
+    }
 };
 
 /**
@@ -1746,6 +2193,36 @@ class PoliciesPlainTextProfile : public ::bigip::model::Typed<PoliciesPlainTextP
     ::std::optional<::std::vector<::std::string>> signature_overrides() const {
         return list_<::std::string>("signature-overrides");
     }
+    /** defense-attributes. */
+    ::bigip::model::Block<::bigip::model::asm_::PoliciesPlainTextProfileDefenseAttributes> defense_attributes() const {
+        return block_<::bigip::model::asm_::PoliciesPlainTextProfileDefenseAttributes>(
+            "defense-attributes", "asm/policies/plain-text-profiles/defense-attributes");
+    }
+};
+
+/**
+ * asm/policies/plain-text-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/plain-text-profiles/defense-attributes`. Access: read.
+ */
+class PoliciesPlainTextProfileDefenseAttributes
+    : public ::bigip::model::Typed<PoliciesPlainTextProfileDefenseAttributes> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policies/plain-text-profiles/defense-attributes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoliciesPlainTextProfileDefenseAttributes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoliciesPlainTextProfileDefenseAttributes>(::std::move(view), observation) {}
+    /** maximum-line-length. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_line_length() const { return number_("maximum-line-length"); }
+    /** maximum-total-length. */
+    ::std::optional<::bigip::model::NumberOrWord> maximum_total_length() const {
+        return number_("maximum-total-length");
+    }
+    /** perform-percent-decoding. */
+    ::std::optional<bool> perform_percent_decoding() const { return flag_("perform-percent-decoding"); }
 };
 
 /**
@@ -3307,6 +3784,312 @@ class PolicyTemplates : public ::bigip::model::Typed<PolicyTemplates> {
     }
     /** title. */
     ::std::optional<::std::string> title() const { return text_("title"); }
+    /** template-defaults. */
+    ::bigip::model::Block<::bigip::model::asm_::PolicyTemplatesTemplateDefaults> template_defaults() const {
+        return block_<::bigip::model::asm_::PolicyTemplatesTemplateDefaults>("template-defaults",
+                                                                             "asm/policy-templates/template-defaults");
+    }
+};
+
+/** The words of `application-language` of `asm/policy-templates/template-defaults`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyTemplatesTemplateDefaultsApplicationLanguage {
+    auto_detect, /**< `auto-detect` */
+    utf_8,       /**< `utf-8` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(PolicyTemplatesTemplateDefaultsApplicationLanguage) noexcept {
+    return {{"auto-detect", "utf-8"}};
+}
+
+/** The words of `enforcement-mode` of `asm/policy-templates/template-defaults`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyTemplatesTemplateDefaultsEnforcementMode {
+    blocking,    /**< `blocking` */
+    transparent, /**< `transparent` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyTemplatesTemplateDefaultsEnforcementMode) noexcept {
+    return {{"blocking", "transparent"}};
+}
+
+/** The words of `learning-mode` of `asm/policy-templates/template-defaults`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyTemplatesTemplateDefaultsLearningMode {
+    automatic,   /**< `automatic` */
+    disabled,    /**< `disabled` */
+    manual,      /**< `manual` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyTemplatesTemplateDefaultsLearningMode) noexcept {
+    return {{"automatic", "disabled", "manual"}};
+}
+
+/** The words of `minimum-accuracy-for-auto-added-signatures` of `asm/policy-templates/template-defaults`. A field gives
+ * them as a bigip::model::Word. */
+enum class PolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures {
+    high,        /**< `high` */
+    medium,      /**< `medium` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(PolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures) noexcept {
+    return {{"high", "medium"}};
+}
+
+/**
+ * asm/policy-templates/template-defaults.
+ *
+ * Kind `asm/policy-templates/template-defaults`. Access: read.
+ */
+class PolicyTemplatesTemplateDefaults : public ::bigip::model::Typed<PolicyTemplatesTemplateDefaults> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policy-templates/template-defaults";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyTemplatesTemplateDefaults(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyTemplatesTemplateDefaults>(::std::move(view), observation) {}
+    /** application-language. */
+    ::std::optional<::bigip::model::Word<PolicyTemplatesTemplateDefaultsApplicationLanguage>>
+    application_language() const {
+        return word_<PolicyTemplatesTemplateDefaultsApplicationLanguage>("application-language");
+    }
+    /** case-insensitive. */
+    ::std::optional<bool> case_insensitive() const { return flag_("case-insensitive"); }
+    /** enable-behavioral-enforcement. */
+    ::std::optional<bool> enable_behavioral_enforcement() const { return flag_("enable-behavioral-enforcement"); }
+    /** enable-passive-mode. */
+    ::std::optional<bool> enable_passive_mode() const { return flag_("enable-passive-mode"); }
+    /** enforcement-mode. */
+    ::std::optional<::bigip::model::Word<PolicyTemplatesTemplateDefaultsEnforcementMode>> enforcement_mode() const {
+        return word_<PolicyTemplatesTemplateDefaultsEnforcementMode>("enforcement-mode");
+    }
+    /** enforcement-readiness-period. */
+    ::std::optional<::std::int64_t> enforcement_readiness_period() const {
+        return integer_("enforcement-readiness-period");
+    }
+    /** fully-automatic. */
+    ::std::optional<bool> fully_automatic() const { return flag_("fully-automatic"); }
+    /** learning-mode. */
+    ::std::optional<::bigip::model::Word<PolicyTemplatesTemplateDefaultsLearningMode>> learning_mode() const {
+        return word_<PolicyTemplatesTemplateDefaultsLearningMode>("learning-mode");
+    }
+    /** minimum-accuracy-for-auto-added-signatures. */
+    ::std::optional<::bigip::model::Word<PolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures>>
+    minimum_accuracy_for_auto_added_signatures() const {
+        return word_<PolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures>(
+            "minimum-accuracy-for-auto-added-signatures");
+    }
+    /** protocol-independent. */
+    ::std::optional<bool> protocol_independent() const { return flag_("protocol-independent"); }
+    /** server-technologies. */
+    ::std::optional<::std::vector<::std::string>> server_technologies() const {
+        return list_<::std::string>("server-technologies");
+    }
+    /** signature-staging. */
+    ::std::optional<bool> signature_staging() const { return flag_("signature-staging"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
+    /** learning-speed. */
+    ::bigip::model::Block<::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeed> learning_speed() const {
+        return block_<::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeed>(
+            "learning-speed", "asm/policy-templates/template-defaults/learning-speed");
+    }
+};
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed`. Access: read.
+ */
+class PolicyTemplatesTemplateDefaultsLearningSpeed
+    : public ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeed> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policy-templates/template-defaults/learning-speed";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyTemplatesTemplateDefaultsLearningSpeed(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeed>(::std::move(view), observation) {}
+    /** traffic-tighten. */
+    ::bigip::model::Block<::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten>
+    traffic_tighten() const {
+        return block_<::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten>(
+            "traffic-tighten", "asm/policy-templates/template-defaults/learning-speed/traffic-tighten");
+    }
+    /** trusted-traffic-loosen. */
+    ::bigip::model::Block<::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen>
+    trusted_traffic_loosen() const {
+        return block_<::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen>(
+            "trusted-traffic-loosen", "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen");
+    }
+    /** trusted-traffic-site-change-tracking. */
+    ::bigip::model::Block<
+        ::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking>
+    trusted_traffic_site_change_tracking() const {
+        return block_<
+            ::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking>(
+            "trusted-traffic-site-change-tracking",
+            "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking");
+    }
+    /** untrusted-traffic-loosen. */
+    ::bigip::model::Block<::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen>
+    untrusted_traffic_loosen() const {
+        return block_<::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen>(
+            "untrusted-traffic-loosen",
+            "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen");
+    }
+    /** untrusted-traffic-site-change-tracking. */
+    ::bigip::model::Block<
+        ::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking>
+    untrusted_traffic_site_change_tracking() const {
+        return block_<
+            ::bigip::model::asm_::PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking>(
+            "untrusted-traffic-site-change-tracking",
+            "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking");
+    }
+};
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/traffic-tighten.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/traffic-tighten`. Access: read.
+ */
+class PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten
+    : public ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/policy-templates/template-defaults/learning-speed/traffic-tighten";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten>(::std::move(view),
+                                                                                            observation) {}
+    /** max-modification-suggestion-score. */
+    ::std::optional<::std::int64_t> max_modification_suggestion_score() const {
+        return integer_("max-modification-suggestion-score");
+    }
+    /** min-days-between-samples. */
+    ::std::optional<::std::int64_t> min_days_between_samples() const { return integer_("min-days-between-samples"); }
+    /** total-requests. */
+    ::std::optional<::std::int64_t> total_requests() const { return integer_("total-requests"); }
+};
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen`. Access: read.
+ */
+class PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen
+    : public ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen(::bigip::View view,
+                                                                     ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen>(::std::move(view),
+                                                                                                  observation) {}
+    /** different-sources. */
+    ::std::optional<::std::int64_t> different_sources() const { return integer_("different-sources"); }
+    /** max-days-between-samples. */
+    ::std::optional<::std::int64_t> max_days_between_samples() const { return integer_("max-days-between-samples"); }
+    /** min-hours-between-samples. */
+    ::std::optional<::std::int64_t> min_hours_between_samples() const { return integer_("min-hours-between-samples"); }
+};
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking`. Access: read.
+ */
+class PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking
+    : public ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking(::bigip::View view,
+                                                                                 ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking>(
+              ::std::move(view), observation) {}
+    /** different-sources. */
+    ::std::optional<::std::int64_t> different_sources() const { return integer_("different-sources"); }
+    /** max-days-between-samples. */
+    ::std::optional<::std::int64_t> max_days_between_samples() const { return integer_("max-days-between-samples"); }
+    /** min-minutes-between-samples. */
+    ::std::optional<::std::int64_t> min_minutes_between_samples() const {
+        return integer_("min-minutes-between-samples");
+    }
+};
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen`. Access: read.
+ */
+class PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen
+    : public ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen(::bigip::View view,
+                                                                       ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen>(::std::move(view),
+                                                                                                    observation) {}
+    /** different-sources. */
+    ::std::optional<::std::int64_t> different_sources() const { return integer_("different-sources"); }
+    /** max-days-between-samples. */
+    ::std::optional<::std::int64_t> max_days_between_samples() const { return integer_("max-days-between-samples"); }
+    /** min-hours-between-samples. */
+    ::std::optional<::std::int64_t> min_hours_between_samples() const { return integer_("min-hours-between-samples"); }
+};
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking`. Access: read.
+ */
+class PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking
+    : public ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking(::bigip::View view,
+                                                                                   ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking>(
+              ::std::move(view), observation) {}
+    /** different-sources. */
+    ::std::optional<::std::int64_t> different_sources() const { return integer_("different-sources"); }
+    /** max-days-between-samples. */
+    ::std::optional<::std::int64_t> max_days_between_samples() const { return integer_("max-days-between-samples"); }
+    /** min-minutes-between-samples. */
+    ::std::optional<::std::int64_t> min_minutes_between_samples() const {
+        return integer_("min-minutes-between-samples");
+    }
 };
 
 /** The words of `location-in` of `asm/policy/access-profile`. A field gives them as a bigip::model::Word. */
@@ -8507,6 +9290,33 @@ class ServerTechnologies : public ::bigip::model::Typed<ServerTechnologies> {
     }
     /** server-technology-name. */
     ::std::optional<::std::string> server_technology_name() const { return text_("server-technology-name"); }
+    /** server-technology-references. */
+    ::bigip::model::Blocks<::bigip::model::asm_::ServerTechnologiesServerTechnologyReference>
+    server_technology_references() const {
+        return blocks_<::bigip::model::asm_::ServerTechnologiesServerTechnologyReference>(
+            "server-technology-references", "asm/server-technologies/server-technology-references");
+    }
+};
+
+/**
+ * asm/server-technologies/server-technology-references.
+ *
+ * Kind `asm/server-technologies/server-technology-references`. Access: read.
+ */
+class ServerTechnologiesServerTechnologyReference
+    : public ::bigip::model::Typed<ServerTechnologiesServerTechnologyReference> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/server-technologies/server-technology-references";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServerTechnologiesServerTechnologyReference(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServerTechnologiesServerTechnologyReference>(::std::move(view), observation) {}
+    /** link. */
+    ::std::optional<::std::string> link() const { return text_("link"); }
+    /** server-technology-name. */
+    ::std::optional<::std::string> server_technology_name() const { return text_("server-technology-name"); }
 };
 
 /** The words of `type` of `asm/signature-sets`. A field gives them as a bigip::model::Word. */
@@ -8567,6 +9377,10 @@ class SignatureSets : public ::bigip::model::Typed<SignatureSets> {
     ::std::optional<::std::string> filter_user_defined() const { return text_("filter-user-defined"); }
     /** Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning. */
     ::std::optional<::std::string> signatures() const { return text_("signatures"); }
+    /** filter. */
+    ::bigip::model::Block<::bigip::model::asm_::SignatureSetsFilter> filter() const {
+        return block_<::bigip::model::asm_::SignatureSetsFilter>("filter", "asm/signature-sets/filter");
+    }
 };
 
 /**
@@ -8730,6 +9544,137 @@ class SignatureSetsEdit : public ::bigip::model::Edit {
     }
 };
 
+/** The words of `accuracy-filter` of `asm/signature-sets/filter`. A field gives them as a bigip::model::Word. */
+enum class SignatureSetsFilterAccuracyFilter {
+    all,         /**< `all` */
+    ge,          /**< `ge` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SignatureSetsFilterAccuracyFilter) noexcept {
+    return {{"all", "ge"}};
+}
+
+/** The words of `accuracy-value` of `asm/signature-sets/filter`. A field gives them as a bigip::model::Word. */
+enum class SignatureSetsFilterAccuracyValue {
+    all,         /**< `all` */
+    high,        /**< `high` */
+    low,         /**< `low` */
+    medium,      /**< `medium` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(SignatureSetsFilterAccuracyValue) noexcept {
+    return {{"all", "high", "low", "medium"}};
+}
+
+/** The words of `signature-type` of `asm/signature-sets/filter`. A field gives them as a bigip::model::Word. */
+enum class SignatureSetsFilterSignatureType {
+    all,         /**< `all` */
+    request,     /**< `request` */
+    response,    /**< `response` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(SignatureSetsFilterSignatureType) noexcept {
+    return {{"all", "request", "response"}};
+}
+
+/** The words of `tag-filter` of `asm/signature-sets/filter`. A field gives them as a bigip::model::Word. */
+enum class SignatureSetsFilterTagFilter {
+    all,         /**< `all` */
+    untagged,    /**< `untagged` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SignatureSetsFilterTagFilter) noexcept {
+    return {{"all", "untagged"}};
+}
+
+/**
+ * asm/signature-sets/filter.
+ *
+ * Kind `asm/signature-sets/filter`. Access: read.
+ */
+class SignatureSetsFilter : public ::bigip::model::Typed<SignatureSetsFilter> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/signature-sets/filter";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SignatureSetsFilter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SignatureSetsFilter>(::std::move(view), observation) {}
+    /** accuracy-filter. */
+    ::std::optional<::bigip::model::Word<SignatureSetsFilterAccuracyFilter>> accuracy_filter() const {
+        return word_<SignatureSetsFilterAccuracyFilter>("accuracy-filter");
+    }
+    /** accuracy-filter-enums. */
+    ::std::optional<::std::vector<::std::string>> accuracy_filter_enums() const {
+        return list_<::std::string>("accuracy-filter-enums");
+    }
+    /** accuracy-value. */
+    ::std::optional<::bigip::model::Word<SignatureSetsFilterAccuracyValue>> accuracy_value() const {
+        return word_<SignatureSetsFilterAccuracyValue>("accuracy-value");
+    }
+    /** accuracy-value-enums. */
+    ::std::optional<::std::vector<::std::string>> accuracy_value_enums() const {
+        return list_<::std::string>("accuracy-value-enums");
+    }
+    /** has-cve. */
+    ::std::optional<::std::string> has_cve() const { return text_("has-cve"); }
+    /** has-cve-enums. */
+    ::std::optional<::std::vector<::std::string>> has_cve_enums() const {
+        return list_<::std::string>("has-cve-enums");
+    }
+    /** last-updated-filter. */
+    ::std::optional<::std::string> last_updated_filter() const { return text_("last-updated-filter"); }
+    /** last-updated-filter-enums. */
+    ::std::optional<::std::vector<::std::string>> last_updated_filter_enums() const {
+        return list_<::std::string>("last-updated-filter-enums");
+    }
+    /** last-updated-value. */
+    ::std::optional<::std::string> last_updated_value() const { return text_("last-updated-value"); }
+    /** risk-filter. */
+    ::std::optional<::std::string> risk_filter() const { return text_("risk-filter"); }
+    /** risk-filter-enums. */
+    ::std::optional<::std::vector<::std::string>> risk_filter_enums() const {
+        return list_<::std::string>("risk-filter-enums");
+    }
+    /** risk-value. */
+    ::std::optional<::std::string> risk_value() const { return text_("risk-value"); }
+    /** risk-value-enums. */
+    ::std::optional<::std::vector<::std::string>> risk_value_enums() const {
+        return list_<::std::string>("risk-value-enums");
+    }
+    /** signature-type. */
+    ::std::optional<::bigip::model::Word<SignatureSetsFilterSignatureType>> signature_type() const {
+        return word_<SignatureSetsFilterSignatureType>("signature-type");
+    }
+    /** signature-type-enums. */
+    ::std::optional<::std::vector<::std::string>> signature_type_enums() const {
+        return list_<::std::string>("signature-type-enums");
+    }
+    /** tag-filter. */
+    ::std::optional<::bigip::model::Word<SignatureSetsFilterTagFilter>> tag_filter() const {
+        return word_<SignatureSetsFilterTagFilter>("tag-filter");
+    }
+    /** tag-filter-enums. */
+    ::std::optional<::std::vector<::std::string>> tag_filter_enums() const {
+        return list_<::std::string>("tag-filter-enums");
+    }
+    /** tag-policy-value. */
+    ::std::optional<::std::string> tag_policy_value() const { return text_("tag-policy-value"); }
+    /** tag-value. */
+    ::std::optional<::std::string> tag_value() const { return text_("tag-value"); }
+    /** user-defined-filter. */
+    ::std::optional<::std::string> user_defined_filter() const { return text_("user-defined-filter"); }
+    /** user-defined-filter-enums. */
+    ::std::optional<::std::vector<::std::string>> user_defined_filter_enums() const {
+        return list_<::std::string>("user-defined-filter-enums");
+    }
+};
+
 /**
  * asm/signature-statuses.
  *
@@ -8820,6 +9765,31 @@ class SignatureSystemGroups : public ::bigip::model::Typed<SignatureSystemGroups
     ::std::optional<::std::int64_t> display_order() const { return integer_("display-order"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
+    /** signature-system-references. */
+    ::bigip::model::Parts<::bigip::model::asm_::SignatureSystemGroupsSignatureSystemReference>
+    signature_system_references() const {
+        return block_map_<::bigip::model::asm_::SignatureSystemGroupsSignatureSystemReference>(
+            "signature-system-references", "asm/signature-system-groups/signature-system-references");
+    }
+};
+
+/**
+ * asm/signature-system-groups/signature-system-references.
+ *
+ * Kind `asm/signature-system-groups/signature-system-references`. Access: read.
+ */
+class SignatureSystemGroupsSignatureSystemReference
+    : public ::bigip::model::Typed<SignatureSystemGroupsSignatureSystemReference> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/signature-system-groups/signature-system-references";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SignatureSystemGroupsSignatureSystemReference(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SignatureSystemGroupsSignatureSystemReference>(::std::move(view), observation) {}
+    /** link. */
+    ::std::optional<::std::string> link() const { return text_("link"); }
 };
 
 /**
@@ -8918,6 +9888,10 @@ class Signatures : public ::bigip::model::Typed<Signatures> {
     ::std::optional<::std::string> keywords() const { return text_("keywords"); }
     /** Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it. */
     ::std::optional<::std::string> tag() const { return text_("tag"); }
+    /** references. */
+    ::bigip::model::Blocks<::bigip::model::asm_::SignaturesReference> references() const {
+        return blocks_<::bigip::model::asm_::SignaturesReference>("references", "asm/signatures/references");
+    }
 };
 
 /**
@@ -9014,6 +9988,26 @@ class SignaturesEdit : public ::bigip::model::Edit {
         unset_("rule");
         return *this;
     }
+};
+
+/**
+ * asm/signatures/references.
+ *
+ * Kind `asm/signatures/references`. Access: read.
+ */
+class SignaturesReference : public ::bigip::model::Typed<SignaturesReference> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/signatures/references";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SignaturesReference(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SignaturesReference>(::std::move(view), observation) {}
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -9160,6 +10154,29 @@ class TasksApiProtectionProfileConfig : public ::bigip::model::Typed<TasksApiPro
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksApiProtectionProfileConfigResult> result() const {
+        return block_<::bigip::model::asm_::TasksApiProtectionProfileConfigResult>(
+            "result", "asm/tasks/api-protection-profile-config/result");
+    }
+};
+
+/**
+ * asm/tasks/api-protection-profile-config/result.
+ *
+ * Kind `asm/tasks/api-protection-profile-config/result`. Access: read.
+ */
+class TasksApiProtectionProfileConfigResult : public ::bigip::model::Typed<TasksApiProtectionProfileConfigResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/api-protection-profile-config/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksApiProtectionProfileConfigResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksApiProtectionProfileConfigResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/apply-policy`. A field gives them as a bigip::model::Word. */
@@ -9202,6 +10219,28 @@ class TasksApplyPolicy : public ::bigip::model::Typed<TasksApplyPolicy> {
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksApplyPolicyResult> result() const {
+        return block_<::bigip::model::asm_::TasksApplyPolicyResult>("result", "asm/tasks/apply-policy/result");
+    }
+};
+
+/**
+ * asm/tasks/apply-policy/result.
+ *
+ * Kind `asm/tasks/apply-policy/result`. Access: read.
+ */
+class TasksApplyPolicyResult : public ::bigip::model::Typed<TasksApplyPolicyResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/apply-policy/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksApplyPolicyResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksApplyPolicyResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/apply-server-technologies`. A field gives them as a bigip::model::Word. */
@@ -9256,6 +10295,29 @@ class TasksApplyServerTechnologies : public ::bigip::model::Typed<TasksApplyServ
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksApplyServerTechnologiesResult> result() const {
+        return block_<::bigip::model::asm_::TasksApplyServerTechnologiesResult>(
+            "result", "asm/tasks/apply-server-technologies/result");
+    }
+};
+
+/**
+ * asm/tasks/apply-server-technologies/result.
+ *
+ * Kind `asm/tasks/apply-server-technologies/result`. Access: read.
+ */
+class TasksApplyServerTechnologiesResult : public ::bigip::model::Typed<TasksApplyServerTechnologiesResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/apply-server-technologies/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksApplyServerTechnologiesResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksApplyServerTechnologiesResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/associate-idl-files-to-graphql-profile`. A field gives them as a
@@ -9301,6 +10363,30 @@ class TasksAssociateIdlFilesToGraphqlProfile : public ::bigip::model::Typed<Task
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksAssociateIdlFilesToGraphqlProfileResult> result() const {
+        return block_<::bigip::model::asm_::TasksAssociateIdlFilesToGraphqlProfileResult>(
+            "result", "asm/tasks/associate-idl-files-to-graphql-profile/result");
+    }
+};
+
+/**
+ * asm/tasks/associate-idl-files-to-graphql-profile/result.
+ *
+ * Kind `asm/tasks/associate-idl-files-to-graphql-profile/result`. Access: read.
+ */
+class TasksAssociateIdlFilesToGraphqlProfileResult
+    : public ::bigip::model::Typed<TasksAssociateIdlFilesToGraphqlProfileResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/associate-idl-files-to-graphql-profile/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksAssociateIdlFilesToGraphqlProfileResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksAssociateIdlFilesToGraphqlProfileResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/associate-json-validation-files-to-json-profile`. A field gives them as a
@@ -9354,6 +10440,34 @@ class TasksAssociateJsonValidationFilesToJsonProfile
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksAssociateJsonValidationFilesToJsonProfileResult> result() const {
+        return block_<::bigip::model::asm_::TasksAssociateJsonValidationFilesToJsonProfileResult>(
+            "result", "asm/tasks/associate-json-validation-files-to-json-profile/result");
+    }
+};
+
+/**
+ * asm/tasks/associate-json-validation-files-to-json-profile/result.
+ *
+ * Kind `asm/tasks/associate-json-validation-files-to-json-profile/result`. Access: read.
+ */
+class TasksAssociateJsonValidationFilesToJsonProfileResult
+    : public ::bigip::model::Typed<TasksAssociateJsonValidationFilesToJsonProfileResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/associate-json-validation-files-to-json-profile/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksAssociateJsonValidationFilesToJsonProfileResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksAssociateJsonValidationFilesToJsonProfileResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+    /** missing-files. */
+    ::std::optional<::std::vector<::std::string>> missing_files() const {
+        return list_<::std::string>("missing-files");
+    }
 };
 
 /** The words of `status` of `asm/tasks/associate-xml-validation-files-to-xml-profile`. A field gives them as a
@@ -9407,6 +10521,34 @@ class TasksAssociateXmlValidationFilesToXmlProfile
     ::std::optional<::std::vector<::std::string>> xml_validation_files() const {
         return list_<::std::string>("xml-validation-files");
     }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksAssociateXmlValidationFilesToXmlProfileResult> result() const {
+        return block_<::bigip::model::asm_::TasksAssociateXmlValidationFilesToXmlProfileResult>(
+            "result", "asm/tasks/associate-xml-validation-files-to-xml-profile/result");
+    }
+};
+
+/**
+ * asm/tasks/associate-xml-validation-files-to-xml-profile/result.
+ *
+ * Kind `asm/tasks/associate-xml-validation-files-to-xml-profile/result`. Access: read.
+ */
+class TasksAssociateXmlValidationFilesToXmlProfileResult
+    : public ::bigip::model::Typed<TasksAssociateXmlValidationFilesToXmlProfileResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/associate-xml-validation-files-to-xml-profile/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksAssociateXmlValidationFilesToXmlProfileResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksAssociateXmlValidationFilesToXmlProfileResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+    /** missing-files. */
+    ::std::optional<::std::vector<::std::string>> missing_files() const {
+        return list_<::std::string>("missing-files");
+    }
 };
 
 /** The words of `status` of `asm/tasks/bulk`. A field gives them as a bigip::model::Word. */
@@ -9457,6 +10599,76 @@ class TasksBulk : public ::bigip::model::Typed<TasksBulk> {
     ::std::optional<::std::int64_t> timeout_seconds() const { return integer_("timeout-seconds"); }
     /** transaction. Default: `true`. */
     ::std::optional<bool> transaction() const { return flag_("transaction"); }
+    /** commands. */
+    ::bigip::model::Blocks<::bigip::model::asm_::TasksBulkCommand> commands() const {
+        return blocks_<::bigip::model::asm_::TasksBulkCommand>("commands", "asm/tasks/bulk/commands");
+    }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksBulkResult> result() const {
+        return block_<::bigip::model::asm_::TasksBulkResult>("result", "asm/tasks/bulk/result");
+    }
+};
+
+/**
+ * asm/tasks/bulk/commands.
+ *
+ * Kind `asm/tasks/bulk/commands`. Access: read.
+ */
+class TasksBulkCommand : public ::bigip::model::Typed<TasksBulkCommand> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/bulk/commands";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksBulkCommand(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksBulkCommand>(::std::move(view), observation) {}
+    /** method. */
+    ::std::optional<::std::string> method() const { return text_("method"); }
+    /** uri. */
+    ::std::optional<::std::string> uri() const { return text_("uri"); }
+    /** body. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksBulkCommandBody> body() const {
+        return block_<::bigip::model::asm_::TasksBulkCommandBody>("body", "asm/tasks/bulk/commands/body");
+    }
+};
+
+/**
+ * asm/tasks/bulk/commands/body.
+ *
+ * Kind `asm/tasks/bulk/commands/body`. Access: read.
+ */
+class TasksBulkCommandBody : public ::bigip::model::Typed<TasksBulkCommandBody> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/bulk/commands/body";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksBulkCommandBody(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksBulkCommandBody>(::std::move(view), observation) {}
+    /** enforcement-mode. */
+    ::std::optional<::std::string> enforcement_mode() const { return text_("enforcement-mode"); }
+};
+
+/**
+ * asm/tasks/bulk/result.
+ *
+ * Kind `asm/tasks/bulk/result`. Access: read.
+ */
+class TasksBulkResult : public ::bigip::model::Typed<TasksBulkResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/bulk/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksBulkResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksBulkResult>(::std::move(view), observation) {}
+    /** file-size. */
+    ::std::optional<::std::int64_t> file_size() const { return integer_("file-size"); }
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/check-signatures`. A field gives them as a bigip::model::Word. */
@@ -9501,6 +10713,30 @@ class TasksCheckSignatures : public ::bigip::model::Typed<TasksCheckSignatures> 
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksCheckSignaturesResult> result() const {
+        return block_<::bigip::model::asm_::TasksCheckSignaturesResult>("result", "asm/tasks/check-signatures/result");
+    }
+};
+
+/**
+ * asm/tasks/check-signatures/result.
+ *
+ * Kind `asm/tasks/check-signatures/result`. Access: read.
+ */
+class TasksCheckSignaturesResult : public ::bigip::model::Typed<TasksCheckSignaturesResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/check-signatures/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksCheckSignaturesResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksCheckSignaturesResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+    /** updates-available. */
+    ::std::optional<bool> updates_available() const { return flag_("updates-available"); }
 };
 
 /** The words of `status` of `asm/tasks/check-threat-campaigns`. A field gives them as a bigip::model::Word. */
@@ -9545,6 +10781,31 @@ class TasksCheckThreatCampaigns : public ::bigip::model::Typed<TasksCheckThreatC
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksCheckThreatCampaignsResult> result() const {
+        return block_<::bigip::model::asm_::TasksCheckThreatCampaignsResult>("result",
+                                                                             "asm/tasks/check-threat-campaigns/result");
+    }
+};
+
+/**
+ * asm/tasks/check-threat-campaigns/result.
+ *
+ * Kind `asm/tasks/check-threat-campaigns/result`. Access: read.
+ */
+class TasksCheckThreatCampaignsResult : public ::bigip::model::Typed<TasksCheckThreatCampaignsResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/check-threat-campaigns/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksCheckThreatCampaignsResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksCheckThreatCampaignsResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+    /** updates-available. */
+    ::std::optional<bool> updates_available() const { return flag_("updates-available"); }
 };
 
 /** The words of `status` of `asm/tasks/export-data-protection`. A field gives them as a bigip::model::Word. */
@@ -9593,6 +10854,33 @@ class TasksExportDataProtection : public ::bigip::model::Typed<TasksExportDataPr
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksExportDataProtectionResult> result() const {
+        return block_<::bigip::model::asm_::TasksExportDataProtectionResult>("result",
+                                                                             "asm/tasks/export-data-protection/result");
+    }
+};
+
+/**
+ * asm/tasks/export-data-protection/result.
+ *
+ * Kind `asm/tasks/export-data-protection/result`. Access: read.
+ */
+class TasksExportDataProtectionResult : public ::bigip::model::Typed<TasksExportDataProtectionResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/export-data-protection/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportDataProtectionResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportDataProtectionResult>(::std::move(view), observation) {}
+    /** file. */
+    ::std::optional<::std::string> file() const { return text_("file"); }
+    /** file-size. */
+    ::std::optional<::std::int64_t> file_size() const { return integer_("file-size"); }
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/export-policy`. A field gives them as a bigip::model::Word. */
@@ -9655,6 +10943,10 @@ class TasksExportPolicy : public ::bigip::model::Typed<TasksExportPolicy> {
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksExportPolicyResult> result() const {
+        return block_<::bigip::model::asm_::TasksExportPolicyResult>("result", "asm/tasks/export-policy/result");
+    }
 };
 
 /** The words of `status` of `asm/tasks/export-policy-template`. A field gives them as a bigip::model::Word. */
@@ -9705,6 +10997,55 @@ class TasksExportPolicyTemplate : public ::bigip::model::Typed<TasksExportPolicy
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksExportPolicyTemplateResult> result() const {
+        return block_<::bigip::model::asm_::TasksExportPolicyTemplateResult>("result",
+                                                                             "asm/tasks/export-policy-template/result");
+    }
+};
+
+/**
+ * asm/tasks/export-policy-template/result.
+ *
+ * Kind `asm/tasks/export-policy-template/result`. Access: read.
+ */
+class TasksExportPolicyTemplateResult : public ::bigip::model::Typed<TasksExportPolicyTemplateResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/export-policy-template/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportPolicyTemplateResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportPolicyTemplateResult>(::std::move(view), observation) {}
+    /** file. */
+    ::std::optional<::std::string> file() const { return text_("file"); }
+    /** file-size. */
+    ::std::optional<::std::int64_t> file_size() const { return integer_("file-size"); }
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+};
+
+/**
+ * asm/tasks/export-policy/result.
+ *
+ * Kind `asm/tasks/export-policy/result`. Access: read.
+ */
+class TasksExportPolicyResult : public ::bigip::model::Typed<TasksExportPolicyResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/export-policy/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportPolicyResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportPolicyResult>(::std::move(view), observation) {}
+    /** file. */
+    ::std::optional<::std::string> file() const { return text_("file"); }
+    /** file-size. */
+    ::std::optional<::std::int64_t> file_size() const { return integer_("file-size"); }
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/export-requests`. A field gives them as a bigip::model::Word. */
@@ -9759,6 +11100,30 @@ class TasksExportRequests : public ::bigip::model::Typed<TasksExportRequests> {
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksExportRequestsResult> result() const {
+        return block_<::bigip::model::asm_::TasksExportRequestsResult>("result", "asm/tasks/export-requests/result");
+    }
+};
+
+/**
+ * asm/tasks/export-requests/result.
+ *
+ * Kind `asm/tasks/export-requests/result`. Access: read.
+ */
+class TasksExportRequestsResult : public ::bigip::model::Typed<TasksExportRequestsResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/export-requests/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportRequestsResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportRequestsResult>(::std::move(view), observation) {}
+    /** file. */
+    ::std::optional<::std::string> file() const { return text_("file"); }
+    /** file-size. */
+    ::std::optional<::std::int64_t> file_size() const { return integer_("file-size"); }
 };
 
 /** The words of `status` of `asm/tasks/export-signatures`. A field gives them as a bigip::model::Word. */
@@ -9817,6 +11182,33 @@ class TasksExportSignatures : public ::bigip::model::Typed<TasksExportSignatures
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** tag. */
     ::std::optional<::std::string> tag() const { return text_("tag"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksExportSignaturesResult> result() const {
+        return block_<::bigip::model::asm_::TasksExportSignaturesResult>("result",
+                                                                         "asm/tasks/export-signatures/result");
+    }
+};
+
+/**
+ * asm/tasks/export-signatures/result.
+ *
+ * Kind `asm/tasks/export-signatures/result`. Access: read.
+ */
+class TasksExportSignaturesResult : public ::bigip::model::Typed<TasksExportSignaturesResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/export-signatures/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportSignaturesResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportSignaturesResult>(::std::move(view), observation) {}
+    /** file. */
+    ::std::optional<::std::string> file() const { return text_("file"); }
+    /** file-size. */
+    ::std::optional<::std::int64_t> file_size() const { return integer_("file-size"); }
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/export-suggestions`. A field gives them as a bigip::model::Word. */
@@ -9865,6 +11257,31 @@ class TasksExportSuggestions : public ::bigip::model::Typed<TasksExportSuggestio
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksExportSuggestionsResult> result() const {
+        return block_<::bigip::model::asm_::TasksExportSuggestionsResult>("result",
+                                                                          "asm/tasks/export-suggestions/result");
+    }
+};
+
+/**
+ * asm/tasks/export-suggestions/result.
+ *
+ * Kind `asm/tasks/export-suggestions/result`. Access: read.
+ */
+class TasksExportSuggestionsResult : public ::bigip::model::Typed<TasksExportSuggestionsResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/export-suggestions/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportSuggestionsResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportSuggestionsResult>(::std::move(view), observation) {}
+    /** file-size. */
+    ::std::optional<::std::int64_t> file_size() const { return integer_("file-size"); }
+    /** suggestions. */
+    ::std::optional<::std::string> suggestions() const { return text_("suggestions"); }
 };
 
 /** The words of `status` of `asm/tasks/export-to-file`. A field gives them as a bigip::model::Word. */
@@ -9925,6 +11342,30 @@ class TasksExportToFile : public ::bigip::model::Typed<TasksExportToFile> {
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksExportToFileResult> result() const {
+        return block_<::bigip::model::asm_::TasksExportToFileResult>("result", "asm/tasks/export-to-file/result");
+    }
+};
+
+/**
+ * asm/tasks/export-to-file/result.
+ *
+ * Kind `asm/tasks/export-to-file/result`. Access: read.
+ */
+class TasksExportToFileResult : public ::bigip::model::Typed<TasksExportToFileResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/export-to-file/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksExportToFileResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksExportToFileResult>(::std::move(view), observation) {}
+    /** file. */
+    ::std::optional<::std::string> file() const { return text_("file"); }
+    /** file-size. */
+    ::std::optional<::std::int64_t> file_size() const { return integer_("file-size"); }
 };
 
 /** The words of `status` of `asm/tasks/get-vulnerability-assessment-subscriptions`. A field gives them as a
@@ -9972,6 +11413,34 @@ class TasksGetVulnerabilityAssessmentSubscriptions
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksGetVulnerabilityAssessmentSubscriptionsResult> result() const {
+        return block_<::bigip::model::asm_::TasksGetVulnerabilityAssessmentSubscriptionsResult>(
+            "result", "asm/tasks/get-vulnerability-assessment-subscriptions/result");
+    }
+};
+
+/**
+ * asm/tasks/get-vulnerability-assessment-subscriptions/result.
+ *
+ * Kind `asm/tasks/get-vulnerability-assessment-subscriptions/result`. Access: read.
+ */
+class TasksGetVulnerabilityAssessmentSubscriptionsResult
+    : public ::bigip::model::Typed<TasksGetVulnerabilityAssessmentSubscriptionsResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/get-vulnerability-assessment-subscriptions/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksGetVulnerabilityAssessmentSubscriptionsResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksGetVulnerabilityAssessmentSubscriptionsResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+    /** subscriptions. */
+    ::std::optional<::std::vector<::std::string>> subscriptions() const {
+        return list_<::std::string>("subscriptions");
+    }
 };
 
 /** The words of `status` of `asm/tasks/import-certificate`. A field gives them as a bigip::model::Word. */
@@ -10032,6 +11501,29 @@ class TasksImportCertificate : public ::bigip::model::Typed<TasksImportCertifica
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksImportCertificateResult> result() const {
+        return block_<::bigip::model::asm_::TasksImportCertificateResult>("result",
+                                                                          "asm/tasks/import-certificate/result");
+    }
+};
+
+/**
+ * asm/tasks/import-certificate/result.
+ *
+ * Kind `asm/tasks/import-certificate/result`. Access: read.
+ */
+class TasksImportCertificateResult : public ::bigip::model::Typed<TasksImportCertificateResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/import-certificate/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportCertificateResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportCertificateResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/import-data-protection`. A field gives them as a bigip::model::Word. */
@@ -10094,6 +11586,29 @@ class TasksImportDataProtection : public ::bigip::model::Typed<TasksImportDataPr
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksImportDataProtectionResult> result() const {
+        return block_<::bigip::model::asm_::TasksImportDataProtectionResult>("result",
+                                                                             "asm/tasks/import-data-protection/result");
+    }
+};
+
+/**
+ * asm/tasks/import-data-protection/result.
+ *
+ * Kind `asm/tasks/import-data-protection/result`. Access: read.
+ */
+class TasksImportDataProtectionResult : public ::bigip::model::Typed<TasksImportDataProtectionResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/import-data-protection/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportDataProtectionResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportDataProtectionResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/import-open-api`. A field gives them as a bigip::model::Word. */
@@ -10168,6 +11683,28 @@ class TasksImportOpenApi : public ::bigip::model::Typed<TasksImportOpenApi> {
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksImportOpenApiResult> result() const {
+        return block_<::bigip::model::asm_::TasksImportOpenApiResult>("result", "asm/tasks/import-open-api/result");
+    }
+};
+
+/**
+ * asm/tasks/import-open-api/result.
+ *
+ * Kind `asm/tasks/import-open-api/result`. Access: read.
+ */
+class TasksImportOpenApiResult : public ::bigip::model::Typed<TasksImportOpenApiResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/import-open-api/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportOpenApiResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportOpenApiResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/import-policy`. A field gives them as a bigip::model::Word. */
@@ -10234,6 +11771,10 @@ class TasksImportPolicy : public ::bigip::model::Typed<TasksImportPolicy> {
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksImportPolicyResult> result() const {
+        return block_<::bigip::model::asm_::TasksImportPolicyResult>("result", "asm/tasks/import-policy/result");
+    }
 };
 
 /** The words of `status` of `asm/tasks/import-policy-template`. A field gives them as a bigip::model::Word. */
@@ -10288,6 +11829,51 @@ class TasksImportPolicyTemplate : public ::bigip::model::Typed<TasksImportPolicy
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** title. */
     ::std::optional<::std::string> title() const { return text_("title"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksImportPolicyTemplateResult> result() const {
+        return block_<::bigip::model::asm_::TasksImportPolicyTemplateResult>("result",
+                                                                             "asm/tasks/import-policy-template/result");
+    }
+};
+
+/**
+ * asm/tasks/import-policy-template/result.
+ *
+ * Kind `asm/tasks/import-policy-template/result`. Access: read.
+ */
+class TasksImportPolicyTemplateResult : public ::bigip::model::Typed<TasksImportPolicyTemplateResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/import-policy-template/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportPolicyTemplateResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportPolicyTemplateResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+};
+
+/**
+ * asm/tasks/import-policy/result.
+ *
+ * Kind `asm/tasks/import-policy/result`. Access: read.
+ */
+class TasksImportPolicyResult : public ::bigip::model::Typed<TasksImportPolicyResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/import-policy/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportPolicyResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportPolicyResult>(::std::move(view), observation) {}
+    /** allow-parent-policy. */
+    ::std::optional<bool> allow_parent_policy() const { return flag_("allow-parent-policy"); }
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+    /** policy-attributes. */
+    ::std::optional<::std::string> policy_attributes() const { return text_("policy-attributes"); }
 };
 
 /** The words of `status` of `asm/tasks/import-vulnerabilities`. A field gives them as a bigip::model::Word. */
@@ -10348,6 +11934,35 @@ class TasksImportVulnerabilities : public ::bigip::model::Typed<TasksImportVulne
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** subscription-id. */
     ::std::optional<::std::string> subscription_id() const { return text_("subscription-id"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksImportVulnerabilitiesResult> result() const {
+        return block_<::bigip::model::asm_::TasksImportVulnerabilitiesResult>(
+            "result", "asm/tasks/import-vulnerabilities/result");
+    }
+};
+
+/**
+ * asm/tasks/import-vulnerabilities/result.
+ *
+ * Kind `asm/tasks/import-vulnerabilities/result`. Access: read.
+ */
+class TasksImportVulnerabilitiesResult : public ::bigip::model::Typed<TasksImportVulnerabilitiesResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/import-vulnerabilities/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksImportVulnerabilitiesResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksImportVulnerabilitiesResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+    /** total-vulnerability-count. */
+    ::std::optional<::std::int64_t> total_vulnerability_count() const { return integer_("total-vulnerability-count"); }
+    /** vulnerable-hosts. */
+    ::std::optional<::std::vector<::std::string>> vulnerable_hosts() const {
+        return list_<::std::string>("vulnerable-hosts");
+    }
 };
 
 /** The words of `status` of `asm/tasks/initiate-vulnerability-assessment`. A field gives them as a bigip::model::Word.
@@ -10395,6 +12010,32 @@ class TasksInitiateVulnerabilityAssessment : public ::bigip::model::Typed<TasksI
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
     /** subscription-id. */
     ::std::optional<::std::string> subscription_id() const { return text_("subscription-id"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksInitiateVulnerabilityAssessmentResult> result() const {
+        return block_<::bigip::model::asm_::TasksInitiateVulnerabilityAssessmentResult>(
+            "result", "asm/tasks/initiate-vulnerability-assessment/result");
+    }
+};
+
+/**
+ * asm/tasks/initiate-vulnerability-assessment/result.
+ *
+ * Kind `asm/tasks/initiate-vulnerability-assessment/result`. Access: read.
+ */
+class TasksInitiateVulnerabilityAssessmentResult
+    : public ::bigip::model::Typed<TasksInitiateVulnerabilityAssessmentResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/initiate-vulnerability-assessment/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksInitiateVulnerabilityAssessmentResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksInitiateVulnerabilityAssessmentResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
+    /** scan-id. */
+    ::std::optional<::std::string> scan_id() const { return text_("scan-id"); }
 };
 
 /** The words of `status` of `asm/tasks/policy-diff`. A field gives them as a bigip::model::Word. */
@@ -10439,6 +12080,28 @@ class TasksPolicyDiff : public ::bigip::model::Typed<TasksPolicyDiff> {
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksPolicyDiffResult> result() const {
+        return block_<::bigip::model::asm_::TasksPolicyDiffResult>("result", "asm/tasks/policy-diff/result");
+    }
+};
+
+/**
+ * asm/tasks/policy-diff/result.
+ *
+ * Kind `asm/tasks/policy-diff/result`. Access: read.
+ */
+class TasksPolicyDiffResult : public ::bigip::model::Typed<TasksPolicyDiffResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/policy-diff/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksPolicyDiffResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksPolicyDiffResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/policy-merge`. A field gives them as a bigip::model::Word. */
@@ -10495,6 +12158,28 @@ class TasksPolicyMerge : public ::bigip::model::Typed<TasksPolicyMerge> {
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksPolicyMergeResult> result() const {
+        return block_<::bigip::model::asm_::TasksPolicyMergeResult>("result", "asm/tasks/policy-merge/result");
+    }
+};
+
+/**
+ * asm/tasks/policy-merge/result.
+ *
+ * Kind `asm/tasks/policy-merge/result`. Access: read.
+ */
+class TasksPolicyMergeResult : public ::bigip::model::Typed<TasksPolicyMergeResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/policy-merge/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksPolicyMergeResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksPolicyMergeResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/resolve-vulnerabilities`. A field gives them as a bigip::model::Word. */
@@ -10547,6 +12232,29 @@ class TasksResolveVulnerabilities : public ::bigip::model::Typed<TasksResolveVul
     ::std::optional<::std::vector<::std::string>> vulnerability_references() const {
         return list_<::std::string>("vulnerability-references");
     }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksResolveVulnerabilitiesResult> result() const {
+        return block_<::bigip::model::asm_::TasksResolveVulnerabilitiesResult>(
+            "result", "asm/tasks/resolve-vulnerabilities/result");
+    }
+};
+
+/**
+ * asm/tasks/resolve-vulnerabilities/result.
+ *
+ * Kind `asm/tasks/resolve-vulnerabilities/result`. Access: read.
+ */
+class TasksResolveVulnerabilitiesResult : public ::bigip::model::Typed<TasksResolveVulnerabilitiesResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/resolve-vulnerabilities/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksResolveVulnerabilitiesResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksResolveVulnerabilitiesResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/terminate-vulnerability-assessment`. A field gives them as a bigip::model::Word.
@@ -10592,6 +12300,30 @@ class TasksTerminateVulnerabilityAssessment : public ::bigip::model::Typed<Tasks
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksTerminateVulnerabilityAssessmentResult> result() const {
+        return block_<::bigip::model::asm_::TasksTerminateVulnerabilityAssessmentResult>(
+            "result", "asm/tasks/terminate-vulnerability-assessment/result");
+    }
+};
+
+/**
+ * asm/tasks/terminate-vulnerability-assessment/result.
+ *
+ * Kind `asm/tasks/terminate-vulnerability-assessment/result`. Access: read.
+ */
+class TasksTerminateVulnerabilityAssessmentResult
+    : public ::bigip::model::Typed<TasksTerminateVulnerabilityAssessmentResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/terminate-vulnerability-assessment/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksTerminateVulnerabilityAssessmentResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksTerminateVulnerabilityAssessmentResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/update-enforcer`. A field gives them as a bigip::model::Word. */
@@ -10636,6 +12368,28 @@ class TasksUpdateEnforcer : public ::bigip::model::Typed<TasksUpdateEnforcer> {
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksUpdateEnforcerResult> result() const {
+        return block_<::bigip::model::asm_::TasksUpdateEnforcerResult>("result", "asm/tasks/update-enforcer/result");
+    }
+};
+
+/**
+ * asm/tasks/update-enforcer/result.
+ *
+ * Kind `asm/tasks/update-enforcer/result`. Access: read.
+ */
+class TasksUpdateEnforcerResult : public ::bigip::model::Typed<TasksUpdateEnforcerResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/update-enforcer/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksUpdateEnforcerResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksUpdateEnforcerResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/update-signatures`. A field gives them as a bigip::model::Word. */
@@ -10690,6 +12444,29 @@ class TasksUpdateSignatures : public ::bigip::model::Typed<TasksUpdateSignatures
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksUpdateSignaturesResult> result() const {
+        return block_<::bigip::model::asm_::TasksUpdateSignaturesResult>("result",
+                                                                         "asm/tasks/update-signatures/result");
+    }
+};
+
+/**
+ * asm/tasks/update-signatures/result.
+ *
+ * Kind `asm/tasks/update-signatures/result`. Access: read.
+ */
+class TasksUpdateSignaturesResult : public ::bigip::model::Typed<TasksUpdateSignaturesResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/update-signatures/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksUpdateSignaturesResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksUpdateSignaturesResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /** The words of `status` of `asm/tasks/update-threat-campaigns`. A field gives them as a bigip::model::Word. */
@@ -10742,6 +12519,29 @@ class TasksUpdateThreatCampaigns : public ::bigip::model::Typed<TasksUpdateThrea
     }
     /** status-enums. */
     ::std::optional<::std::vector<::std::string>> status_enums() const { return list_<::std::string>("status-enums"); }
+    /** result. */
+    ::bigip::model::Block<::bigip::model::asm_::TasksUpdateThreatCampaignsResult> result() const {
+        return block_<::bigip::model::asm_::TasksUpdateThreatCampaignsResult>(
+            "result", "asm/tasks/update-threat-campaigns/result");
+    }
+};
+
+/**
+ * asm/tasks/update-threat-campaigns/result.
+ *
+ * Kind `asm/tasks/update-threat-campaigns/result`. Access: read.
+ */
+class TasksUpdateThreatCampaignsResult : public ::bigip::model::Typed<TasksUpdateThreatCampaignsResult> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "asm/tasks/update-threat-campaigns/result";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TasksUpdateThreatCampaignsResult(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TasksUpdateThreatCampaignsResult>(::std::move(view), observation) {}
+    /** message. */
+    ::std::optional<::std::string> message() const { return text_("message"); }
 };
 
 /**

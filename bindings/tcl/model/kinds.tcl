@@ -266,7 +266,9 @@ oo::class create ::bigip::model::Object {
             return -code error -errorcode {TCL WRONGARGS} "wrong # args: should be \"[self] $name$more\""
         }
         switch -- $shape {
-            parts {return [my Parts $name]}
+            parts - block-map {return [my Parts $name]}
+            block-list {return [dict values [my Parts $name]]}
+            block {return [lindex [dict values [my Parts $name]] 0]}
             links - attachments {return [lmap link [my Links $name {*}$args] {my Target $link}]}
             link - link-or-word {
                 foreach link [my Links $name] {return [my Target $link]}

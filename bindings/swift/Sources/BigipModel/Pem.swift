@@ -14,7 +14,11 @@ public enum Pem {
     static let kinds: [any BigipModel.TypedObject.Type] = [
         Pem.self,
         ForwardingEndpoint.self,
+        ForwardingEndpointPersistence.self,
+        ForwardingEndpointPersistenceHashSettings.self,
         GlobalSettingsAnalytics.self,
+        GlobalSettingsAnalyticsLogging.self,
+        GlobalSettingsAnalyticsLoggingHsl.self,
         GlobalSettingsGx.self,
         GlobalSettingsHslFlow.self,
         GlobalSettingsHslReport.self,
@@ -23,24 +27,69 @@ public enum Pem {
         GlobalSettingsQuotaMgmt.self,
         GlobalSettingsSessionMgmtAttributes.self,
         GlobalSettingsSubscriberActivityLog.self,
+        GlobalSettingsSubscriberActivityLogDynamicSubscriberId.self,
+        GlobalSettingsSubscriberActivityLogSubscriberIpAddress.self,
         InterceptionEndpoint.self,
         Irule.self,
+        IruleMetadata.self,
         Listener.self,
         Policy.self,
         PolicyRule.self,
+        PolicyRuleClassificationFilter.self,
+        PolicyRuleDtosTethering.self,
+        PolicyRuleDtosTetheringReport.self,
+        PolicyRuleDtosTetheringReportDest.self,
+        PolicyRuleDtosTetheringReportDestHsl.self,
         PolicyRuleFlowInfoFilter.self,
+        PolicyRuleForwarding.self,
+        PolicyRuleHttpRedirect.self,
+        PolicyRuleInsertContent.self,
+        PolicyRuleModifyHttpHdr.self,
+        PolicyRuleQoeReporting.self,
+        PolicyRuleQoeReportingDest.self,
+        PolicyRuleQoeReportingDestHsl.self,
+        PolicyRuleQuota.self,
+        PolicyRuleRanCongestion.self,
+        PolicyRuleRanCongestionReport.self,
+        PolicyRuleRanCongestionReportDest.self,
+        PolicyRuleRanCongestionReportDestHsl.self,
+        PolicyRuleReporting.self,
+        PolicyRuleReportingDest.self,
+        PolicyRuleReportingDestGx.self,
+        PolicyRuleReportingDestHsl.self,
+        PolicyRuleReportingDestRadiusAccounting.self,
+        PolicyRuleReportingDestSd.self,
+        PolicyRuleReportingTransaction.self,
+        PolicyRuleReportingTransactionHttp.self,
+        PolicyRuleReportingVolume.self,
+        PolicyRuleSfcAction.self,
+        PolicyRuleUrlCategorizationFilter.self,
         ProfileDiameterEndpoint.self,
+        ProfileDiameterEndpointFatalGraceTime.self,
         ProfileRadiusAaa.self,
         ProfileSpm.self,
         ProfileSubscriberMgmt.self,
+        ProfileSubscriberMgmtDhcpLeaseQuery.self,
         ProtocolDiameterAvp.self,
         ProtocolProfileDiameter.self,
         ProtocolProfileGx.self,
+        ProtocolProfileGxMessage.self,
+        ProtocolProfileGxMessageAvp.self,
+        ProtocolProfileGxSubscriberId.self,
         ProtocolProfileRadius.self,
+        ProtocolProfileRadiusMessage.self,
+        ProtocolProfileRadiusMessageAvp.self,
+        ProtocolProfileRadiusSubscriberId.self,
         ProtocolRadiusAvp.self,
         QuotaMgmtRatingGroup.self,
+        QuotaMgmtRatingGroupDefaultQuota.self,
+        QuotaMgmtRatingGroupDefaultQuotaTime.self,
+        QuotaMgmtRatingGroupDefaultQuotaVolume.self,
+        QuotaMgmtRatingGroupInitialQuotaRequest.self,
+        QuotaMgmtRatingGroupInitialQuotaRequestVolume.self,
         ReportingFormatScript.self,
         ServiceChainEndpoint.self,
+        ServiceChainEndpointServiceEndpoint.self,
         Sessiondb.self,
         SfcMetadataFormat.self,
         StatsAction.self,
@@ -158,6 +207,11 @@ extension Pem {
             get throws(BigipErrors.BigipError) { try _flag("translate-service") }
         }
 
+        /// persistence.
+        public var persistence: BigipModel.Pem.ForwardingEndpointPersistence? {
+            get throws(BigipErrors.BigipError) { try _blocks("persistence").first }
+        }
+
         /// The words of `source-port`.
         public enum SourcePort: BigipModel.Word {
             /// `change`
@@ -193,6 +247,180 @@ extension Pem {
         }
     }
 
+    /// pem/forwarding-endpoint/persistence.
+    ///
+    /// Kind `pem/forwarding-endpoint/persistence`. Access: read.
+    public struct ForwardingEndpointPersistence: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/forwarding-endpoint/persistence"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// fallback. Default: `disabled`.
+        public var fallback: Fallback? {
+            get throws(BigipErrors.BigipError) { try _word("fallback") }
+        }
+
+        /// type. Default: `disabled`.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// hash-settings.
+        public var hashSettings: BigipModel.Pem.ForwardingEndpointPersistenceHashSettings? {
+            get throws(BigipErrors.BigipError) { try _blocks("hash-settings").first }
+        }
+
+        /// The words of `fallback`.
+        public enum Fallback: BigipModel.Word {
+            /// `destination-ip`
+            case destinationIp
+            /// `disabled`
+            case disabled
+            /// `source-ip`
+            case sourceIp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "destination-ip": self = .destinationIp
+                case "disabled": self = .disabled
+                case "source-ip": self = .sourceIp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .destinationIp: "destination-ip"
+                case .disabled: "disabled"
+                case .sourceIp: "source-ip"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `destination-ip`
+            case destinationIp
+            /// `disabled`
+            case disabled
+            /// `hash`
+            case hashValue_
+            /// `source-ip`
+            case sourceIp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "destination-ip": self = .destinationIp
+                case "disabled": self = .disabled
+                case "hash": self = .hashValue_
+                case "source-ip": self = .sourceIp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .destinationIp: "destination-ip"
+                case .disabled: "disabled"
+                case .hashValue_: "hash"
+                case .sourceIp: "source-ip"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/forwarding-endpoint/persistence/hash-settings.
+    ///
+    /// Kind `pem/forwarding-endpoint/persistence/hash-settings`. Access: read.
+    public struct ForwardingEndpointPersistenceHashSettings: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/forwarding-endpoint/persistence/hash-settings"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// algorithm. Default: `carp`.
+        public var algorithm: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("algorithm") }
+        }
+
+        /// length. Default: `1024`.
+        public var length: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("length") }
+        }
+
+        /// offset. Default: `0`.
+        public var offset: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("offset") }
+        }
+
+        /// source. Default: `uri`.
+        public var source: Source? {
+            get throws(BigipErrors.BigipError) { try _word("source") }
+        }
+
+        /// tcl-value.
+        public var tclValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tcl-value") }
+        }
+
+        /// The words of `source`.
+        public enum Source: BigipModel.Word {
+            /// `tcl-snippet`
+            case tclSnippet
+            /// `uri`
+            case uri
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "tcl-snippet": self = .tclSnippet
+                case "uri": self = .uri
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .tclSnippet: "tcl-snippet"
+                case .uri: "uri"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
     /// pem/global-settings/analytics.
     ///
     /// Kind `pem/global-settings/analytics`. Access: read.
@@ -216,6 +444,53 @@ extension Pem {
         /// subscriber-aware. Default: `disabled`.
         public var subscriberAware: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("subscriber-aware") }
+        }
+
+        /// logging.
+        public var logging: BigipModel.Pem.GlobalSettingsAnalyticsLogging? {
+            get throws(BigipErrors.BigipError) { try _blocks("logging").first }
+        }
+    }
+
+    /// pem/global-settings/analytics/logging.
+    ///
+    /// Kind `pem/global-settings/analytics/logging`. Access: read.
+    public struct GlobalSettingsAnalyticsLogging: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/global-settings/analytics/logging"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// hsl.
+        public var hsl: BigipModel.Pem.GlobalSettingsAnalyticsLoggingHsl? {
+            get throws(BigipErrors.BigipError) { try _blocks("hsl").first }
+        }
+    }
+
+    /// pem/global-settings/analytics/logging/hsl.
+    ///
+    /// Kind `pem/global-settings/analytics/logging/hsl`. Access: read.
+    public struct GlobalSettingsAnalyticsLoggingHsl: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/global-settings/analytics/logging/hsl"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// endpoint-id.
+        public var endpointId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("endpoint-id") }
         }
     }
 
@@ -435,6 +710,92 @@ extension Pem {
         public var staticSubscriberIds: BigipModel.Links<BigipModel.Pem.Subscriber> {
             get throws(BigipErrors.BigipError) { try _links("static-subscriber-ids") }
         }
+
+        /// dynamic-subscriber-ids.
+        public var dynamicSubscriberIds:
+            BigipModel.Parts<BigipModel.Pem.GlobalSettingsSubscriberActivityLogDynamicSubscriberId>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("dynamic-subscriber-ids") }
+        }
+
+        /// subscriber-ip-addresses.
+        public var subscriberIpAddresses:
+            BigipModel.Parts<BigipModel.Pem.GlobalSettingsSubscriberActivityLogSubscriberIpAddress>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-ip-addresses") }
+        }
+    }
+
+    /// pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids.
+    ///
+    /// Kind `pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids`. Access: read.
+    public struct GlobalSettingsSubscriberActivityLogDynamicSubscriberId: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// globals.
+        public var globals: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("globals") }
+        }
+    }
+
+    /// pem/global-settings/subscriber-activity-log/subscriber-ip-addresses.
+    ///
+    /// Kind `pem/global-settings/subscriber-activity-log/subscriber-ip-addresses`. Access: read.
+    public struct GlobalSettingsSubscriberActivityLogSubscriberIpAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// globals.
+        public var globals: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("globals") }
+        }
     }
 
     /// pem/interception-endpoint.
@@ -560,6 +921,47 @@ extension Pem {
         /// when.
         public var when: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("when") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Pem.IruleMetadata? {
+            get throws(BigipErrors.BigipError) { try _blocks("metadata").first }
+        }
+    }
+
+    /// pem/irule/metadata.
+    ///
+    /// Kind `pem/irule/metadata`. Access: read.
+    public struct IruleMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/irule/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -789,6 +1191,241 @@ extension Pem {
         public var flowInfoFilters: BigipModel.Parts<BigipModel.Pem.PolicyRuleFlowInfoFilter> {
             get throws(BigipErrors.BigipError) { try _parts("flow-info-filters") }
         }
+
+        /// dtos-tethering.
+        public var dtosTethering: BigipModel.Pem.PolicyRuleDtosTethering? {
+            get throws(BigipErrors.BigipError) { try _blocks("dtos-tethering").first }
+        }
+
+        /// forwarding.
+        public var forwarding: BigipModel.Pem.PolicyRuleForwarding? {
+            get throws(BigipErrors.BigipError) { try _blocks("forwarding").first }
+        }
+
+        /// http-redirect.
+        public var httpRedirect: BigipModel.Pem.PolicyRuleHttpRedirect? {
+            get throws(BigipErrors.BigipError) { try _blocks("http-redirect").first }
+        }
+
+        /// insert-content.
+        public var insertContent: BigipModel.Pem.PolicyRuleInsertContent? {
+            get throws(BigipErrors.BigipError) { try _blocks("insert-content").first }
+        }
+
+        /// modify-http-hdr.
+        public var modifyHttpHdr: BigipModel.Pem.PolicyRuleModifyHttpHdr? {
+            get throws(BigipErrors.BigipError) { try _blocks("modify-http-hdr").first }
+        }
+
+        /// qoe-reporting.
+        public var qoeReporting: BigipModel.Pem.PolicyRuleQoeReporting? {
+            get throws(BigipErrors.BigipError) { try _blocks("qoe-reporting").first }
+        }
+
+        /// quota.
+        public var quota: BigipModel.Pem.PolicyRuleQuota? {
+            get throws(BigipErrors.BigipError) { try _blocks("quota").first }
+        }
+
+        /// ran-congestion.
+        public var ranCongestion: BigipModel.Pem.PolicyRuleRanCongestion? {
+            get throws(BigipErrors.BigipError) { try _blocks("ran-congestion").first }
+        }
+
+        /// reporting.
+        public var reporting: BigipModel.Pem.PolicyRuleReporting? {
+            get throws(BigipErrors.BigipError) { try _blocks("reporting").first }
+        }
+
+        /// classification-filters.
+        public var classificationFilters: BigipModel.Parts<BigipModel.Pem.PolicyRuleClassificationFilter> {
+            get throws(BigipErrors.BigipError) { try _parts("classification-filters") }
+        }
+
+        /// url-categorization-filters.
+        public var urlCategorizationFilters: BigipModel.Parts<BigipModel.Pem.PolicyRuleUrlCategorizationFilter> {
+            get throws(BigipErrors.BigipError) { try _parts("url-categorization-filters") }
+        }
+
+        /// sfc-action.
+        public var sfcAction: BigipModel.Pem.PolicyRuleSfcAction? {
+            get throws(BigipErrors.BigipError) { try _blocks("sfc-action").first }
+        }
+    }
+
+    /// pem/policy/rules/classification-filters.
+    ///
+    /// Kind `pem/policy/rules/classification-filters`. Access: read.
+    public struct PolicyRuleClassificationFilter: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/classification-filters"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// application.
+        public var application: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("application") }
+        }
+
+        /// category.
+        public var category: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("category") }
+        }
+
+        /// operation. Default: `match`.
+        public var operation: Operation? {
+            get throws(BigipErrors.BigipError) { try _word("operation") }
+        }
+
+        /// The words of `operation`.
+        public enum Operation: BigipModel.Word {
+            /// `match`
+            case match
+            /// `nomatch`
+            case nomatch
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "match": self = .match
+                case "nomatch": self = .nomatch
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .match: "match"
+                case .nomatch: "nomatch"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/policy/rules/dtos-tethering.
+    ///
+    /// Kind `pem/policy/rules/dtos-tethering`. Access: read.
+    public struct PolicyRuleDtosTethering: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/dtos-tethering"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// dtos-detect. Default: `disabled`.
+        public var dtosDetect: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("dtos-detect") }
+        }
+
+        /// tethering-detect. Default: `disabled`.
+        public var tetheringDetect: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("tethering-detect") }
+        }
+
+        /// report.
+        public var report: BigipModel.Pem.PolicyRuleDtosTetheringReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("report").first }
+        }
+    }
+
+    /// pem/policy/rules/dtos-tethering/report.
+    ///
+    /// Kind `pem/policy/rules/dtos-tethering/report`. Access: read.
+    public struct PolicyRuleDtosTetheringReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/dtos-tethering/report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// dest.
+        public var dest: BigipModel.Pem.PolicyRuleDtosTetheringReportDest? {
+            get throws(BigipErrors.BigipError) { try _blocks("dest").first }
+        }
+    }
+
+    /// pem/policy/rules/dtos-tethering/report/dest.
+    ///
+    /// Kind `pem/policy/rules/dtos-tethering/report/dest`. Access: read.
+    public struct PolicyRuleDtosTetheringReportDest: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/dtos-tethering/report/dest"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// hsl.
+        public var hsl: BigipModel.Pem.PolicyRuleDtosTetheringReportDestHsl? {
+            get throws(BigipErrors.BigipError) { try _blocks("hsl").first }
+        }
+    }
+
+    /// pem/policy/rules/dtos-tethering/report/dest/hsl.
+    ///
+    /// Kind `pem/policy/rules/dtos-tethering/report/dest/hsl`. Access: read.
+    public struct PolicyRuleDtosTetheringReportDestHsl: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/dtos-tethering/report/dest/hsl"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// format-script.
+        public var formatScript: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("format-script") }
+        }
+
+        /// publisher.
+        public var publisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try publisherLink?.target }
+        }
+
+        /// The link of `publisher`, with the name of its target. It does not follow the link.
+        public var publisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("publisher") }
+        }
     }
 
     /// pem/policy/rules/flow-info-filters.
@@ -971,6 +1608,1027 @@ extension Pem {
         }
     }
 
+    /// pem/policy/rules/forwarding.
+    ///
+    /// Kind `pem/policy/rules/forwarding`. Access: read.
+    public struct PolicyRuleForwarding: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/forwarding"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// endpoint.
+        public var endpoint: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("endpoint") }
+        }
+
+        /// fallback-action. Default: `drop`.
+        public var fallbackAction: FallbackAction? {
+            get throws(BigipErrors.BigipError) { try _word("fallback-action") }
+        }
+
+        /// icap-type. Default: `none`.
+        public var icapType: IcapType? {
+            get throws(BigipErrors.BigipError) { try _word("icap-type") }
+        }
+
+        /// internal-virtual.
+        public var internalVirtual: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("internal-virtual") }
+        }
+
+        /// type. Default: `none`.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `fallback-action`.
+        public enum FallbackAction: BigipModel.Word {
+            /// `drop`
+            case drop
+            /// `continue`
+            case continue_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop": self = .drop
+                case "continue": self = .continue_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .drop: "drop"
+                case .continue_: "continue"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `icap-type`.
+        public enum IcapType: BigipModel.Word {
+            /// `request`
+            case request
+            /// `response`
+            case response
+            /// `both`
+            case both
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "request": self = .request
+                case "response": self = .response
+                case "both": self = .both
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .request: "request"
+                case .response: "response"
+                case .both: "both"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `icap`
+            case icap
+            /// `pool`
+            case pool
+            /// `route-to-network`
+            case routeToNetwork
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "icap": self = .icap
+                case "pool": self = .pool
+                case "route-to-network": self = .routeToNetwork
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .icap: "icap"
+                case .pool: "pool"
+                case .routeToNetwork: "route-to-network"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/policy/rules/http-redirect.
+    ///
+    /// Kind `pem/policy/rules/http-redirect`. Access: read.
+    public struct PolicyRuleHttpRedirect: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/http-redirect"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// fallback-action. Default: `drop`.
+        public var fallbackAction: FallbackAction? {
+            get throws(BigipErrors.BigipError) { try _word("fallback-action") }
+        }
+
+        /// redirect-url.
+        public var redirectUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("redirect-url") }
+        }
+
+        /// The words of `fallback-action`.
+        public enum FallbackAction: BigipModel.Word {
+            /// `drop`
+            case drop
+            /// `continue`
+            case continue_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop": self = .drop
+                case "continue": self = .continue_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .drop: "drop"
+                case .continue_: "continue"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/policy/rules/insert-content.
+    ///
+    /// Kind `pem/policy/rules/insert-content`. Access: read.
+    public struct PolicyRuleInsertContent: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/insert-content"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// duration.
+        public var duration: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("duration") }
+        }
+
+        /// frequency. Default: `always`.
+        public var frequency: Frequency? {
+            get throws(BigipErrors.BigipError) { try _word("frequency") }
+        }
+
+        /// position. Default: `append`.
+        public var position: Position? {
+            get throws(BigipErrors.BigipError) { try _word("position") }
+        }
+
+        /// tag-name.
+        public var tagName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tag-name") }
+        }
+
+        /// value-content.
+        public var valueContent: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value-content") }
+        }
+
+        /// value-type. Default: `string`.
+        public var valueType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value-type") }
+        }
+
+        /// The words of `frequency`.
+        public enum Frequency: BigipModel.Word {
+            /// `always`
+            case always
+            /// `once`
+            case once
+            /// `once-every`
+            case onceEvery
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "always": self = .always
+                case "once": self = .once
+                case "once-every": self = .onceEvery
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .always: "always"
+                case .once: "once"
+                case .onceEvery: "once-every"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `position`.
+        public enum Position: BigipModel.Word {
+            /// `append`
+            case append
+            /// `prepend`
+            case prepend
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "append": self = .append
+                case "prepend": self = .prepend
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .append: "append"
+                case .prepend: "prepend"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/policy/rules/modify-http-hdr.
+    ///
+    /// Kind `pem/policy/rules/modify-http-hdr`. Access: read.
+    public struct PolicyRuleModifyHttpHdr: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/modify-http-hdr"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// name.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("name") }
+        }
+
+        /// operation. Default: `none`.
+        public var operation: Operation? {
+            get throws(BigipErrors.BigipError) { try _word("operation") }
+        }
+
+        /// value-content.
+        public var valueContent: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value-content") }
+        }
+
+        /// value-type. Default: `string`.
+        public var valueType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value-type") }
+        }
+
+        /// The words of `operation`.
+        public enum Operation: BigipModel.Word {
+            /// `insert`
+            case insert
+            /// `none`
+            case none_
+            /// `remove`
+            case remove
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "insert": self = .insert
+                case "none": self = .none_
+                case "remove": self = .remove
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .insert: "insert"
+                case .none_: "none"
+                case .remove: "remove"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/policy/rules/qoe-reporting.
+    ///
+    /// Kind `pem/policy/rules/qoe-reporting`. Access: read.
+    public struct PolicyRuleQoeReporting: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/qoe-reporting"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// dest.
+        public var dest: BigipModel.Pem.PolicyRuleQoeReportingDest? {
+            get throws(BigipErrors.BigipError) { try _blocks("dest").first }
+        }
+    }
+
+    /// pem/policy/rules/qoe-reporting/dest.
+    ///
+    /// Kind `pem/policy/rules/qoe-reporting/dest`. Access: read.
+    public struct PolicyRuleQoeReportingDest: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/qoe-reporting/dest"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// hsl.
+        public var hsl: BigipModel.Pem.PolicyRuleQoeReportingDestHsl? {
+            get throws(BigipErrors.BigipError) { try _blocks("hsl").first }
+        }
+    }
+
+    /// pem/policy/rules/qoe-reporting/dest/hsl.
+    ///
+    /// Kind `pem/policy/rules/qoe-reporting/dest/hsl`. Access: read.
+    public struct PolicyRuleQoeReportingDestHsl: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/qoe-reporting/dest/hsl"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// format-script.
+        public var formatScript: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("format-script") }
+        }
+
+        /// publisher.
+        public var publisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try publisherLink?.target }
+        }
+
+        /// The link of `publisher`, with the name of its target. It does not follow the link.
+        public var publisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("publisher") }
+        }
+    }
+
+    /// pem/policy/rules/quota.
+    ///
+    /// Kind `pem/policy/rules/quota`. Access: read.
+    public struct PolicyRuleQuota: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/quota"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// rating-group.
+        public var ratingGroup: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("rating-group") }
+        }
+
+        /// reporting-level. Default: `rating-group`.
+        public var reportingLevel: ReportingLevel? {
+            get throws(BigipErrors.BigipError) { try _word("reporting-level") }
+        }
+
+        /// The words of `reporting-level`.
+        public enum ReportingLevel: BigipModel.Word {
+            /// `rating-group`
+            case ratingGroup
+            /// `service-id`
+            case serviceId
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "rating-group": self = .ratingGroup
+                case "service-id": self = .serviceId
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .ratingGroup: "rating-group"
+                case .serviceId: "service-id"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/policy/rules/ran-congestion.
+    ///
+    /// Kind `pem/policy/rules/ran-congestion`. Access: read.
+    public struct PolicyRuleRanCongestion: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/ran-congestion"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// detect. Default: `disabled`.
+        public var detect: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("detect") }
+        }
+
+        /// lowerthreshold-bw. Default: `1000`.
+        public var lowerthresholdBw: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("lowerthreshold-bw") }
+        }
+
+        /// report.
+        public var report: BigipModel.Pem.PolicyRuleRanCongestionReport? {
+            get throws(BigipErrors.BigipError) { try _blocks("report").first }
+        }
+    }
+
+    /// pem/policy/rules/ran-congestion/report.
+    ///
+    /// Kind `pem/policy/rules/ran-congestion/report`. Access: read.
+    public struct PolicyRuleRanCongestionReport: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/ran-congestion/report"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// dest.
+        public var dest: BigipModel.Pem.PolicyRuleRanCongestionReportDest? {
+            get throws(BigipErrors.BigipError) { try _blocks("dest").first }
+        }
+    }
+
+    /// pem/policy/rules/ran-congestion/report/dest.
+    ///
+    /// Kind `pem/policy/rules/ran-congestion/report/dest`. Access: read.
+    public struct PolicyRuleRanCongestionReportDest: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/ran-congestion/report/dest"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// hsl.
+        public var hsl: BigipModel.Pem.PolicyRuleRanCongestionReportDestHsl? {
+            get throws(BigipErrors.BigipError) { try _blocks("hsl").first }
+        }
+    }
+
+    /// pem/policy/rules/ran-congestion/report/dest/hsl.
+    ///
+    /// Kind `pem/policy/rules/ran-congestion/report/dest/hsl`. Access: read.
+    public struct PolicyRuleRanCongestionReportDestHsl: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/ran-congestion/report/dest/hsl"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// format-script.
+        public var formatScript: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("format-script") }
+        }
+
+        /// publisher.
+        public var publisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try publisherLink?.target }
+        }
+
+        /// The link of `publisher`, with the name of its target. It does not follow the link.
+        public var publisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("publisher") }
+        }
+    }
+
+    /// pem/policy/rules/reporting.
+    ///
+    /// Kind `pem/policy/rules/reporting`. Access: read.
+    public struct PolicyRuleReporting: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/reporting"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// granularity. Default: `session`.
+        public var granularity: Granularity? {
+            get throws(BigipErrors.BigipError) { try _word("granularity") }
+        }
+
+        /// interval.
+        public var interval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("interval") }
+        }
+
+        /// dest.
+        public var dest: BigipModel.Pem.PolicyRuleReportingDest? {
+            get throws(BigipErrors.BigipError) { try _blocks("dest").first }
+        }
+
+        /// transaction.
+        public var transaction: BigipModel.Pem.PolicyRuleReportingTransaction? {
+            get throws(BigipErrors.BigipError) { try _blocks("transaction").first }
+        }
+
+        /// volume.
+        public var volume: BigipModel.Parts<BigipModel.Pem.PolicyRuleReportingVolume> {
+            get throws(BigipErrors.BigipError) { try _parts("volume") }
+        }
+
+        /// The words of `granularity`.
+        public enum Granularity: BigipModel.Word {
+            /// `flow`
+            case flow
+            /// `session`
+            case session
+            /// `transaction`
+            case transaction
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "flow": self = .flow
+                case "session": self = .session
+                case "transaction": self = .transaction
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .flow: "flow"
+                case .session: "session"
+                case .transaction: "transaction"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/policy/rules/reporting/dest.
+    ///
+    /// Kind `pem/policy/rules/reporting/dest`. Access: read.
+    public struct PolicyRuleReportingDest: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/reporting/dest"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// gx.
+        public var gx: BigipModel.Pem.PolicyRuleReportingDestGx? {
+            get throws(BigipErrors.BigipError) { try _blocks("gx").first }
+        }
+
+        /// hsl.
+        public var hsl: BigipModel.Pem.PolicyRuleReportingDestHsl? {
+            get throws(BigipErrors.BigipError) { try _blocks("hsl").first }
+        }
+
+        /// radius-accounting.
+        public var radiusAccounting: BigipModel.Pem.PolicyRuleReportingDestRadiusAccounting? {
+            get throws(BigipErrors.BigipError) { try _blocks("radius-accounting").first }
+        }
+
+        /// sd.
+        public var sd: BigipModel.Pem.PolicyRuleReportingDestSd? {
+            get throws(BigipErrors.BigipError) { try _blocks("sd").first }
+        }
+    }
+
+    /// pem/policy/rules/reporting/dest/gx.
+    ///
+    /// Kind `pem/policy/rules/reporting/dest/gx`. Access: read.
+    public struct PolicyRuleReportingDestGx: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/reporting/dest/gx"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// application-reporting. Default: `disabled`.
+        public var applicationReporting: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("application-reporting") }
+        }
+
+        /// monitoring-key.
+        public var monitoringKey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("monitoring-key") }
+        }
+    }
+
+    /// pem/policy/rules/reporting/dest/hsl.
+    ///
+    /// Kind `pem/policy/rules/reporting/dest/hsl`. Access: read.
+    public struct PolicyRuleReportingDestHsl: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/reporting/dest/hsl"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// flow-reporting-fields.
+        public var flowReportingFields: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("flow-reporting-fields") }
+        }
+
+        /// format-script.
+        public var formatScript: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("format-script") }
+        }
+
+        /// publisher.
+        public var publisher: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("publisher") }
+        }
+
+        /// session-reporting-fields.
+        public var sessionReportingFields: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("session-reporting-fields") }
+        }
+
+        /// transaction-reporting-fields.
+        public var transactionReportingFields: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("transaction-reporting-fields") }
+        }
+    }
+
+    /// pem/policy/rules/reporting/dest/radius-accounting.
+    ///
+    /// Kind `pem/policy/rules/reporting/dest/radius-accounting`. Access: read.
+    public struct PolicyRuleReportingDestRadiusAccounting: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/reporting/dest/radius-accounting"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// radius-aaa-virtual.
+        public var radiusAaaVirtual: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("radius-aaa-virtual") }
+        }
+    }
+
+    /// pem/policy/rules/reporting/dest/sd.
+    ///
+    /// Kind `pem/policy/rules/reporting/dest/sd`. Access: read.
+    public struct PolicyRuleReportingDestSd: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/reporting/dest/sd"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// application-reporting. Default: `disabled`.
+        public var applicationReporting: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("application-reporting") }
+        }
+
+        /// monitoring-key.
+        public var monitoringKey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("monitoring-key") }
+        }
+    }
+
+    /// pem/policy/rules/reporting/transaction.
+    ///
+    /// Kind `pem/policy/rules/reporting/transaction`. Access: read.
+    public struct PolicyRuleReportingTransaction: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/reporting/transaction"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// http.
+        public var http: BigipModel.Pem.PolicyRuleReportingTransactionHttp? {
+            get throws(BigipErrors.BigipError) { try _blocks("http").first }
+        }
+    }
+
+    /// pem/policy/rules/reporting/transaction/http.
+    ///
+    /// Kind `pem/policy/rules/reporting/transaction/http`. Access: read.
+    public struct PolicyRuleReportingTransactionHttp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/reporting/transaction/http"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// hostname-len. Default: `0`.
+        public var hostnameLen: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("hostname-len") }
+        }
+
+        /// uri-len. Default: `256`.
+        public var uriLen: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("uri-len") }
+        }
+
+        /// user-agent-len. Default: `0`.
+        public var userAgentLen: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("user-agent-len") }
+        }
+    }
+
+    /// pem/policy/rules/reporting/volume.
+    ///
+    /// Kind `pem/policy/rules/reporting/volume`. Access: read.
+    public struct PolicyRuleReportingVolume: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/reporting/volume"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// downlink.
+        public var downlink: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("downlink") }
+        }
+
+        /// total.
+        public var total: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("total") }
+        }
+
+        /// uplink.
+        public var uplink: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("uplink") }
+        }
+    }
+
+    /// pem/policy/rules/sfc-action.
+    ///
+    /// Kind `pem/policy/rules/sfc-action`. Access: read.
+    public struct PolicyRuleSfcAction: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/sfc-action"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// metadata-template.
+        public var metadataTemplate: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("metadata-template") }
+        }
+
+        /// path-name.
+        public var pathName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("path-name") }
+        }
+    }
+
+    /// pem/policy/rules/url-categorization-filters.
+    ///
+    /// Kind `pem/policy/rules/url-categorization-filters`. Access: read.
+    public struct PolicyRuleUrlCategorizationFilter: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/policy/rules/url-categorization-filters"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// operation. Default: `match`.
+        public var operation: Operation? {
+            get throws(BigipErrors.BigipError) { try _word("operation") }
+        }
+
+        /// url-category.
+        public var urlCategory: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("url-category") }
+        }
+
+        /// category.
+        public var category: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("category") }
+        }
+
+        /// The words of `operation`.
+        public enum Operation: BigipModel.Word {
+            /// `match`
+            case match
+            /// `nomatch`
+            case nomatch
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "match": self = .match
+                case "nomatch": self = .nomatch
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .match: "match"
+                case .nomatch: "nomatch"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
     /// pem/profile/diameter-endpoint.
     ///
     /// Kind `pem/profile/diameter-endpoint`. Access: read.
@@ -1076,6 +2734,11 @@ extension Pem {
             get throws(BigipErrors.BigipError) { try _text("sd-session-id-prefix") }
         }
 
+        /// fatal-grace-time.
+        public var fatalGraceTime: BigipModel.Pem.ProfileDiameterEndpointFatalGraceTime? {
+            get throws(BigipErrors.BigipError) { try _blocks("fatal-grace-time").first }
+        }
+
         /// The words of `supported-apps`.
         public enum SupportedApps: BigipModel.Word {
             /// `Gx`
@@ -1108,6 +2771,32 @@ extension Pem {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// pem/profile/diameter-endpoint/fatal-grace-time.
+    ///
+    /// Kind `pem/profile/diameter-endpoint/fatal-grace-time`. Access: read.
+    public struct ProfileDiameterEndpointFatalGraceTime: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/profile/diameter-endpoint/fatal-grace-time"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled. Default: `yes`.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// time. Default: `500`.
+        public var time: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("time") }
         }
     }
 
@@ -1322,6 +3011,42 @@ extension Pem {
         public var sessCreationFromServerSide: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("sess-creation-from-server-side") }
         }
+
+        /// dhcp-lease-query.
+        public var dhcpLeaseQuery: BigipModel.Pem.ProfileSubscriberMgmtDhcpLeaseQuery? {
+            get throws(BigipErrors.BigipError) { try _blocks("dhcp-lease-query").first }
+        }
+    }
+
+    /// pem/profile/subscriber-mgmt/dhcp-lease-query.
+    ///
+    /// Kind `pem/profile/subscriber-mgmt/dhcp-lease-query`. Access: read.
+    public struct ProfileSubscriberMgmtDhcpLeaseQuery: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/profile/subscriber-mgmt/dhcp-lease-query"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enabled.
+        public var enabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
+        }
+
+        /// vs-name.
+        public var vsName: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try vsNameLink?.target }
+        }
+
+        /// The link of `vsName`, with the name of its target. It does not follow the link.
+        public var vsNameLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("vs-name") }
+        }
     }
 
     /// pem/protocol/diameter-avp.
@@ -1515,6 +3240,271 @@ extension Pem {
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
+
+        /// subscriber-id.
+        public var subscriberId: BigipModel.Pem.ProtocolProfileGxSubscriberId? {
+            get throws(BigipErrors.BigipError) { try _blocks("subscriber-id").first }
+        }
+
+        /// messages.
+        public var messages: BigipModel.Parts<BigipModel.Pem.ProtocolProfileGxMessage> {
+            get throws(BigipErrors.BigipError) { try _parts("messages") }
+        }
+    }
+
+    /// pem/protocol/profile/gx/messages.
+    ///
+    /// Kind `pem/protocol/profile/gx/messages`. Access: read.
+    public struct ProtocolProfileGxMessage: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/protocol/profile/gx/messages"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// direction. Default: `any`.
+        public var direction: Direction? {
+            get throws(BigipErrors.BigipError) { try _word("direction") }
+        }
+
+        /// message-type. Default: `ccr-i`.
+        public var messageType: MessageType? {
+            get throws(BigipErrors.BigipError) { try _word("message-type") }
+        }
+
+        /// avps.
+        public var avps: BigipModel.Parts<BigipModel.Pem.ProtocolProfileGxMessageAvp> {
+            get throws(BigipErrors.BigipError) { try _parts("avps") }
+        }
+
+        /// The words of `direction`.
+        public enum Direction: BigipModel.Word {
+            /// `any`
+            case any_
+            /// `in`
+            case in_
+            /// `out`
+            case out
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "any": self = .any_
+                case "in": self = .in_
+                case "out": self = .out
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .any_: "any"
+                case .in_: "in"
+                case .out: "out"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `message-type`.
+        public enum MessageType: BigipModel.Word {
+            /// `ccr-i`
+            case ccrI
+            /// `cca-i`
+            case ccaI
+            /// `ccr-u`
+            case ccrU
+            /// `cca-u`
+            case ccaU
+            /// `ccr-t`
+            case ccrT
+            /// `rar`
+            case rar
+            /// `raa`
+            case raa
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "ccr-i": self = .ccrI
+                case "cca-i": self = .ccaI
+                case "ccr-u": self = .ccrU
+                case "cca-u": self = .ccaU
+                case "ccr-t": self = .ccrT
+                case "rar": self = .rar
+                case "raa": self = .raa
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .ccrI: "ccr-i"
+                case .ccaI: "cca-i"
+                case .ccrU: "ccr-u"
+                case .ccaU: "cca-u"
+                case .ccrT: "ccr-t"
+                case .rar: "rar"
+                case .raa: "raa"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/protocol/profile/gx/messages/avps.
+    ///
+    /// Kind `pem/protocol/profile/gx/messages/avps`. Access: read.
+    public struct ProtocolProfileGxMessageAvp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/protocol/profile/gx/messages/avps"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// default.
+        public var default_: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("default") }
+        }
+
+        /// diameter-avp.
+        public var diameterAvp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("diameter-avp") }
+        }
+
+        /// flag-mandatory.
+        public var flagMandatory: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("flag-mandatory") }
+        }
+
+        /// flag-protected.
+        public var flagProtected: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("flag-protected") }
+        }
+
+        /// flag-vendor-specific.
+        public var flagVendorSpecific: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("flag-vendor-specific") }
+        }
+
+        /// interim-message-include.
+        public var interimMessageInclude: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("interim-message-include") }
+        }
+
+        /// parent-label.
+        public var parentLabel: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("parent-label") }
+        }
+
+        /// reporting-message-include.
+        public var reportingMessageInclude: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("reporting-message-include") }
+        }
+
+        /// subscriber-attr.
+        public var subscriberAttr: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("subscriber-attr") }
+        }
+    }
+
+    /// pem/protocol/profile/gx/subscriber-id.
+    ///
+    /// Kind `pem/protocol/profile/gx/subscriber-id`. Access: read.
+    public struct ProtocolProfileGxSubscriberId: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/protocol/profile/gx/subscriber-id"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// avp.
+        public var avp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("avp") }
+        }
+
+        /// type. Default: `e164`.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// type-avp.
+        public var typeAvp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type-avp") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `e164`
+            case e164
+            /// `imsi`
+            case imsi
+            /// `nai`
+            case nai
+            /// `private`
+            case private_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "e164": self = .e164
+                case "imsi": self = .imsi
+                case "nai": self = .nai
+                case "private": self = .private_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .e164: "e164"
+                case .imsi: "imsi"
+                case .nai: "nai"
+                case .private_: "private"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// pem/protocol/profile/radius.
@@ -1562,6 +3552,16 @@ extension Pem {
             get throws(BigipErrors.BigipError) { try _word("subscriber-id-type") }
         }
 
+        /// messages.
+        public var messages: BigipModel.Parts<BigipModel.Pem.ProtocolProfileRadiusMessage> {
+            get throws(BigipErrors.BigipError) { try _parts("messages") }
+        }
+
+        /// subscriber-id.
+        public var subscriberId: BigipModel.Parts<BigipModel.Pem.ProtocolProfileRadiusSubscriberId> {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-id") }
+        }
+
         /// The words of `subscriber-id-type`.
         public enum SubscriberIdType: BigipModel.Word {
             /// `e164`
@@ -1598,6 +3598,227 @@ extension Pem {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// pem/protocol/profile/radius/messages.
+    ///
+    /// Kind `pem/protocol/profile/radius/messages`. Access: read.
+    public struct ProtocolProfileRadiusMessage: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/protocol/profile/radius/messages"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// direction. Default: `any`.
+        public var direction: Direction? {
+            get throws(BigipErrors.BigipError) { try _word("direction") }
+        }
+
+        /// message-type. Default: `acct-req-start`.
+        public var messageType: MessageType? {
+            get throws(BigipErrors.BigipError) { try _word("message-type") }
+        }
+
+        /// avps.
+        public var avps: BigipModel.Parts<BigipModel.Pem.ProtocolProfileRadiusMessageAvp> {
+            get throws(BigipErrors.BigipError) { try _parts("avps") }
+        }
+
+        /// The words of `direction`.
+        public enum Direction: BigipModel.Word {
+            /// `any`
+            case any_
+            /// `in`
+            case in_
+            /// `out`
+            case out
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "any": self = .any_
+                case "in": self = .in_
+                case "out": self = .out
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .any_: "any"
+                case .in_: "in"
+                case .out: "out"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `message-type`.
+        public enum MessageType: BigipModel.Word {
+            /// `acct-req-start`
+            case acctReqStart
+            /// `acct-req-stop`
+            case acctReqStop
+            /// `acct-req-interim-update`
+            case acctReqInterimUpdate
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "acct-req-start": self = .acctReqStart
+                case "acct-req-stop": self = .acctReqStop
+                case "acct-req-interim-update": self = .acctReqInterimUpdate
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .acctReqStart: "acct-req-start"
+                case .acctReqStop: "acct-req-stop"
+                case .acctReqInterimUpdate: "acct-req-interim-update"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/protocol/profile/radius/messages/avps.
+    ///
+    /// Kind `pem/protocol/profile/radius/messages/avps`. Access: read.
+    public struct ProtocolProfileRadiusMessageAvp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/protocol/profile/radius/messages/avps"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// default.
+        public var default_: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("default") }
+        }
+
+        /// ingress-op.
+        public var ingressOp: IngressOp? {
+            get throws(BigipErrors.BigipError) { try _word("ingress-op") }
+        }
+
+        /// radius-avp.
+        public var radiusAvp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("radius-avp") }
+        }
+
+        /// subscriber-attr.
+        public var subscriberAttr: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("subscriber-attr") }
+        }
+
+        /// The words of `ingress-op`.
+        public enum IngressOp: BigipModel.Word {
+            /// `import`
+            case import_
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "import": self = .import_
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .import_: "import"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// pem/protocol/profile/radius/subscriber-id.
+    ///
+    /// Kind `pem/protocol/profile/radius/subscriber-id`. Access: read.
+    public struct ProtocolProfileRadiusSubscriberId: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/protocol/profile/radius/subscriber-id"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// order.
+        public var order: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("order") }
+        }
+
+        /// prefix.
+        public var prefix: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("prefix") }
+        }
+
+        /// radius-avp.
+        public var radiusAvp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("radius-avp") }
+        }
+
+        /// suffix.
+        public var suffix: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("suffix") }
         }
     }
 
@@ -1810,6 +4031,16 @@ extension Pem {
             get throws(BigipErrors.BigipError) { try _word("default-breach-action") }
         }
 
+        /// default-quota.
+        public var defaultQuota: BigipModel.Pem.QuotaMgmtRatingGroupDefaultQuota? {
+            get throws(BigipErrors.BigipError) { try _blocks("default-quota").first }
+        }
+
+        /// initial-quota-request.
+        public var initialQuotaRequest: BigipModel.Pem.QuotaMgmtRatingGroupInitialQuotaRequest? {
+            get throws(BigipErrors.BigipError) { try _blocks("initial-quota-request").first }
+        }
+
         /// The words of `default-breach-action`.
         public enum DefaultBreachAction: BigipModel.Word {
             /// `terminate`
@@ -1842,6 +4073,156 @@ extension Pem {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// pem/quota-mgmt/rating-group/default-quota.
+    ///
+    /// Kind `pem/quota-mgmt/rating-group/default-quota`. Access: read.
+    public struct QuotaMgmtRatingGroupDefaultQuota: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/quota-mgmt/rating-group/default-quota"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// interval.
+        public var interval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("interval") }
+        }
+
+        /// time.
+        public var time: BigipModel.Parts<BigipModel.Pem.QuotaMgmtRatingGroupDefaultQuotaTime> {
+            get throws(BigipErrors.BigipError) { try _parts("time") }
+        }
+
+        /// volume.
+        public var volume: BigipModel.Parts<BigipModel.Pem.QuotaMgmtRatingGroupDefaultQuotaVolume> {
+            get throws(BigipErrors.BigipError) { try _parts("volume") }
+        }
+    }
+
+    /// pem/quota-mgmt/rating-group/default-quota/time.
+    ///
+    /// Kind `pem/quota-mgmt/rating-group/default-quota/time`. Access: read.
+    public struct QuotaMgmtRatingGroupDefaultQuotaTime: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/quota-mgmt/rating-group/default-quota/time"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// consumption-time. Default: `0`.
+        public var consumptionTime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("consumption-time") }
+        }
+
+        /// usage-time. Default: `0`.
+        public var usageTime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("usage-time") }
+        }
+    }
+
+    /// pem/quota-mgmt/rating-group/default-quota/volume.
+    ///
+    /// Kind `pem/quota-mgmt/rating-group/default-quota/volume`. Access: read.
+    public struct QuotaMgmtRatingGroupDefaultQuotaVolume: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/quota-mgmt/rating-group/default-quota/volume"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// input-octets. Default: `0`.
+        public var inputOctets: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("input-octets") }
+        }
+
+        /// output-octets. Default: `0`.
+        public var outputOctets: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("output-octets") }
+        }
+
+        /// total-octets. Default: `0`.
+        public var totalOctets: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("total-octets") }
+        }
+    }
+
+    /// pem/quota-mgmt/rating-group/initial-quota-request.
+    ///
+    /// Kind `pem/quota-mgmt/rating-group/initial-quota-request`. Access: read.
+    public struct QuotaMgmtRatingGroupInitialQuotaRequest: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/quota-mgmt/rating-group/initial-quota-request"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// time. Default: `0`.
+        public var time: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("time") }
+        }
+
+        /// interval.
+        public var interval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("interval") }
+        }
+
+        /// volume.
+        public var volume: BigipModel.Parts<BigipModel.Pem.QuotaMgmtRatingGroupInitialQuotaRequestVolume> {
+            get throws(BigipErrors.BigipError) { try _parts("volume") }
+        }
+    }
+
+    /// pem/quota-mgmt/rating-group/initial-quota-request/volume.
+    ///
+    /// Kind `pem/quota-mgmt/rating-group/initial-quota-request/volume`. Access: read.
+    public struct QuotaMgmtRatingGroupInitialQuotaRequestVolume: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/quota-mgmt/rating-group/initial-quota-request/volume"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// input-octets. Default: `0`.
+        public var inputOctets: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("input-octets") }
+        }
+
+        /// output-octets. Default: `0`.
+        public var outputOctets: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("output-octets") }
+        }
+
+        /// total-octets. Default: `0`.
+        public var totalOctets: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("total-octets") }
         }
     }
 
@@ -1924,6 +4305,150 @@ extension Pem {
         /// The link of `tmPartition`, with the name of its target. It does not follow the link.
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
+        }
+
+        /// service-endpoints.
+        public var serviceEndpoints: BigipModel.Parts<BigipModel.Pem.ServiceChainEndpointServiceEndpoint> {
+            get throws(BigipErrors.BigipError) { try _parts("service-endpoints") }
+        }
+    }
+
+    /// pem/service-chain-endpoint/service-endpoints.
+    ///
+    /// Kind `pem/service-chain-endpoint/service-endpoints`. Access: read.
+    public struct ServiceChainEndpointServiceEndpoint: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "pem/service-chain-endpoint/service-endpoints"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// from-vlan.
+        public var fromVlan: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try fromVlanLink?.target }
+        }
+
+        /// The link of `fromVlan`, with the name of its target. It does not follow the link.
+        public var fromVlanLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("from-vlan") }
+        }
+
+        /// order. Default: `0`.
+        public var order: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("order") }
+        }
+
+        /// service-option. Default: `optional`.
+        public var serviceOption: ServiceOption? {
+            get throws(BigipErrors.BigipError) { try _word("service-option") }
+        }
+
+        /// steering-policy.
+        public var steeringPolicy: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("steering-policy") }
+        }
+
+        /// icap-type.
+        public var icapType: IcapType? {
+            get throws(BigipErrors.BigipError) { try _word("icap-type") }
+        }
+
+        /// internal-virtual.
+        public var internalVirtual: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("internal-virtual") }
+        }
+
+        /// to-endpoint.
+        public var toEndpoint: BigipModel.Pem.ForwardingEndpoint? {
+            get throws(BigipErrors.BigipError) { try toEndpointLink?.target }
+        }
+
+        /// The link of `toEndpoint`, with the name of its target. It does not follow the link.
+        public var toEndpointLink: BigipModel.Link<BigipModel.Pem.ForwardingEndpoint>? {
+            get throws(BigipErrors.BigipError) { try _link("to-endpoint") }
+        }
+
+        /// The words of `service-option`.
+        public enum ServiceOption: BigipModel.Word {
+            /// `optional`
+            case optional
+            /// `mandatory`
+            case mandatory
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "optional": self = .optional
+                case "mandatory": self = .mandatory
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .optional: "optional"
+                case .mandatory: "mandatory"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `icap-type`.
+        public enum IcapType: BigipModel.Word {
+            /// `request`
+            case request
+            /// `response`
+            case response
+            /// `both`
+            case both
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "request": self = .request
+                case "response": self = .response
+                case "both": self = .both
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .request: "request"
+                case .response: "response"
+                case .both: "both"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 

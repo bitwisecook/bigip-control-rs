@@ -15,6 +15,7 @@ public enum Vcmp {
         Vcmp.self,
         Global.self,
         Guest.self,
+        GuestCapability.self,
         HealthHaStatus.self,
         HealthModuleProvision.self,
         HealthPrompt.self,
@@ -188,6 +189,11 @@ extension Vcmp {
             get throws(BigipErrors.BigipError) { try _links("vlans") }
         }
 
+        /// capabilities.
+        public var capabilities: BigipModel.Parts<BigipModel.Vcmp.GuestCapability> {
+            get throws(BigipErrors.BigipError) { try _parts("capabilities") }
+        }
+
         /// The words of `management-ip`.
         public enum ManagementIp: BigipModel.Word {
             /// `ip-address/netmask`
@@ -280,6 +286,27 @@ extension Vcmp {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// vcmp/guest/capabilities.
+    ///
+    /// Kind `vcmp/guest/capabilities`. Access: read.
+    public struct GuestCapability: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "vcmp/guest/capabilities"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// value.
+        public var value: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("value") }
         }
     }
 

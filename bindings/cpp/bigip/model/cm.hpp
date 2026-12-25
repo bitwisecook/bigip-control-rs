@@ -40,7 +40,9 @@ class Sha1Fingerprint;
 class SniffUpdates;
 class SyncStatus;
 class TrafficGroup;
+class TrafficGroupMonitor;
 class TrustDomain;
+class TrustDomainAddDevice;
 class WatchDevicegroupDevice;
 class WatchSysDevice;
 class WatchTrafficgroupDevice;
@@ -682,6 +684,30 @@ class TrafficGroup : public ::bigip::model::Typed<TrafficGroup> {
     ::bigip::model::Links<::bigip::model::cm::DeviceObject> ha_order() const {
         return links_<::bigip::model::cm::DeviceObject>("ha-order");
     }
+    /** monitor. */
+    ::bigip::model::Block<::bigip::model::cm::TrafficGroupMonitor> monitor() const {
+        return block_<::bigip::model::cm::TrafficGroupMonitor>("monitor", "cm/traffic-group/monitor");
+    }
+};
+
+/**
+ * cm/traffic-group/monitor.
+ *
+ * Kind `cm/traffic-group/monitor`. Access: read.
+ */
+class TrafficGroupMonitor : public ::bigip::model::Typed<TrafficGroupMonitor> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "cm/traffic-group/monitor";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TrafficGroupMonitor(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TrafficGroupMonitor>(::std::move(view), observation) {}
+    /** ha-group. */
+    ::bigip::model::Link<::bigip::model::sys::HaGroup> ha_group() const {
+        return link_<::bigip::model::sys::HaGroup>("ha-group");
+    }
 };
 
 /** The words of `status` of `cm/trust-domain`. A field gives them as a bigip::model::Word. */
@@ -767,6 +793,40 @@ class TrustDomain : public ::bigip::model::Typed<TrustDomain> {
     ::std::optional<::std::string> username() const { return text_("username"); }
     /** delete. */
     ::std::optional<::std::vector<::std::string>> delete_() const { return list_<::std::string>("delete"); }
+    /** add-device. */
+    ::bigip::model::Block<::bigip::model::cm::TrustDomainAddDevice> add_device() const {
+        return block_<::bigip::model::cm::TrustDomainAddDevice>("add-device", "cm/trust-domain/add-device");
+    }
+};
+
+/**
+ * cm/trust-domain/add-device.
+ *
+ * Kind `cm/trust-domain/add-device`. Access: read.
+ */
+class TrustDomainAddDevice : public ::bigip::model::Typed<TrustDomainAddDevice> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "cm/trust-domain/add-device";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TrustDomainAddDevice(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TrustDomainAddDevice>(::std::move(view), observation) {}
+    /** ca-device. */
+    ::std::optional<::std::string> ca_device() const { return text_("ca-device"); }
+    /** device-ip. */
+    ::std::optional<::std::string> device_ip() const { return text_("device-ip"); }
+    /** device-name. */
+    ::std::optional<::std::string> device_name() const { return text_("device-name"); }
+    /** device-port. */
+    ::std::optional<::std::string> device_port() const { return text_("device-port"); }
+    /** password. */
+    ::std::optional<::std::string> password() const { return text_("password"); }
+    /** sha1-fingerprint. */
+    ::std::optional<::std::string> sha1_fingerprint() const { return text_("sha1-fingerprint"); }
+    /** username. */
+    ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
 /**

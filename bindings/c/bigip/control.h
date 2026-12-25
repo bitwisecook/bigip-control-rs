@@ -640,7 +640,8 @@ bigip_result bigip_view_check_field(const bigip_view *view, const bigip_key *key
                                     bigip_error **error);
 /**
  * Why a list of the parts of an object would mislead: the source did not give every part. The field
- * has the parts, such as `members`, and the kind is theirs, such as `ltm/pool/members`. It succeeds if
+ * has the parts, such as `members`, and the kind is theirs, such as `ltm/pool/members`. The field can
+ * have nested blocks too, such as `explicit-proxy`. It succeeds if
  * the list is right, also for an object with no part. No I/O.
  */
 bigip_result bigip_view_check_parts(const bigip_view *view, const bigip_key *key, const char *field,
@@ -796,6 +797,19 @@ size_t bigip_observation_part_count(const bigip_observation *observation);
 const bigip_observation *bigip_observation_part_at(const bigip_observation *observation,
                                                    size_t index);
 const char *bigip_observation_part_name(const bigip_observation *observation, size_t index);
+/**
+ * Name of a field with nested blocks by index, in name order, or NULL after the last. An example is
+ * `explicit-proxy` of an HTTP profile.
+ */
+const char *bigip_observation_block_field_at(const bigip_observation *observation, size_t index);
+/**
+ * Nested block of a field by index, in the order of the source, or NULL after the last. The block
+ * has fields, and can have blocks too. Its key is a part of the object: the name is empty for a field
+ * with one block, and the position from 0 for a list whose blocks have no name. When there is no
+ * block, bigip_view_check_parts() tells if the source did not give the field.
+ */
+const bigip_observation *bigip_observation_block_at(const bigip_observation *observation,
+                                                    const char *field, size_t index);
 /**
  * The driver that gave a field: the source of the observation, or another driver of the device
  * when the first does not give the field.

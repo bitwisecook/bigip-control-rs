@@ -1,6 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+use super::shape::Shape;
 use super::*;
 
 fn built() -> Interface {
@@ -9,7 +10,7 @@ fn built() -> Interface {
 
 #[test]
 fn every_kind_of_the_catalogue_has_a_class_and_no_name_conflicts() {
-    let interface = built();
+    let interface = Interface::without_blocks();
     let kinds = bigip_adaptor::catalogue().kinds();
     let aliases = kinds.iter().map(|k| k.aliases.len()).sum::<usize>();
     let families = kinds.iter().filter(|k| k.id.ends_with('*')).count() + aliases;
@@ -22,6 +23,36 @@ fn every_kind_of_the_catalogue_has_a_class_and_no_name_conflicts() {
     assert!(added < 15, "{added} kinds are not in the catalogue");
     assert_eq!(interface.len() + families, kinds.len() + added);
     assert!(interface.digest.starts_with("sha256:"));
+}
+
+#[test]
+fn a_nested_block_has_a_class_that_reads_its_fields() {
+    let interface = built();
+    let field = |kind: &str, id: &str| {
+        let fields = &interface.kind(kind).unwrap().fields;
+        fields.iter().find(|field| &*field.id == id).unwrap()
+    };
+    let proxy = field("ltm/profile/http", "explicit-proxy");
+    assert_eq!(proxy.shape(), Shape::Block);
+    assert!(!proxy.editable());
+    let block = interface.kind(&proxy.to[0]).unwrap();
+    assert_eq!(block.class(Language::Python), "ProfileHttpExplicitProxy");
+    assert_eq!(block.access, Access::Read);
+    assert_eq!(
+        field(&block.id, "tunnel-name").to,
+        ["net/tunnels/tunnel".into()]
+    );
+    let zones = field("net/dns-resolver", "forward-zones");
+    assert_eq!(zones.shape(), Shape::BlockMap);
+    let zone = interface.kind(&zones.to[0]).unwrap();
+    assert_eq!(zone.class(Language::Python), "DnsResolverForwardZone");
+    assert_eq!(field(&zone.id, "nameservers").shape(), Shape::BlockMap);
+    assert!(zone.fields.iter().all(|field| &*field.id != "name"));
+    let rules = field("apm/policy/policy-item", "rules");
+    assert_eq!(rules.shape(), Shape::BlockList);
+    // A program without the classes keeps the text of the source.
+    let plain = Interface::without_blocks();
+    assert!(plain.kind(&proxy.to[0]).is_none());
 }
 
 #[test]

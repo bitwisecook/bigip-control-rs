@@ -22,7 +22,11 @@ public enum Asm {
         EventsBotIncidents.self,
         EventsBruteForceAttacks.self,
         EventsIncidents.self,
+        EventsIncidentsEnforcementState.self,
         EventsRequests.self,
+        EventsRequestsEnforcementState.self,
+        EventsRequestsRawRequest.self,
+        EventsRequestsRawResponse.self,
         FileContentDetectionFormats.self,
         FileTransferDownloads.self,
         FileTransferUploads.self,
@@ -33,6 +37,9 @@ public enum Asm {
         MonitorsBruteForceLoginPages.self,
         MonitorsPolicyBuilderCentralConfigurationAddresses.self,
         OwaspPolicyScore.self,
+        OwaspPolicyScoreSecurityRisk.self,
+        OwaspPolicyScoreSignatureScores.self,
+        OwaspPolicyScoreSignatureScoresSQLInjection.self,
         OwaspPolicySetting.self,
         PoliciesActionItem.self,
         PoliciesAuditLog.self,
@@ -45,13 +52,18 @@ public enum Asm {
         PoliciesDisabledActionItem.self,
         PoliciesExtraction.self,
         PoliciesGraphqlProfile.self,
+        PoliciesGraphqlProfileDefenseAttributes.self,
+        PoliciesGraphqlProfileResponseEnforcement.self,
         PoliciesGwtProfile.self,
+        PoliciesGwtProfileDefenseAttributes.self,
         PoliciesHistoryRevision.self,
         PoliciesIdlFile.self,
         PoliciesJsonProfile.self,
+        PoliciesJsonProfileDefenseAttributes.self,
         PoliciesJsonValidationFile.self,
         PoliciesOpenApiFile.self,
         PoliciesPlainTextProfile.self,
+        PoliciesPlainTextProfileDefenseAttributes.self,
         PoliciesSensitiveParameter.self,
         PoliciesSessionTrackingStatus.self,
         PoliciesSignatureRequirement.self,
@@ -67,6 +79,13 @@ public enum Asm {
         PolicyDiffs.self,
         PolicyGroups.self,
         PolicyTemplates.self,
+        PolicyTemplatesTemplateDefaults.self,
+        PolicyTemplatesTemplateDefaultsLearningSpeed.self,
+        PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten.self,
+        PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen.self,
+        PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking.self,
+        PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen.self,
+        PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking.self,
         PolicyAccessProfile.self,
         PolicyBruteForce.self,
         PolicyCookie.self,
@@ -102,46 +121,83 @@ public enum Asm {
         SavedFilters.self,
         Sections.self,
         ServerTechnologies.self,
+        ServerTechnologiesServerTechnologyReference.self,
         SignatureSets.self,
+        SignatureSetsFilter.self,
         SignatureStatuses.self,
         SignatureSystemGroups.self,
+        SignatureSystemGroupsSignatureSystemReference.self,
         SignatureSystems.self,
         Signatures.self,
+        SignaturesReference.self,
         SubViolationsEvasions.self,
         SubViolationsHttpProtocols.self,
         SubViolationsWebServicesSecurities.self,
         Tags.self,
         TasksApiProtectionProfileConfig.self,
+        TasksApiProtectionProfileConfigResult.self,
         TasksApplyPolicy.self,
+        TasksApplyPolicyResult.self,
         TasksApplyServerTechnologies.self,
+        TasksApplyServerTechnologiesResult.self,
         TasksAssociateIdlFilesToGraphqlProfile.self,
+        TasksAssociateIdlFilesToGraphqlProfileResult.self,
         TasksAssociateJsonValidationFilesToJsonProfile.self,
+        TasksAssociateJsonValidationFilesToJsonProfileResult.self,
         TasksAssociateXmlValidationFilesToXmlProfile.self,
+        TasksAssociateXmlValidationFilesToXmlProfileResult.self,
         TasksBulk.self,
+        TasksBulkCommand.self,
+        TasksBulkCommandBody.self,
+        TasksBulkResult.self,
         TasksCheckSignatures.self,
+        TasksCheckSignaturesResult.self,
         TasksCheckThreatCampaigns.self,
+        TasksCheckThreatCampaignsResult.self,
         TasksExportDataProtection.self,
+        TasksExportDataProtectionResult.self,
         TasksExportPolicy.self,
         TasksExportPolicyTemplate.self,
+        TasksExportPolicyTemplateResult.self,
+        TasksExportPolicyResult.self,
         TasksExportRequests.self,
+        TasksExportRequestsResult.self,
         TasksExportSignatures.self,
+        TasksExportSignaturesResult.self,
         TasksExportSuggestions.self,
+        TasksExportSuggestionsResult.self,
         TasksExportToFile.self,
+        TasksExportToFileResult.self,
         TasksGetVulnerabilityAssessmentSubscriptions.self,
+        TasksGetVulnerabilityAssessmentSubscriptionsResult.self,
         TasksImportCertificate.self,
+        TasksImportCertificateResult.self,
         TasksImportDataProtection.self,
+        TasksImportDataProtectionResult.self,
         TasksImportOpenApi.self,
+        TasksImportOpenApiResult.self,
         TasksImportPolicy.self,
         TasksImportPolicyTemplate.self,
+        TasksImportPolicyTemplateResult.self,
+        TasksImportPolicyResult.self,
         TasksImportVulnerabilities.self,
+        TasksImportVulnerabilitiesResult.self,
         TasksInitiateVulnerabilityAssessment.self,
+        TasksInitiateVulnerabilityAssessmentResult.self,
         TasksPolicyDiff.self,
+        TasksPolicyDiffResult.self,
         TasksPolicyMerge.self,
+        TasksPolicyMergeResult.self,
         TasksResolveVulnerabilities.self,
+        TasksResolveVulnerabilitiesResult.self,
         TasksTerminateVulnerabilityAssessment.self,
+        TasksTerminateVulnerabilityAssessmentResult.self,
         TasksUpdateEnforcer.self,
+        TasksUpdateEnforcerResult.self,
         TasksUpdateSignatures.self,
+        TasksUpdateSignaturesResult.self,
         TasksUpdateThreatCampaigns.self,
+        TasksUpdateThreatCampaignsResult.self,
         ThreatCampaignStatuses.self,
         ThreatCampaigns.self,
         Violations.self,
@@ -1194,6 +1250,37 @@ extension Asm {
         public var virtualServerName: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("virtual-server-name") }
         }
+
+        /// enforcement-state.
+        public var enforcementState: BigipModel.Asm.EventsIncidentsEnforcementState? {
+            get throws(BigipErrors.BigipError) { try _blocks("enforcement-state").first }
+        }
+    }
+
+    /// asm/events/incidents/enforcement-state.
+    ///
+    /// Kind `asm/events/incidents/enforcement-state`. Access: read.
+    public struct EventsIncidentsEnforcementState: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/events/incidents/enforcement-state"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// attack-type-references.
+        public var attackTypeReferences: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("attack-type-references") }
+        }
+
+        /// violation-references.
+        public var violationReferences: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("violation-references") }
+        }
     }
 
     /// asm/events/requests.
@@ -1550,6 +1637,239 @@ extension Asm {
         public var webSocketMessageTypeEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("web-socket-message-type-enums") }
         }
+
+        /// enforcement-state.
+        public var enforcementState: BigipModel.Asm.EventsRequestsEnforcementState? {
+            get throws(BigipErrors.BigipError) { try _blocks("enforcement-state").first }
+        }
+
+        /// raw-request.
+        public var rawRequest: BigipModel.Asm.EventsRequestsRawRequest? {
+            get throws(BigipErrors.BigipError) { try _blocks("raw-request").first }
+        }
+
+        /// raw-response.
+        public var rawResponse: BigipModel.Asm.EventsRequestsRawResponse? {
+            get throws(BigipErrors.BigipError) { try _blocks("raw-response").first }
+        }
+    }
+
+    /// asm/events/requests/enforcement-state.
+    ///
+    /// Kind `asm/events/requests/enforcement-state`. Access: read.
+    public struct EventsRequestsEnforcementState: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/events/requests/enforcement-state"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// attack-type-references.
+        public var attackTypeReferences: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("attack-type-references") }
+        }
+
+        /// has-likely-false-positive-violations.
+        public var hasLikelyFalsePositiveViolations: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("has-likely-false-positive-violations") }
+        }
+
+        /// has-request-violations.
+        public var hasRequestViolations: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("has-request-violations") }
+        }
+
+        /// has-response-violations.
+        public var hasResponseViolations: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("has-response-violations") }
+        }
+
+        /// has-staging-violations.
+        public var hasStagingViolations: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("has-staging-violations") }
+        }
+
+        /// has-violations.
+        public var hasViolations: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("has-violations") }
+        }
+
+        /// is-alarmed.
+        public var isAlarmed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-alarmed") }
+        }
+
+        /// is-blocked.
+        public var isBlocked: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-blocked") }
+        }
+
+        /// is-unblocked.
+        public var isUnblocked: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-unblocked") }
+        }
+
+        /// rating.
+        public var rating: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("rating") }
+        }
+
+        /// severity.
+        public var severity: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("severity") }
+        }
+
+        /// severity-enums.
+        public var severityEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("severity-enums") }
+        }
+    }
+
+    /// asm/events/requests/raw-request.
+    ///
+    /// Kind `asm/events/requests/raw-request`. Access: read.
+    public struct EventsRequestsRawRequest: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/events/requests/raw-request"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// actual-size.
+        public var actualSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("actual-size") }
+        }
+
+        /// compression-method.
+        public var compressionMethod: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("compression-method") }
+        }
+
+        /// compression-method-enums.
+        public var compressionMethodEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("compression-method-enums") }
+        }
+
+        /// http-request.
+        public var httpRequest: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("http-request") }
+        }
+
+        /// http-request-base64-encoded.
+        public var httpRequestBase64Encoded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("http-request-base64-encoded") }
+        }
+
+        /// http-request-unescaped.
+        public var httpRequestUnescaped: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("http-request-unescaped") }
+        }
+
+        /// http-request-unescaped-base64-encoded.
+        public var httpRequestUnescapedBase64Encoded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("http-request-unescaped-base64-encoded") }
+        }
+
+        /// is-base64-encoded.
+        public var isBase64Encoded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-base64-encoded") }
+        }
+
+        /// is-truncated.
+        public var isTruncated: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-truncated") }
+        }
+
+        /// was-compressed.
+        public var wasCompressed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("was-compressed") }
+        }
+    }
+
+    /// asm/events/requests/raw-response.
+    ///
+    /// Kind `asm/events/requests/raw-response`. Access: read.
+    public struct EventsRequestsRawResponse: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/events/requests/raw-response"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// actual-size.
+        public var actualSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("actual-size") }
+        }
+
+        /// compression-method.
+        public var compressionMethod: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("compression-method") }
+        }
+
+        /// compression-method-enums.
+        public var compressionMethodEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("compression-method-enums") }
+        }
+
+        /// exclusion-reason.
+        public var exclusionReason: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("exclusion-reason") }
+        }
+
+        /// exclusion-reason-enums.
+        public var exclusionReasonEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("exclusion-reason-enums") }
+        }
+
+        /// http-response.
+        public var httpResponse: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("http-response") }
+        }
+
+        /// http-response-base64-encoded.
+        public var httpResponseBase64Encoded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("http-response-base64-encoded") }
+        }
+
+        /// http-response-unescaped.
+        public var httpResponseUnescaped: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("http-response-unescaped") }
+        }
+
+        /// http-response-unescaped-base64-encoded.
+        public var httpResponseUnescapedBase64Encoded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("http-response-unescaped-base64-encoded") }
+        }
+
+        /// is-base64-encoded.
+        public var isBase64Encoded: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-base64-encoded") }
+        }
+
+        /// is-truncated.
+        public var isTruncated: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("is-truncated") }
+        }
+
+        /// was-compressed.
+        public var wasCompressed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("was-compressed") }
+        }
     }
 
     /// asm/file-content-detection-formats.
@@ -1884,6 +2204,104 @@ extension Asm {
         /// signature-staging-enabled. Default: `false`.
         public var signatureStagingEnabled: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("signature-staging-enabled") }
+        }
+
+        /// security-risks.
+        public var securityRisks: BigipModel.Parts<BigipModel.Asm.OwaspPolicyScoreSecurityRisk> {
+            get throws(BigipErrors.BigipError) { try _parts("security-risks") }
+        }
+
+        /// signature-scores.
+        public var signatureScores: BigipModel.Asm.OwaspPolicyScoreSignatureScores? {
+            get throws(BigipErrors.BigipError) { try _blocks("signature-scores").first }
+        }
+    }
+
+    /// asm/owasp/policy-score/security-risks.
+    ///
+    /// Kind `asm/owasp/policy-score/security-risks`. Access: read.
+    public struct OwaspPolicyScoreSecurityRisk: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/owasp/policy-score/security-risks"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// security-risk-score.
+        public var securityRiskScore: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("security-risk-score") }
+        }
+    }
+
+    /// asm/owasp/policy-score/signature-scores.
+    ///
+    /// Kind `asm/owasp/policy-score/signature-scores`. Access: read.
+    public struct OwaspPolicyScoreSignatureScores: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/owasp/policy-score/signature-scores"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// s-q-l--injection.
+        public var sQLInjection: BigipModel.Asm.OwaspPolicyScoreSignatureScoresSQLInjection? {
+            get throws(BigipErrors.BigipError) { try _blocks("s-q-l--injection").first }
+        }
+    }
+
+    /// asm/owasp/policy-score/signature-scores/s-q-l--injection.
+    ///
+    /// Kind `asm/owasp/policy-score/signature-scores/s-q-l--injection`. Access: read.
+    public struct OwaspPolicyScoreSignatureScoresSQLInjection: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/owasp/policy-score/signature-scores/s-q-l--injection"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enforced.
+        public var enforced: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("enforced") }
+        }
+
+        /// ignored.
+        public var ignored: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignored") }
+        }
+
+        /// name.
+        public var nameValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("name") }
+        }
+
+        /// score.
+        public var score: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("score") }
+        }
+
+        /// staging.
+        public var staging: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("staging") }
+        }
+
+        /// total.
+        public var total: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("total") }
         }
     }
 
@@ -2402,6 +2820,88 @@ extension Asm {
         public var signatureOverrides: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("signature-overrides") }
         }
+
+        /// defense-attributes.
+        public var defenseAttributes: BigipModel.Asm.PoliciesGraphqlProfileDefenseAttributes? {
+            get throws(BigipErrors.BigipError) { try _blocks("defense-attributes").first }
+        }
+
+        /// response-enforcement.
+        public var responseEnforcement: BigipModel.Asm.PoliciesGraphqlProfileResponseEnforcement? {
+            get throws(BigipErrors.BigipError) { try _blocks("response-enforcement").first }
+        }
+    }
+
+    /// asm/policies/graphql-profiles/defense-attributes.
+    ///
+    /// Kind `asm/policies/graphql-profiles/defense-attributes`. Access: read.
+    public struct PoliciesGraphqlProfileDefenseAttributes: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/policies/graphql-profiles/defense-attributes"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// allow-introspection-queries.
+        public var allowIntrospectionQueries: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("allow-introspection-queries") }
+        }
+
+        /// maximum-batched-queries.
+        public var maximumBatchedQueries: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-batched-queries") }
+        }
+
+        /// maximum-query-cost.
+        public var maximumQueryCost: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-query-cost") }
+        }
+
+        /// maximum-structure-depth.
+        public var maximumStructureDepth: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-structure-depth") }
+        }
+
+        /// maximum-total-length.
+        public var maximumTotalLength: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-total-length") }
+        }
+
+        /// maximum-value-length.
+        public var maximumValueLength: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-value-length") }
+        }
+
+        /// tolerate-parsing-warnings.
+        public var tolerateParsingWarnings: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("tolerate-parsing-warnings") }
+        }
+    }
+
+    /// asm/policies/graphql-profiles/response-enforcement.
+    ///
+    /// Kind `asm/policies/graphql-profiles/response-enforcement`. Access: read.
+    public struct PoliciesGraphqlProfileResponseEnforcement: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/policies/graphql-profiles/response-enforcement"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// block-disallowed-patterns.
+        public var blockDisallowedPatterns: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("block-disallowed-patterns") }
+        }
     }
 
     /// asm/policies/gwt-profiles.
@@ -2457,6 +2957,42 @@ extension Asm {
         /// signature-overrides.
         public var signatureOverrides: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("signature-overrides") }
+        }
+
+        /// defense-attributes.
+        public var defenseAttributes: BigipModel.Asm.PoliciesGwtProfileDefenseAttributes? {
+            get throws(BigipErrors.BigipError) { try _blocks("defense-attributes").first }
+        }
+    }
+
+    /// asm/policies/gwt-profiles/defense-attributes.
+    ///
+    /// Kind `asm/policies/gwt-profiles/defense-attributes`. Access: read.
+    public struct PoliciesGwtProfileDefenseAttributes: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/policies/gwt-profiles/defense-attributes"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// maximum-total-length-of-g-w-t-data.
+        public var maximumTotalLengthOfGWTData: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("maximum-total-length-of-g-w-t-data") }
+        }
+
+        /// maximum-value-length.
+        public var maximumValueLength: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("maximum-value-length") }
+        }
+
+        /// tolerate-g-w-t-parsing-warnings.
+        public var tolerateGWTParsingWarnings: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("tolerate-g-w-t-parsing-warnings") }
         }
     }
 
@@ -2621,6 +3157,52 @@ extension Asm {
         public var validationFiles: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("validation-files") }
         }
+
+        /// defense-attributes.
+        public var defenseAttributes: BigipModel.Asm.PoliciesJsonProfileDefenseAttributes? {
+            get throws(BigipErrors.BigipError) { try _blocks("defense-attributes").first }
+        }
+    }
+
+    /// asm/policies/json-profiles/defense-attributes.
+    ///
+    /// Kind `asm/policies/json-profiles/defense-attributes`. Access: read.
+    public struct PoliciesJsonProfileDefenseAttributes: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/policies/json-profiles/defense-attributes"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// maximum-array-length.
+        public var maximumArrayLength: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-array-length") }
+        }
+
+        /// maximum-structure-depth.
+        public var maximumStructureDepth: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-structure-depth") }
+        }
+
+        /// maximum-total-length-of-j-s-o-n-data.
+        public var maximumTotalLengthOfJSONData: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-total-length-of-j-s-o-n-data") }
+        }
+
+        /// maximum-value-length.
+        public var maximumValueLength: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-value-length") }
+        }
+
+        /// tolerate-j-s-o-n-parsing-warnings.
+        public var tolerateJSONParsingWarnings: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("tolerate-j-s-o-n-parsing-warnings") }
+        }
     }
 
     /// asm/policies/json-validation-files.
@@ -2728,6 +3310,42 @@ extension Asm {
         /// signature-overrides.
         public var signatureOverrides: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("signature-overrides") }
+        }
+
+        /// defense-attributes.
+        public var defenseAttributes: BigipModel.Asm.PoliciesPlainTextProfileDefenseAttributes? {
+            get throws(BigipErrors.BigipError) { try _blocks("defense-attributes").first }
+        }
+    }
+
+    /// asm/policies/plain-text-profiles/defense-attributes.
+    ///
+    /// Kind `asm/policies/plain-text-profiles/defense-attributes`. Access: read.
+    public struct PoliciesPlainTextProfileDefenseAttributes: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/policies/plain-text-profiles/defense-attributes"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// maximum-line-length.
+        public var maximumLineLength: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-line-length") }
+        }
+
+        /// maximum-total-length.
+        public var maximumTotalLength: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-total-length") }
+        }
+
+        /// perform-percent-decoding.
+        public var performPercentDecoding: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("perform-percent-decoding") }
         }
     }
 
@@ -4326,6 +4944,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("title") }
         }
 
+        /// template-defaults.
+        public var templateDefaults: BigipModel.Asm.PolicyTemplatesTemplateDefaults? {
+            get throws(BigipErrors.BigipError) { try _blocks("template-defaults").first }
+        }
+
         /// The words of `template-type`.
         public enum TemplateType: BigipModel.Word {
             /// `application-ready`
@@ -4358,6 +4981,423 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/policy-templates/template-defaults.
+    ///
+    /// Kind `asm/policy-templates/template-defaults`. Access: read.
+    public struct PolicyTemplatesTemplateDefaults: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/policy-templates/template-defaults"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// application-language.
+        public var applicationLanguage: ApplicationLanguage? {
+            get throws(BigipErrors.BigipError) { try _word("application-language") }
+        }
+
+        /// case-insensitive.
+        public var caseInsensitive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("case-insensitive") }
+        }
+
+        /// enable-behavioral-enforcement.
+        public var enableBehavioralEnforcement: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enable-behavioral-enforcement") }
+        }
+
+        /// enable-passive-mode.
+        public var enablePassiveMode: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enable-passive-mode") }
+        }
+
+        /// enforcement-mode.
+        public var enforcementMode: EnforcementMode? {
+            get throws(BigipErrors.BigipError) { try _word("enforcement-mode") }
+        }
+
+        /// enforcement-readiness-period.
+        public var enforcementReadinessPeriod: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("enforcement-readiness-period") }
+        }
+
+        /// fully-automatic.
+        public var fullyAutomatic: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("fully-automatic") }
+        }
+
+        /// learning-mode.
+        public var learningMode: LearningMode? {
+            get throws(BigipErrors.BigipError) { try _word("learning-mode") }
+        }
+
+        /// minimum-accuracy-for-auto-added-signatures.
+        public var minimumAccuracyForAutoAddedSignatures: MinimumAccuracyForAutoAddedSignatures? {
+            get throws(BigipErrors.BigipError) { try _word("minimum-accuracy-for-auto-added-signatures") }
+        }
+
+        /// protocol-independent.
+        public var protocolIndependent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("protocol-independent") }
+        }
+
+        /// server-technologies.
+        public var serverTechnologies: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("server-technologies") }
+        }
+
+        /// signature-staging.
+        public var signatureStaging: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("signature-staging") }
+        }
+
+        /// type.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
+        }
+
+        /// learning-speed.
+        public var learningSpeed: BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeed? {
+            get throws(BigipErrors.BigipError) { try _blocks("learning-speed").first }
+        }
+
+        /// The words of `application-language`.
+        public enum ApplicationLanguage: BigipModel.Word {
+            /// `auto-detect`
+            case autoDetect
+            /// `utf-8`
+            case utf8
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "auto-detect": self = .autoDetect
+                case "utf-8": self = .utf8
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .autoDetect: "auto-detect"
+                case .utf8: "utf-8"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `enforcement-mode`.
+        public enum EnforcementMode: BigipModel.Word {
+            /// `blocking`
+            case blocking
+            /// `transparent`
+            case transparent
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "blocking": self = .blocking
+                case "transparent": self = .transparent
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .blocking: "blocking"
+                case .transparent: "transparent"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `learning-mode`.
+        public enum LearningMode: BigipModel.Word {
+            /// `automatic`
+            case automatic
+            /// `disabled`
+            case disabled
+            /// `manual`
+            case manual
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "automatic": self = .automatic
+                case "disabled": self = .disabled
+                case "manual": self = .manual
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .automatic: "automatic"
+                case .disabled: "disabled"
+                case .manual: "manual"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `minimum-accuracy-for-auto-added-signatures`.
+        public enum MinimumAccuracyForAutoAddedSignatures: BigipModel.Word {
+            /// `high`
+            case high
+            /// `medium`
+            case medium
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "high": self = .high
+                case "medium": self = .medium
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .high: "high"
+                case .medium: "medium"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// asm/policy-templates/template-defaults/learning-speed.
+    ///
+    /// Kind `asm/policy-templates/template-defaults/learning-speed`. Access: read.
+    public struct PolicyTemplatesTemplateDefaultsLearningSpeed: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/policy-templates/template-defaults/learning-speed"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// traffic-tighten.
+        public var trafficTighten: BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten? {
+            get throws(BigipErrors.BigipError) { try _blocks("traffic-tighten").first }
+        }
+
+        /// trusted-traffic-loosen.
+        public var trustedTrafficLoosen:
+            BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen?
+        {
+            get throws(BigipErrors.BigipError) { try _blocks("trusted-traffic-loosen").first }
+        }
+
+        /// trusted-traffic-site-change-tracking.
+        public var trustedTrafficSiteChangeTracking:
+            BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking?
+        {
+            get throws(BigipErrors.BigipError) { try _blocks("trusted-traffic-site-change-tracking").first }
+        }
+
+        /// untrusted-traffic-loosen.
+        public var untrustedTrafficLoosen:
+            BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen?
+        {
+            get throws(BigipErrors.BigipError) { try _blocks("untrusted-traffic-loosen").first }
+        }
+
+        /// untrusted-traffic-site-change-tracking.
+        public var untrustedTrafficSiteChangeTracking:
+            BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking?
+        {
+            get throws(BigipErrors.BigipError) { try _blocks("untrusted-traffic-site-change-tracking").first }
+        }
+    }
+
+    /// asm/policy-templates/template-defaults/learning-speed/traffic-tighten.
+    ///
+    /// Kind `asm/policy-templates/template-defaults/learning-speed/traffic-tighten`. Access: read.
+    public struct PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/policy-templates/template-defaults/learning-speed/traffic-tighten"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// max-modification-suggestion-score.
+        public var maxModificationSuggestionScore: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-modification-suggestion-score") }
+        }
+
+        /// min-days-between-samples.
+        public var minDaysBetweenSamples: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min-days-between-samples") }
+        }
+
+        /// total-requests.
+        public var totalRequests: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("total-requests") }
+        }
+    }
+
+    /// asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen.
+    ///
+    /// Kind `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen`. Access: read.
+    public struct PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// different-sources.
+        public var differentSources: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("different-sources") }
+        }
+
+        /// max-days-between-samples.
+        public var maxDaysBetweenSamples: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-days-between-samples") }
+        }
+
+        /// min-hours-between-samples.
+        public var minHoursBetweenSamples: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min-hours-between-samples") }
+        }
+    }
+
+    /// asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking.
+    ///
+    /// Kind `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking`. Access: read.
+    public struct PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind =
+            "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// different-sources.
+        public var differentSources: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("different-sources") }
+        }
+
+        /// max-days-between-samples.
+        public var maxDaysBetweenSamples: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-days-between-samples") }
+        }
+
+        /// min-minutes-between-samples.
+        public var minMinutesBetweenSamples: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min-minutes-between-samples") }
+        }
+    }
+
+    /// asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen.
+    ///
+    /// Kind `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen`. Access: read.
+    public struct PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// different-sources.
+        public var differentSources: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("different-sources") }
+        }
+
+        /// max-days-between-samples.
+        public var maxDaysBetweenSamples: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-days-between-samples") }
+        }
+
+        /// min-hours-between-samples.
+        public var minHoursBetweenSamples: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min-hours-between-samples") }
+        }
+    }
+
+    /// asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking.
+    ///
+    /// Kind `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking`. Access: read.
+    public struct PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking: BigipModel.TypedObject
+    {
+        public typealias Object = Self
+        public static let kind =
+            "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// different-sources.
+        public var differentSources: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("different-sources") }
+        }
+
+        /// max-days-between-samples.
+        public var maxDaysBetweenSamples: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-days-between-samples") }
+        }
+
+        /// min-minutes-between-samples.
+        public var minMinutesBetweenSamples: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min-minutes-between-samples") }
         }
     }
 
@@ -9808,6 +10848,37 @@ extension Asm {
         public var serverTechnologyName: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("server-technology-name") }
         }
+
+        /// server-technology-references.
+        public var serverTechnologyReferences: [BigipModel.Asm.ServerTechnologiesServerTechnologyReference] {
+            get throws(BigipErrors.BigipError) { try _blocks("server-technology-references") }
+        }
+    }
+
+    /// asm/server-technologies/server-technology-references.
+    ///
+    /// Kind `asm/server-technologies/server-technology-references`. Access: read.
+    public struct ServerTechnologiesServerTechnologyReference: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/server-technologies/server-technology-references"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// link.
+        public var link: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("link") }
+        }
+
+        /// server-technology-name.
+        public var serverTechnologyName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("server-technology-name") }
+        }
     }
 
     /// Signature set.
@@ -9899,6 +10970,11 @@ extension Asm {
         /// Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning.
         public var signatures: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("signatures") }
+        }
+
+        /// filter.
+        public var filter: BigipModel.Asm.SignatureSetsFilter? {
+            get throws(BigipErrors.BigipError) { try _blocks("filter").first }
         }
 
         /// The words of `type`.
@@ -10021,6 +11097,259 @@ extension Asm {
         public var signatures: Swift.String? {
             get { _get("signatures") }
             nonmutating set { _set("signatures", newValue) }
+        }
+    }
+
+    /// asm/signature-sets/filter.
+    ///
+    /// Kind `asm/signature-sets/filter`. Access: read.
+    public struct SignatureSetsFilter: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/signature-sets/filter"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// accuracy-filter.
+        public var accuracyFilter: AccuracyFilter? {
+            get throws(BigipErrors.BigipError) { try _word("accuracy-filter") }
+        }
+
+        /// accuracy-filter-enums.
+        public var accuracyFilterEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("accuracy-filter-enums") }
+        }
+
+        /// accuracy-value.
+        public var accuracyValue: AccuracyValue? {
+            get throws(BigipErrors.BigipError) { try _word("accuracy-value") }
+        }
+
+        /// accuracy-value-enums.
+        public var accuracyValueEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("accuracy-value-enums") }
+        }
+
+        /// has-cve.
+        public var hasCve: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("has-cve") }
+        }
+
+        /// has-cve-enums.
+        public var hasCveEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("has-cve-enums") }
+        }
+
+        /// last-updated-filter.
+        public var lastUpdatedFilter: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("last-updated-filter") }
+        }
+
+        /// last-updated-filter-enums.
+        public var lastUpdatedFilterEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("last-updated-filter-enums") }
+        }
+
+        /// last-updated-value.
+        public var lastUpdatedValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("last-updated-value") }
+        }
+
+        /// risk-filter.
+        public var riskFilter: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("risk-filter") }
+        }
+
+        /// risk-filter-enums.
+        public var riskFilterEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("risk-filter-enums") }
+        }
+
+        /// risk-value.
+        public var riskValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("risk-value") }
+        }
+
+        /// risk-value-enums.
+        public var riskValueEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("risk-value-enums") }
+        }
+
+        /// signature-type.
+        public var signatureType: SignatureType? {
+            get throws(BigipErrors.BigipError) { try _word("signature-type") }
+        }
+
+        /// signature-type-enums.
+        public var signatureTypeEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("signature-type-enums") }
+        }
+
+        /// tag-filter.
+        public var tagFilter: TagFilter? {
+            get throws(BigipErrors.BigipError) { try _word("tag-filter") }
+        }
+
+        /// tag-filter-enums.
+        public var tagFilterEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("tag-filter-enums") }
+        }
+
+        /// tag-policy-value.
+        public var tagPolicyValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tag-policy-value") }
+        }
+
+        /// tag-value.
+        public var tagValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tag-value") }
+        }
+
+        /// user-defined-filter.
+        public var userDefinedFilter: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("user-defined-filter") }
+        }
+
+        /// user-defined-filter-enums.
+        public var userDefinedFilterEnums: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("user-defined-filter-enums") }
+        }
+
+        /// The words of `accuracy-filter`.
+        public enum AccuracyFilter: BigipModel.Word {
+            /// `all`
+            case all
+            /// `ge`
+            case ge
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all": self = .all
+                case "ge": self = .ge
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .all: "all"
+                case .ge: "ge"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `accuracy-value`.
+        public enum AccuracyValue: BigipModel.Word {
+            /// `all`
+            case all
+            /// `high`
+            case high
+            /// `low`
+            case low
+            /// `medium`
+            case medium
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all": self = .all
+                case "high": self = .high
+                case "low": self = .low
+                case "medium": self = .medium
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .all: "all"
+                case .high: "high"
+                case .low: "low"
+                case .medium: "medium"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `signature-type`.
+        public enum SignatureType: BigipModel.Word {
+            /// `all`
+            case all
+            /// `request`
+            case request
+            /// `response`
+            case response
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all": self = .all
+                case "request": self = .request
+                case "response": self = .response
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .all: "all"
+                case .request: "request"
+                case .response: "response"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `tag-filter`.
+        public enum TagFilter: BigipModel.Word {
+            /// `all`
+            case all
+            /// `untagged`
+            case untagged
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all": self = .all
+                case "untagged": self = .untagged
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .all: "all"
+                case .untagged: "untagged"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10184,6 +11513,34 @@ extension Asm {
         public var id: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("id") }
         }
+
+        /// signature-system-references.
+        public var signatureSystemReferences:
+            BigipModel.Parts<BigipModel.Asm.SignatureSystemGroupsSignatureSystemReference>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("signature-system-references") }
+        }
+    }
+
+    /// asm/signature-system-groups/signature-system-references.
+    ///
+    /// Kind `asm/signature-system-groups/signature-system-references`. Access: read.
+    public struct SignatureSystemGroupsSignatureSystemReference: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/signature-system-groups/signature-system-references"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// link.
+        public var link: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("link") }
+        }
     }
 
     /// asm/signature-systems.
@@ -10276,6 +11633,11 @@ extension Asm {
         /// Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it.
         public var tag: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("tag") }
+        }
+
+        /// references.
+        public var references: [BigipModel.Asm.SignaturesReference] {
+            get throws(BigipErrors.BigipError) { try _blocks("references") }
         }
 
         /// The words of `signature-type`.
@@ -10430,6 +11792,32 @@ extension Asm {
         public var rule: Swift.String? {
             get { _get("rule") }
             nonmutating set { _set("rule", newValue) }
+        }
+    }
+
+    /// asm/signatures/references.
+    ///
+    /// Kind `asm/signatures/references`. Access: read.
+    public struct SignaturesReference: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/signatures/references"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// type.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -10642,6 +12030,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksApiProtectionProfileConfigResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -10674,6 +12067,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/api-protection-profile-config/result.
+    ///
+    /// Kind `asm/tasks/api-protection-profile-config/result`. Access: read.
+    public struct TasksApiProtectionProfileConfigResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/api-protection-profile-config/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -10722,6 +12136,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksApplyPolicyResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -10754,6 +12173,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/apply-policy/result.
+    ///
+    /// Kind `asm/tasks/apply-policy/result`. Access: read.
+    public struct TasksApplyPolicyResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/apply-policy/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -10822,6 +12262,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksApplyServerTechnologiesResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -10854,6 +12299,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/apply-server-technologies/result.
+    ///
+    /// Kind `asm/tasks/apply-server-technologies/result`. Access: read.
+    public struct TasksApplyServerTechnologiesResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/apply-server-technologies/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -10907,6 +12373,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksAssociateIdlFilesToGraphqlProfileResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -10939,6 +12410,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/associate-idl-files-to-graphql-profile/result.
+    ///
+    /// Kind `asm/tasks/associate-idl-files-to-graphql-profile/result`. Access: read.
+    public struct TasksAssociateIdlFilesToGraphqlProfileResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/associate-idl-files-to-graphql-profile/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -11002,6 +12494,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksAssociateJsonValidationFilesToJsonProfileResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -11034,6 +12531,32 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/associate-json-validation-files-to-json-profile/result.
+    ///
+    /// Kind `asm/tasks/associate-json-validation-files-to-json-profile/result`. Access: read.
+    public struct TasksAssociateJsonValidationFilesToJsonProfileResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/associate-json-validation-files-to-json-profile/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+
+        /// missing-files.
+        public var missingFiles: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("missing-files") }
         }
     }
 
@@ -11097,6 +12620,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("xml-validation-files") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksAssociateXmlValidationFilesToXmlProfileResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -11129,6 +12657,32 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/associate-xml-validation-files-to-xml-profile/result.
+    ///
+    /// Kind `asm/tasks/associate-xml-validation-files-to-xml-profile/result`. Access: read.
+    public struct TasksAssociateXmlValidationFilesToXmlProfileResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/associate-xml-validation-files-to-xml-profile/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+
+        /// missing-files.
+        public var missingFiles: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("missing-files") }
         }
     }
 
@@ -11202,6 +12756,16 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _flag("transaction") }
         }
 
+        /// commands.
+        public var commands: [BigipModel.Asm.TasksBulkCommand] {
+            get throws(BigipErrors.BigipError) { try _blocks("commands") }
+        }
+
+        /// result.
+        public var result: BigipModel.Asm.TasksBulkResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -11234,6 +12798,84 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/bulk/commands.
+    ///
+    /// Kind `asm/tasks/bulk/commands`. Access: read.
+    public struct TasksBulkCommand: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/bulk/commands"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// method.
+        public var method: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("method") }
+        }
+
+        /// uri.
+        public var uri: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("uri") }
+        }
+
+        /// body.
+        public var body: BigipModel.Asm.TasksBulkCommandBody? {
+            get throws(BigipErrors.BigipError) { try _blocks("body").first }
+        }
+    }
+
+    /// asm/tasks/bulk/commands/body.
+    ///
+    /// Kind `asm/tasks/bulk/commands/body`. Access: read.
+    public struct TasksBulkCommandBody: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/bulk/commands/body"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// enforcement-mode.
+        public var enforcementMode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("enforcement-mode") }
+        }
+    }
+
+    /// asm/tasks/bulk/result.
+    ///
+    /// Kind `asm/tasks/bulk/result`. Access: read.
+    public struct TasksBulkResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/bulk/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// file-size.
+        public var fileSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("file-size") }
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -11287,6 +12929,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksCheckSignaturesResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -11319,6 +12966,32 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/check-signatures/result.
+    ///
+    /// Kind `asm/tasks/check-signatures/result`. Access: read.
+    public struct TasksCheckSignaturesResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/check-signatures/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+
+        /// updates-available.
+        public var updatesAvailable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("updates-available") }
         }
     }
 
@@ -11372,6 +13045,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksCheckThreatCampaignsResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -11404,6 +13082,32 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/check-threat-campaigns/result.
+    ///
+    /// Kind `asm/tasks/check-threat-campaigns/result`. Access: read.
+    public struct TasksCheckThreatCampaignsResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/check-threat-campaigns/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+
+        /// updates-available.
+        public var updatesAvailable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("updates-available") }
         }
     }
 
@@ -11467,6 +13171,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksExportDataProtectionResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -11499,6 +13208,37 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/export-data-protection/result.
+    ///
+    /// Kind `asm/tasks/export-data-protection/result`. Access: read.
+    public struct TasksExportDataProtectionResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/export-data-protection/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// file-size.
+        public var fileSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("file-size") }
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -11590,6 +13330,11 @@ extension Asm {
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// result.
+        public var result: BigipModel.Asm.TasksExportPolicyResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
         }
 
         /// The words of `status`.
@@ -11692,6 +13437,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksExportPolicyTemplateResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -11724,6 +13474,68 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/export-policy-template/result.
+    ///
+    /// Kind `asm/tasks/export-policy-template/result`. Access: read.
+    public struct TasksExportPolicyTemplateResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/export-policy-template/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// file-size.
+        public var fileSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("file-size") }
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+    }
+
+    /// asm/tasks/export-policy/result.
+    ///
+    /// Kind `asm/tasks/export-policy/result`. Access: read.
+    public struct TasksExportPolicyResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/export-policy/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// file-size.
+        public var fileSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("file-size") }
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -11802,6 +13614,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksExportRequestsResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -11834,6 +13651,32 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/export-requests/result.
+    ///
+    /// Kind `asm/tasks/export-requests/result`. Access: read.
+    public struct TasksExportRequestsResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/export-requests/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// file-size.
+        public var fileSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("file-size") }
         }
     }
 
@@ -11922,6 +13765,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("tag") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksExportSignaturesResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -11954,6 +13802,37 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/export-signatures/result.
+    ///
+    /// Kind `asm/tasks/export-signatures/result`. Access: read.
+    public struct TasksExportSignaturesResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/export-signatures/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// file-size.
+        public var fileSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("file-size") }
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -12017,6 +13896,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksExportSuggestionsResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -12049,6 +13933,32 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/export-suggestions/result.
+    ///
+    /// Kind `asm/tasks/export-suggestions/result`. Access: read.
+    public struct TasksExportSuggestionsResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/export-suggestions/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// file-size.
+        public var fileSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("file-size") }
+        }
+
+        /// suggestions.
+        public var suggestions: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("suggestions") }
         }
     }
 
@@ -12137,6 +14047,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksExportToFileResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -12169,6 +14084,32 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/export-to-file/result.
+    ///
+    /// Kind `asm/tasks/export-to-file/result`. Access: read.
+    public struct TasksExportToFileResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/export-to-file/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// file-size.
+        public var fileSize: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("file-size") }
         }
     }
 
@@ -12222,6 +14163,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksGetVulnerabilityAssessmentSubscriptionsResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -12254,6 +14200,32 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/get-vulnerability-assessment-subscriptions/result.
+    ///
+    /// Kind `asm/tasks/get-vulnerability-assessment-subscriptions/result`. Access: read.
+    public struct TasksGetVulnerabilityAssessmentSubscriptionsResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/get-vulnerability-assessment-subscriptions/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+
+        /// subscriptions.
+        public var subscriptions: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("subscriptions") }
         }
     }
 
@@ -12337,6 +14309,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksImportCertificateResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -12369,6 +14346,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/import-certificate/result.
+    ///
+    /// Kind `asm/tasks/import-certificate/result`. Access: read.
+    public struct TasksImportCertificateResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/import-certificate/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -12452,6 +14450,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksImportDataProtectionResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -12484,6 +14487,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/import-data-protection/result.
+    ///
+    /// Kind `asm/tasks/import-data-protection/result`. Access: read.
+    public struct TasksImportDataProtectionResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/import-data-protection/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -12597,6 +14621,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("username") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksImportOpenApiResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -12629,6 +14658,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/import-open-api/result.
+    ///
+    /// Kind `asm/tasks/import-open-api/result`. Access: read.
+    public struct TasksImportOpenApiResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/import-open-api/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -12725,6 +14775,11 @@ extension Asm {
         /// status-enums.
         public var statusEnums: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
+        }
+
+        /// result.
+        public var result: BigipModel.Asm.TasksImportPolicyResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
         }
 
         /// The words of `status`.
@@ -12837,6 +14892,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("title") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksImportPolicyTemplateResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -12869,6 +14929,58 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/import-policy-template/result.
+    ///
+    /// Kind `asm/tasks/import-policy-template/result`. Access: read.
+    public struct TasksImportPolicyTemplateResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/import-policy-template/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+    }
+
+    /// asm/tasks/import-policy/result.
+    ///
+    /// Kind `asm/tasks/import-policy/result`. Access: read.
+    public struct TasksImportPolicyResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/import-policy/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// allow-parent-policy.
+        public var allowParentPolicy: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("allow-parent-policy") }
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+
+        /// policy-attributes.
+        public var policyAttributes: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("policy-attributes") }
         }
     }
 
@@ -12962,6 +15074,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("subscription-id") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksImportVulnerabilitiesResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -12994,6 +15111,37 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/import-vulnerabilities/result.
+    ///
+    /// Kind `asm/tasks/import-vulnerabilities/result`. Access: read.
+    public struct TasksImportVulnerabilitiesResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/import-vulnerabilities/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+
+        /// total-vulnerability-count.
+        public var totalVulnerabilityCount: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("total-vulnerability-count") }
+        }
+
+        /// vulnerable-hosts.
+        public var vulnerableHosts: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("vulnerable-hosts") }
         }
     }
 
@@ -13052,6 +15200,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _text("subscription-id") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksInitiateVulnerabilityAssessmentResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -13084,6 +15237,32 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/initiate-vulnerability-assessment/result.
+    ///
+    /// Kind `asm/tasks/initiate-vulnerability-assessment/result`. Access: read.
+    public struct TasksInitiateVulnerabilityAssessmentResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/initiate-vulnerability-assessment/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+
+        /// scan-id.
+        public var scanId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("scan-id") }
         }
     }
 
@@ -13137,6 +15316,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksPolicyDiffResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -13169,6 +15353,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/policy-diff/result.
+    ///
+    /// Kind `asm/tasks/policy-diff/result`. Access: read.
+    public struct TasksPolicyDiffResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/policy-diff/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -13247,6 +15452,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksPolicyMergeResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -13279,6 +15489,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/policy-merge/result.
+    ///
+    /// Kind `asm/tasks/policy-merge/result`. Access: read.
+    public struct TasksPolicyMergeResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/policy-merge/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -13347,6 +15578,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("vulnerability-references") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksResolveVulnerabilitiesResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -13379,6 +15615,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/resolve-vulnerabilities/result.
+    ///
+    /// Kind `asm/tasks/resolve-vulnerabilities/result`. Access: read.
+    public struct TasksResolveVulnerabilitiesResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/resolve-vulnerabilities/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -13432,6 +15689,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksTerminateVulnerabilityAssessmentResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -13464,6 +15726,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/terminate-vulnerability-assessment/result.
+    ///
+    /// Kind `asm/tasks/terminate-vulnerability-assessment/result`. Access: read.
+    public struct TasksTerminateVulnerabilityAssessmentResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/terminate-vulnerability-assessment/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -13517,6 +15800,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksUpdateEnforcerResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -13549,6 +15837,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/update-enforcer/result.
+    ///
+    /// Kind `asm/tasks/update-enforcer/result`. Access: read.
+    public struct TasksUpdateEnforcerResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/update-enforcer/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -13627,6 +15936,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksUpdateSignaturesResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -13659,6 +15973,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/update-signatures/result.
+    ///
+    /// Kind `asm/tasks/update-signatures/result`. Access: read.
+    public struct TasksUpdateSignaturesResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/update-signatures/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 
@@ -13732,6 +16067,11 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try _texts("status-enums") }
         }
 
+        /// result.
+        public var result: BigipModel.Asm.TasksUpdateThreatCampaignsResult? {
+            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+        }
+
         /// The words of `status`.
         public enum Status: BigipModel.Word {
             /// `NEW`
@@ -13764,6 +16104,27 @@ extension Asm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// asm/tasks/update-threat-campaigns/result.
+    ///
+    /// Kind `asm/tasks/update-threat-campaigns/result`. Access: read.
+    public struct TasksUpdateThreatCampaignsResult: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "asm/tasks/update-threat-campaigns/result"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// message.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
         }
     }
 

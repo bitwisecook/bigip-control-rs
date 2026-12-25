@@ -132,6 +132,15 @@ typedef struct bigip_analytics_afm_sweeper_scheduled_report {
 } bigip_analytics_afm_sweeper_scheduled_report;
 
 /**
+ * analytics/afm-sweeper/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/afm-sweeper/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/apm-api-protection/scheduled-report.
  *
  * Kind `analytics/apm-api-protection/scheduled-report`. Access: read.
@@ -139,6 +148,15 @@ typedef struct bigip_analytics_afm_sweeper_scheduled_report {
 typedef struct bigip_analytics_apm_api_protection_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_apm_api_protection_scheduled_report;
+
+/**
+ * analytics/apm-api-protection/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/apm-api-protection/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/application-security-anomalies/report.
@@ -157,6 +175,17 @@ typedef struct bigip_analytics_application_security_anomalies_report {
 typedef struct bigip_analytics_application_security_anomalies_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_application_security_anomalies_scheduled_report;
+
+/**
+ * analytics/application-security-anomalies/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/application-security-anomalies/scheduled-report/multi-leveled-report`. Access:
+ * read.
+ */
+typedef struct
+    bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/application-security-incidents/report.
@@ -186,6 +215,16 @@ typedef struct bigip_analytics_application_security_network_scheduled_report {
 } bigip_analytics_application_security_network_scheduled_report;
 
 /**
+ * analytics/application-security-network/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/application-security-network/scheduled-report/multi-leveled-report`. Access:
+ * read.
+ */
+typedef struct bigip_analytics_application_security_network_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_application_security_network_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/application-security/report.
  *
  * Kind `analytics/application-security/report`. Access: read.
@@ -202,6 +241,15 @@ typedef struct bigip_analytics_application_security_report {
 typedef struct bigip_analytics_application_security_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_application_security_scheduled_report;
+
+/**
+ * analytics/application-security/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/application-security/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_application_security_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_application_security_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/asm-bypass/report.
@@ -222,6 +270,15 @@ typedef struct bigip_analytics_asm_bypass_scheduled_report {
 } bigip_analytics_asm_bypass_scheduled_report;
 
 /**
+ * analytics/asm-bypass/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-bypass/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/asm-cpu/report.
  *
  * Kind `analytics/asm-cpu/report`. Access: read.
@@ -238,6 +295,15 @@ typedef struct bigip_analytics_asm_cpu_report {
 typedef struct bigip_analytics_asm_cpu_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_asm_cpu_scheduled_report;
+
+/**
+ * analytics/asm-cpu/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-cpu/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/asm-enforced-entities/report.
@@ -276,6 +342,15 @@ typedef struct bigip_analytics_asm_memory_scheduled_report {
 } bigip_analytics_asm_memory_scheduled_report;
 
 /**
+ * analytics/asm-memory/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-memory/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_asm_memory_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_asm_memory_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/asm-policy-changes/report.
  *
  * Kind `analytics/asm-policy-changes/report`. Access: read.
@@ -294,6 +369,24 @@ typedef struct bigip_analytics_asm_violation_report {
 } bigip_analytics_asm_violation_report;
 
 /**
+ * analytics/asm-violation/report/drilldown.
+ *
+ * Kind `analytics/asm-violation/report/drilldown`. Access: read.
+ */
+typedef struct bigip_analytics_asm_violation_report_drilldown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_asm_violation_report_drilldown;
+
+/**
+ * analytics/asm-violation/report/order-by.
+ *
+ * Kind `analytics/asm-violation/report/order-by`. Access: read.
+ */
+typedef struct bigip_analytics_asm_violation_report_order_by {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_asm_violation_report_order_by;
+
+/**
  * analytics/asm-violation/scheduled-report.
  *
  * Kind `analytics/asm-violation/scheduled-report`. Access: read.
@@ -301,6 +394,24 @@ typedef struct bigip_analytics_asm_violation_report {
 typedef struct bigip_analytics_asm_violation_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_asm_violation_scheduled_report;
+
+/**
+ * analytics/asm-violation/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/asm-violation/scheduled-report/email-addresses`. Access: read.
+ */
+typedef struct bigip_analytics_asm_violation_scheduled_report_email_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_asm_violation_scheduled_report_email_address;
+
+/**
+ * analytics/asm-violation/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-violation/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_asm_violation_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_asm_violation_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/bot-defense-event/report.
@@ -312,6 +423,24 @@ typedef struct bigip_analytics_bot_defense_event_report {
 } bigip_analytics_bot_defense_event_report;
 
 /**
+ * analytics/bot-defense-event/report/drilldown.
+ *
+ * Kind `analytics/bot-defense-event/report/drilldown`. Access: read.
+ */
+typedef struct bigip_analytics_bot_defense_event_report_drilldown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_bot_defense_event_report_drilldown;
+
+/**
+ * analytics/bot-defense-event/report/order-by.
+ *
+ * Kind `analytics/bot-defense-event/report/order-by`. Access: read.
+ */
+typedef struct bigip_analytics_bot_defense_event_report_order_by {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_bot_defense_event_report_order_by;
+
+/**
  * analytics/cpu-per-vip/report.
  *
  * Kind `analytics/cpu-per-vip/report`. Access: read.
@@ -319,6 +448,24 @@ typedef struct bigip_analytics_bot_defense_event_report {
 typedef struct bigip_analytics_cpu_per_vip_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_cpu_per_vip_report;
+
+/**
+ * analytics/cpu-per-vip/report/drilldown.
+ *
+ * Kind `analytics/cpu-per-vip/report/drilldown`. Access: read.
+ */
+typedef struct bigip_analytics_cpu_per_vip_report_drilldown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_cpu_per_vip_report_drilldown;
+
+/**
+ * analytics/cpu-per-vip/report/order-by.
+ *
+ * Kind `analytics/cpu-per-vip/report/order-by`. Access: read.
+ */
+typedef struct bigip_analytics_cpu_per_vip_report_order_by {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_cpu_per_vip_report_order_by;
 
 /**
  * analytics/cpu/report.
@@ -339,6 +486,15 @@ typedef struct bigip_analytics_cpu_scheduled_report {
 } bigip_analytics_cpu_scheduled_report;
 
 /**
+ * analytics/cpu/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/cpu/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_cpu_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_cpu_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/device-traffic/report.
  *
  * Kind `analytics/device-traffic/report`. Access: read.
@@ -348,6 +504,24 @@ typedef struct bigip_analytics_device_traffic_report {
 } bigip_analytics_device_traffic_report;
 
 /**
+ * analytics/device-traffic/report/drilldown.
+ *
+ * Kind `analytics/device-traffic/report/drilldown`. Access: read.
+ */
+typedef struct bigip_analytics_device_traffic_report_drilldown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_device_traffic_report_drilldown;
+
+/**
+ * analytics/device-traffic/report/order-by.
+ *
+ * Kind `analytics/device-traffic/report/order-by`. Access: read.
+ */
+typedef struct bigip_analytics_device_traffic_report_order_by {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_device_traffic_report_order_by;
+
+/**
  * analytics/device-traffic/scheduled-report.
  *
  * Kind `analytics/device-traffic/scheduled-report`. Access: read.
@@ -355,6 +529,24 @@ typedef struct bigip_analytics_device_traffic_report {
 typedef struct bigip_analytics_device_traffic_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_device_traffic_scheduled_report;
+
+/**
+ * analytics/device-traffic/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/device-traffic/scheduled-report/email-addresses`. Access: read.
+ */
+typedef struct bigip_analytics_device_traffic_scheduled_report_email_addresses {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_device_traffic_scheduled_report_email_addresses;
+
+/**
+ * analytics/device-traffic/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/device-traffic/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_device_traffic_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_device_traffic_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/disk-info/report.
@@ -373,6 +565,15 @@ typedef struct bigip_analytics_disk_info_report {
 typedef struct bigip_analytics_disk_info_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_disk_info_scheduled_report;
+
+/**
+ * analytics/disk-info/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/disk-info/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_disk_info_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_disk_info_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/dns-cache-resolver/report.
@@ -420,6 +621,24 @@ typedef struct bigip_analytics_dns_protocol_scheduled_report {
 } bigip_analytics_dns_protocol_scheduled_report;
 
 /**
+ * analytics/dns-protocol/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/dns-protocol/scheduled-report/email-addresses`. Access: read.
+ */
+typedef struct bigip_analytics_dns_protocol_scheduled_report_email_addresses {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_dns_protocol_scheduled_report_email_addresses;
+
+/**
+ * analytics/dns-protocol/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/dns-protocol/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/dns-rpz/report.
  *
  * Kind `analytics/dns-rpz/report`. Access: read.
@@ -427,6 +646,24 @@ typedef struct bigip_analytics_dns_protocol_scheduled_report {
 typedef struct bigip_analytics_dns_rpz_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_dns_rpz_report;
+
+/**
+ * analytics/dns-rpz/report/drilldown.
+ *
+ * Kind `analytics/dns-rpz/report/drilldown`. Access: read.
+ */
+typedef struct bigip_analytics_dns_rpz_report_drilldown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_dns_rpz_report_drilldown;
+
+/**
+ * analytics/dns-rpz/report/order-by.
+ *
+ * Kind `analytics/dns-rpz/report/order-by`. Access: read.
+ */
+typedef struct bigip_analytics_dns_rpz_report_order_by {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_dns_rpz_report_order_by;
 
 /**
  * analytics/dns/report.
@@ -447,6 +684,15 @@ typedef struct bigip_analytics_dns_scheduled_report {
 } bigip_analytics_dns_scheduled_report;
 
 /**
+ * analytics/dns/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/dns/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_dns_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_dns_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/dos-l3/report.
  *
  * Kind `analytics/dos-l3/report`. Access: read.
@@ -463,6 +709,15 @@ typedef struct bigip_analytics_dos_l3_report {
 typedef struct bigip_analytics_dos_l3_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_dos_l3_scheduled_report;
+
+/**
+ * analytics/dos-l3/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/dos-l3/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_dos_l3_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_dos_l3_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/dos-l7/report.
@@ -510,6 +765,24 @@ typedef struct bigip_analytics_fw_nat_report {
 } bigip_analytics_fw_nat_report;
 
 /**
+ * analytics/fw-nat/report/drilldown.
+ *
+ * Kind `analytics/fw-nat/report/drilldown`. Access: read.
+ */
+typedef struct bigip_analytics_fw_nat_report_drilldown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_fw_nat_report_drilldown;
+
+/**
+ * analytics/fw-nat/report/order-by.
+ *
+ * Kind `analytics/fw-nat/report/order-by`. Access: read.
+ */
+typedef struct bigip_analytics_fw_nat_report_order_by {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_fw_nat_report_order_by;
+
+/**
  * analytics/fw-nat/scheduled-report.
  *
  * Kind `analytics/fw-nat/scheduled-report`. Access: read.
@@ -517,6 +790,24 @@ typedef struct bigip_analytics_fw_nat_report {
 typedef struct bigip_analytics_fw_nat_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_fw_nat_scheduled_report;
+
+/**
+ * analytics/fw-nat/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/fw-nat/scheduled-report/email-addresses`. Access: read.
+ */
+typedef struct bigip_analytics_fw_nat_scheduled_report_email_addresses {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_fw_nat_scheduled_report_email_addresses;
+
+/**
+ * analytics/fw-nat/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/fw-nat/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_fw_nat_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_fw_nat_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/global-settings.
@@ -564,6 +855,15 @@ typedef struct bigip_analytics_http_scheduled_report {
 } bigip_analytics_http_scheduled_report;
 
 /**
+ * analytics/http/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/http/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_http_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_http_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/ip-intelligence/report.
  *
  * Kind `analytics/ip-intelligence/report`. Access: read.
@@ -580,6 +880,15 @@ typedef struct bigip_analytics_ip_intelligence_report {
 typedef struct bigip_analytics_ip_intelligence_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_ip_intelligence_scheduled_report;
+
+/**
+ * analytics/ip-intelligence/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ip-intelligence/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/ip-layer/report.
@@ -600,6 +909,15 @@ typedef struct bigip_analytics_ip_layer_scheduled_report {
 } bigip_analytics_ip_layer_scheduled_report;
 
 /**
+ * analytics/ip-layer/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ip-layer/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_ip_layer_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_ip_layer_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/lsn-pool/report.
  *
  * Kind `analytics/lsn-pool/report`. Access: read.
@@ -618,6 +936,15 @@ typedef struct bigip_analytics_lsn_pool_scheduled_report {
 } bigip_analytics_lsn_pool_scheduled_report;
 
 /**
+ * analytics/lsn-pool/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/lsn-pool/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/memory-per-process/report.
  *
  * Kind `analytics/memory-per-process/report`. Access: read.
@@ -625,6 +952,24 @@ typedef struct bigip_analytics_lsn_pool_scheduled_report {
 typedef struct bigip_analytics_memory_per_process_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_memory_per_process_report;
+
+/**
+ * analytics/memory-per-process/report/drilldown.
+ *
+ * Kind `analytics/memory-per-process/report/drilldown`. Access: read.
+ */
+typedef struct bigip_analytics_memory_per_process_report_drilldown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_memory_per_process_report_drilldown;
+
+/**
+ * analytics/memory-per-process/report/order-by.
+ *
+ * Kind `analytics/memory-per-process/report/order-by`. Access: read.
+ */
+typedef struct bigip_analytics_memory_per_process_report_order_by {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_memory_per_process_report_order_by;
 
 /**
  * analytics/memory/report.
@@ -645,6 +990,15 @@ typedef struct bigip_analytics_memory_scheduled_report {
 } bigip_analytics_memory_scheduled_report;
 
 /**
+ * analytics/memory/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/memory/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_memory_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_memory_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/network/report.
  *
  * Kind `analytics/network/report`. Access: read.
@@ -661,6 +1015,15 @@ typedef struct bigip_analytics_network_report {
 typedef struct bigip_analytics_network_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_network_scheduled_report;
+
+/**
+ * analytics/network/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/network/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_network_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_network_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/network/stale-rules.
@@ -690,6 +1053,15 @@ typedef struct bigip_analytics_pem_scheduled_report {
 } bigip_analytics_pem_scheduled_report;
 
 /**
+ * analytics/pem/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/pem/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_pem_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_pem_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/pool-traffic/report.
  *
  * Kind `analytics/pool-traffic/report`. Access: read.
@@ -706,6 +1078,15 @@ typedef struct bigip_analytics_pool_traffic_report {
 typedef struct bigip_analytics_pool_traffic_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_pool_traffic_scheduled_report;
+
+/**
+ * analytics/pool-traffic/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/pool-traffic/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/predefined-report.
@@ -735,6 +1116,15 @@ typedef struct bigip_analytics_proc_cpu_scheduled_report {
 } bigip_analytics_proc_cpu_scheduled_report;
 
 /**
+ * analytics/proc-cpu/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/proc-cpu/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/protocol-inspection/report.
  *
  * Kind `analytics/protocol-inspection/report`. Access: read.
@@ -742,6 +1132,24 @@ typedef struct bigip_analytics_proc_cpu_scheduled_report {
 typedef struct bigip_analytics_protocol_inspection_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_protocol_inspection_report;
+
+/**
+ * analytics/protocol-inspection/report/drilldown.
+ *
+ * Kind `analytics/protocol-inspection/report/drilldown`. Access: read.
+ */
+typedef struct bigip_analytics_protocol_inspection_report_drilldown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_protocol_inspection_report_drilldown;
+
+/**
+ * analytics/protocol-inspection/report/order-by.
+ *
+ * Kind `analytics/protocol-inspection/report/order-by`. Access: read.
+ */
+typedef struct bigip_analytics_protocol_inspection_report_order_by {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_protocol_inspection_report_order_by;
 
 /**
  * analytics/protocol-security-http/report.
@@ -762,6 +1170,15 @@ typedef struct bigip_analytics_protocol_security_http_scheduled_report {
 } bigip_analytics_protocol_security_http_scheduled_report;
 
 /**
+ * analytics/protocol-security-http/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/protocol-security-http/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/protocol-security/report.
  *
  * Kind `analytics/protocol-security/report`. Access: read.
@@ -778,6 +1195,15 @@ typedef struct bigip_analytics_protocol_security_report {
 typedef struct bigip_analytics_protocol_security_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_protocol_security_scheduled_report;
+
+/**
+ * analytics/protocol-security/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/protocol-security/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_protocol_security_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_protocol_security_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/report.
@@ -807,6 +1233,15 @@ typedef struct bigip_analytics_sip_dos_scheduled_report {
 } bigip_analytics_sip_dos_scheduled_report;
 
 /**
+ * analytics/sip-dos/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/sip-dos/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_sip_dos_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_sip_dos_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/sip/report.
  *
  * Kind `analytics/sip/report`. Access: read.
@@ -825,6 +1260,15 @@ typedef struct bigip_analytics_sip_scheduled_report {
 } bigip_analytics_sip_scheduled_report;
 
 /**
+ * analytics/sip/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/sip/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_sip_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_sip_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/ssl-orchestrator-service-virtual/report.
  *
  * Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: read.
@@ -834,6 +1278,24 @@ typedef struct bigip_analytics_ssl_orchestrator_service_virtual_report {
 } bigip_analytics_ssl_orchestrator_service_virtual_report;
 
 /**
+ * analytics/ssl-orchestrator-service-virtual/report/drilldown.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/report/drilldown`. Access: read.
+ */
+typedef struct bigip_analytics_ssl_orchestrator_service_virtual_report_drilldown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_ssl_orchestrator_service_virtual_report_drilldown;
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/report/order-by.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/report/order-by`. Access: read.
+ */
+typedef struct bigip_analytics_ssl_orchestrator_service_virtual_report_order_by {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_ssl_orchestrator_service_virtual_report_order_by;
+
+/**
  * analytics/ssl-orchestrator-service-virtual/scheduled-report.
  *
  * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: read.
@@ -841,6 +1303,26 @@ typedef struct bigip_analytics_ssl_orchestrator_service_virtual_report {
 typedef struct bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report;
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses`. Access: read.
+ */
+typedef struct bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_email_addresses {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_email_addresses;
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`. Access:
+ * read.
+ */
+typedef struct
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/ssl-orchestrator/report.
@@ -861,6 +1343,15 @@ typedef struct bigip_analytics_ssl_orchestrator_scheduled_report {
 } bigip_analytics_ssl_orchestrator_scheduled_report;
 
 /**
+ * analytics/ssl-orchestrator/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ssl-orchestrator/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/swg-blocked/report.
  *
  * Kind `analytics/swg-blocked/report`. Access: read.
@@ -879,6 +1370,15 @@ typedef struct bigip_analytics_swg_blocked_scheduled_report {
 } bigip_analytics_swg_blocked_scheduled_report;
 
 /**
+ * analytics/swg-blocked/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/swg-blocked/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/swg/report.
  *
  * Kind `analytics/swg/report`. Access: read.
@@ -895,6 +1395,15 @@ typedef struct bigip_analytics_swg_report {
 typedef struct bigip_analytics_swg_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_swg_scheduled_report;
+
+/**
+ * analytics/swg/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/swg/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_swg_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_swg_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/system-monitor/report.
@@ -924,6 +1433,15 @@ typedef struct bigip_analytics_tcp_analytics_scheduled_report {
 } bigip_analytics_tcp_analytics_scheduled_report;
 
 /**
+ * analytics/tcp-analytics/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/tcp-analytics/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/tcp/report.
  *
  * Kind `analytics/tcp/report`. Access: read.
@@ -940,6 +1458,15 @@ typedef struct bigip_analytics_tcp_report {
 typedef struct bigip_analytics_tcp_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_tcp_scheduled_report;
+
+/**
+ * analytics/tcp/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/tcp/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_tcp_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_tcp_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/tmm-dns-zone/report.
@@ -969,6 +1496,15 @@ typedef struct bigip_analytics_traffic_classification_scheduled_report {
 } bigip_analytics_traffic_classification_scheduled_report;
 
 /**
+ * analytics/traffic-classification/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/traffic-classification/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/udp/report.
  *
  * Kind `analytics/udp/report`. Access: read.
@@ -985,6 +1521,15 @@ typedef struct bigip_analytics_udp_report {
 typedef struct bigip_analytics_udp_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_udp_scheduled_report;
+
+/**
+ * analytics/udp/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/udp/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_udp_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_udp_scheduled_report_multi_leveled_report;
 
 /**
  * analytics/uri-type.
@@ -1014,6 +1559,15 @@ typedef struct bigip_analytics_vcmp_scheduled_report {
 } bigip_analytics_vcmp_scheduled_report;
 
 /**
+ * analytics/vcmp/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/vcmp/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_vcmp_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_vcmp_scheduled_report_multi_leveled_report;
+
+/**
  * analytics/virtual/report.
  *
  * Kind `analytics/virtual/report`. Access: read.
@@ -1030,6 +1584,15 @@ typedef struct bigip_analytics_virtual_report {
 typedef struct bigip_analytics_virtual_scheduled_report {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_analytics_virtual_scheduled_report;
+
+/**
+ * analytics/virtual/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/virtual/scheduled-report/multi-leveled-report`. Access: read.
+ */
+typedef struct bigip_analytics_virtual_scheduled_report_multi_leveled_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_analytics_virtual_scheduled_report_multi_leveled_report;
 
 /**
  * api-protection.
@@ -1185,6 +1748,15 @@ typedef struct bigip_apm_aaa_active_directory_trusted_domains {
 } bigip_apm_aaa_active_directory_trusted_domains;
 
 /**
+ * apm/aaa/active-directory/domain-controllers.
+ *
+ * Kind `apm/aaa/active-directory/domain-controllers`. Access: read.
+ */
+typedef struct bigip_apm_aaa_active_directory_domain_controller {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_aaa_active_directory_domain_controller;
+
+/**
  * apm/aaa/crldp.
  *
  * Kind `apm/aaa/crldp`. Access: read.
@@ -1201,6 +1773,15 @@ typedef struct bigip_apm_aaa_crldp {
 typedef struct bigip_apm_aaa_endpoint_management_system {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_aaa_endpoint_management_system;
+
+/**
+ * apm/aaa/endpoint-management-system/sync-state.
+ *
+ * Kind `apm/aaa/endpoint-management-system/sync-state`. Access: read.
+ */
+typedef struct bigip_apm_aaa_endpoint_management_system_sync_state {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_aaa_endpoint_management_system_sync_state;
 
 /**
  * apm/aaa/f5-mfa-configuration.
@@ -1248,6 +1829,15 @@ typedef struct bigip_apm_aaa_http_connector_transport {
 } bigip_apm_aaa_http_connector_transport;
 
 /**
+ * apm/aaa/http/headers.
+ *
+ * Kind `apm/aaa/http/headers`. Access: read.
+ */
+typedef struct bigip_apm_aaa_http_header {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_aaa_http_header;
+
+/**
  * apm/aaa/kerberos.
  *
  * Kind `apm/aaa/kerberos`. Access: read.
@@ -1273,6 +1863,15 @@ typedef struct bigip_apm_aaa_kerberos_keytab_file {
 typedef struct bigip_apm_aaa_ldap {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_aaa_ldap;
+
+/**
+ * apm/aaa/ldap/schema-attr.
+ *
+ * Kind `apm/aaa/ldap/schema-attr`. Access: read.
+ */
+typedef struct bigip_apm_aaa_ldap_schema_attr {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_aaa_ldap_schema_attr;
 
 /**
  * apm/aaa/localdb.
@@ -1318,6 +1917,24 @@ typedef struct bigip_apm_aaa_oauth_provider {
 typedef struct bigip_apm_aaa_oauth_request {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_aaa_oauth_request;
+
+/**
+ * apm/aaa/oauth-request/headers.
+ *
+ * Kind `apm/aaa/oauth-request/headers`. Access: read.
+ */
+typedef struct bigip_apm_aaa_oauth_request_header {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_aaa_oauth_request_header;
+
+/**
+ * apm/aaa/oauth-request/parameters.
+ *
+ * Kind `apm/aaa/oauth-request/parameters`. Access: read.
+ */
+typedef struct bigip_apm_aaa_oauth_request_parameter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_aaa_oauth_request_parameter;
 
 /**
  * apm/aaa/oauth-server.
@@ -1392,6 +2009,15 @@ typedef struct bigip_apm_aaa_saml_idp_automation {
 } bigip_apm_aaa_saml_idp_automation;
 
 /**
+ * apm/aaa/saml-idp-automation/connection-properties.
+ *
+ * Kind `apm/aaa/saml-idp-automation/connection-properties`. Access: read.
+ */
+typedef struct bigip_apm_aaa_saml_idp_automation_connection_property {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_aaa_saml_idp_automation_connection_property;
+
+/**
  * apm/aaa/saml-idp-connector.
  *
  * Kind `apm/aaa/saml-idp-connector`. Access: read.
@@ -1399,6 +2025,24 @@ typedef struct bigip_apm_aaa_saml_idp_automation {
 typedef struct bigip_apm_aaa_saml_idp_connector {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_aaa_saml_idp_connector;
+
+/**
+ * apm/aaa/saml/attribute-consuming-services.
+ *
+ * Kind `apm/aaa/saml/attribute-consuming-services`. Access: read.
+ */
+typedef struct bigip_apm_aaa_saml_attribute_consuming_service {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_aaa_saml_attribute_consuming_service;
+
+/**
+ * apm/aaa/saml/idp-connectors.
+ *
+ * Kind `apm/aaa/saml/idp-connectors`. Access: read.
+ */
+typedef struct bigip_apm_aaa_saml_idp_connector_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_aaa_saml_idp_connector_entry;
 
 /**
  * apm/aaa/securid.
@@ -1491,6 +2135,51 @@ typedef struct bigip_apm_client_packaging {
 } bigip_apm_client_packaging;
 
 /**
+ * apm/client-packaging/mac-ec.
+ *
+ * Kind `apm/client-packaging/mac-ec`. Access: read.
+ */
+typedef struct bigip_apm_client_packaging_mac_ec {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_client_packaging_mac_ec;
+
+/**
+ * apm/client-packaging/win-dialup.
+ *
+ * Kind `apm/client-packaging/win-dialup`. Access: read.
+ */
+typedef struct bigip_apm_client_packaging_win_dialup {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_client_packaging_win_dialup;
+
+/**
+ * apm/client-packaging/win-ec.
+ *
+ * Kind `apm/client-packaging/win-ec`. Access: read.
+ */
+typedef struct bigip_apm_client_packaging_win_ec {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_client_packaging_win_ec;
+
+/**
+ * apm/client-packaging/win-feature.
+ *
+ * Kind `apm/client-packaging/win-feature`. Access: read.
+ */
+typedef struct bigip_apm_client_packaging_win_feature {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_client_packaging_win_feature;
+
+/**
+ * apm/client-packaging/wm-ec.
+ *
+ * Kind `apm/client-packaging/wm-ec`. Access: read.
+ */
+typedef struct bigip_apm_client_packaging_wm_ec {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_client_packaging_wm_ec;
+
+/**
  * apm/client/image.
  *
  * Kind `apm/client/image`. Access: read.
@@ -1581,6 +2270,42 @@ typedef struct bigip_apm_ephemeral_auth_ssh_security_config {
 } bigip_apm_ephemeral_auth_ssh_security_config;
 
 /**
+ * apm/ephemeral-auth/ssh-security-config/ciphers.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/ciphers`. Access: read.
+ */
+typedef struct bigip_apm_ephemeral_auth_ssh_security_config_cipher {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_ephemeral_auth_ssh_security_config_cipher;
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/compressions.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/compressions`. Access: read.
+ */
+typedef struct bigip_apm_ephemeral_auth_ssh_security_config_compression {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_ephemeral_auth_ssh_security_config_compression;
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/hmacs.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/hmacs`. Access: read.
+ */
+typedef struct bigip_apm_ephemeral_auth_ssh_security_config_hmac {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_ephemeral_auth_ssh_security_config_hmac;
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/kex-methods.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/kex-methods`. Access: read.
+ */
+typedef struct bigip_apm_ephemeral_auth_ssh_security_config_kex_method {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_ephemeral_auth_ssh_security_config_kex_method;
+
+/**
  * apm/epsec/epsec-package.
  *
  * Kind `apm/epsec/epsec-package`. Access: read.
@@ -1624,6 +2349,42 @@ typedef struct bigip_apm_license {
 typedef struct bigip_apm_log_setting {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_log_setting;
+
+/**
+ * apm/log-setting/access.
+ *
+ * Kind `apm/log-setting/access`. Access: read.
+ */
+typedef struct bigip_apm_log_setting_access {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_log_setting_access;
+
+/**
+ * apm/log-setting/access/log-level.
+ *
+ * Kind `apm/log-setting/access/log-level`. Access: read.
+ */
+typedef struct bigip_apm_log_setting_access_log_level {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_log_setting_access_log_level;
+
+/**
+ * apm/log-setting/url-filters.
+ *
+ * Kind `apm/log-setting/url-filters`. Access: read.
+ */
+typedef struct bigip_apm_log_setting_url_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_log_setting_url_filter;
+
+/**
+ * apm/log-setting/url-filters/filter.
+ *
+ * Kind `apm/log-setting/url-filters/filter`. Access: read.
+ */
+typedef struct bigip_apm_log_setting_url_filter_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_log_setting_url_filter_filter;
 
 /**
  * apm/ntlm/machine-account.
@@ -1678,6 +2439,24 @@ typedef struct bigip_apm_oauth_jwt_config {
 typedef struct bigip_apm_oauth_jwt_config_allowed_key {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_oauth_jwt_config_allowed_key;
+
+/**
+ * apm/oauth/jwt-config/blacklist-access-tokens.
+ *
+ * Kind `apm/oauth/jwt-config/blacklist-access-tokens`. Access: read.
+ */
+typedef struct bigip_apm_oauth_jwt_config_blacklist_access_token {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_oauth_jwt_config_blacklist_access_token;
+
+/**
+ * apm/oauth/jwt-config/blacklist-access-tokens/value-list.
+ *
+ * Kind `apm/oauth/jwt-config/blacklist-access-tokens/value-list`. Access: read.
+ */
+typedef struct bigip_apm_oauth_jwt_config_blacklist_access_token_value_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_oauth_jwt_config_blacklist_access_token_value_list;
 
 /**
  * apm/oauth/jwt-config/blocked-keys.
@@ -1806,6 +2585,24 @@ typedef struct bigip_apm_policy_access_policy {
 } bigip_apm_policy_access_policy;
 
 /**
+ * apm/policy/access-policy/per-req-policy-properties.
+ *
+ * Kind `apm/policy/access-policy/per-req-policy-properties`. Access: read.
+ */
+typedef struct bigip_apm_policy_access_policy_per_req_policy_property {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_access_policy_per_req_policy_property;
+
+/**
+ * apm/policy/access-policy/subroutine-properties.
+ *
+ * Kind `apm/policy/access-policy/subroutine-properties`. Access: read.
+ */
+typedef struct bigip_apm_policy_access_policy_subroutine_property {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_access_policy_subroutine_property;
+
+/**
  * apm/policy/agent/aaa-active-directory.
  *
  * Kind `apm/policy/agent/aaa-active-directory`. Access: read.
@@ -1878,6 +2675,15 @@ typedef struct bigip_apm_policy_agent_aaa_ldap {
 } bigip_apm_policy_agent_aaa_ldap;
 
 /**
+ * apm/policy/agent/aaa-ldap/ldapmod-attributes.
+ *
+ * Kind `apm/policy/agent/aaa-ldap/ldapmod-attributes`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute;
+
+/**
  * apm/policy/agent/aaa-localdb.
  *
  * Kind `apm/policy/agent/aaa-localdb`. Access: read.
@@ -1930,6 +2736,15 @@ typedef struct bigip_apm_policy_agent_aaa_managed_endpoint_status {
 typedef struct bigip_apm_policy_agent_aaa_oauth {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_policy_agent_aaa_oauth;
+
+/**
+ * apm/policy/agent/aaa-oauth/scope-data-request.
+ *
+ * Kind `apm/policy/agent/aaa-oauth/scope-data-request`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_aaa_oauth_scope_data_request {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_aaa_oauth_scope_data_request;
 
 /**
  * apm/policy/agent/aaa-ocsp.
@@ -2013,6 +2828,15 @@ typedef struct bigip_apm_policy_agent_api_rate_limiting {
 } bigip_apm_policy_agent_api_rate_limiting;
 
 /**
+ * apm/policy/agent/api-rate-limiting/rate-limiting-configs.
+ *
+ * Kind `apm/policy/agent/api-rate-limiting/rate-limiting-configs`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config;
+
+/**
  * apm/policy/agent/api-server-selection.
  *
  * Kind `apm/policy/agent/api-server-selection`. Access: read.
@@ -2074,6 +2898,15 @@ typedef struct bigip_apm_policy_agent_decision_box {
 typedef struct bigip_apm_policy_agent_dynamic_acl {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_policy_agent_dynamic_acl;
+
+/**
+ * apm/policy/agent/dynamic-acl/entries.
+ *
+ * Kind `apm/policy/agent/dynamic-acl/entries`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_dynamic_acl_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_dynamic_acl_entry;
 
 /**
  * apm/policy/agent/email.
@@ -2301,6 +3134,24 @@ typedef struct bigip_apm_policy_agent_http_header_modify {
 } bigip_apm_policy_agent_http_header_modify;
 
 /**
+ * apm/policy/agent/http-header-modify/cookie-entries.
+ *
+ * Kind `apm/policy/agent/http-header-modify/cookie-entries`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_http_header_modify_cookie_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_http_header_modify_cookie_entry;
+
+/**
+ * apm/policy/agent/http-header-modify/header-entries.
+ *
+ * Kind `apm/policy/agent/http-header-modify/header-entries`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_http_header_modify_header_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_http_header_modify_header_entry;
+
+/**
  * apm/policy/agent/ip-geolocation-lookup.
  *
  * Kind `apm/policy/agent/ip-geolocation-lookup`. Access: read.
@@ -2355,6 +3206,15 @@ typedef struct bigip_apm_policy_agent_localdb {
 } bigip_apm_policy_agent_localdb;
 
 /**
+ * apm/policy/agent/localdb/entries.
+ *
+ * Kind `apm/policy/agent/localdb/entries`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_localdb_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_localdb_entry;
+
+/**
  * apm/policy/agent/logging.
  *
  * Kind `apm/policy/agent/logging`. Access: read.
@@ -2398,6 +3258,51 @@ typedef struct bigip_apm_policy_agent_oam {
 typedef struct bigip_apm_policy_agent_oauth_authz {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_policy_agent_oauth_authz;
+
+/**
+ * apm/policy/agent/oauth-authz/entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_oauth_authz_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_oauth_authz_entry;
+
+/**
+ * apm/policy/agent/oauth-authz/entries/id-token-claim-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/id-token-claim-entries`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry;
+
+/**
+ * apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry;
+
+/**
+ * apm/policy/agent/oauth-authz/entries/scope-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/scope-entries`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_oauth_authz_entry_scope_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_oauth_authz_entry_scope_entry;
+
+/**
+ * apm/policy/agent/oauth-authz/entries/userinfo-claim-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/userinfo-claim-entries`. Access: read.
+ */
+typedef struct bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry;
 
 /**
  * apm/policy/agent/okta-mfa.
@@ -2607,6 +3512,15 @@ typedef struct bigip_apm_policy_customization_group_set {
 } bigip_apm_policy_customization_group_set;
 
 /**
+ * apm/policy/customization-group/images.
+ *
+ * Kind `apm/policy/customization-group/images`. Access: read.
+ */
+typedef struct bigip_apm_policy_customization_group_image {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_customization_group_image;
+
+/**
  * apm/policy/customization-group/templates.
  *
  * Kind `apm/policy/customization-group/templates`. Access: refer.
@@ -2650,6 +3564,15 @@ typedef struct bigip_apm_policy_image_file {
 typedef struct bigip_apm_policy_policy_item {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_policy_policy_item;
+
+/**
+ * apm/policy/policy-item/rules.
+ *
+ * Kind `apm/policy/policy-item/rules`. Access: read.
+ */
+typedef struct bigip_apm_policy_policy_item_rule {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_policy_item_rule;
 
 /**
  * apm/policy/psync-data.
@@ -2724,6 +3647,15 @@ typedef struct bigip_apm_profile_access_domain_group {
 } bigip_apm_profile_access_domain_group;
 
 /**
+ * apm/profile/access/sandboxes.
+ *
+ * Kind `apm/profile/access/sandboxes`. Access: read.
+ */
+typedef struct bigip_apm_profile_access_sandbox {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_profile_access_sandbox;
+
+/**
  * apm/profile/connectivity.
  *
  * Kind `apm/profile/connectivity`. Access: read.
@@ -2740,6 +3672,87 @@ typedef struct bigip_apm_profile_connectivity {
 typedef struct bigip_apm_profile_connectivity_client_policy {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_profile_connectivity_client_policy;
+
+/**
+ * apm/profile/connectivity/client-policy/android-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/android-ec`. Access: read.
+ */
+typedef struct bigip_apm_profile_connectivity_client_policy_android_ec {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_profile_connectivity_client_policy_android_ec;
+
+/**
+ * apm/profile/connectivity/client-policy/android-ep.
+ *
+ * Kind `apm/profile/connectivity/client-policy/android-ep`. Access: read.
+ */
+typedef struct bigip_apm_profile_connectivity_client_policy_android_ep {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_profile_connectivity_client_policy_android_ep;
+
+/**
+ * apm/profile/connectivity/client-policy/chromeos-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/chromeos-ec`. Access: read.
+ */
+typedef struct bigip_apm_profile_connectivity_client_policy_chromeos_ec {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_profile_connectivity_client_policy_chromeos_ec;
+
+/**
+ * apm/profile/connectivity/client-policy/ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/ec`. Access: read.
+ */
+typedef struct bigip_apm_profile_connectivity_client_policy_ec {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_profile_connectivity_client_policy_ec;
+
+/**
+ * apm/profile/connectivity/client-policy/ios-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/ios-ec`. Access: read.
+ */
+typedef struct bigip_apm_profile_connectivity_client_policy_ios_ec {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_profile_connectivity_client_policy_ios_ec;
+
+/**
+ * apm/profile/connectivity/client-policy/ios-ep.
+ *
+ * Kind `apm/profile/connectivity/client-policy/ios-ep`. Access: read.
+ */
+typedef struct bigip_apm_profile_connectivity_client_policy_ios_ep {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_profile_connectivity_client_policy_ios_ep;
+
+/**
+ * apm/profile/connectivity/client-policy/macos-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/macos-ec`. Access: read.
+ */
+typedef struct bigip_apm_profile_connectivity_client_policy_macos_ec {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_profile_connectivity_client_policy_macos_ec;
+
+/**
+ * apm/profile/connectivity/client-policy/oauth.
+ *
+ * Kind `apm/profile/connectivity/client-policy/oauth`. Access: read.
+ */
+typedef struct bigip_apm_profile_connectivity_client_policy_oauth {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_profile_connectivity_client_policy_oauth;
+
+/**
+ * apm/profile/connectivity/client-policy/servers.
+ *
+ * Kind `apm/profile/connectivity/client-policy/servers`. Access: read.
+ */
+typedef struct bigip_apm_profile_connectivity_client_policy_servers {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_profile_connectivity_client_policy_servers;
 
 /**
  * apm/profile/eca.
@@ -2994,6 +4007,15 @@ typedef struct bigip_apm_resource_ipv6_leasepool {
 } bigip_apm_resource_ipv6_leasepool;
 
 /**
+ * apm/resource/ipv6-leasepool/members.
+ *
+ * Kind `apm/resource/ipv6-leasepool/members`. Access: read.
+ */
+typedef struct bigip_apm_resource_ipv6_leasepool_member {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_resource_ipv6_leasepool_member;
+
+/**
  * apm/resource/leasepool.
  *
  * Kind `apm/resource/leasepool`. Access: read.
@@ -3001,6 +4023,15 @@ typedef struct bigip_apm_resource_ipv6_leasepool {
 typedef struct bigip_apm_resource_leasepool {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_resource_leasepool;
+
+/**
+ * apm/resource/leasepool/members.
+ *
+ * Kind `apm/resource/leasepool/members`. Access: read.
+ */
+typedef struct bigip_apm_resource_leasepool_member {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_resource_leasepool_member;
 
 /**
  * apm/resource/network-access.
@@ -3093,6 +4124,15 @@ typedef struct bigip_apm_resource_remote_desktop_quest {
 } bigip_apm_resource_remote_desktop_quest;
 
 /**
+ * apm/resource/remote-desktop/quest/customization-group.
+ *
+ * Kind `apm/resource/remote-desktop/quest/customization-group`. Access: read.
+ */
+typedef struct bigip_apm_resource_remote_desktop_quest_customization_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_resource_remote_desktop_quest_customization_group;
+
+/**
  * apm/resource/remote-desktop/rdp.
  *
  * Kind `apm/resource/remote-desktop/rdp`. Access: read.
@@ -3165,6 +4205,15 @@ typedef struct bigip_apm_resource_webtop_section {
 } bigip_apm_resource_webtop_section;
 
 /**
+ * apm/resource/webtop-section/resources.
+ *
+ * Kind `apm/resource/webtop-section/resources`. Access: read.
+ */
+typedef struct bigip_apm_resource_webtop_section_resource {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_resource_webtop_section_resource;
+
+/**
  * apm/risk-class.
  *
  * Kind `apm/risk-class`. Access: read.
@@ -3210,6 +4259,15 @@ typedef struct bigip_apm_saml_auth_context_class_list {
 } bigip_apm_saml_auth_context_class_list;
 
 /**
+ * apm/saml/auth-context-class-list/classes.
+ *
+ * Kind `apm/saml/auth-context-class-list/classes`. Access: read.
+ */
+typedef struct bigip_apm_saml_auth_context_class_list_class {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_saml_auth_context_class_list_class;
+
+/**
  * apm/session.
  *
  * Kind `apm/session`. Access: refer.
@@ -3228,6 +4286,15 @@ typedef struct bigip_apm_sso_basic {
 } bigip_apm_sso_basic;
 
 /**
+ * apm/sso/basic/headers.
+ *
+ * Kind `apm/sso/basic/headers`. Access: read.
+ */
+typedef struct bigip_apm_sso_basic_header {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_sso_basic_header;
+
+/**
  * apm/sso/form-based.
  *
  * Kind `apm/sso/form-based`. Access: read.
@@ -3235,6 +4302,15 @@ typedef struct bigip_apm_sso_basic {
 typedef struct bigip_apm_sso_form_based {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_sso_form_based;
+
+/**
+ * apm/sso/form-based/headers.
+ *
+ * Kind `apm/sso/form-based/headers`. Access: read.
+ */
+typedef struct bigip_apm_sso_form_based_header {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_sso_form_based_header;
 
 /**
  * apm/sso/form-basedv2.
@@ -3255,6 +4331,24 @@ typedef struct bigip_apm_sso_form_basedv2_form {
 } bigip_apm_sso_form_basedv2_form;
 
 /**
+ * apm/sso/form-basedv2/forms/controls.
+ *
+ * Kind `apm/sso/form-basedv2/forms/controls`. Access: read.
+ */
+typedef struct bigip_apm_sso_form_basedv2_form_control {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_sso_form_basedv2_form_control;
+
+/**
+ * apm/sso/form-basedv2/headers.
+ *
+ * Kind `apm/sso/form-basedv2/headers`. Access: read.
+ */
+typedef struct bigip_apm_sso_form_basedv2_header {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_sso_form_basedv2_header;
+
+/**
  * apm/sso/kerberos.
  *
  * Kind `apm/sso/kerberos`. Access: read.
@@ -3262,6 +4356,15 @@ typedef struct bigip_apm_sso_form_basedv2_form {
 typedef struct bigip_apm_sso_kerberos {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_sso_kerberos;
+
+/**
+ * apm/sso/kerberos/headers.
+ *
+ * Kind `apm/sso/kerberos/headers`. Access: read.
+ */
+typedef struct bigip_apm_sso_kerberos_header {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_sso_kerberos_header;
 
 /**
  * apm/sso/ntlmv1.
@@ -3273,6 +4376,15 @@ typedef struct bigip_apm_sso_ntlmv1 {
 } bigip_apm_sso_ntlmv1;
 
 /**
+ * apm/sso/ntlmv1/headers.
+ *
+ * Kind `apm/sso/ntlmv1/headers`. Access: read.
+ */
+typedef struct bigip_apm_sso_ntlmv1_header {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_sso_ntlmv1_header;
+
+/**
  * apm/sso/ntlmv2.
  *
  * Kind `apm/sso/ntlmv2`. Access: read.
@@ -3282,6 +4394,15 @@ typedef struct bigip_apm_sso_ntlmv2 {
 } bigip_apm_sso_ntlmv2;
 
 /**
+ * apm/sso/ntlmv2/headers.
+ *
+ * Kind `apm/sso/ntlmv2/headers`. Access: read.
+ */
+typedef struct bigip_apm_sso_ntlmv2_header {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_sso_ntlmv2_header;
+
+/**
  * apm/sso/oauth-bearer.
  *
  * Kind `apm/sso/oauth-bearer`. Access: read.
@@ -3289,6 +4410,15 @@ typedef struct bigip_apm_sso_ntlmv2 {
 typedef struct bigip_apm_sso_oauth_bearer {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_apm_sso_oauth_bearer;
+
+/**
+ * apm/sso/oauth-bearer/headers.
+ *
+ * Kind `apm/sso/oauth-bearer/headers`. Access: read.
+ */
+typedef struct bigip_apm_sso_oauth_bearer_header {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_sso_oauth_bearer_header;
 
 /**
  * apm/sso/oauth-bearer/jwt-access-token-claims.
@@ -3462,6 +4592,15 @@ typedef struct bigip_asm_events_incidents {
 } bigip_asm_events_incidents;
 
 /**
+ * asm/events/incidents/enforcement-state.
+ *
+ * Kind `asm/events/incidents/enforcement-state`. Access: read.
+ */
+typedef struct bigip_asm_events_incidents_enforcement_state {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_events_incidents_enforcement_state;
+
+/**
  * asm/events/requests.
  *
  * Kind `asm/events/requests`. Access: read.
@@ -3469,6 +4608,33 @@ typedef struct bigip_asm_events_incidents {
 typedef struct bigip_asm_events_requests {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_events_requests;
+
+/**
+ * asm/events/requests/enforcement-state.
+ *
+ * Kind `asm/events/requests/enforcement-state`. Access: read.
+ */
+typedef struct bigip_asm_events_requests_enforcement_state {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_events_requests_enforcement_state;
+
+/**
+ * asm/events/requests/raw-request.
+ *
+ * Kind `asm/events/requests/raw-request`. Access: read.
+ */
+typedef struct bigip_asm_events_requests_raw_request {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_events_requests_raw_request;
+
+/**
+ * asm/events/requests/raw-response.
+ *
+ * Kind `asm/events/requests/raw-response`. Access: read.
+ */
+typedef struct bigip_asm_events_requests_raw_response {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_events_requests_raw_response;
 
 /**
  * asm/file-content-detection-formats.
@@ -3559,6 +4725,33 @@ typedef struct bigip_asm_monitors_policy_builder_central_configuration_addresses
 typedef struct bigip_asm_owasp_policy_score {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_owasp_policy_score;
+
+/**
+ * asm/owasp/policy-score/security-risks.
+ *
+ * Kind `asm/owasp/policy-score/security-risks`. Access: read.
+ */
+typedef struct bigip_asm_owasp_policy_score_security_risk {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_owasp_policy_score_security_risk;
+
+/**
+ * asm/owasp/policy-score/signature-scores.
+ *
+ * Kind `asm/owasp/policy-score/signature-scores`. Access: read.
+ */
+typedef struct bigip_asm_owasp_policy_score_signature_scores {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_owasp_policy_score_signature_scores;
+
+/**
+ * asm/owasp/policy-score/signature-scores/s-q-l--injection.
+ *
+ * Kind `asm/owasp/policy-score/signature-scores/s-q-l--injection`. Access: read.
+ */
+typedef struct bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection;
 
 /**
  * asm/owasp/policy-setting.
@@ -3669,6 +4862,24 @@ typedef struct bigip_asm_policies_graphql_profile {
 } bigip_asm_policies_graphql_profile;
 
 /**
+ * asm/policies/graphql-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/graphql-profiles/defense-attributes`. Access: read.
+ */
+typedef struct bigip_asm_policies_graphql_profile_defense_attributes {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policies_graphql_profile_defense_attributes;
+
+/**
+ * asm/policies/graphql-profiles/response-enforcement.
+ *
+ * Kind `asm/policies/graphql-profiles/response-enforcement`. Access: read.
+ */
+typedef struct bigip_asm_policies_graphql_profile_response_enforcement {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policies_graphql_profile_response_enforcement;
+
+/**
  * asm/policies/gwt-profiles.
  *
  * Kind `asm/policies/gwt-profiles`. Access: read.
@@ -3676,6 +4887,15 @@ typedef struct bigip_asm_policies_graphql_profile {
 typedef struct bigip_asm_policies_gwt_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_policies_gwt_profile;
+
+/**
+ * asm/policies/gwt-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/gwt-profiles/defense-attributes`. Access: read.
+ */
+typedef struct bigip_asm_policies_gwt_profile_defense_attributes {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policies_gwt_profile_defense_attributes;
 
 /**
  * asm/policies/history-revisions.
@@ -3705,6 +4925,15 @@ typedef struct bigip_asm_policies_json_profile {
 } bigip_asm_policies_json_profile;
 
 /**
+ * asm/policies/json-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/json-profiles/defense-attributes`. Access: read.
+ */
+typedef struct bigip_asm_policies_json_profile_defense_attributes {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policies_json_profile_defense_attributes;
+
+/**
  * asm/policies/json-validation-files.
  *
  * Kind `asm/policies/json-validation-files`. Access: read.
@@ -3730,6 +4959,15 @@ typedef struct bigip_asm_policies_open_api_file {
 typedef struct bigip_asm_policies_plain_text_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_policies_plain_text_profile;
+
+/**
+ * asm/policies/plain-text-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/plain-text-profiles/defense-attributes`. Access: read.
+ */
+typedef struct bigip_asm_policies_plain_text_profile_defense_attributes {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policies_plain_text_profile_defense_attributes;
 
 /**
  * asm/policies/sensitive-parameters.
@@ -3865,6 +5103,78 @@ typedef struct bigip_asm_policy_groups {
 typedef struct bigip_asm_policy_templates {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_policy_templates;
+
+/**
+ * asm/policy-templates/template-defaults.
+ *
+ * Kind `asm/policy-templates/template-defaults`. Access: read.
+ */
+typedef struct bigip_asm_policy_templates_template_defaults {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policy_templates_template_defaults;
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed`. Access: read.
+ */
+typedef struct bigip_asm_policy_templates_template_defaults_learning_speed {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policy_templates_template_defaults_learning_speed;
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/traffic-tighten.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/traffic-tighten`. Access: read.
+ */
+typedef struct bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten;
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen`. Access:
+ * read.
+ */
+typedef struct bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen;
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking.
+ *
+ * Kind
+ * `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking`.
+ * Access: read.
+ */
+typedef struct
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking;
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen`. Access:
+ * read.
+ */
+typedef struct
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen;
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking.
+ *
+ * Kind
+ * `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking`.
+ * Access: read.
+ */
+typedef struct
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking;
 
 /**
  * Access profile.
@@ -4182,6 +5492,15 @@ typedef struct bigip_asm_server_technologies {
 } bigip_asm_server_technologies;
 
 /**
+ * asm/server-technologies/server-technology-references.
+ *
+ * Kind `asm/server-technologies/server-technology-references`. Access: read.
+ */
+typedef struct bigip_asm_server_technologies_server_technology_reference {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_server_technologies_server_technology_reference;
+
+/**
  * Signature set.
  *
  * Kind `asm/signature-sets`. Access: manage.
@@ -4189,6 +5508,15 @@ typedef struct bigip_asm_server_technologies {
 typedef struct bigip_asm_signature_sets {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_signature_sets;
+
+/**
+ * asm/signature-sets/filter.
+ *
+ * Kind `asm/signature-sets/filter`. Access: read.
+ */
+typedef struct bigip_asm_signature_sets_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_signature_sets_filter;
 
 /**
  * asm/signature-statuses.
@@ -4209,6 +5537,15 @@ typedef struct bigip_asm_signature_system_groups {
 } bigip_asm_signature_system_groups;
 
 /**
+ * asm/signature-system-groups/signature-system-references.
+ *
+ * Kind `asm/signature-system-groups/signature-system-references`. Access: read.
+ */
+typedef struct bigip_asm_signature_system_groups_signature_system_reference {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_signature_system_groups_signature_system_reference;
+
+/**
  * asm/signature-systems.
  *
  * Kind `asm/signature-systems`. Access: read.
@@ -4225,6 +5562,15 @@ typedef struct bigip_asm_signature_systems {
 typedef struct bigip_asm_signatures {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_signatures;
+
+/**
+ * asm/signatures/references.
+ *
+ * Kind `asm/signatures/references`. Access: read.
+ */
+typedef struct bigip_asm_signatures_reference {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_signatures_reference;
 
 /**
  * asm/sub-violations/evasions.
@@ -4272,6 +5618,15 @@ typedef struct bigip_asm_tasks_api_protection_profile_config {
 } bigip_asm_tasks_api_protection_profile_config;
 
 /**
+ * asm/tasks/api-protection-profile-config/result.
+ *
+ * Kind `asm/tasks/api-protection-profile-config/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_api_protection_profile_config_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_api_protection_profile_config_result;
+
+/**
  * asm/tasks/apply-policy.
  *
  * Kind `asm/tasks/apply-policy`. Access: read.
@@ -4279,6 +5634,15 @@ typedef struct bigip_asm_tasks_api_protection_profile_config {
 typedef struct bigip_asm_tasks_apply_policy {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_apply_policy;
+
+/**
+ * asm/tasks/apply-policy/result.
+ *
+ * Kind `asm/tasks/apply-policy/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_apply_policy_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_apply_policy_result;
 
 /**
  * asm/tasks/apply-server-technologies.
@@ -4290,6 +5654,15 @@ typedef struct bigip_asm_tasks_apply_server_technologies {
 } bigip_asm_tasks_apply_server_technologies;
 
 /**
+ * asm/tasks/apply-server-technologies/result.
+ *
+ * Kind `asm/tasks/apply-server-technologies/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_apply_server_technologies_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_apply_server_technologies_result;
+
+/**
  * asm/tasks/associate-idl-files-to-graphql-profile.
  *
  * Kind `asm/tasks/associate-idl-files-to-graphql-profile`. Access: read.
@@ -4297,6 +5670,15 @@ typedef struct bigip_asm_tasks_apply_server_technologies {
 typedef struct bigip_asm_tasks_associate_idl_files_to_graphql_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_associate_idl_files_to_graphql_profile;
+
+/**
+ * asm/tasks/associate-idl-files-to-graphql-profile/result.
+ *
+ * Kind `asm/tasks/associate-idl-files-to-graphql-profile/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_associate_idl_files_to_graphql_profile_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_associate_idl_files_to_graphql_profile_result;
 
 /**
  * asm/tasks/associate-json-validation-files-to-json-profile.
@@ -4308,6 +5690,15 @@ typedef struct bigip_asm_tasks_associate_json_validation_files_to_json_profile {
 } bigip_asm_tasks_associate_json_validation_files_to_json_profile;
 
 /**
+ * asm/tasks/associate-json-validation-files-to-json-profile/result.
+ *
+ * Kind `asm/tasks/associate-json-validation-files-to-json-profile/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_associate_json_validation_files_to_json_profile_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_associate_json_validation_files_to_json_profile_result;
+
+/**
  * asm/tasks/associate-xml-validation-files-to-xml-profile.
  *
  * Kind `asm/tasks/associate-xml-validation-files-to-xml-profile`. Access: read.
@@ -4315,6 +5706,15 @@ typedef struct bigip_asm_tasks_associate_json_validation_files_to_json_profile {
 typedef struct bigip_asm_tasks_associate_xml_validation_files_to_xml_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_associate_xml_validation_files_to_xml_profile;
+
+/**
+ * asm/tasks/associate-xml-validation-files-to-xml-profile/result.
+ *
+ * Kind `asm/tasks/associate-xml-validation-files-to-xml-profile/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_result;
 
 /**
  * asm/tasks/bulk.
@@ -4326,6 +5726,33 @@ typedef struct bigip_asm_tasks_bulk {
 } bigip_asm_tasks_bulk;
 
 /**
+ * asm/tasks/bulk/commands.
+ *
+ * Kind `asm/tasks/bulk/commands`. Access: read.
+ */
+typedef struct bigip_asm_tasks_bulk_command {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_bulk_command;
+
+/**
+ * asm/tasks/bulk/commands/body.
+ *
+ * Kind `asm/tasks/bulk/commands/body`. Access: read.
+ */
+typedef struct bigip_asm_tasks_bulk_command_body {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_bulk_command_body;
+
+/**
+ * asm/tasks/bulk/result.
+ *
+ * Kind `asm/tasks/bulk/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_bulk_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_bulk_result;
+
+/**
  * asm/tasks/check-signatures.
  *
  * Kind `asm/tasks/check-signatures`. Access: read.
@@ -4333,6 +5760,15 @@ typedef struct bigip_asm_tasks_bulk {
 typedef struct bigip_asm_tasks_check_signatures {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_check_signatures;
+
+/**
+ * asm/tasks/check-signatures/result.
+ *
+ * Kind `asm/tasks/check-signatures/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_check_signatures_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_check_signatures_result;
 
 /**
  * asm/tasks/check-threat-campaigns.
@@ -4344,6 +5780,15 @@ typedef struct bigip_asm_tasks_check_threat_campaigns {
 } bigip_asm_tasks_check_threat_campaigns;
 
 /**
+ * asm/tasks/check-threat-campaigns/result.
+ *
+ * Kind `asm/tasks/check-threat-campaigns/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_check_threat_campaigns_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_check_threat_campaigns_result;
+
+/**
  * asm/tasks/export-data-protection.
  *
  * Kind `asm/tasks/export-data-protection`. Access: read.
@@ -4351,6 +5796,15 @@ typedef struct bigip_asm_tasks_check_threat_campaigns {
 typedef struct bigip_asm_tasks_export_data_protection {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_export_data_protection;
+
+/**
+ * asm/tasks/export-data-protection/result.
+ *
+ * Kind `asm/tasks/export-data-protection/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_export_data_protection_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_export_data_protection_result;
 
 /**
  * asm/tasks/export-policy.
@@ -4371,6 +5825,24 @@ typedef struct bigip_asm_tasks_export_policy_template {
 } bigip_asm_tasks_export_policy_template;
 
 /**
+ * asm/tasks/export-policy-template/result.
+ *
+ * Kind `asm/tasks/export-policy-template/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_export_policy_template_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_export_policy_template_result;
+
+/**
+ * asm/tasks/export-policy/result.
+ *
+ * Kind `asm/tasks/export-policy/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_export_policy_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_export_policy_result;
+
+/**
  * asm/tasks/export-requests.
  *
  * Kind `asm/tasks/export-requests`. Access: read.
@@ -4378,6 +5850,15 @@ typedef struct bigip_asm_tasks_export_policy_template {
 typedef struct bigip_asm_tasks_export_requests {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_export_requests;
+
+/**
+ * asm/tasks/export-requests/result.
+ *
+ * Kind `asm/tasks/export-requests/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_export_requests_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_export_requests_result;
 
 /**
  * asm/tasks/export-signatures.
@@ -4389,6 +5870,15 @@ typedef struct bigip_asm_tasks_export_signatures {
 } bigip_asm_tasks_export_signatures;
 
 /**
+ * asm/tasks/export-signatures/result.
+ *
+ * Kind `asm/tasks/export-signatures/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_export_signatures_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_export_signatures_result;
+
+/**
  * asm/tasks/export-suggestions.
  *
  * Kind `asm/tasks/export-suggestions`. Access: read.
@@ -4396,6 +5886,15 @@ typedef struct bigip_asm_tasks_export_signatures {
 typedef struct bigip_asm_tasks_export_suggestions {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_export_suggestions;
+
+/**
+ * asm/tasks/export-suggestions/result.
+ *
+ * Kind `asm/tasks/export-suggestions/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_export_suggestions_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_export_suggestions_result;
 
 /**
  * asm/tasks/export-to-file.
@@ -4407,6 +5906,15 @@ typedef struct bigip_asm_tasks_export_to_file {
 } bigip_asm_tasks_export_to_file;
 
 /**
+ * asm/tasks/export-to-file/result.
+ *
+ * Kind `asm/tasks/export-to-file/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_export_to_file_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_export_to_file_result;
+
+/**
  * asm/tasks/get-vulnerability-assessment-subscriptions.
  *
  * Kind `asm/tasks/get-vulnerability-assessment-subscriptions`. Access: read.
@@ -4414,6 +5922,15 @@ typedef struct bigip_asm_tasks_export_to_file {
 typedef struct bigip_asm_tasks_get_vulnerability_assessment_subscriptions {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_get_vulnerability_assessment_subscriptions;
+
+/**
+ * asm/tasks/get-vulnerability-assessment-subscriptions/result.
+ *
+ * Kind `asm/tasks/get-vulnerability-assessment-subscriptions/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_get_vulnerability_assessment_subscriptions_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_get_vulnerability_assessment_subscriptions_result;
 
 /**
  * asm/tasks/import-certificate.
@@ -4425,6 +5942,15 @@ typedef struct bigip_asm_tasks_import_certificate {
 } bigip_asm_tasks_import_certificate;
 
 /**
+ * asm/tasks/import-certificate/result.
+ *
+ * Kind `asm/tasks/import-certificate/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_import_certificate_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_import_certificate_result;
+
+/**
  * asm/tasks/import-data-protection.
  *
  * Kind `asm/tasks/import-data-protection`. Access: read.
@@ -4434,6 +5960,15 @@ typedef struct bigip_asm_tasks_import_data_protection {
 } bigip_asm_tasks_import_data_protection;
 
 /**
+ * asm/tasks/import-data-protection/result.
+ *
+ * Kind `asm/tasks/import-data-protection/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_import_data_protection_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_import_data_protection_result;
+
+/**
  * asm/tasks/import-open-api.
  *
  * Kind `asm/tasks/import-open-api`. Access: read.
@@ -4441,6 +5976,15 @@ typedef struct bigip_asm_tasks_import_data_protection {
 typedef struct bigip_asm_tasks_import_open_api {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_import_open_api;
+
+/**
+ * asm/tasks/import-open-api/result.
+ *
+ * Kind `asm/tasks/import-open-api/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_import_open_api_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_import_open_api_result;
 
 /**
  * asm/tasks/import-policy.
@@ -4461,6 +6005,24 @@ typedef struct bigip_asm_tasks_import_policy_template {
 } bigip_asm_tasks_import_policy_template;
 
 /**
+ * asm/tasks/import-policy-template/result.
+ *
+ * Kind `asm/tasks/import-policy-template/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_import_policy_template_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_import_policy_template_result;
+
+/**
+ * asm/tasks/import-policy/result.
+ *
+ * Kind `asm/tasks/import-policy/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_import_policy_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_import_policy_result;
+
+/**
  * asm/tasks/import-vulnerabilities.
  *
  * Kind `asm/tasks/import-vulnerabilities`. Access: read.
@@ -4468,6 +6030,15 @@ typedef struct bigip_asm_tasks_import_policy_template {
 typedef struct bigip_asm_tasks_import_vulnerabilities {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_import_vulnerabilities;
+
+/**
+ * asm/tasks/import-vulnerabilities/result.
+ *
+ * Kind `asm/tasks/import-vulnerabilities/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_import_vulnerabilities_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_import_vulnerabilities_result;
 
 /**
  * asm/tasks/initiate-vulnerability-assessment.
@@ -4479,6 +6050,15 @@ typedef struct bigip_asm_tasks_initiate_vulnerability_assessment {
 } bigip_asm_tasks_initiate_vulnerability_assessment;
 
 /**
+ * asm/tasks/initiate-vulnerability-assessment/result.
+ *
+ * Kind `asm/tasks/initiate-vulnerability-assessment/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_initiate_vulnerability_assessment_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_initiate_vulnerability_assessment_result;
+
+/**
  * asm/tasks/policy-diff.
  *
  * Kind `asm/tasks/policy-diff`. Access: read.
@@ -4486,6 +6066,15 @@ typedef struct bigip_asm_tasks_initiate_vulnerability_assessment {
 typedef struct bigip_asm_tasks_policy_diff {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_policy_diff;
+
+/**
+ * asm/tasks/policy-diff/result.
+ *
+ * Kind `asm/tasks/policy-diff/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_policy_diff_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_policy_diff_result;
 
 /**
  * asm/tasks/policy-merge.
@@ -4497,6 +6086,15 @@ typedef struct bigip_asm_tasks_policy_merge {
 } bigip_asm_tasks_policy_merge;
 
 /**
+ * asm/tasks/policy-merge/result.
+ *
+ * Kind `asm/tasks/policy-merge/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_policy_merge_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_policy_merge_result;
+
+/**
  * asm/tasks/resolve-vulnerabilities.
  *
  * Kind `asm/tasks/resolve-vulnerabilities`. Access: read.
@@ -4504,6 +6102,15 @@ typedef struct bigip_asm_tasks_policy_merge {
 typedef struct bigip_asm_tasks_resolve_vulnerabilities {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_resolve_vulnerabilities;
+
+/**
+ * asm/tasks/resolve-vulnerabilities/result.
+ *
+ * Kind `asm/tasks/resolve-vulnerabilities/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_resolve_vulnerabilities_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_resolve_vulnerabilities_result;
 
 /**
  * asm/tasks/terminate-vulnerability-assessment.
@@ -4515,6 +6122,15 @@ typedef struct bigip_asm_tasks_terminate_vulnerability_assessment {
 } bigip_asm_tasks_terminate_vulnerability_assessment;
 
 /**
+ * asm/tasks/terminate-vulnerability-assessment/result.
+ *
+ * Kind `asm/tasks/terminate-vulnerability-assessment/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_terminate_vulnerability_assessment_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_terminate_vulnerability_assessment_result;
+
+/**
  * asm/tasks/update-enforcer.
  *
  * Kind `asm/tasks/update-enforcer`. Access: read.
@@ -4522,6 +6138,15 @@ typedef struct bigip_asm_tasks_terminate_vulnerability_assessment {
 typedef struct bigip_asm_tasks_update_enforcer {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_update_enforcer;
+
+/**
+ * asm/tasks/update-enforcer/result.
+ *
+ * Kind `asm/tasks/update-enforcer/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_update_enforcer_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_update_enforcer_result;
 
 /**
  * asm/tasks/update-signatures.
@@ -4533,6 +6158,15 @@ typedef struct bigip_asm_tasks_update_signatures {
 } bigip_asm_tasks_update_signatures;
 
 /**
+ * asm/tasks/update-signatures/result.
+ *
+ * Kind `asm/tasks/update-signatures/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_update_signatures_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_update_signatures_result;
+
+/**
  * asm/tasks/update-threat-campaigns.
  *
  * Kind `asm/tasks/update-threat-campaigns`. Access: read.
@@ -4540,6 +6174,15 @@ typedef struct bigip_asm_tasks_update_signatures {
 typedef struct bigip_asm_tasks_update_threat_campaigns {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_asm_tasks_update_threat_campaigns;
+
+/**
+ * asm/tasks/update-threat-campaigns/result.
+ *
+ * Kind `asm/tasks/update-threat-campaigns/result`. Access: read.
+ */
+typedef struct bigip_asm_tasks_update_threat_campaigns_result {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_asm_tasks_update_threat_campaigns_result;
 
 /**
  * asm/threat-campaign-statuses.
@@ -4731,6 +6374,15 @@ typedef struct bigip_auth_user {
 } bigip_auth_user;
 
 /**
+ * auth/user/partition-access.
+ *
+ * Kind `auth/user/partition-access`. Access: read.
+ */
+typedef struct bigip_auth_user_partition_access {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_auth_user_partition_access;
+
+/**
  * cli.
  *
  * Kind `cli`. Access: refer.
@@ -4857,6 +6509,24 @@ typedef struct bigip_cloud_ltm_pools {
 } bigip_cloud_ltm_pools;
 
 /**
+ * cloud/ltm/pools/stats-context.
+ *
+ * Kind `cloud/ltm/pools/stats-context`. Access: read.
+ */
+typedef struct bigip_cloud_ltm_pools_stats_context {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_cloud_ltm_pools_stats_context;
+
+/**
+ * cloud/ltm/pools/stats-context/stats.
+ *
+ * Kind `cloud/ltm/pools/stats-context/stats`. Access: read.
+ */
+typedef struct bigip_cloud_ltm_pools_stats_context_stat {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_cloud_ltm_pools_stats_context_stat;
+
+/**
  * cloud/ltm/virtual-servers.
  *
  * Kind `cloud/ltm/virtual-servers`. Access: read.
@@ -4864,6 +6534,24 @@ typedef struct bigip_cloud_ltm_pools {
 typedef struct bigip_cloud_ltm_virtual_servers {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_cloud_ltm_virtual_servers;
+
+/**
+ * cloud/ltm/virtual-servers/stats-context.
+ *
+ * Kind `cloud/ltm/virtual-servers/stats-context`. Access: read.
+ */
+typedef struct bigip_cloud_ltm_virtual_servers_stats_context {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_cloud_ltm_virtual_servers_stats_context;
+
+/**
+ * cloud/ltm/virtual-servers/stats-context/stats.
+ *
+ * Kind `cloud/ltm/virtual-servers/stats-context/stats`. Access: read.
+ */
+typedef struct bigip_cloud_ltm_virtual_servers_stats_context_stat {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_cloud_ltm_virtual_servers_stats_context_stat;
 
 /**
  * cloud/services/iapp.
@@ -5001,6 +6689,15 @@ typedef struct bigip_cm_traffic_group {
 } bigip_cm_traffic_group;
 
 /**
+ * cm/traffic-group/monitor.
+ *
+ * Kind `cm/traffic-group/monitor`. Access: read.
+ */
+typedef struct bigip_cm_traffic_group_monitor {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_cm_traffic_group_monitor;
+
+/**
  * cm/trust-domain.
  *
  * Kind `cm/trust-domain`. Access: read.
@@ -5008,6 +6705,15 @@ typedef struct bigip_cm_traffic_group {
 typedef struct bigip_cm_trust_domain {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_cm_trust_domain;
+
+/**
+ * cm/trust-domain/add-device.
+ *
+ * Kind `cm/trust-domain/add-device`. Access: read.
+ */
+typedef struct bigip_cm_trust_domain_add_device {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_cm_trust_domain_add_device;
 
 /**
  * cm/watch-devicegroup-device.
@@ -5127,6 +6833,15 @@ typedef struct bigip_gtm_datacenter {
 } bigip_gtm_datacenter;
 
 /**
+ * gtm/datacenter/metadata.
+ *
+ * Kind `gtm/datacenter/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_datacenter_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_datacenter_metadata;
+
+/**
  * gtm/distributed-app.
  *
  * Kind `gtm/distributed-app`. Access: read.
@@ -5134,6 +6849,24 @@ typedef struct bigip_gtm_datacenter {
 typedef struct bigip_gtm_distributed_app {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_distributed_app;
+
+/**
+ * gtm/distributed-app/disabled-contexts.
+ *
+ * Kind `gtm/distributed-app/disabled-contexts`. Access: read.
+ */
+typedef struct bigip_gtm_distributed_app_disabled_context {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_distributed_app_disabled_context;
+
+/**
+ * gtm/distributed-app/wideips.
+ *
+ * Kind `gtm/distributed-app/wideips`. Access: read.
+ */
+typedef struct bigip_gtm_distributed_app_wideip {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_distributed_app_wideip;
 
 /**
  * gtm/global-settings/general.
@@ -5199,6 +6932,15 @@ typedef struct bigip_gtm_link {
 } bigip_gtm_link;
 
 /**
+ * gtm/link/router-addresses.
+ *
+ * Kind `gtm/link/router-addresses`. Access: read.
+ */
+typedef struct bigip_gtm_link_router_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_link_router_address;
+
+/**
  * gtm/listener.
  *
  * Kind `gtm/listener`. Access: read.
@@ -5226,6 +6968,15 @@ typedef struct bigip_gtm_listener_doh_proxy_profile {
 } bigip_gtm_listener_doh_proxy_profile;
 
 /**
+ * gtm/listener-doh-proxy/source-address-translation.
+ *
+ * Kind `gtm/listener-doh-proxy/source-address-translation`. Access: read.
+ */
+typedef struct bigip_gtm_listener_doh_proxy_source_address_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_listener_doh_proxy_source_address_translation;
+
+/**
  * gtm/listener-doh-server.
  *
  * Kind `gtm/listener-doh-server`. Access: read.
@@ -5244,6 +6995,24 @@ typedef struct bigip_gtm_listener_doh_server_profile {
 } bigip_gtm_listener_doh_server_profile;
 
 /**
+ * gtm/listener-doh-server/source-address-translation.
+ *
+ * Kind `gtm/listener-doh-server/source-address-translation`. Access: read.
+ */
+typedef struct bigip_gtm_listener_doh_server_source_address_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_listener_doh_server_source_address_translation;
+
+/**
+ * gtm/listener/persist.
+ *
+ * Kind `gtm/listener/persist`. Access: read.
+ */
+typedef struct bigip_gtm_listener_persist {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_listener_persist;
+
+/**
  * gtm/listener/profiles.
  *
  * Kind `gtm/listener/profiles`. Access: read.
@@ -5251,6 +7020,15 @@ typedef struct bigip_gtm_listener_doh_server_profile {
 typedef struct bigip_gtm_listener_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_listener_profile;
+
+/**
+ * gtm/listener/source-address-translation.
+ *
+ * Kind `gtm/listener/source-address-translation`. Access: read.
+ */
+typedef struct bigip_gtm_listener_source_address_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_listener_source_address_translation;
 
 /**
  * gtm/monitor/bigip.
@@ -5577,6 +7355,15 @@ typedef struct bigip_gtm_pool_a_member {
 } bigip_gtm_pool_a_member;
 
 /**
+ * gtm/pool/a/metadata.
+ *
+ * Kind `gtm/pool/a/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_pool_a_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_pool_a_metadata;
+
+/**
  * gtm/pool/aaaa.
  *
  * Kind `gtm/pool/aaaa`. Access: read.
@@ -5593,6 +7380,15 @@ typedef struct bigip_gtm_pool_aaaa {
 typedef struct bigip_gtm_pool_aaaa_member {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_pool_aaaa_member;
+
+/**
+ * gtm/pool/aaaa/metadata.
+ *
+ * Kind `gtm/pool/aaaa/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_pool_aaaa_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_pool_aaaa_metadata;
 
 /**
  * gtm/pool/cname.
@@ -5613,6 +7409,15 @@ typedef struct bigip_gtm_pool_cname_member {
 } bigip_gtm_pool_cname_member;
 
 /**
+ * gtm/pool/cname/metadata.
+ *
+ * Kind `gtm/pool/cname/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_pool_cname_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_pool_cname_metadata;
+
+/**
  * gtm/pool/https.
  *
  * Kind `gtm/pool/https`. Access: read.
@@ -5629,6 +7434,15 @@ typedef struct bigip_gtm_pool_https {
 typedef struct bigip_gtm_pool_https_member {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_pool_https_member;
+
+/**
+ * gtm/pool/https/metadata.
+ *
+ * Kind `gtm/pool/https/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_pool_https_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_pool_https_metadata;
 
 /**
  * gtm/pool/mx.
@@ -5649,6 +7463,15 @@ typedef struct bigip_gtm_pool_mx_member {
 } bigip_gtm_pool_mx_member;
 
 /**
+ * gtm/pool/mx/metadata.
+ *
+ * Kind `gtm/pool/mx/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_pool_mx_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_pool_mx_metadata;
+
+/**
  * gtm/pool/naptr.
  *
  * Kind `gtm/pool/naptr`. Access: read.
@@ -5665,6 +7488,15 @@ typedef struct bigip_gtm_pool_naptr {
 typedef struct bigip_gtm_pool_naptr_member {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_pool_naptr_member;
+
+/**
+ * gtm/pool/naptr/metadata.
+ *
+ * Kind `gtm/pool/naptr/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_pool_naptr_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_pool_naptr_metadata;
 
 /**
  * gtm/pool/srv.
@@ -5685,6 +7517,15 @@ typedef struct bigip_gtm_pool_srv_member {
 } bigip_gtm_pool_srv_member;
 
 /**
+ * gtm/pool/srv/metadata.
+ *
+ * Kind `gtm/pool/srv/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_pool_srv_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_pool_srv_metadata;
+
+/**
  * gtm/pool/svcb.
  *
  * Kind `gtm/pool/svcb`. Access: read.
@@ -5701,6 +7542,15 @@ typedef struct bigip_gtm_pool_svcb {
 typedef struct bigip_gtm_pool_svcb_member {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_pool_svcb_member;
+
+/**
+ * gtm/pool/svcb/metadata.
+ *
+ * Kind `gtm/pool/svcb/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_pool_svcb_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_pool_svcb_metadata;
 
 /**
  * gtm/prober-pool.
@@ -5730,6 +7580,15 @@ typedef struct bigip_gtm_region {
 } bigip_gtm_region;
 
 /**
+ * gtm/region/region-members.
+ *
+ * Kind `gtm/region/region-members`. Access: read.
+ */
+typedef struct bigip_gtm_region_region_members {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_region_region_members;
+
+/**
  * GTM iRule.
  *
  * Kind `gtm/rule`. Access: manage.
@@ -5737,6 +7596,15 @@ typedef struct bigip_gtm_region {
 typedef struct bigip_gtm_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_rule;
+
+/**
+ * gtm/rule/metadata.
+ *
+ * Kind `gtm/rule/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_rule_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_rule_metadata;
 
 /**
  * gtm/server.
@@ -5748,6 +7616,15 @@ typedef struct bigip_gtm_server {
 } bigip_gtm_server;
 
 /**
+ * gtm/server/addresses.
+ *
+ * Kind `gtm/server/addresses`. Access: read.
+ */
+typedef struct bigip_gtm_server_addresses {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_server_addresses;
+
+/**
  * gtm/server/devices.
  *
  * Kind `gtm/server/devices`. Access: read.
@@ -5757,6 +7634,15 @@ typedef struct bigip_gtm_server_device {
 } bigip_gtm_server_device;
 
 /**
+ * gtm/server/metadata.
+ *
+ * Kind `gtm/server/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_server_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_server_metadata;
+
+/**
  * gtm/server/virtual-servers.
  *
  * Kind `gtm/server/virtual-servers`. Access: read.
@@ -5764,6 +7650,15 @@ typedef struct bigip_gtm_server_device {
 typedef struct bigip_gtm_server_virtual_server {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_server_virtual_server;
+
+/**
+ * gtm/server/virtual-servers/depends-on.
+ *
+ * Kind `gtm/server/virtual-servers/depends-on`. Access: read.
+ */
+typedef struct bigip_gtm_server_virtual_server_depends_on {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_server_virtual_server_depends_on;
 
 /**
  * gtm/topology.
@@ -5793,6 +7688,15 @@ typedef struct bigip_gtm_wideip_a {
 } bigip_gtm_wideip_a;
 
 /**
+ * gtm/wideip/a/metadata.
+ *
+ * Kind `gtm/wideip/a/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_a_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_a_metadata;
+
+/**
  * gtm/wideip/a/pools.
  *
  * Kind `gtm/wideip/a/pools`. Access: read.
@@ -5800,6 +7704,15 @@ typedef struct bigip_gtm_wideip_a {
 typedef struct bigip_gtm_wideip_a_pool {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_wideip_a_pool;
+
+/**
+ * gtm/wideip/a/pools-cname.
+ *
+ * Kind `gtm/wideip/a/pools-cname`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_a_pools_cname {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_a_pools_cname;
 
 /**
  * gtm/wideip/aaaa.
@@ -5811,6 +7724,15 @@ typedef struct bigip_gtm_wideip_aaaa {
 } bigip_gtm_wideip_aaaa;
 
 /**
+ * gtm/wideip/aaaa/metadata.
+ *
+ * Kind `gtm/wideip/aaaa/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_aaaa_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_aaaa_metadata;
+
+/**
  * gtm/wideip/aaaa/pools.
  *
  * Kind `gtm/wideip/aaaa/pools`. Access: read.
@@ -5820,6 +7742,15 @@ typedef struct bigip_gtm_wideip_aaaa_pool {
 } bigip_gtm_wideip_aaaa_pool;
 
 /**
+ * gtm/wideip/aaaa/pools-cname.
+ *
+ * Kind `gtm/wideip/aaaa/pools-cname`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_aaaa_pools_cname {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_aaaa_pools_cname;
+
+/**
  * gtm/wideip/cname.
  *
  * Kind `gtm/wideip/cname`. Access: read.
@@ -5827,6 +7758,15 @@ typedef struct bigip_gtm_wideip_aaaa_pool {
 typedef struct bigip_gtm_wideip_cname {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_wideip_cname;
+
+/**
+ * gtm/wideip/cname/metadata.
+ *
+ * Kind `gtm/wideip/cname/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_cname_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_cname_metadata;
 
 /**
  * gtm/wideip/cname/pools.
@@ -5847,6 +7787,15 @@ typedef struct bigip_gtm_wideip_https {
 } bigip_gtm_wideip_https;
 
 /**
+ * gtm/wideip/https/metadata.
+ *
+ * Kind `gtm/wideip/https/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_https_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_https_metadata;
+
+/**
  * gtm/wideip/https/pools.
  *
  * Kind `gtm/wideip/https/pools`. Access: read.
@@ -5865,6 +7814,15 @@ typedef struct bigip_gtm_wideip_mx {
 } bigip_gtm_wideip_mx;
 
 /**
+ * gtm/wideip/mx/metadata.
+ *
+ * Kind `gtm/wideip/mx/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_mx_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_mx_metadata;
+
+/**
  * gtm/wideip/mx/pools.
  *
  * Kind `gtm/wideip/mx/pools`. Access: read.
@@ -5872,6 +7830,15 @@ typedef struct bigip_gtm_wideip_mx {
 typedef struct bigip_gtm_wideip_mx_pool {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_wideip_mx_pool;
+
+/**
+ * gtm/wideip/mx/pools-cname.
+ *
+ * Kind `gtm/wideip/mx/pools-cname`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_mx_pools_cname {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_mx_pools_cname;
 
 /**
  * gtm/wideip/naptr.
@@ -5883,6 +7850,15 @@ typedef struct bigip_gtm_wideip_naptr {
 } bigip_gtm_wideip_naptr;
 
 /**
+ * gtm/wideip/naptr/metadata.
+ *
+ * Kind `gtm/wideip/naptr/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_naptr_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_naptr_metadata;
+
+/**
  * gtm/wideip/naptr/pools.
  *
  * Kind `gtm/wideip/naptr/pools`. Access: read.
@@ -5890,6 +7866,15 @@ typedef struct bigip_gtm_wideip_naptr {
 typedef struct bigip_gtm_wideip_naptr_pool {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_wideip_naptr_pool;
+
+/**
+ * gtm/wideip/naptr/pools-cname.
+ *
+ * Kind `gtm/wideip/naptr/pools-cname`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_naptr_pools_cname {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_naptr_pools_cname;
 
 /**
  * gtm/wideip/srv.
@@ -5901,6 +7886,15 @@ typedef struct bigip_gtm_wideip_srv {
 } bigip_gtm_wideip_srv;
 
 /**
+ * gtm/wideip/srv/metadata.
+ *
+ * Kind `gtm/wideip/srv/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_srv_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_srv_metadata;
+
+/**
  * gtm/wideip/srv/pools.
  *
  * Kind `gtm/wideip/srv/pools`. Access: read.
@@ -5910,6 +7904,15 @@ typedef struct bigip_gtm_wideip_srv_pool {
 } bigip_gtm_wideip_srv_pool;
 
 /**
+ * gtm/wideip/srv/pools-cname.
+ *
+ * Kind `gtm/wideip/srv/pools-cname`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_srv_pools_cname {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_srv_pools_cname;
+
+/**
  * gtm/wideip/svcb.
  *
  * Kind `gtm/wideip/svcb`. Access: read.
@@ -5917,6 +7920,15 @@ typedef struct bigip_gtm_wideip_srv_pool {
 typedef struct bigip_gtm_wideip_svcb {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_gtm_wideip_svcb;
+
+/**
+ * gtm/wideip/svcb/metadata.
+ *
+ * Kind `gtm/wideip/svcb/metadata`. Access: read.
+ */
+typedef struct bigip_gtm_wideip_svcb_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_wideip_svcb_metadata;
 
 /**
  * gtm/wideip/svcb/pools.
@@ -5964,6 +7976,15 @@ typedef struct bigip_ilx_plugin {
 } bigip_ilx_plugin;
 
 /**
+ * ilx/plugin/directories.
+ *
+ * Kind `ilx/plugin/directories`. Access: read.
+ */
+typedef struct bigip_ilx_plugin_directories {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ilx_plugin_directories;
+
+/**
  * ilx/plugin/extensions.
  *
  * Kind `ilx/plugin/extensions`. Access: read.
@@ -5973,6 +7994,15 @@ typedef struct bigip_ilx_plugin_extension {
 } bigip_ilx_plugin_extension;
 
 /**
+ * ilx/plugin/files.
+ *
+ * Kind `ilx/plugin/files`. Access: read.
+ */
+typedef struct bigip_ilx_plugin_files {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ilx_plugin_files;
+
+/**
  * ilx/workspace.
  *
  * Kind `ilx/workspace`. Access: read.
@@ -5980,6 +8010,33 @@ typedef struct bigip_ilx_plugin_extension {
 typedef struct bigip_ilx_workspace {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ilx_workspace;
+
+/**
+ * ilx/workspace/extensions.
+ *
+ * Kind `ilx/workspace/extensions`. Access: read.
+ */
+typedef struct bigip_ilx_workspace_extensions {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ilx_workspace_extensions;
+
+/**
+ * ilx/workspace/files.
+ *
+ * Kind `ilx/workspace/files`. Access: read.
+ */
+typedef struct bigip_ilx_workspace_files {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ilx_workspace_files;
+
+/**
+ * ilx/workspace/rules.
+ *
+ * Kind `ilx/workspace/rules`. Access: read.
+ */
+typedef struct bigip_ilx_workspace_rules {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ilx_workspace_rules;
 
 /**
  * live-update/asm-attack-signatures/installations.
@@ -6124,6 +8181,51 @@ typedef struct bigip_ltm {
 typedef struct bigip_ltm_alg_log_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_alg_log_profile;
+
+/**
+ * ltm/alg-log-profile/end-control-channel.
+ *
+ * Kind `ltm/alg-log-profile/end-control-channel`. Access: read.
+ */
+typedef struct bigip_ltm_alg_log_profile_end_control_channel {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_alg_log_profile_end_control_channel;
+
+/**
+ * ltm/alg-log-profile/end-data-channel.
+ *
+ * Kind `ltm/alg-log-profile/end-data-channel`. Access: read.
+ */
+typedef struct bigip_ltm_alg_log_profile_end_data_channel {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_alg_log_profile_end_data_channel;
+
+/**
+ * ltm/alg-log-profile/inbound-transaction.
+ *
+ * Kind `ltm/alg-log-profile/inbound-transaction`. Access: read.
+ */
+typedef struct bigip_ltm_alg_log_profile_inbound_transaction {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_alg_log_profile_inbound_transaction;
+
+/**
+ * ltm/alg-log-profile/start-control-channel.
+ *
+ * Kind `ltm/alg-log-profile/start-control-channel`. Access: read.
+ */
+typedef struct bigip_ltm_alg_log_profile_start_control_channel {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_alg_log_profile_start_control_channel;
+
+/**
+ * ltm/alg-log-profile/start-data-channel.
+ *
+ * Kind `ltm/alg-log-profile/start-data-channel`. Access: read.
+ */
+typedef struct bigip_ltm_alg_log_profile_start_data_channel {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_alg_log_profile_start_data_channel;
 
 /**
  * ltm/auth/crldp-server.
@@ -6432,6 +8534,15 @@ typedef struct bigip_ltm_data_group_external {
 } bigip_ltm_data_group_external;
 
 /**
+ * ltm/data-group/external/records.
+ *
+ * Kind `ltm/data-group/external/records`. Access: read.
+ */
+typedef struct bigip_ltm_data_group_external_records {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_data_group_external_records;
+
+/**
  * ltm/data-group/internal.
  *
  * Kind `ltm/data-group/internal`. Access: read.
@@ -6531,6 +8642,24 @@ typedef struct bigip_ltm_dns_cache_resolver {
 } bigip_ltm_dns_cache_resolver;
 
 /**
+ * ltm/dns/cache/resolver/forward-zones.
+ *
+ * Kind `ltm/dns/cache/resolver/forward-zones`. Access: read.
+ */
+typedef struct bigip_ltm_dns_cache_resolver_forward_zone {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_dns_cache_resolver_forward_zone;
+
+/**
+ * ltm/dns/cache/resolver/response-policy-zones.
+ *
+ * Kind `ltm/dns/cache/resolver/response-policy-zones`. Access: read.
+ */
+typedef struct bigip_ltm_dns_cache_resolver_response_policy_zone {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_dns_cache_resolver_response_policy_zone;
+
+/**
  * ltm/dns/cache/transparent.
  *
  * Kind `ltm/dns/cache/transparent`. Access: read.
@@ -6540,6 +8669,15 @@ typedef struct bigip_ltm_dns_cache_transparent {
 } bigip_ltm_dns_cache_transparent;
 
 /**
+ * ltm/dns/cache/transparent/response-policy-zones.
+ *
+ * Kind `ltm/dns/cache/transparent/response-policy-zones`. Access: read.
+ */
+typedef struct bigip_ltm_dns_cache_transparent_response_policy_zone {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_dns_cache_transparent_response_policy_zone;
+
+/**
  * ltm/dns/cache/validating-resolver.
  *
  * Kind `ltm/dns/cache/validating-resolver`. Access: read.
@@ -6547,6 +8685,24 @@ typedef struct bigip_ltm_dns_cache_transparent {
 typedef struct bigip_ltm_dns_cache_validating_resolver {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_dns_cache_validating_resolver;
+
+/**
+ * ltm/dns/cache/validating-resolver/forward-zones.
+ *
+ * Kind `ltm/dns/cache/validating-resolver/forward-zones`. Access: read.
+ */
+typedef struct bigip_ltm_dns_cache_validating_resolver_forward_zone {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_dns_cache_validating_resolver_forward_zone;
+
+/**
+ * ltm/dns/cache/validating-resolver/response-policy-zones.
+ *
+ * Kind `ltm/dns/cache/validating-resolver/response-policy-zones`. Access: read.
+ */
+typedef struct bigip_ltm_dns_cache_validating_resolver_response_policy_zone {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_dns_cache_validating_resolver_response_policy_zone;
 
 /**
  * ltm/dns/dns-express-db.
@@ -6639,6 +8795,114 @@ typedef struct bigip_ltm_eviction_policy {
 } bigip_ltm_eviction_policy;
 
 /**
+ * ltm/eviction-policy/slow-flow.
+ *
+ * Kind `ltm/eviction-policy/slow-flow`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_slow_flow {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_slow_flow;
+
+/**
+ * ltm/eviction-policy/strategies.
+ *
+ * Kind `ltm/eviction-policy/strategies`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies;
+
+/**
+ * ltm/eviction-policy/strategies/bias-bytes.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-bytes`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies_bias_bytes {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies_bias_bytes;
+
+/**
+ * ltm/eviction-policy/strategies/bias-fast.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-fast`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies_bias_fast {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies_bias_fast;
+
+/**
+ * ltm/eviction-policy/strategies/bias-idle.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-idle`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies_bias_idle {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies_bias_idle;
+
+/**
+ * ltm/eviction-policy/strategies/bias-oldest.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-oldest`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies_bias_oldest {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies_bias_oldest;
+
+/**
+ * ltm/eviction-policy/strategies/bias-slow.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-slow`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies_bias_slow {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies_bias_slow;
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-geographies.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-geographies`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies_low_priority_geographies {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies_low_priority_geographies;
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-port.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-port`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies_low_priority_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies_low_priority_port;
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-port/ports.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-port/ports`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies_low_priority_port_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies_low_priority_port_port;
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-route-domain.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-route-domain`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies_low_priority_route_domain {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies_low_priority_route_domain;
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-virtual-server.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-virtual-server`. Access: read.
+ */
+typedef struct bigip_ltm_eviction_policy_strategies_low_priority_virtual_server {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_eviction_policy_strategies_low_priority_virtual_server;
+
+/**
  * ltm/global-settings/connection.
  *
  * Kind `ltm/global-settings/connection`. Access: read.
@@ -6702,6 +8966,24 @@ typedef struct bigip_ltm_html_rule_tag_append_html {
 } bigip_ltm_html_rule_tag_append_html;
 
 /**
+ * ltm/html-rule/tag-append-html/action.
+ *
+ * Kind `ltm/html-rule/tag-append-html/action`. Access: read.
+ */
+typedef struct bigip_ltm_html_rule_tag_append_html_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_html_rule_tag_append_html_action;
+
+/**
+ * ltm/html-rule/tag-append-html/match.
+ *
+ * Kind `ltm/html-rule/tag-append-html/match`. Access: read.
+ */
+typedef struct bigip_ltm_html_rule_tag_append_html_match {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_html_rule_tag_append_html_match;
+
+/**
  * ltm/html-rule/tag-prepend-html.
  *
  * Kind `ltm/html-rule/tag-prepend-html`. Access: read.
@@ -6711,6 +8993,24 @@ typedef struct bigip_ltm_html_rule_tag_prepend_html {
 } bigip_ltm_html_rule_tag_prepend_html;
 
 /**
+ * ltm/html-rule/tag-prepend-html/action.
+ *
+ * Kind `ltm/html-rule/tag-prepend-html/action`. Access: read.
+ */
+typedef struct bigip_ltm_html_rule_tag_prepend_html_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_html_rule_tag_prepend_html_action;
+
+/**
+ * ltm/html-rule/tag-prepend-html/match.
+ *
+ * Kind `ltm/html-rule/tag-prepend-html/match`. Access: read.
+ */
+typedef struct bigip_ltm_html_rule_tag_prepend_html_match {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_html_rule_tag_prepend_html_match;
+
+/**
  * ltm/html-rule/tag-raise-event.
  *
  * Kind `ltm/html-rule/tag-raise-event`. Access: read.
@@ -6718,6 +9018,15 @@ typedef struct bigip_ltm_html_rule_tag_prepend_html {
 typedef struct bigip_ltm_html_rule_tag_raise_event {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_html_rule_tag_raise_event;
+
+/**
+ * ltm/html-rule/tag-raise-event/match.
+ *
+ * Kind `ltm/html-rule/tag-raise-event/match`. Access: read.
+ */
+typedef struct bigip_ltm_html_rule_tag_raise_event_match {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_html_rule_tag_raise_event_match;
 
 /**
  * ltm/html-rule/tag-remove.
@@ -6736,6 +9045,33 @@ typedef struct bigip_ltm_html_rule_tag_remove {
 typedef struct bigip_ltm_html_rule_tag_remove_attribute {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_html_rule_tag_remove_attribute;
+
+/**
+ * ltm/html-rule/tag-remove-attribute/action.
+ *
+ * Kind `ltm/html-rule/tag-remove-attribute/action`. Access: read.
+ */
+typedef struct bigip_ltm_html_rule_tag_remove_attribute_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_html_rule_tag_remove_attribute_action;
+
+/**
+ * ltm/html-rule/tag-remove-attribute/match.
+ *
+ * Kind `ltm/html-rule/tag-remove-attribute/match`. Access: read.
+ */
+typedef struct bigip_ltm_html_rule_tag_remove_attribute_match {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_html_rule_tag_remove_attribute_match;
+
+/**
+ * ltm/html-rule/tag-remove/match.
+ *
+ * Kind `ltm/html-rule/tag-remove/match`. Access: read.
+ */
+typedef struct bigip_ltm_html_rule_tag_remove_match {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_html_rule_tag_remove_match;
 
 /**
  * ltm/ifile.
@@ -6792,6 +9128,60 @@ typedef struct bigip_ltm_lsn_log_profile {
 } bigip_ltm_lsn_log_profile;
 
 /**
+ * ltm/lsn-log-profile/end-inbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/end-inbound-session`. Access: read.
+ */
+typedef struct bigip_ltm_lsn_log_profile_end_inbound_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_lsn_log_profile_end_inbound_session;
+
+/**
+ * ltm/lsn-log-profile/end-outbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/end-outbound-session`. Access: read.
+ */
+typedef struct bigip_ltm_lsn_log_profile_end_outbound_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_lsn_log_profile_end_outbound_session;
+
+/**
+ * ltm/lsn-log-profile/errors.
+ *
+ * Kind `ltm/lsn-log-profile/errors`. Access: read.
+ */
+typedef struct bigip_ltm_lsn_log_profile_errors {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_lsn_log_profile_errors;
+
+/**
+ * ltm/lsn-log-profile/quota-exceeded.
+ *
+ * Kind `ltm/lsn-log-profile/quota-exceeded`. Access: read.
+ */
+typedef struct bigip_ltm_lsn_log_profile_quota_exceeded {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_lsn_log_profile_quota_exceeded;
+
+/**
+ * ltm/lsn-log-profile/start-inbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/start-inbound-session`. Access: read.
+ */
+typedef struct bigip_ltm_lsn_log_profile_start_inbound_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_lsn_log_profile_start_inbound_session;
+
+/**
+ * ltm/lsn-log-profile/start-outbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/start-outbound-session`. Access: read.
+ */
+typedef struct bigip_ltm_lsn_log_profile_start_outbound_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_lsn_log_profile_start_outbound_session;
+
+/**
  * ltm/lsn-pool.
  *
  * Kind `ltm/lsn-pool`. Access: read.
@@ -6799,6 +9189,33 @@ typedef struct bigip_ltm_lsn_log_profile {
 typedef struct bigip_ltm_lsn_pool {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_lsn_pool;
+
+/**
+ * ltm/lsn-pool/pcp.
+ *
+ * Kind `ltm/lsn-pool/pcp`. Access: read.
+ */
+typedef struct bigip_ltm_lsn_pool_pcp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_lsn_pool_pcp;
+
+/**
+ * ltm/lsn-pool/persistence.
+ *
+ * Kind `ltm/lsn-pool/persistence`. Access: read.
+ */
+typedef struct bigip_ltm_lsn_pool_persistence {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_lsn_pool_persistence;
+
+/**
+ * ltm/lsn-pool/port-block-allocation.
+ *
+ * Kind `ltm/lsn-pool/port-block-allocation`. Access: read.
+ */
+typedef struct bigip_ltm_lsn_pool_port_block_allocation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_lsn_pool_port_block_allocation;
 
 /**
  * ltm/message-routing/diameter/peer.
@@ -6873,6 +9290,15 @@ typedef struct bigip_ltm_message_routing_diameter_transport_config_profile {
 } bigip_ltm_message_routing_diameter_transport_config_profile;
 
 /**
+ * ltm/message-routing/diameter/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/diameter/transport-config/source-address-translation`. Access: read.
+ */
+typedef struct bigip_ltm_message_routing_diameter_transport_config_source_address_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_message_routing_diameter_transport_config_source_address_translation;
+
+/**
  * ltm/message-routing/generic/peer.
  *
  * Kind `ltm/message-routing/generic/peer`. Access: read.
@@ -6943,6 +9369,15 @@ typedef struct bigip_ltm_message_routing_generic_transport_config {
 typedef struct bigip_ltm_message_routing_generic_transport_config_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_message_routing_generic_transport_config_profile;
+
+/**
+ * ltm/message-routing/generic/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/generic/transport-config/source-address-translation`. Access: read.
+ */
+typedef struct bigip_ltm_message_routing_generic_transport_config_source_address_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_message_routing_generic_transport_config_source_address_translation;
 
 /**
  * ltm/message-routing/mqtt/peer.
@@ -7017,6 +9452,15 @@ typedef struct bigip_ltm_message_routing_mqtt_transport_config_profile {
 } bigip_ltm_message_routing_mqtt_transport_config_profile;
 
 /**
+ * ltm/message-routing/mqtt/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/mqtt/transport-config/source-address-translation`. Access: read.
+ */
+typedef struct bigip_ltm_message_routing_mqtt_transport_config_source_address_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_message_routing_mqtt_transport_config_source_address_translation;
+
+/**
  * ltm/message-routing/sip/peer.
  *
  * Kind `ltm/message-routing/sip/peer`. Access: read.
@@ -7053,6 +9497,24 @@ typedef struct bigip_ltm_message_routing_sip_profile_router {
 } bigip_ltm_message_routing_sip_profile_router;
 
 /**
+ * ltm/message-routing/sip/profile/router/media-proxy.
+ *
+ * Kind `ltm/message-routing/sip/profile/router/media-proxy`. Access: read.
+ */
+typedef struct bigip_ltm_message_routing_sip_profile_router_media_proxy {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_message_routing_sip_profile_router_media_proxy;
+
+/**
+ * ltm/message-routing/sip/profile/router/session.
+ *
+ * Kind `ltm/message-routing/sip/profile/router/session`. Access: read.
+ */
+typedef struct bigip_ltm_message_routing_sip_profile_router_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_message_routing_sip_profile_router_session;
+
+/**
  * ltm/message-routing/sip/profile/session.
  *
  * Kind `ltm/message-routing/sip/profile/session`. Access: read.
@@ -7060,6 +9522,15 @@ typedef struct bigip_ltm_message_routing_sip_profile_router {
 typedef struct bigip_ltm_message_routing_sip_profile_session {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_message_routing_sip_profile_session;
+
+/**
+ * ltm/message-routing/sip/profile/session/persistence.
+ *
+ * Kind `ltm/message-routing/sip/profile/session/persistence`. Access: read.
+ */
+typedef struct bigip_ltm_message_routing_sip_profile_session_persistence {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_message_routing_sip_profile_session_persistence;
 
 /**
  * ltm/message-routing/sip/route.
@@ -7087,6 +9558,15 @@ typedef struct bigip_ltm_message_routing_sip_transport_config {
 typedef struct bigip_ltm_message_routing_sip_transport_config_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_message_routing_sip_transport_config_profile;
+
+/**
+ * ltm/message-routing/sip/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/sip/transport-config/source-address-translation`. Access: read.
+ */
+typedef struct bigip_ltm_message_routing_sip_transport_config_source_address_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_message_routing_sip_transport_config_source_address_translation;
 
 /**
  * ltm/monitor/arp.
@@ -7494,6 +9974,15 @@ typedef struct bigip_ltm_node {
 } bigip_ltm_node;
 
 /**
+ * ltm/node/metadata.
+ *
+ * Kind `ltm/node/metadata`. Access: read.
+ */
+typedef struct bigip_ltm_node_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_node_metadata;
+
+/**
  * ltm/persistence/cookie.
  *
  * Kind `ltm/persistence/cookie`. Access: read.
@@ -7629,6 +10118,33 @@ typedef struct bigip_ltm_policy_strategy_operand {
 } bigip_ltm_policy_strategy_operand;
 
 /**
+ * ltm/policy/references.
+ *
+ * Kind `ltm/policy/references`. Access: read.
+ */
+typedef struct bigip_ltm_policy_references {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_policy_references;
+
+/**
+ * ltm/policy/references/ce-profiles.
+ *
+ * Kind `ltm/policy/references/ce-profiles`. Access: read.
+ */
+typedef struct bigip_ltm_policy_references_ce_profiles {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_policy_references_ce_profiles;
+
+/**
+ * ltm/policy/references/virtual-servers.
+ *
+ * Kind `ltm/policy/references/virtual-servers`. Access: read.
+ */
+typedef struct bigip_ltm_policy_references_virtual_servers {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_policy_references_virtual_servers;
+
+/**
  * ltm/policy/rules.
  *
  * Kind `ltm/policy/rules`. Access: read.
@@ -7674,6 +10190,24 @@ typedef struct bigip_ltm_pool_member {
 } bigip_ltm_pool_member;
 
 /**
+ * ltm/pool/members/metadata.
+ *
+ * Kind `ltm/pool/members/metadata`. Access: read.
+ */
+typedef struct bigip_ltm_pool_member_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_pool_member_metadata;
+
+/**
+ * ltm/pool/metadata.
+ *
+ * Kind `ltm/pool/metadata`. Access: read.
+ */
+typedef struct bigip_ltm_pool_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_pool_metadata;
+
+/**
  * ltm/profile/aimcp.
  *
  * Kind `ltm/profile/aimcp`. Access: read.
@@ -7701,6 +10235,15 @@ typedef struct bigip_ltm_profile_analytics_alert {
 } bigip_ltm_profile_analytics_alert;
 
 /**
+ * ltm/profile/analytics/subnet-masks.
+ *
+ * Kind `ltm/profile/analytics/subnet-masks`. Access: read.
+ */
+typedef struct bigip_ltm_profile_analytics_subnet_mask {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_analytics_subnet_mask;
+
+/**
  * ltm/profile/analytics/traffic-capture.
  *
  * Kind `ltm/profile/analytics/traffic-capture`. Access: read.
@@ -7708,6 +10251,42 @@ typedef struct bigip_ltm_profile_analytics_alert {
 typedef struct bigip_ltm_profile_analytics_traffic_capture {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_profile_analytics_traffic_capture;
+
+/**
+ * ltm/profile/analytics/traffic-capture/methods.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/methods`. Access: read.
+ */
+typedef struct bigip_ltm_profile_analytics_traffic_capture_methods {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_analytics_traffic_capture_methods;
+
+/**
+ * ltm/profile/analytics/traffic-capture/response-codes.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/response-codes`. Access: read.
+ */
+typedef struct bigip_ltm_profile_analytics_traffic_capture_response_codes {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_analytics_traffic_capture_response_codes;
+
+/**
+ * ltm/profile/analytics/traffic-capture/url-path-prefixes.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/url-path-prefixes`. Access: read.
+ */
+typedef struct bigip_ltm_profile_analytics_traffic_capture_url_path_prefixes {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_analytics_traffic_capture_url_path_prefixes;
+
+/**
+ * ltm/profile/analytics/traffic-capture/user-agent-substrings.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/user-agent-substrings`. Access: read.
+ */
+typedef struct bigip_ltm_profile_analytics_traffic_capture_user_agent_substrings {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_analytics_traffic_capture_user_agent_substrings;
 
 /**
  * ltm/profile/certificate-authority.
@@ -7773,6 +10352,69 @@ typedef struct bigip_ltm_profile_dhcpv4 {
 } bigip_ltm_profile_dhcpv4;
 
 /**
+ * ltm/profile/dhcpv4/authentication.
+ *
+ * Kind `ltm/profile/dhcpv4/authentication`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv4_authentication {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv4_authentication;
+
+/**
+ * ltm/profile/dhcpv4/authentication/user-name.
+ *
+ * Kind `ltm/profile/dhcpv4/authentication/user-name`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv4_authentication_user_name {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv4_authentication_user_name;
+
+/**
+ * ltm/profile/dhcpv4/relay-agent-id.
+ *
+ * Kind `ltm/profile/dhcpv4/relay-agent-id`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv4_relay_agent_id {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv4_relay_agent_id;
+
+/**
+ * ltm/profile/dhcpv4/relay-agent-id/suboption.
+ *
+ * Kind `ltm/profile/dhcpv4/relay-agent-id/suboption`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv4_relay_agent_id_suboption {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv4_relay_agent_id_suboption;
+
+/**
+ * ltm/profile/dhcpv4/relay-agent-id/suboptions.
+ *
+ * Kind `ltm/profile/dhcpv4/relay-agent-id/suboptions`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions;
+
+/**
+ * ltm/profile/dhcpv4/subscriber-discovery.
+ *
+ * Kind `ltm/profile/dhcpv4/subscriber-discovery`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv4_subscriber_discovery {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv4_subscriber_discovery;
+
+/**
+ * ltm/profile/dhcpv4/subscriber-discovery/subscriber-id.
+ *
+ * Kind `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id;
+
+/**
  * ltm/profile/dhcpv6.
  *
  * Kind `ltm/profile/dhcpv6`. Access: read.
@@ -7780,6 +10422,60 @@ typedef struct bigip_ltm_profile_dhcpv4 {
 typedef struct bigip_ltm_profile_dhcpv6 {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_profile_dhcpv6;
+
+/**
+ * ltm/profile/dhcpv6/authentication.
+ *
+ * Kind `ltm/profile/dhcpv6/authentication`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv6_authentication {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv6_authentication;
+
+/**
+ * ltm/profile/dhcpv6/authentication/user-name.
+ *
+ * Kind `ltm/profile/dhcpv6/authentication/user-name`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv6_authentication_user_name {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv6_authentication_user_name;
+
+/**
+ * ltm/profile/dhcpv6/remote-id-option.
+ *
+ * Kind `ltm/profile/dhcpv6/remote-id-option`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv6_remote_id_option {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv6_remote_id_option;
+
+/**
+ * ltm/profile/dhcpv6/subscriber-discovery.
+ *
+ * Kind `ltm/profile/dhcpv6/subscriber-discovery`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv6_subscriber_discovery {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv6_subscriber_discovery;
+
+/**
+ * ltm/profile/dhcpv6/subscriber-discovery/subscriber-id.
+ *
+ * Kind `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id;
+
+/**
+ * ltm/profile/dhcpv6/subscriber-id-option.
+ *
+ * Kind `ltm/profile/dhcpv6/subscriber-id-option`. Access: read.
+ */
+typedef struct bigip_ltm_profile_dhcpv6_subscriber_id_option {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_dhcpv6_subscriber_id_option;
 
 /**
  * ltm/profile/diameter.
@@ -7917,6 +10613,42 @@ typedef struct bigip_ltm_profile_http_proxy_connect {
 } bigip_ltm_profile_http_proxy_connect;
 
 /**
+ * ltm/profile/http/enforcement.
+ *
+ * Kind `ltm/profile/http/enforcement`. Access: read.
+ */
+typedef struct bigip_ltm_profile_http_enforcement {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_http_enforcement;
+
+/**
+ * ltm/profile/http/explicit-proxy.
+ *
+ * Kind `ltm/profile/http/explicit-proxy`. Access: read.
+ */
+typedef struct bigip_ltm_profile_http_explicit_proxy {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_http_explicit_proxy;
+
+/**
+ * ltm/profile/http/hsts.
+ *
+ * Kind `ltm/profile/http/hsts`. Access: read.
+ */
+typedef struct bigip_ltm_profile_http_hsts {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_http_hsts;
+
+/**
+ * ltm/profile/http/sflow.
+ *
+ * Kind `ltm/profile/http/sflow`. Access: read.
+ */
+typedef struct bigip_ltm_profile_http_sflow {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_http_sflow;
+
+/**
  * ltm/profile/http2.
  *
  * Kind `ltm/profile/http2`. Access: manage.
@@ -8050,6 +10782,96 @@ typedef struct bigip_ltm_profile_mr_ratelimit {
 typedef struct bigip_ltm_profile_mr_ratelimit_action {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_profile_mr_ratelimit_action;
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress`. Access: read.
+ */
+typedef struct bigip_ltm_profile_mr_ratelimit_action_egress {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_mr_ratelimit_action_egress;
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-100.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-100`. Access: read.
+ */
+typedef struct bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_100;
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-50.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-50`. Access: read.
+ */
+typedef struct bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_50;
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-75.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-75`. Access: read.
+ */
+typedef struct bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_75;
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-90.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-90`. Access: read.
+ */
+typedef struct bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_90;
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress`. Access: read.
+ */
+typedef struct bigip_ltm_profile_mr_ratelimit_action_ingress {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_mr_ratelimit_action_ingress;
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-100.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-100`. Access: read.
+ */
+typedef struct bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100;
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-50.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-50`. Access: read.
+ */
+typedef struct bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50;
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-75.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-75`. Access: read.
+ */
+typedef struct bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75;
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-90.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-90`. Access: read.
+ */
+typedef struct bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90;
 
 /**
  * ltm/profile/mssql.
@@ -8214,6 +11036,51 @@ typedef struct bigip_ltm_profile_rewrite {
 } bigip_ltm_profile_rewrite;
 
 /**
+ * ltm/profile/rewrite/request.
+ *
+ * Kind `ltm/profile/rewrite/request`. Access: read.
+ */
+typedef struct bigip_ltm_profile_rewrite_request {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_rewrite_request;
+
+/**
+ * ltm/profile/rewrite/response.
+ *
+ * Kind `ltm/profile/rewrite/response`. Access: read.
+ */
+typedef struct bigip_ltm_profile_rewrite_response {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_rewrite_response;
+
+/**
+ * ltm/profile/rewrite/set-cookie-rules.
+ *
+ * Kind `ltm/profile/rewrite/set-cookie-rules`. Access: read.
+ */
+typedef struct bigip_ltm_profile_rewrite_set_cookie_rule {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_rewrite_set_cookie_rule;
+
+/**
+ * ltm/profile/rewrite/set-cookie-rules/client.
+ *
+ * Kind `ltm/profile/rewrite/set-cookie-rules/client`. Access: read.
+ */
+typedef struct bigip_ltm_profile_rewrite_set_cookie_rule_client {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_rewrite_set_cookie_rule_client;
+
+/**
+ * ltm/profile/rewrite/set-cookie-rules/server.
+ *
+ * Kind `ltm/profile/rewrite/set-cookie-rules/server`. Access: read.
+ */
+typedef struct bigip_ltm_profile_rewrite_set_cookie_rule_server {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_rewrite_set_cookie_rule_server;
+
+/**
  * ltm/profile/rewrite/uri-rules.
  *
  * Kind `ltm/profile/rewrite/uri-rules`. Access: read.
@@ -8221,6 +11088,24 @@ typedef struct bigip_ltm_profile_rewrite {
 typedef struct bigip_ltm_profile_rewrite_uri_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_profile_rewrite_uri_rule;
+
+/**
+ * ltm/profile/rewrite/uri-rules/client.
+ *
+ * Kind `ltm/profile/rewrite/uri-rules/client`. Access: read.
+ */
+typedef struct bigip_ltm_profile_rewrite_uri_rule_client {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_rewrite_uri_rule_client;
+
+/**
+ * ltm/profile/rewrite/uri-rules/server.
+ *
+ * Kind `ltm/profile/rewrite/uri-rules/server`. Access: read.
+ */
+typedef struct bigip_ltm_profile_rewrite_uri_rule_server {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_rewrite_uri_rule_server;
 
 /**
  * ltm/profile/rtsp.
@@ -8385,6 +11270,42 @@ typedef struct bigip_ltm_profile_tdr_filter {
 } bigip_ltm_profile_tdr_filter;
 
 /**
+ * ltm/profile/tdr/filters/condition-pattern-1.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-1`. Access: read.
+ */
+typedef struct bigip_ltm_profile_tdr_filter_condition_pattern_1 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_tdr_filter_condition_pattern_1;
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-2.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-2`. Access: read.
+ */
+typedef struct bigip_ltm_profile_tdr_filter_condition_pattern_2 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_tdr_filter_condition_pattern_2;
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-3.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-3`. Access: read.
+ */
+typedef struct bigip_ltm_profile_tdr_filter_condition_pattern_3 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_tdr_filter_condition_pattern_3;
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-4.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-4`. Access: read.
+ */
+typedef struct bigip_ltm_profile_tdr_filter_condition_pattern_4 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_profile_tdr_filter_condition_pattern_4;
+
+/**
  * ltm/profile/tftp.
  *
  * Kind `ltm/profile/tftp`. Access: read.
@@ -8475,6 +11396,24 @@ typedef struct bigip_ltm_rule_profiler {
 } bigip_ltm_rule_profiler;
 
 /**
+ * ltm/rule/api-raw-values.
+ *
+ * Kind `ltm/rule/api-raw-values`. Access: read.
+ */
+typedef struct bigip_ltm_rule_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_rule_api_raw_values;
+
+/**
+ * ltm/rule/metadata.
+ *
+ * Kind `ltm/rule/metadata`. Access: read.
+ */
+typedef struct bigip_ltm_rule_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_rule_metadata;
+
+/**
  * ltm/snat.
  *
  * Kind `ltm/snat`. Access: read.
@@ -8491,6 +11430,24 @@ typedef struct bigip_ltm_snat {
 typedef struct bigip_ltm_snat_translation {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_snat_translation;
+
+/**
+ * ltm/snat/metadata.
+ *
+ * Kind `ltm/snat/metadata`. Access: read.
+ */
+typedef struct bigip_ltm_snat_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_snat_metadata;
+
+/**
+ * ltm/snat/origins.
+ *
+ * Kind `ltm/snat/origins`. Access: read.
+ */
+typedef struct bigip_ltm_snat_origin {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_snat_origin;
 
 /**
  * ltm/snatpool.
@@ -8601,6 +11558,24 @@ typedef struct bigip_ltm_virtual_address {
 } bigip_ltm_virtual_address;
 
 /**
+ * ltm/virtual-address/metadata.
+ *
+ * Kind `ltm/virtual-address/metadata`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_address_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_address_metadata;
+
+/**
+ * ltm/virtual/clone-pools.
+ *
+ * Kind `ltm/virtual/clone-pools`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_clone_pool {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_clone_pool;
+
+/**
  * ltm/virtual/fw-active.
  *
  * Kind `ltm/virtual/fw-active`. Access: read.
@@ -8608,6 +11583,150 @@ typedef struct bigip_ltm_virtual_address {
 typedef struct bigip_ltm_virtual_fw_active {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_virtual_fw_active;
+
+/**
+ * ltm/virtual/fw-active/destination.
+ *
+ * Kind `ltm/virtual/fw-active/destination`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_destination;
+
+/**
+ * ltm/virtual/fw-active/destination/addresses.
+ *
+ * Kind `ltm/virtual/fw-active/destination/addresses`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_destination_address;
+
+/**
+ * ltm/virtual/fw-active/destination/fqdns.
+ *
+ * Kind `ltm/virtual/fw-active/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_destination_fqdns;
+
+/**
+ * ltm/virtual/fw-active/destination/geo.
+ *
+ * Kind `ltm/virtual/fw-active/destination/geo`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_destination_geo;
+
+/**
+ * ltm/virtual/fw-active/destination/ports.
+ *
+ * Kind `ltm/virtual/fw-active/destination/ports`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_destination_port;
+
+/**
+ * ltm/virtual/fw-active/icmp.
+ *
+ * Kind `ltm/virtual/fw-active/icmp`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_icmp;
+
+/**
+ * ltm/virtual/fw-active/source.
+ *
+ * Kind `ltm/virtual/fw-active/source`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_source;
+
+/**
+ * ltm/virtual/fw-active/source/addresses.
+ *
+ * Kind `ltm/virtual/fw-active/source/addresses`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_source_address;
+
+/**
+ * ltm/virtual/fw-active/source/fqdns.
+ *
+ * Kind `ltm/virtual/fw-active/source/fqdns`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_source_fqdns;
+
+/**
+ * ltm/virtual/fw-active/source/geo.
+ *
+ * Kind `ltm/virtual/fw-active/source/geo`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_source_geo;
+
+/**
+ * ltm/virtual/fw-active/source/identity.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_source_identity;
+
+/**
+ * ltm/virtual/fw-active/source/identity/subscriber-groups.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_source_identity_subscriber_group;
+
+/**
+ * ltm/virtual/fw-active/source/identity/subscribers.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_source_identity_subscriber;
+
+/**
+ * ltm/virtual/fw-active/source/identity/user-groups.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_source_identity_user_group;
+
+/**
+ * ltm/virtual/fw-active/source/identity/users.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/users`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_source_identity_user;
+
+/**
+ * ltm/virtual/fw-active/source/ports.
+ *
+ * Kind `ltm/virtual/fw-active/source/ports`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_active_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_active_source_port;
 
 /**
  * ltm/virtual/fw-enforced-policy-rules.
@@ -8619,6 +11738,150 @@ typedef struct bigip_ltm_virtual_fw_enforced_policy_rule {
 } bigip_ltm_virtual_fw_enforced_policy_rule;
 
 /**
+ * ltm/virtual/fw-enforced-policy-rules/destination.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_destination;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/addresses.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_destination_address;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/fqdns.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/geo.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/geo`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/ports.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_destination_port;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/icmp.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/icmp`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_icmp;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_source;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/addresses.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_source_address;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/fqdns.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/fqdns`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/geo.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/geo`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_source_geo;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_source_identity;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber_group;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user_group;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/users.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/users`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user;
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/ports.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/ports`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_enforced_policy_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_enforced_policy_rule_source_port;
+
+/**
  * ltm/virtual/fw-staged-policy-rules.
  *
  * Kind `ltm/virtual/fw-staged-policy-rules`. Access: read.
@@ -8626,6 +11889,168 @@ typedef struct bigip_ltm_virtual_fw_enforced_policy_rule {
 typedef struct bigip_ltm_virtual_fw_staged_policy_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_virtual_fw_staged_policy_rule;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_destination;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/addresses.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_destination_address;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/fqdns.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/geo.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/geo`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_destination_geo;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/ports.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_destination_port;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/icmp.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/icmp`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_icmp;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_source;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/addresses.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_source_address;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/fqdns.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/fqdns`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/geo.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/geo`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_source_geo;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_source_identity;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber_group;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/subscribers.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/user-groups.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user_group;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/users.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/users`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user;
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/ports.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/ports`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_fw_staged_policy_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_fw_staged_policy_rule_source_port;
+
+/**
+ * ltm/virtual/metadata.
+ *
+ * Kind `ltm/virtual/metadata`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_metadata;
+
+/**
+ * ltm/virtual/persist.
+ *
+ * Kind `ltm/virtual/persist`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_persist {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_persist;
 
 /**
  * ltm/virtual/policies.
@@ -8646,6 +12071,15 @@ typedef struct bigip_ltm_virtual_profile {
 } bigip_ltm_virtual_profile;
 
 /**
+ * ltm/virtual/security-nat-policy.
+ *
+ * Kind `ltm/virtual/security-nat-policy`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_security_nat_policy {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_security_nat_policy;
+
+/**
  * ltm/virtual/security-nat-rules.
  *
  * Kind `ltm/virtual/security-nat-rules`. Access: read.
@@ -8653,6 +12087,87 @@ typedef struct bigip_ltm_virtual_profile {
 typedef struct bigip_ltm_virtual_security_nat_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_virtual_security_nat_rule;
+
+/**
+ * ltm/virtual/security-nat-rules/destination.
+ *
+ * Kind `ltm/virtual/security-nat-rules/destination`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_security_nat_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_security_nat_rule_destination;
+
+/**
+ * ltm/virtual/security-nat-rules/destination/addresses.
+ *
+ * Kind `ltm/virtual/security-nat-rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_security_nat_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_security_nat_rule_destination_address;
+
+/**
+ * ltm/virtual/security-nat-rules/destination/ports.
+ *
+ * Kind `ltm/virtual/security-nat-rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_security_nat_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_security_nat_rule_destination_port;
+
+/**
+ * ltm/virtual/security-nat-rules/source.
+ *
+ * Kind `ltm/virtual/security-nat-rules/source`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_security_nat_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_security_nat_rule_source;
+
+/**
+ * ltm/virtual/security-nat-rules/source/addresses.
+ *
+ * Kind `ltm/virtual/security-nat-rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_security_nat_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_security_nat_rule_source_address;
+
+/**
+ * ltm/virtual/security-nat-rules/source/ports.
+ *
+ * Kind `ltm/virtual/security-nat-rules/source/ports`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_security_nat_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_security_nat_rule_source_port;
+
+/**
+ * ltm/virtual/security-nat-rules/translation.
+ *
+ * Kind `ltm/virtual/security-nat-rules/translation`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_security_nat_rule_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_security_nat_rule_translation;
+
+/**
+ * ltm/virtual/source-address-translation.
+ *
+ * Kind `ltm/virtual/source-address-translation`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_source_address_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_source_address_translation;
+
+/**
+ * ltm/virtual/virtual-persist.
+ *
+ * Kind `ltm/virtual/virtual-persist`. Access: read.
+ */
+typedef struct bigip_ltm_virtual_virtual_persist {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_virtual_virtual_persist;
 
 /**
  * mgmt.
@@ -8709,6 +12224,33 @@ typedef struct bigip_net_address_list {
 } bigip_net_address_list;
 
 /**
+ * net/address-list/address-lists.
+ *
+ * Kind `net/address-list/address-lists`. Access: read.
+ */
+typedef struct bigip_net_address_list_address_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_address_list_address_list;
+
+/**
+ * net/address-list/addresses.
+ *
+ * Kind `net/address-list/addresses`. Access: read.
+ */
+typedef struct bigip_net_address_list_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_address_list_address;
+
+/**
+ * net/address-list/geo.
+ *
+ * Kind `net/address-list/geo`. Access: read.
+ */
+typedef struct bigip_net_address_list_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_address_list_geo;
+
+/**
  * net/arp.
  *
  * Kind `net/arp`. Access: read.
@@ -8725,6 +12267,15 @@ typedef struct bigip_net_arp {
 typedef struct bigip_net_bwc_policy {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_bwc_policy;
+
+/**
+ * net/bwc/policy/categories.
+ *
+ * Kind `net/bwc/policy/categories`. Access: read.
+ */
+typedef struct bigip_net_bwc_policy_category {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_bwc_policy_category;
 
 /**
  * net/bwc/priority-group.
@@ -8763,6 +12314,15 @@ typedef struct bigip_net_bwc_traffic_group {
 } bigip_net_bwc_traffic_group;
 
 /**
+ * net/bwc/traffic-group/priority-classes.
+ *
+ * Kind `net/bwc/traffic-group/priority-classes`. Access: read.
+ */
+typedef struct bigip_net_bwc_traffic_group_priority_class {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_bwc_traffic_group_priority_class;
+
+/**
  * net/clone-stats.
  *
  * Kind `net/clone-stats`. Access: refer.
@@ -8779,6 +12339,15 @@ typedef struct bigip_net_clone_stats {
 typedef struct bigip_net_cmetrics {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_cmetrics;
+
+/**
+ * net/cmetrics/api-raw-values.
+ *
+ * Kind `net/cmetrics/api-raw-values`. Access: read.
+ */
+typedef struct bigip_net_cmetrics_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_cmetrics_api_raw_values;
 
 /**
  * net/cos/global-settings.
@@ -8835,6 +12404,24 @@ typedef struct bigip_net_dns_resolver {
 } bigip_net_dns_resolver;
 
 /**
+ * net/dns-resolver/forward-zones.
+ *
+ * Kind `net/dns-resolver/forward-zones`. Access: read.
+ */
+typedef struct bigip_net_dns_resolver_forward_zone {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_dns_resolver_forward_zone;
+
+/**
+ * net/dns-resolver/forward-zones/nameservers.
+ *
+ * Kind `net/dns-resolver/forward-zones/nameservers`. Access: read.
+ */
+typedef struct bigip_net_dns_resolver_forward_zone_nameserver {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_dns_resolver_forward_zone_nameserver;
+
+/**
  * net/dns-validating-resolver.
  *
  * Kind `net/dns-validating-resolver`. Access: read.
@@ -8878,6 +12465,15 @@ typedef struct bigip_net_fdb_tunnel_record {
 typedef struct bigip_net_fdb_vlan {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_fdb_vlan;
+
+/**
+ * net/fdb/vlan/records.
+ *
+ * Kind `net/fdb/vlan/records`. Access: read.
+ */
+typedef struct bigip_net_fdb_vlan_record {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_fdb_vlan_record;
 
 /**
  * net/ike-evt-stat.
@@ -8925,6 +12521,15 @@ typedef struct bigip_net_interface_ddm {
 } bigip_net_interface_ddm;
 
 /**
+ * net/interface/sflow.
+ *
+ * Kind `net/interface/sflow`. Access: read.
+ */
+typedef struct bigip_net_interface_sflow {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_interface_sflow;
+
+/**
  * net/ipsec-stat.
  *
  * Kind `net/ipsec-stat`. Access: refer.
@@ -8970,6 +12575,15 @@ typedef struct bigip_net_ipsec_ike_sa {
 } bigip_net_ipsec_ike_sa;
 
 /**
+ * net/ipsec/ike-sa/api-raw-values.
+ *
+ * Kind `net/ipsec/ike-sa/api-raw-values`. Access: read.
+ */
+typedef struct bigip_net_ipsec_ike_sa_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_ipsec_ike_sa_api_raw_values;
+
+/**
  * net/ipsec/ipsec-policy.
  *
  * Kind `net/ipsec/ipsec-policy`. Access: read.
@@ -8986,6 +12600,15 @@ typedef struct bigip_net_ipsec_ipsec_policy {
 typedef struct bigip_net_ipsec_ipsec_sa {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_ipsec_ipsec_sa;
+
+/**
+ * net/ipsec/ipsec-sa/api-raw-values.
+ *
+ * Kind `net/ipsec/ipsec-sa/api-raw-values`. Access: read.
+ */
+typedef struct bigip_net_ipsec_ipsec_sa_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_ipsec_ipsec_sa_api_raw_values;
 
 /**
  * net/ipsec/manual-security-association.
@@ -9114,6 +12737,24 @@ typedef struct bigip_net_port_list {
 } bigip_net_port_list;
 
 /**
+ * net/port-list/port-lists.
+ *
+ * Kind `net/port-list/port-lists`. Access: read.
+ */
+typedef struct bigip_net_port_list_port_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_port_list_port_list;
+
+/**
+ * net/port-list/ports.
+ *
+ * Kind `net/port-list/ports`. Access: read.
+ */
+typedef struct bigip_net_port_list_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_port_list_port;
+
+/**
  * net/port-mirror.
  *
  * Kind `net/port-mirror`. Access: read.
@@ -9195,6 +12836,150 @@ typedef struct bigip_net_route_domain_fw_active {
 } bigip_net_route_domain_fw_active;
 
 /**
+ * net/route-domain/fw-active/destination.
+ *
+ * Kind `net/route-domain/fw-active/destination`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_destination;
+
+/**
+ * net/route-domain/fw-active/destination/addresses.
+ *
+ * Kind `net/route-domain/fw-active/destination/addresses`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_destination_address;
+
+/**
+ * net/route-domain/fw-active/destination/fqdns.
+ *
+ * Kind `net/route-domain/fw-active/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_destination_fqdns;
+
+/**
+ * net/route-domain/fw-active/destination/geo.
+ *
+ * Kind `net/route-domain/fw-active/destination/geo`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_destination_geo;
+
+/**
+ * net/route-domain/fw-active/destination/ports.
+ *
+ * Kind `net/route-domain/fw-active/destination/ports`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_destination_port;
+
+/**
+ * net/route-domain/fw-active/icmp.
+ *
+ * Kind `net/route-domain/fw-active/icmp`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_icmp;
+
+/**
+ * net/route-domain/fw-active/source.
+ *
+ * Kind `net/route-domain/fw-active/source`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_source;
+
+/**
+ * net/route-domain/fw-active/source/addresses.
+ *
+ * Kind `net/route-domain/fw-active/source/addresses`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_source_address;
+
+/**
+ * net/route-domain/fw-active/source/fqdns.
+ *
+ * Kind `net/route-domain/fw-active/source/fqdns`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_source_fqdns;
+
+/**
+ * net/route-domain/fw-active/source/geo.
+ *
+ * Kind `net/route-domain/fw-active/source/geo`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_source_geo;
+
+/**
+ * net/route-domain/fw-active/source/identity.
+ *
+ * Kind `net/route-domain/fw-active/source/identity`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_source_identity;
+
+/**
+ * net/route-domain/fw-active/source/identity/subscriber-groups.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_source_identity_subscriber_group;
+
+/**
+ * net/route-domain/fw-active/source/identity/subscribers.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_source_identity_subscriber;
+
+/**
+ * net/route-domain/fw-active/source/identity/user-groups.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_source_identity_user_group;
+
+/**
+ * net/route-domain/fw-active/source/identity/users.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/users`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_source_identity_user;
+
+/**
+ * net/route-domain/fw-active/source/ports.
+ *
+ * Kind `net/route-domain/fw-active/source/ports`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_active_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_active_source_port;
+
+/**
  * net/route-domain/fw-enforced-policy-rules.
  *
  * Kind `net/route-domain/fw-enforced-policy-rules`. Access: read.
@@ -9202,6 +12987,150 @@ typedef struct bigip_net_route_domain_fw_active {
 typedef struct bigip_net_route_domain_fw_enforced_policy_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_route_domain_fw_enforced_policy_rule;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_destination;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/addresses.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_destination_address;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/fqdns.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/geo.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/geo`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_destination_geo;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/ports.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_destination_port;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/icmp.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/icmp`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_icmp;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_source;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/addresses.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_source_address;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/fqdns.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/fqdns`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/geo.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/geo`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_source_geo;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_source_identity;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber_group;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user_group;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/users.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/users`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user;
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/ports.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/ports`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_enforced_policy_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_enforced_policy_rule_source_port;
 
 /**
  * net/route-domain/fw-staged-policy-rules.
@@ -9213,6 +13142,150 @@ typedef struct bigip_net_route_domain_fw_staged_policy_rule {
 } bigip_net_route_domain_fw_staged_policy_rule;
 
 /**
+ * net/route-domain/fw-staged-policy-rules/destination.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_destination;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/addresses.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_destination_address;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/fqdns.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/geo.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/geo`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_destination_geo;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/ports.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_destination_port;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/icmp.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/icmp`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_icmp;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_source;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/addresses.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_source_address;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/fqdns.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/fqdns`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_source_fqdns;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/geo.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/geo`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_source_geo;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_source_identity;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber_group;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_source_identity_user_group;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/users.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/users`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_source_identity_user;
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/ports.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/ports`. Access: read.
+ */
+typedef struct bigip_net_route_domain_fw_staged_policy_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_fw_staged_policy_rule_source_port;
+
+/**
  * net/route-domain/security-nat-rules.
  *
  * Kind `net/route-domain/security-nat-rules`. Access: read.
@@ -9220,6 +13293,69 @@ typedef struct bigip_net_route_domain_fw_staged_policy_rule {
 typedef struct bigip_net_route_domain_security_nat_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_route_domain_security_nat_rule;
+
+/**
+ * net/route-domain/security-nat-rules/destination.
+ *
+ * Kind `net/route-domain/security-nat-rules/destination`. Access: read.
+ */
+typedef struct bigip_net_route_domain_security_nat_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_security_nat_rule_destination;
+
+/**
+ * net/route-domain/security-nat-rules/destination/addresses.
+ *
+ * Kind `net/route-domain/security-nat-rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_net_route_domain_security_nat_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_security_nat_rule_destination_address;
+
+/**
+ * net/route-domain/security-nat-rules/destination/ports.
+ *
+ * Kind `net/route-domain/security-nat-rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_net_route_domain_security_nat_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_security_nat_rule_destination_port;
+
+/**
+ * net/route-domain/security-nat-rules/source.
+ *
+ * Kind `net/route-domain/security-nat-rules/source`. Access: read.
+ */
+typedef struct bigip_net_route_domain_security_nat_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_security_nat_rule_source;
+
+/**
+ * net/route-domain/security-nat-rules/source/addresses.
+ *
+ * Kind `net/route-domain/security-nat-rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_net_route_domain_security_nat_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_security_nat_rule_source_address;
+
+/**
+ * net/route-domain/security-nat-rules/source/ports.
+ *
+ * Kind `net/route-domain/security-nat-rules/source/ports`. Access: read.
+ */
+typedef struct bigip_net_route_domain_security_nat_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_security_nat_rule_source_port;
+
+/**
+ * net/route-domain/security-nat-rules/translation.
+ *
+ * Kind `net/route-domain/security-nat-rules/translation`. Access: read.
+ */
+typedef struct bigip_net_route_domain_security_nat_rule_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_route_domain_security_nat_rule_translation;
 
 /**
  * net/router-advertisement.
@@ -9312,6 +13448,78 @@ typedef struct bigip_net_routing_bgp {
 } bigip_net_routing_bgp;
 
 /**
+ * net/routing/bgp/address-family.
+ *
+ * Kind `net/routing/bgp/address-family`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_address_family {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_address_family;
+
+/**
+ * net/routing/bgp/address-family/aggregate-address.
+ *
+ * Kind `net/routing/bgp/address-family/aggregate-address`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_address_family_aggregate_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_address_family_aggregate_address;
+
+/**
+ * net/routing/bgp/address-family/distance.
+ *
+ * Kind `net/routing/bgp/address-family/distance`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_address_family_distance {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_address_family_distance;
+
+/**
+ * net/routing/bgp/address-family/redistribute.
+ *
+ * Kind `net/routing/bgp/address-family/redistribute`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_address_family_redistribute {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_address_family_redistribute;
+
+/**
+ * net/routing/bgp/bestpath.
+ *
+ * Kind `net/routing/bgp/bestpath`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_bestpath {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_bestpath;
+
+/**
+ * net/routing/bgp/bestpath/med.
+ *
+ * Kind `net/routing/bgp/bestpath/med`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_bestpath_med {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_bestpath_med;
+
+/**
+ * net/routing/bgp/confederation.
+ *
+ * Kind `net/routing/bgp/confederation`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_confederation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_confederation;
+
+/**
+ * net/routing/bgp/dampening.
+ *
+ * Kind `net/routing/bgp/dampening`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_dampening {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_dampening;
+
+/**
  * net/routing/bgp/distance.
  *
  * Kind `net/routing/bgp/distance`. Access: read.
@@ -9321,6 +13529,24 @@ typedef struct bigip_net_routing_bgp_distance {
 } bigip_net_routing_bgp_distance;
 
 /**
+ * net/routing/bgp/graceful-restart.
+ *
+ * Kind `net/routing/bgp/graceful-restart`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_graceful_restart {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_graceful_restart;
+
+/**
+ * net/routing/bgp/graceful-shutdown.
+ *
+ * Kind `net/routing/bgp/graceful-shutdown`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_graceful_shutdown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_graceful_shutdown;
+
+/**
  * net/routing/bgp/neighbor.
  *
  * Kind `net/routing/bgp/neighbor`. Access: read.
@@ -9328,6 +13554,123 @@ typedef struct bigip_net_routing_bgp_distance {
 typedef struct bigip_net_routing_bgp_neighbor {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_routing_bgp_neighbor;
+
+/**
+ * net/routing/bgp/neighbor/address-family.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_address_family {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_address_family;
+
+/**
+ * net/routing/bgp/neighbor/address-family/attribute-unchanged.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/attribute-unchanged`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged;
+
+/**
+ * net/routing/bgp/neighbor/address-family/capability.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/capability`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_address_family_capability {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_address_family_capability;
+
+/**
+ * net/routing/bgp/neighbor/address-family/capability/orf.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/capability/orf`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_address_family_capability_orf {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_address_family_capability_orf;
+
+/**
+ * net/routing/bgp/neighbor/address-family/default-originate.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/default-originate`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_address_family_default_originate {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_address_family_default_originate;
+
+/**
+ * net/routing/bgp/neighbor/address-family/distribute-list.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/distribute-list`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_address_family_distribute_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_address_family_distribute_list;
+
+/**
+ * net/routing/bgp/neighbor/address-family/filter-list.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/filter-list`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_address_family_filter_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_address_family_filter_list;
+
+/**
+ * net/routing/bgp/neighbor/address-family/maximum-prefix.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/maximum-prefix`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_address_family_maximum_prefix {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_address_family_maximum_prefix;
+
+/**
+ * net/routing/bgp/neighbor/address-family/prefix-list.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/prefix-list`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_address_family_prefix_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_address_family_prefix_list;
+
+/**
+ * net/routing/bgp/neighbor/address-family/route-map.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/route-map`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_address_family_route_map {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_address_family_route_map;
+
+/**
+ * net/routing/bgp/neighbor/capability.
+ *
+ * Kind `net/routing/bgp/neighbor/capability`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_capability {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_capability;
+
+/**
+ * net/routing/bgp/neighbor/capability-negotiate.
+ *
+ * Kind `net/routing/bgp/neighbor/capability-negotiate`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_capability_negotiate {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_capability_negotiate;
+
+/**
+ * net/routing/bgp/neighbor/graceful-shutdown.
+ *
+ * Kind `net/routing/bgp/neighbor/graceful-shutdown`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_neighbor_graceful_shutdown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_neighbor_graceful_shutdown;
 
 /**
  * net/routing/bgp/network.
@@ -9346,6 +13689,123 @@ typedef struct bigip_net_routing_bgp_network {
 typedef struct bigip_net_routing_bgp_peer_group {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_routing_bgp_peer_group;
+
+/**
+ * net/routing/bgp/peer-group/address-family.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_address_family {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_address_family;
+
+/**
+ * net/routing/bgp/peer-group/address-family/attribute-unchanged.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/attribute-unchanged`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged;
+
+/**
+ * net/routing/bgp/peer-group/address-family/capability.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/capability`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_address_family_capability {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_address_family_capability;
+
+/**
+ * net/routing/bgp/peer-group/address-family/capability/orf.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/capability/orf`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_address_family_capability_orf {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_address_family_capability_orf;
+
+/**
+ * net/routing/bgp/peer-group/address-family/default-originate.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/default-originate`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_address_family_default_originate {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_address_family_default_originate;
+
+/**
+ * net/routing/bgp/peer-group/address-family/distribute-list.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/distribute-list`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_address_family_distribute_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_address_family_distribute_list;
+
+/**
+ * net/routing/bgp/peer-group/address-family/filter-list.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/filter-list`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_address_family_filter_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_address_family_filter_list;
+
+/**
+ * net/routing/bgp/peer-group/address-family/maximum-prefix.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/maximum-prefix`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_address_family_maximum_prefix {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_address_family_maximum_prefix;
+
+/**
+ * net/routing/bgp/peer-group/address-family/prefix-list.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/prefix-list`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_address_family_prefix_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_address_family_prefix_list;
+
+/**
+ * net/routing/bgp/peer-group/address-family/route-map.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/route-map`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_address_family_route_map {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_address_family_route_map;
+
+/**
+ * net/routing/bgp/peer-group/capability.
+ *
+ * Kind `net/routing/bgp/peer-group/capability`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_capability {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_capability;
+
+/**
+ * net/routing/bgp/peer-group/capability-negotiate.
+ *
+ * Kind `net/routing/bgp/peer-group/capability-negotiate`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_capability_negotiate {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_capability_negotiate;
+
+/**
+ * net/routing/bgp/peer-group/graceful-shutdown.
+ *
+ * Kind `net/routing/bgp/peer-group/graceful-shutdown`. Access: read.
+ */
+typedef struct bigip_net_routing_bgp_peer_group_graceful_shutdown {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_bgp_peer_group_graceful_shutdown;
 
 /**
  * net/routing/community-list.
@@ -9420,6 +13880,33 @@ typedef struct bigip_net_routing_profile_bgp {
 } bigip_net_routing_profile_bgp;
 
 /**
+ * net/routing/profile/bgp/max-paths.
+ *
+ * Kind `net/routing/profile/bgp/max-paths`. Access: read.
+ */
+typedef struct bigip_net_routing_profile_bgp_max_paths {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_profile_bgp_max_paths;
+
+/**
+ * net/routing/profile/bgp/nexthop-trigger.
+ *
+ * Kind `net/routing/profile/bgp/nexthop-trigger`. Access: read.
+ */
+typedef struct bigip_net_routing_profile_bgp_nexthop_trigger {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_profile_bgp_nexthop_trigger;
+
+/**
+ * net/routing/profile/bgp/rfc1771.
+ *
+ * Kind `net/routing/profile/bgp/rfc1771`. Access: read.
+ */
+typedef struct bigip_net_routing_profile_bgp_rfc1771 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_profile_bgp_rfc1771;
+
+/**
  * net/routing/route-map.
  *
  * Kind `net/routing/route-map`. Access: read.
@@ -9436,6 +13923,195 @@ typedef struct bigip_net_routing_route_map {
 typedef struct bigip_net_routing_route_map_entry {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_routing_route_map_entry;
+
+/**
+ * net/routing/route-map/entries/match.
+ *
+ * Kind `net/routing/route-map/entries/match`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match;
+
+/**
+ * net/routing/route-map/entries/match/community.
+ *
+ * Kind `net/routing/route-map/entries/match/community`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match_community {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match_community;
+
+/**
+ * net/routing/route-map/entries/match/extcommunity.
+ *
+ * Kind `net/routing/route-map/entries/match/extcommunity`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match_extcommunity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match_extcommunity;
+
+/**
+ * net/routing/route-map/entries/match/ipv4.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match_ipv4 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match_ipv4;
+
+/**
+ * net/routing/route-map/entries/match/ipv4/address.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4/address`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match_ipv4_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match_ipv4_address;
+
+/**
+ * net/routing/route-map/entries/match/ipv4/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4/next-hop`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match_ipv4_next_hop {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match_ipv4_next_hop;
+
+/**
+ * net/routing/route-map/entries/match/ipv4/peer.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4/peer`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match_ipv4_peer {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match_ipv4_peer;
+
+/**
+ * net/routing/route-map/entries/match/ipv6.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match_ipv6 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match_ipv6;
+
+/**
+ * net/routing/route-map/entries/match/ipv6/address.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6/address`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match_ipv6_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match_ipv6_address;
+
+/**
+ * net/routing/route-map/entries/match/ipv6/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6/next-hop`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match_ipv6_next_hop {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match_ipv6_next_hop;
+
+/**
+ * net/routing/route-map/entries/match/ipv6/peer.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6/peer`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_match_ipv6_peer {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_match_ipv6_peer;
+
+/**
+ * net/routing/route-map/entries/set.
+ *
+ * Kind `net/routing/route-map/entries/set`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_set {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_set;
+
+/**
+ * net/routing/route-map/entries/set/aggregator.
+ *
+ * Kind `net/routing/route-map/entries/set/aggregator`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_set_aggregator {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_set_aggregator;
+
+/**
+ * net/routing/route-map/entries/set/community.
+ *
+ * Kind `net/routing/route-map/entries/set/community`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_set_community {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_set_community;
+
+/**
+ * net/routing/route-map/entries/set/dampening.
+ *
+ * Kind `net/routing/route-map/entries/set/dampening`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_set_dampening {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_set_dampening;
+
+/**
+ * net/routing/route-map/entries/set/extcommunity.
+ *
+ * Kind `net/routing/route-map/entries/set/extcommunity`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_set_extcommunity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_set_extcommunity;
+
+/**
+ * net/routing/route-map/entries/set/ip.
+ *
+ * Kind `net/routing/route-map/entries/set/ip`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_set_ip {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_set_ip;
+
+/**
+ * net/routing/route-map/entries/set/ip/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/set/ip/next-hop`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_set_ip_next_hop {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_set_ip_next_hop;
+
+/**
+ * net/routing/route-map/entries/set/ipv6.
+ *
+ * Kind `net/routing/route-map/entries/set/ipv6`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_set_ipv6 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_set_ipv6;
+
+/**
+ * net/routing/route-map/entries/set/ipv6/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/set/ipv6/next-hop`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_set_ipv6_next_hop {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_set_ipv6_next_hop;
+
+/**
+ * net/routing/route-map/entries/set/metric.
+ *
+ * Kind `net/routing/route-map/entries/set/metric`. Access: read.
+ */
+typedef struct bigip_net_routing_route_map_entry_set_metric {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_routing_route_map_entry_set_metric;
 
 /**
  * net/rst-cause.
@@ -9474,6 +14150,150 @@ typedef struct bigip_net_self_fw_active {
 } bigip_net_self_fw_active;
 
 /**
+ * net/self/fw-active/destination.
+ *
+ * Kind `net/self/fw-active/destination`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_destination;
+
+/**
+ * net/self/fw-active/destination/addresses.
+ *
+ * Kind `net/self/fw-active/destination/addresses`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_destination_address;
+
+/**
+ * net/self/fw-active/destination/fqdns.
+ *
+ * Kind `net/self/fw-active/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_destination_fqdns;
+
+/**
+ * net/self/fw-active/destination/geo.
+ *
+ * Kind `net/self/fw-active/destination/geo`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_destination_geo;
+
+/**
+ * net/self/fw-active/destination/ports.
+ *
+ * Kind `net/self/fw-active/destination/ports`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_destination_port;
+
+/**
+ * net/self/fw-active/icmp.
+ *
+ * Kind `net/self/fw-active/icmp`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_icmp;
+
+/**
+ * net/self/fw-active/source.
+ *
+ * Kind `net/self/fw-active/source`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_source;
+
+/**
+ * net/self/fw-active/source/addresses.
+ *
+ * Kind `net/self/fw-active/source/addresses`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_source_address;
+
+/**
+ * net/self/fw-active/source/fqdns.
+ *
+ * Kind `net/self/fw-active/source/fqdns`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_source_fqdns;
+
+/**
+ * net/self/fw-active/source/geo.
+ *
+ * Kind `net/self/fw-active/source/geo`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_source_geo;
+
+/**
+ * net/self/fw-active/source/identity.
+ *
+ * Kind `net/self/fw-active/source/identity`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_source_identity;
+
+/**
+ * net/self/fw-active/source/identity/subscriber-groups.
+ *
+ * Kind `net/self/fw-active/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_source_identity_subscriber_group;
+
+/**
+ * net/self/fw-active/source/identity/subscribers.
+ *
+ * Kind `net/self/fw-active/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_source_identity_subscriber;
+
+/**
+ * net/self/fw-active/source/identity/user-groups.
+ *
+ * Kind `net/self/fw-active/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_source_identity_user_group;
+
+/**
+ * net/self/fw-active/source/identity/users.
+ *
+ * Kind `net/self/fw-active/source/identity/users`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_source_identity_user;
+
+/**
+ * net/self/fw-active/source/ports.
+ *
+ * Kind `net/self/fw-active/source/ports`. Access: read.
+ */
+typedef struct bigip_net_self_fw_active_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_active_source_port;
+
+/**
  * net/self/fw-enforced-policy-rules.
  *
  * Kind `net/self/fw-enforced-policy-rules`. Access: read.
@@ -9483,6 +14303,150 @@ typedef struct bigip_net_self_fw_enforced_policy_rule {
 } bigip_net_self_fw_enforced_policy_rule;
 
 /**
+ * net/self/fw-enforced-policy-rules/destination.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_destination;
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/addresses.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_destination_address;
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/fqdns.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_destination_fqdns;
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/geo.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/geo`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_destination_geo;
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/ports.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_destination_port;
+
+/**
+ * net/self/fw-enforced-policy-rules/icmp.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/icmp`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_icmp;
+
+/**
+ * net/self/fw-enforced-policy-rules/source.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_source;
+
+/**
+ * net/self/fw-enforced-policy-rules/source/addresses.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_source_address;
+
+/**
+ * net/self/fw-enforced-policy-rules/source/fqdns.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/fqdns`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_source_fqdns;
+
+/**
+ * net/self/fw-enforced-policy-rules/source/geo.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/geo`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_source_geo;
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_source_identity;
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber_group;
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber;
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_source_identity_user_group;
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/users.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/users`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_source_identity_user;
+
+/**
+ * net/self/fw-enforced-policy-rules/source/ports.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/ports`. Access: read.
+ */
+typedef struct bigip_net_self_fw_enforced_policy_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_enforced_policy_rule_source_port;
+
+/**
  * net/self/fw-staged-policy-rules.
  *
  * Kind `net/self/fw-staged-policy-rules`. Access: read.
@@ -9490,6 +14454,150 @@ typedef struct bigip_net_self_fw_enforced_policy_rule {
 typedef struct bigip_net_self_fw_staged_policy_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_self_fw_staged_policy_rule;
+
+/**
+ * net/self/fw-staged-policy-rules/destination.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_destination;
+
+/**
+ * net/self/fw-staged-policy-rules/destination/addresses.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_destination_address;
+
+/**
+ * net/self/fw-staged-policy-rules/destination/fqdns.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_destination_fqdns;
+
+/**
+ * net/self/fw-staged-policy-rules/destination/geo.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/geo`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_destination_geo;
+
+/**
+ * net/self/fw-staged-policy-rules/destination/ports.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_destination_port;
+
+/**
+ * net/self/fw-staged-policy-rules/icmp.
+ *
+ * Kind `net/self/fw-staged-policy-rules/icmp`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_icmp;
+
+/**
+ * net/self/fw-staged-policy-rules/source.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_source;
+
+/**
+ * net/self/fw-staged-policy-rules/source/addresses.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_source_address;
+
+/**
+ * net/self/fw-staged-policy-rules/source/fqdns.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/fqdns`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_source_fqdns;
+
+/**
+ * net/self/fw-staged-policy-rules/source/geo.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/geo`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_source_geo;
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_source_identity;
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_source_identity_subscriber_group;
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_source_identity_subscriber;
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_source_identity_user_group;
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/users.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/users`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_source_identity_user;
+
+/**
+ * net/self/fw-staged-policy-rules/source/ports.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/ports`. Access: read.
+ */
+typedef struct bigip_net_self_fw_staged_policy_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_self_fw_staged_policy_rule_source_port;
 
 /**
  * net/service-policy.
@@ -9564,6 +14672,24 @@ typedef struct bigip_net_stp_globals {
 } bigip_net_stp_globals;
 
 /**
+ * net/stp/interfaces.
+ *
+ * Kind `net/stp/interfaces`. Access: read.
+ */
+typedef struct bigip_net_stp_interface {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_stp_interface;
+
+/**
+ * net/stp/trunks.
+ *
+ * Kind `net/stp/trunks`. Access: read.
+ */
+typedef struct bigip_net_stp_trunk {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_stp_trunk;
+
+/**
  * net/timer-policy.
  *
  * Kind `net/timer-policy`. Access: read.
@@ -9571,6 +14697,24 @@ typedef struct bigip_net_stp_globals {
 typedef struct bigip_net_timer_policy {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_net_timer_policy;
+
+/**
+ * net/timer-policy/rules.
+ *
+ * Kind `net/timer-policy/rules`. Access: read.
+ */
+typedef struct bigip_net_timer_policy_rule {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_timer_policy_rule;
+
+/**
+ * net/timer-policy/rules/timers.
+ *
+ * Kind `net/timer-policy/rules/timers`. Access: read.
+ */
+typedef struct bigip_net_timer_policy_rule_timer {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_timer_policy_rule_timer;
 
 /**
  * net/trunk.
@@ -9762,6 +14906,15 @@ typedef struct bigip_net_vlan_interface {
 } bigip_net_vlan_interface;
 
 /**
+ * net/vlan/sflow.
+ *
+ * Kind `net/vlan/sflow`. Access: read.
+ */
+typedef struct bigip_net_vlan_sflow {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_net_vlan_sflow;
+
+/**
  * net/wccp.
  *
  * Kind `net/wccp`. Access: read.
@@ -9798,6 +14951,24 @@ typedef struct bigip_pem_forwarding_endpoint {
 } bigip_pem_forwarding_endpoint;
 
 /**
+ * pem/forwarding-endpoint/persistence.
+ *
+ * Kind `pem/forwarding-endpoint/persistence`. Access: read.
+ */
+typedef struct bigip_pem_forwarding_endpoint_persistence {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_forwarding_endpoint_persistence;
+
+/**
+ * pem/forwarding-endpoint/persistence/hash-settings.
+ *
+ * Kind `pem/forwarding-endpoint/persistence/hash-settings`. Access: read.
+ */
+typedef struct bigip_pem_forwarding_endpoint_persistence_hash_settings {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_forwarding_endpoint_persistence_hash_settings;
+
+/**
  * pem/global-settings/analytics.
  *
  * Kind `pem/global-settings/analytics`. Access: read.
@@ -9805,6 +14976,24 @@ typedef struct bigip_pem_forwarding_endpoint {
 typedef struct bigip_pem_global_settings_analytics {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_pem_global_settings_analytics;
+
+/**
+ * pem/global-settings/analytics/logging.
+ *
+ * Kind `pem/global-settings/analytics/logging`. Access: read.
+ */
+typedef struct bigip_pem_global_settings_analytics_logging {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_global_settings_analytics_logging;
+
+/**
+ * pem/global-settings/analytics/logging/hsl.
+ *
+ * Kind `pem/global-settings/analytics/logging/hsl`. Access: read.
+ */
+typedef struct bigip_pem_global_settings_analytics_logging_hsl {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_global_settings_analytics_logging_hsl;
 
 /**
  * pem/global-settings/gx.
@@ -9879,6 +15068,24 @@ typedef struct bigip_pem_global_settings_subscriber_activity_log {
 } bigip_pem_global_settings_subscriber_activity_log;
 
 /**
+ * pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids.
+ *
+ * Kind `pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids`. Access: read.
+ */
+typedef struct bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id;
+
+/**
+ * pem/global-settings/subscriber-activity-log/subscriber-ip-addresses.
+ *
+ * Kind `pem/global-settings/subscriber-activity-log/subscriber-ip-addresses`. Access: read.
+ */
+typedef struct bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address;
+
+/**
  * pem/interception-endpoint.
  *
  * Kind `pem/interception-endpoint`. Access: read.
@@ -9895,6 +15102,15 @@ typedef struct bigip_pem_interception_endpoint {
 typedef struct bigip_pem_irule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_pem_irule;
+
+/**
+ * pem/irule/metadata.
+ *
+ * Kind `pem/irule/metadata`. Access: read.
+ */
+typedef struct bigip_pem_irule_metadata {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_irule_metadata;
 
 /**
  * pem/listener.
@@ -9924,6 +15140,51 @@ typedef struct bigip_pem_policy_rule {
 } bigip_pem_policy_rule;
 
 /**
+ * pem/policy/rules/classification-filters.
+ *
+ * Kind `pem/policy/rules/classification-filters`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_classification_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_classification_filter;
+
+/**
+ * pem/policy/rules/dtos-tethering.
+ *
+ * Kind `pem/policy/rules/dtos-tethering`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_dtos_tethering {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_dtos_tethering;
+
+/**
+ * pem/policy/rules/dtos-tethering/report.
+ *
+ * Kind `pem/policy/rules/dtos-tethering/report`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_dtos_tethering_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_dtos_tethering_report;
+
+/**
+ * pem/policy/rules/dtos-tethering/report/dest.
+ *
+ * Kind `pem/policy/rules/dtos-tethering/report/dest`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_dtos_tethering_report_dest {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_dtos_tethering_report_dest;
+
+/**
+ * pem/policy/rules/dtos-tethering/report/dest/hsl.
+ *
+ * Kind `pem/policy/rules/dtos-tethering/report/dest/hsl`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_dtos_tethering_report_dest_hsl {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_dtos_tethering_report_dest_hsl;
+
+/**
  * pem/policy/rules/flow-info-filters.
  *
  * Kind `pem/policy/rules/flow-info-filters`. Access: read.
@@ -9933,6 +15194,213 @@ typedef struct bigip_pem_policy_rule_flow_info_filter {
 } bigip_pem_policy_rule_flow_info_filter;
 
 /**
+ * pem/policy/rules/forwarding.
+ *
+ * Kind `pem/policy/rules/forwarding`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_forwarding {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_forwarding;
+
+/**
+ * pem/policy/rules/http-redirect.
+ *
+ * Kind `pem/policy/rules/http-redirect`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_http_redirect {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_http_redirect;
+
+/**
+ * pem/policy/rules/insert-content.
+ *
+ * Kind `pem/policy/rules/insert-content`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_insert_content {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_insert_content;
+
+/**
+ * pem/policy/rules/modify-http-hdr.
+ *
+ * Kind `pem/policy/rules/modify-http-hdr`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_modify_http_hdr {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_modify_http_hdr;
+
+/**
+ * pem/policy/rules/qoe-reporting.
+ *
+ * Kind `pem/policy/rules/qoe-reporting`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_qoe_reporting {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_qoe_reporting;
+
+/**
+ * pem/policy/rules/qoe-reporting/dest.
+ *
+ * Kind `pem/policy/rules/qoe-reporting/dest`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_qoe_reporting_dest {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_qoe_reporting_dest;
+
+/**
+ * pem/policy/rules/qoe-reporting/dest/hsl.
+ *
+ * Kind `pem/policy/rules/qoe-reporting/dest/hsl`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_qoe_reporting_dest_hsl {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_qoe_reporting_dest_hsl;
+
+/**
+ * pem/policy/rules/quota.
+ *
+ * Kind `pem/policy/rules/quota`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_quota {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_quota;
+
+/**
+ * pem/policy/rules/ran-congestion.
+ *
+ * Kind `pem/policy/rules/ran-congestion`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_ran_congestion {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_ran_congestion;
+
+/**
+ * pem/policy/rules/ran-congestion/report.
+ *
+ * Kind `pem/policy/rules/ran-congestion/report`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_ran_congestion_report {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_ran_congestion_report;
+
+/**
+ * pem/policy/rules/ran-congestion/report/dest.
+ *
+ * Kind `pem/policy/rules/ran-congestion/report/dest`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_ran_congestion_report_dest {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_ran_congestion_report_dest;
+
+/**
+ * pem/policy/rules/ran-congestion/report/dest/hsl.
+ *
+ * Kind `pem/policy/rules/ran-congestion/report/dest/hsl`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_ran_congestion_report_dest_hsl {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_ran_congestion_report_dest_hsl;
+
+/**
+ * pem/policy/rules/reporting.
+ *
+ * Kind `pem/policy/rules/reporting`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_reporting {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_reporting;
+
+/**
+ * pem/policy/rules/reporting/dest.
+ *
+ * Kind `pem/policy/rules/reporting/dest`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_reporting_dest {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_reporting_dest;
+
+/**
+ * pem/policy/rules/reporting/dest/gx.
+ *
+ * Kind `pem/policy/rules/reporting/dest/gx`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_reporting_dest_gx {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_reporting_dest_gx;
+
+/**
+ * pem/policy/rules/reporting/dest/hsl.
+ *
+ * Kind `pem/policy/rules/reporting/dest/hsl`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_reporting_dest_hsl {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_reporting_dest_hsl;
+
+/**
+ * pem/policy/rules/reporting/dest/radius-accounting.
+ *
+ * Kind `pem/policy/rules/reporting/dest/radius-accounting`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_reporting_dest_radius_accounting {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_reporting_dest_radius_accounting;
+
+/**
+ * pem/policy/rules/reporting/dest/sd.
+ *
+ * Kind `pem/policy/rules/reporting/dest/sd`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_reporting_dest_sd {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_reporting_dest_sd;
+
+/**
+ * pem/policy/rules/reporting/transaction.
+ *
+ * Kind `pem/policy/rules/reporting/transaction`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_reporting_transaction {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_reporting_transaction;
+
+/**
+ * pem/policy/rules/reporting/transaction/http.
+ *
+ * Kind `pem/policy/rules/reporting/transaction/http`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_reporting_transaction_http {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_reporting_transaction_http;
+
+/**
+ * pem/policy/rules/reporting/volume.
+ *
+ * Kind `pem/policy/rules/reporting/volume`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_reporting_volume {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_reporting_volume;
+
+/**
+ * pem/policy/rules/sfc-action.
+ *
+ * Kind `pem/policy/rules/sfc-action`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_sfc_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_sfc_action;
+
+/**
+ * pem/policy/rules/url-categorization-filters.
+ *
+ * Kind `pem/policy/rules/url-categorization-filters`. Access: read.
+ */
+typedef struct bigip_pem_policy_rule_url_categorization_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_policy_rule_url_categorization_filter;
+
+/**
  * pem/profile/diameter-endpoint.
  *
  * Kind `pem/profile/diameter-endpoint`. Access: read.
@@ -9940,6 +15408,15 @@ typedef struct bigip_pem_policy_rule_flow_info_filter {
 typedef struct bigip_pem_profile_diameter_endpoint {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_pem_profile_diameter_endpoint;
+
+/**
+ * pem/profile/diameter-endpoint/fatal-grace-time.
+ *
+ * Kind `pem/profile/diameter-endpoint/fatal-grace-time`. Access: read.
+ */
+typedef struct bigip_pem_profile_diameter_endpoint_fatal_grace_time {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_profile_diameter_endpoint_fatal_grace_time;
 
 /**
  * pem/profile/radius-aaa.
@@ -9969,6 +15446,15 @@ typedef struct bigip_pem_profile_subscriber_mgmt {
 } bigip_pem_profile_subscriber_mgmt;
 
 /**
+ * pem/profile/subscriber-mgmt/dhcp-lease-query.
+ *
+ * Kind `pem/profile/subscriber-mgmt/dhcp-lease-query`. Access: read.
+ */
+typedef struct bigip_pem_profile_subscriber_mgmt_dhcp_lease_query {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_profile_subscriber_mgmt_dhcp_lease_query;
+
+/**
  * pem/protocol/diameter-avp.
  *
  * Kind `pem/protocol/diameter-avp`. Access: read.
@@ -9996,6 +15482,33 @@ typedef struct bigip_pem_protocol_profile_gx {
 } bigip_pem_protocol_profile_gx;
 
 /**
+ * pem/protocol/profile/gx/messages.
+ *
+ * Kind `pem/protocol/profile/gx/messages`. Access: read.
+ */
+typedef struct bigip_pem_protocol_profile_gx_message {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_protocol_profile_gx_message;
+
+/**
+ * pem/protocol/profile/gx/messages/avps.
+ *
+ * Kind `pem/protocol/profile/gx/messages/avps`. Access: read.
+ */
+typedef struct bigip_pem_protocol_profile_gx_message_avp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_protocol_profile_gx_message_avp;
+
+/**
+ * pem/protocol/profile/gx/subscriber-id.
+ *
+ * Kind `pem/protocol/profile/gx/subscriber-id`. Access: read.
+ */
+typedef struct bigip_pem_protocol_profile_gx_subscriber_id {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_protocol_profile_gx_subscriber_id;
+
+/**
  * pem/protocol/profile/radius.
  *
  * Kind `pem/protocol/profile/radius`. Access: read.
@@ -10003,6 +15516,33 @@ typedef struct bigip_pem_protocol_profile_gx {
 typedef struct bigip_pem_protocol_profile_radius {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_pem_protocol_profile_radius;
+
+/**
+ * pem/protocol/profile/radius/messages.
+ *
+ * Kind `pem/protocol/profile/radius/messages`. Access: read.
+ */
+typedef struct bigip_pem_protocol_profile_radius_message {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_protocol_profile_radius_message;
+
+/**
+ * pem/protocol/profile/radius/messages/avps.
+ *
+ * Kind `pem/protocol/profile/radius/messages/avps`. Access: read.
+ */
+typedef struct bigip_pem_protocol_profile_radius_message_avp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_protocol_profile_radius_message_avp;
+
+/**
+ * pem/protocol/profile/radius/subscriber-id.
+ *
+ * Kind `pem/protocol/profile/radius/subscriber-id`. Access: read.
+ */
+typedef struct bigip_pem_protocol_profile_radius_subscriber_id {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_protocol_profile_radius_subscriber_id;
 
 /**
  * pem/protocol/radius-avp.
@@ -10023,6 +15563,51 @@ typedef struct bigip_pem_quota_mgmt_rating_group {
 } bigip_pem_quota_mgmt_rating_group;
 
 /**
+ * pem/quota-mgmt/rating-group/default-quota.
+ *
+ * Kind `pem/quota-mgmt/rating-group/default-quota`. Access: read.
+ */
+typedef struct bigip_pem_quota_mgmt_rating_group_default_quota {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_quota_mgmt_rating_group_default_quota;
+
+/**
+ * pem/quota-mgmt/rating-group/default-quota/time.
+ *
+ * Kind `pem/quota-mgmt/rating-group/default-quota/time`. Access: read.
+ */
+typedef struct bigip_pem_quota_mgmt_rating_group_default_quota_time {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_quota_mgmt_rating_group_default_quota_time;
+
+/**
+ * pem/quota-mgmt/rating-group/default-quota/volume.
+ *
+ * Kind `pem/quota-mgmt/rating-group/default-quota/volume`. Access: read.
+ */
+typedef struct bigip_pem_quota_mgmt_rating_group_default_quota_volume {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_quota_mgmt_rating_group_default_quota_volume;
+
+/**
+ * pem/quota-mgmt/rating-group/initial-quota-request.
+ *
+ * Kind `pem/quota-mgmt/rating-group/initial-quota-request`. Access: read.
+ */
+typedef struct bigip_pem_quota_mgmt_rating_group_initial_quota_request {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_quota_mgmt_rating_group_initial_quota_request;
+
+/**
+ * pem/quota-mgmt/rating-group/initial-quota-request/volume.
+ *
+ * Kind `pem/quota-mgmt/rating-group/initial-quota-request/volume`. Access: read.
+ */
+typedef struct bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume;
+
+/**
  * pem/reporting/format-script.
  *
  * Kind `pem/reporting/format-script`. Access: read.
@@ -10039,6 +15624,15 @@ typedef struct bigip_pem_reporting_format_script {
 typedef struct bigip_pem_service_chain_endpoint {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_pem_service_chain_endpoint;
+
+/**
+ * pem/service-chain-endpoint/service-endpoints.
+ *
+ * Kind `pem/service-chain-endpoint/service-endpoints`. Access: read.
+ */
+typedef struct bigip_pem_service_chain_endpoint_service_endpoint {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_pem_service_chain_endpoint_service_endpoint;
 
 /**
  * pem/sessiondb.
@@ -10302,6 +15896,51 @@ typedef struct bigip_security_analytics_settings {
 } bigip_security_analytics_settings;
 
 /**
+ * security/analytics/settings/acl-rules.
+ *
+ * Kind `security/analytics/settings/acl-rules`. Access: read.
+ */
+typedef struct bigip_security_analytics_settings_acl_rules {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_analytics_settings_acl_rules;
+
+/**
+ * security/analytics/settings/dns.
+ *
+ * Kind `security/analytics/settings/dns`. Access: read.
+ */
+typedef struct bigip_security_analytics_settings_dns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_analytics_settings_dns;
+
+/**
+ * security/analytics/settings/dos-l2-l4.
+ *
+ * Kind `security/analytics/settings/dos-l2-l4`. Access: read.
+ */
+typedef struct bigip_security_analytics_settings_dos_l2_l4 {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_analytics_settings_dos_l2_l4;
+
+/**
+ * security/analytics/settings/l3-l4-errors.
+ *
+ * Kind `security/analytics/settings/l3-l4-errors`. Access: read.
+ */
+typedef struct bigip_security_analytics_settings_l3_l4_errors {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_analytics_settings_l3_l4_errors;
+
+/**
+ * security/analytics/settings/stale-rules.
+ *
+ * Kind `security/analytics/settings/stale-rules`. Access: read.
+ */
+typedef struct bigip_security_analytics_settings_stale_rules {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_analytics_settings_stale_rules;
+
+/**
  * security/anti-fraud/engine-update.
  *
  * Kind `security/anti-fraud/engine-update`. Access: read.
@@ -10320,13 +15959,473 @@ typedef struct bigip_security_anti_fraud_profile {
 } bigip_security_anti_fraud_profile;
 
 /**
+ * security/anti-fraud/profile/app-layer-encryption.
+ *
+ * Kind `security/anti-fraud/profile/app-layer-encryption`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_app_layer_encryption {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_app_layer_encryption;
+
+/**
+ * security/anti-fraud/profile/auto-transactions.
+ *
+ * Kind `security/anti-fraud/profile/auto-transactions`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_auto_transactions {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_auto_transactions;
+
+/**
+ * security/anti-fraud/profile/auto-transactions/strong-integrity.
+ *
+ * Kind `security/anti-fraud/profile/auto-transactions/strong-integrity`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_auto_transactions_strong_integrity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_auto_transactions_strong_integrity;
+
+/**
+ * security/anti-fraud/profile/blocking-page.
+ *
+ * Kind `security/anti-fraud/profile/blocking-page`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_blocking_page {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_blocking_page;
+
+/**
+ * security/anti-fraud/profile/cookies.
+ *
+ * Kind `security/anti-fraud/profile/cookies`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_cookies {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_cookies;
+
+/**
+ * security/anti-fraud/profile/cookies/base-domain.
+ *
+ * Kind `security/anti-fraud/profile/cookies/base-domain`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_cookies_base_domain {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_cookies_base_domain;
+
+/**
+ * security/anti-fraud/profile/debug.
+ *
+ * Kind `security/anti-fraud/profile/debug`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_debug {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_debug;
+
+/**
+ * security/anti-fraud/profile/debug/console-log.
+ *
+ * Kind `security/anti-fraud/profile/debug/console-log`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_debug_console_log {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_debug_console_log;
+
+/**
+ * security/anti-fraud/profile/debug/send-alert.
+ *
+ * Kind `security/anti-fraud/profile/debug/send-alert`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_debug_send_alert {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_debug_send_alert;
+
+/**
+ * security/anti-fraud/profile/fingerprint.
+ *
+ * Kind `security/anti-fraud/profile/fingerprint`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_fingerprint {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_fingerprint;
+
+/**
+ * security/anti-fraud/profile/forensic.
+ *
+ * Kind `security/anti-fraud/profile/forensic`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_forensic {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_forensic;
+
+/**
+ * security/anti-fraud/profile/inject-main-javascript.
+ *
+ * Kind `security/anti-fraud/profile/inject-main-javascript`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_inject_main_javascript {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_inject_main_javascript;
+
+/**
+ * security/anti-fraud/profile/malware.
+ *
+ * Kind `security/anti-fraud/profile/malware`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_malware {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_malware;
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_malware_detected_malware {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_malware_detected_malware;
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware/baits.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware/baits`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_malware_detected_malware_bait {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_malware_detected_malware_bait;
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware/baits/trigger-url.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware/baits/trigger-url`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_malware_detected_malware_bait_trigger_url {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_malware_detected_malware_bait_trigger_url;
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware/browser-cache.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware/browser-cache`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_malware_detected_malware_browser_cache {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_malware_detected_malware_browser_cache;
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware/dom-signatures.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware/dom-signatures`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_malware_detected_malware_dom_signature {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_malware_detected_malware_dom_signature;
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware/domain-availability.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware/domain-availability`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_malware_detected_malware_domain_availability {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_malware_detected_malware_domain_availability;
+
+/**
+ * security/anti-fraud/profile/malware/removed-scripts.
+ *
+ * Kind `security/anti-fraud/profile/malware/removed-scripts`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_malware_removed_scripts {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_malware_removed_scripts;
+
+/**
+ * security/anti-fraud/profile/malware/web-rootkit.
+ *
+ * Kind `security/anti-fraud/profile/malware/web-rootkit`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_malware_web_rootkit {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_malware_web_rootkit;
+
+/**
+ * security/anti-fraud/profile/mobilesafe.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/app-integrity.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/app-integrity`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_app_integrity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_app_integrity;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/app-integrity/android.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/app-integrity/android`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_app_integrity_android {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_app_integrity_android;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/app-integrity/ios.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/app-integrity/ios`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_app_integrity_ios {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_app_integrity_ios;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_app_integrity_ios_hashe {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_app_integrity_ios_hashe;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_malware {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_malware;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/android.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/android`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_malware_android {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_malware_android;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/android/custom-malware.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/android/custom-malware`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_malware_android_custom_malware {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_malware_android_custom_malware;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_malware_android_custom_whitelist {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_malware_android_custom_whitelist;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_malware_behaviour_analysis {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_malware_behaviour_analysis;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/ios.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/ios`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_malware_ios {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_malware_ios;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_malware_ios_custom_malware {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_malware_ios_custom_malware;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_malware_ios_custom_whitelist {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_malware_ios_custom_whitelist;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/mitm.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/mitm`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_mitm {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_mitm;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/mitm/domains.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/mitm/domains`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_mitm_domain {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_mitm_domain;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/mitm/domains/certificate.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/mitm/domains/certificate`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_mitm_domain_certificate {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_mitm_domain_certificate;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/mitm/domains/dns.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/mitm/domains/dns`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_mitm_domain_dns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_mitm_domain_dns;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_os_security {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_os_security;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/android.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/android`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_os_security_android {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_os_security_android;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/android/versions.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/android/versions`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_os_security_android_versions {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_os_security_android_versions;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority`. Access:
+ * read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_os_security_android_versions_priority {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_os_security_android_versions_priority;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/ios.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/ios`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_os_security_ios {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_os_security_ios;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/ios/versions.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/ios/versions`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_os_security_ios_versions {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_os_security_ios_versions;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_os_security_ios_versions_priority {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_os_security_ios_versions_priority;
+
+/**
+ * security/anti-fraud/profile/mobilesafe/rooting-jailbreak.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/rooting-jailbreak`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_mobilesafe_rooting_jailbreak {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_mobilesafe_rooting_jailbreak;
+
+/**
+ * security/anti-fraud/profile/phishing.
+ *
+ * Kind `security/anti-fraud/profile/phishing`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_phishing {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_phishing;
+
+/**
+ * security/anti-fraud/profile/phishing/inject-css-element.
+ *
+ * Kind `security/anti-fraud/profile/phishing/inject-css-element`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_phishing_inject_css_element {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_phishing_inject_css_element;
+
+/**
+ * security/anti-fraud/profile/phishing/inject-css-link.
+ *
+ * Kind `security/anti-fraud/profile/phishing/inject-css-link`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_phishing_inject_css_link {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_phishing_inject_css_link;
+
+/**
+ * security/anti-fraud/profile/phishing/inject-inline-javascript.
+ *
+ * Kind `security/anti-fraud/profile/phishing/inject-inline-javascript`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_phishing_inject_inline_javascript {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_phishing_inject_inline_javascript;
+
+/**
  * security/anti-fraud/profile/rules.
  *
  * Kind `security/anti-fraud/profile/rules`. Access: read.
  */
-typedef struct bigip_security_anti_fraud_profile_rule {
+typedef struct bigip_security_anti_fraud_profile_rules {
     bigip_object object; /**< The object, for the functions of each kind. */
-} bigip_security_anti_fraud_profile_rule;
+} bigip_security_anti_fraud_profile_rules;
+
+/**
+ * security/anti-fraud/profile/rules/event.
+ *
+ * Kind `security/anti-fraud/profile/rules/event`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_rules_event {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_rules_event;
 
 /**
  * security/anti-fraud/profile/urls.
@@ -10336,6 +16435,114 @@ typedef struct bigip_security_anti_fraud_profile_rule {
 typedef struct bigip_security_anti_fraud_profile_url {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_anti_fraud_profile_url;
+
+/**
+ * security/anti-fraud/profile/urls/app-layer-encryption.
+ *
+ * Kind `security/anti-fraud/profile/urls/app-layer-encryption`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_app_layer_encryption {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_app_layer_encryption;
+
+/**
+ * security/anti-fraud/profile/urls/auto-transactions.
+ *
+ * Kind `security/anti-fraud/profile/urls/auto-transactions`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_auto_transactions {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_auto_transactions;
+
+/**
+ * security/anti-fraud/profile/urls/custom-alerts.
+ *
+ * Kind `security/anti-fraud/profile/urls/custom-alerts`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_custom_alert {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_custom_alert;
+
+/**
+ * security/anti-fraud/profile/urls/inject-javascript-removal.
+ *
+ * Kind `security/anti-fraud/profile/urls/inject-javascript-removal`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_inject_javascript_removal {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_inject_javascript_removal;
+
+/**
+ * security/anti-fraud/profile/urls/inject-main-javascript.
+ *
+ * Kind `security/anti-fraud/profile/urls/inject-main-javascript`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_inject_main_javascript {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_inject_main_javascript;
+
+/**
+ * security/anti-fraud/profile/urls/login-response.
+ *
+ * Kind `security/anti-fraud/profile/urls/login-response`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_login_response {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_login_response;
+
+/**
+ * security/anti-fraud/profile/urls/malware.
+ *
+ * Kind `security/anti-fraud/profile/urls/malware`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_malware {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_malware;
+
+/**
+ * security/anti-fraud/profile/urls/parameters.
+ *
+ * Kind `security/anti-fraud/profile/urls/parameters`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_parameter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_parameter;
+
+/**
+ * security/anti-fraud/profile/urls/phishing.
+ *
+ * Kind `security/anti-fraud/profile/urls/phishing`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_phishing {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_phishing;
+
+/**
+ * security/anti-fraud/profile/urls/phishing/inject-css-element.
+ *
+ * Kind `security/anti-fraud/profile/urls/phishing/inject-css-element`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_phishing_inject_css_element {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_phishing_inject_css_element;
+
+/**
+ * security/anti-fraud/profile/urls/phishing/inject-css-link.
+ *
+ * Kind `security/anti-fraud/profile/urls/phishing/inject-css-link`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_phishing_inject_css_link {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_phishing_inject_css_link;
+
+/**
+ * security/anti-fraud/profile/urls/phishing/inject-inline-javascript.
+ *
+ * Kind `security/anti-fraud/profile/urls/phishing/inject-inline-javascript`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_url_phishing_inject_inline_javascript {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_url_phishing_inject_inline_javascript;
 
 /**
  * security/anti-fraud/profile/users.
@@ -10354,6 +16561,15 @@ typedef struct bigip_security_anti_fraud_profile_user {
 typedef struct bigip_security_anti_fraud_profile_user_mode {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_anti_fraud_profile_user_mode;
+
+/**
+ * security/anti-fraud/profile/users/modes/mode.
+ *
+ * Kind `security/anti-fraud/profile/users/modes/mode`. Access: read.
+ */
+typedef struct bigip_security_anti_fraud_profile_user_mode_mode {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_anti_fraud_profile_user_mode_mode;
 
 /**
  * security/anti-fraud/signatures-update.
@@ -10437,6 +16653,15 @@ typedef struct bigip_security_bot_defense_anomaly_category {
 } bigip_security_bot_defense_anomaly_category;
 
 /**
+ * security/bot-defense/anomaly/thresholds.
+ *
+ * Kind `security/bot-defense/anomaly/thresholds`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_anomaly_thresholds {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_anomaly_thresholds;
+
+/**
  * security/bot-defense/asm-profile.
  *
  * Kind `security/bot-defense/asm-profile`. Access: read.
@@ -10444,6 +16669,15 @@ typedef struct bigip_security_bot_defense_anomaly_category {
 typedef struct bigip_security_bot_defense_asm_profile {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_bot_defense_asm_profile;
+
+/**
+ * security/bot-defense/asm-profile/white-ip.
+ *
+ * Kind `security/bot-defense/asm-profile/white-ip`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_asm_profile_white_ip {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_asm_profile_white_ip;
 
 /**
  * security/bot-defense/class.
@@ -10457,11 +16691,29 @@ typedef struct bigip_security_bot_defense_class {
 /**
  * security/bot-defense/class/templates.
  *
- * Kind `security/bot-defense/class/templates`. Access: refer.
+ * Kind `security/bot-defense/class/templates`. Access: read.
  */
 typedef struct bigip_security_bot_defense_class_template {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_bot_defense_class_template;
+
+/**
+ * security/bot-defense/class/templates/mitigation.
+ *
+ * Kind `security/bot-defense/class/templates/mitigation`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_class_template_mitigation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_class_template_mitigation;
+
+/**
+ * security/bot-defense/class/templates/verification.
+ *
+ * Kind `security/bot-defense/class/templates/verification`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_class_template_verification {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_class_template_verification;
 
 /**
  * security/bot-defense/micro-service.
@@ -10475,11 +16727,29 @@ typedef struct bigip_security_bot_defense_micro_service {
 /**
  * security/bot-defense/micro-service/classes.
  *
- * Kind `security/bot-defense/micro-service/classes`. Access: refer.
+ * Kind `security/bot-defense/micro-service/classes`. Access: read.
  */
 typedef struct bigip_security_bot_defense_micro_service_class {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_bot_defense_micro_service_class;
+
+/**
+ * security/bot-defense/micro-service/classes/mitigation.
+ *
+ * Kind `security/bot-defense/micro-service/classes/mitigation`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_micro_service_class_mitigation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_micro_service_class_mitigation;
+
+/**
+ * security/bot-defense/micro-service/classes/verification.
+ *
+ * Kind `security/bot-defense/micro-service/classes/verification`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_micro_service_class_verification {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_micro_service_class_verification;
 
 /**
  * security/bot-defense/profile.
@@ -10509,13 +16779,76 @@ typedef struct bigip_security_bot_defense_profile_anomaly_override {
 } bigip_security_bot_defense_profile_anomaly_override;
 
 /**
+ * security/bot-defense/profile/anomaly-overrides/thresholds.
+ *
+ * Kind `security/bot-defense/profile/anomaly-overrides/thresholds`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_anomaly_override_thresholds {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_anomaly_override_thresholds;
+
+/**
+ * security/bot-defense/profile/blocking-page.
+ *
+ * Kind `security/bot-defense/profile/blocking-page`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_blocking_page {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_blocking_page;
+
+/**
+ * security/bot-defense/profile/captcha-response.
+ *
+ * Kind `security/bot-defense/profile/captcha-response`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_captcha_response {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_captcha_response;
+
+/**
+ * security/bot-defense/profile/captcha-response/failure.
+ *
+ * Kind `security/bot-defense/profile/captcha-response/failure`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_captcha_response_failure {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_captcha_response_failure;
+
+/**
+ * security/bot-defense/profile/captcha-response/first.
+ *
+ * Kind `security/bot-defense/profile/captcha-response/first`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_captcha_response_first {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_captcha_response_first;
+
+/**
  * security/bot-defense/profile/class-overrides.
  *
- * Kind `security/bot-defense/profile/class-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/class-overrides`. Access: read.
  */
 typedef struct bigip_security_bot_defense_profile_class_override {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_bot_defense_profile_class_override;
+
+/**
+ * security/bot-defense/profile/class-overrides/mitigation.
+ *
+ * Kind `security/bot-defense/profile/class-overrides/mitigation`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_class_override_mitigation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_class_override_mitigation;
+
+/**
+ * security/bot-defense/profile/class-overrides/verification.
+ *
+ * Kind `security/bot-defense/profile/class-overrides/verification`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_class_override_verification {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_class_override_verification;
 
 /**
  * security/bot-defense/profile/external-domains.
@@ -10525,6 +16858,15 @@ typedef struct bigip_security_bot_defense_profile_class_override {
 typedef struct bigip_security_bot_defense_profile_external_domain {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_bot_defense_profile_external_domain;
+
+/**
+ * security/bot-defense/profile/honeypot-page.
+ *
+ * Kind `security/bot-defense/profile/honeypot-page`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_honeypot_page {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_honeypot_page;
 
 /**
  * security/bot-defense/profile/micro-services.
@@ -10538,11 +16880,29 @@ typedef struct bigip_security_bot_defense_profile_micro_service {
 /**
  * security/bot-defense/profile/micro-services/class-overrides.
  *
- * Kind `security/bot-defense/profile/micro-services/class-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/micro-services/class-overrides`. Access: read.
  */
 typedef struct bigip_security_bot_defense_profile_micro_service_class_override {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_bot_defense_profile_micro_service_class_override;
+
+/**
+ * security/bot-defense/profile/micro-services/class-overrides/mitigation.
+ *
+ * Kind `security/bot-defense/profile/micro-services/class-overrides/mitigation`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_micro_service_class_override_mitigation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_micro_service_class_override_mitigation;
+
+/**
+ * security/bot-defense/profile/micro-services/class-overrides/verification.
+ *
+ * Kind `security/bot-defense/profile/micro-services/class-overrides/verification`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_micro_service_class_override_verification {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_micro_service_class_override_verification;
 
 /**
  * security/bot-defense/profile/micro-services/urls.
@@ -10552,6 +16912,15 @@ typedef struct bigip_security_bot_defense_profile_micro_service_class_override {
 typedef struct bigip_security_bot_defense_profile_micro_service_url {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_bot_defense_profile_micro_service_url;
+
+/**
+ * security/bot-defense/profile/mobile-detection.
+ *
+ * Kind `security/bot-defense/profile/mobile-detection`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_profile_mobile_detection {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_profile_mobile_detection;
 
 /**
  * security/bot-defense/profile/signature-category-overrides.
@@ -10617,6 +16986,24 @@ typedef struct bigip_security_bot_defense_signature_category {
 } bigip_security_bot_defense_signature_category;
 
 /**
+ * security/bot-defense/signature/url.
+ *
+ * Kind `security/bot-defense/signature/url`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_signature_url {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_signature_url;
+
+/**
+ * security/bot-defense/signature/user-agent.
+ *
+ * Kind `security/bot-defense/signature/user-agent`. Access: read.
+ */
+typedef struct bigip_security_bot_defense_signature_user_agent {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_bot_defense_signature_user_agent;
+
+/**
  * security/bot-defense/template.
  *
  * Kind `security/bot-defense/template`. Access: read.
@@ -10678,6 +17065,24 @@ typedef struct bigip_security_cloud_services_cmd {
 typedef struct bigip_security_cloud_services_connector {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_cloud_services_connector;
+
+/**
+ * security/cloud-services/connector/services.
+ *
+ * Kind `security/cloud-services/connector/services`. Access: read.
+ */
+typedef struct bigip_security_cloud_services_connector_services {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_cloud_services_connector_services;
+
+/**
+ * security/cloud-services/connector/services/centralized-device-id.
+ *
+ * Kind `security/cloud-services/connector/services/centralized-device-id`. Access: read.
+ */
+typedef struct bigip_security_cloud_services_connector_services_centralized_device_id {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_cloud_services_connector_services_centralized_device_id;
 
 /**
  * security/cloud-services/endpoint.
@@ -10763,11 +17168,29 @@ typedef struct bigip_security_debug_drop_redirect_stats {
 /**
  * security/debug/matcher.
  *
- * Kind `security/debug/matcher`. Access: refer.
+ * Kind `security/debug/matcher`. Access: read.
  */
 typedef struct bigip_security_debug_matcher {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_debug_matcher;
+
+/**
+ * security/debug/matcher/matcher.
+ *
+ * Kind `security/debug/matcher/matcher`. Access: read.
+ */
+typedef struct bigip_security_debug_matcher_matcher {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_debug_matcher_matcher;
+
+/**
+ * security/debug/matcher/matcher/drop-redirect.
+ *
+ * Kind `security/debug/matcher/matcher/drop-redirect`. Access: read.
+ */
+typedef struct bigip_security_debug_matcher_matcher_drop_redirect {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_debug_matcher_matcher_drop_redirect;
 
 /**
  * security/debug/register.
@@ -10777,6 +17200,24 @@ typedef struct bigip_security_debug_matcher {
 typedef struct bigip_security_debug_register {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_debug_register;
+
+/**
+ * security/debug/register/destination.
+ *
+ * Kind `security/debug/register/destination`. Access: read.
+ */
+typedef struct bigip_security_debug_register_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_debug_register_destination;
+
+/**
+ * security/debug/register/source.
+ *
+ * Kind `security/debug/register/source`. Access: read.
+ */
+typedef struct bigip_security_debug_register_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_debug_register_source;
 
 /**
  * security/device-id/attribute.
@@ -10914,6 +17355,24 @@ typedef struct bigip_security_dos_bot_signature_category {
 } bigip_security_dos_bot_signature_category;
 
 /**
+ * security/dos/bot-signature/url.
+ *
+ * Kind `security/dos/bot-signature/url`. Access: read.
+ */
+typedef struct bigip_security_dos_bot_signature_url {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_bot_signature_url;
+
+/**
+ * security/dos/bot-signature/user-agent.
+ *
+ * Kind `security/dos/bot-signature/user-agent`. Access: read.
+ */
+typedef struct bigip_security_dos_bot_signature_user_agent {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_bot_signature_user_agent;
+
+/**
  * security/dos/device-config.
  *
  * Kind `security/dos/device-config`. Access: read.
@@ -10921,6 +17380,51 @@ typedef struct bigip_security_dos_bot_signature_category {
 typedef struct bigip_security_dos_device_config {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_dos_device_config;
+
+/**
+ * security/dos/device-config/custom-signatures.
+ *
+ * Kind `security/dos/device-config/custom-signatures`. Access: read.
+ */
+typedef struct bigip_security_dos_device_config_custom_signature {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_device_config_custom_signature;
+
+/**
+ * security/dos/device-config/dos-device-vector.
+ *
+ * Kind `security/dos/device-config/dos-device-vector`. Access: read.
+ */
+typedef struct bigip_security_dos_device_config_dos_device_vector {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_device_config_dos_device_vector;
+
+/**
+ * security/dos/device-config/dynamic-signatures.
+ *
+ * Kind `security/dos/device-config/dynamic-signatures`. Access: read.
+ */
+typedef struct bigip_security_dos_device_config_dynamic_signatures {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_device_config_dynamic_signatures;
+
+/**
+ * security/dos/device-config/dynamic-signatures/dns.
+ *
+ * Kind `security/dos/device-config/dynamic-signatures/dns`. Access: read.
+ */
+typedef struct bigip_security_dos_device_config_dynamic_signatures_dns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_device_config_dynamic_signatures_dns;
+
+/**
+ * security/dos/device-config/dynamic-signatures/network.
+ *
+ * Kind `security/dos/device-config/dynamic-signatures/network`. Access: read.
+ */
+typedef struct bigip_security_dos_device_config_dynamic_signatures_network {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_device_config_dynamic_signatures_network;
 
 /**
  * security/dos/dns-nxdomain-stat.
@@ -10986,6 +17490,60 @@ typedef struct bigip_security_dos_network_whitelist {
 } bigip_security_dos_network_whitelist;
 
 /**
+ * security/dos/network-whitelist/entries.
+ *
+ * Kind `security/dos/network-whitelist/entries`. Access: read.
+ */
+typedef struct bigip_security_dos_network_whitelist_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_network_whitelist_entry;
+
+/**
+ * security/dos/network-whitelist/entries/destination.
+ *
+ * Kind `security/dos/network-whitelist/entries/destination`. Access: read.
+ */
+typedef struct bigip_security_dos_network_whitelist_entry_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_network_whitelist_entry_destination;
+
+/**
+ * security/dos/network-whitelist/entries/source.
+ *
+ * Kind `security/dos/network-whitelist/entries/source`. Access: read.
+ */
+typedef struct bigip_security_dos_network_whitelist_entry_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_network_whitelist_entry_source;
+
+/**
+ * security/dos/network-whitelist/extended-entries.
+ *
+ * Kind `security/dos/network-whitelist/extended-entries`. Access: read.
+ */
+typedef struct bigip_security_dos_network_whitelist_extended_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_network_whitelist_extended_entry;
+
+/**
+ * security/dos/network-whitelist/extended-entries/destination.
+ *
+ * Kind `security/dos/network-whitelist/extended-entries/destination`. Access: read.
+ */
+typedef struct bigip_security_dos_network_whitelist_extended_entry_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_network_whitelist_extended_entry_destination;
+
+/**
+ * security/dos/network-whitelist/extended-entries/source.
+ *
+ * Kind `security/dos/network-whitelist/extended-entries/source`. Access: read.
+ */
+typedef struct bigip_security_dos_network_whitelist_extended_entry_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_network_whitelist_extended_entry_source;
+
+/**
  * security/dos/profile.
  *
  * Kind `security/dos/profile`. Access: read.
@@ -11002,6 +17560,141 @@ typedef struct bigip_security_dos_profile {
 typedef struct bigip_security_dos_profile_application {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_dos_profile_application;
+
+/**
+ * security/dos/profile/application/bot-defense.
+ *
+ * Kind `security/dos/profile/application/bot-defense`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_bot_defense {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_bot_defense;
+
+/**
+ * security/dos/profile/application/bot-signatures.
+ *
+ * Kind `security/dos/profile/application/bot-signatures`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_bot_signatures {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_bot_signatures;
+
+/**
+ * security/dos/profile/application/bot-signatures/categories.
+ *
+ * Kind `security/dos/profile/application/bot-signatures/categories`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_bot_signatures_categories {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_bot_signatures_categories;
+
+/**
+ * security/dos/profile/application/bot-signatures/disabled-signatures.
+ *
+ * Kind `security/dos/profile/application/bot-signatures/disabled-signatures`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_bot_signatures_disabled_signature {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_bot_signatures_disabled_signature;
+
+/**
+ * security/dos/profile/application/captcha-response.
+ *
+ * Kind `security/dos/profile/application/captcha-response`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_captcha_response {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_captcha_response;
+
+/**
+ * security/dos/profile/application/captcha-response/failure.
+ *
+ * Kind `security/dos/profile/application/captcha-response/failure`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_captcha_response_failure {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_captcha_response_failure;
+
+/**
+ * security/dos/profile/application/captcha-response/first.
+ *
+ * Kind `security/dos/profile/application/captcha-response/first`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_captcha_response_first {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_captcha_response_first;
+
+/**
+ * security/dos/profile/application/geolocations.
+ *
+ * Kind `security/dos/profile/application/geolocations`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_geolocation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_geolocation;
+
+/**
+ * security/dos/profile/application/heavy-urls.
+ *
+ * Kind `security/dos/profile/application/heavy-urls`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_heavy_urls {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_heavy_urls;
+
+/**
+ * security/dos/profile/application/heavy-urls/include-list.
+ *
+ * Kind `security/dos/profile/application/heavy-urls/include-list`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_heavy_urls_include_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_heavy_urls_include_list;
+
+/**
+ * security/dos/profile/application/ip-whitelist.
+ *
+ * Kind `security/dos/profile/application/ip-whitelist`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_ip_whitelist {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_ip_whitelist;
+
+/**
+ * security/dos/profile/application/stress-based.
+ *
+ * Kind `security/dos/profile/application/stress-based`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_stress_based {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_stress_based;
+
+/**
+ * security/dos/profile/application/stress-based/behavioral.
+ *
+ * Kind `security/dos/profile/application/stress-based/behavioral`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_stress_based_behavioral {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_stress_based_behavioral;
+
+/**
+ * security/dos/profile/application/tcp-dump.
+ *
+ * Kind `security/dos/profile/application/tcp-dump`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_tcp_dump {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_tcp_dump;
+
+/**
+ * security/dos/profile/application/tps-based.
+ *
+ * Kind `security/dos/profile/application/tps-based`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_application_tps_based {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_application_tps_based;
 
 /**
  * security/dos/profile/custom-signatures.
@@ -11022,6 +17715,24 @@ typedef struct bigip_security_dos_profile_dos_network {
 } bigip_security_dos_profile_dos_network;
 
 /**
+ * security/dos/profile/dos-network/dynamic-signatures.
+ *
+ * Kind `security/dos/profile/dos-network/dynamic-signatures`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_dos_network_dynamic_signatures {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_dos_network_dynamic_signatures;
+
+/**
+ * security/dos/profile/dos-network/network-attack-vector.
+ *
+ * Kind `security/dos/profile/dos-network/network-attack-vector`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_dos_network_network_attack_vector {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_dos_network_network_attack_vector;
+
+/**
  * security/dos/profile/protocol-dns.
  *
  * Kind `security/dos/profile/protocol-dns`. Access: read.
@@ -11031,6 +17742,15 @@ typedef struct bigip_security_dos_profile_protocol_dns {
 } bigip_security_dos_profile_protocol_dns;
 
 /**
+ * security/dos/profile/protocol-dns/dns-query-vector.
+ *
+ * Kind `security/dos/profile/protocol-dns/dns-query-vector`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_protocol_dns_dns_query_vector {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_protocol_dns_dns_query_vector;
+
+/**
  * security/dos/profile/protocol-sip.
  *
  * Kind `security/dos/profile/protocol-sip`. Access: read.
@@ -11038,6 +17758,15 @@ typedef struct bigip_security_dos_profile_protocol_dns {
 typedef struct bigip_security_dos_profile_protocol_sip {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_dos_profile_protocol_sip;
+
+/**
+ * security/dos/profile/protocol-sip/sip-attack-vector.
+ *
+ * Kind `security/dos/profile/protocol-sip/sip-attack-vector`. Access: read.
+ */
+typedef struct bigip_security_dos_profile_protocol_sip_sip_attack_vector {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_profile_protocol_sip_sip_attack_vector;
 
 /**
  * security/dos/spva-stats.
@@ -11067,6 +17796,15 @@ typedef struct bigip_security_dos_udp_portlist {
 } bigip_security_dos_udp_portlist;
 
 /**
+ * security/dos/udp-portlist/entries.
+ *
+ * Kind `security/dos/udp-portlist/entries`. Access: read.
+ */
+typedef struct bigip_security_dos_udp_portlist_entry {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_dos_udp_portlist_entry;
+
+/**
  * security/dos/virtual.
  *
  * Kind `security/dos/virtual`. Access: refer.
@@ -11083,6 +17821,42 @@ typedef struct bigip_security_dos_virtual {
 typedef struct bigip_security_firewall_address_list {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_firewall_address_list;
+
+/**
+ * security/firewall/address-list/address-lists.
+ *
+ * Kind `security/firewall/address-list/address-lists`. Access: read.
+ */
+typedef struct bigip_security_firewall_address_list_address_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_address_list_address_list;
+
+/**
+ * security/firewall/address-list/addresses.
+ *
+ * Kind `security/firewall/address-list/addresses`. Access: read.
+ */
+typedef struct bigip_security_firewall_address_list_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_address_list_address;
+
+/**
+ * security/firewall/address-list/fqdns.
+ *
+ * Kind `security/firewall/address-list/fqdns`. Access: read.
+ */
+typedef struct bigip_security_firewall_address_list_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_address_list_fqdns;
+
+/**
+ * security/firewall/address-list/geo.
+ *
+ * Kind `security/firewall/address-list/geo`. Access: read.
+ */
+typedef struct bigip_security_firewall_address_list_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_address_list_geo;
 
 /**
  * security/firewall/config-change-log.
@@ -11220,6 +17994,69 @@ typedef struct bigip_security_firewall_management_ip_rules_rules {
 } bigip_security_firewall_management_ip_rules_rules;
 
 /**
+ * security/firewall/management-ip-rules/rules/destination.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/destination`. Access: read.
+ */
+typedef struct bigip_security_firewall_management_ip_rules_rules_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_management_ip_rules_rules_destination;
+
+/**
+ * security/firewall/management-ip-rules/rules/destination/addresses.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_security_firewall_management_ip_rules_rules_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_management_ip_rules_rules_destination_address;
+
+/**
+ * security/firewall/management-ip-rules/rules/destination/ports.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_security_firewall_management_ip_rules_rules_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_management_ip_rules_rules_destination_port;
+
+/**
+ * security/firewall/management-ip-rules/rules/icmp.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/icmp`. Access: read.
+ */
+typedef struct bigip_security_firewall_management_ip_rules_rules_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_management_ip_rules_rules_icmp;
+
+/**
+ * security/firewall/management-ip-rules/rules/source.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/source`. Access: read.
+ */
+typedef struct bigip_security_firewall_management_ip_rules_rules_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_management_ip_rules_rules_source;
+
+/**
+ * security/firewall/management-ip-rules/rules/source/addresses.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_security_firewall_management_ip_rules_rules_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_management_ip_rules_rules_source_address;
+
+/**
+ * security/firewall/management-ip-rules/rules/source/ports.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/source/ports`. Access: read.
+ */
+typedef struct bigip_security_firewall_management_ip_rules_rules_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_management_ip_rules_rules_source_port;
+
+/**
  * security/firewall/matching-rule.
  *
  * Kind `security/firewall/matching-rule`. Access: read.
@@ -11265,6 +18102,150 @@ typedef struct bigip_security_firewall_policy_rule {
 } bigip_security_firewall_policy_rule;
 
 /**
+ * security/firewall/policy/rules/destination.
+ *
+ * Kind `security/firewall/policy/rules/destination`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_destination;
+
+/**
+ * security/firewall/policy/rules/destination/addresses.
+ *
+ * Kind `security/firewall/policy/rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_destination_address;
+
+/**
+ * security/firewall/policy/rules/destination/fqdns.
+ *
+ * Kind `security/firewall/policy/rules/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_destination_fqdns;
+
+/**
+ * security/firewall/policy/rules/destination/geo.
+ *
+ * Kind `security/firewall/policy/rules/destination/geo`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_destination_geo;
+
+/**
+ * security/firewall/policy/rules/destination/ports.
+ *
+ * Kind `security/firewall/policy/rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_destination_port;
+
+/**
+ * security/firewall/policy/rules/icmp.
+ *
+ * Kind `security/firewall/policy/rules/icmp`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_icmp;
+
+/**
+ * security/firewall/policy/rules/source.
+ *
+ * Kind `security/firewall/policy/rules/source`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_source;
+
+/**
+ * security/firewall/policy/rules/source/addresses.
+ *
+ * Kind `security/firewall/policy/rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_source_address;
+
+/**
+ * security/firewall/policy/rules/source/fqdns.
+ *
+ * Kind `security/firewall/policy/rules/source/fqdns`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_source_fqdns;
+
+/**
+ * security/firewall/policy/rules/source/geo.
+ *
+ * Kind `security/firewall/policy/rules/source/geo`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_source_geo;
+
+/**
+ * security/firewall/policy/rules/source/identity.
+ *
+ * Kind `security/firewall/policy/rules/source/identity`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_source_identity;
+
+/**
+ * security/firewall/policy/rules/source/identity/subscriber-groups.
+ *
+ * Kind `security/firewall/policy/rules/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_source_identity_subscriber_group;
+
+/**
+ * security/firewall/policy/rules/source/identity/subscribers.
+ *
+ * Kind `security/firewall/policy/rules/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_source_identity_subscriber;
+
+/**
+ * security/firewall/policy/rules/source/identity/user-groups.
+ *
+ * Kind `security/firewall/policy/rules/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_source_identity_user_group;
+
+/**
+ * security/firewall/policy/rules/source/identity/users.
+ *
+ * Kind `security/firewall/policy/rules/source/identity/users`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_source_identity_user;
+
+/**
+ * security/firewall/policy/rules/source/ports.
+ *
+ * Kind `security/firewall/policy/rules/source/ports`. Access: read.
+ */
+typedef struct bigip_security_firewall_policy_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_policy_rule_source_port;
+
+/**
  * security/firewall/port-list.
  *
  * Kind `security/firewall/port-list`. Access: read.
@@ -11274,6 +18255,24 @@ typedef struct bigip_security_firewall_port_list {
 } bigip_security_firewall_port_list;
 
 /**
+ * security/firewall/port-list/port-lists.
+ *
+ * Kind `security/firewall/port-list/port-lists`. Access: read.
+ */
+typedef struct bigip_security_firewall_port_list_port_list {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_port_list_port_list;
+
+/**
+ * security/firewall/port-list/ports.
+ *
+ * Kind `security/firewall/port-list/ports`. Access: read.
+ */
+typedef struct bigip_security_firewall_port_list_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_port_list_port;
+
+/**
  * security/firewall/port-misuse-policy.
  *
  * Kind `security/firewall/port-misuse-policy`. Access: read.
@@ -11281,6 +18280,15 @@ typedef struct bigip_security_firewall_port_list {
 typedef struct bigip_security_firewall_port_misuse_policy {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_firewall_port_misuse_policy;
+
+/**
+ * security/firewall/port-misuse-policy/rules.
+ *
+ * Kind `security/firewall/port-misuse-policy/rules`. Access: read.
+ */
+typedef struct bigip_security_firewall_port_misuse_policy_rule {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_port_misuse_policy_rule;
 
 /**
  * security/firewall/rule-list.
@@ -11299,6 +18307,150 @@ typedef struct bigip_security_firewall_rule_list {
 typedef struct bigip_security_firewall_rule_list_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_firewall_rule_list_rule;
+
+/**
+ * security/firewall/rule-list/rules/destination.
+ *
+ * Kind `security/firewall/rule-list/rules/destination`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_destination;
+
+/**
+ * security/firewall/rule-list/rules/destination/addresses.
+ *
+ * Kind `security/firewall/rule-list/rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_destination_address;
+
+/**
+ * security/firewall/rule-list/rules/destination/fqdns.
+ *
+ * Kind `security/firewall/rule-list/rules/destination/fqdns`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_destination_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_destination_fqdns;
+
+/**
+ * security/firewall/rule-list/rules/destination/geo.
+ *
+ * Kind `security/firewall/rule-list/rules/destination/geo`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_destination_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_destination_geo;
+
+/**
+ * security/firewall/rule-list/rules/destination/ports.
+ *
+ * Kind `security/firewall/rule-list/rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_destination_port;
+
+/**
+ * security/firewall/rule-list/rules/icmp.
+ *
+ * Kind `security/firewall/rule-list/rules/icmp`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_icmp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_icmp;
+
+/**
+ * security/firewall/rule-list/rules/source.
+ *
+ * Kind `security/firewall/rule-list/rules/source`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_source;
+
+/**
+ * security/firewall/rule-list/rules/source/addresses.
+ *
+ * Kind `security/firewall/rule-list/rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_source_address;
+
+/**
+ * security/firewall/rule-list/rules/source/fqdns.
+ *
+ * Kind `security/firewall/rule-list/rules/source/fqdns`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_source_fqdns {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_source_fqdns;
+
+/**
+ * security/firewall/rule-list/rules/source/geo.
+ *
+ * Kind `security/firewall/rule-list/rules/source/geo`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_source_geo {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_source_geo;
+
+/**
+ * security/firewall/rule-list/rules/source/identity.
+ *
+ * Kind `security/firewall/rule-list/rules/source/identity`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_source_identity {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_source_identity;
+
+/**
+ * security/firewall/rule-list/rules/source/identity/subscriber-groups.
+ *
+ * Kind `security/firewall/rule-list/rules/source/identity/subscriber-groups`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_source_identity_subscriber_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_source_identity_subscriber_group;
+
+/**
+ * security/firewall/rule-list/rules/source/identity/subscribers.
+ *
+ * Kind `security/firewall/rule-list/rules/source/identity/subscribers`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_source_identity_subscriber {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_source_identity_subscriber;
+
+/**
+ * security/firewall/rule-list/rules/source/identity/user-groups.
+ *
+ * Kind `security/firewall/rule-list/rules/source/identity/user-groups`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_source_identity_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_source_identity_user_group;
+
+/**
+ * security/firewall/rule-list/rules/source/identity/users.
+ *
+ * Kind `security/firewall/rule-list/rules/source/identity/users`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_source_identity_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_source_identity_user;
+
+/**
+ * security/firewall/rule-list/rules/source/ports.
+ *
+ * Kind `security/firewall/rule-list/rules/source/ports`. Access: read.
+ */
+typedef struct bigip_security_firewall_rule_list_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_rule_list_rule_source_port;
 
 /**
  * security/firewall/rule-stat.
@@ -11328,6 +18480,24 @@ typedef struct bigip_security_firewall_user_domain {
 } bigip_security_firewall_user_domain;
 
 /**
+ * security/firewall/user-domain/identity-server.
+ *
+ * Kind `security/firewall/user-domain/identity-server`. Access: read.
+ */
+typedef struct bigip_security_firewall_user_domain_identity_server {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_user_domain_identity_server;
+
+/**
+ * security/firewall/user-domain/ifmap-server.
+ *
+ * Kind `security/firewall/user-domain/ifmap-server`. Access: read.
+ */
+typedef struct bigip_security_firewall_user_domain_ifmap_server {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_user_domain_ifmap_server;
+
+/**
  * security/firewall/user-group-entity.
  *
  * Kind `security/firewall/user-group-entity`. Access: read.
@@ -11344,6 +18514,24 @@ typedef struct bigip_security_firewall_user_group_entity {
 typedef struct bigip_security_firewall_user_list {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_firewall_user_list;
+
+/**
+ * security/firewall/user-list/user-groups.
+ *
+ * Kind `security/firewall/user-list/user-groups`. Access: read.
+ */
+typedef struct bigip_security_firewall_user_list_user_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_user_list_user_group;
+
+/**
+ * security/firewall/user-list/users.
+ *
+ * Kind `security/firewall/user-list/users`. Access: read.
+ */
+typedef struct bigip_security_firewall_user_list_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_firewall_user_list_user;
 
 /**
  * security/firewall/uuid-default-autogenerate.
@@ -11382,6 +18570,15 @@ typedef struct bigip_security_flowspec_route_injector_profile_neighbor {
 } bigip_security_flowspec_route_injector_profile_neighbor;
 
 /**
+ * security/flowspec-route-injector/profile/peer-group.
+ *
+ * Kind `security/flowspec-route-injector/profile/peer-group`. Access: read.
+ */
+typedef struct bigip_security_flowspec_route_injector_profile_peer_group {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_flowspec_route_injector_profile_peer_group;
+
+/**
  * security/flowspec-route-injector/profile/rules.
  *
  * Kind `security/flowspec-route-injector/profile/rules`. Access: read.
@@ -11418,6 +18615,69 @@ typedef struct bigip_security_http_profile {
 } bigip_security_http_profile;
 
 /**
+ * security/http/profile/evasion-techniques.
+ *
+ * Kind `security/http/profile/evasion-techniques`. Access: read.
+ */
+typedef struct bigip_security_http_profile_evasion_techniques {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_http_profile_evasion_techniques;
+
+/**
+ * security/http/profile/file-types.
+ *
+ * Kind `security/http/profile/file-types`. Access: read.
+ */
+typedef struct bigip_security_http_profile_file_types {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_http_profile_file_types;
+
+/**
+ * security/http/profile/http-rfc.
+ *
+ * Kind `security/http/profile/http-rfc`. Access: read.
+ */
+typedef struct bigip_security_http_profile_http_rfc {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_http_profile_http_rfc;
+
+/**
+ * security/http/profile/mandatory-headers.
+ *
+ * Kind `security/http/profile/mandatory-headers`. Access: read.
+ */
+typedef struct bigip_security_http_profile_mandatory_headers {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_http_profile_mandatory_headers;
+
+/**
+ * security/http/profile/maximum-length.
+ *
+ * Kind `security/http/profile/maximum-length`. Access: read.
+ */
+typedef struct bigip_security_http_profile_maximum_length {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_http_profile_maximum_length;
+
+/**
+ * security/http/profile/methods.
+ *
+ * Kind `security/http/profile/methods`. Access: read.
+ */
+typedef struct bigip_security_http_profile_methods {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_http_profile_methods;
+
+/**
+ * security/http/profile/response.
+ *
+ * Kind `security/http/profile/response`. Access: read.
+ */
+typedef struct bigip_security_http_profile_response {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_http_profile_response;
+
+/**
  * security/ip-intelligence/blacklist-category.
  *
  * Kind `security/ip-intelligence/blacklist-category`. Access: read.
@@ -11443,6 +18703,24 @@ typedef struct bigip_security_ip_intelligence_category {
 typedef struct bigip_security_ip_intelligence_feed_list {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_ip_intelligence_feed_list;
+
+/**
+ * security/ip-intelligence/feed-list/feeds.
+ *
+ * Kind `security/ip-intelligence/feed-list/feeds`. Access: read.
+ */
+typedef struct bigip_security_ip_intelligence_feed_list_feed {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ip_intelligence_feed_list_feed;
+
+/**
+ * security/ip-intelligence/feed-list/feeds/poll.
+ *
+ * Kind `security/ip-intelligence/feed-list/feeds/poll`. Access: read.
+ */
+typedef struct bigip_security_ip_intelligence_feed_list_feed_poll {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ip_intelligence_feed_list_feed_poll;
 
 /**
  * security/ip-intelligence/fqdn-entity.
@@ -11479,6 +18757,15 @@ typedef struct bigip_security_ip_intelligence_info {
 typedef struct bigip_security_ip_intelligence_policy {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_ip_intelligence_policy;
+
+/**
+ * security/ip-intelligence/policy/blacklist-categories.
+ *
+ * Kind `security/ip-intelligence/policy/blacklist-categories`. Access: read.
+ */
+typedef struct bigip_security_ip_intelligence_policy_blacklist_category {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ip_intelligence_policy_blacklist_category;
 
 /**
  * security/log/antifraud-storage-field.
@@ -11573,11 +18860,29 @@ typedef struct bigip_security_log_profile_antifraud {
 /**
  * security/log/profile/antifraud/events.
  *
- * Kind `security/log/profile/antifraud/events`. Access: refer.
+ * Kind `security/log/profile/antifraud/events`. Access: read.
  */
 typedef struct bigip_security_log_profile_antifraud_event {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_log_profile_antifraud_event;
+
+/**
+ * security/log/profile/antifraud/events/type.
+ *
+ * Kind `security/log/profile/antifraud/events/type`. Access: read.
+ */
+typedef struct bigip_security_log_profile_antifraud_event_type {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_antifraud_event_type;
+
+/**
+ * security/log/profile/antifraud/events/type/format.
+ *
+ * Kind `security/log/profile/antifraud/events/type/format`. Access: read.
+ */
+typedef struct bigip_security_log_profile_antifraud_event_type_format {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_antifraud_event_type_format;
 
 /**
  * security/log/profile/application.
@@ -11589,6 +18894,204 @@ typedef struct bigip_security_log_profile_application {
 } bigip_security_log_profile_application;
 
 /**
+ * security/log/profile/application/filter.
+ *
+ * Kind `security/log/profile/application/filter`. Access: read.
+ */
+typedef struct bigip_security_log_profile_application_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_application_filter;
+
+/**
+ * security/log/profile/application/format.
+ *
+ * Kind `security/log/profile/application/format`. Access: read.
+ */
+typedef struct bigip_security_log_profile_application_format {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_application_format;
+
+/**
+ * security/log/profile/application/servers.
+ *
+ * Kind `security/log/profile/application/servers`. Access: read.
+ */
+typedef struct bigip_security_log_profile_application_server {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_application_server;
+
+/**
+ * security/log/profile/auto-discovery.
+ *
+ * Kind `security/log/profile/auto-discovery`. Access: read.
+ */
+typedef struct bigip_security_log_profile_auto_discovery {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_auto_discovery;
+
+/**
+ * security/log/profile/bot-defense.
+ *
+ * Kind `security/log/profile/bot-defense`. Access: read.
+ */
+typedef struct bigip_security_log_profile_bot_defense {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_bot_defense;
+
+/**
+ * security/log/profile/bot-defense/filter.
+ *
+ * Kind `security/log/profile/bot-defense/filter`. Access: read.
+ */
+typedef struct bigip_security_log_profile_bot_defense_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_bot_defense_filter;
+
+/**
+ * security/log/profile/classification.
+ *
+ * Kind `security/log/profile/classification`. Access: read.
+ */
+typedef struct bigip_security_log_profile_classification {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_classification;
+
+/**
+ * security/log/profile/dos-application.
+ *
+ * Kind `security/log/profile/dos-application`. Access: read.
+ */
+typedef struct bigip_security_log_profile_dos_application {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_dos_application;
+
+/**
+ * security/log/profile/flowspec.
+ *
+ * Kind `security/log/profile/flowspec`. Access: read.
+ */
+typedef struct bigip_security_log_profile_flowspec {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_flowspec;
+
+/**
+ * security/log/profile/ip-intelligence.
+ *
+ * Kind `security/log/profile/ip-intelligence`. Access: read.
+ */
+typedef struct bigip_security_log_profile_ip_intelligence {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_ip_intelligence;
+
+/**
+ * security/log/profile/nat.
+ *
+ * Kind `security/log/profile/nat`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat;
+
+/**
+ * security/log/profile/nat/end-outbound-session.
+ *
+ * Kind `security/log/profile/nat/end-outbound-session`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat_end_outbound_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat_end_outbound_session;
+
+/**
+ * security/log/profile/nat/format.
+ *
+ * Kind `security/log/profile/nat/format`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat_format {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat_format;
+
+/**
+ * security/log/profile/nat/format/end-inbound-session.
+ *
+ * Kind `security/log/profile/nat/format/end-inbound-session`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat_format_end_inbound_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat_format_end_inbound_session;
+
+/**
+ * security/log/profile/nat/format/end-outbound-session.
+ *
+ * Kind `security/log/profile/nat/format/end-outbound-session`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat_format_end_outbound_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat_format_end_outbound_session;
+
+/**
+ * security/log/profile/nat/format/errors.
+ *
+ * Kind `security/log/profile/nat/format/errors`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat_format_errors {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat_format_errors;
+
+/**
+ * security/log/profile/nat/format/quota-exceeded.
+ *
+ * Kind `security/log/profile/nat/format/quota-exceeded`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat_format_quota_exceeded {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat_format_quota_exceeded;
+
+/**
+ * security/log/profile/nat/format/start-inbound-session.
+ *
+ * Kind `security/log/profile/nat/format/start-inbound-session`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat_format_start_inbound_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat_format_start_inbound_session;
+
+/**
+ * security/log/profile/nat/format/start-outbound-session.
+ *
+ * Kind `security/log/profile/nat/format/start-outbound-session`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat_format_start_outbound_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat_format_start_outbound_session;
+
+/**
+ * security/log/profile/nat/rate-limit.
+ *
+ * Kind `security/log/profile/nat/rate-limit`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat_rate_limit {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat_rate_limit;
+
+/**
+ * security/log/profile/nat/start-outbound-session.
+ *
+ * Kind `security/log/profile/nat/start-outbound-session`. Access: read.
+ */
+typedef struct bigip_security_log_profile_nat_start_outbound_session {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_nat_start_outbound_session;
+
+/**
+ * security/log/profile/netflow.
+ *
+ * Kind `security/log/profile/netflow`. Access: read.
+ */
+typedef struct bigip_security_log_profile_netflow {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_netflow;
+
+/**
  * security/log/profile/network.
  *
  * Kind `security/log/profile/network`. Access: read.
@@ -11596,6 +19099,51 @@ typedef struct bigip_security_log_profile_application {
 typedef struct bigip_security_log_profile_network {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_log_profile_network;
+
+/**
+ * security/log/profile/network/filter.
+ *
+ * Kind `security/log/profile/network/filter`. Access: read.
+ */
+typedef struct bigip_security_log_profile_network_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_network_filter;
+
+/**
+ * security/log/profile/network/format.
+ *
+ * Kind `security/log/profile/network/format`. Access: read.
+ */
+typedef struct bigip_security_log_profile_network_format {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_network_format;
+
+/**
+ * security/log/profile/network/rate-limit.
+ *
+ * Kind `security/log/profile/network/rate-limit`. Access: read.
+ */
+typedef struct bigip_security_log_profile_network_rate_limit {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_network_rate_limit;
+
+/**
+ * security/log/profile/packet-filter.
+ *
+ * Kind `security/log/profile/packet-filter`. Access: read.
+ */
+typedef struct bigip_security_log_profile_packet_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_packet_filter;
+
+/**
+ * security/log/profile/port-misuse.
+ *
+ * Kind `security/log/profile/port-misuse`. Access: read.
+ */
+typedef struct bigip_security_log_profile_port_misuse {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_port_misuse;
 
 /**
  * security/log/profile/protocol-dns.
@@ -11607,6 +19155,33 @@ typedef struct bigip_security_log_profile_protocol_dns {
 } bigip_security_log_profile_protocol_dns;
 
 /**
+ * security/log/profile/protocol-dns/filter.
+ *
+ * Kind `security/log/profile/protocol-dns/filter`. Access: read.
+ */
+typedef struct bigip_security_log_profile_protocol_dns_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_protocol_dns_filter;
+
+/**
+ * security/log/profile/protocol-dns/format.
+ *
+ * Kind `security/log/profile/protocol-dns/format`. Access: read.
+ */
+typedef struct bigip_security_log_profile_protocol_dns_format {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_protocol_dns_format;
+
+/**
+ * security/log/profile/protocol-inspection.
+ *
+ * Kind `security/log/profile/protocol-inspection`. Access: read.
+ */
+typedef struct bigip_security_log_profile_protocol_inspection {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_protocol_inspection;
+
+/**
  * security/log/profile/protocol-sip.
  *
  * Kind `security/log/profile/protocol-sip`. Access: read.
@@ -11614,6 +19189,51 @@ typedef struct bigip_security_log_profile_protocol_dns {
 typedef struct bigip_security_log_profile_protocol_sip {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_log_profile_protocol_sip;
+
+/**
+ * security/log/profile/protocol-sip/filter.
+ *
+ * Kind `security/log/profile/protocol-sip/filter`. Access: read.
+ */
+typedef struct bigip_security_log_profile_protocol_sip_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_protocol_sip_filter;
+
+/**
+ * security/log/profile/protocol-sip/format.
+ *
+ * Kind `security/log/profile/protocol-sip/format`. Access: read.
+ */
+typedef struct bigip_security_log_profile_protocol_sip_format {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_protocol_sip_format;
+
+/**
+ * security/log/profile/protocol-transfer.
+ *
+ * Kind `security/log/profile/protocol-transfer`. Access: read.
+ */
+typedef struct bigip_security_log_profile_protocol_transfer {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_protocol_transfer;
+
+/**
+ * security/log/profile/ssh-proxy.
+ *
+ * Kind `security/log/profile/ssh-proxy`. Access: read.
+ */
+typedef struct bigip_security_log_profile_ssh_proxy {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_ssh_proxy;
+
+/**
+ * security/log/profile/traffic-statistics.
+ *
+ * Kind `security/log/profile/traffic-statistics`. Access: read.
+ */
+typedef struct bigip_security_log_profile_traffic_statistics {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_log_profile_traffic_statistics;
 
 /**
  * security/log/protocol-dns-storage-field.
@@ -11679,6 +19299,24 @@ typedef struct bigip_security_nat_destination_translation {
 } bigip_security_nat_destination_translation;
 
 /**
+ * security/nat/destination-translation/addresses.
+ *
+ * Kind `security/nat/destination-translation/addresses`. Access: read.
+ */
+typedef struct bigip_security_nat_destination_translation_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_destination_translation_address;
+
+/**
+ * security/nat/destination-translation/ports.
+ *
+ * Kind `security/nat/destination-translation/ports`. Access: read.
+ */
+typedef struct bigip_security_nat_destination_translation_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_destination_translation_port;
+
+/**
  * security/nat/pba-debug.
  *
  * Kind `security/nat/pba-debug`. Access: refer.
@@ -11706,6 +19344,78 @@ typedef struct bigip_security_nat_policy_rule {
 } bigip_security_nat_policy_rule;
 
 /**
+ * security/nat/policy/rules/destination.
+ *
+ * Kind `security/nat/policy/rules/destination`. Access: read.
+ */
+typedef struct bigip_security_nat_policy_rule_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_policy_rule_destination;
+
+/**
+ * security/nat/policy/rules/destination/addresses.
+ *
+ * Kind `security/nat/policy/rules/destination/addresses`. Access: read.
+ */
+typedef struct bigip_security_nat_policy_rule_destination_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_policy_rule_destination_address;
+
+/**
+ * security/nat/policy/rules/destination/ports.
+ *
+ * Kind `security/nat/policy/rules/destination/ports`. Access: read.
+ */
+typedef struct bigip_security_nat_policy_rule_destination_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_policy_rule_destination_port;
+
+/**
+ * security/nat/policy/rules/next-hop.
+ *
+ * Kind `security/nat/policy/rules/next-hop`. Access: read.
+ */
+typedef struct bigip_security_nat_policy_rule_next_hop {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_policy_rule_next_hop;
+
+/**
+ * security/nat/policy/rules/source.
+ *
+ * Kind `security/nat/policy/rules/source`. Access: read.
+ */
+typedef struct bigip_security_nat_policy_rule_source {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_policy_rule_source;
+
+/**
+ * security/nat/policy/rules/source/addresses.
+ *
+ * Kind `security/nat/policy/rules/source/addresses`. Access: read.
+ */
+typedef struct bigip_security_nat_policy_rule_source_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_policy_rule_source_address;
+
+/**
+ * security/nat/policy/rules/source/ports.
+ *
+ * Kind `security/nat/policy/rules/source/ports`. Access: read.
+ */
+typedef struct bigip_security_nat_policy_rule_source_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_policy_rule_source_port;
+
+/**
+ * security/nat/policy/rules/translation.
+ *
+ * Kind `security/nat/policy/rules/translation`. Access: read.
+ */
+typedef struct bigip_security_nat_policy_rule_translation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_policy_rule_translation;
+
+/**
  * security/nat/source-translation.
  *
  * Kind `security/nat/source-translation`. Access: read.
@@ -11713,6 +19423,60 @@ typedef struct bigip_security_nat_policy_rule {
 typedef struct bigip_security_nat_source_translation {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_nat_source_translation;
+
+/**
+ * security/nat/source-translation/addresses.
+ *
+ * Kind `security/nat/source-translation/addresses`. Access: read.
+ */
+typedef struct bigip_security_nat_source_translation_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_source_translation_address;
+
+/**
+ * security/nat/source-translation/backup-addresses.
+ *
+ * Kind `security/nat/source-translation/backup-addresses`. Access: read.
+ */
+typedef struct bigip_security_nat_source_translation_backup_address {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_source_translation_backup_address;
+
+/**
+ * security/nat/source-translation/mapping.
+ *
+ * Kind `security/nat/source-translation/mapping`. Access: read.
+ */
+typedef struct bigip_security_nat_source_translation_mapping {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_source_translation_mapping;
+
+/**
+ * security/nat/source-translation/pcp.
+ *
+ * Kind `security/nat/source-translation/pcp`. Access: read.
+ */
+typedef struct bigip_security_nat_source_translation_pcp {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_source_translation_pcp;
+
+/**
+ * security/nat/source-translation/port-block-allocation.
+ *
+ * Kind `security/nat/source-translation/port-block-allocation`. Access: read.
+ */
+typedef struct bigip_security_nat_source_translation_port_block_allocation {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_source_translation_port_block_allocation;
+
+/**
+ * security/nat/source-translation/ports.
+ *
+ * Kind `security/nat/source-translation/ports`. Access: read.
+ */
+typedef struct bigip_security_nat_source_translation_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_nat_source_translation_port;
 
 /**
  * security/packet-filter/default-rules.
@@ -11740,6 +19504,15 @@ typedef struct bigip_security_packet_filter_policy {
 typedef struct bigip_security_packet_filter_policy_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_packet_filter_policy_rule;
+
+/**
+ * security/packet-filter/policy/rules/ipv6-extension-headers.
+ *
+ * Kind `security/packet-filter/policy/rules/ipv6-extension-headers`. Access: read.
+ */
+typedef struct bigip_security_packet_filter_policy_rule_ipv6_extension_header {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_packet_filter_policy_rule_ipv6_extension_header;
 
 /**
  * security/packet-filter/rule-stat.
@@ -11798,11 +19571,38 @@ typedef struct bigip_security_presentation_tmui_profile_details {
 /**
  * security/presentation/tmui/profile-list.
  *
- * Kind `security/presentation/tmui/profile-list`. Access: refer.
+ * Kind `security/presentation/tmui/profile-list`. Access: read.
  */
 typedef struct bigip_security_presentation_tmui_profile_list {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_presentation_tmui_profile_list;
+
+/**
+ * security/presentation/tmui/profile-list/custom-signature.
+ *
+ * Kind `security/presentation/tmui/profile-list/custom-signature`. Access: read.
+ */
+typedef struct bigip_security_presentation_tmui_profile_list_custom_signature {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_presentation_tmui_profile_list_custom_signature;
+
+/**
+ * security/presentation/tmui/profile-list/profile.
+ *
+ * Kind `security/presentation/tmui/profile-list/profile`. Access: read.
+ */
+typedef struct bigip_security_presentation_tmui_profile_list_profile {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_presentation_tmui_profile_list_profile;
+
+/**
+ * security/presentation/tmui/profile-list/user.
+ *
+ * Kind `security/presentation/tmui/profile-list/user`. Access: read.
+ */
+typedef struct bigip_security_presentation_tmui_profile_list_user {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_presentation_tmui_profile_list_user;
 
 /**
  * security/presentation/tmui/signature-details.
@@ -11834,11 +19634,29 @@ typedef struct bigip_security_presentation_tmui_virtual_details {
 /**
  * security/presentation/tmui/virtual-list.
  *
- * Kind `security/presentation/tmui/virtual-list`. Access: refer.
+ * Kind `security/presentation/tmui/virtual-list`. Access: read.
  */
 typedef struct bigip_security_presentation_tmui_virtual_list {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_presentation_tmui_virtual_list;
+
+/**
+ * security/presentation/tmui/virtual-list/bot-profile.
+ *
+ * Kind `security/presentation/tmui/virtual-list/bot-profile`. Access: read.
+ */
+typedef struct bigip_security_presentation_tmui_virtual_list_bot_profile {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_presentation_tmui_virtual_list_bot_profile;
+
+/**
+ * security/presentation/tmui/virtual-list/server.
+ *
+ * Kind `security/presentation/tmui/virtual-list/server`. Access: read.
+ */
+typedef struct bigip_security_presentation_tmui_virtual_list_server {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_presentation_tmui_virtual_list_server;
 
 /**
  * security/protected-servers/auto-discovery/protected-server.
@@ -11922,6 +19740,15 @@ typedef struct bigip_security_protocol_inspection_common_config_compliance_meta 
 } bigip_security_protocol_inspection_common_config_compliance_meta;
 
 /**
+ * security/protocol-inspection/common-config-compliance-meta/compliances.
+ *
+ * Kind `security/protocol-inspection/common-config-compliance-meta/compliances`. Access: read.
+ */
+typedef struct bigip_security_protocol_inspection_common_config_compliance_meta_compliance {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_protocol_inspection_common_config_compliance_meta_compliance;
+
+/**
  * security/protocol-inspection/common-config-service-meta.
  *
  * Kind `security/protocol-inspection/common-config-service-meta`. Access: read.
@@ -12001,6 +19828,51 @@ typedef struct bigip_security_protocol_inspection_profile {
 typedef struct bigip_security_protocol_inspection_profile_status {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_protocol_inspection_profile_status;
+
+/**
+ * security/protocol-inspection/profile/services.
+ *
+ * Kind `security/protocol-inspection/profile/services`. Access: read.
+ */
+typedef struct bigip_security_protocol_inspection_profile_service {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_protocol_inspection_profile_service;
+
+/**
+ * security/protocol-inspection/profile/services/compliance.
+ *
+ * Kind `security/protocol-inspection/profile/services/compliance`. Access: read.
+ */
+typedef struct bigip_security_protocol_inspection_profile_service_compliance {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_protocol_inspection_profile_service_compliance;
+
+/**
+ * security/protocol-inspection/profile/services/ports.
+ *
+ * Kind `security/protocol-inspection/profile/services/ports`. Access: read.
+ */
+typedef struct bigip_security_protocol_inspection_profile_service_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_protocol_inspection_profile_service_port;
+
+/**
+ * security/protocol-inspection/profile/services/signature.
+ *
+ * Kind `security/protocol-inspection/profile/services/signature`. Access: read.
+ */
+typedef struct bigip_security_protocol_inspection_profile_service_signature {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_protocol_inspection_profile_service_signature;
+
+/**
+ * security/protocol-inspection/profile/system.
+ *
+ * Kind `security/protocol-inspection/profile/system`. Access: read.
+ */
+typedef struct bigip_security_protocol_inspection_profile_system {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_protocol_inspection_profile_system;
 
 /**
  * security/protocol-inspection/service.
@@ -12111,6 +19983,15 @@ typedef struct bigip_security_scrubber_profile {
 } bigip_security_scrubber_profile;
 
 /**
+ * security/scrubber/profile/action.
+ *
+ * Kind `security/scrubber/profile/action`. Access: read.
+ */
+typedef struct bigip_security_scrubber_profile_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_scrubber_profile_action;
+
+/**
  * security/scrubber/profile/scrubber-categories.
  *
  * Kind `security/scrubber/profile/scrubber-categories`. Access: refer.
@@ -12156,6 +20037,15 @@ typedef struct bigip_security_scrubber_profile_scrubber_virtual_server {
 } bigip_security_scrubber_profile_scrubber_virtual_server;
 
 /**
+ * security/scrubber/profile/silverline.
+ *
+ * Kind `security/scrubber/profile/silverline`. Access: read.
+ */
+typedef struct bigip_security_scrubber_profile_silverline {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_scrubber_profile_silverline;
+
+/**
  * security/scrubber/unredirect.
  *
  * Kind `security/scrubber/unredirect`. Access: refer.
@@ -12183,13 +20073,40 @@ typedef struct bigip_security_shared_objects_port_list {
 } bigip_security_shared_objects_port_list;
 
 /**
+ * security/shared-objects/port-list/ports.
+ *
+ * Kind `security/shared-objects/port-list/ports`. Access: read.
+ */
+typedef struct bigip_security_shared_objects_port_list_port {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_shared_objects_port_list_port;
+
+/**
  * security/ssh/ciphers.
  *
- * Kind `security/ssh/ciphers`. Access: refer.
+ * Kind `security/ssh/ciphers`. Access: read.
  */
 typedef struct bigip_security_ssh_ciphers {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_ssh_ciphers;
+
+/**
+ * security/ssh/ciphers/client.
+ *
+ * Kind `security/ssh/ciphers/client`. Access: read.
+ */
+typedef struct bigip_security_ssh_ciphers_client {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_ciphers_client;
+
+/**
+ * security/ssh/ciphers/server.
+ *
+ * Kind `security/ssh/ciphers/server`. Access: read.
+ */
+typedef struct bigip_security_ssh_ciphers_server {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_ciphers_server;
 
 /**
  * security/ssh/profile.
@@ -12201,6 +20118,123 @@ typedef struct bigip_security_ssh_profile {
 } bigip_security_ssh_profile;
 
 /**
+ * security/ssh/profile/actions.
+ *
+ * Kind `security/ssh/profile/actions`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action;
+
+/**
+ * security/ssh/profile/actions/agent-action.
+ *
+ * Kind `security/ssh/profile/actions/agent-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_agent_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_agent_action;
+
+/**
+ * security/ssh/profile/actions/local-forward-action.
+ *
+ * Kind `security/ssh/profile/actions/local-forward-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_local_forward_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_local_forward_action;
+
+/**
+ * security/ssh/profile/actions/other-action.
+ *
+ * Kind `security/ssh/profile/actions/other-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_other_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_other_action;
+
+/**
+ * security/ssh/profile/actions/remote-forward-action.
+ *
+ * Kind `security/ssh/profile/actions/remote-forward-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_remote_forward_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_remote_forward_action;
+
+/**
+ * security/ssh/profile/actions/rexec-action.
+ *
+ * Kind `security/ssh/profile/actions/rexec-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_rexec_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_rexec_action;
+
+/**
+ * security/ssh/profile/actions/scp-down-action.
+ *
+ * Kind `security/ssh/profile/actions/scp-down-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_scp_down_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_scp_down_action;
+
+/**
+ * security/ssh/profile/actions/scp-up-action.
+ *
+ * Kind `security/ssh/profile/actions/scp-up-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_scp_up_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_scp_up_action;
+
+/**
+ * security/ssh/profile/actions/sftp-down-action.
+ *
+ * Kind `security/ssh/profile/actions/sftp-down-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_sftp_down_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_sftp_down_action;
+
+/**
+ * security/ssh/profile/actions/sftp-up-action.
+ *
+ * Kind `security/ssh/profile/actions/sftp-up-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_sftp_up_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_sftp_up_action;
+
+/**
+ * security/ssh/profile/actions/shell-action.
+ *
+ * Kind `security/ssh/profile/actions/shell-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_shell_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_shell_action;
+
+/**
+ * security/ssh/profile/actions/sub-system-action.
+ *
+ * Kind `security/ssh/profile/actions/sub-system-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_sub_system_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_sub_system_action;
+
+/**
+ * security/ssh/profile/actions/x11-forward-action.
+ *
+ * Kind `security/ssh/profile/actions/x11-forward-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_action_x11_forward_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_action_x11_forward_action;
+
+/**
  * security/ssh/profile/auth-info.
  *
  * Kind `security/ssh/profile/auth-info`. Access: read.
@@ -12210,6 +20244,33 @@ typedef struct bigip_security_ssh_profile_auth_info {
 } bigip_security_ssh_profile_auth_info;
 
 /**
+ * security/ssh/profile/auth-info/proxy-client-auth.
+ *
+ * Kind `security/ssh/profile/auth-info/proxy-client-auth`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_auth_info_proxy_client_auth {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_auth_info_proxy_client_auth;
+
+/**
+ * security/ssh/profile/auth-info/proxy-server-auth.
+ *
+ * Kind `security/ssh/profile/auth-info/proxy-server-auth`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_auth_info_proxy_server_auth {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_auth_info_proxy_server_auth;
+
+/**
+ * security/ssh/profile/auth-info/real-server-auth.
+ *
+ * Kind `security/ssh/profile/auth-info/real-server-auth`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_auth_info_real_server_auth {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_auth_info_real_server_auth;
+
+/**
  * security/ssh/profile/rules.
  *
  * Kind `security/ssh/profile/rules`. Access: read.
@@ -12217,6 +20278,123 @@ typedef struct bigip_security_ssh_profile_auth_info {
 typedef struct bigip_security_ssh_profile_rule {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_security_ssh_profile_rule;
+
+/**
+ * security/ssh/profile/rules/actions.
+ *
+ * Kind `security/ssh/profile/rules/actions`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action;
+
+/**
+ * security/ssh/profile/rules/actions/agent-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/agent-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_agent_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_agent_action;
+
+/**
+ * security/ssh/profile/rules/actions/local-forward-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/local-forward-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_local_forward_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_local_forward_action;
+
+/**
+ * security/ssh/profile/rules/actions/other-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/other-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_other_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_other_action;
+
+/**
+ * security/ssh/profile/rules/actions/remote-forward-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/remote-forward-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_remote_forward_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_remote_forward_action;
+
+/**
+ * security/ssh/profile/rules/actions/rexec-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/rexec-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_rexec_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_rexec_action;
+
+/**
+ * security/ssh/profile/rules/actions/scp-down-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/scp-down-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_scp_down_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_scp_down_action;
+
+/**
+ * security/ssh/profile/rules/actions/scp-up-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/scp-up-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_scp_up_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_scp_up_action;
+
+/**
+ * security/ssh/profile/rules/actions/sftp-down-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/sftp-down-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_sftp_down_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_sftp_down_action;
+
+/**
+ * security/ssh/profile/rules/actions/sftp-up-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/sftp-up-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_sftp_up_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_sftp_up_action;
+
+/**
+ * security/ssh/profile/rules/actions/shell-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/shell-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_shell_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_shell_action;
+
+/**
+ * security/ssh/profile/rules/actions/sub-system-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/sub-system-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_sub_system_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_sub_system_action;
+
+/**
+ * security/ssh/profile/rules/actions/x11-forward-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/x11-forward-action`. Access: read.
+ */
+typedef struct bigip_security_ssh_profile_rule_action_x11_forward_action {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_security_ssh_profile_rule_action_x11_forward_action;
 
 /**
  * security/ssh/sshplugin-stats.
@@ -12336,6 +20514,15 @@ typedef struct bigip_sys_application_template_action {
 } bigip_sys_application_template_action;
 
 /**
+ * sys/application/template/actions/definition.
+ *
+ * Kind `sys/application/template/actions/definition`. Access: read.
+ */
+typedef struct bigip_sys_application_template_action_definition {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_application_template_action_definition;
+
+/**
  * sys/autoscale-group.
  *
  * Kind `sys/autoscale-group`. Access: read.
@@ -12379,6 +20566,15 @@ typedef struct bigip_sys_clock {
 typedef struct bigip_sys_cluster {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_cluster;
+
+/**
+ * sys/cluster/members.
+ *
+ * Kind `sys/cluster/members`. Access: read.
+ */
+typedef struct bigip_sys_cluster_member {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_cluster_member;
 
 /**
  * sys/config.
@@ -12516,6 +20712,15 @@ typedef struct bigip_sys_crypto_cert_validator_ocsp {
 } bigip_sys_crypto_cert_validator_ocsp;
 
 /**
+ * sys/crypto/cert/api-raw-values.
+ *
+ * Kind `sys/crypto/cert/api-raw-values`. Access: read.
+ */
+typedef struct bigip_sys_crypto_cert_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_crypto_cert_api_raw_values;
+
+/**
  * sys/crypto/cert/cert-validators.
  *
  * Kind `sys/crypto/cert/cert-validators`. Access: refer.
@@ -12590,11 +20795,20 @@ typedef struct bigip_sys_crypto_fips_external_hsm {
 /**
  * sys/crypto/fips/key.
  *
- * Kind `sys/crypto/fips/key`. Access: refer.
+ * Kind `sys/crypto/fips/key`. Access: read.
  */
 typedef struct bigip_sys_crypto_fips_key {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_crypto_fips_key;
+
+/**
+ * sys/crypto/fips/key/api-raw-values.
+ *
+ * Kind `sys/crypto/fips/key/api-raw-values`. Access: read.
+ */
+typedef struct bigip_sys_crypto_fips_key_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_crypto_fips_key_api_raw_values;
 
 /**
  * sys/crypto/fips/nethsm-partition.
@@ -12617,11 +20831,20 @@ typedef struct bigip_sys_crypto_key {
 /**
  * sys/crypto/key/acme-provider.
  *
- * Kind `sys/crypto/key/acme-provider`. Access: refer.
+ * Kind `sys/crypto/key/acme-provider`. Access: read.
  */
 typedef struct bigip_sys_crypto_key_acme_provider {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_crypto_key_acme_provider;
+
+/**
+ * sys/crypto/key/acme-provider/api-raw-values.
+ *
+ * Kind `sys/crypto/key/acme-provider/api-raw-values`. Access: read.
+ */
+typedef struct bigip_sys_crypto_key_acme_provider_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_crypto_key_acme_provider_api_raw_values;
 
 /**
  * sys/crypto/key/cert-order-manager.
@@ -12804,6 +21027,15 @@ typedef struct bigip_sys_disk_directory {
 } bigip_sys_disk_directory;
 
 /**
+ * sys/disk/directory/api-raw-values.
+ *
+ * Kind `sys/disk/directory/api-raw-values`. Access: read.
+ */
+typedef struct bigip_sys_disk_directory_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_disk_directory_api_raw_values;
+
+/**
  * sys/disk/logical-disk.
  *
  * Kind `sys/disk/logical-disk`. Access: read.
@@ -12876,6 +21108,15 @@ typedef struct bigip_sys_ecm_cloud_provider {
 } bigip_sys_ecm_cloud_provider;
 
 /**
+ * sys/ecm/cloud-provider/property-template.
+ *
+ * Kind `sys/ecm/cloud-provider/property-template`. Access: read.
+ */
+typedef struct bigip_sys_ecm_cloud_provider_property_template {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_ecm_cloud_provider_property_template;
+
+/**
  * sys/ecm/config.
  *
  * Kind `sys/ecm/config`. Access: read.
@@ -12901,6 +21142,15 @@ typedef struct bigip_sys_ecm_register {
 typedef struct bigip_sys_failover {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_failover;
+
+/**
+ * sys/failover/api-raw-values.
+ *
+ * Kind `sys/failover/api-raw-values`. Access: read.
+ */
+typedef struct bigip_sys_failover_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_failover_api_raw_values;
 
 /**
  * sys/feature-module.
@@ -13164,6 +21414,15 @@ typedef struct bigip_sys_global_settings {
 } bigip_sys_global_settings;
 
 /**
+ * sys/global-settings/remote-host.
+ *
+ * Kind `sys/global-settings/remote-host`. Access: read.
+ */
+typedef struct bigip_sys_global_settings_remote_host {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_global_settings_remote_host;
+
+/**
  * sys/ha-group.
  *
  * Kind `sys/ha-group`. Access: read.
@@ -13171,6 +21430,33 @@ typedef struct bigip_sys_global_settings {
 typedef struct bigip_sys_ha_group {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_ha_group;
+
+/**
+ * sys/ha-group/clusters.
+ *
+ * Kind `sys/ha-group/clusters`. Access: read.
+ */
+typedef struct bigip_sys_ha_group_cluster {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_ha_group_cluster;
+
+/**
+ * sys/ha-group/pools.
+ *
+ * Kind `sys/ha-group/pools`. Access: read.
+ */
+typedef struct bigip_sys_ha_group_pool {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_ha_group_pool;
+
+/**
+ * sys/ha-group/trunks.
+ *
+ * Kind `sys/ha-group/trunks`. Access: read.
+ */
+typedef struct bigip_sys_ha_group_trunk {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_ha_group_trunk;
 
 /**
  * sys/ha-status.
@@ -13263,6 +21549,15 @@ typedef struct bigip_sys_icall_handler_perpetual_subscription {
 } bigip_sys_icall_handler_perpetual_subscription;
 
 /**
+ * sys/icall/handler/perpetual/subscriptions/filters.
+ *
+ * Kind `sys/icall/handler/perpetual/subscriptions/filters`. Access: read.
+ */
+typedef struct bigip_sys_icall_handler_perpetual_subscription_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_icall_handler_perpetual_subscription_filter;
+
+/**
  * sys/icall/handler/triggered.
  *
  * Kind `sys/icall/handler/triggered`. Access: read.
@@ -13279,6 +21574,15 @@ typedef struct bigip_sys_icall_handler_triggered {
 typedef struct bigip_sys_icall_handler_triggered_subscription {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_icall_handler_triggered_subscription;
+
+/**
+ * sys/icall/handler/triggered/subscriptions/filters.
+ *
+ * Kind `sys/icall/handler/triggered/subscriptions/filters`. Access: read.
+ */
+typedef struct bigip_sys_icall_handler_triggered_subscription_filter {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_icall_handler_triggered_subscription_filter;
 
 /**
  * sys/icall/istats-trigger.
@@ -13306,6 +21610,15 @@ typedef struct bigip_sys_icall_publisher {
 typedef struct bigip_sys_icall_script {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_icall_script;
+
+/**
+ * sys/icall/script/events.
+ *
+ * Kind `sys/icall/script/events`. Access: read.
+ */
+typedef struct bigip_sys_icall_script_event {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_icall_script_event;
 
 /**
  * sys/icmp-stat.
@@ -13515,6 +21828,15 @@ typedef struct bigip_sys_log_config_publisher {
 } bigip_sys_log_config_publisher;
 
 /**
+ * sys/log-config/publisher/destinations.
+ *
+ * Kind `sys/log-config/publisher/destinations`. Access: read.
+ */
+typedef struct bigip_sys_log_config_publisher_destination {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_log_config_publisher_destination;
+
+/**
  * sys/log-rotate.
  *
  * Kind `sys/log-rotate`. Access: read.
@@ -13576,6 +21898,15 @@ typedef struct bigip_sys_mac_address {
 typedef struct bigip_sys_management_dhcp {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_management_dhcp;
+
+/**
+ * sys/management-dhcp/supersede-options.
+ *
+ * Kind `sys/management-dhcp/supersede-options`. Access: read.
+ */
+typedef struct bigip_sys_management_dhcp_supersede_options {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_management_dhcp_supersede_options;
 
 /**
  * sys/management-ip.
@@ -13785,6 +22116,15 @@ typedef struct bigip_sys_pptp_call_info {
 } bigip_sys_pptp_call_info;
 
 /**
+ * sys/pptp-call-info/api-raw-values.
+ *
+ * Kind `sys/pptp-call-info/api-raw-values`. Access: read.
+ */
+typedef struct bigip_sys_pptp_call_info_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_pptp_call_info_api_raw_values;
+
+/**
  * sys/proc-info.
  *
  * Kind `sys/proc-info`. Access: refer.
@@ -13873,6 +22213,24 @@ typedef struct bigip_sys_scriptd {
 typedef struct bigip_sys_service {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_service;
+
+/**
+ * sys/service/api-raw-values.
+ *
+ * Kind `sys/service/api-raw-values`. Access: read.
+ */
+typedef struct bigip_sys_service_api_raw_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_service_api_raw_values;
+
+/**
+ * sys/service/sys-service-id.
+ *
+ * Kind `sys/service/sys-service-id`. Access: read.
+ */
+typedef struct bigip_sys_service_sys_service_id {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_service_sys_service_id;
 
 /**
  * sys/sflow/data-source/http.
@@ -13983,6 +22341,24 @@ typedef struct bigip_sys_snmp_communities {
 } bigip_sys_snmp_communities;
 
 /**
+ * sys/snmp/disk-monitors.
+ *
+ * Kind `sys/snmp/disk-monitors`. Access: read.
+ */
+typedef struct bigip_sys_snmp_disk_monitor {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_snmp_disk_monitor;
+
+/**
+ * sys/snmp/process-monitors.
+ *
+ * Kind `sys/snmp/process-monitors`. Access: read.
+ */
+typedef struct bigip_sys_snmp_process_monitor {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_snmp_process_monitor;
+
+/**
  * sys/snmp/traps.
  *
  * Kind `sys/snmp/traps`. Access: read.
@@ -13999,6 +22375,24 @@ typedef struct bigip_sys_snmp_traps {
 typedef struct bigip_sys_snmp_users {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_snmp_users;
+
+/**
+ * sys/snmp/v1-traps.
+ *
+ * Kind `sys/snmp/v1-traps`. Access: read.
+ */
+typedef struct bigip_sys_snmp_v1_trap {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_snmp_v1_trap;
+
+/**
+ * sys/snmp/v2-traps.
+ *
+ * Kind `sys/snmp/v2-traps`. Access: read.
+ */
+typedef struct bigip_sys_snmp_v2_trap {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_snmp_v2_trap;
 
 /**
  * sys/software/block-device-hotfix.
@@ -14100,6 +22494,15 @@ typedef struct bigip_sys_software_volume {
 } bigip_sys_software_volume;
 
 /**
+ * sys/software/volume/media.
+ *
+ * Kind `sys/software/volume/media`. Access: read.
+ */
+typedef struct bigip_sys_software_volume_media {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_software_volume_media;
+
+/**
  * sys/sshd.
  *
  * Kind `sys/sshd`. Access: read.
@@ -14134,6 +22537,15 @@ typedef struct bigip_sys_sync_sys_files {
 typedef struct bigip_sys_syslog {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_syslog;
+
+/**
+ * sys/syslog/remote-servers.
+ *
+ * Kind `sys/syslog/remote-servers`. Access: read.
+ */
+typedef struct bigip_sys_syslog_remote_server {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_syslog_remote_server;
 
 /**
  * sys/tmm-info.
@@ -14242,6 +22654,15 @@ typedef struct bigip_sys_url_db_download_schedule {
 typedef struct bigip_sys_url_db_url_category {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_sys_url_db_url_category;
+
+/**
+ * sys/url-db/url-category/urls.
+ *
+ * Kind `sys/url-db/url-category/urls`. Access: read.
+ */
+typedef struct bigip_sys_url_db_url_category_url {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_sys_url_db_url_category_url;
 
 /**
  * sys/version.
@@ -14739,6 +23160,15 @@ typedef struct bigip_vcmp_guest {
 } bigip_vcmp_guest;
 
 /**
+ * vcmp/guest/capabilities.
+ *
+ * Kind `vcmp/guest/capabilities`. Access: read.
+ */
+typedef struct bigip_vcmp_guest_capability {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_vcmp_guest_capability;
+
+/**
  * vcmp/health/ha-status.
  *
  * Kind `vcmp/health/ha-status`. Access: refer.
@@ -14820,6 +23250,15 @@ typedef struct bigip_wam_ad_policy {
 } bigip_wam_ad_policy;
 
 /**
+ * wam/ad-policy/ads.
+ *
+ * Kind `wam/ad-policy/ads`. Access: read.
+ */
+typedef struct bigip_wam_ad_policy_ad {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_ad_policy_ad;
+
+/**
  * wam/application.
  *
  * Kind `wam/application`. Access: read.
@@ -14827,6 +23266,15 @@ typedef struct bigip_wam_ad_policy {
 typedef struct bigip_wam_application {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_wam_application;
+
+/**
+ * wam/application/hosts.
+ *
+ * Kind `wam/application/hosts`. Access: read.
+ */
+typedef struct bigip_wam_application_host {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_application_host;
 
 /**
  * wam/domain/list.
@@ -14845,6 +23293,24 @@ typedef struct bigip_wam_domain_list {
 typedef struct bigip_wam_object_type {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_wam_object_type;
+
+/**
+ * wam/object-type/extensions.
+ *
+ * Kind `wam/object-type/extensions`. Access: read.
+ */
+typedef struct bigip_wam_object_type_extension {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_object_type_extension;
+
+/**
+ * wam/object-type/mime-types.
+ *
+ * Kind `wam/object-type/mime-types`. Access: read.
+ */
+typedef struct bigip_wam_object_type_mime_type {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_object_type_mime_type;
 
 /**
  * wam/policy.
@@ -14883,6 +23349,15 @@ typedef struct bigip_wam_policy_nodes_invalidations_cache_content {
 } bigip_wam_policy_nodes_invalidations_cache_content;
 
 /**
+ * wam/policy/nodes/invalidations/cache-content/values.
+ *
+ * Kind `wam/policy/nodes/invalidations/cache-content/values`. Access: read.
+ */
+typedef struct bigip_wam_policy_nodes_invalidations_cache_content_value {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_policy_nodes_invalidations_cache_content_value;
+
+/**
  * wam/policy/nodes/invalidations/request.
  *
  * Kind `wam/policy/nodes/invalidations/request`. Access: read.
@@ -14892,6 +23367,15 @@ typedef struct bigip_wam_policy_nodes_invalidations_request {
 } bigip_wam_policy_nodes_invalidations_request;
 
 /**
+ * wam/policy/nodes/invalidations/request/values.
+ *
+ * Kind `wam/policy/nodes/invalidations/request/values`. Access: read.
+ */
+typedef struct bigip_wam_policy_nodes_invalidations_request_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_policy_nodes_invalidations_request_values;
+
+/**
  * wam/policy/nodes/matching.
  *
  * Kind `wam/policy/nodes/matching`. Access: read.
@@ -14899,6 +23383,15 @@ typedef struct bigip_wam_policy_nodes_invalidations_request {
 typedef struct bigip_wam_policy_nodes_matching {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_wam_policy_nodes_matching;
+
+/**
+ * wam/policy/nodes/matching/values.
+ *
+ * Kind `wam/policy/nodes/matching/values`. Access: read.
+ */
+typedef struct bigip_wam_policy_nodes_matching_value {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_policy_nodes_matching_value;
 
 /**
  * wam/policy/nodes/proxy.
@@ -14919,6 +23412,24 @@ typedef struct bigip_wam_policy_nodes_proxy_override {
 } bigip_wam_policy_nodes_proxy_override;
 
 /**
+ * wam/policy/nodes/proxy-override/values.
+ *
+ * Kind `wam/policy/nodes/proxy-override/values`. Access: read.
+ */
+typedef struct bigip_wam_policy_nodes_proxy_override_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_policy_nodes_proxy_override_values;
+
+/**
+ * wam/policy/nodes/proxy/values.
+ *
+ * Kind `wam/policy/nodes/proxy/values`. Access: read.
+ */
+typedef struct bigip_wam_policy_nodes_proxy_values {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_policy_nodes_proxy_values;
+
+/**
  * wam/policy/nodes/substitutions.
  *
  * Kind `wam/policy/nodes/substitutions`. Access: read.
@@ -14928,6 +23439,15 @@ typedef struct bigip_wam_policy_nodes_substitutions {
 } bigip_wam_policy_nodes_substitutions;
 
 /**
+ * wam/policy/nodes/values.
+ *
+ * Kind `wam/policy/nodes/values`. Access: read.
+ */
+typedef struct bigip_wam_policy_nodes_value {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_policy_nodes_value;
+
+/**
  * wam/policy/nodes/variation.
  *
  * Kind `wam/policy/nodes/variation`. Access: read.
@@ -14935,6 +23455,15 @@ typedef struct bigip_wam_policy_nodes_substitutions {
 typedef struct bigip_wam_policy_nodes_variation {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_wam_policy_nodes_variation;
+
+/**
+ * wam/policy/nodes/variation/values.
+ *
+ * Kind `wam/policy/nodes/variation/values`. Access: read.
+ */
+typedef struct bigip_wam_policy_nodes_variation_value {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_wam_policy_nodes_variation_value;
 
 /**
  * wam/resource/concat-set.

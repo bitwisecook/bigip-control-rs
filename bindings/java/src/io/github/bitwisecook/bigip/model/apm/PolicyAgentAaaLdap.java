@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -238,6 +239,17 @@ public final class PolicyAgentAaaLdap extends TypedObject implements Named<Polic
      */
     public Optional<String> userDn() {
         return readText("user-dn");
+    }
+
+    /**
+     * ldapmod-attributes.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyAgentAaaLdapLdapmodAttribute> ldapmodAttributes() {
+        return readParts("ldapmod-attributes", PolicyAgentAaaLdapLdapmodAttribute.class);
     }
 
     /** The words of <code>group-member-scope</code>. */

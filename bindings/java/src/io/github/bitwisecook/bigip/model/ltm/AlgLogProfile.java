@@ -126,4 +126,59 @@ public final class AlgLogProfile extends TypedObject implements Named<AlgLogProf
     public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
         return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
+
+    /**
+     * end-control-channel.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AlgLogProfileEndControlChannel> endControlChannel() {
+        return readBlock("end-control-channel", AlgLogProfileEndControlChannel.class);
+    }
+
+    /**
+     * end-data-channel.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AlgLogProfileEndDataChannel> endDataChannel() {
+        return readBlock("end-data-channel", AlgLogProfileEndDataChannel.class);
+    }
+
+    /**
+     * inbound-transaction.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AlgLogProfileInboundTransaction> inboundTransaction() {
+        return readBlock("inbound-transaction", AlgLogProfileInboundTransaction.class);
+    }
+
+    /**
+     * start-control-channel.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AlgLogProfileStartControlChannel> startControlChannel() {
+        return readBlock("start-control-channel", AlgLogProfileStartControlChannel.class);
+    }
+
+    /**
+     * start-data-channel.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AlgLogProfileStartDataChannel> startDataChannel() {
+        return readBlock("start-data-channel", AlgLogProfileStartDataChannel.class);
+    }
 }

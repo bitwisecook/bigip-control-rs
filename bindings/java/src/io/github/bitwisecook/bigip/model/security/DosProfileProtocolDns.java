@@ -150,4 +150,15 @@ public final class DosProfileProtocolDns extends TypedObject
     public Optional<Boolean> useFromDnsProfile() {
         return readFlag("use-from-dns-profile");
     }
+
+    /**
+     * dns-query-vector.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileProtocolDnsDnsQueryVector> dnsQueryVector() {
+        return readBlock("dns-query-vector", DosProfileProtocolDnsDnsQueryVector.class);
+    }
 }

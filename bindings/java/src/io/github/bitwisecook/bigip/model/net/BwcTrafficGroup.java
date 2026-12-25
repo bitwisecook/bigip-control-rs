@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -81,5 +82,16 @@ public final class BwcTrafficGroup extends TypedObject implements Named<BwcTraff
      */
     public Optional<String> dynamic() {
         return readText("dynamic");
+    }
+
+    /**
+     * priority-classes.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BwcTrafficGroupPriorityClass> priorityClasses() {
+        return readParts("priority-classes", BwcTrafficGroupPriorityClass.class);
     }
 }

@@ -535,6 +535,9 @@ module BigIP
 
         # ha-order.
         def ha_order: () -> ::BigIP::Model::Links[::BigIP::Model::Cm::DeviceObject]
+
+        # monitor.
+        def monitor: () -> ::BigIP::Model::Cm::TrafficGroupMonitor?
       end
 
       # The state of each link of a <tt>cm/traffic-group</tt>.
@@ -543,6 +546,25 @@ module BigIP
         def ha_group: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::HaGroup]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def ha_order: () -> Array[::BigIP::Model::Link[::BigIP::Model::Cm::DeviceObject]]
+      end
+
+      # cm/traffic-group/monitor.
+      #
+      # Kind <tt>cm/traffic-group/monitor</tt>. Access: read.
+      class TrafficGroupMonitor < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> TrafficGroupMonitorLinks
+
+        # ha-group.
+        def ha_group: () -> (::BigIP::Model::Sys::HaGroup)?
+      end
+
+      # The state of each link of a <tt>cm/traffic-group/monitor</tt>.
+      class TrafficGroupMonitorLinks < ::BigIP::Model::ObjectLinks
+        def ha_group: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::HaGroup]
       end
 
       # cm/trust-domain.
@@ -614,6 +636,9 @@ module BigIP
 
         # delete.
         def delete: () -> Array[String]?
+
+        # add-device.
+        def add_device: () -> ::BigIP::Model::Cm::TrustDomainAddDevice?
       end
 
       # The state of each link of a <tt>cm/trust-domain</tt>.
@@ -626,6 +651,35 @@ module BigIP
         def non_ca_devices: () -> Array[::BigIP::Model::Link[::BigIP::Model::Cm::DeviceObject]]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def trust_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
+      end
+
+      # cm/trust-domain/add-device.
+      #
+      # Kind <tt>cm/trust-domain/add-device</tt>. Access: read.
+      class TrustDomainAddDevice < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # ca-device.
+        def ca_device: () -> String?
+
+        # device-ip.
+        def device_ip: () -> String?
+
+        # device-name.
+        def device_name: () -> String?
+
+        # device-port.
+        def device_port: () -> String?
+
+        # password.
+        def password: () -> String?
+
+        # sha1-fingerprint.
+        def sha1_fingerprint: () -> String?
+
+        # username.
+        def username: () -> String?
       end
 
       # cm/watch-devicegroup-device.

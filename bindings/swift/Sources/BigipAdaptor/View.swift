@@ -23,7 +23,9 @@ public struct View: Sendable, Hashable, RandomAccessCollection {
     /// The observation of a key, also of a part, or nil if the view does not have it.
     public subscript(key: Key) -> Observation? {
         guard let parent = key.parent else { return positions[key].map { observations[$0] } }
-        return self[parent]?.parts.first { $0.observation.key == key }?.observation
+        guard let owner = self[parent] else { return nil }
+        return owner.parts.first { $0.observation.key == key }?.observation
+            ?? owner.blocks.values.joined().first { $0.key == key }
     }
 
     /// The keys in order.

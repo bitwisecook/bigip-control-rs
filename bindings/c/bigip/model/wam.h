@@ -1448,6 +1448,33 @@ bigip_wam_policy_nodes_variation_arg_direction_from(const char *text) {
         text, bigip_wam_policy_nodes_variation_arg_direction_words, 2);
 }
 
+/** The words of `cache-as` of `wam/policy/nodes/variation/values`. */
+typedef enum bigip_wam_policy_nodes_variation_value_cache_as {
+    BIGIP_WAM_POLICY_NODES_VARIATION_VALUE_CACHE_AS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_WAM_POLICY_NODES_VARIATION_VALUE_CACHE_AS_SAME,      /**< `same` */
+    BIGIP_WAM_POLICY_NODES_VARIATION_VALUE_CACHE_AS_DIFFERENT, /**< `different` */
+} bigip_wam_policy_nodes_variation_value_cache_as;
+
+static const char *const bigip_wam_policy_nodes_variation_value_cache_as_words[] = {"same",
+                                                                                    "different"};
+
+/** The word of a value, or NULL for BIGIP_WAM_POLICY_NODES_VARIATION_VALUE_CACHE_AS_UNRECOGNISED.
+ */
+static inline const char *bigip_wam_policy_nodes_variation_value_cache_as_text(
+    bigip_wam_policy_nodes_variation_value_cache_as value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_wam_policy_nodes_variation_value_cache_as_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WAM_POLICY_NODES_VARIATION_VALUE_CACHE_AS_UNRECOGNISED. */
+static inline bigip_wam_policy_nodes_variation_value_cache_as
+bigip_wam_policy_nodes_variation_value_cache_as_from(const char *text) {
+    return (bigip_wam_policy_nodes_variation_value_cache_as)bigip_model_word(
+        text, bigip_wam_policy_nodes_variation_value_cache_as_words, 2);
+}
+
 /** The words of `type` of `wam/resource/concat-set`. */
 typedef enum bigip_wam_resource_concat_set_type {
     BIGIP_WAM_RESOURCE_CONCAT_SET_TYPE_UNRECOGNISED =
@@ -1585,6 +1612,53 @@ static inline bigip_got bigip_wam_ad_policy_get_tm_partition_name(bigip_wam_ad_p
                                                                   const char **value,
                                                                   bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** ads. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_wam_ad_policy_get_ads(bigip_wam_ad_policy object, const char *name,
+                                                    bigip_wam_ad_policy_ad *block,
+                                                    bigip_error **error) {
+    return bigip_model_block(object.object, "ads", "wam/ad-policy/ads", name, &block->object,
+                             error);
+}
+/** ads. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_wam_ad_policy_next_ads(bigip_wam_ad_policy object, size_t *cursor,
+                                                     bigip_wam_ad_policy_ad *block,
+                                                     bigip_error **error) {
+    return bigip_model_next_block(object.object, "ads", "wam/ad-policy/ads", cursor, &block->object,
+                                  error);
+}
+
+// wam/ad-policy/ads
+
+/** The kind `wam/ad-policy/ads`. */
+#define BIGIP_WAM_AD_POLICY_AD_KIND "wam/ad-policy/ads"
+/** The access to `wam/ad-policy/ads`: `read`. */
+#define BIGIP_WAM_AD_POLICY_AD_ACCESS "read"
+/** True, and the struct, if an object has the kind `wam/ad-policy/ads`. */
+static inline bool bigip_wam_ad_policy_ad_of(bigip_object any, bigip_wam_ad_policy_ad *object) {
+    return bigip_model_of(any, "wam/ad-policy/ads", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_wam_ad_policy_ad_get_app_service(bigip_wam_ad_policy_ad object,
+                                       bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_wam_ad_policy_ad_get_app_service_name(bigip_wam_ad_policy_ad object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** preroll. Default: `no`. */
+static inline bigip_got bigip_wam_ad_policy_ad_get_preroll(bigip_wam_ad_policy_ad object,
+                                                           bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "preroll", value, error);
+}
+/** url. */
+static inline bigip_got bigip_wam_ad_policy_ad_get_url(bigip_wam_ad_policy_ad object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "url", value, error);
 }
 
 // wam/application
@@ -1809,6 +1883,69 @@ static inline bigip_got bigip_wam_application_get_send_metadata(
         *value = bigip_wam_application_send_metadata_from(text);
     return got;
 }
+/** hosts. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_wam_application_get_hosts(bigip_wam_application object,
+                                                        const char *name,
+                                                        bigip_wam_application_host *block,
+                                                        bigip_error **error) {
+    return bigip_model_block(object.object, "hosts", "wam/application/hosts", name, &block->object,
+                             error);
+}
+/** hosts. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_wam_application_next_hosts(bigip_wam_application object,
+                                                         size_t *cursor,
+                                                         bigip_wam_application_host *block,
+                                                         bigip_error **error) {
+    return bigip_model_next_block(object.object, "hosts", "wam/application/hosts", cursor,
+                                  &block->object, error);
+}
+
+// wam/application/hosts
+
+/** The kind `wam/application/hosts`. */
+#define BIGIP_WAM_APPLICATION_HOST_KIND "wam/application/hosts"
+/** The access to `wam/application/hosts`: `read`. */
+#define BIGIP_WAM_APPLICATION_HOST_ACCESS "read"
+/** True, and the struct, if an object has the kind `wam/application/hosts`. */
+static inline bool bigip_wam_application_host_of(bigip_object any,
+                                                 bigip_wam_application_host *object) {
+    return bigip_model_of(any, "wam/application/hosts", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_wam_application_host_get_app_service(
+    bigip_wam_application_host object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_wam_application_host_get_app_service_name(bigip_wam_application_host object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** code. */
+static inline bigip_got bigip_wam_application_host_get_code(bigip_wam_application_host object,
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "code", value, error);
+}
+/** subdomain-number-of-http. */
+static inline bigip_got
+bigip_wam_application_host_get_subdomain_number_of_http(bigip_wam_application_host object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "subdomain-number-of-http", value, error);
+}
+/** subdomain-number-of-https. */
+static inline bigip_got
+bigip_wam_application_host_get_subdomain_number_of_https(bigip_wam_application_host object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "subdomain-number-of-https", value, error);
+}
+/** subdomain-prefix. Default: `wa`. */
+static inline bigip_got
+bigip_wam_application_host_get_subdomain_prefix(bigip_wam_application_host object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "subdomain-prefix", value, error);
+}
 
 // wam/domain/list
 
@@ -1948,6 +2085,88 @@ static inline bigip_got
 bigip_wam_object_type_get_symmetric_compression(bigip_wam_object_type object, bool *value,
                                                 bigip_error **error) {
     return bigip_model_flag(object.object, "symmetric-compression", value, error);
+}
+/** extensions. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_wam_object_type_get_extensions(bigip_wam_object_type object,
+                                                             const char *name,
+                                                             bigip_wam_object_type_extension *block,
+                                                             bigip_error **error) {
+    return bigip_model_block(object.object, "extensions", "wam/object-type/extensions", name,
+                             &block->object, error);
+}
+/** extensions. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_wam_object_type_next_extensions(bigip_wam_object_type object, size_t *cursor,
+                                      bigip_wam_object_type_extension *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "extensions", "wam/object-type/extensions", cursor,
+                                  &block->object, error);
+}
+/** mime-types. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_wam_object_type_get_mime_types(bigip_wam_object_type object,
+                                                             const char *name,
+                                                             bigip_wam_object_type_mime_type *block,
+                                                             bigip_error **error) {
+    return bigip_model_block(object.object, "mime-types", "wam/object-type/mime-types", name,
+                             &block->object, error);
+}
+/** mime-types. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_wam_object_type_next_mime_types(bigip_wam_object_type object, size_t *cursor,
+                                      bigip_wam_object_type_mime_type *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "mime-types", "wam/object-type/mime-types", cursor,
+                                  &block->object, error);
+}
+
+// wam/object-type/extensions
+
+/** The kind `wam/object-type/extensions`. */
+#define BIGIP_WAM_OBJECT_TYPE_EXTENSION_KIND "wam/object-type/extensions"
+/** The access to `wam/object-type/extensions`: `read`. */
+#define BIGIP_WAM_OBJECT_TYPE_EXTENSION_ACCESS "read"
+/** True, and the struct, if an object has the kind `wam/object-type/extensions`. */
+static inline bool bigip_wam_object_type_extension_of(bigip_object any,
+                                                      bigip_wam_object_type_extension *object) {
+    return bigip_model_of(any, "wam/object-type/extensions", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_wam_object_type_extension_get_app_service(bigip_wam_object_type_extension object,
+                                                bigip_sys_application_service *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_wam_object_type_extension_get_app_service_name(bigip_wam_object_type_extension object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+
+// wam/object-type/mime-types
+
+/** The kind `wam/object-type/mime-types`. */
+#define BIGIP_WAM_OBJECT_TYPE_MIME_TYPE_KIND "wam/object-type/mime-types"
+/** The access to `wam/object-type/mime-types`: `read`. */
+#define BIGIP_WAM_OBJECT_TYPE_MIME_TYPE_ACCESS "read"
+/** True, and the struct, if an object has the kind `wam/object-type/mime-types`. */
+static inline bool bigip_wam_object_type_mime_type_of(bigip_object any,
+                                                      bigip_wam_object_type_mime_type *object) {
+    return bigip_model_of(any, "wam/object-type/mime-types", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_wam_object_type_mime_type_get_app_service(bigip_wam_object_type_mime_type object,
+                                                bigip_sys_application_service *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_wam_object_type_mime_type_get_app_service_name(bigip_wam_object_type_mime_type object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 
 // wam/policy
@@ -3059,6 +3278,22 @@ static inline bigip_got bigip_wam_policy_nodes_get_webp_quality(bigip_wam_policy
                                                                 bigip_error **error) {
     return bigip_model_integer(object.object, "webp-quality", value, error);
 }
+/** values. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_wam_policy_nodes_get_values(bigip_wam_policy_nodes object,
+                                                          const char *name,
+                                                          bigip_wam_policy_nodes_value *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "values", "wam/policy/nodes/values", name,
+                             &block->object, error);
+}
+/** values. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_wam_policy_nodes_next_values(bigip_wam_policy_nodes object,
+                                                           size_t *cursor,
+                                                           bigip_wam_policy_nodes_value *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "values", "wam/policy/nodes/values", cursor,
+                                  &block->object, error);
+}
 
 // wam/policy/nodes/invalidations
 
@@ -3275,6 +3510,68 @@ static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_v
     bigip_wam_policy_nodes_invalidations_cache_content object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "value-case-sensitive", value, error);
 }
+/** values. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_values(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char *name,
+    bigip_wam_policy_nodes_invalidations_cache_content_value *block, bigip_error **error) {
+    return bigip_model_block(object.object, "values",
+                             "wam/policy/nodes/invalidations/cache-content/values", name,
+                             &block->object, error);
+}
+/** values. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_next_values(
+    bigip_wam_policy_nodes_invalidations_cache_content object, size_t *cursor,
+    bigip_wam_policy_nodes_invalidations_cache_content_value *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "values",
+                                  "wam/policy/nodes/invalidations/cache-content/values", cursor,
+                                  &block->object, error);
+}
+
+// wam/policy/nodes/invalidations/cache-content/values
+
+/** The kind `wam/policy/nodes/invalidations/cache-content/values`. */
+#define BIGIP_WAM_POLICY_NODES_INVALIDATIONS_CACHE_CONTENT_VALUE_KIND                              \
+    "wam/policy/nodes/invalidations/cache-content/values"
+/** The access to `wam/policy/nodes/invalidations/cache-content/values`: `read`. */
+#define BIGIP_WAM_POLICY_NODES_INVALIDATIONS_CACHE_CONTENT_VALUE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `wam/policy/nodes/invalidations/cache-content/values`. */
+static inline bool bigip_wam_policy_nodes_invalidations_cache_content_value_of(
+    bigip_object any, bigip_wam_policy_nodes_invalidations_cache_content_value *object) {
+    return bigip_model_of(any, "wam/policy/nodes/invalidations/cache-content/values",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_value_get_app_service(
+    bigip_wam_policy_nodes_invalidations_cache_content_value object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_wam_policy_nodes_invalidations_cache_content_value_get_app_service_name(
+    bigip_wam_policy_nodes_invalidations_cache_content_value object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** can-be-empty. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_value_get_can_be_empty(
+    bigip_wam_policy_nodes_invalidations_cache_content_value object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "can-be-empty", value, error);
+}
+/** can-be-missing. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_value_get_can_be_missing(
+    bigip_wam_policy_nodes_invalidations_cache_content_value object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "can-be-missing", value, error);
+}
+/** invert-match. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_value_get_invert_match(
+    bigip_wam_policy_nodes_invalidations_cache_content_value object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "invert-match", value, error);
+}
 
 // wam/policy/nodes/invalidations/request
 
@@ -3343,6 +3640,58 @@ static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_descrip
 static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_value_case_sensitive(
     bigip_wam_policy_nodes_invalidations_request object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "value-case-sensitive", value, error);
+}
+/** values. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_values(
+    bigip_wam_policy_nodes_invalidations_request object,
+    bigip_wam_policy_nodes_invalidations_request_values *block, bigip_error **error) {
+    return bigip_model_block(object.object, "values",
+                             "wam/policy/nodes/invalidations/request/values", NULL, &block->object,
+                             error);
+}
+
+// wam/policy/nodes/invalidations/request/values
+
+/** The kind `wam/policy/nodes/invalidations/request/values`. */
+#define BIGIP_WAM_POLICY_NODES_INVALIDATIONS_REQUEST_VALUES_KIND                                   \
+    "wam/policy/nodes/invalidations/request/values"
+/** The access to `wam/policy/nodes/invalidations/request/values`: `read`. */
+#define BIGIP_WAM_POLICY_NODES_INVALIDATIONS_REQUEST_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `wam/policy/nodes/invalidations/request/values`.
+ */
+static inline bool bigip_wam_policy_nodes_invalidations_request_values_of(
+    bigip_object any, bigip_wam_policy_nodes_invalidations_request_values *object) {
+    return bigip_model_of(any, "wam/policy/nodes/invalidations/request/values", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_values_get_app_service(
+    bigip_wam_policy_nodes_invalidations_request_values object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_values_get_app_service_name(
+    bigip_wam_policy_nodes_invalidations_request_values object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** can-be-empty. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_values_get_can_be_empty(
+    bigip_wam_policy_nodes_invalidations_request_values object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "can-be-empty", value, error);
+}
+/** can-be-missing. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_values_get_can_be_missing(
+    bigip_wam_policy_nodes_invalidations_request_values object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "can-be-missing", value, error);
+}
+/** invert-match. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_values_get_invert_match(
+    bigip_wam_policy_nodes_invalidations_request_values object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "invert-match", value, error);
 }
 
 // wam/policy/nodes/matching
@@ -3430,6 +3779,64 @@ bigip_wam_policy_nodes_matching_get_value_case_sensitive(bigip_wam_policy_nodes_
                                                          bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "value-case-sensitive", value, error);
 }
+/** values. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_wam_policy_nodes_matching_get_values(bigip_wam_policy_nodes_matching object, const char *name,
+                                           bigip_wam_policy_nodes_matching_value *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "values", "wam/policy/nodes/matching/values", name,
+                             &block->object, error);
+}
+/** values. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_wam_policy_nodes_matching_next_values(bigip_wam_policy_nodes_matching object, size_t *cursor,
+                                            bigip_wam_policy_nodes_matching_value *block,
+                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "values", "wam/policy/nodes/matching/values",
+                                  cursor, &block->object, error);
+}
+
+// wam/policy/nodes/matching/values
+
+/** The kind `wam/policy/nodes/matching/values`. */
+#define BIGIP_WAM_POLICY_NODES_MATCHING_VALUE_KIND "wam/policy/nodes/matching/values"
+/** The access to `wam/policy/nodes/matching/values`: `read`. */
+#define BIGIP_WAM_POLICY_NODES_MATCHING_VALUE_ACCESS "read"
+/** True, and the struct, if an object has the kind `wam/policy/nodes/matching/values`. */
+static inline bool
+bigip_wam_policy_nodes_matching_value_of(bigip_object any,
+                                         bigip_wam_policy_nodes_matching_value *object) {
+    return bigip_model_of(any, "wam/policy/nodes/matching/values", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_wam_policy_nodes_matching_value_get_app_service(bigip_wam_policy_nodes_matching_value object,
+                                                      bigip_sys_application_service *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_wam_policy_nodes_matching_value_get_app_service_name(
+    bigip_wam_policy_nodes_matching_value object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** can-be-empty. Default: `no`. */
+static inline bigip_got
+bigip_wam_policy_nodes_matching_value_get_can_be_empty(bigip_wam_policy_nodes_matching_value object,
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "can-be-empty", value, error);
+}
+/** can-be-missing. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_matching_value_get_can_be_missing(
+    bigip_wam_policy_nodes_matching_value object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "can-be-missing", value, error);
+}
+/** invert-match. Default: `no`. */
+static inline bigip_got
+bigip_wam_policy_nodes_matching_value_get_invert_match(bigip_wam_policy_nodes_matching_value object,
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "invert-match", value, error);
+}
 
 // wam/policy/nodes/proxy
 
@@ -3504,6 +3911,14 @@ static inline bigip_got
 bigip_wam_policy_nodes_proxy_get_value_case_sensitive(bigip_wam_policy_nodes_proxy object,
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "value-case-sensitive", value, error);
+}
+/** values. */
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_get_values(bigip_wam_policy_nodes_proxy object,
+                                        bigip_wam_policy_nodes_proxy_values *block,
+                                        bigip_error **error) {
+    return bigip_model_block(object.object, "values", "wam/policy/nodes/proxy/values", NULL,
+                             &block->object, error);
 }
 
 // wam/policy/nodes/proxy-override
@@ -3580,6 +3995,95 @@ bigip_wam_policy_nodes_proxy_override_get_description(bigip_wam_policy_nodes_pro
 static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_value_case_sensitive(
     bigip_wam_policy_nodes_proxy_override object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "value-case-sensitive", value, error);
+}
+/** values. */
+static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_values(
+    bigip_wam_policy_nodes_proxy_override object,
+    bigip_wam_policy_nodes_proxy_override_values *block, bigip_error **error) {
+    return bigip_model_block(object.object, "values", "wam/policy/nodes/proxy-override/values",
+                             NULL, &block->object, error);
+}
+
+// wam/policy/nodes/proxy-override/values
+
+/** The kind `wam/policy/nodes/proxy-override/values`. */
+#define BIGIP_WAM_POLICY_NODES_PROXY_OVERRIDE_VALUES_KIND "wam/policy/nodes/proxy-override/values"
+/** The access to `wam/policy/nodes/proxy-override/values`: `read`. */
+#define BIGIP_WAM_POLICY_NODES_PROXY_OVERRIDE_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `wam/policy/nodes/proxy-override/values`. */
+static inline bool bigip_wam_policy_nodes_proxy_override_values_of(
+    bigip_object any, bigip_wam_policy_nodes_proxy_override_values *object) {
+    return bigip_model_of(any, "wam/policy/nodes/proxy-override/values", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_wam_policy_nodes_proxy_override_values_get_app_service(
+    bigip_wam_policy_nodes_proxy_override_values object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_wam_policy_nodes_proxy_override_values_get_app_service_name(
+    bigip_wam_policy_nodes_proxy_override_values object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** can-be-empty. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_proxy_override_values_get_can_be_empty(
+    bigip_wam_policy_nodes_proxy_override_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "can-be-empty", value, error);
+}
+/** can-be-missing. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_proxy_override_values_get_can_be_missing(
+    bigip_wam_policy_nodes_proxy_override_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "can-be-missing", value, error);
+}
+/** invert-match. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_proxy_override_values_get_invert_match(
+    bigip_wam_policy_nodes_proxy_override_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "invert-match", value, error);
+}
+
+// wam/policy/nodes/proxy/values
+
+/** The kind `wam/policy/nodes/proxy/values`. */
+#define BIGIP_WAM_POLICY_NODES_PROXY_VALUES_KIND "wam/policy/nodes/proxy/values"
+/** The access to `wam/policy/nodes/proxy/values`: `read`. */
+#define BIGIP_WAM_POLICY_NODES_PROXY_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `wam/policy/nodes/proxy/values`. */
+static inline bool
+bigip_wam_policy_nodes_proxy_values_of(bigip_object any,
+                                       bigip_wam_policy_nodes_proxy_values *object) {
+    return bigip_model_of(any, "wam/policy/nodes/proxy/values", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_values_get_app_service(bigip_wam_policy_nodes_proxy_values object,
+                                                    bigip_sys_application_service *target,
+                                                    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_values_get_app_service_name(bigip_wam_policy_nodes_proxy_values object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** can-be-empty. Default: `no`. */
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_values_get_can_be_empty(bigip_wam_policy_nodes_proxy_values object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "can-be-empty", value, error);
+}
+/** can-be-missing. Default: `no`. */
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_values_get_can_be_missing(bigip_wam_policy_nodes_proxy_values object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "can-be-missing", value, error);
+}
+/** invert-match. Default: `no`. */
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_values_get_invert_match(bigip_wam_policy_nodes_proxy_values object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "invert-match", value, error);
 }
 
 // wam/policy/nodes/substitutions
@@ -3754,6 +4258,49 @@ static inline bigip_got bigip_wam_policy_nodes_substitutions_get_src_url(
     return got;
 }
 
+// wam/policy/nodes/values
+
+/** The kind `wam/policy/nodes/values`. */
+#define BIGIP_WAM_POLICY_NODES_VALUE_KIND "wam/policy/nodes/values"
+/** The access to `wam/policy/nodes/values`: `read`. */
+#define BIGIP_WAM_POLICY_NODES_VALUE_ACCESS "read"
+/** True, and the struct, if an object has the kind `wam/policy/nodes/values`. */
+static inline bool bigip_wam_policy_nodes_value_of(bigip_object any,
+                                                   bigip_wam_policy_nodes_value *object) {
+    return bigip_model_of(any, "wam/policy/nodes/values", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_wam_policy_nodes_value_get_app_service(bigip_wam_policy_nodes_value object,
+                                             bigip_sys_application_service *target,
+                                             bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_wam_policy_nodes_value_get_app_service_name(bigip_wam_policy_nodes_value object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** can-be-empty. */
+static inline bigip_got
+bigip_wam_policy_nodes_value_get_can_be_empty(bigip_wam_policy_nodes_value object, bool *value,
+                                              bigip_error **error) {
+    return bigip_model_flag(object.object, "can-be-empty", value, error);
+}
+/** can-be-missing. */
+static inline bigip_got
+bigip_wam_policy_nodes_value_get_can_be_missing(bigip_wam_policy_nodes_value object, bool *value,
+                                                bigip_error **error) {
+    return bigip_model_flag(object.object, "can-be-missing", value, error);
+}
+/** invert-match. */
+static inline bigip_got
+bigip_wam_policy_nodes_value_get_invert_match(bigip_wam_policy_nodes_value object, bool *value,
+                                              bigip_error **error) {
+    return bigip_model_flag(object.object, "invert-match", value, error);
+}
+
 // wam/policy/nodes/variation
 
 /** The kind `wam/policy/nodes/variation`. */
@@ -3851,6 +4398,81 @@ static inline bigip_got
 bigip_wam_policy_nodes_variation_get_value_case_sensitive(bigip_wam_policy_nodes_variation object,
                                                           bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "value-case-sensitive", value, error);
+}
+/** values. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_wam_policy_nodes_variation_get_values(
+    bigip_wam_policy_nodes_variation object, const char *name,
+    bigip_wam_policy_nodes_variation_value *block, bigip_error **error) {
+    return bigip_model_block(object.object, "values", "wam/policy/nodes/variation/values", name,
+                             &block->object, error);
+}
+/** values. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_wam_policy_nodes_variation_next_values(
+    bigip_wam_policy_nodes_variation object, size_t *cursor,
+    bigip_wam_policy_nodes_variation_value *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "values", "wam/policy/nodes/variation/values",
+                                  cursor, &block->object, error);
+}
+
+// wam/policy/nodes/variation/values
+
+/** The kind `wam/policy/nodes/variation/values`. */
+#define BIGIP_WAM_POLICY_NODES_VARIATION_VALUE_KIND "wam/policy/nodes/variation/values"
+/** The access to `wam/policy/nodes/variation/values`: `read`. */
+#define BIGIP_WAM_POLICY_NODES_VARIATION_VALUE_ACCESS "read"
+/** True, and the struct, if an object has the kind `wam/policy/nodes/variation/values`. */
+static inline bool
+bigip_wam_policy_nodes_variation_value_of(bigip_object any,
+                                          bigip_wam_policy_nodes_variation_value *object) {
+    return bigip_model_of(any, "wam/policy/nodes/variation/values", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_wam_policy_nodes_variation_value_get_app_service(
+    bigip_wam_policy_nodes_variation_value object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_wam_policy_nodes_variation_value_get_app_service_name(
+    bigip_wam_policy_nodes_variation_value object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** The word of `cache-as`, also one that this version does not know. */
+static inline bigip_got bigip_wam_policy_nodes_variation_value_get_cache_as_text(
+    bigip_wam_policy_nodes_variation_value object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "cache-as", value, error);
+}
+/** cache-as. */
+static inline bigip_got bigip_wam_policy_nodes_variation_value_get_cache_as(
+    bigip_wam_policy_nodes_variation_value object,
+    bigip_wam_policy_nodes_variation_value_cache_as *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_wam_policy_nodes_variation_value_get_cache_as_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wam_policy_nodes_variation_value_cache_as_from(text);
+    return got;
+}
+/** can-be-empty. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_variation_value_get_can_be_empty(
+    bigip_wam_policy_nodes_variation_value object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "can-be-empty", value, error);
+}
+/** can-be-missing. Default: `no`. */
+static inline bigip_got bigip_wam_policy_nodes_variation_value_get_can_be_missing(
+    bigip_wam_policy_nodes_variation_value object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "can-be-missing", value, error);
+}
+/** match-all. Default: `no`. */
+static inline bigip_got
+bigip_wam_policy_nodes_variation_value_get_match_all(bigip_wam_policy_nodes_variation_value object,
+                                                     bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "match-all", value, error);
+}
+/** invert-match. */
+static inline bigip_got bigip_wam_policy_nodes_variation_value_get_invert_match(
+    bigip_wam_policy_nodes_variation_value object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "invert-match", value, error);
 }
 
 // wam/resource/concat-set

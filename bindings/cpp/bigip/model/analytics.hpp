@@ -31,106 +31,168 @@ namespace bigip::model::analytics {
 class Analytics;
 class AfmSweeperReport;
 class AfmSweeperScheduledReport;
+class AfmSweeperScheduledReportMultiLeveledReport;
 class ApmApiProtectionScheduledReport;
+class ApmApiProtectionScheduledReportMultiLeveledReport;
 class ApplicationSecurityAnomaliesReport;
 class ApplicationSecurityAnomaliesScheduledReport;
+class ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport;
 class ApplicationSecurityIncidentsReport;
 class ApplicationSecurityNetworkReport;
 class ApplicationSecurityNetworkScheduledReport;
+class ApplicationSecurityNetworkScheduledReportMultiLeveledReport;
 class ApplicationSecurityReport;
 class ApplicationSecurityScheduledReport;
+class ApplicationSecurityScheduledReportMultiLeveledReport;
 class AsmBypassReport;
 class AsmBypassScheduledReport;
+class AsmBypassScheduledReportMultiLeveledReport;
 class AsmCpuReport;
 class AsmCpuScheduledReport;
+class AsmCpuScheduledReportMultiLeveledReport;
 class AsmEnforcedEntitiesReport;
 class AsmLearningSuggestionsReport;
 class AsmMemoryReport;
 class AsmMemoryScheduledReport;
+class AsmMemoryScheduledReportMultiLeveledReport;
 class AsmPolicyChangesReport;
 class AsmViolationReport;
+class AsmViolationReportDrilldown;
+class AsmViolationReportOrderBy;
 class AsmViolationScheduledReport;
+class AsmViolationScheduledReportEmailAddress;
+class AsmViolationScheduledReportMultiLeveledReport;
 class BotDefenseEventReport;
+class BotDefenseEventReportDrilldown;
+class BotDefenseEventReportOrderBy;
 class CpuPerVipReport;
+class CpuPerVipReportDrilldown;
+class CpuPerVipReportOrderBy;
 class CpuReport;
 class CpuScheduledReport;
+class CpuScheduledReportMultiLeveledReport;
 class DeviceTrafficReport;
+class DeviceTrafficReportDrilldown;
+class DeviceTrafficReportOrderBy;
 class DeviceTrafficScheduledReport;
+class DeviceTrafficScheduledReportEmailAddresses;
+class DeviceTrafficScheduledReportMultiLeveledReport;
 class DiskInfoReport;
 class DiskInfoScheduledReport;
+class DiskInfoScheduledReportMultiLeveledReport;
 class DnsCacheResolverReport;
 class DnsDosReport;
 class DnsProfileReport;
 class DnsProtocolReport;
 class DnsProtocolScheduledReport;
+class DnsProtocolScheduledReportEmailAddresses;
+class DnsProtocolScheduledReportMultiLeveledReport;
 class DnsRpzReport;
+class DnsRpzReportDrilldown;
+class DnsRpzReportOrderBy;
 class DnsReport;
 class DnsScheduledReport;
+class DnsScheduledReportMultiLeveledReport;
 class DosL3Report;
 class DosL3ScheduledReport;
+class DosL3ScheduledReportMultiLeveledReport;
 class DosL7Report;
 class DosVisAttacksReport;
 class DosVisCommonReport;
 class DosVisVipsReport;
 class FwNatReport;
+class FwNatReportDrilldown;
+class FwNatReportOrderBy;
 class FwNatScheduledReport;
+class FwNatScheduledReportEmailAddresses;
+class FwNatScheduledReportMultiLeveledReport;
 class GlobalSettings;
 class GtmWideipReport;
 class GuiWidget;
 class HttpReport;
 class HttpScheduledReport;
+class HttpScheduledReportMultiLeveledReport;
 class IpIntelligenceReport;
 class IpIntelligenceScheduledReport;
+class IpIntelligenceScheduledReportMultiLeveledReport;
 class IpLayerReport;
 class IpLayerScheduledReport;
+class IpLayerScheduledReportMultiLeveledReport;
 class LsnPoolReport;
 class LsnPoolScheduledReport;
+class LsnPoolScheduledReportMultiLeveledReport;
 class MemoryPerProcessReport;
+class MemoryPerProcessReportDrilldown;
+class MemoryPerProcessReportOrderBy;
 class MemoryReport;
 class MemoryScheduledReport;
+class MemoryScheduledReportMultiLeveledReport;
 class NetworkReport;
 class NetworkScheduledReport;
+class NetworkScheduledReportMultiLeveledReport;
 class NetworkStaleRules;
 class PemReport;
 class PemScheduledReport;
+class PemScheduledReportMultiLeveledReport;
 class PoolTrafficReport;
 class PoolTrafficScheduledReport;
+class PoolTrafficScheduledReportMultiLeveledReport;
 class PredefinedReport;
 class ProcCpuReport;
 class ProcCpuScheduledReport;
+class ProcCpuScheduledReportMultiLeveledReport;
 class ProtocolInspectionReport;
+class ProtocolInspectionReportDrilldown;
+class ProtocolInspectionReportOrderBy;
 class ProtocolSecurityHttpReport;
 class ProtocolSecurityHttpScheduledReport;
+class ProtocolSecurityHttpScheduledReportMultiLeveledReport;
 class ProtocolSecurityReport;
 class ProtocolSecurityScheduledReport;
+class ProtocolSecurityScheduledReportMultiLeveledReport;
 class Report;
 class SipDosReport;
 class SipDosScheduledReport;
+class SipDosScheduledReportMultiLeveledReport;
 class SipReport;
 class SipScheduledReport;
+class SipScheduledReportMultiLeveledReport;
 class SslOrchestratorServiceVirtualReport;
+class SslOrchestratorServiceVirtualReportDrilldown;
+class SslOrchestratorServiceVirtualReportOrderBy;
 class SslOrchestratorServiceVirtualScheduledReport;
+class SslOrchestratorServiceVirtualScheduledReportEmailAddresses;
+class SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport;
 class SslOrchestratorReport;
 class SslOrchestratorScheduledReport;
+class SslOrchestratorScheduledReportMultiLeveledReport;
 class SwgBlockedReport;
 class SwgBlockedScheduledReport;
+class SwgBlockedScheduledReportMultiLeveledReport;
 class SwgReport;
 class SwgScheduledReport;
+class SwgScheduledReportMultiLeveledReport;
 class SystemMonitorReport;
 class TcpAnalyticsReport;
 class TcpAnalyticsScheduledReport;
+class TcpAnalyticsScheduledReportMultiLeveledReport;
 class TcpReport;
 class TcpScheduledReport;
+class TcpScheduledReportMultiLeveledReport;
 class TmmDnsZoneReport;
 class TrafficClassificationReport;
 class TrafficClassificationScheduledReport;
+class TrafficClassificationScheduledReportMultiLeveledReport;
 class UdpReport;
 class UdpScheduledReport;
+class UdpScheduledReportMultiLeveledReport;
 class UriType;
 class VcmpReport;
 class VcmpScheduledReport;
+class VcmpScheduledReportMultiLeveledReport;
 class VirtualReport;
 class VirtualScheduledReport;
+class VirtualScheduledReportMultiLeveledReport;
 
 /**
  * analytics.
@@ -313,6 +375,39 @@ class AfmSweeperScheduledReport : public ::bigip::model::Typed<AfmSweeperSchedul
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::AfmSweeperScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::AfmSweeperScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/afm-sweeper/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/afm-sweeper/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/afm-sweeper/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class AfmSweeperScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<AfmSweeperScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/afm-sweeper/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AfmSweeperScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AfmSweeperScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /**
@@ -351,6 +446,39 @@ class ApmApiProtectionScheduledReport : public ::bigip::model::Typed<ApmApiProte
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
     /** smtp-config. */
     ::std::optional<::std::string> smtp_config() const { return text_("smtp-config"); }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::ApmApiProtectionScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::ApmApiProtectionScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/apm-api-protection/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/apm-api-protection/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/apm-api-protection/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class ApmApiProtectionScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<ApmApiProtectionScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/apm-api-protection/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmApiProtectionScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmApiProtectionScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/application-security-anomalies/report`. A field gives them as a
@@ -522,6 +650,41 @@ class ApplicationSecurityAnomaliesScheduledReport
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/application-security-anomalies/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/application-security-anomalies/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/application-security-anomalies/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "analytics/application-security-anomalies/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport>(::std::move(view),
+                                                                                               observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/application-security-incidents/report`. A field gives them as a
@@ -787,6 +950,41 @@ class ApplicationSecurityNetworkScheduledReport
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::ApplicationSecurityNetworkScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::ApplicationSecurityNetworkScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/application-security-network/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/application-security-network/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/application-security-network/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class ApplicationSecurityNetworkScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<ApplicationSecurityNetworkScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "analytics/application-security-network/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationSecurityNetworkScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationSecurityNetworkScheduledReportMultiLeveledReport>(::std::move(view),
+                                                                                             observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/application-security/report`. A field gives them as a bigip::model::Word. */
@@ -968,6 +1166,39 @@ class ApplicationSecurityScheduledReport : public ::bigip::model::Typed<Applicat
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::ApplicationSecurityScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::ApplicationSecurityScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/application-security/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/application-security/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/application-security/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class ApplicationSecurityScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<ApplicationSecurityScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/application-security/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationSecurityScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationSecurityScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/asm-bypass/report`. A field gives them as a bigip::model::Word. */
@@ -1131,6 +1362,39 @@ class AsmBypassScheduledReport : public ::bigip::model::Typed<AsmBypassScheduled
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::AsmBypassScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::AsmBypassScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/asm-bypass/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/asm-bypass/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-bypass/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class AsmBypassScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<AsmBypassScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/asm-bypass/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmBypassScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmBypassScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/asm-cpu/report`. A field gives them as a bigip::model::Word. */
@@ -1293,6 +1557,38 @@ class AsmCpuScheduledReport : public ::bigip::model::Typed<AsmCpuScheduledReport
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::AsmCpuScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::AsmCpuScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/asm-cpu/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/asm-cpu/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-cpu/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class AsmCpuScheduledReportMultiLeveledReport : public ::bigip::model::Typed<AsmCpuScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/asm-cpu/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmCpuScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmCpuScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/asm-enforced-entities/report`. A field gives them as a bigip::model::Word. */
@@ -1598,6 +1894,39 @@ class AsmMemoryScheduledReport : public ::bigip::model::Typed<AsmMemoryScheduled
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::AsmMemoryScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::AsmMemoryScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/asm-memory/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/asm-memory/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-memory/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class AsmMemoryScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<AsmMemoryScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/asm-memory/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmMemoryScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmMemoryScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/asm-policy-changes/report`. A field gives them as a bigip::model::Word. */
@@ -1779,6 +2108,106 @@ class AsmViolationReport : public ::bigip::model::Typed<AsmViolationReport> {
     ::std::optional<::bigip::model::Word<AsmViolationReportViewBy>> view_by() const {
         return word_<AsmViolationReportViewBy>("view-by");
     }
+    /** drilldown. */
+    ::bigip::model::Parts<::bigip::model::analytics::AsmViolationReportDrilldown> drilldown() const {
+        return block_map_<::bigip::model::analytics::AsmViolationReportDrilldown>(
+            "drilldown", "analytics/asm-violation/report/drilldown");
+    }
+    /** order-by. */
+    ::bigip::model::Parts<::bigip::model::analytics::AsmViolationReportOrderBy> order_by() const {
+        return block_map_<::bigip::model::analytics::AsmViolationReportOrderBy>(
+            "order-by", "analytics/asm-violation/report/order-by");
+    }
+};
+
+/** The words of `entity` of `analytics/asm-violation/report/drilldown`. A field gives them as a bigip::model::Word. */
+enum class AsmViolationReportDrilldownEntity {
+    application,      /**< `application` */
+    attack_type,      /**< `attack-type` */
+    microservice,     /**< `microservice` */
+    policy,           /**< `policy` */
+    protocol,         /**< `protocol` */
+    request_type,     /**< `request-type` */
+    severity,         /**< `severity` */
+    violation,        /**< `violation` */
+    violation_rating, /**< `violation-rating` */
+    virtual_,         /**< `virtual` */
+    virus,            /**< `virus` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 11> catalogue_words(AsmViolationReportDrilldownEntity) noexcept {
+    return {{"application", "attack-type", "microservice", "policy", "protocol", "request-type", "severity",
+             "violation", "violation-rating", "virtual", "virus"}};
+}
+
+/**
+ * analytics/asm-violation/report/drilldown.
+ *
+ * Kind `analytics/asm-violation/report/drilldown`. Access: read.
+ */
+class AsmViolationReportDrilldown : public ::bigip::model::Typed<AsmViolationReportDrilldown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/asm-violation/report/drilldown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmViolationReportDrilldown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmViolationReportDrilldown>(::std::move(view), observation) {}
+    /** entity. */
+    ::std::optional<::bigip::model::Word<AsmViolationReportDrilldownEntity>> entity() const {
+        return word_<AsmViolationReportDrilldownEntity>("entity");
+    }
+    /** values. */
+    ::std::optional<::std::vector<::std::string>> values() const { return list_<::std::string>("values"); }
+};
+
+/** The words of `measure` of `analytics/asm-violation/report/order-by`. A field gives them as a bigip::model::Word. */
+enum class AsmViolationReportOrderByMeasure {
+    occurrences, /**< `occurrences` */
+    requests,    /**< `requests` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AsmViolationReportOrderByMeasure) noexcept {
+    return {{"occurrences", "requests"}};
+}
+
+/** The words of `sort-type` of `analytics/asm-violation/report/order-by`. A field gives them as a bigip::model::Word.
+ */
+enum class AsmViolationReportOrderBySortType {
+    asc,         /**< `asc` */
+    desc,        /**< `desc` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AsmViolationReportOrderBySortType) noexcept {
+    return {{"asc", "desc"}};
+}
+
+/**
+ * analytics/asm-violation/report/order-by.
+ *
+ * Kind `analytics/asm-violation/report/order-by`. Access: read.
+ */
+class AsmViolationReportOrderBy : public ::bigip::model::Typed<AsmViolationReportOrderBy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/asm-violation/report/order-by";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmViolationReportOrderBy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmViolationReportOrderBy>(::std::move(view), observation) {}
+    /** measure. */
+    ::std::optional<::bigip::model::Word<AsmViolationReportOrderByMeasure>> measure() const {
+        return word_<AsmViolationReportOrderByMeasure>("measure");
+    }
+    /** sort-type. */
+    ::std::optional<::bigip::model::Word<AsmViolationReportOrderBySortType>> sort_type() const {
+        return word_<AsmViolationReportOrderBySortType>("sort-type");
+    }
 };
 
 /** The words of `frequency` of `analytics/asm-violation/scheduled-report`. A field gives them as a bigip::model::Word.
@@ -1832,6 +2261,80 @@ class AsmViolationScheduledReport : public ::bigip::model::Typed<AsmViolationSch
     ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
+    /** email-addresses. */
+    ::bigip::model::Parts<::bigip::model::analytics::AsmViolationScheduledReportEmailAddress> email_addresses() const {
+        return block_map_<::bigip::model::analytics::AsmViolationScheduledReportEmailAddress>(
+            "email-addresses", "analytics/asm-violation/scheduled-report/email-addresses");
+    }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::AsmViolationScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::AsmViolationScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/asm-violation/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/asm-violation/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/asm-violation/scheduled-report/email-addresses`. Access: read.
+ */
+class AsmViolationScheduledReportEmailAddress : public ::bigip::model::Typed<AsmViolationScheduledReportEmailAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/asm-violation/scheduled-report/email-addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmViolationScheduledReportEmailAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmViolationScheduledReportEmailAddress>(::std::move(view), observation) {}
+    /** email-address. */
+    ::std::optional<::std::string> email_address() const { return text_("email-address"); }
+};
+
+/** The words of `time-diff` of `analytics/asm-violation/scheduled-report/multi-leveled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class AsmViolationScheduledReportMultiLeveledReportTimeDiff {
+    last_hour,   /**< `last-hour` */
+    last_day,    /**< `last-day` */
+    last_week,   /**< `last-week` */
+    last_month,  /**< `last-month` */
+    last_year,   /**< `last-year` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(AsmViolationScheduledReportMultiLeveledReportTimeDiff) noexcept {
+    return {{"last-hour", "last-day", "last-week", "last-month", "last-year"}};
+}
+
+/**
+ * analytics/asm-violation/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-violation/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class AsmViolationScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<AsmViolationScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/asm-violation/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AsmViolationScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AsmViolationScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. */
+    ::std::optional<::bigip::model::Word<AsmViolationScheduledReportMultiLeveledReportTimeDiff>> time_diff() const {
+        return word_<AsmViolationScheduledReportMultiLeveledReportTimeDiff>("time-diff");
+    }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/bot-defense-event/report`. A field gives them as a bigip::model::Word. */
@@ -1927,6 +2430,96 @@ class BotDefenseEventReport : public ::bigip::model::Typed<BotDefenseEventReport
     ::std::optional<::bigip::model::Word<BotDefenseEventReportViewBy>> view_by() const {
         return word_<BotDefenseEventReportViewBy>("view-by");
     }
+    /** drilldown. */
+    ::bigip::model::Parts<::bigip::model::analytics::BotDefenseEventReportDrilldown> drilldown() const {
+        return block_map_<::bigip::model::analytics::BotDefenseEventReportDrilldown>(
+            "drilldown", "analytics/bot-defense-event/report/drilldown");
+    }
+    /** order-by. */
+    ::bigip::model::Parts<::bigip::model::analytics::BotDefenseEventReportOrderBy> order_by() const {
+        return block_map_<::bigip::model::analytics::BotDefenseEventReportOrderBy>(
+            "order-by", "analytics/bot-defense-event/report/order-by");
+    }
+};
+
+/** The words of `entity` of `analytics/bot-defense-event/report/drilldown`. A field gives them as a bigip::model::Word.
+ */
+enum class BotDefenseEventReportDrilldownEntity {
+    bot_category,              /**< `bot-category` */
+    bot_classification,        /**< `bot-classification` */
+    implied_mitigation_action, /**< `implied-mitigation-action` */
+    micro_service_type,        /**< `micro-service-type` */
+    mobile_app_emulation_mode, /**< `mobile-app-emulation-mode` */
+    mobile_app_jailbroken,     /**< `mobile-app-jailbroken` */
+    mobile_app_version,        /**< `mobile-app-version` */
+    mobile_is_human_behavior,  /**< `mobile-is-human-behavior` */
+    profile,                   /**< `profile` */
+    virtual_,                  /**< `virtual` */
+    micro_service_name,        /**< `micro-service-name` */
+    mobile_app_name,           /**< `mobile-app-name` */
+    unrecognised               /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 12> catalogue_words(BotDefenseEventReportDrilldownEntity) noexcept {
+    return {{"bot-category", "bot-classification", "implied-mitigation-action", "micro-service-type",
+             "mobile-app-emulation-mode", "mobile-app-jailbroken", "mobile-app-version", "mobile-is-human-behavior",
+             "profile", "virtual", "micro-service-name", "mobile-app-name"}};
+}
+
+/**
+ * analytics/bot-defense-event/report/drilldown.
+ *
+ * Kind `analytics/bot-defense-event/report/drilldown`. Access: read.
+ */
+class BotDefenseEventReportDrilldown : public ::bigip::model::Typed<BotDefenseEventReportDrilldown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/bot-defense-event/report/drilldown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BotDefenseEventReportDrilldown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BotDefenseEventReportDrilldown>(::std::move(view), observation) {}
+    /** entity. */
+    ::std::optional<::bigip::model::Word<BotDefenseEventReportDrilldownEntity>> entity() const {
+        return word_<BotDefenseEventReportDrilldownEntity>("entity");
+    }
+    /** values. */
+    ::std::optional<::std::vector<::std::string>> values() const { return list_<::std::string>("values"); }
+};
+
+/** The words of `sort-type` of `analytics/bot-defense-event/report/order-by`. A field gives them as a
+ * bigip::model::Word. */
+enum class BotDefenseEventReportOrderBySortType {
+    asc,         /**< `asc` */
+    desc,        /**< `desc` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(BotDefenseEventReportOrderBySortType) noexcept {
+    return {{"asc", "desc"}};
+}
+
+/**
+ * analytics/bot-defense-event/report/order-by.
+ *
+ * Kind `analytics/bot-defense-event/report/order-by`. Access: read.
+ */
+class BotDefenseEventReportOrderBy : public ::bigip::model::Typed<BotDefenseEventReportOrderBy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/bot-defense-event/report/order-by";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    BotDefenseEventReportOrderBy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<BotDefenseEventReportOrderBy>(::std::move(view), observation) {}
+    /** measure. */
+    ::std::optional<::std::string> measure() const { return text_("measure"); }
+    /** sort-type. */
+    ::std::optional<::bigip::model::Word<BotDefenseEventReportOrderBySortType>> sort_type() const {
+        return word_<BotDefenseEventReportOrderBySortType>("sort-type");
+    }
 };
 
 /** The words of `format` of `analytics/cpu-per-vip/report`. A field gives them as a bigip::model::Word. */
@@ -2001,6 +2594,96 @@ class CpuPerVipReport : public ::bigip::model::Typed<CpuPerVipReport> {
     /** view-by. */
     ::std::optional<::bigip::model::Word<CpuPerVipReportViewBy>> view_by() const {
         return word_<CpuPerVipReportViewBy>("view-by");
+    }
+    /** drilldown. */
+    ::bigip::model::Parts<::bigip::model::analytics::CpuPerVipReportDrilldown> drilldown() const {
+        return block_map_<::bigip::model::analytics::CpuPerVipReportDrilldown>(
+            "drilldown", "analytics/cpu-per-vip/report/drilldown");
+    }
+    /** order-by. */
+    ::bigip::model::Parts<::bigip::model::analytics::CpuPerVipReportOrderBy> order_by() const {
+        return block_map_<::bigip::model::analytics::CpuPerVipReportOrderBy>("order-by",
+                                                                             "analytics/cpu-per-vip/report/order-by");
+    }
+};
+
+/** The words of `entity` of `analytics/cpu-per-vip/report/drilldown`. A field gives them as a bigip::model::Word. */
+enum class CpuPerVipReportDrilldownEntity {
+    slot,        /**< `slot` */
+    virtual_,    /**< `virtual` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(CpuPerVipReportDrilldownEntity) noexcept {
+    return {{"slot", "virtual"}};
+}
+
+/**
+ * analytics/cpu-per-vip/report/drilldown.
+ *
+ * Kind `analytics/cpu-per-vip/report/drilldown`. Access: read.
+ */
+class CpuPerVipReportDrilldown : public ::bigip::model::Typed<CpuPerVipReportDrilldown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/cpu-per-vip/report/drilldown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CpuPerVipReportDrilldown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CpuPerVipReportDrilldown>(::std::move(view), observation) {}
+    /** entity. */
+    ::std::optional<::bigip::model::Word<CpuPerVipReportDrilldownEntity>> entity() const {
+        return word_<CpuPerVipReportDrilldownEntity>("entity");
+    }
+    /** values. */
+    ::std::optional<::std::vector<::std::string>> values() const { return list_<::std::string>("values"); }
+};
+
+/** The words of `measure` of `analytics/cpu-per-vip/report/order-by`. A field gives them as a bigip::model::Word. */
+enum class CpuPerVipReportOrderByMeasure {
+    avg_1min,    /**< `avg-1min` */
+    avg_5min,    /**< `avg-5min` */
+    avg_5sec,    /**< `avg-5sec` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(CpuPerVipReportOrderByMeasure) noexcept {
+    return {{"avg-1min", "avg-5min", "avg-5sec"}};
+}
+
+/** The words of `sort-type` of `analytics/cpu-per-vip/report/order-by`. A field gives them as a bigip::model::Word. */
+enum class CpuPerVipReportOrderBySortType {
+    asc,         /**< `asc` */
+    desc,        /**< `desc` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(CpuPerVipReportOrderBySortType) noexcept {
+    return {{"asc", "desc"}};
+}
+
+/**
+ * analytics/cpu-per-vip/report/order-by.
+ *
+ * Kind `analytics/cpu-per-vip/report/order-by`. Access: read.
+ */
+class CpuPerVipReportOrderBy : public ::bigip::model::Typed<CpuPerVipReportOrderBy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/cpu-per-vip/report/order-by";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CpuPerVipReportOrderBy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CpuPerVipReportOrderBy>(::std::move(view), observation) {}
+    /** measure. */
+    ::std::optional<::bigip::model::Word<CpuPerVipReportOrderByMeasure>> measure() const {
+        return word_<CpuPerVipReportOrderByMeasure>("measure");
+    }
+    /** sort-type. */
+    ::std::optional<::bigip::model::Word<CpuPerVipReportOrderBySortType>> sort_type() const {
+        return word_<CpuPerVipReportOrderBySortType>("sort-type");
     }
 };
 
@@ -2159,6 +2842,38 @@ class CpuScheduledReport : public ::bigip::model::Typed<CpuScheduledReport> {
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::CpuScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::CpuScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/cpu/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/cpu/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/cpu/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class CpuScheduledReportMultiLeveledReport : public ::bigip::model::Typed<CpuScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/cpu/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CpuScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CpuScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/device-traffic/report`. A field gives them as a bigip::model::Word. */
@@ -2249,6 +2964,112 @@ class DeviceTrafficReport : public ::bigip::model::Typed<DeviceTrafficReport> {
     ::std::optional<::bigip::model::Word<DeviceTrafficReportViewBy>> view_by() const {
         return word_<DeviceTrafficReportViewBy>("view-by");
     }
+    /** drilldown. */
+    ::bigip::model::Parts<::bigip::model::analytics::DeviceTrafficReportDrilldown> drilldown() const {
+        return block_map_<::bigip::model::analytics::DeviceTrafficReportDrilldown>(
+            "drilldown", "analytics/device-traffic/report/drilldown");
+    }
+    /** order-by. */
+    ::bigip::model::Parts<::bigip::model::analytics::DeviceTrafficReportOrderBy> order_by() const {
+        return block_map_<::bigip::model::analytics::DeviceTrafficReportOrderBy>(
+            "order-by", "analytics/device-traffic/report/order-by");
+    }
+};
+
+/** The words of `entity` of `analytics/device-traffic/report/drilldown`. A field gives them as a bigip::model::Word. */
+enum class DeviceTrafficReportDrilldownEntity {
+    cpu_num,     /**< `cpu-num` */
+    slot_id,     /**< `slot-id` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DeviceTrafficReportDrilldownEntity) noexcept {
+    return {{"cpu-num", "slot-id"}};
+}
+
+/**
+ * analytics/device-traffic/report/drilldown.
+ *
+ * Kind `analytics/device-traffic/report/drilldown`. Access: read.
+ */
+class DeviceTrafficReportDrilldown : public ::bigip::model::Typed<DeviceTrafficReportDrilldown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/device-traffic/report/drilldown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DeviceTrafficReportDrilldown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DeviceTrafficReportDrilldown>(::std::move(view), observation) {}
+    /** entity. */
+    ::std::optional<::bigip::model::Word<DeviceTrafficReportDrilldownEntity>> entity() const {
+        return word_<DeviceTrafficReportDrilldownEntity>("entity");
+    }
+    /** values. */
+    ::std::optional<::std::vector<::std::string>> values() const { return list_<::std::string>("values"); }
+};
+
+/** The words of `measure` of `analytics/device-traffic/report/order-by`. A field gives them as a bigip::model::Word. */
+enum class DeviceTrafficReportOrderByMeasure {
+    avg_client_concurrent_connections, /**< `avg-client-concurrent-connections` */
+    avg_server_concurrent_connections, /**< `avg-server-concurrent-connections` */
+    client_bits_in,                    /**< `client-bits-in` */
+    client_bits_out,                   /**< `client-bits-out` */
+    client_connections,                /**< `client-connections` */
+    client_packets_in,                 /**< `client-packets-in` */
+    client_packets_out,                /**< `client-packets-out` */
+    max_client_concurrent_connections, /**< `max-client-concurrent-connections` */
+    max_server_concurrent_connections, /**< `max-server-concurrent-connections` */
+    requests,                          /**< `requests` */
+    server_bits_in,                    /**< `server-bits-in` */
+    server_bits_out,                   /**< `server-bits-out` */
+    server_connections,                /**< `server-connections` */
+    server_packets_in,                 /**< `server-packets-in` */
+    server_packets_out,                /**< `server-packets-out` */
+    unrecognised                       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 15> catalogue_words(DeviceTrafficReportOrderByMeasure) noexcept {
+    return {{"avg-client-concurrent-connections", "avg-server-concurrent-connections", "client-bits-in",
+             "client-bits-out", "client-connections", "client-packets-in", "client-packets-out",
+             "max-client-concurrent-connections", "max-server-concurrent-connections", "requests", "server-bits-in",
+             "server-bits-out", "server-connections", "server-packets-in", "server-packets-out"}};
+}
+
+/** The words of `sort-type` of `analytics/device-traffic/report/order-by`. A field gives them as a bigip::model::Word.
+ */
+enum class DeviceTrafficReportOrderBySortType {
+    asc,         /**< `asc` */
+    desc,        /**< `desc` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DeviceTrafficReportOrderBySortType) noexcept {
+    return {{"asc", "desc"}};
+}
+
+/**
+ * analytics/device-traffic/report/order-by.
+ *
+ * Kind `analytics/device-traffic/report/order-by`. Access: read.
+ */
+class DeviceTrafficReportOrderBy : public ::bigip::model::Typed<DeviceTrafficReportOrderBy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/device-traffic/report/order-by";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DeviceTrafficReportOrderBy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DeviceTrafficReportOrderBy>(::std::move(view), observation) {}
+    /** measure. */
+    ::std::optional<::bigip::model::Word<DeviceTrafficReportOrderByMeasure>> measure() const {
+        return word_<DeviceTrafficReportOrderByMeasure>("measure");
+    }
+    /** sort-type. */
+    ::std::optional<::bigip::model::Word<DeviceTrafficReportOrderBySortType>> sort_type() const {
+        return word_<DeviceTrafficReportOrderBySortType>("sort-type");
+    }
 };
 
 /** The words of `frequency` of `analytics/device-traffic/scheduled-report`. A field gives them as a bigip::model::Word.
@@ -2298,6 +3119,82 @@ class DeviceTrafficScheduledReport : public ::bigip::model::Typed<DeviceTrafficS
     ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
+    /** email-addresses. */
+    ::bigip::model::Block<::bigip::model::analytics::DeviceTrafficScheduledReportEmailAddresses>
+    email_addresses() const {
+        return block_<::bigip::model::analytics::DeviceTrafficScheduledReportEmailAddresses>(
+            "email-addresses", "analytics/device-traffic/scheduled-report/email-addresses");
+    }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::DeviceTrafficScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::DeviceTrafficScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/device-traffic/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/device-traffic/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/device-traffic/scheduled-report/email-addresses`. Access: read.
+ */
+class DeviceTrafficScheduledReportEmailAddresses
+    : public ::bigip::model::Typed<DeviceTrafficScheduledReportEmailAddresses> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/device-traffic/scheduled-report/email-addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DeviceTrafficScheduledReportEmailAddresses(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DeviceTrafficScheduledReportEmailAddresses>(::std::move(view), observation) {}
+    /** email-address. */
+    ::std::optional<::std::string> email_address() const { return text_("email-address"); }
+};
+
+/** The words of `time-diff` of `analytics/device-traffic/scheduled-report/multi-leveled-report`. A field gives them as
+ * a bigip::model::Word. */
+enum class DeviceTrafficScheduledReportMultiLeveledReportTimeDiff {
+    last_hour,   /**< `last-hour` */
+    last_day,    /**< `last-day` */
+    last_week,   /**< `last-week` */
+    last_month,  /**< `last-month` */
+    last_year,   /**< `last-year` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(DeviceTrafficScheduledReportMultiLeveledReportTimeDiff) noexcept {
+    return {{"last-hour", "last-day", "last-week", "last-month", "last-year"}};
+}
+
+/**
+ * analytics/device-traffic/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/device-traffic/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class DeviceTrafficScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<DeviceTrafficScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/device-traffic/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DeviceTrafficScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DeviceTrafficScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. */
+    ::std::optional<::bigip::model::Word<DeviceTrafficScheduledReportMultiLeveledReportTimeDiff>> time_diff() const {
+        return word_<DeviceTrafficScheduledReportMultiLeveledReportTimeDiff>("time-diff");
+    }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/disk-info/report`. A field gives them as a bigip::model::Word. */
@@ -2455,6 +3352,39 @@ class DiskInfoScheduledReport : public ::bigip::model::Typed<DiskInfoScheduledRe
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::DiskInfoScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::DiskInfoScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/disk-info/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/disk-info/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/disk-info/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class DiskInfoScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<DiskInfoScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/disk-info/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DiskInfoScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DiskInfoScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/dns-cache-resolver/report`. A field gives them as a bigip::model::Word. */
@@ -2846,6 +3776,81 @@ class DnsProtocolScheduledReport : public ::bigip::model::Typed<DnsProtocolSched
     ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
+    /** email-addresses. */
+    ::bigip::model::Block<::bigip::model::analytics::DnsProtocolScheduledReportEmailAddresses> email_addresses() const {
+        return block_<::bigip::model::analytics::DnsProtocolScheduledReportEmailAddresses>(
+            "email-addresses", "analytics/dns-protocol/scheduled-report/email-addresses");
+    }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::DnsProtocolScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::DnsProtocolScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/dns-protocol/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/dns-protocol/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/dns-protocol/scheduled-report/email-addresses`. Access: read.
+ */
+class DnsProtocolScheduledReportEmailAddresses
+    : public ::bigip::model::Typed<DnsProtocolScheduledReportEmailAddresses> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/dns-protocol/scheduled-report/email-addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsProtocolScheduledReportEmailAddresses(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsProtocolScheduledReportEmailAddresses>(::std::move(view), observation) {}
+    /** email-address. */
+    ::std::optional<::std::string> email_address() const { return text_("email-address"); }
+};
+
+/** The words of `time-diff` of `analytics/dns-protocol/scheduled-report/multi-leveled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class DnsProtocolScheduledReportMultiLeveledReportTimeDiff {
+    last_hour,   /**< `last-hour` */
+    last_day,    /**< `last-day` */
+    last_week,   /**< `last-week` */
+    last_month,  /**< `last-month` */
+    last_year,   /**< `last-year` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(DnsProtocolScheduledReportMultiLeveledReportTimeDiff) noexcept {
+    return {{"last-hour", "last-day", "last-week", "last-month", "last-year"}};
+}
+
+/**
+ * analytics/dns-protocol/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/dns-protocol/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class DnsProtocolScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<DnsProtocolScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/dns-protocol/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsProtocolScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsProtocolScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. */
+    ::std::optional<::bigip::model::Word<DnsProtocolScheduledReportMultiLeveledReportTimeDiff>> time_diff() const {
+        return word_<DnsProtocolScheduledReportMultiLeveledReportTimeDiff>("time-diff");
+    }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/dns-rpz/report`. A field gives them as a bigip::model::Word. */
@@ -2907,6 +3912,82 @@ class DnsRpzReport : public ::bigip::model::Typed<DnsRpzReport> {
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
+    /** drilldown. */
+    ::bigip::model::Parts<::bigip::model::analytics::DnsRpzReportDrilldown> drilldown() const {
+        return block_map_<::bigip::model::analytics::DnsRpzReportDrilldown>("drilldown",
+                                                                            "analytics/dns-rpz/report/drilldown");
+    }
+    /** order-by. */
+    ::bigip::model::Parts<::bigip::model::analytics::DnsRpzReportOrderBy> order_by() const {
+        return block_map_<::bigip::model::analytics::DnsRpzReportOrderBy>("order-by",
+                                                                          "analytics/dns-rpz/report/order-by");
+    }
+};
+
+/**
+ * analytics/dns-rpz/report/drilldown.
+ *
+ * Kind `analytics/dns-rpz/report/drilldown`. Access: read.
+ */
+class DnsRpzReportDrilldown : public ::bigip::model::Typed<DnsRpzReportDrilldown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/dns-rpz/report/drilldown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsRpzReportDrilldown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsRpzReportDrilldown>(::std::move(view), observation) {}
+    /** entity. */
+    ::std::optional<::std::string> entity() const { return text_("entity"); }
+    /** values. */
+    ::std::optional<::std::vector<::std::string>> values() const { return list_<::std::string>("values"); }
+};
+
+/** The words of `measure` of `analytics/dns-rpz/report/order-by`. A field gives them as a bigip::model::Word. */
+enum class DnsRpzReportOrderByMeasure {
+    queries,     /**< `queries` */
+    rpz_queries, /**< `rpz-queries` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsRpzReportOrderByMeasure) noexcept {
+    return {{"queries", "rpz-queries"}};
+}
+
+/** The words of `sort-type` of `analytics/dns-rpz/report/order-by`. A field gives them as a bigip::model::Word. */
+enum class DnsRpzReportOrderBySortType {
+    asc,         /**< `asc` */
+    desc,        /**< `desc` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DnsRpzReportOrderBySortType) noexcept {
+    return {{"asc", "desc"}};
+}
+
+/**
+ * analytics/dns-rpz/report/order-by.
+ *
+ * Kind `analytics/dns-rpz/report/order-by`. Access: read.
+ */
+class DnsRpzReportOrderBy : public ::bigip::model::Typed<DnsRpzReportOrderBy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/dns-rpz/report/order-by";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsRpzReportOrderBy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsRpzReportOrderBy>(::std::move(view), observation) {}
+    /** measure. */
+    ::std::optional<::bigip::model::Word<DnsRpzReportOrderByMeasure>> measure() const {
+        return word_<DnsRpzReportOrderByMeasure>("measure");
+    }
+    /** sort-type. */
+    ::std::optional<::bigip::model::Word<DnsRpzReportOrderBySortType>> sort_type() const {
+        return word_<DnsRpzReportOrderBySortType>("sort-type");
+    }
 };
 
 /** The words of `format` of `analytics/dns/report`. A field gives them as a bigip::model::Word. */
@@ -3081,6 +4162,38 @@ class DnsScheduledReport : public ::bigip::model::Typed<DnsScheduledReport> {
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::DnsScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::DnsScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/dns/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/dns/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/dns/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class DnsScheduledReportMultiLeveledReport : public ::bigip::model::Typed<DnsScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/dns/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/dos-l3/report`. A field gives them as a bigip::model::Word. */
@@ -3268,6 +4381,38 @@ class DosL3ScheduledReport : public ::bigip::model::Typed<DosL3ScheduledReport> 
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::DosL3ScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::DosL3ScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/dos-l3/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/dos-l3/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/dos-l3/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class DosL3ScheduledReportMultiLeveledReport : public ::bigip::model::Typed<DosL3ScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/dos-l3/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DosL3ScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DosL3ScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/dos-l7/report`. A field gives them as a bigip::model::Word. */
@@ -3923,6 +5068,103 @@ class FwNatReport : public ::bigip::model::Typed<FwNatReport> {
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
+    /** drilldown. */
+    ::bigip::model::Parts<::bigip::model::analytics::FwNatReportDrilldown> drilldown() const {
+        return block_map_<::bigip::model::analytics::FwNatReportDrilldown>("drilldown",
+                                                                           "analytics/fw-nat/report/drilldown");
+    }
+    /** order-by. */
+    ::bigip::model::Parts<::bigip::model::analytics::FwNatReportOrderBy> order_by() const {
+        return block_map_<::bigip::model::analytics::FwNatReportOrderBy>("order-by",
+                                                                         "analytics/fw-nat/report/order-by");
+    }
+};
+
+/**
+ * analytics/fw-nat/report/drilldown.
+ *
+ * Kind `analytics/fw-nat/report/drilldown`. Access: read.
+ */
+class FwNatReportDrilldown : public ::bigip::model::Typed<FwNatReportDrilldown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/fw-nat/report/drilldown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FwNatReportDrilldown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FwNatReportDrilldown>(::std::move(view), observation) {}
+    /** entity. */
+    ::std::optional<::std::string> entity() const { return text_("entity"); }
+    /** values. */
+    ::std::optional<::std::vector<::std::string>> values() const { return list_<::std::string>("values"); }
+};
+
+/** The words of `measure` of `analytics/fw-nat/report/order-by`. A field gives them as a bigip::model::Word. */
+enum class FwNatReportOrderByMeasure {
+    avg_source_translation_requests,              /**< `avg-source-translation-requests` */
+    avg_source_translation_request_failures,      /**< `avg-source-translation-request-failures` */
+    avg_destination_translation_requests,         /**< `avg-destination-translation-requests` */
+    avg_destination_translation_request_failures, /**< `avg-destination-translation-request-failures` */
+    avg_active_translations,                      /**< `avg-active-translations` */
+    avg_backup_pool_translations,                 /**< `avg-backup-pool-translations` */
+    avg_log_attempts,                             /**< `avg-log-attempts` */
+    avg_log_failures,                             /**< `avg-log-failures` */
+    avg_active_port_blocks,                       /**< `avg-active-port-blocks` */
+    avg_port_block_allocations,                   /**< `avg-port-block-allocations` */
+    avg_port_block_deallocations,                 /**< `avg-port-block-deallocations` */
+    avg_zombie_port_blocks_created,               /**< `avg-zombie-port-blocks-created` */
+    avg_zombie_port_blocks_deleted,               /**< `avg-zombie-port-blocks-deleted` */
+    avg_active_clients_reached_limit,             /**< `avg-active-clients-reached-limit` */
+    avg_clients_reached_limit,                    /**< `avg-clients-reached-limit` */
+    avg_pcp_request,                              /**< `avg-pcp-request` */
+    avg_pcp_response,                             /**< `avg-pcp-response` */
+    avg_pcp_error,                                /**< `avg-pcp-error` */
+    unrecognised                                  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(FwNatReportOrderByMeasure) noexcept {
+    return {{"avg-source-translation-requests", "avg-source-translation-request-failures",
+             "avg-destination-translation-requests", "avg-destination-translation-request-failures",
+             "avg-active-translations", "avg-backup-pool-translations", "avg-log-attempts", "avg-log-failures",
+             "avg-active-port-blocks", "avg-port-block-allocations", "avg-port-block-deallocations",
+             "avg-zombie-port-blocks-created", "avg-zombie-port-blocks-deleted", "avg-active-clients-reached-limit",
+             "avg-clients-reached-limit", "avg-pcp-request", "avg-pcp-response", "avg-pcp-error"}};
+}
+
+/** The words of `sort-type` of `analytics/fw-nat/report/order-by`. A field gives them as a bigip::model::Word. */
+enum class FwNatReportOrderBySortType {
+    asc,         /**< `asc` */
+    desc,        /**< `desc` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(FwNatReportOrderBySortType) noexcept {
+    return {{"asc", "desc"}};
+}
+
+/**
+ * analytics/fw-nat/report/order-by.
+ *
+ * Kind `analytics/fw-nat/report/order-by`. Access: read.
+ */
+class FwNatReportOrderBy : public ::bigip::model::Typed<FwNatReportOrderBy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/fw-nat/report/order-by";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FwNatReportOrderBy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FwNatReportOrderBy>(::std::move(view), observation) {}
+    /** measure. */
+    ::std::optional<::bigip::model::Word<FwNatReportOrderByMeasure>> measure() const {
+        return word_<FwNatReportOrderByMeasure>("measure");
+    }
+    /** sort-type. */
+    ::std::optional<::bigip::model::Word<FwNatReportOrderBySortType>> sort_type() const {
+        return word_<FwNatReportOrderBySortType>("sort-type");
+    }
 };
 
 /** The words of `frequency` of `analytics/fw-nat/scheduled-report`. A field gives them as a bigip::model::Word. */
@@ -3971,6 +5213,78 @@ class FwNatScheduledReport : public ::bigip::model::Typed<FwNatScheduledReport> 
     ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
+    /** email-addresses. */
+    ::bigip::model::Block<::bigip::model::analytics::FwNatScheduledReportEmailAddresses> email_addresses() const {
+        return block_<::bigip::model::analytics::FwNatScheduledReportEmailAddresses>(
+            "email-addresses", "analytics/fw-nat/scheduled-report/email-addresses");
+    }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::FwNatScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::FwNatScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/fw-nat/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/fw-nat/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/fw-nat/scheduled-report/email-addresses`. Access: read.
+ */
+class FwNatScheduledReportEmailAddresses : public ::bigip::model::Typed<FwNatScheduledReportEmailAddresses> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/fw-nat/scheduled-report/email-addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FwNatScheduledReportEmailAddresses(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FwNatScheduledReportEmailAddresses>(::std::move(view), observation) {}
+    /** email-address. */
+    ::std::optional<::std::string> email_address() const { return text_("email-address"); }
+};
+
+/** The words of `time-diff` of `analytics/fw-nat/scheduled-report/multi-leveled-report`. A field gives them as a
+ * bigip::model::Word. */
+enum class FwNatScheduledReportMultiLeveledReportTimeDiff {
+    last_hour,   /**< `last-hour` */
+    last_day,    /**< `last-day` */
+    last_week,   /**< `last-week` */
+    last_month,  /**< `last-month` */
+    last_year,   /**< `last-year` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(FwNatScheduledReportMultiLeveledReportTimeDiff) noexcept {
+    return {{"last-hour", "last-day", "last-week", "last-month", "last-year"}};
+}
+
+/**
+ * analytics/fw-nat/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/fw-nat/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class FwNatScheduledReportMultiLeveledReport : public ::bigip::model::Typed<FwNatScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/fw-nat/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FwNatScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FwNatScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. */
+    ::std::optional<::bigip::model::Word<FwNatScheduledReportMultiLeveledReportTimeDiff>> time_diff() const {
+        return word_<FwNatScheduledReportMultiLeveledReportTimeDiff>("time-diff");
+    }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /**
@@ -4450,6 +5764,38 @@ class HttpScheduledReport : public ::bigip::model::Typed<HttpScheduledReport> {
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::HttpScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::HttpScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/http/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/http/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/http/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class HttpScheduledReportMultiLeveledReport : public ::bigip::model::Typed<HttpScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/http/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HttpScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HttpScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/ip-intelligence/report`. A field gives them as a bigip::model::Word. */
@@ -4621,6 +5967,39 @@ class IpIntelligenceScheduledReport : public ::bigip::model::Typed<IpIntelligenc
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::IpIntelligenceScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::IpIntelligenceScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/ip-intelligence/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/ip-intelligence/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ip-intelligence/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class IpIntelligenceScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<IpIntelligenceScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/ip-intelligence/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IpIntelligenceScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IpIntelligenceScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/ip-layer/report`. A field gives them as a bigip::model::Word. */
@@ -4785,6 +6164,39 @@ class IpLayerScheduledReport : public ::bigip::model::Typed<IpLayerScheduledRepo
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::IpLayerScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::IpLayerScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/ip-layer/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/ip-layer/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ip-layer/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class IpLayerScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<IpLayerScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/ip-layer/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IpLayerScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IpLayerScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/lsn-pool/report`. A field gives them as a bigip::model::Word. */
@@ -4951,6 +6363,39 @@ class LsnPoolScheduledReport : public ::bigip::model::Typed<LsnPoolScheduledRepo
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::LsnPoolScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::LsnPoolScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/lsn-pool/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/lsn-pool/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/lsn-pool/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class LsnPoolScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<LsnPoolScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/lsn-pool/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnPoolScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnPoolScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/memory-per-process/report`. A field gives them as a bigip::model::Word. */
@@ -5025,6 +6470,99 @@ class MemoryPerProcessReport : public ::bigip::model::Typed<MemoryPerProcessRepo
     /** view-by. */
     ::std::optional<::bigip::model::Word<MemoryPerProcessReportViewBy>> view_by() const {
         return word_<MemoryPerProcessReportViewBy>("view-by");
+    }
+    /** drilldown. */
+    ::bigip::model::Parts<::bigip::model::analytics::MemoryPerProcessReportDrilldown> drilldown() const {
+        return block_map_<::bigip::model::analytics::MemoryPerProcessReportDrilldown>(
+            "drilldown", "analytics/memory-per-process/report/drilldown");
+    }
+    /** order-by. */
+    ::bigip::model::Parts<::bigip::model::analytics::MemoryPerProcessReportOrderBy> order_by() const {
+        return block_map_<::bigip::model::analytics::MemoryPerProcessReportOrderBy>(
+            "order-by", "analytics/memory-per-process/report/order-by");
+    }
+};
+
+/** The words of `entity` of `analytics/memory-per-process/report/drilldown`. A field gives them as a
+ * bigip::model::Word. */
+enum class MemoryPerProcessReportDrilldownEntity {
+    pid,         /**< `pid` */
+    slot,        /**< `slot` */
+    proc_name,   /**< `proc-name` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(MemoryPerProcessReportDrilldownEntity) noexcept {
+    return {{"pid", "slot", "proc-name"}};
+}
+
+/**
+ * analytics/memory-per-process/report/drilldown.
+ *
+ * Kind `analytics/memory-per-process/report/drilldown`. Access: read.
+ */
+class MemoryPerProcessReportDrilldown : public ::bigip::model::Typed<MemoryPerProcessReportDrilldown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/memory-per-process/report/drilldown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MemoryPerProcessReportDrilldown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MemoryPerProcessReportDrilldown>(::std::move(view), observation) {}
+    /** entity. */
+    ::std::optional<::bigip::model::Word<MemoryPerProcessReportDrilldownEntity>> entity() const {
+        return word_<MemoryPerProcessReportDrilldownEntity>("entity");
+    }
+    /** values. */
+    ::std::optional<::std::vector<::std::string>> values() const { return list_<::std::string>("values"); }
+};
+
+/** The words of `measure` of `analytics/memory-per-process/report/order-by`. A field gives them as a
+ * bigip::model::Word. */
+enum class MemoryPerProcessReportOrderByMeasure {
+    rss,         /**< `rss` */
+    vsz,         /**< `vsz` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(MemoryPerProcessReportOrderByMeasure) noexcept {
+    return {{"rss", "vsz"}};
+}
+
+/** The words of `sort-type` of `analytics/memory-per-process/report/order-by`. A field gives them as a
+ * bigip::model::Word. */
+enum class MemoryPerProcessReportOrderBySortType {
+    asc,         /**< `asc` */
+    desc,        /**< `desc` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(MemoryPerProcessReportOrderBySortType) noexcept {
+    return {{"asc", "desc"}};
+}
+
+/**
+ * analytics/memory-per-process/report/order-by.
+ *
+ * Kind `analytics/memory-per-process/report/order-by`. Access: read.
+ */
+class MemoryPerProcessReportOrderBy : public ::bigip::model::Typed<MemoryPerProcessReportOrderBy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/memory-per-process/report/order-by";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MemoryPerProcessReportOrderBy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MemoryPerProcessReportOrderBy>(::std::move(view), observation) {}
+    /** measure. */
+    ::std::optional<::bigip::model::Word<MemoryPerProcessReportOrderByMeasure>> measure() const {
+        return word_<MemoryPerProcessReportOrderByMeasure>("measure");
+    }
+    /** sort-type. */
+    ::std::optional<::bigip::model::Word<MemoryPerProcessReportOrderBySortType>> sort_type() const {
+        return word_<MemoryPerProcessReportOrderBySortType>("sort-type");
     }
 };
 
@@ -5162,6 +6700,38 @@ class MemoryScheduledReport : public ::bigip::model::Typed<MemoryScheduledReport
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::MemoryScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::MemoryScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/memory/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/memory/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/memory/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class MemoryScheduledReportMultiLeveledReport : public ::bigip::model::Typed<MemoryScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/memory/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MemoryScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MemoryScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/network/report`. A field gives them as a bigip::model::Word. */
@@ -5409,6 +6979,39 @@ class NetworkScheduledReport : public ::bigip::model::Typed<NetworkScheduledRepo
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::NetworkScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::NetworkScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/network/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/network/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/network/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class NetworkScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<NetworkScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/network/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    NetworkScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<NetworkScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /**
@@ -5617,6 +7220,38 @@ class PemScheduledReport : public ::bigip::model::Typed<PemScheduledReport> {
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::PemScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::PemScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/pem/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/pem/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/pem/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class PemScheduledReportMultiLeveledReport : public ::bigip::model::Typed<PemScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/pem/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PemScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PemScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/pool-traffic/report`. A field gives them as a bigip::model::Word. */
@@ -5786,6 +7421,39 @@ class PoolTrafficScheduledReport : public ::bigip::model::Typed<PoolTrafficSched
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::PoolTrafficScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::PoolTrafficScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/pool-traffic/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/pool-traffic/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/pool-traffic/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class PoolTrafficScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<PoolTrafficScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/pool-traffic/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolTrafficScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolTrafficScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /**
@@ -6004,6 +7672,39 @@ class ProcCpuScheduledReport : public ::bigip::model::Typed<ProcCpuScheduledRepo
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::ProcCpuScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::ProcCpuScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/proc-cpu/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/proc-cpu/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/proc-cpu/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class ProcCpuScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<ProcCpuScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/proc-cpu/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProcCpuScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProcCpuScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/protocol-inspection/report`. A field gives them as a bigip::model::Word. */
@@ -6099,6 +7800,120 @@ class ProtocolInspectionReport : public ::bigip::model::Typed<ProtocolInspection
     /** view-by. */
     ::std::optional<::bigip::model::Word<ProtocolInspectionReportViewBy>> view_by() const {
         return word_<ProtocolInspectionReportViewBy>("view-by");
+    }
+    /** drilldown. */
+    ::bigip::model::Parts<::bigip::model::analytics::ProtocolInspectionReportDrilldown> drilldown() const {
+        return block_map_<::bigip::model::analytics::ProtocolInspectionReportDrilldown>(
+            "drilldown", "analytics/protocol-inspection/report/drilldown");
+    }
+    /** order-by. */
+    ::bigip::model::Parts<::bigip::model::analytics::ProtocolInspectionReportOrderBy> order_by() const {
+        return block_map_<::bigip::model::analytics::ProtocolInspectionReportOrderBy>(
+            "order-by", "analytics/protocol-inspection/report/order-by");
+    }
+};
+
+/** The words of `entity` of `analytics/protocol-inspection/report/drilldown`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProtocolInspectionReportDrilldownEntity {
+    accuracy,        /**< `accuracy` */
+    action,          /**< `action` */
+    attack_type,     /**< `attack-type` */
+    dest_ip,         /**< `dest-ip` */
+    dest_port,       /**< `dest-port` */
+    inspection_id,   /**< `inspection-id` */
+    perfimpact,      /**< `perfimpact` */
+    profile,         /**< `profile` */
+    protocol,        /**< `protocol` */
+    reference,       /**< `reference` */
+    risk,            /**< `risk` */
+    service,         /**< `service` */
+    source_country,  /**< `source-country` */
+    src_ip,          /**< `src-ip` */
+    subscriber,      /**< `subscriber` */
+    support_id,      /**< `support-id` */
+    virtual_,        /**< `virtual` */
+    vlan,            /**< `vlan` */
+    inspection_name, /**< `inspection-name` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 19> catalogue_words(ProtocolInspectionReportDrilldownEntity) noexcept {
+    return {{"accuracy", "action", "attack-type", "dest-ip", "dest-port", "inspection-id", "perfimpact", "profile",
+             "protocol", "reference", "risk", "service", "source-country", "src-ip", "subscriber", "support-id",
+             "virtual", "vlan", "inspection-name"}};
+}
+
+/**
+ * analytics/protocol-inspection/report/drilldown.
+ *
+ * Kind `analytics/protocol-inspection/report/drilldown`. Access: read.
+ */
+class ProtocolInspectionReportDrilldown : public ::bigip::model::Typed<ProtocolInspectionReportDrilldown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/protocol-inspection/report/drilldown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolInspectionReportDrilldown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolInspectionReportDrilldown>(::std::move(view), observation) {}
+    /** entity. */
+    ::std::optional<::bigip::model::Word<ProtocolInspectionReportDrilldownEntity>> entity() const {
+        return word_<ProtocolInspectionReportDrilldownEntity>("entity");
+    }
+    /** values. */
+    ::std::optional<::std::vector<::std::string>> values() const { return list_<::std::string>("values"); }
+};
+
+/** The words of `measure` of `analytics/protocol-inspection/report/order-by`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProtocolInspectionReportOrderByMeasure {
+    dest_ip_count,   /**< `dest-ip-count` */
+    last_updated,    /**< `last-updated` */
+    occurrences,     /**< `occurrences` */
+    source_ip_count, /**< `source-ip-count` */
+    virtual_count,   /**< `virtual-count` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProtocolInspectionReportOrderByMeasure) noexcept {
+    return {{"dest-ip-count", "last-updated", "occurrences", "source-ip-count", "virtual-count"}};
+}
+
+/** The words of `sort-type` of `analytics/protocol-inspection/report/order-by`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProtocolInspectionReportOrderBySortType {
+    asc,         /**< `asc` */
+    desc,        /**< `desc` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProtocolInspectionReportOrderBySortType) noexcept {
+    return {{"asc", "desc"}};
+}
+
+/**
+ * analytics/protocol-inspection/report/order-by.
+ *
+ * Kind `analytics/protocol-inspection/report/order-by`. Access: read.
+ */
+class ProtocolInspectionReportOrderBy : public ::bigip::model::Typed<ProtocolInspectionReportOrderBy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/protocol-inspection/report/order-by";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolInspectionReportOrderBy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolInspectionReportOrderBy>(::std::move(view), observation) {}
+    /** measure. */
+    ::std::optional<::bigip::model::Word<ProtocolInspectionReportOrderByMeasure>> measure() const {
+        return word_<ProtocolInspectionReportOrderByMeasure>("measure");
+    }
+    /** sort-type. */
+    ::std::optional<::bigip::model::Word<ProtocolInspectionReportOrderBySortType>> sort_type() const {
+        return word_<ProtocolInspectionReportOrderBySortType>("sort-type");
     }
 };
 
@@ -6267,6 +8082,40 @@ class ProtocolSecurityHttpScheduledReport : public ::bigip::model::Typed<Protoco
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::ProtocolSecurityHttpScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::ProtocolSecurityHttpScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/protocol-security-http/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/protocol-security-http/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/protocol-security-http/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class ProtocolSecurityHttpScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<ProtocolSecurityHttpScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/protocol-security-http/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolSecurityHttpScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolSecurityHttpScheduledReportMultiLeveledReport>(::std::move(view), observation) {
+    }
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/protocol-security/report`. A field gives them as a bigip::model::Word. */
@@ -6434,6 +8283,39 @@ class ProtocolSecurityScheduledReport : public ::bigip::model::Typed<ProtocolSec
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::ProtocolSecurityScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::ProtocolSecurityScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/protocol-security/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/protocol-security/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/protocol-security/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class ProtocolSecurityScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<ProtocolSecurityScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/protocol-security/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolSecurityScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolSecurityScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/report`. A field gives them as a bigip::model::Word. */
@@ -6826,6 +8708,38 @@ class SipDosScheduledReport : public ::bigip::model::Typed<SipDosScheduledReport
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::SipDosScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::SipDosScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/sip-dos/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/sip-dos/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/sip-dos/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class SipDosScheduledReportMultiLeveledReport : public ::bigip::model::Typed<SipDosScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/sip-dos/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SipDosScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SipDosScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/sip/report`. A field gives them as a bigip::model::Word. */
@@ -7002,6 +8916,38 @@ class SipScheduledReport : public ::bigip::model::Typed<SipScheduledReport> {
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::SipScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::SipScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/sip/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/sip/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/sip/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class SipScheduledReportMultiLeveledReport : public ::bigip::model::Typed<SipScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/sip/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SipScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SipScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/ssl-orchestrator-service-virtual/report`. A field gives them as a
@@ -7069,6 +9015,92 @@ class SslOrchestratorServiceVirtualReport : public ::bigip::model::Typed<SslOrch
     ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
+    /** drilldown. */
+    ::bigip::model::Parts<::bigip::model::analytics::SslOrchestratorServiceVirtualReportDrilldown> drilldown() const {
+        return block_map_<::bigip::model::analytics::SslOrchestratorServiceVirtualReportDrilldown>(
+            "drilldown", "analytics/ssl-orchestrator-service-virtual/report/drilldown");
+    }
+    /** order-by. */
+    ::bigip::model::Parts<::bigip::model::analytics::SslOrchestratorServiceVirtualReportOrderBy> order_by() const {
+        return block_map_<::bigip::model::analytics::SslOrchestratorServiceVirtualReportOrderBy>(
+            "order-by", "analytics/ssl-orchestrator-service-virtual/report/order-by");
+    }
+};
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/report/drilldown.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/report/drilldown`. Access: read.
+ */
+class SslOrchestratorServiceVirtualReportDrilldown
+    : public ::bigip::model::Typed<SslOrchestratorServiceVirtualReportDrilldown> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/ssl-orchestrator-service-virtual/report/drilldown";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SslOrchestratorServiceVirtualReportDrilldown(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SslOrchestratorServiceVirtualReportDrilldown>(::std::move(view), observation) {}
+    /** entity. */
+    ::std::optional<::std::string> entity() const { return text_("entity"); }
+    /** values. */
+    ::std::optional<::std::vector<::std::string>> values() const { return list_<::std::string>("values"); }
+};
+
+/** The words of `measure` of `analytics/ssl-orchestrator-service-virtual/report/order-by`. A field gives them as a
+ * bigip::model::Word. */
+enum class SslOrchestratorServiceVirtualReportOrderByMeasure {
+    avg_server_side_concurrent_conns, /**< `avg-server-side-concurrent-conns` */
+    max_server_side_concurrent_conns, /**< `max-server-side-concurrent-conns` */
+    server_side_bits_in,              /**< `server-side-bits-in` */
+    server_side_bits_out,             /**< `server-side-bits-out` */
+    server_side_conns,                /**< `server-side-conns` */
+    unrecognised                      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(SslOrchestratorServiceVirtualReportOrderByMeasure) noexcept {
+    return {{"avg-server-side-concurrent-conns", "max-server-side-concurrent-conns", "server-side-bits-in",
+             "server-side-bits-out", "server-side-conns"}};
+}
+
+/** The words of `sort-type` of `analytics/ssl-orchestrator-service-virtual/report/order-by`. A field gives them as a
+ * bigip::model::Word. */
+enum class SslOrchestratorServiceVirtualReportOrderBySortType {
+    asc,         /**< `asc` */
+    desc,        /**< `desc` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(SslOrchestratorServiceVirtualReportOrderBySortType) noexcept {
+    return {{"asc", "desc"}};
+}
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/report/order-by.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/report/order-by`. Access: read.
+ */
+class SslOrchestratorServiceVirtualReportOrderBy
+    : public ::bigip::model::Typed<SslOrchestratorServiceVirtualReportOrderBy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/ssl-orchestrator-service-virtual/report/order-by";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SslOrchestratorServiceVirtualReportOrderBy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SslOrchestratorServiceVirtualReportOrderBy>(::std::move(view), observation) {}
+    /** measure. */
+    ::std::optional<::bigip::model::Word<SslOrchestratorServiceVirtualReportOrderByMeasure>> measure() const {
+        return word_<SslOrchestratorServiceVirtualReportOrderByMeasure>("measure");
+    }
+    /** sort-type. */
+    ::std::optional<::bigip::model::Word<SslOrchestratorServiceVirtualReportOrderBySortType>> sort_type() const {
+        return word_<SslOrchestratorServiceVirtualReportOrderBySortType>("sort-type");
+    }
 };
 
 /** The words of `frequency` of `analytics/ssl-orchestrator-service-virtual/scheduled-report`. A field gives them as a
@@ -7120,6 +9152,87 @@ class SslOrchestratorServiceVirtualScheduledReport
     ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config() const {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
+    /** email-addresses. */
+    ::bigip::model::Block<::bigip::model::analytics::SslOrchestratorServiceVirtualScheduledReportEmailAddresses>
+    email_addresses() const {
+        return block_<::bigip::model::analytics::SslOrchestratorServiceVirtualScheduledReportEmailAddresses>(
+            "email-addresses", "analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses");
+    }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses`. Access: read.
+ */
+class SslOrchestratorServiceVirtualScheduledReportEmailAddresses
+    : public ::bigip::model::Typed<SslOrchestratorServiceVirtualScheduledReportEmailAddresses> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SslOrchestratorServiceVirtualScheduledReportEmailAddresses(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SslOrchestratorServiceVirtualScheduledReportEmailAddresses>(::std::move(view),
+                                                                                            observation) {}
+    /** email-address. */
+    ::std::optional<::std::string> email_address() const { return text_("email-address"); }
+};
+
+/** The words of `time-diff` of `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`. A
+ * field gives them as a bigip::model::Word. */
+enum class SslOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff {
+    last_hour,   /**< `last-hour` */
+    last_day,    /**< `last-day` */
+    last_week,   /**< `last-week` */
+    last_month,  /**< `last-month` */
+    last_year,   /**< `last-year` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(SslOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff) noexcept {
+    return {{"last-hour", "last-day", "last-week", "last-month", "last-year"}};
+}
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport>(::std::move(view),
+                                                                                                observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. */
+    ::std::optional<::bigip::model::Word<SslOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff>>
+    time_diff() const {
+        return word_<SslOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff>("time-diff");
+    }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/ssl-orchestrator/report`. A field gives them as a bigip::model::Word. */
@@ -7309,6 +9422,39 @@ class SslOrchestratorScheduledReport : public ::bigip::model::Typed<SslOrchestra
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::SslOrchestratorScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::SslOrchestratorScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/ssl-orchestrator/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/ssl-orchestrator/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ssl-orchestrator/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class SslOrchestratorScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<SslOrchestratorScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/ssl-orchestrator/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SslOrchestratorScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SslOrchestratorScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/swg-blocked/report`. A field gives them as a bigip::model::Word. */
@@ -7478,6 +9624,39 @@ class SwgBlockedScheduledReport : public ::bigip::model::Typed<SwgBlockedSchedul
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::SwgBlockedScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::SwgBlockedScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/swg-blocked/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/swg-blocked/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/swg-blocked/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class SwgBlockedScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<SwgBlockedScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/swg-blocked/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SwgBlockedScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SwgBlockedScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/swg/report`. A field gives them as a bigip::model::Word. */
@@ -7643,6 +9822,38 @@ class SwgScheduledReport : public ::bigip::model::Typed<SwgScheduledReport> {
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::SwgScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::SwgScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/swg/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/swg/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/swg/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class SwgScheduledReportMultiLeveledReport : public ::bigip::model::Typed<SwgScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/swg/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SwgScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SwgScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/system-monitor/report`. A field gives them as a bigip::model::Word. */
@@ -7957,6 +10168,39 @@ class TcpAnalyticsScheduledReport : public ::bigip::model::Typed<TcpAnalyticsSch
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::TcpAnalyticsScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::TcpAnalyticsScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/tcp-analytics/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/tcp-analytics/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/tcp-analytics/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class TcpAnalyticsScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<TcpAnalyticsScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/tcp-analytics/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TcpAnalyticsScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TcpAnalyticsScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/tcp/report`. A field gives them as a bigip::model::Word. */
@@ -8131,6 +10375,38 @@ class TcpScheduledReport : public ::bigip::model::Typed<TcpScheduledReport> {
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::TcpScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::TcpScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/tcp/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/tcp/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/tcp/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class TcpScheduledReportMultiLeveledReport : public ::bigip::model::Typed<TcpScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/tcp/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TcpScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TcpScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/tmm-dns-zone/report`. A field gives them as a bigip::model::Word. */
@@ -8408,6 +10684,40 @@ class TrafficClassificationScheduledReport : public ::bigip::model::Typed<Traffi
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::TrafficClassificationScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::TrafficClassificationScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/traffic-classification/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/traffic-classification/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/traffic-classification/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class TrafficClassificationScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<TrafficClassificationScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/traffic-classification/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TrafficClassificationScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TrafficClassificationScheduledReportMultiLeveledReport>(::std::move(view),
+                                                                                        observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/udp/report`. A field gives them as a bigip::model::Word. */
@@ -8578,6 +10888,38 @@ class UdpScheduledReport : public ::bigip::model::Typed<UdpScheduledReport> {
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::UdpScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::UdpScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/udp/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/udp/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/udp/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class UdpScheduledReportMultiLeveledReport : public ::bigip::model::Typed<UdpScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/udp/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    UdpScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<UdpScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /**
@@ -8865,6 +11207,38 @@ class VcmpScheduledReport : public ::bigip::model::Typed<VcmpScheduledReport> {
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::VcmpScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::VcmpScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/vcmp/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/vcmp/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/vcmp/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class VcmpScheduledReportMultiLeveledReport : public ::bigip::model::Typed<VcmpScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/vcmp/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VcmpScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VcmpScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 /** The words of `format` of `analytics/virtual/report`. A field gives them as a bigip::model::Word. */
@@ -9036,6 +11410,39 @@ class VirtualScheduledReport : public ::bigip::model::Typed<VirtualScheduledRepo
     ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
         return link_<::bigip::model::cm::DeviceGroup>("device-group");
     }
+    /** multi-leveled-report. */
+    ::bigip::model::Block<::bigip::model::analytics::VirtualScheduledReportMultiLeveledReport>
+    multi_leveled_report() const {
+        return block_<::bigip::model::analytics::VirtualScheduledReportMultiLeveledReport>(
+            "multi-leveled-report", "analytics/virtual/scheduled-report/multi-leveled-report");
+    }
+};
+
+/**
+ * analytics/virtual/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/virtual/scheduled-report/multi-leveled-report`. Access: read.
+ */
+class VirtualScheduledReportMultiLeveledReport
+    : public ::bigip::model::Typed<VirtualScheduledReportMultiLeveledReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "analytics/virtual/scheduled-report/multi-leveled-report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualScheduledReportMultiLeveledReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualScheduledReportMultiLeveledReport>(::std::move(view), observation) {}
+    /** chart-path. */
+    ::std::optional<::std::vector<::std::string>> chart_path() const { return list_<::std::string>("chart-path"); }
+    /** limit. Default: `10`. */
+    ::std::optional<::std::int64_t> limit() const { return integer_("limit"); }
+    /** measures. */
+    ::std::optional<::std::vector<::std::string>> measures() const { return list_<::std::string>("measures"); }
+    /** time-diff. Default: `0`. */
+    ::std::optional<::std::string> time_diff() const { return text_("time-diff"); }
+    /** view-by. */
+    ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
 
 } // namespace bigip::model::analytics

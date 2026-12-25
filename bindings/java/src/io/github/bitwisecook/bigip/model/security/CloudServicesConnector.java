@@ -171,4 +171,15 @@ public final class CloudServicesConnector extends TypedObject
     public Optional<String> params() {
         return readText("params");
     }
+
+    /**
+     * services.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<CloudServicesConnectorServices> services() {
+        return readBlock("services", CloudServicesConnectorServices.class);
+    }
 }

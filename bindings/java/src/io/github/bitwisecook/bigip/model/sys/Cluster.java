@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -80,5 +81,16 @@ public final class Cluster extends TypedObject implements Named<Cluster> {
      */
     public Optional<Network> altAddress() {
         return readNetwork("alt-address");
+    }
+
+    /**
+     * members.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ClusterMember> members() {
+        return readParts("members", ClusterMember.class);
     }
 }

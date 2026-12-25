@@ -15,6 +15,30 @@
         defaults_from {defaults-from link 1 ltm/alg-log-profile {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        end_control_channel {end-control-channel block 0 ltm/alg-log-profile/end-control-channel {} 0 {}}
+        end_data_channel {end-data-channel block 0 ltm/alg-log-profile/end-data-channel {} 0 {}}
+        inbound_transaction {inbound-transaction block 0 ltm/alg-log-profile/inbound-transaction {} 0 {}}
+        start_control_channel {start-control-channel block 0 ltm/alg-log-profile/start-control-channel {} 0 {}}
+        start_data_channel {start-data-channel block 0 ltm/alg-log-profile/start-data-channel {} 0 {}}
+    }}
+    AlgLogProfileEndControlChannel {read {
+        action {action words 1 {} {disabled enabled backup-allocation-only} 1 {}}
+        elements {elements texts 1 {} {} 0 {}}
+    }}
+    AlgLogProfileEndDataChannel {read {
+        action {action words 1 {} {disabled enabled backup-allocation-only} 1 {}}
+        elements {elements texts 1 {} {} 0 {}}
+    }}
+    AlgLogProfileInboundTransaction {read {
+        action {action switch 1 {} {enabled disabled} 1 {}}
+    }}
+    AlgLogProfileStartControlChannel {read {
+        action {action words 1 {} {disabled enabled backup-allocation-only} 1 {}}
+        elements {elements texts 1 {} {} 0 {}}
+    }}
+    AlgLogProfileStartDataChannel {read {
+        action {action words 1 {} {disabled enabled backup-allocation-only} 1 {}}
+        elements {elements texts 1 {} {} 0 {}}
     }}
     AuthCrldpServer {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -344,6 +368,11 @@
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         type {type words 1 {} {integer ip string} 1 {}}
+        records {records block 0 ltm/data-group/external/records {} 0 {}}
+    }}
+    DataGroupExternalRecords {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        data {data text 1 {} {} 0 {}}
     }}
     DataGroupInternal {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -436,6 +465,17 @@
         outbound_msg_retry {outbound-msg-retry integer 1 {} {} 0 {}}
         prefetch {prefetch switch 1 {} {yes no} 1 {}}
         qname_minimisation {qname-minimisation switch 1 {} {yes no} 1 {}}
+        forward_zones {forward-zones block-map 0 ltm/dns/cache/resolver/forward-zones {} 0 {}}
+        response_policy_zones {response-policy-zones block-map 0 ltm/dns/cache/resolver/response-policy-zones {} 0 {}}
+    }}
+    DnsCacheResolverForwardZone {read {
+        nameservers {nameservers texts 1 {} {} 0 {}}
+    }}
+    DnsCacheResolverResponsePolicyZone {read {
+        action {action words 1 {} {donotuse nxdomain walled-garden disabled drop given nodata passthru} 0 {}}
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        logs_and_stats_only {logs-and-stats-only switch 1 {} {yes no} 1 {}}
+        walled_garden {walled-garden text 1 {} {} 0 {}}
     }}
     DnsCacheTransparent {read {
         answer_default_zones {answer-default-zones switch 1 {} {yes no} 1 {}}
@@ -448,6 +488,13 @@
         rrset_rotate {rrset-rotate words 1 {} {none query-id} 0 {}}
         type {type text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
+        response_policy_zones {response-policy-zones block-map 0 ltm/dns/cache/transparent/response-policy-zones {} 0 {}}
+    }}
+    DnsCacheTransparentResponsePolicyZone {read {
+        action {action words 1 {} {donotuse nxdomain walled-garden disabled drop given nodata passthru} 0 {}}
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        logs_and_stats_only {logs-and-stats-only switch 1 {} {yes no} 1 {}}
+        walled_garden {walled-garden text 1 {} {} 0 {}}
     }}
     DnsCacheValidatingResolver {read {
         allowed_query_time {allowed-query-time integer 1 {} {} 0 {}}
@@ -483,6 +530,17 @@
         outbound_msg_retry {outbound-msg-retry integer 1 {} {} 0 {}}
         prefetch {prefetch switch 1 {} {yes no} 1 {}}
         qname_minimisation {qname-minimisation switch 1 {} {yes no} 1 {}}
+        forward_zones {forward-zones block-map 0 ltm/dns/cache/validating-resolver/forward-zones {} 0 {}}
+        response_policy_zones {response-policy-zones block-map 0 ltm/dns/cache/validating-resolver/response-policy-zones {} 0 {}}
+    }}
+    DnsCacheValidatingResolverForwardZone {read {
+        nameservers {nameservers texts 1 {} {} 0 {}}
+    }}
+    DnsCacheValidatingResolverResponsePolicyZone {read {
+        action {action words 1 {} {donotuse nxdomain walled-garden disabled drop given nodata passthru} 0 {}}
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        logs_and_stats_only {logs-and-stats-only switch 1 {} {yes no} 1 {}}
+        walled_garden {walled-garden text 1 {} {} 0 {}}
     }}
     DnsDnsExpressDb {refer {
     }}
@@ -576,6 +634,66 @@
         high_water {high-water integer 1 {} {} 0 {}}
         low_water {low-water integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        slow_flow {slow-flow block 0 ltm/eviction-policy/slow-flow {} 0 {}}
+        strategies {strategies block 0 ltm/eviction-policy/strategies {} 0 {}}
+    }}
+    EvictionPolicySlowFlow {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+        eviction_type {eviction-type words 1 {} {count percent} 1 {}}
+        grace_period {grace-period integer 1 {} {} 0 {}}
+        maximum {maximum integer 1 {} {} 0 {}}
+        threshold_bps {threshold-bps integer 1 {} {} 0 {}}
+        throttling {throttling switch 1 {} {enabled disabled} 1 {}}
+    }}
+    EvictionPolicyStrategies {read {
+        bias_bytes {bias-bytes block 0 ltm/eviction-policy/strategies/bias-bytes {} 0 {}}
+        bias_fast {bias-fast block 0 ltm/eviction-policy/strategies/bias-fast {} 0 {}}
+        bias_idle {bias-idle block 0 ltm/eviction-policy/strategies/bias-idle {} 0 {}}
+        bias_oldest {bias-oldest block 0 ltm/eviction-policy/strategies/bias-oldest {} 0 {}}
+        bias_slow {bias-slow block 0 ltm/eviction-policy/strategies/bias-slow {} 0 {}}
+        low_priority_geographies {low-priority-geographies block 0 ltm/eviction-policy/strategies/low-priority-geographies {} 0 {}}
+        low_priority_port {low-priority-port block 0 ltm/eviction-policy/strategies/low-priority-port {} 0 {}}
+        low_priority_route_domain {low-priority-route-domain block 0 ltm/eviction-policy/strategies/low-priority-route-domain {} 0 {}}
+        low_priority_virtual_server {low-priority-virtual-server block 0 ltm/eviction-policy/strategies/low-priority-virtual-server {} 0 {}}
+    }}
+    EvictionPolicyStrategiesBiasBytes {read {
+        delay {delay integer 1 {} {} 0 {}}
+        enabled {enabled switch 1 {} {true false} 1 {}}
+    }}
+    EvictionPolicyStrategiesBiasFast {read {
+        delay {delay integer 1 {} {} 0 {}}
+        enabled {enabled switch 1 {} {true false} 1 {}}
+    }}
+    EvictionPolicyStrategiesBiasIdle {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+    }}
+    EvictionPolicyStrategiesBiasOldest {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+    }}
+    EvictionPolicyStrategiesBiasSlow {read {
+        delay {delay integer 1 {} {} 0 {}}
+        enabled {enabled switch 1 {} {true false} 1 {}}
+    }}
+    EvictionPolicyStrategiesLowPriorityGeographies {read {
+        countries {countries texts 1 {} {} 0 {}}
+        enabled {enabled switch 1 {} {true false} 1 {}}
+    }}
+    EvictionPolicyStrategiesLowPriorityPort {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+        ports {ports block-map 0 ltm/eviction-policy/strategies/low-priority-port/ports {} 0 {}}
+    }}
+    EvictionPolicyStrategiesLowPriorityPortPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        port_number {port-number text 1 {} {} 0 {}}
+        protocol {protocol words 1 {} {any sctp tcp udp} 1 {}}
+    }}
+    EvictionPolicyStrategiesLowPriorityRouteDomain {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+        names_value {names links 1 net/route-domain {} 0 {}}
+    }}
+    EvictionPolicyStrategiesLowPriorityVirtualServer {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+        names_value {names links 1 ltm/virtual {} 0 {}}
     }}
     GlobalSettingsConnection {read {
         adaptive_reaper_hiwater {adaptive-reaper-hiwater integer 1 {} {} 0 {}}
@@ -630,26 +748,68 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        action {action block 0 ltm/html-rule/tag-append-html/action {} 0 {}}
+        match {match block 0 ltm/html-rule/tag-append-html/match {} 0 {}}
+    }}
+    HtmlRuleTagAppendHtmlAction {read {
+        text {text text 1 {} {} 0 {}}
+    }}
+    HtmlRuleTagAppendHtmlMatch {read {
+        attribute_name {attribute-name text 1 {} {} 0 {}}
+        attribute_value {attribute-value text 1 {} {} 0 {}}
+        tag_name {tag-name text 1 {} {} 0 {}}
     }}
     HtmlRuleTagPrependHtml {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        action {action block 0 ltm/html-rule/tag-prepend-html/action {} 0 {}}
+        match {match block 0 ltm/html-rule/tag-prepend-html/match {} 0 {}}
+    }}
+    HtmlRuleTagPrependHtmlAction {read {
+        text {text text 1 {} {} 0 {}}
+    }}
+    HtmlRuleTagPrependHtmlMatch {read {
+        attribute_name {attribute-name text 1 {} {} 0 {}}
+        attribute_value {attribute-value text 1 {} {} 0 {}}
+        tag_name {tag-name text 1 {} {} 0 {}}
     }}
     HtmlRuleTagRaiseEvent {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        match {match block 0 ltm/html-rule/tag-raise-event/match {} 0 {}}
+    }}
+    HtmlRuleTagRaiseEventMatch {read {
+        attribute_name {attribute-name text 1 {} {} 0 {}}
+        attribute_value {attribute-value text 1 {} {} 0 {}}
+        tag_name {tag-name text 1 {} {} 0 {}}
     }}
     HtmlRuleTagRemove {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        match {match block 0 ltm/html-rule/tag-remove/match {} 0 {}}
     }}
     HtmlRuleTagRemoveAttribute {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        action {action block 0 ltm/html-rule/tag-remove-attribute/action {} 0 {}}
+        match {match block 0 ltm/html-rule/tag-remove-attribute/match {} 0 {}}
+    }}
+    HtmlRuleTagRemoveAttributeAction {read {
+        attribute_name {attribute-name text 1 {} {} 0 {}}
+    }}
+    HtmlRuleTagRemoveAttributeMatch {read {
+        attribute_name {attribute-name text 1 {} {} 0 {}}
+        attribute_value {attribute-value text 1 {} {} 0 {}}
+        tag_name {tag-name text 1 {} {} 0 {}}
+    }}
+    HtmlRuleTagRemoveMatch {read {
+        attribute_name {attribute-name text 1 {} {} 0 {}}
+        attribute_value {attribute-value text 1 {} {} 0 {}}
+        tag_name {tag-name text 1 {} {} 0 {}}
     }}
     Ifile {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -672,6 +832,32 @@
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         subscriber_id {subscriber-id switch 1 {} {enabled disabled} 1 {}}
+        end_inbound_session {end-inbound-session block 0 ltm/lsn-log-profile/end-inbound-session {} 0 {}}
+        end_outbound_session {end-outbound-session block 0 ltm/lsn-log-profile/end-outbound-session {} 0 {}}
+        errors {errors block 0 ltm/lsn-log-profile/errors {} 0 {}}
+        quota_exceeded {quota-exceeded block 0 ltm/lsn-log-profile/quota-exceeded {} 0 {}}
+        start_inbound_session {start-inbound-session block 0 ltm/lsn-log-profile/start-inbound-session {} 0 {}}
+        start_outbound_session {start-outbound-session block 0 ltm/lsn-log-profile/start-outbound-session {} 0 {}}
+    }}
+    LsnLogProfileEndInboundSession {read {
+        action {action words 1 {} {disabled enabled backup-allocation-only} 1 {}}
+    }}
+    LsnLogProfileEndOutboundSession {read {
+        action {action words 1 {} {disabled enabled backup-allocation-only} 1 {}}
+        elements {elements texts 1 {} {} 0 {}}
+    }}
+    LsnLogProfileErrors {read {
+        action {action switch 1 {} {enabled disabled} 1 {}}
+    }}
+    LsnLogProfileQuotaExceeded {read {
+        action {action switch 1 {} {enabled disabled} 1 {}}
+    }}
+    LsnLogProfileStartInboundSession {read {
+        action {action words 1 {} {disabled enabled backup-allocation-only} 1 {}}
+    }}
+    LsnLogProfileStartOutboundSession {read {
+        action {action words 1 {} {disabled enabled backup-allocation-only} 1 {}}
+        elements {elements texts 1 {} {} 0 {}}
     }}
     LsnPool {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -692,6 +878,25 @@
         egress_interfaces {egress-interfaces links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
         backup_members {backup-members networks 1 {} {} 0 {}}
         members {members networks 1 {} {} 0 {}}
+        pcp {pcp block 0 ltm/lsn-pool/pcp {} 0 {}}
+        persistence {persistence block 0 ltm/lsn-pool/persistence {} 0 {}}
+        port_block_allocation {port-block-allocation block 0 ltm/lsn-pool/port-block-allocation {} 0 {}}
+    }}
+    LsnPoolPcp {read {
+        dslite {dslite link 1 net/tunnels/tunnel {} 0 {}}
+        profile {profile link 1 ltm/profile/pcp {} 0 {}}
+        selfip {selfip link 1 net/self {} 0 {}}
+    }}
+    LsnPoolPersistence {read {
+        mode {mode words 1 {} {none address-port} 0 {}}
+        timeout {timeout integer 1 {} {} 0 {}}
+    }}
+    LsnPoolPortBlockAllocation {read {
+        block_idle_timeout {block-idle-timeout integer 1 {} {} 0 {}}
+        block_lifetime {block-lifetime integer 1 {} {} 0 {}}
+        block_size {block-size integer 1 {} {} 0 {}}
+        client_block_limit {client-block-limit integer 1 {} {} 0 {}}
+        zombie_timeout {zombie-timeout integer 1 {} {} 0 {}}
     }}
     MessageRoutingDiameterPeer {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -802,9 +1007,14 @@
         rules {rules texts 1 {} {} 0 {}}
         source_port {source-port integer 1 {} {} 0 {}}
         source_port_mode {source-port-mode words 1 {} {change preserve preserve-strict} 1 {}}
+        source_address_translation {source-address-translation block 0 ltm/message-routing/diameter/transport-config/source-address-translation {} 0 {}}
     }}
     MessageRoutingDiameterTransportConfigProfile {read {
         context {context words 1 {} {all clientside serverside} 1 {}}
+    }}
+    MessageRoutingDiameterTransportConfigSourceAddressTranslation {read {
+        pool {pool link 1 ltm/snatpool {} 0 {}}
+        type {type words 1 {} {automap snat none} 1 {}}
     }}
     MessageRoutingGenericPeer {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -868,9 +1078,14 @@
         rules {rules texts 1 {} {} 0 {}}
         source_port {source-port integer 1 {} {} 0 {}}
         source_port_mode {source-port-mode words 1 {} {change preserve preserve-strict} 1 {}}
+        source_address_translation {source-address-translation block 0 ltm/message-routing/generic/transport-config/source-address-translation {} 0 {}}
     }}
     MessageRoutingGenericTransportConfigProfile {read {
         context {context words 1 {} {all clientside serverside} 1 {}}
+    }}
+    MessageRoutingGenericTransportConfigSourceAddressTranslation {read {
+        pool {pool link 1 ltm/snatpool {} 0 {}}
+        type {type words 1 {} {automap snat none} 1 {}}
     }}
     MessageRoutingMqttPeer {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -920,9 +1135,14 @@
         rules {rules texts 1 {} {} 0 {}}
         source_port {source-port integer 1 {} {} 0 {}}
         source_port_mode {source-port-mode words 1 {} {change preserve preserve-strict} 1 {}}
+        source_address_translation {source-address-translation block 0 ltm/message-routing/mqtt/transport-config/source-address-translation {} 0 {}}
     }}
     MessageRoutingMqttTransportConfigProfile {read {
         context {context words 1 {} {all clientside serverside} 1 {}}
+    }}
+    MessageRoutingMqttTransportConfigSourceAddressTranslation {read {
+        pool {pool link 1 ltm/snatpool {} 0 {}}
+        type {type words 1 {} {automap snat none} 1 {}}
     }}
     MessageRoutingSipPeer {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -965,6 +1185,16 @@
         routes {routes links 1 ltm/message-routing/sip/route {} 0 {}}
         traffic_group {traffic-group link 1 cm/traffic-group {} 0 {}}
         use_local_connection {use-local-connection switch 1 {} {enabled disabled} 1 {}}
+        media_proxy {media-proxy block 0 ltm/message-routing/sip/profile/router/media-proxy {} 0 {}}
+        session {session block 0 ltm/message-routing/sip/profile/router/session {} 0 {}}
+    }}
+    MessageRoutingSipProfileRouterMediaProxy {read {
+        max_media_sessions {max-media-sessions integer 1 {} {} 0 {}}
+        media_inactivity_timeout {media-inactivity-timeout integer 1 {} {} 0 {}}
+    }}
+    MessageRoutingSipProfileRouterSession {read {
+        max_session_timeout {max-session-timeout integer 1 {} {} 0 {}}
+        transaction_timeout {transaction-timeout integer 1 {} {} 0 {}}
     }}
     MessageRoutingSipProfileSession {read {
         allow_unknown_methods {allow-unknown-methods switch 1 {} {enabled disabled} 1 {}}
@@ -990,6 +1220,12 @@
         passthru_mode {passthru-mode switch 1 {} {enabled disabled} 1 {}}
         record_route_mode {record-route-mode words 1 {} {single double} 1 {}}
         service_port {service-port integer 1 {} {} 0 {}}
+        persistence {persistence block 0 ltm/message-routing/sip/profile/session/persistence {} 0 {}}
+    }}
+    MessageRoutingSipProfileSessionPersistence {read {
+        persist_key {persist-key words 1 {} {Call-ID Custom Src-Addr} 0 {}}
+        persist_timeout {persist-timeout integer 1 {} {} 0 {}}
+        persist_type {persist-type words 1 {} {session none} 0 {}}
     }}
     MessageRoutingSipRoute {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1008,9 +1244,14 @@
         rules {rules texts 1 {} {} 0 {}}
         source_port {source-port integer 1 {} {} 0 {}}
         source_port_mode {source-port-mode words 1 {} {change preserve preserve-strict} 1 {}}
+        source_address_translation {source-address-translation block 0 ltm/message-routing/sip/transport-config/source-address-translation {} 0 {}}
     }}
     MessageRoutingSipTransportConfigProfile {read {
         context {context words 1 {} {all clientside serverside} 1 {}}
+    }}
+    MessageRoutingSipTransportConfigSourceAddressTranslation {read {
+        pool {pool link 1 ltm/snatpool {} 0 {}}
+        type {type words 1 {} {automap snat none} 1 {}}
     }}
     MonitorArp {read {
         adaptive {adaptive switch 1 {} {enabled disabled} 1 {}}
@@ -1837,11 +2078,17 @@
         ephemeral {ephemeral text 0 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        metadata {metadata block-map 0 ltm/node/metadata {} 0 {}}
         fqdn {fqdn text 1 {} {} 0 {}}
         fqdn_address_family {fqdn-address-family words 1 {} {ipv4 ipv6 all} 1 {}}
         fqdn_autopopulate {fqdn-autopopulate switch 1 {} {enabled disabled} 1 {}}
         fqdn_down_interval {fqdn-down-interval integer 1 {} {} 0 {}}
         fqdn_interval {fqdn-interval text 1 {} {} 0 {}}
+    }}
+    NodeMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     PersistenceCookie {read {
         always_send {always-send switch 1 {} {enabled disabled} 1 {}}
@@ -2026,6 +2273,7 @@
         status {status text 1 {} {} 0 {}}
         strategy {strategy link 1 ltm/policy-strategy {} 0 {}}
         rules {rules parts 1 ltm/policy/rules {} 0 {}}
+        references {references block 0 ltm/policy/references {} 0 {}}
     }}
     PolicyStrategy {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2108,6 +2356,21 @@
         vlan {vlan flag 1 {} {} 0 {}}
         vlan_id {vlan-id flag 1 {} {} 0 {}}
         websocket {websocket flag 1 {} {} 0 {}}
+    }}
+    PolicyReferences {read {
+        ce_profiles {ce-profiles block 0 ltm/policy/references/ce-profiles {} 0 {}}
+        virtual_servers {virtual-servers block 0 ltm/policy/references/virtual-servers {} 0 {}}
+    }}
+    PolicyReferencesCeProfiles {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        unsupported_controls {unsupported-controls text 1 {} {} 0 {}}
+        unsupported_requires {unsupported-requires text 1 {} {} 0 {}}
+    }}
+    PolicyReferencesVirtualServers {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        missing_controls {missing-controls text 1 {} {} 0 {}}
+        missing_requires {missing-requires text 1 {} {} 0 {}}
+        redundant_controls {redundant-controls text 1 {} {} 0 {}}
     }}
     PolicyRule {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2365,6 +2628,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         traffic_acceleration_status {traffic-acceleration-status text 1 {} {} 0 {}}
         profiles {profiles links 1 {net/tunnels/endpoint net/tunnels/etherip net/tunnels/fec net/tunnels/fec-stat net/tunnels/geneve net/tunnels/gre net/tunnels/ipip net/tunnels/ipsec net/tunnels/lw4o6 net/tunnels/map net/tunnels/ppp net/tunnels/tcp-forward net/tunnels/tunnel net/tunnels/v6rd net/tunnels/vxlan net/tunnels/wccp} {} 0 {}}
+        metadata {metadata block-map 0 ltm/pool/metadata {} 0 {}}
     }}
     PoolMember {manage {
         node {node link 1 ltm/node {} 0 {}}
@@ -2384,8 +2648,19 @@
         state {state words 1 {} {user-up user-down down} 0 {}}
         traffic_acceleration_status {traffic-acceleration-status text 1 {} {} 0 {}}
         profiles {profiles links 1 {net/tunnels/endpoint net/tunnels/etherip net/tunnels/fec net/tunnels/fec-stat net/tunnels/geneve net/tunnels/gre net/tunnels/ipip net/tunnels/ipsec net/tunnels/lw4o6 net/tunnels/map net/tunnels/ppp net/tunnels/tcp-forward net/tunnels/tunnel net/tunnels/v6rd net/tunnels/vxlan net/tunnels/wccp} {} 0 {}}
+        metadata {metadata block-map 0 ltm/pool/members/metadata {} 0 {}}
         fqdn {fqdn text 1 {} {} 0 {}}
         fqdn_autopopulate {fqdn-autopopulate switch 1 {} {enabled disabled} 1 {}}
+    }}
+    PoolMemberMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist text 1 {} {} 0 {}}
+        value {value text 1 {} {} 0 {}}
+    }}
+    PoolMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     ProfileAimcp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2432,6 +2707,7 @@
         ips_for_stat_collection {ips-for-stat-collection texts 1 {} {} 0 {}}
         subnets_for_stat_collection {subnets-for-stat-collection texts 1 {} {} 0 {}}
         urls_for_stat_collection {urls-for-stat-collection texts 1 {} {} 0 {}}
+        subnet_masks {subnet-masks block-map 0 ltm/profile/analytics/subnet-masks {} 0 {}}
     }}
     ProfileAnalyticsAlert {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2440,6 +2716,10 @@
         sample_period {sample-period integer 1 {} {} 0 {}}
         threshold {threshold integer 1 {} {} 0 {}}
         threshold_relation {threshold-relation words 1 {} {above below} 1 {}}
+    }}
+    ProfileAnalyticsSubnetMask {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        subnet {subnet text 1 {} {} 0 {}}
     }}
     ProfileAnalyticsTrafficCapture {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2455,6 +2735,22 @@
         response_content_filter_search_string {response-content-filter-search-string text 1 {} {} 0 {}}
         url_filter_type {url-filter-type words 1 {} {all black-list white-list} 1 {}}
         virtual_servers {virtual-servers texts 1 {} {} 0 {}}
+        methods {methods block 0 ltm/profile/analytics/traffic-capture/methods {} 0 {}}
+        response_codes {response-codes block 0 ltm/profile/analytics/traffic-capture/response-codes {} 0 {}}
+        url_path_prefixes {url-path-prefixes block 0 ltm/profile/analytics/traffic-capture/url-path-prefixes {} 0 {}}
+        user_agent_substrings {user-agent-substrings block 0 ltm/profile/analytics/traffic-capture/user-agent-substrings {} 0 {}}
+    }}
+    ProfileAnalyticsTrafficCaptureMethods {read {
+        method {method text 1 {} {} 0 {}}
+    }}
+    ProfileAnalyticsTrafficCaptureResponseCodes {read {
+        response_code {response-code integer 1 {} {} 0 {}}
+    }}
+    ProfileAnalyticsTrafficCaptureUrlPathPrefixes {read {
+        url_path_prefix {url-path-prefix text 1 {} {} 0 {}}
+    }}
+    ProfileAnalyticsTrafficCaptureUserAgentSubstrings {read {
+        user_agent_substring {user-agent-substring text 1 {} {} 0 {}}
     }}
     ProfileCertificateAuthority {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2601,6 +2897,52 @@
         ttl_value {ttl-value integer 1 {} {} 0 {}}
         lease_query_max_retry {lease-query-max-retry integer 1 {} {} 0 {}}
         lease_query_only {lease-query-only switch 1 {} {true false} 1 {}}
+        authentication {authentication block 0 ltm/profile/dhcpv4/authentication {} 0 {}}
+        relay_agent_id {relay-agent-id block 0 ltm/profile/dhcpv4/relay-agent-id {} 0 {}}
+        subscriber_discovery {subscriber-discovery block 0 ltm/profile/dhcpv4/subscriber-discovery {} 0 {}}
+    }}
+    ProfileDhcpv4Authentication {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+        virtual {virtual link 1 ltm/virtual {} 0 {}}
+        user_name {user-name block 0 ltm/profile/dhcpv4/authentication/user-name {} 0 {}}
+    }}
+    ProfileDhcpv4AuthenticationUserName {read {
+        format {format words 1 {} {mac-address mac-and-relay-option relay-option tcl-snippet} 1 {}}
+        separator1 {separator1 text 1 {} {} 0 {}}
+        separator2 {separator2 text 1 {} {} 0 {}}
+        suboption_id1 {suboption-id1 integer 1 {} {} 0 {}}
+        suboption_id2 {suboption-id2 integer 1 {} {} 0 {}}
+        tcl {tcl text 1 {} {} 0 {}}
+    }}
+    ProfileDhcpv4RelayAgentId {read {
+        add {add switch 1 {} {true false} 1 {}}
+        remove {remove switch 1 {} {true false} 1 {}}
+        suboptions {suboptions block 0 ltm/profile/dhcpv4/relay-agent-id/suboptions {} 0 {}}
+        suboption {suboption block 0 ltm/profile/dhcpv4/relay-agent-id/suboption {} 0 {}}
+    }}
+    ProfileDhcpv4RelayAgentIdSuboption {read {
+        id1 {id1 integer 1 {} {} 0 {}}
+        id2 {id2 integer 1 {} {} 0 {}}
+        value1 {value1 text 1 {} {} 0 {}}
+        value2 {value2 text 1 {} {} 0 {}}
+    }}
+    ProfileDhcpv4RelayAgentIdSuboptions {read {
+        id1 {id1 integer 1 {} {} 0 {}}
+        id2 {id2 integer 1 {} {} 0 {}}
+        value1 {value1 text 1 {} {} 0 {}}
+        value2 {value2 text 1 {} {} 0 {}}
+    }}
+    ProfileDhcpv4SubscriberDiscovery {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+        subscriber_id {subscriber-id block 0 ltm/profile/dhcpv4/subscriber-discovery/subscriber-id {} 0 {}}
+    }}
+    ProfileDhcpv4SubscriberDiscoverySubscriberId {read {
+        format {format words 1 {} {mac-address mac-and-relay-id tcl-snippet mac-and-relay-option relay-option} 0 {}}
+        separator1 {separator1 text 1 {} {} 0 {}}
+        separator2 {separator2 text 1 {} {} 0 {}}
+        suboption_id1 {suboption-id1 integer 1 {} {} 0 {}}
+        suboption_id2 {suboption-id2 integer 1 {} {} 0 {}}
+        tcl {tcl text 1 {} {} 0 {}}
     }}
     ProfileDhcpv6 {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2613,6 +2955,42 @@
         transaction_timeout {transaction-timeout integer 1 {} {} 0 {}}
         lease_query_max_retry {lease-query-max-retry integer 1 {} {} 0 {}}
         lease_query_only {lease-query-only switch 1 {} {true false} 1 {}}
+        authentication {authentication block 0 ltm/profile/dhcpv6/authentication {} 0 {}}
+        remote_id_option {remote-id-option block 0 ltm/profile/dhcpv6/remote-id-option {} 0 {}}
+        subscriber_discovery {subscriber-discovery block 0 ltm/profile/dhcpv6/subscriber-discovery {} 0 {}}
+        subscriber_id_option {subscriber-id-option block 0 ltm/profile/dhcpv6/subscriber-id-option {} 0 {}}
+    }}
+    ProfileDhcpv6Authentication {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+        virtual {virtual link 1 ltm/virtual {} 0 {}}
+        user_name {user-name block 0 ltm/profile/dhcpv6/authentication/user-name {} 0 {}}
+    }}
+    ProfileDhcpv6AuthenticationUserName {read {
+        format {format words 1 {} {mac-address option37 mac-and-option37 option38 mac-and-option38 option37-and-option38 mac-and-option37-and-option38 tcl-snippet} 1 {}}
+        separator1 {separator1 text 1 {} {} 0 {}}
+        separator2 {separator2 text 1 {} {} 0 {}}
+        tcl {tcl text 1 {} {} 0 {}}
+    }}
+    ProfileDhcpv6RemoteIdOption {read {
+        add {add switch 1 {} {true false} 1 {}}
+        enterprise_number {enterprise-number integer 1 {} {} 0 {}}
+        remove {remove switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
+    }}
+    ProfileDhcpv6SubscriberDiscovery {read {
+        enabled {enabled switch 1 {} {true false} 1 {}}
+        subscriber_id {subscriber-id block 0 ltm/profile/dhcpv6/subscriber-discovery/subscriber-id {} 0 {}}
+    }}
+    ProfileDhcpv6SubscriberDiscoverySubscriberId {read {
+        format {format words 1 {} {mac-address option37 mac-and-option37 option38 mac-and-option38 option37-and-option38 mac-and-option37-and-option38 tcl-snippet} 1 {}}
+        separator1 {separator1 text 1 {} {} 0 {}}
+        separator2 {separator2 text 1 {} {} 0 {}}
+        tcl {tcl text 1 {} {} 0 {}}
+    }}
+    ProfileDhcpv6SubscriberIdOption {read {
+        add {add switch 1 {} {true false} 1 {}}
+        remove {remove switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     ProfileDiameter {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2870,6 +3248,10 @@
         via_response {via-response words 1 {} {append preserve remove} 1 {}}
         xff_alternative_names {xff-alternative-names texts 1 {} {} 0 {}}
         oneconnect_status_reuse {oneconnect-status-reuse text 1 {} {} 0 {}}
+        enforcement {enforcement block 0 ltm/profile/http/enforcement {} 0 {}}
+        explicit_proxy {explicit-proxy block 0 ltm/profile/http/explicit-proxy {} 0 {}}
+        hsts {hsts block 0 ltm/profile/http/hsts {} 0 {}}
+        sflow {sflow block 0 ltm/profile/http/sflow {} 0 {}}
     }}
     ProfileHttpCompression {manage {
         allow_http_10 {allow-http-10 switch 1 {} {enabled disabled} 1 {}}
@@ -2901,6 +3283,47 @@
         defaults_from {defaults-from link 1 ltm/profile/http-proxy-connect {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+    }}
+    ProfileHttpEnforcement {read {
+        excess_client_headers {excess-client-headers text 1 {} {disabled enabled} 0 {}}
+        excess_server_headers {excess-server-headers text 1 {} {disabled enabled} 0 {}}
+        known_methods {known-methods texts 1 {} {} 0 {}}
+        max_header_count {max-header-count integer 1 {} {} 0 {}}
+        max_header_size {max-header-size integer 1 {} {} 0 {}}
+        max_requests {max-requests integer 1 {} {} 0 {}}
+        oversize_client_headers {oversize-client-headers text 1 {} {disabled enabled} 0 {}}
+        oversize_server_headers {oversize-server-headers text 1 {} {disabled enabled} 0 {}}
+        pipeline {pipeline words 1 {} {allow pass-through reject} 1 {}}
+        truncated_redirects {truncated-redirects switch 1 {} {enabled disabled} 1 {}}
+        unknown_method {unknown-method words 1 {} {allow pass-through reject} 1 {}}
+        allow_ws_header_name {allow-ws-header-name switch 1 {} {enabled disabled} 1 {}}
+        rfc_compliance {rfc-compliance switch 1 {} {enabled disabled} 1 {}}
+    }}
+    ProfileHttpExplicitProxy {read {
+        bad_request_message {bad-request-message text 1 {} {} 0 {}}
+        bad_response_message {bad-response-message text 1 {} {} 0 {}}
+        connect_error_message {connect-error-message text 1 {} {} 0 {}}
+        default_connect_handling {default-connect-handling words 1 {} {deny allow} 1 {}}
+        dns_error_message {dns-error-message text 1 {} {} 0 {}}
+        dns_resolver {dns-resolver link 1 net/dns-resolver {} 0 {}}
+        host_names {host-names texts 1 {} {} 0 {}}
+        route_domain {route-domain link 1 net/route-domain {} 0 {}}
+        tunnel_name {tunnel-name link 1 net/tunnels/tunnel {} 0 {}}
+        enabled {enabled switch 1 {} {yes no} 1 {}}
+        ipv6 {ipv6 switch 1 {} {yes no} 1 {}}
+        tunnel_on_any_request {tunnel-on-any-request switch 1 {} {yes no} 1 {}}
+    }}
+    ProfileHttpHsts {read {
+        include_subdomains {include-subdomains switch 1 {} {enabled disabled} 1 {}}
+        maximum_age {maximum-age integer 1 {} {} 0 {}}
+        mode {mode switch 1 {} {enabled disabled} 1 {}}
+        preload {preload switch 1 {} {enabled disabled} 1 {}}
+    }}
+    ProfileHttpSflow {read {
+        poll_interval {poll-interval integer 1 {} {} 0 {}}
+        poll_interval_global {poll-interval-global switch 1 {} {yes no} 1 {}}
+        sampling_rate {sampling-rate integer 1 {} {} 0 {}}
+        sampling_rate_global {sampling-rate-global switch 1 {} {yes no} 1 {}}
     }}
     ProfileHttp2 {manage {
         activation_modes {activation-modes texts 1 {} {alpn npn always} 0 {}}
@@ -3038,10 +3461,72 @@
         egress_msg_rate_threshold_per_conn {egress-msg-rate-threshold-per-conn integer 1 {} {} 0 {}}
         ingress_byte_rate_threshold_per_conn {ingress-byte-rate-threshold-per-conn integer 1 {} {} 0 {}}
         ingress_msg_rate_threshold_per_conn {ingress-msg-rate-threshold-per-conn integer 1 {} {} 0 {}}
+        action_egress {action-egress block 0 ltm/profile/mr-ratelimit/action-egress {} 0 {}}
+        action_ingress {action-ingress block 0 ltm/profile/mr-ratelimit/action-ingress {} 0 {}}
     }}
     ProfileMrRatelimitAction {read {
         defaults_from {defaults-from link 1 ltm/profile/mr-ratelimit-action {} 0 {}}
         description {description text 1 {} {} 0 {}}
+        priority_1 {priority-1 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_2 {priority-2 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_3 {priority-3 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_4 {priority-4 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+    }}
+    ProfileMrRatelimitActionEgress {read {
+        limit_100 {limit-100 block 0 ltm/profile/mr-ratelimit/action-egress/limit-100 {} 0 {}}
+        limit_50 {limit-50 block 0 ltm/profile/mr-ratelimit/action-egress/limit-50 {} 0 {}}
+        limit_75 {limit-75 block 0 ltm/profile/mr-ratelimit/action-egress/limit-75 {} 0 {}}
+        limit_90 {limit-90 block 0 ltm/profile/mr-ratelimit/action-egress/limit-90 {} 0 {}}
+    }}
+    ProfileMrRatelimitActionEgressLimit100 {read {
+        priority_1 {priority-1 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_2 {priority-2 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_3 {priority-3 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_4 {priority-4 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+    }}
+    ProfileMrRatelimitActionEgressLimit50 {read {
+        priority_1 {priority-1 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_2 {priority-2 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_3 {priority-3 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_4 {priority-4 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+    }}
+    ProfileMrRatelimitActionEgressLimit75 {read {
+        priority_1 {priority-1 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_2 {priority-2 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_3 {priority-3 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_4 {priority-4 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+    }}
+    ProfileMrRatelimitActionEgressLimit90 {read {
+        priority_1 {priority-1 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_2 {priority-2 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_3 {priority-3 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_4 {priority-4 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+    }}
+    ProfileMrRatelimitActionIngress {read {
+        limit_100 {limit-100 block 0 ltm/profile/mr-ratelimit/action-ingress/limit-100 {} 0 {}}
+        limit_50 {limit-50 block 0 ltm/profile/mr-ratelimit/action-ingress/limit-50 {} 0 {}}
+        limit_75 {limit-75 block 0 ltm/profile/mr-ratelimit/action-ingress/limit-75 {} 0 {}}
+        limit_90 {limit-90 block 0 ltm/profile/mr-ratelimit/action-ingress/limit-90 {} 0 {}}
+    }}
+    ProfileMrRatelimitActionIngressLimit100 {read {
+        priority_1 {priority-1 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_2 {priority-2 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_3 {priority-3 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_4 {priority-4 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+    }}
+    ProfileMrRatelimitActionIngressLimit50 {read {
+        priority_1 {priority-1 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_2 {priority-2 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_3 {priority-3 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_4 {priority-4 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+    }}
+    ProfileMrRatelimitActionIngressLimit75 {read {
+        priority_1 {priority-1 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_2 {priority-2 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_3 {priority-3 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+        priority_4 {priority-4 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
+    }}
+    ProfileMrRatelimitActionIngressLimit90 {read {
         priority_1 {priority-1 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
         priority_2 {priority-2 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
         priority_3 {priority-3 words 1 {} {none delay-25 delay-50 delay-100 return-25 return-50 return-100 drop-25 drop-50 drop-100} 1 {}}
@@ -3257,9 +3742,49 @@
         rewrite_mode {rewrite-mode words 1 {} {portal uri-translation} 1 {}}
         split_tunneling {split-tunneling switch 1 {} {true false} 1 {}}
         uri_rules {uri-rules parts 1 ltm/profile/rewrite/uri-rules {} 0 {}}
+        request {request block 0 ltm/profile/rewrite/request {} 0 {}}
+        response {response block 0 ltm/profile/rewrite/response {} 0 {}}
+        set_cookie_rules {set-cookie-rules block-map 0 ltm/profile/rewrite/set-cookie-rules {} 0 {}}
+    }}
+    ProfileRewriteRequest {read {
+        insert_xforwarded_for {insert-xforwarded-for switch 1 {} {enabled disabled} 1 {}}
+        insert_xforwarded_host {insert-xforwarded-host switch 1 {} {enabled disabled} 1 {}}
+        insert_xforwarded_proto {insert-xforwarded-proto switch 1 {} {enabled disabled} 1 {}}
+        rewrite_headers {rewrite-headers switch 1 {} {enabled disabled} 1 {}}
+    }}
+    ProfileRewriteResponse {read {
+        rewrite_content {rewrite-content switch 1 {} {enabled disabled} 1 {}}
+        rewrite_headers {rewrite-headers switch 1 {} {enabled disabled} 1 {}}
+    }}
+    ProfileRewriteSetCookieRule {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        client {client block 0 ltm/profile/rewrite/set-cookie-rules/client {} 0 {}}
+        server {server block 0 ltm/profile/rewrite/set-cookie-rules/server {} 0 {}}
+    }}
+    ProfileRewriteSetCookieRuleClient {read {
+        domain {domain text 1 {} {} 0 {}}
+        path {path text 1 {} {} 0 {}}
+    }}
+    ProfileRewriteSetCookieRuleServer {read {
+        domain {domain text 1 {} {} 0 {}}
+        path {path text 1 {} {} 0 {}}
     }}
     ProfileRewriteUriRule {read {
         type {type words 1 {} {both request response} 1 {}}
+        client {client block 0 ltm/profile/rewrite/uri-rules/client {} 0 {}}
+        server {server block 0 ltm/profile/rewrite/uri-rules/server {} 0 {}}
+    }}
+    ProfileRewriteUriRuleClient {read {
+        host {host text 1 {} {} 0 {}}
+        path {path text 1 {} {} 0 {}}
+        port {port integer 1 {} {} 0 {}}
+        scheme {scheme text 1 {} {} 0 {}}
+    }}
+    ProfileRewriteUriRuleServer {read {
+        host {host text 1 {} {} 0 {}}
+        path {path text 1 {} {} 0 {}}
+        port {port integer 1 {} {} 0 {}}
+        scheme {scheme text 1 {} {} 0 {}}
     }}
     ProfileRtsp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -3644,6 +4169,30 @@
         message_type {message-type words 1 {} {all answer request} 1 {}}
         tdr_format {tdr-format text 1 {} {} 0 {}}
         traffic_direction {traffic-direction words 1 {} {all egress ingress} 1 {}}
+        condition_pattern_1 {condition-pattern-1 block 0 ltm/profile/tdr/filters/condition-pattern-1 {} 0 {}}
+        condition_pattern_2 {condition-pattern-2 block 0 ltm/profile/tdr/filters/condition-pattern-2 {} 0 {}}
+        condition_pattern_3 {condition-pattern-3 block 0 ltm/profile/tdr/filters/condition-pattern-3 {} 0 {}}
+        condition_pattern_4 {condition-pattern-4 block 0 ltm/profile/tdr/filters/condition-pattern-4 {} 0 {}}
+    }}
+    ProfileTdrFilterConditionPattern1 {read {
+        cmp_operator {cmp-operator words 1 {} {contains ends-with equal none not-equal starts-with} 1 {}}
+        field_name {field-name text 1 {} {} 0 {}}
+        field_value {field-value text 1 {} {} 0 {}}
+    }}
+    ProfileTdrFilterConditionPattern2 {read {
+        cmp_operator {cmp-operator words 1 {} {contains ends-with equal none not-equal starts-with} 1 {}}
+        field_name {field-name text 1 {} {} 0 {}}
+        field_value {field-value text 1 {} {} 0 {}}
+    }}
+    ProfileTdrFilterConditionPattern3 {read {
+        cmp_operator {cmp-operator words 1 {} {contains ends-with equal none not-equal starts-with} 1 {}}
+        field_name {field-name text 1 {} {} 0 {}}
+        field_value {field-value text 1 {} {} 0 {}}
+    }}
+    ProfileTdrFilterConditionPattern4 {read {
+        cmp_operator {cmp-operator words 1 {} {contains ends-with equal none not-equal starts-with} 1 {}}
+        field_name {field-name text 1 {} {} 0 {}}
+        field_value {field-value text 1 {} {} 0 {}}
     }}
     ProfileTftp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -3745,6 +4294,8 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         plugin {plugin text 1 {} {} 0 {}}
         public_cert {public-cert text 1 {} {} 0 {}}
+        metadata {metadata block-map 0 ltm/rule/metadata {} 0 {}}
+        api_raw_values {api-raw-values block 0 ltm/rule/api-raw-values {} 0 {}}
     }}
     RuleProfiler {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -3756,6 +4307,14 @@
         rule_filter {rule-filter texts 1 {} {} 0 {}}
         state {state switch 1 {} {enabled disabled} 1 {}}
         vs_filter {vs-filter texts 1 {} {} 0 {}}
+    }}
+    RuleApiRawValues {read {
+        verification_status {verification-status text 1 {} {} 0 {}}
+    }}
+    RuleMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     Snat {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -3770,6 +4329,8 @@
         vlans_disabled {vlans-disabled flag 1 {} {} 0 {}}
         vlans_enabled {vlans-enabled flag 1 {} {} 0 {}}
         vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        metadata {metadata block-map 0 ltm/snat/metadata {} 0 {}}
+        origins {origins block-map 0 ltm/snat/origins {} 0 {}}
     }}
     SnatTranslation {read {
         address {address address 1 {} any6 0 {}}
@@ -3787,6 +4348,15 @@
         traffic_group {traffic-group link-or-word 1 cm/traffic-group {default non-default} 0 {}}
         udp_idle_timeout {udp-idle-timeout integer-or-word 1 {} indefinite 0 {}}
         unit {unit integer 1 {} {} 0 {}}
+    }}
+    SnatMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
+    }}
+    SnatOrigin {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        listener_syncookie {listener-syncookie switch 1 {} {enabled disabled} 1 {}}
     }}
     Snatpool {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -3955,6 +4525,12 @@
         traffic_classes {traffic-classes links 1 ltm/traffic-class {} 0 {}}
         creation_time {creation-time time 0 {} {} 0 {}}
         last_modified_time {last-modified-time time 0 {} {} 0 {}}
+        security_nat_policy {security-nat-policy block 0 ltm/virtual/security-nat-policy {} 0 {}}
+        source_address_translation {source-address-translation block 0 ltm/virtual/source-address-translation {} 0 {}}
+        clone_pools {clone-pools block-map 0 ltm/virtual/clone-pools {} 0 {}}
+        metadata {metadata block-map 0 ltm/virtual/metadata {} 0 {}}
+        persist {persist block-map 0 ltm/virtual/persist {} 0 {}}
+        virtual_persist {virtual-persist block-map 0 ltm/virtual/virtual-persist {} 0 {}}
     }}
     VirtualAddress {read {
         address {address address 1 {} {} 0 {}}
@@ -3974,6 +4550,15 @@
         spanning {spanning switch 1 {} {enabled disabled} 1 {}}
         traffic_group {traffic-group link 1 cm/traffic-group {} 0 {}}
         unit {unit integer 1 {} {} 0 {}}
+        metadata {metadata block-map 0 ltm/virtual-address/metadata {} 0 {}}
+    }}
+    VirtualAddressMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
+    }}
+    VirtualClonePool {read {
+        context {context words 1 {} {clientside serverside} 1 {}}
     }}
     VirtualFwActive {read {
         action {action text 1 {} {} 0 {}}
@@ -3990,6 +4575,81 @@
         service_policy {service-policy link 1 net/service-policy {} 0 {}}
         status {status text 1 {} {} 0 {}}
         virtual_server {virtual-server link 1 ltm/virtual {} 0 {}}
+        destination {destination block 0 ltm/virtual/fw-active/destination {} 0 {}}
+        source {source block 0 ltm/virtual/fw-active/source {} 0 {}}
+        icmp {icmp block-map 0 ltm/virtual/fw-active/icmp {} 0 {}}
+    }}
+    VirtualFwActiveDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 ltm/virtual/fw-active/destination/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 ltm/virtual/fw-active/destination/fqdns {} 0 {}}
+        geo {geo block-map 0 ltm/virtual/fw-active/destination/geo {} 0 {}}
+        ports {ports block-map 0 ltm/virtual/fw-active/destination/ports {} 0 {}}
+    }}
+    VirtualFwActiveDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveDestinationFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveDestinationGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveIcmp {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 ltm/virtual/fw-active/source/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 ltm/virtual/fw-active/source/fqdns {} 0 {}}
+        geo {geo block-map 0 ltm/virtual/fw-active/source/geo {} 0 {}}
+        ports {ports block-map 0 ltm/virtual/fw-active/source/ports {} 0 {}}
+        identity {identity block 0 ltm/virtual/fw-active/source/identity {} 0 {}}
+    }}
+    VirtualFwActiveSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveSourceFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveSourceGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveSourceIdentity {read {
+        subscriber_groups {subscriber-groups block-map 0 ltm/virtual/fw-active/source/identity/subscriber-groups {} 0 {}}
+        subscribers {subscribers block-map 0 ltm/virtual/fw-active/source/identity/subscribers {} 0 {}}
+        user_groups {user-groups block-map 0 ltm/virtual/fw-active/source/identity/user-groups {} 0 {}}
+        users {users block-map 0 ltm/virtual/fw-active/source/identity/users {} 0 {}}
+    }}
+    VirtualFwActiveSourceIdentitySubscriberGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveSourceIdentitySubscriber {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveSourceIdentityUserGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveSourceIdentityUser {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwActiveSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
     }}
     VirtualFwEnforcedPolicyRule {read {
         action {action text 1 {} {} 0 {}}
@@ -4006,6 +4666,81 @@
         service_policy {service-policy link 1 net/service-policy {} 0 {}}
         status {status text 1 {} {} 0 {}}
         virtual_server {virtual-server link 1 ltm/virtual {} 0 {}}
+        destination {destination block 0 ltm/virtual/fw-enforced-policy-rules/destination {} 0 {}}
+        source {source block 0 ltm/virtual/fw-enforced-policy-rules/source {} 0 {}}
+        icmp {icmp block-map 0 ltm/virtual/fw-enforced-policy-rules/icmp {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 ltm/virtual/fw-enforced-policy-rules/destination/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 ltm/virtual/fw-enforced-policy-rules/destination/fqdns {} 0 {}}
+        geo {geo block-map 0 ltm/virtual/fw-enforced-policy-rules/destination/geo {} 0 {}}
+        ports {ports block-map 0 ltm/virtual/fw-enforced-policy-rules/destination/ports {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleDestinationFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleDestinationGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleIcmp {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 ltm/virtual/fw-enforced-policy-rules/source/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 ltm/virtual/fw-enforced-policy-rules/source/fqdns {} 0 {}}
+        geo {geo block-map 0 ltm/virtual/fw-enforced-policy-rules/source/geo {} 0 {}}
+        ports {ports block-map 0 ltm/virtual/fw-enforced-policy-rules/source/ports {} 0 {}}
+        identity {identity block 0 ltm/virtual/fw-enforced-policy-rules/source/identity {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleSourceFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleSourceGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleSourceIdentity {read {
+        subscriber_groups {subscriber-groups block-map 0 ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups {} 0 {}}
+        subscribers {subscribers block-map 0 ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers {} 0 {}}
+        user_groups {user-groups block-map 0 ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups {} 0 {}}
+        users {users block-map 0 ltm/virtual/fw-enforced-policy-rules/source/identity/users {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleSourceIdentityUser {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwEnforcedPolicyRuleSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
     }}
     VirtualFwStagedPolicyRule {read {
         action {action text 1 {} {} 0 {}}
@@ -4022,12 +4757,100 @@
         service_policy {service-policy link 1 net/service-policy {} 0 {}}
         status {status text 1 {} {} 0 {}}
         virtual_server {virtual-server link 1 ltm/virtual {} 0 {}}
+        destination {destination block 0 ltm/virtual/fw-staged-policy-rules/destination {} 0 {}}
+        source {source block 0 ltm/virtual/fw-staged-policy-rules/source {} 0 {}}
+        icmp {icmp block-map 0 ltm/virtual/fw-staged-policy-rules/icmp {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 ltm/virtual/fw-staged-policy-rules/destination/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 ltm/virtual/fw-staged-policy-rules/destination/fqdns {} 0 {}}
+        geo {geo block-map 0 ltm/virtual/fw-staged-policy-rules/destination/geo {} 0 {}}
+        ports {ports block-map 0 ltm/virtual/fw-staged-policy-rules/destination/ports {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleDestinationFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleDestinationGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleIcmp {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 ltm/virtual/fw-staged-policy-rules/source/addresses {} 0 {}}
+        fqdns {fqdns block-map 0 ltm/virtual/fw-staged-policy-rules/source/fqdns {} 0 {}}
+        geo {geo block-map 0 ltm/virtual/fw-staged-policy-rules/source/geo {} 0 {}}
+        ports {ports block-map 0 ltm/virtual/fw-staged-policy-rules/source/ports {} 0 {}}
+        identity {identity block 0 ltm/virtual/fw-staged-policy-rules/source/identity {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleSourceFqdns {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleSourceGeo {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleSourceIdentity {read {
+        subscriber_groups {subscriber-groups block-map 0 ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups {} 0 {}}
+        subscribers {subscribers block-map 0 ltm/virtual/fw-staged-policy-rules/source/identity/subscribers {} 0 {}}
+        user_groups {user-groups block-map 0 ltm/virtual/fw-staged-policy-rules/source/identity/user-groups {} 0 {}}
+        users {users block-map 0 ltm/virtual/fw-staged-policy-rules/source/identity/users {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleSourceIdentitySubscriber {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleSourceIdentityUserGroup {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleSourceIdentityUser {read {
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualFwStagedPolicyRuleSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualMetadata {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        persist {persist switch 1 {} {true false} 1 {}}
+        value {value text 1 {} {} 0 {}}
+    }}
+    VirtualPersist {read {
+        default {default switch 1 {} {yes no} 1 {}}
     }}
     VirtualPolicy {manage {
     }}
     VirtualProfile {manage {
         profile {profile link 1 {ltm/profile/aimcp ltm/profile/analytics ltm/profile/certificate-authority ltm/profile/classification ltm/profile/client-ldap ltm/profile/client-ssl ltm/profile/connector ltm/profile/dhcpv4 ltm/profile/dhcpv6 ltm/profile/diameter ltm/profile/dns ltm/profile/dns-logging ltm/profile/doh-proxy ltm/profile/doh-server ltm/profile/fasthttp ltm/profile/fastl4 ltm/profile/fix ltm/profile/ftp ltm/profile/georedundancy ltm/profile/gtp ltm/profile/html ltm/profile/http ltm/profile/http-compression ltm/profile/http-proxy-connect ltm/profile/http2 ltm/profile/http3 ltm/profile/httprouter ltm/profile/icap ltm/profile/iiop ltm/profile/ilx ltm/profile/imap ltm/profile/ipother ltm/profile/ipsecalg ltm/profile/json ltm/profile/map-t ltm/profile/mblb ltm/profile/mqtt ltm/profile/mr-ratelimit ltm/profile/mr-ratelimit-action ltm/profile/mssql ltm/profile/nat-stats ltm/profile/netflow ltm/profile/ntlm ltm/profile/ocsp ltm/profile/ocsp-stapling-params ltm/profile/one-connect ltm/profile/pcp ltm/profile/pop3 ltm/profile/pptp ltm/profile/qoe ltm/profile/quic ltm/profile/radius ltm/profile/ramcache ltm/profile/request-adapt ltm/profile/request-log ltm/profile/response-adapt ltm/profile/rewrite ltm/profile/rtsp ltm/profile/sctp ltm/profile/server-ldap ltm/profile/server-ssl ltm/profile/service ltm/profile/sip ltm/profile/smtp ltm/profile/smtps ltm/profile/socks ltm/profile/splitsessionclient ltm/profile/splitsessionserver ltm/profile/sse ltm/profile/statistics ltm/profile/stream ltm/profile/tcp ltm/profile/tcp-analytics ltm/profile/tdr ltm/profile/tftp ltm/profile/traffic-acceleration ltm/profile/udp ltm/profile/wa-cache ltm/profile/web-acceleration ltm/profile/web-security ltm/profile/websocket ltm/profile/xml apm/profile/access apm/profile/connectivity apm/profile/eca apm/profile/exchange apm/profile/oauth apm/profile/oauthplugin apm/profile/ping-access apm/profile/remote-desktop apm/profile/vdi apm/profile/vmware-view apm/profile/webssh security/anti-fraud/profile security/bot-defense/profile security/dos/profile} {} 0 {}}
         context {context words 1 {} {all clientside serverside} 1 {}}
+    }}
+    VirtualSecurityNatPolicy {read {
+        policy {policy link 1 security/nat/policy {} 0 {}}
+        use_device_policy {use-device-policy switch 1 {} {yes no} 1 {}}
+        use_route_domain_policy {use-route-domain-policy switch 1 {} {yes no} 1 {}}
     }}
     VirtualSecurityNatRule {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -4037,5 +4860,50 @@
         place_after {place-after text 1 {} {} 0 {}}
         place_before {place-before text 1 {} {} 0 {}}
         status {status text 1 {} {} 0 {}}
+        destination {destination block 0 ltm/virtual/security-nat-rules/destination {} 0 {}}
+        source {source block 0 ltm/virtual/security-nat-rules/source {} 0 {}}
+        translation {translation block 0 ltm/virtual/security-nat-rules/translation {} 0 {}}
+    }}
+    VirtualSecurityNatRuleDestination {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        addresses {addresses block-map 0 ltm/virtual/security-nat-rules/destination/addresses {} 0 {}}
+        ports {ports block-map 0 ltm/virtual/security-nat-rules/destination/ports {} 0 {}}
+    }}
+    VirtualSecurityNatRuleDestinationAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualSecurityNatRuleDestinationPort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualSecurityNatRuleSource {read {
+        address_lists {address-lists links 1 {net/address-list security/firewall/address-list} {} 0 {}}
+        port_lists {port-lists links 1 {net/port-list security/firewall/port-list} {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
+        addresses {addresses block-map 0 ltm/virtual/security-nat-rules/source/addresses {} 0 {}}
+        ports {ports block-map 0 ltm/virtual/security-nat-rules/source/ports {} 0 {}}
+    }}
+    VirtualSecurityNatRuleSourceAddress {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualSecurityNatRuleSourcePort {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+    }}
+    VirtualSecurityNatRuleTranslation {read {
+        destination {destination text 1 {} {} 0 {}}
+        source {source text 1 {} {} 0 {}}
+    }}
+    VirtualSourceAddressTranslation {read {
+        pool {pool link 1 {ltm/lsn-pool ltm/snatpool} {} 0 {}}
+        type {type words 1 {} {automap lsn snat none} 1 {}}
+    }}
+    VirtualVirtualPersist {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        mode {mode text 1 {} {} 0 {}}
+        partition {partition text 1 {} {} 0 {}}
     }}
 }

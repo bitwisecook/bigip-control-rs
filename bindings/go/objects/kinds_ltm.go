@@ -77,6 +77,248 @@ func (o LTMAlgLogProfile) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o LTMAlgLogProfile) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
+// EndControlChannel returns end-control-channel. end-control-channel.
+func (o LTMAlgLogProfile) EndControlChannel() (LTMAlgLogProfileEndControlChannel, error) {
+	return blockOf[LTMAlgLogProfileEndControlChannel](o.node, "end-control-channel")
+}
+
+// EndDataChannel returns end-data-channel. end-data-channel.
+func (o LTMAlgLogProfile) EndDataChannel() (LTMAlgLogProfileEndDataChannel, error) {
+	return blockOf[LTMAlgLogProfileEndDataChannel](o.node, "end-data-channel")
+}
+
+// InboundTransaction returns inbound-transaction. inbound-transaction.
+func (o LTMAlgLogProfile) InboundTransaction() (LTMAlgLogProfileInboundTransaction, error) {
+	return blockOf[LTMAlgLogProfileInboundTransaction](o.node, "inbound-transaction")
+}
+
+// StartControlChannel returns start-control-channel. start-control-channel.
+func (o LTMAlgLogProfile) StartControlChannel() (LTMAlgLogProfileStartControlChannel, error) {
+	return blockOf[LTMAlgLogProfileStartControlChannel](o.node, "start-control-channel")
+}
+
+// StartDataChannel returns start-data-channel. start-data-channel.
+func (o LTMAlgLogProfile) StartDataChannel() (LTMAlgLogProfileStartDataChannel, error) {
+	return blockOf[LTMAlgLogProfileStartDataChannel](o.node, "start-data-channel")
+}
+
+// LTMAlgLogProfileEndControlChannelAction is a word of the method Action of [LTMAlgLogProfileEndControlChannel]. A device of a later version
+// can give another word.
+type LTMAlgLogProfileEndControlChannelAction string
+
+// The words that the catalogue has.
+const (
+	LTMAlgLogProfileEndControlChannelActionDisabled             LTMAlgLogProfileEndControlChannelAction = "disabled"
+	LTMAlgLogProfileEndControlChannelActionEnabled              LTMAlgLogProfileEndControlChannelAction = "enabled"
+	LTMAlgLogProfileEndControlChannelActionBackupAllocationOnly LTMAlgLogProfileEndControlChannelAction = "backup-allocation-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMAlgLogProfileEndControlChannelAction) Known() bool {
+	switch word {
+	case LTMAlgLogProfileEndControlChannelActionDisabled, LTMAlgLogProfileEndControlChannelActionEnabled, LTMAlgLogProfileEndControlChannelActionBackupAllocationOnly:
+		return true
+	}
+	return false
+}
+
+// LTMAlgLogProfileEndControlChannel is an object of the kind ltm/alg-log-profile/end-control-channel.
+//
+// ltm/alg-log-profile/end-control-channel.
+//
+// Kind ltm/alg-log-profile/end-control-channel. Access: read.
+type LTMAlgLogProfileEndControlChannel struct{ node }
+
+// KindLTMAlgLogProfileEndControlChannel is the kind of [LTMAlgLogProfileEndControlChannel], for a load.
+const KindLTMAlgLogProfileEndControlChannel = "ltm/alg-log-profile/end-control-channel"
+
+// Kind returns ltm/alg-log-profile/end-control-channel.
+func (LTMAlgLogProfileEndControlChannel) Kind() string { return KindLTMAlgLogProfileEndControlChannel }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMAlgLogProfileEndControlChannel) Ref() Ref[LTMAlgLogProfileEndControlChannel] {
+	return Ref[LTMAlgLogProfileEndControlChannel]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMAlgLogProfileEndControlChannel) Action() (LTMAlgLogProfileEndControlChannelAction, error) {
+	return word[LTMAlgLogProfileEndControlChannelAction](o.node, "action")
+}
+
+// Elements returns elements. elements.
+func (o LTMAlgLogProfileEndControlChannel) Elements() ([]string, error) {
+	return list(o.node, "elements", asWord[string])
+}
+
+// LTMAlgLogProfileEndDataChannelAction is a word of the method Action of [LTMAlgLogProfileEndDataChannel]. A device of a later version
+// can give another word.
+type LTMAlgLogProfileEndDataChannelAction string
+
+// The words that the catalogue has.
+const (
+	LTMAlgLogProfileEndDataChannelActionDisabled             LTMAlgLogProfileEndDataChannelAction = "disabled"
+	LTMAlgLogProfileEndDataChannelActionEnabled              LTMAlgLogProfileEndDataChannelAction = "enabled"
+	LTMAlgLogProfileEndDataChannelActionBackupAllocationOnly LTMAlgLogProfileEndDataChannelAction = "backup-allocation-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMAlgLogProfileEndDataChannelAction) Known() bool {
+	switch word {
+	case LTMAlgLogProfileEndDataChannelActionDisabled, LTMAlgLogProfileEndDataChannelActionEnabled, LTMAlgLogProfileEndDataChannelActionBackupAllocationOnly:
+		return true
+	}
+	return false
+}
+
+// LTMAlgLogProfileEndDataChannel is an object of the kind ltm/alg-log-profile/end-data-channel.
+//
+// ltm/alg-log-profile/end-data-channel.
+//
+// Kind ltm/alg-log-profile/end-data-channel. Access: read.
+type LTMAlgLogProfileEndDataChannel struct{ node }
+
+// KindLTMAlgLogProfileEndDataChannel is the kind of [LTMAlgLogProfileEndDataChannel], for a load.
+const KindLTMAlgLogProfileEndDataChannel = "ltm/alg-log-profile/end-data-channel"
+
+// Kind returns ltm/alg-log-profile/end-data-channel.
+func (LTMAlgLogProfileEndDataChannel) Kind() string { return KindLTMAlgLogProfileEndDataChannel }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMAlgLogProfileEndDataChannel) Ref() Ref[LTMAlgLogProfileEndDataChannel] {
+	return Ref[LTMAlgLogProfileEndDataChannel]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMAlgLogProfileEndDataChannel) Action() (LTMAlgLogProfileEndDataChannelAction, error) {
+	return word[LTMAlgLogProfileEndDataChannelAction](o.node, "action")
+}
+
+// Elements returns elements. elements.
+func (o LTMAlgLogProfileEndDataChannel) Elements() ([]string, error) {
+	return list(o.node, "elements", asWord[string])
+}
+
+// LTMAlgLogProfileInboundTransaction is an object of the kind ltm/alg-log-profile/inbound-transaction.
+//
+// ltm/alg-log-profile/inbound-transaction.
+//
+// Kind ltm/alg-log-profile/inbound-transaction. Access: read.
+type LTMAlgLogProfileInboundTransaction struct{ node }
+
+// KindLTMAlgLogProfileInboundTransaction is the kind of [LTMAlgLogProfileInboundTransaction], for a load.
+const KindLTMAlgLogProfileInboundTransaction = "ltm/alg-log-profile/inbound-transaction"
+
+// Kind returns ltm/alg-log-profile/inbound-transaction.
+func (LTMAlgLogProfileInboundTransaction) Kind() string {
+	return KindLTMAlgLogProfileInboundTransaction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMAlgLogProfileInboundTransaction) Ref() Ref[LTMAlgLogProfileInboundTransaction] {
+	return Ref[LTMAlgLogProfileInboundTransaction]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMAlgLogProfileInboundTransaction) Action() (bool, error) { return flag(o.node, "action") }
+
+// LTMAlgLogProfileStartControlChannelAction is a word of the method Action of [LTMAlgLogProfileStartControlChannel]. A device of a later version
+// can give another word.
+type LTMAlgLogProfileStartControlChannelAction string
+
+// The words that the catalogue has.
+const (
+	LTMAlgLogProfileStartControlChannelActionDisabled             LTMAlgLogProfileStartControlChannelAction = "disabled"
+	LTMAlgLogProfileStartControlChannelActionEnabled              LTMAlgLogProfileStartControlChannelAction = "enabled"
+	LTMAlgLogProfileStartControlChannelActionBackupAllocationOnly LTMAlgLogProfileStartControlChannelAction = "backup-allocation-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMAlgLogProfileStartControlChannelAction) Known() bool {
+	switch word {
+	case LTMAlgLogProfileStartControlChannelActionDisabled, LTMAlgLogProfileStartControlChannelActionEnabled, LTMAlgLogProfileStartControlChannelActionBackupAllocationOnly:
+		return true
+	}
+	return false
+}
+
+// LTMAlgLogProfileStartControlChannel is an object of the kind ltm/alg-log-profile/start-control-channel.
+//
+// ltm/alg-log-profile/start-control-channel.
+//
+// Kind ltm/alg-log-profile/start-control-channel. Access: read.
+type LTMAlgLogProfileStartControlChannel struct{ node }
+
+// KindLTMAlgLogProfileStartControlChannel is the kind of [LTMAlgLogProfileStartControlChannel], for a load.
+const KindLTMAlgLogProfileStartControlChannel = "ltm/alg-log-profile/start-control-channel"
+
+// Kind returns ltm/alg-log-profile/start-control-channel.
+func (LTMAlgLogProfileStartControlChannel) Kind() string {
+	return KindLTMAlgLogProfileStartControlChannel
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMAlgLogProfileStartControlChannel) Ref() Ref[LTMAlgLogProfileStartControlChannel] {
+	return Ref[LTMAlgLogProfileStartControlChannel]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMAlgLogProfileStartControlChannel) Action() (LTMAlgLogProfileStartControlChannelAction, error) {
+	return word[LTMAlgLogProfileStartControlChannelAction](o.node, "action")
+}
+
+// Elements returns elements. elements.
+func (o LTMAlgLogProfileStartControlChannel) Elements() ([]string, error) {
+	return list(o.node, "elements", asWord[string])
+}
+
+// LTMAlgLogProfileStartDataChannelAction is a word of the method Action of [LTMAlgLogProfileStartDataChannel]. A device of a later version
+// can give another word.
+type LTMAlgLogProfileStartDataChannelAction string
+
+// The words that the catalogue has.
+const (
+	LTMAlgLogProfileStartDataChannelActionDisabled             LTMAlgLogProfileStartDataChannelAction = "disabled"
+	LTMAlgLogProfileStartDataChannelActionEnabled              LTMAlgLogProfileStartDataChannelAction = "enabled"
+	LTMAlgLogProfileStartDataChannelActionBackupAllocationOnly LTMAlgLogProfileStartDataChannelAction = "backup-allocation-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMAlgLogProfileStartDataChannelAction) Known() bool {
+	switch word {
+	case LTMAlgLogProfileStartDataChannelActionDisabled, LTMAlgLogProfileStartDataChannelActionEnabled, LTMAlgLogProfileStartDataChannelActionBackupAllocationOnly:
+		return true
+	}
+	return false
+}
+
+// LTMAlgLogProfileStartDataChannel is an object of the kind ltm/alg-log-profile/start-data-channel.
+//
+// ltm/alg-log-profile/start-data-channel.
+//
+// Kind ltm/alg-log-profile/start-data-channel. Access: read.
+type LTMAlgLogProfileStartDataChannel struct{ node }
+
+// KindLTMAlgLogProfileStartDataChannel is the kind of [LTMAlgLogProfileStartDataChannel], for a load.
+const KindLTMAlgLogProfileStartDataChannel = "ltm/alg-log-profile/start-data-channel"
+
+// Kind returns ltm/alg-log-profile/start-data-channel.
+func (LTMAlgLogProfileStartDataChannel) Kind() string { return KindLTMAlgLogProfileStartDataChannel }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMAlgLogProfileStartDataChannel) Ref() Ref[LTMAlgLogProfileStartDataChannel] {
+	return Ref[LTMAlgLogProfileStartDataChannel]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMAlgLogProfileStartDataChannel) Action() (LTMAlgLogProfileStartDataChannelAction, error) {
+	return word[LTMAlgLogProfileStartDataChannelAction](o.node, "action")
+}
+
+// Elements returns elements. elements.
+func (o LTMAlgLogProfileStartDataChannel) Elements() ([]string, error) {
+	return list(o.node, "elements", asWord[string])
+}
+
 // LTMAuthCrldpServer is an object of the kind ltm/auth/crldp-server.
 //
 // ltm/auth/crldp-server.
@@ -2555,6 +2797,11 @@ func (o LTMDataGroupExternal) Type() (LTMDataGroupExternalType, error) {
 	return word[LTMDataGroupExternalType](o.node, "type")
 }
 
+// Records returns records. records.
+func (o LTMDataGroupExternal) Records() (LTMDataGroupExternalRecords, error) {
+	return blockOf[LTMDataGroupExternalRecords](o.node, "records")
+}
+
 // LTMDataGroupExternalEdit changes one ltm/data-group/external in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -2624,6 +2871,37 @@ func (e LTMDataGroupExternalEdit) ClearType() LTMDataGroupExternalEdit {
 	e.clear("type")
 	return e
 }
+
+// LTMDataGroupExternalRecords is an object of the kind ltm/data-group/external/records.
+//
+// ltm/data-group/external/records.
+//
+// Kind ltm/data-group/external/records. Access: read.
+type LTMDataGroupExternalRecords struct{ node }
+
+// KindLTMDataGroupExternalRecords is the kind of [LTMDataGroupExternalRecords], for a load.
+const KindLTMDataGroupExternalRecords = "ltm/data-group/external/records"
+
+// Kind returns ltm/data-group/external/records.
+func (LTMDataGroupExternalRecords) Kind() string { return KindLTMDataGroupExternalRecords }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMDataGroupExternalRecords) Ref() Ref[LTMDataGroupExternalRecords] {
+	return Ref[LTMDataGroupExternalRecords]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMDataGroupExternalRecords.AppService] with its state.
+func (o LTMDataGroupExternalRecords) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMDataGroupExternalRecords) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Data returns data. data.
+func (o LTMDataGroupExternalRecords) Data() (string, error) { return text(o.node, "data") }
 
 // LTMDataGroupInternal is an object of the kind ltm/data-group/internal.
 //
@@ -3147,6 +3425,109 @@ func (o LTMDNSCacheResolver) QnameMinimisation() (bool, error) {
 	return flag(o.node, "qname-minimisation")
 }
 
+// ForwardZones returns the parts forward-zones. forward-zones.
+func (o LTMDNSCacheResolver) ForwardZones() (Parts[LTMDNSCacheResolverForwardZone], error) {
+	return partsOf[LTMDNSCacheResolverForwardZone](o.node, "forward-zones")
+}
+
+// ResponsePolicyZones returns the parts response-policy-zones. response-policy-zones.
+func (o LTMDNSCacheResolver) ResponsePolicyZones() (Parts[LTMDNSCacheResolverResponsePolicyZone], error) {
+	return partsOf[LTMDNSCacheResolverResponsePolicyZone](o.node, "response-policy-zones")
+}
+
+// LTMDNSCacheResolverForwardZone is an object of the kind ltm/dns/cache/resolver/forward-zones.
+//
+// ltm/dns/cache/resolver/forward-zones.
+//
+// Kind ltm/dns/cache/resolver/forward-zones. Access: read.
+type LTMDNSCacheResolverForwardZone struct{ node }
+
+// KindLTMDNSCacheResolverForwardZone is the kind of [LTMDNSCacheResolverForwardZone], for a load.
+const KindLTMDNSCacheResolverForwardZone = "ltm/dns/cache/resolver/forward-zones"
+
+// Kind returns ltm/dns/cache/resolver/forward-zones.
+func (LTMDNSCacheResolverForwardZone) Kind() string { return KindLTMDNSCacheResolverForwardZone }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMDNSCacheResolverForwardZone) Ref() Ref[LTMDNSCacheResolverForwardZone] {
+	return Ref[LTMDNSCacheResolverForwardZone]{o.NativeKey()}
+}
+
+// Nameservers returns nameservers. nameservers.
+func (o LTMDNSCacheResolverForwardZone) Nameservers() ([]string, error) {
+	return list(o.node, "nameservers", asWord[string])
+}
+
+// LTMDNSCacheResolverResponsePolicyZoneAction is a word of the method Action of [LTMDNSCacheResolverResponsePolicyZone]. A device of a later version
+// can give another word.
+type LTMDNSCacheResolverResponsePolicyZoneAction string
+
+// The words that the catalogue has.
+const (
+	LTMDNSCacheResolverResponsePolicyZoneActionDonotuse     LTMDNSCacheResolverResponsePolicyZoneAction = "donotuse"
+	LTMDNSCacheResolverResponsePolicyZoneActionNxdomain     LTMDNSCacheResolverResponsePolicyZoneAction = "nxdomain"
+	LTMDNSCacheResolverResponsePolicyZoneActionWalledGarden LTMDNSCacheResolverResponsePolicyZoneAction = "walled-garden"
+	LTMDNSCacheResolverResponsePolicyZoneActionDisabled     LTMDNSCacheResolverResponsePolicyZoneAction = "disabled"
+	LTMDNSCacheResolverResponsePolicyZoneActionDrop         LTMDNSCacheResolverResponsePolicyZoneAction = "drop"
+	LTMDNSCacheResolverResponsePolicyZoneActionGiven        LTMDNSCacheResolverResponsePolicyZoneAction = "given"
+	LTMDNSCacheResolverResponsePolicyZoneActionNodata       LTMDNSCacheResolverResponsePolicyZoneAction = "nodata"
+	LTMDNSCacheResolverResponsePolicyZoneActionPassthru     LTMDNSCacheResolverResponsePolicyZoneAction = "passthru"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMDNSCacheResolverResponsePolicyZoneAction) Known() bool {
+	switch word {
+	case LTMDNSCacheResolverResponsePolicyZoneActionDonotuse, LTMDNSCacheResolverResponsePolicyZoneActionNxdomain, LTMDNSCacheResolverResponsePolicyZoneActionWalledGarden, LTMDNSCacheResolverResponsePolicyZoneActionDisabled, LTMDNSCacheResolverResponsePolicyZoneActionDrop, LTMDNSCacheResolverResponsePolicyZoneActionGiven, LTMDNSCacheResolverResponsePolicyZoneActionNodata, LTMDNSCacheResolverResponsePolicyZoneActionPassthru:
+		return true
+	}
+	return false
+}
+
+// LTMDNSCacheResolverResponsePolicyZone is an object of the kind ltm/dns/cache/resolver/response-policy-zones.
+//
+// ltm/dns/cache/resolver/response-policy-zones.
+//
+// Kind ltm/dns/cache/resolver/response-policy-zones. Access: read.
+type LTMDNSCacheResolverResponsePolicyZone struct{ node }
+
+// KindLTMDNSCacheResolverResponsePolicyZone is the kind of [LTMDNSCacheResolverResponsePolicyZone], for a load.
+const KindLTMDNSCacheResolverResponsePolicyZone = "ltm/dns/cache/resolver/response-policy-zones"
+
+// Kind returns ltm/dns/cache/resolver/response-policy-zones.
+func (LTMDNSCacheResolverResponsePolicyZone) Kind() string {
+	return KindLTMDNSCacheResolverResponsePolicyZone
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMDNSCacheResolverResponsePolicyZone) Ref() Ref[LTMDNSCacheResolverResponsePolicyZone] {
+	return Ref[LTMDNSCacheResolverResponsePolicyZone]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: donotuse.
+func (o LTMDNSCacheResolverResponsePolicyZone) Action() (LTMDNSCacheResolverResponsePolicyZoneAction, error) {
+	return word[LTMDNSCacheResolverResponsePolicyZoneAction](o.node, "action")
+}
+
+// AppServiceLink returns the link of [LTMDNSCacheResolverResponsePolicyZone.AppService] with its state.
+func (o LTMDNSCacheResolverResponsePolicyZone) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMDNSCacheResolverResponsePolicyZone) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// LogsAndStatsOnly returns logs-and-stats-only. logs-and-stats-only. Default: no.
+func (o LTMDNSCacheResolverResponsePolicyZone) LogsAndStatsOnly() (bool, error) {
+	return flag(o.node, "logs-and-stats-only")
+}
+
+// WalledGarden returns walled-garden. walled-garden.
+func (o LTMDNSCacheResolverResponsePolicyZone) WalledGarden() (string, error) {
+	return text(o.node, "walled-garden")
+}
+
 // LTMDNSCacheTransparentRrsetRotate is a word of the method RrsetRotate of [LTMDNSCacheTransparent]. A device of a later version
 // can give another word.
 type LTMDNSCacheTransparentRrsetRotate string
@@ -3237,6 +3618,81 @@ func (o LTMDNSCacheTransparent) Type() (string, error) { return text(o.node, "ty
 
 // Description returns description. description.
 func (o LTMDNSCacheTransparent) Description() (string, error) { return text(o.node, "description") }
+
+// ResponsePolicyZones returns the parts response-policy-zones. response-policy-zones.
+func (o LTMDNSCacheTransparent) ResponsePolicyZones() (Parts[LTMDNSCacheTransparentResponsePolicyZone], error) {
+	return partsOf[LTMDNSCacheTransparentResponsePolicyZone](o.node, "response-policy-zones")
+}
+
+// LTMDNSCacheTransparentResponsePolicyZoneAction is a word of the method Action of [LTMDNSCacheTransparentResponsePolicyZone]. A device of a later version
+// can give another word.
+type LTMDNSCacheTransparentResponsePolicyZoneAction string
+
+// The words that the catalogue has.
+const (
+	LTMDNSCacheTransparentResponsePolicyZoneActionDonotuse     LTMDNSCacheTransparentResponsePolicyZoneAction = "donotuse"
+	LTMDNSCacheTransparentResponsePolicyZoneActionNxdomain     LTMDNSCacheTransparentResponsePolicyZoneAction = "nxdomain"
+	LTMDNSCacheTransparentResponsePolicyZoneActionWalledGarden LTMDNSCacheTransparentResponsePolicyZoneAction = "walled-garden"
+	LTMDNSCacheTransparentResponsePolicyZoneActionDisabled     LTMDNSCacheTransparentResponsePolicyZoneAction = "disabled"
+	LTMDNSCacheTransparentResponsePolicyZoneActionDrop         LTMDNSCacheTransparentResponsePolicyZoneAction = "drop"
+	LTMDNSCacheTransparentResponsePolicyZoneActionGiven        LTMDNSCacheTransparentResponsePolicyZoneAction = "given"
+	LTMDNSCacheTransparentResponsePolicyZoneActionNodata       LTMDNSCacheTransparentResponsePolicyZoneAction = "nodata"
+	LTMDNSCacheTransparentResponsePolicyZoneActionPassthru     LTMDNSCacheTransparentResponsePolicyZoneAction = "passthru"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMDNSCacheTransparentResponsePolicyZoneAction) Known() bool {
+	switch word {
+	case LTMDNSCacheTransparentResponsePolicyZoneActionDonotuse, LTMDNSCacheTransparentResponsePolicyZoneActionNxdomain, LTMDNSCacheTransparentResponsePolicyZoneActionWalledGarden, LTMDNSCacheTransparentResponsePolicyZoneActionDisabled, LTMDNSCacheTransparentResponsePolicyZoneActionDrop, LTMDNSCacheTransparentResponsePolicyZoneActionGiven, LTMDNSCacheTransparentResponsePolicyZoneActionNodata, LTMDNSCacheTransparentResponsePolicyZoneActionPassthru:
+		return true
+	}
+	return false
+}
+
+// LTMDNSCacheTransparentResponsePolicyZone is an object of the kind ltm/dns/cache/transparent/response-policy-zones.
+//
+// ltm/dns/cache/transparent/response-policy-zones.
+//
+// Kind ltm/dns/cache/transparent/response-policy-zones. Access: read.
+type LTMDNSCacheTransparentResponsePolicyZone struct{ node }
+
+// KindLTMDNSCacheTransparentResponsePolicyZone is the kind of [LTMDNSCacheTransparentResponsePolicyZone], for a load.
+const KindLTMDNSCacheTransparentResponsePolicyZone = "ltm/dns/cache/transparent/response-policy-zones"
+
+// Kind returns ltm/dns/cache/transparent/response-policy-zones.
+func (LTMDNSCacheTransparentResponsePolicyZone) Kind() string {
+	return KindLTMDNSCacheTransparentResponsePolicyZone
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMDNSCacheTransparentResponsePolicyZone) Ref() Ref[LTMDNSCacheTransparentResponsePolicyZone] {
+	return Ref[LTMDNSCacheTransparentResponsePolicyZone]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: donotuse.
+func (o LTMDNSCacheTransparentResponsePolicyZone) Action() (LTMDNSCacheTransparentResponsePolicyZoneAction, error) {
+	return word[LTMDNSCacheTransparentResponsePolicyZoneAction](o.node, "action")
+}
+
+// AppServiceLink returns the link of [LTMDNSCacheTransparentResponsePolicyZone.AppService] with its state.
+func (o LTMDNSCacheTransparentResponsePolicyZone) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMDNSCacheTransparentResponsePolicyZone) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// LogsAndStatsOnly returns logs-and-stats-only. logs-and-stats-only. Default: no.
+func (o LTMDNSCacheTransparentResponsePolicyZone) LogsAndStatsOnly() (bool, error) {
+	return flag(o.node, "logs-and-stats-only")
+}
+
+// WalledGarden returns walled-garden. walled-garden.
+func (o LTMDNSCacheTransparentResponsePolicyZone) WalledGarden() (string, error) {
+	return text(o.node, "walled-garden")
+}
 
 // LTMDNSCacheValidatingResolverRrsetRotate is a word of the method RrsetRotate of [LTMDNSCacheValidatingResolver]. A device of a later version
 // can give another word.
@@ -3437,6 +3893,111 @@ func (o LTMDNSCacheValidatingResolver) Prefetch() (bool, error) { return flag(o.
 // QnameMinimisation returns qname-minimisation. qname-minimisation. Default: no.
 func (o LTMDNSCacheValidatingResolver) QnameMinimisation() (bool, error) {
 	return flag(o.node, "qname-minimisation")
+}
+
+// ForwardZones returns the parts forward-zones. forward-zones.
+func (o LTMDNSCacheValidatingResolver) ForwardZones() (Parts[LTMDNSCacheValidatingResolverForwardZone], error) {
+	return partsOf[LTMDNSCacheValidatingResolverForwardZone](o.node, "forward-zones")
+}
+
+// ResponsePolicyZones returns the parts response-policy-zones. response-policy-zones.
+func (o LTMDNSCacheValidatingResolver) ResponsePolicyZones() (Parts[LTMDNSCacheValidatingResolverResponsePolicyZone], error) {
+	return partsOf[LTMDNSCacheValidatingResolverResponsePolicyZone](o.node, "response-policy-zones")
+}
+
+// LTMDNSCacheValidatingResolverForwardZone is an object of the kind ltm/dns/cache/validating-resolver/forward-zones.
+//
+// ltm/dns/cache/validating-resolver/forward-zones.
+//
+// Kind ltm/dns/cache/validating-resolver/forward-zones. Access: read.
+type LTMDNSCacheValidatingResolverForwardZone struct{ node }
+
+// KindLTMDNSCacheValidatingResolverForwardZone is the kind of [LTMDNSCacheValidatingResolverForwardZone], for a load.
+const KindLTMDNSCacheValidatingResolverForwardZone = "ltm/dns/cache/validating-resolver/forward-zones"
+
+// Kind returns ltm/dns/cache/validating-resolver/forward-zones.
+func (LTMDNSCacheValidatingResolverForwardZone) Kind() string {
+	return KindLTMDNSCacheValidatingResolverForwardZone
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMDNSCacheValidatingResolverForwardZone) Ref() Ref[LTMDNSCacheValidatingResolverForwardZone] {
+	return Ref[LTMDNSCacheValidatingResolverForwardZone]{o.NativeKey()}
+}
+
+// Nameservers returns nameservers. nameservers.
+func (o LTMDNSCacheValidatingResolverForwardZone) Nameservers() ([]string, error) {
+	return list(o.node, "nameservers", asWord[string])
+}
+
+// LTMDNSCacheValidatingResolverResponsePolicyZoneAction is a word of the method Action of [LTMDNSCacheValidatingResolverResponsePolicyZone]. A device of a later version
+// can give another word.
+type LTMDNSCacheValidatingResolverResponsePolicyZoneAction string
+
+// The words that the catalogue has.
+const (
+	LTMDNSCacheValidatingResolverResponsePolicyZoneActionDonotuse     LTMDNSCacheValidatingResolverResponsePolicyZoneAction = "donotuse"
+	LTMDNSCacheValidatingResolverResponsePolicyZoneActionNxdomain     LTMDNSCacheValidatingResolverResponsePolicyZoneAction = "nxdomain"
+	LTMDNSCacheValidatingResolverResponsePolicyZoneActionWalledGarden LTMDNSCacheValidatingResolverResponsePolicyZoneAction = "walled-garden"
+	LTMDNSCacheValidatingResolverResponsePolicyZoneActionDisabled     LTMDNSCacheValidatingResolverResponsePolicyZoneAction = "disabled"
+	LTMDNSCacheValidatingResolverResponsePolicyZoneActionDrop         LTMDNSCacheValidatingResolverResponsePolicyZoneAction = "drop"
+	LTMDNSCacheValidatingResolverResponsePolicyZoneActionGiven        LTMDNSCacheValidatingResolverResponsePolicyZoneAction = "given"
+	LTMDNSCacheValidatingResolverResponsePolicyZoneActionNodata       LTMDNSCacheValidatingResolverResponsePolicyZoneAction = "nodata"
+	LTMDNSCacheValidatingResolverResponsePolicyZoneActionPassthru     LTMDNSCacheValidatingResolverResponsePolicyZoneAction = "passthru"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMDNSCacheValidatingResolverResponsePolicyZoneAction) Known() bool {
+	switch word {
+	case LTMDNSCacheValidatingResolverResponsePolicyZoneActionDonotuse, LTMDNSCacheValidatingResolverResponsePolicyZoneActionNxdomain, LTMDNSCacheValidatingResolverResponsePolicyZoneActionWalledGarden, LTMDNSCacheValidatingResolverResponsePolicyZoneActionDisabled, LTMDNSCacheValidatingResolverResponsePolicyZoneActionDrop, LTMDNSCacheValidatingResolverResponsePolicyZoneActionGiven, LTMDNSCacheValidatingResolverResponsePolicyZoneActionNodata, LTMDNSCacheValidatingResolverResponsePolicyZoneActionPassthru:
+		return true
+	}
+	return false
+}
+
+// LTMDNSCacheValidatingResolverResponsePolicyZone is an object of the kind ltm/dns/cache/validating-resolver/response-policy-zones.
+//
+// ltm/dns/cache/validating-resolver/response-policy-zones.
+//
+// Kind ltm/dns/cache/validating-resolver/response-policy-zones. Access: read.
+type LTMDNSCacheValidatingResolverResponsePolicyZone struct{ node }
+
+// KindLTMDNSCacheValidatingResolverResponsePolicyZone is the kind of [LTMDNSCacheValidatingResolverResponsePolicyZone], for a load.
+const KindLTMDNSCacheValidatingResolverResponsePolicyZone = "ltm/dns/cache/validating-resolver/response-policy-zones"
+
+// Kind returns ltm/dns/cache/validating-resolver/response-policy-zones.
+func (LTMDNSCacheValidatingResolverResponsePolicyZone) Kind() string {
+	return KindLTMDNSCacheValidatingResolverResponsePolicyZone
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMDNSCacheValidatingResolverResponsePolicyZone) Ref() Ref[LTMDNSCacheValidatingResolverResponsePolicyZone] {
+	return Ref[LTMDNSCacheValidatingResolverResponsePolicyZone]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: donotuse.
+func (o LTMDNSCacheValidatingResolverResponsePolicyZone) Action() (LTMDNSCacheValidatingResolverResponsePolicyZoneAction, error) {
+	return word[LTMDNSCacheValidatingResolverResponsePolicyZoneAction](o.node, "action")
+}
+
+// AppServiceLink returns the link of [LTMDNSCacheValidatingResolverResponsePolicyZone.AppService] with its state.
+func (o LTMDNSCacheValidatingResolverResponsePolicyZone) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMDNSCacheValidatingResolverResponsePolicyZone) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// LogsAndStatsOnly returns logs-and-stats-only. logs-and-stats-only. Default: no.
+func (o LTMDNSCacheValidatingResolverResponsePolicyZone) LogsAndStatsOnly() (bool, error) {
+	return flag(o.node, "logs-and-stats-only")
+}
+
+// WalledGarden returns walled-garden. walled-garden.
+func (o LTMDNSCacheValidatingResolverResponsePolicyZone) WalledGarden() (string, error) {
+	return text(o.node, "walled-garden")
 }
 
 // LTMDNSDNSExpressDB is an object of the kind ltm/dns/dns-express-db.
@@ -4117,6 +4678,447 @@ func (o LTMEvictionPolicy) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o LTMEvictionPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
+// SlowFlow returns slow-flow. slow-flow.
+func (o LTMEvictionPolicy) SlowFlow() (LTMEvictionPolicySlowFlow, error) {
+	return blockOf[LTMEvictionPolicySlowFlow](o.node, "slow-flow")
+}
+
+// Strategies returns strategies. strategies.
+func (o LTMEvictionPolicy) Strategies() (LTMEvictionPolicyStrategies, error) {
+	return blockOf[LTMEvictionPolicyStrategies](o.node, "strategies")
+}
+
+// LTMEvictionPolicySlowFlowEvictionType is a word of the method EvictionType of [LTMEvictionPolicySlowFlow]. A device of a later version
+// can give another word.
+type LTMEvictionPolicySlowFlowEvictionType string
+
+// The words that the catalogue has.
+const (
+	LTMEvictionPolicySlowFlowEvictionTypeCount   LTMEvictionPolicySlowFlowEvictionType = "count"
+	LTMEvictionPolicySlowFlowEvictionTypePercent LTMEvictionPolicySlowFlowEvictionType = "percent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMEvictionPolicySlowFlowEvictionType) Known() bool {
+	switch word {
+	case LTMEvictionPolicySlowFlowEvictionTypeCount, LTMEvictionPolicySlowFlowEvictionTypePercent:
+		return true
+	}
+	return false
+}
+
+// LTMEvictionPolicySlowFlow is an object of the kind ltm/eviction-policy/slow-flow.
+//
+// ltm/eviction-policy/slow-flow.
+//
+// Kind ltm/eviction-policy/slow-flow. Access: read.
+type LTMEvictionPolicySlowFlow struct{ node }
+
+// KindLTMEvictionPolicySlowFlow is the kind of [LTMEvictionPolicySlowFlow], for a load.
+const KindLTMEvictionPolicySlowFlow = "ltm/eviction-policy/slow-flow"
+
+// Kind returns ltm/eviction-policy/slow-flow.
+func (LTMEvictionPolicySlowFlow) Kind() string { return KindLTMEvictionPolicySlowFlow }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicySlowFlow) Ref() Ref[LTMEvictionPolicySlowFlow] {
+	return Ref[LTMEvictionPolicySlowFlow]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMEvictionPolicySlowFlow) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// EvictionType returns eviction-type. eviction-type. Default: percent.
+func (o LTMEvictionPolicySlowFlow) EvictionType() (LTMEvictionPolicySlowFlowEvictionType, error) {
+	return word[LTMEvictionPolicySlowFlowEvictionType](o.node, "eviction-type")
+}
+
+// GracePeriod returns grace-period. grace-period. Default: 10.
+func (o LTMEvictionPolicySlowFlow) GracePeriod() (int64, error) {
+	return integer(o.node, "grace-period")
+}
+
+// Maximum returns maximum. maximum. Default: 100.
+func (o LTMEvictionPolicySlowFlow) Maximum() (int64, error) { return integer(o.node, "maximum") }
+
+// ThresholdBps returns threshold-bps. threshold-bps. Default: 32.
+func (o LTMEvictionPolicySlowFlow) ThresholdBps() (int64, error) {
+	return integer(o.node, "threshold-bps")
+}
+
+// Throttling returns throttling. throttling. Default: disabled.
+func (o LTMEvictionPolicySlowFlow) Throttling() (bool, error) { return flag(o.node, "throttling") }
+
+// LTMEvictionPolicyStrategies is an object of the kind ltm/eviction-policy/strategies.
+//
+// ltm/eviction-policy/strategies.
+//
+// Kind ltm/eviction-policy/strategies. Access: read.
+type LTMEvictionPolicyStrategies struct{ node }
+
+// KindLTMEvictionPolicyStrategies is the kind of [LTMEvictionPolicyStrategies], for a load.
+const KindLTMEvictionPolicyStrategies = "ltm/eviction-policy/strategies"
+
+// Kind returns ltm/eviction-policy/strategies.
+func (LTMEvictionPolicyStrategies) Kind() string { return KindLTMEvictionPolicyStrategies }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategies) Ref() Ref[LTMEvictionPolicyStrategies] {
+	return Ref[LTMEvictionPolicyStrategies]{o.NativeKey()}
+}
+
+// BiasBytes returns bias-bytes. bias-bytes.
+func (o LTMEvictionPolicyStrategies) BiasBytes() (LTMEvictionPolicyStrategiesBiasBytes, error) {
+	return blockOf[LTMEvictionPolicyStrategiesBiasBytes](o.node, "bias-bytes")
+}
+
+// BiasFast returns bias-fast. bias-fast.
+func (o LTMEvictionPolicyStrategies) BiasFast() (LTMEvictionPolicyStrategiesBiasFast, error) {
+	return blockOf[LTMEvictionPolicyStrategiesBiasFast](o.node, "bias-fast")
+}
+
+// BiasIdle returns bias-idle. bias-idle.
+func (o LTMEvictionPolicyStrategies) BiasIdle() (LTMEvictionPolicyStrategiesBiasIdle, error) {
+	return blockOf[LTMEvictionPolicyStrategiesBiasIdle](o.node, "bias-idle")
+}
+
+// BiasOldest returns bias-oldest. bias-oldest.
+func (o LTMEvictionPolicyStrategies) BiasOldest() (LTMEvictionPolicyStrategiesBiasOldest, error) {
+	return blockOf[LTMEvictionPolicyStrategiesBiasOldest](o.node, "bias-oldest")
+}
+
+// BiasSlow returns bias-slow. bias-slow.
+func (o LTMEvictionPolicyStrategies) BiasSlow() (LTMEvictionPolicyStrategiesBiasSlow, error) {
+	return blockOf[LTMEvictionPolicyStrategiesBiasSlow](o.node, "bias-slow")
+}
+
+// LowPriorityGeographies returns low-priority-geographies. low-priority-geographies.
+func (o LTMEvictionPolicyStrategies) LowPriorityGeographies() (LTMEvictionPolicyStrategiesLowPriorityGeographies, error) {
+	return blockOf[LTMEvictionPolicyStrategiesLowPriorityGeographies](o.node, "low-priority-geographies")
+}
+
+// LowPriorityPort returns low-priority-port. low-priority-port.
+func (o LTMEvictionPolicyStrategies) LowPriorityPort() (LTMEvictionPolicyStrategiesLowPriorityPort, error) {
+	return blockOf[LTMEvictionPolicyStrategiesLowPriorityPort](o.node, "low-priority-port")
+}
+
+// LowPriorityRouteDomain returns low-priority-route-domain. low-priority-route-domain.
+func (o LTMEvictionPolicyStrategies) LowPriorityRouteDomain() (LTMEvictionPolicyStrategiesLowPriorityRouteDomain, error) {
+	return blockOf[LTMEvictionPolicyStrategiesLowPriorityRouteDomain](o.node, "low-priority-route-domain")
+}
+
+// LowPriorityVirtualServer returns low-priority-virtual-server. low-priority-virtual-server.
+func (o LTMEvictionPolicyStrategies) LowPriorityVirtualServer() (LTMEvictionPolicyStrategiesLowPriorityVirtualServer, error) {
+	return blockOf[LTMEvictionPolicyStrategiesLowPriorityVirtualServer](o.node, "low-priority-virtual-server")
+}
+
+// LTMEvictionPolicyStrategiesBiasBytes is an object of the kind ltm/eviction-policy/strategies/bias-bytes.
+//
+// ltm/eviction-policy/strategies/bias-bytes.
+//
+// Kind ltm/eviction-policy/strategies/bias-bytes. Access: read.
+type LTMEvictionPolicyStrategiesBiasBytes struct{ node }
+
+// KindLTMEvictionPolicyStrategiesBiasBytes is the kind of [LTMEvictionPolicyStrategiesBiasBytes], for a load.
+const KindLTMEvictionPolicyStrategiesBiasBytes = "ltm/eviction-policy/strategies/bias-bytes"
+
+// Kind returns ltm/eviction-policy/strategies/bias-bytes.
+func (LTMEvictionPolicyStrategiesBiasBytes) Kind() string {
+	return KindLTMEvictionPolicyStrategiesBiasBytes
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategiesBiasBytes) Ref() Ref[LTMEvictionPolicyStrategiesBiasBytes] {
+	return Ref[LTMEvictionPolicyStrategiesBiasBytes]{o.NativeKey()}
+}
+
+// Delay returns delay. delay.
+func (o LTMEvictionPolicyStrategiesBiasBytes) Delay() (int64, error) { return integer(o.node, "delay") }
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMEvictionPolicyStrategiesBiasBytes) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// LTMEvictionPolicyStrategiesBiasFast is an object of the kind ltm/eviction-policy/strategies/bias-fast.
+//
+// ltm/eviction-policy/strategies/bias-fast.
+//
+// Kind ltm/eviction-policy/strategies/bias-fast. Access: read.
+type LTMEvictionPolicyStrategiesBiasFast struct{ node }
+
+// KindLTMEvictionPolicyStrategiesBiasFast is the kind of [LTMEvictionPolicyStrategiesBiasFast], for a load.
+const KindLTMEvictionPolicyStrategiesBiasFast = "ltm/eviction-policy/strategies/bias-fast"
+
+// Kind returns ltm/eviction-policy/strategies/bias-fast.
+func (LTMEvictionPolicyStrategiesBiasFast) Kind() string {
+	return KindLTMEvictionPolicyStrategiesBiasFast
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategiesBiasFast) Ref() Ref[LTMEvictionPolicyStrategiesBiasFast] {
+	return Ref[LTMEvictionPolicyStrategiesBiasFast]{o.NativeKey()}
+}
+
+// Delay returns delay. delay.
+func (o LTMEvictionPolicyStrategiesBiasFast) Delay() (int64, error) { return integer(o.node, "delay") }
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMEvictionPolicyStrategiesBiasFast) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// LTMEvictionPolicyStrategiesBiasIdle is an object of the kind ltm/eviction-policy/strategies/bias-idle.
+//
+// ltm/eviction-policy/strategies/bias-idle.
+//
+// Kind ltm/eviction-policy/strategies/bias-idle. Access: read.
+type LTMEvictionPolicyStrategiesBiasIdle struct{ node }
+
+// KindLTMEvictionPolicyStrategiesBiasIdle is the kind of [LTMEvictionPolicyStrategiesBiasIdle], for a load.
+const KindLTMEvictionPolicyStrategiesBiasIdle = "ltm/eviction-policy/strategies/bias-idle"
+
+// Kind returns ltm/eviction-policy/strategies/bias-idle.
+func (LTMEvictionPolicyStrategiesBiasIdle) Kind() string {
+	return KindLTMEvictionPolicyStrategiesBiasIdle
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategiesBiasIdle) Ref() Ref[LTMEvictionPolicyStrategiesBiasIdle] {
+	return Ref[LTMEvictionPolicyStrategiesBiasIdle]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMEvictionPolicyStrategiesBiasIdle) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// LTMEvictionPolicyStrategiesBiasOldest is an object of the kind ltm/eviction-policy/strategies/bias-oldest.
+//
+// ltm/eviction-policy/strategies/bias-oldest.
+//
+// Kind ltm/eviction-policy/strategies/bias-oldest. Access: read.
+type LTMEvictionPolicyStrategiesBiasOldest struct{ node }
+
+// KindLTMEvictionPolicyStrategiesBiasOldest is the kind of [LTMEvictionPolicyStrategiesBiasOldest], for a load.
+const KindLTMEvictionPolicyStrategiesBiasOldest = "ltm/eviction-policy/strategies/bias-oldest"
+
+// Kind returns ltm/eviction-policy/strategies/bias-oldest.
+func (LTMEvictionPolicyStrategiesBiasOldest) Kind() string {
+	return KindLTMEvictionPolicyStrategiesBiasOldest
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategiesBiasOldest) Ref() Ref[LTMEvictionPolicyStrategiesBiasOldest] {
+	return Ref[LTMEvictionPolicyStrategiesBiasOldest]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMEvictionPolicyStrategiesBiasOldest) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// LTMEvictionPolicyStrategiesBiasSlow is an object of the kind ltm/eviction-policy/strategies/bias-slow.
+//
+// ltm/eviction-policy/strategies/bias-slow.
+//
+// Kind ltm/eviction-policy/strategies/bias-slow. Access: read.
+type LTMEvictionPolicyStrategiesBiasSlow struct{ node }
+
+// KindLTMEvictionPolicyStrategiesBiasSlow is the kind of [LTMEvictionPolicyStrategiesBiasSlow], for a load.
+const KindLTMEvictionPolicyStrategiesBiasSlow = "ltm/eviction-policy/strategies/bias-slow"
+
+// Kind returns ltm/eviction-policy/strategies/bias-slow.
+func (LTMEvictionPolicyStrategiesBiasSlow) Kind() string {
+	return KindLTMEvictionPolicyStrategiesBiasSlow
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategiesBiasSlow) Ref() Ref[LTMEvictionPolicyStrategiesBiasSlow] {
+	return Ref[LTMEvictionPolicyStrategiesBiasSlow]{o.NativeKey()}
+}
+
+// Delay returns delay. delay.
+func (o LTMEvictionPolicyStrategiesBiasSlow) Delay() (int64, error) { return integer(o.node, "delay") }
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMEvictionPolicyStrategiesBiasSlow) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// LTMEvictionPolicyStrategiesLowPriorityGeographies is an object of the kind ltm/eviction-policy/strategies/low-priority-geographies.
+//
+// ltm/eviction-policy/strategies/low-priority-geographies.
+//
+// Kind ltm/eviction-policy/strategies/low-priority-geographies. Access: read.
+type LTMEvictionPolicyStrategiesLowPriorityGeographies struct{ node }
+
+// KindLTMEvictionPolicyStrategiesLowPriorityGeographies is the kind of [LTMEvictionPolicyStrategiesLowPriorityGeographies], for a load.
+const KindLTMEvictionPolicyStrategiesLowPriorityGeographies = "ltm/eviction-policy/strategies/low-priority-geographies"
+
+// Kind returns ltm/eviction-policy/strategies/low-priority-geographies.
+func (LTMEvictionPolicyStrategiesLowPriorityGeographies) Kind() string {
+	return KindLTMEvictionPolicyStrategiesLowPriorityGeographies
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategiesLowPriorityGeographies) Ref() Ref[LTMEvictionPolicyStrategiesLowPriorityGeographies] {
+	return Ref[LTMEvictionPolicyStrategiesLowPriorityGeographies]{o.NativeKey()}
+}
+
+// Countries returns countries. countries.
+func (o LTMEvictionPolicyStrategiesLowPriorityGeographies) Countries() ([]string, error) {
+	return list(o.node, "countries", asWord[string])
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMEvictionPolicyStrategiesLowPriorityGeographies) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// LTMEvictionPolicyStrategiesLowPriorityPort is an object of the kind ltm/eviction-policy/strategies/low-priority-port.
+//
+// ltm/eviction-policy/strategies/low-priority-port.
+//
+// Kind ltm/eviction-policy/strategies/low-priority-port. Access: read.
+type LTMEvictionPolicyStrategiesLowPriorityPort struct{ node }
+
+// KindLTMEvictionPolicyStrategiesLowPriorityPort is the kind of [LTMEvictionPolicyStrategiesLowPriorityPort], for a load.
+const KindLTMEvictionPolicyStrategiesLowPriorityPort = "ltm/eviction-policy/strategies/low-priority-port"
+
+// Kind returns ltm/eviction-policy/strategies/low-priority-port.
+func (LTMEvictionPolicyStrategiesLowPriorityPort) Kind() string {
+	return KindLTMEvictionPolicyStrategiesLowPriorityPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategiesLowPriorityPort) Ref() Ref[LTMEvictionPolicyStrategiesLowPriorityPort] {
+	return Ref[LTMEvictionPolicyStrategiesLowPriorityPort]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMEvictionPolicyStrategiesLowPriorityPort) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// Ports returns the parts ports. ports.
+func (o LTMEvictionPolicyStrategiesLowPriorityPort) Ports() (Parts[LTMEvictionPolicyStrategiesLowPriorityPortPort], error) {
+	return partsOf[LTMEvictionPolicyStrategiesLowPriorityPortPort](o.node, "ports")
+}
+
+// LTMEvictionPolicyStrategiesLowPriorityPortPortProtocol is a word of the method Protocol of [LTMEvictionPolicyStrategiesLowPriorityPortPort]. A device of a later version
+// can give another word.
+type LTMEvictionPolicyStrategiesLowPriorityPortPortProtocol string
+
+// The words that the catalogue has.
+const (
+	LTMEvictionPolicyStrategiesLowPriorityPortPortProtocolAny  LTMEvictionPolicyStrategiesLowPriorityPortPortProtocol = "any"
+	LTMEvictionPolicyStrategiesLowPriorityPortPortProtocolSCTP LTMEvictionPolicyStrategiesLowPriorityPortPortProtocol = "sctp"
+	LTMEvictionPolicyStrategiesLowPriorityPortPortProtocolTCP  LTMEvictionPolicyStrategiesLowPriorityPortPortProtocol = "tcp"
+	LTMEvictionPolicyStrategiesLowPriorityPortPortProtocolUDP  LTMEvictionPolicyStrategiesLowPriorityPortPortProtocol = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMEvictionPolicyStrategiesLowPriorityPortPortProtocol) Known() bool {
+	switch word {
+	case LTMEvictionPolicyStrategiesLowPriorityPortPortProtocolAny, LTMEvictionPolicyStrategiesLowPriorityPortPortProtocolSCTP, LTMEvictionPolicyStrategiesLowPriorityPortPortProtocolTCP, LTMEvictionPolicyStrategiesLowPriorityPortPortProtocolUDP:
+		return true
+	}
+	return false
+}
+
+// LTMEvictionPolicyStrategiesLowPriorityPortPort is an object of the kind ltm/eviction-policy/strategies/low-priority-port/ports.
+//
+// ltm/eviction-policy/strategies/low-priority-port/ports.
+//
+// Kind ltm/eviction-policy/strategies/low-priority-port/ports. Access: read.
+type LTMEvictionPolicyStrategiesLowPriorityPortPort struct{ node }
+
+// KindLTMEvictionPolicyStrategiesLowPriorityPortPort is the kind of [LTMEvictionPolicyStrategiesLowPriorityPortPort], for a load.
+const KindLTMEvictionPolicyStrategiesLowPriorityPortPort = "ltm/eviction-policy/strategies/low-priority-port/ports"
+
+// Kind returns ltm/eviction-policy/strategies/low-priority-port/ports.
+func (LTMEvictionPolicyStrategiesLowPriorityPortPort) Kind() string {
+	return KindLTMEvictionPolicyStrategiesLowPriorityPortPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategiesLowPriorityPortPort) Ref() Ref[LTMEvictionPolicyStrategiesLowPriorityPortPort] {
+	return Ref[LTMEvictionPolicyStrategiesLowPriorityPortPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMEvictionPolicyStrategiesLowPriorityPortPort.AppService] with its state.
+func (o LTMEvictionPolicyStrategiesLowPriorityPortPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMEvictionPolicyStrategiesLowPriorityPortPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// PortNumber returns port-number. port-number.
+func (o LTMEvictionPolicyStrategiesLowPriorityPortPort) PortNumber() (string, error) {
+	return text(o.node, "port-number")
+}
+
+// Protocol returns protocol. protocol.
+func (o LTMEvictionPolicyStrategiesLowPriorityPortPort) Protocol() (LTMEvictionPolicyStrategiesLowPriorityPortPortProtocol, error) {
+	return word[LTMEvictionPolicyStrategiesLowPriorityPortPortProtocol](o.node, "protocol")
+}
+
+// LTMEvictionPolicyStrategiesLowPriorityRouteDomain is an object of the kind ltm/eviction-policy/strategies/low-priority-route-domain.
+//
+// ltm/eviction-policy/strategies/low-priority-route-domain.
+//
+// Kind ltm/eviction-policy/strategies/low-priority-route-domain. Access: read.
+type LTMEvictionPolicyStrategiesLowPriorityRouteDomain struct{ node }
+
+// KindLTMEvictionPolicyStrategiesLowPriorityRouteDomain is the kind of [LTMEvictionPolicyStrategiesLowPriorityRouteDomain], for a load.
+const KindLTMEvictionPolicyStrategiesLowPriorityRouteDomain = "ltm/eviction-policy/strategies/low-priority-route-domain"
+
+// Kind returns ltm/eviction-policy/strategies/low-priority-route-domain.
+func (LTMEvictionPolicyStrategiesLowPriorityRouteDomain) Kind() string {
+	return KindLTMEvictionPolicyStrategiesLowPriorityRouteDomain
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategiesLowPriorityRouteDomain) Ref() Ref[LTMEvictionPolicyStrategiesLowPriorityRouteDomain] {
+	return Ref[LTMEvictionPolicyStrategiesLowPriorityRouteDomain]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMEvictionPolicyStrategiesLowPriorityRouteDomain) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// Names follows the links names. names.
+func (o LTMEvictionPolicyStrategiesLowPriorityRouteDomain) Names() Links[NetRouteDomain] {
+	return linksOf[NetRouteDomain](o.node, "names", "")
+}
+
+// LTMEvictionPolicyStrategiesLowPriorityVirtualServer is an object of the kind ltm/eviction-policy/strategies/low-priority-virtual-server.
+//
+// ltm/eviction-policy/strategies/low-priority-virtual-server.
+//
+// Kind ltm/eviction-policy/strategies/low-priority-virtual-server. Access: read.
+type LTMEvictionPolicyStrategiesLowPriorityVirtualServer struct{ node }
+
+// KindLTMEvictionPolicyStrategiesLowPriorityVirtualServer is the kind of [LTMEvictionPolicyStrategiesLowPriorityVirtualServer], for a load.
+const KindLTMEvictionPolicyStrategiesLowPriorityVirtualServer = "ltm/eviction-policy/strategies/low-priority-virtual-server"
+
+// Kind returns ltm/eviction-policy/strategies/low-priority-virtual-server.
+func (LTMEvictionPolicyStrategiesLowPriorityVirtualServer) Kind() string {
+	return KindLTMEvictionPolicyStrategiesLowPriorityVirtualServer
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMEvictionPolicyStrategiesLowPriorityVirtualServer) Ref() Ref[LTMEvictionPolicyStrategiesLowPriorityVirtualServer] {
+	return Ref[LTMEvictionPolicyStrategiesLowPriorityVirtualServer]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMEvictionPolicyStrategiesLowPriorityVirtualServer) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// Names follows the links names. names.
+func (o LTMEvictionPolicyStrategiesLowPriorityVirtualServer) Names() Links[LTMVirtual] {
+	return linksOf[LTMVirtual](o.node, "names", "")
+}
+
 // LTMGlobalSettingsConnection is an object of the kind ltm/global-settings/connection.
 //
 // ltm/global-settings/connection.
@@ -4494,6 +5496,68 @@ func (o LTMHTMLRuleTagAppendHTML) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
+// Action returns action. action.
+func (o LTMHTMLRuleTagAppendHTML) Action() (LTMHTMLRuleTagAppendHTMLAction, error) {
+	return blockOf[LTMHTMLRuleTagAppendHTMLAction](o.node, "action")
+}
+
+// Match returns match. match.
+func (o LTMHTMLRuleTagAppendHTML) Match() (LTMHTMLRuleTagAppendHTMLMatch, error) {
+	return blockOf[LTMHTMLRuleTagAppendHTMLMatch](o.node, "match")
+}
+
+// LTMHTMLRuleTagAppendHTMLAction is an object of the kind ltm/html-rule/tag-append-html/action.
+//
+// ltm/html-rule/tag-append-html/action.
+//
+// Kind ltm/html-rule/tag-append-html/action. Access: read.
+type LTMHTMLRuleTagAppendHTMLAction struct{ node }
+
+// KindLTMHTMLRuleTagAppendHTMLAction is the kind of [LTMHTMLRuleTagAppendHTMLAction], for a load.
+const KindLTMHTMLRuleTagAppendHTMLAction = "ltm/html-rule/tag-append-html/action"
+
+// Kind returns ltm/html-rule/tag-append-html/action.
+func (LTMHTMLRuleTagAppendHTMLAction) Kind() string { return KindLTMHTMLRuleTagAppendHTMLAction }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMHTMLRuleTagAppendHTMLAction) Ref() Ref[LTMHTMLRuleTagAppendHTMLAction] {
+	return Ref[LTMHTMLRuleTagAppendHTMLAction]{o.NativeKey()}
+}
+
+// Text returns text. text.
+func (o LTMHTMLRuleTagAppendHTMLAction) Text() (string, error) { return text(o.node, "text") }
+
+// LTMHTMLRuleTagAppendHTMLMatch is an object of the kind ltm/html-rule/tag-append-html/match.
+//
+// ltm/html-rule/tag-append-html/match.
+//
+// Kind ltm/html-rule/tag-append-html/match. Access: read.
+type LTMHTMLRuleTagAppendHTMLMatch struct{ node }
+
+// KindLTMHTMLRuleTagAppendHTMLMatch is the kind of [LTMHTMLRuleTagAppendHTMLMatch], for a load.
+const KindLTMHTMLRuleTagAppendHTMLMatch = "ltm/html-rule/tag-append-html/match"
+
+// Kind returns ltm/html-rule/tag-append-html/match.
+func (LTMHTMLRuleTagAppendHTMLMatch) Kind() string { return KindLTMHTMLRuleTagAppendHTMLMatch }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMHTMLRuleTagAppendHTMLMatch) Ref() Ref[LTMHTMLRuleTagAppendHTMLMatch] {
+	return Ref[LTMHTMLRuleTagAppendHTMLMatch]{o.NativeKey()}
+}
+
+// AttributeName returns attribute-name. attribute-name.
+func (o LTMHTMLRuleTagAppendHTMLMatch) AttributeName() (string, error) {
+	return text(o.node, "attribute-name")
+}
+
+// AttributeValue returns attribute-value. attribute-value.
+func (o LTMHTMLRuleTagAppendHTMLMatch) AttributeValue() (string, error) {
+	return text(o.node, "attribute-value")
+}
+
+// TagName returns tag-name. tag-name.
+func (o LTMHTMLRuleTagAppendHTMLMatch) TagName() (string, error) { return text(o.node, "tag-name") }
+
 // LTMHTMLRuleTagPrependHTML is an object of the kind ltm/html-rule/tag-prepend-html.
 //
 // ltm/html-rule/tag-prepend-html.
@@ -4534,6 +5598,68 @@ func (o LTMHTMLRuleTagPrependHTML) TmPartitionLink() Link[AuthPartition] {
 func (o LTMHTMLRuleTagPrependHTML) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
+
+// Action returns action. action.
+func (o LTMHTMLRuleTagPrependHTML) Action() (LTMHTMLRuleTagPrependHTMLAction, error) {
+	return blockOf[LTMHTMLRuleTagPrependHTMLAction](o.node, "action")
+}
+
+// Match returns match. match.
+func (o LTMHTMLRuleTagPrependHTML) Match() (LTMHTMLRuleTagPrependHTMLMatch, error) {
+	return blockOf[LTMHTMLRuleTagPrependHTMLMatch](o.node, "match")
+}
+
+// LTMHTMLRuleTagPrependHTMLAction is an object of the kind ltm/html-rule/tag-prepend-html/action.
+//
+// ltm/html-rule/tag-prepend-html/action.
+//
+// Kind ltm/html-rule/tag-prepend-html/action. Access: read.
+type LTMHTMLRuleTagPrependHTMLAction struct{ node }
+
+// KindLTMHTMLRuleTagPrependHTMLAction is the kind of [LTMHTMLRuleTagPrependHTMLAction], for a load.
+const KindLTMHTMLRuleTagPrependHTMLAction = "ltm/html-rule/tag-prepend-html/action"
+
+// Kind returns ltm/html-rule/tag-prepend-html/action.
+func (LTMHTMLRuleTagPrependHTMLAction) Kind() string { return KindLTMHTMLRuleTagPrependHTMLAction }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMHTMLRuleTagPrependHTMLAction) Ref() Ref[LTMHTMLRuleTagPrependHTMLAction] {
+	return Ref[LTMHTMLRuleTagPrependHTMLAction]{o.NativeKey()}
+}
+
+// Text returns text. text.
+func (o LTMHTMLRuleTagPrependHTMLAction) Text() (string, error) { return text(o.node, "text") }
+
+// LTMHTMLRuleTagPrependHTMLMatch is an object of the kind ltm/html-rule/tag-prepend-html/match.
+//
+// ltm/html-rule/tag-prepend-html/match.
+//
+// Kind ltm/html-rule/tag-prepend-html/match. Access: read.
+type LTMHTMLRuleTagPrependHTMLMatch struct{ node }
+
+// KindLTMHTMLRuleTagPrependHTMLMatch is the kind of [LTMHTMLRuleTagPrependHTMLMatch], for a load.
+const KindLTMHTMLRuleTagPrependHTMLMatch = "ltm/html-rule/tag-prepend-html/match"
+
+// Kind returns ltm/html-rule/tag-prepend-html/match.
+func (LTMHTMLRuleTagPrependHTMLMatch) Kind() string { return KindLTMHTMLRuleTagPrependHTMLMatch }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMHTMLRuleTagPrependHTMLMatch) Ref() Ref[LTMHTMLRuleTagPrependHTMLMatch] {
+	return Ref[LTMHTMLRuleTagPrependHTMLMatch]{o.NativeKey()}
+}
+
+// AttributeName returns attribute-name. attribute-name.
+func (o LTMHTMLRuleTagPrependHTMLMatch) AttributeName() (string, error) {
+	return text(o.node, "attribute-name")
+}
+
+// AttributeValue returns attribute-value. attribute-value.
+func (o LTMHTMLRuleTagPrependHTMLMatch) AttributeValue() (string, error) {
+	return text(o.node, "attribute-value")
+}
+
+// TagName returns tag-name. tag-name.
+func (o LTMHTMLRuleTagPrependHTMLMatch) TagName() (string, error) { return text(o.node, "tag-name") }
 
 // LTMHTMLRuleTagRaiseEvent is an object of the kind ltm/html-rule/tag-raise-event.
 //
@@ -4576,6 +5702,42 @@ func (o LTMHTMLRuleTagRaiseEvent) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
+// Match returns match. match.
+func (o LTMHTMLRuleTagRaiseEvent) Match() (LTMHTMLRuleTagRaiseEventMatch, error) {
+	return blockOf[LTMHTMLRuleTagRaiseEventMatch](o.node, "match")
+}
+
+// LTMHTMLRuleTagRaiseEventMatch is an object of the kind ltm/html-rule/tag-raise-event/match.
+//
+// ltm/html-rule/tag-raise-event/match.
+//
+// Kind ltm/html-rule/tag-raise-event/match. Access: read.
+type LTMHTMLRuleTagRaiseEventMatch struct{ node }
+
+// KindLTMHTMLRuleTagRaiseEventMatch is the kind of [LTMHTMLRuleTagRaiseEventMatch], for a load.
+const KindLTMHTMLRuleTagRaiseEventMatch = "ltm/html-rule/tag-raise-event/match"
+
+// Kind returns ltm/html-rule/tag-raise-event/match.
+func (LTMHTMLRuleTagRaiseEventMatch) Kind() string { return KindLTMHTMLRuleTagRaiseEventMatch }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMHTMLRuleTagRaiseEventMatch) Ref() Ref[LTMHTMLRuleTagRaiseEventMatch] {
+	return Ref[LTMHTMLRuleTagRaiseEventMatch]{o.NativeKey()}
+}
+
+// AttributeName returns attribute-name. attribute-name.
+func (o LTMHTMLRuleTagRaiseEventMatch) AttributeName() (string, error) {
+	return text(o.node, "attribute-name")
+}
+
+// AttributeValue returns attribute-value. attribute-value.
+func (o LTMHTMLRuleTagRaiseEventMatch) AttributeValue() (string, error) {
+	return text(o.node, "attribute-value")
+}
+
+// TagName returns tag-name. tag-name.
+func (o LTMHTMLRuleTagRaiseEventMatch) TagName() (string, error) { return text(o.node, "tag-name") }
+
 // LTMHTMLRuleTagRemove is an object of the kind ltm/html-rule/tag-remove.
 //
 // ltm/html-rule/tag-remove.
@@ -4614,6 +5776,11 @@ func (o LTMHTMLRuleTagRemove) TmPartitionLink() Link[AuthPartition] {
 
 // TmPartition follows the link tm-partition. tm-partition.
 func (o LTMHTMLRuleTagRemove) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// Match returns match. match.
+func (o LTMHTMLRuleTagRemove) Match() (LTMHTMLRuleTagRemoveMatch, error) {
+	return blockOf[LTMHTMLRuleTagRemoveMatch](o.node, "match")
+}
 
 // LTMHTMLRuleTagRemoveAttribute is an object of the kind ltm/html-rule/tag-remove-attribute.
 //
@@ -4657,6 +5824,107 @@ func (o LTMHTMLRuleTagRemoveAttribute) TmPartitionLink() Link[AuthPartition] {
 func (o LTMHTMLRuleTagRemoveAttribute) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
+
+// Action returns action. action.
+func (o LTMHTMLRuleTagRemoveAttribute) Action() (LTMHTMLRuleTagRemoveAttributeAction, error) {
+	return blockOf[LTMHTMLRuleTagRemoveAttributeAction](o.node, "action")
+}
+
+// Match returns match. match.
+func (o LTMHTMLRuleTagRemoveAttribute) Match() (LTMHTMLRuleTagRemoveAttributeMatch, error) {
+	return blockOf[LTMHTMLRuleTagRemoveAttributeMatch](o.node, "match")
+}
+
+// LTMHTMLRuleTagRemoveAttributeAction is an object of the kind ltm/html-rule/tag-remove-attribute/action.
+//
+// ltm/html-rule/tag-remove-attribute/action.
+//
+// Kind ltm/html-rule/tag-remove-attribute/action. Access: read.
+type LTMHTMLRuleTagRemoveAttributeAction struct{ node }
+
+// KindLTMHTMLRuleTagRemoveAttributeAction is the kind of [LTMHTMLRuleTagRemoveAttributeAction], for a load.
+const KindLTMHTMLRuleTagRemoveAttributeAction = "ltm/html-rule/tag-remove-attribute/action"
+
+// Kind returns ltm/html-rule/tag-remove-attribute/action.
+func (LTMHTMLRuleTagRemoveAttributeAction) Kind() string {
+	return KindLTMHTMLRuleTagRemoveAttributeAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMHTMLRuleTagRemoveAttributeAction) Ref() Ref[LTMHTMLRuleTagRemoveAttributeAction] {
+	return Ref[LTMHTMLRuleTagRemoveAttributeAction]{o.NativeKey()}
+}
+
+// AttributeName returns attribute-name. attribute-name.
+func (o LTMHTMLRuleTagRemoveAttributeAction) AttributeName() (string, error) {
+	return text(o.node, "attribute-name")
+}
+
+// LTMHTMLRuleTagRemoveAttributeMatch is an object of the kind ltm/html-rule/tag-remove-attribute/match.
+//
+// ltm/html-rule/tag-remove-attribute/match.
+//
+// Kind ltm/html-rule/tag-remove-attribute/match. Access: read.
+type LTMHTMLRuleTagRemoveAttributeMatch struct{ node }
+
+// KindLTMHTMLRuleTagRemoveAttributeMatch is the kind of [LTMHTMLRuleTagRemoveAttributeMatch], for a load.
+const KindLTMHTMLRuleTagRemoveAttributeMatch = "ltm/html-rule/tag-remove-attribute/match"
+
+// Kind returns ltm/html-rule/tag-remove-attribute/match.
+func (LTMHTMLRuleTagRemoveAttributeMatch) Kind() string {
+	return KindLTMHTMLRuleTagRemoveAttributeMatch
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMHTMLRuleTagRemoveAttributeMatch) Ref() Ref[LTMHTMLRuleTagRemoveAttributeMatch] {
+	return Ref[LTMHTMLRuleTagRemoveAttributeMatch]{o.NativeKey()}
+}
+
+// AttributeName returns attribute-name. attribute-name.
+func (o LTMHTMLRuleTagRemoveAttributeMatch) AttributeName() (string, error) {
+	return text(o.node, "attribute-name")
+}
+
+// AttributeValue returns attribute-value. attribute-value.
+func (o LTMHTMLRuleTagRemoveAttributeMatch) AttributeValue() (string, error) {
+	return text(o.node, "attribute-value")
+}
+
+// TagName returns tag-name. tag-name.
+func (o LTMHTMLRuleTagRemoveAttributeMatch) TagName() (string, error) {
+	return text(o.node, "tag-name")
+}
+
+// LTMHTMLRuleTagRemoveMatch is an object of the kind ltm/html-rule/tag-remove/match.
+//
+// ltm/html-rule/tag-remove/match.
+//
+// Kind ltm/html-rule/tag-remove/match. Access: read.
+type LTMHTMLRuleTagRemoveMatch struct{ node }
+
+// KindLTMHTMLRuleTagRemoveMatch is the kind of [LTMHTMLRuleTagRemoveMatch], for a load.
+const KindLTMHTMLRuleTagRemoveMatch = "ltm/html-rule/tag-remove/match"
+
+// Kind returns ltm/html-rule/tag-remove/match.
+func (LTMHTMLRuleTagRemoveMatch) Kind() string { return KindLTMHTMLRuleTagRemoveMatch }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMHTMLRuleTagRemoveMatch) Ref() Ref[LTMHTMLRuleTagRemoveMatch] {
+	return Ref[LTMHTMLRuleTagRemoveMatch]{o.NativeKey()}
+}
+
+// AttributeName returns attribute-name. attribute-name.
+func (o LTMHTMLRuleTagRemoveMatch) AttributeName() (string, error) {
+	return text(o.node, "attribute-name")
+}
+
+// AttributeValue returns attribute-value. attribute-value.
+func (o LTMHTMLRuleTagRemoveMatch) AttributeValue() (string, error) {
+	return text(o.node, "attribute-value")
+}
+
+// TagName returns tag-name. tag-name.
+func (o LTMHTMLRuleTagRemoveMatch) TagName() (string, error) { return text(o.node, "tag-name") }
 
 // LTMIfile is an object of the kind ltm/ifile.
 //
@@ -4814,6 +6082,266 @@ func (o LTMLSNLogProfile) TmPartition() (AuthPartition, error) { return o.TmPart
 // SubscriberID returns subscriber-id. subscriber-id.
 func (o LTMLSNLogProfile) SubscriberID() (bool, error) { return flag(o.node, "subscriber-id") }
 
+// EndInboundSession returns end-inbound-session. end-inbound-session.
+func (o LTMLSNLogProfile) EndInboundSession() (LTMLSNLogProfileEndInboundSession, error) {
+	return blockOf[LTMLSNLogProfileEndInboundSession](o.node, "end-inbound-session")
+}
+
+// EndOutboundSession returns end-outbound-session. end-outbound-session.
+func (o LTMLSNLogProfile) EndOutboundSession() (LTMLSNLogProfileEndOutboundSession, error) {
+	return blockOf[LTMLSNLogProfileEndOutboundSession](o.node, "end-outbound-session")
+}
+
+// Errors returns errors. errors.
+func (o LTMLSNLogProfile) Errors() (LTMLSNLogProfileErrors, error) {
+	return blockOf[LTMLSNLogProfileErrors](o.node, "errors")
+}
+
+// QuotaExceeded returns quota-exceeded. quota-exceeded.
+func (o LTMLSNLogProfile) QuotaExceeded() (LTMLSNLogProfileQuotaExceeded, error) {
+	return blockOf[LTMLSNLogProfileQuotaExceeded](o.node, "quota-exceeded")
+}
+
+// StartInboundSession returns start-inbound-session. start-inbound-session.
+func (o LTMLSNLogProfile) StartInboundSession() (LTMLSNLogProfileStartInboundSession, error) {
+	return blockOf[LTMLSNLogProfileStartInboundSession](o.node, "start-inbound-session")
+}
+
+// StartOutboundSession returns start-outbound-session. start-outbound-session.
+func (o LTMLSNLogProfile) StartOutboundSession() (LTMLSNLogProfileStartOutboundSession, error) {
+	return blockOf[LTMLSNLogProfileStartOutboundSession](o.node, "start-outbound-session")
+}
+
+// LTMLSNLogProfileEndInboundSessionAction is a word of the method Action of [LTMLSNLogProfileEndInboundSession]. A device of a later version
+// can give another word.
+type LTMLSNLogProfileEndInboundSessionAction string
+
+// The words that the catalogue has.
+const (
+	LTMLSNLogProfileEndInboundSessionActionDisabled             LTMLSNLogProfileEndInboundSessionAction = "disabled"
+	LTMLSNLogProfileEndInboundSessionActionEnabled              LTMLSNLogProfileEndInboundSessionAction = "enabled"
+	LTMLSNLogProfileEndInboundSessionActionBackupAllocationOnly LTMLSNLogProfileEndInboundSessionAction = "backup-allocation-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMLSNLogProfileEndInboundSessionAction) Known() bool {
+	switch word {
+	case LTMLSNLogProfileEndInboundSessionActionDisabled, LTMLSNLogProfileEndInboundSessionActionEnabled, LTMLSNLogProfileEndInboundSessionActionBackupAllocationOnly:
+		return true
+	}
+	return false
+}
+
+// LTMLSNLogProfileEndInboundSession is an object of the kind ltm/lsn-log-profile/end-inbound-session.
+//
+// ltm/lsn-log-profile/end-inbound-session.
+//
+// Kind ltm/lsn-log-profile/end-inbound-session. Access: read.
+type LTMLSNLogProfileEndInboundSession struct{ node }
+
+// KindLTMLSNLogProfileEndInboundSession is the kind of [LTMLSNLogProfileEndInboundSession], for a load.
+const KindLTMLSNLogProfileEndInboundSession = "ltm/lsn-log-profile/end-inbound-session"
+
+// Kind returns ltm/lsn-log-profile/end-inbound-session.
+func (LTMLSNLogProfileEndInboundSession) Kind() string { return KindLTMLSNLogProfileEndInboundSession }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMLSNLogProfileEndInboundSession) Ref() Ref[LTMLSNLogProfileEndInboundSession] {
+	return Ref[LTMLSNLogProfileEndInboundSession]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMLSNLogProfileEndInboundSession) Action() (LTMLSNLogProfileEndInboundSessionAction, error) {
+	return word[LTMLSNLogProfileEndInboundSessionAction](o.node, "action")
+}
+
+// LTMLSNLogProfileEndOutboundSessionAction is a word of the method Action of [LTMLSNLogProfileEndOutboundSession]. A device of a later version
+// can give another word.
+type LTMLSNLogProfileEndOutboundSessionAction string
+
+// The words that the catalogue has.
+const (
+	LTMLSNLogProfileEndOutboundSessionActionDisabled             LTMLSNLogProfileEndOutboundSessionAction = "disabled"
+	LTMLSNLogProfileEndOutboundSessionActionEnabled              LTMLSNLogProfileEndOutboundSessionAction = "enabled"
+	LTMLSNLogProfileEndOutboundSessionActionBackupAllocationOnly LTMLSNLogProfileEndOutboundSessionAction = "backup-allocation-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMLSNLogProfileEndOutboundSessionAction) Known() bool {
+	switch word {
+	case LTMLSNLogProfileEndOutboundSessionActionDisabled, LTMLSNLogProfileEndOutboundSessionActionEnabled, LTMLSNLogProfileEndOutboundSessionActionBackupAllocationOnly:
+		return true
+	}
+	return false
+}
+
+// LTMLSNLogProfileEndOutboundSession is an object of the kind ltm/lsn-log-profile/end-outbound-session.
+//
+// ltm/lsn-log-profile/end-outbound-session.
+//
+// Kind ltm/lsn-log-profile/end-outbound-session. Access: read.
+type LTMLSNLogProfileEndOutboundSession struct{ node }
+
+// KindLTMLSNLogProfileEndOutboundSession is the kind of [LTMLSNLogProfileEndOutboundSession], for a load.
+const KindLTMLSNLogProfileEndOutboundSession = "ltm/lsn-log-profile/end-outbound-session"
+
+// Kind returns ltm/lsn-log-profile/end-outbound-session.
+func (LTMLSNLogProfileEndOutboundSession) Kind() string {
+	return KindLTMLSNLogProfileEndOutboundSession
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMLSNLogProfileEndOutboundSession) Ref() Ref[LTMLSNLogProfileEndOutboundSession] {
+	return Ref[LTMLSNLogProfileEndOutboundSession]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMLSNLogProfileEndOutboundSession) Action() (LTMLSNLogProfileEndOutboundSessionAction, error) {
+	return word[LTMLSNLogProfileEndOutboundSessionAction](o.node, "action")
+}
+
+// Elements returns elements. elements.
+func (o LTMLSNLogProfileEndOutboundSession) Elements() ([]string, error) {
+	return list(o.node, "elements", asWord[string])
+}
+
+// LTMLSNLogProfileErrors is an object of the kind ltm/lsn-log-profile/errors.
+//
+// ltm/lsn-log-profile/errors.
+//
+// Kind ltm/lsn-log-profile/errors. Access: read.
+type LTMLSNLogProfileErrors struct{ node }
+
+// KindLTMLSNLogProfileErrors is the kind of [LTMLSNLogProfileErrors], for a load.
+const KindLTMLSNLogProfileErrors = "ltm/lsn-log-profile/errors"
+
+// Kind returns ltm/lsn-log-profile/errors.
+func (LTMLSNLogProfileErrors) Kind() string { return KindLTMLSNLogProfileErrors }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMLSNLogProfileErrors) Ref() Ref[LTMLSNLogProfileErrors] {
+	return Ref[LTMLSNLogProfileErrors]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMLSNLogProfileErrors) Action() (bool, error) { return flag(o.node, "action") }
+
+// LTMLSNLogProfileQuotaExceeded is an object of the kind ltm/lsn-log-profile/quota-exceeded.
+//
+// ltm/lsn-log-profile/quota-exceeded.
+//
+// Kind ltm/lsn-log-profile/quota-exceeded. Access: read.
+type LTMLSNLogProfileQuotaExceeded struct{ node }
+
+// KindLTMLSNLogProfileQuotaExceeded is the kind of [LTMLSNLogProfileQuotaExceeded], for a load.
+const KindLTMLSNLogProfileQuotaExceeded = "ltm/lsn-log-profile/quota-exceeded"
+
+// Kind returns ltm/lsn-log-profile/quota-exceeded.
+func (LTMLSNLogProfileQuotaExceeded) Kind() string { return KindLTMLSNLogProfileQuotaExceeded }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMLSNLogProfileQuotaExceeded) Ref() Ref[LTMLSNLogProfileQuotaExceeded] {
+	return Ref[LTMLSNLogProfileQuotaExceeded]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMLSNLogProfileQuotaExceeded) Action() (bool, error) { return flag(o.node, "action") }
+
+// LTMLSNLogProfileStartInboundSessionAction is a word of the method Action of [LTMLSNLogProfileStartInboundSession]. A device of a later version
+// can give another word.
+type LTMLSNLogProfileStartInboundSessionAction string
+
+// The words that the catalogue has.
+const (
+	LTMLSNLogProfileStartInboundSessionActionDisabled             LTMLSNLogProfileStartInboundSessionAction = "disabled"
+	LTMLSNLogProfileStartInboundSessionActionEnabled              LTMLSNLogProfileStartInboundSessionAction = "enabled"
+	LTMLSNLogProfileStartInboundSessionActionBackupAllocationOnly LTMLSNLogProfileStartInboundSessionAction = "backup-allocation-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMLSNLogProfileStartInboundSessionAction) Known() bool {
+	switch word {
+	case LTMLSNLogProfileStartInboundSessionActionDisabled, LTMLSNLogProfileStartInboundSessionActionEnabled, LTMLSNLogProfileStartInboundSessionActionBackupAllocationOnly:
+		return true
+	}
+	return false
+}
+
+// LTMLSNLogProfileStartInboundSession is an object of the kind ltm/lsn-log-profile/start-inbound-session.
+//
+// ltm/lsn-log-profile/start-inbound-session.
+//
+// Kind ltm/lsn-log-profile/start-inbound-session. Access: read.
+type LTMLSNLogProfileStartInboundSession struct{ node }
+
+// KindLTMLSNLogProfileStartInboundSession is the kind of [LTMLSNLogProfileStartInboundSession], for a load.
+const KindLTMLSNLogProfileStartInboundSession = "ltm/lsn-log-profile/start-inbound-session"
+
+// Kind returns ltm/lsn-log-profile/start-inbound-session.
+func (LTMLSNLogProfileStartInboundSession) Kind() string {
+	return KindLTMLSNLogProfileStartInboundSession
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMLSNLogProfileStartInboundSession) Ref() Ref[LTMLSNLogProfileStartInboundSession] {
+	return Ref[LTMLSNLogProfileStartInboundSession]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMLSNLogProfileStartInboundSession) Action() (LTMLSNLogProfileStartInboundSessionAction, error) {
+	return word[LTMLSNLogProfileStartInboundSessionAction](o.node, "action")
+}
+
+// LTMLSNLogProfileStartOutboundSessionAction is a word of the method Action of [LTMLSNLogProfileStartOutboundSession]. A device of a later version
+// can give another word.
+type LTMLSNLogProfileStartOutboundSessionAction string
+
+// The words that the catalogue has.
+const (
+	LTMLSNLogProfileStartOutboundSessionActionDisabled             LTMLSNLogProfileStartOutboundSessionAction = "disabled"
+	LTMLSNLogProfileStartOutboundSessionActionEnabled              LTMLSNLogProfileStartOutboundSessionAction = "enabled"
+	LTMLSNLogProfileStartOutboundSessionActionBackupAllocationOnly LTMLSNLogProfileStartOutboundSessionAction = "backup-allocation-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMLSNLogProfileStartOutboundSessionAction) Known() bool {
+	switch word {
+	case LTMLSNLogProfileStartOutboundSessionActionDisabled, LTMLSNLogProfileStartOutboundSessionActionEnabled, LTMLSNLogProfileStartOutboundSessionActionBackupAllocationOnly:
+		return true
+	}
+	return false
+}
+
+// LTMLSNLogProfileStartOutboundSession is an object of the kind ltm/lsn-log-profile/start-outbound-session.
+//
+// ltm/lsn-log-profile/start-outbound-session.
+//
+// Kind ltm/lsn-log-profile/start-outbound-session. Access: read.
+type LTMLSNLogProfileStartOutboundSession struct{ node }
+
+// KindLTMLSNLogProfileStartOutboundSession is the kind of [LTMLSNLogProfileStartOutboundSession], for a load.
+const KindLTMLSNLogProfileStartOutboundSession = "ltm/lsn-log-profile/start-outbound-session"
+
+// Kind returns ltm/lsn-log-profile/start-outbound-session.
+func (LTMLSNLogProfileStartOutboundSession) Kind() string {
+	return KindLTMLSNLogProfileStartOutboundSession
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMLSNLogProfileStartOutboundSession) Ref() Ref[LTMLSNLogProfileStartOutboundSession] {
+	return Ref[LTMLSNLogProfileStartOutboundSession]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o LTMLSNLogProfileStartOutboundSession) Action() (LTMLSNLogProfileStartOutboundSessionAction, error) {
+	return word[LTMLSNLogProfileStartOutboundSessionAction](o.node, "action")
+}
+
+// Elements returns elements. elements.
+func (o LTMLSNLogProfileStartOutboundSession) Elements() ([]string, error) {
+	return list(o.node, "elements", asWord[string])
+}
+
 // LTMLSNPoolInboundConnections is a word of the method InboundConnections of [LTMLSNPool]. A device of a later version
 // can give another word.
 type LTMLSNPoolInboundConnections string
@@ -4958,6 +6486,145 @@ func (o LTMLSNPool) BackupMembers() ([]ValueOrText[model.Network], error) {
 // Members returns members. members.
 func (o LTMLSNPool) Members() ([]ValueOrText[model.Network], error) {
 	return list(o.node, "members", orText(model.ParseNetwork))
+}
+
+// Pcp returns pcp. pcp.
+func (o LTMLSNPool) Pcp() (LTMLSNPoolPcp, error) { return blockOf[LTMLSNPoolPcp](o.node, "pcp") }
+
+// Persistence returns persistence. persistence.
+func (o LTMLSNPool) Persistence() (LTMLSNPoolPersistence, error) {
+	return blockOf[LTMLSNPoolPersistence](o.node, "persistence")
+}
+
+// PortBlockAllocation returns port-block-allocation. port-block-allocation.
+func (o LTMLSNPool) PortBlockAllocation() (LTMLSNPoolPortBlockAllocation, error) {
+	return blockOf[LTMLSNPoolPortBlockAllocation](o.node, "port-block-allocation")
+}
+
+// LTMLSNPoolPcp is an object of the kind ltm/lsn-pool/pcp.
+//
+// ltm/lsn-pool/pcp.
+//
+// Kind ltm/lsn-pool/pcp. Access: read.
+type LTMLSNPoolPcp struct{ node }
+
+// KindLTMLSNPoolPcp is the kind of [LTMLSNPoolPcp], for a load.
+const KindLTMLSNPoolPcp = "ltm/lsn-pool/pcp"
+
+// Kind returns ltm/lsn-pool/pcp.
+func (LTMLSNPoolPcp) Kind() string { return KindLTMLSNPoolPcp }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMLSNPoolPcp) Ref() Ref[LTMLSNPoolPcp] { return Ref[LTMLSNPoolPcp]{o.NativeKey()} }
+
+// DsliteLink returns the link of [LTMLSNPoolPcp.Dslite] with its state.
+func (o LTMLSNPoolPcp) DsliteLink() Link[NetTunnelsTunnel] {
+	return linkOf[NetTunnelsTunnel](o.node, "dslite")
+}
+
+// Dslite follows the link dslite. dslite.
+func (o LTMLSNPoolPcp) Dslite() (NetTunnelsTunnel, error) { return o.DsliteLink().Get() }
+
+// ProfileLink returns the link of [LTMLSNPoolPcp.Profile] with its state.
+func (o LTMLSNPoolPcp) ProfileLink() Link[LTMProfilePcp] {
+	return linkOf[LTMProfilePcp](o.node, "profile")
+}
+
+// Profile follows the link profile. profile.
+func (o LTMLSNPoolPcp) Profile() (LTMProfilePcp, error) { return o.ProfileLink().Get() }
+
+// SelfipLink returns the link of [LTMLSNPoolPcp.Selfip] with its state.
+func (o LTMLSNPoolPcp) SelfipLink() Link[NetSelf] { return linkOf[NetSelf](o.node, "selfip") }
+
+// Selfip follows the link selfip. selfip.
+func (o LTMLSNPoolPcp) Selfip() (NetSelf, error) { return o.SelfipLink().Get() }
+
+// LTMLSNPoolPersistenceMode is a word of the method Mode of [LTMLSNPoolPersistence]. A device of a later version
+// can give another word.
+type LTMLSNPoolPersistenceMode string
+
+// The words that the catalogue has.
+const (
+	LTMLSNPoolPersistenceModeNone        LTMLSNPoolPersistenceMode = "none"
+	LTMLSNPoolPersistenceModeAddressPort LTMLSNPoolPersistenceMode = "address-port"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMLSNPoolPersistenceMode) Known() bool {
+	switch word {
+	case LTMLSNPoolPersistenceModeNone, LTMLSNPoolPersistenceModeAddressPort:
+		return true
+	}
+	return false
+}
+
+// LTMLSNPoolPersistence is an object of the kind ltm/lsn-pool/persistence.
+//
+// ltm/lsn-pool/persistence.
+//
+// Kind ltm/lsn-pool/persistence. Access: read.
+type LTMLSNPoolPersistence struct{ node }
+
+// KindLTMLSNPoolPersistence is the kind of [LTMLSNPoolPersistence], for a load.
+const KindLTMLSNPoolPersistence = "ltm/lsn-pool/persistence"
+
+// Kind returns ltm/lsn-pool/persistence.
+func (LTMLSNPoolPersistence) Kind() string { return KindLTMLSNPoolPersistence }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMLSNPoolPersistence) Ref() Ref[LTMLSNPoolPersistence] {
+	return Ref[LTMLSNPoolPersistence]{o.NativeKey()}
+}
+
+// Mode returns mode. mode. Default: none.
+func (o LTMLSNPoolPersistence) Mode() (LTMLSNPoolPersistenceMode, error) {
+	return word[LTMLSNPoolPersistenceMode](o.node, "mode")
+}
+
+// Timeout returns timeout. timeout. Default: 300.
+func (o LTMLSNPoolPersistence) Timeout() (int64, error) { return integer(o.node, "timeout") }
+
+// LTMLSNPoolPortBlockAllocation is an object of the kind ltm/lsn-pool/port-block-allocation.
+//
+// ltm/lsn-pool/port-block-allocation.
+//
+// Kind ltm/lsn-pool/port-block-allocation. Access: read.
+type LTMLSNPoolPortBlockAllocation struct{ node }
+
+// KindLTMLSNPoolPortBlockAllocation is the kind of [LTMLSNPoolPortBlockAllocation], for a load.
+const KindLTMLSNPoolPortBlockAllocation = "ltm/lsn-pool/port-block-allocation"
+
+// Kind returns ltm/lsn-pool/port-block-allocation.
+func (LTMLSNPoolPortBlockAllocation) Kind() string { return KindLTMLSNPoolPortBlockAllocation }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMLSNPoolPortBlockAllocation) Ref() Ref[LTMLSNPoolPortBlockAllocation] {
+	return Ref[LTMLSNPoolPortBlockAllocation]{o.NativeKey()}
+}
+
+// BlockIdleTimeout returns block-idle-timeout. block-idle-timeout. Default: 3600.
+func (o LTMLSNPoolPortBlockAllocation) BlockIdleTimeout() (int64, error) {
+	return integer(o.node, "block-idle-timeout")
+}
+
+// BlockLifetime returns block-lifetime. block-lifetime. Default: 0.
+func (o LTMLSNPoolPortBlockAllocation) BlockLifetime() (int64, error) {
+	return integer(o.node, "block-lifetime")
+}
+
+// BlockSize returns block-size. block-size. Default: 64.
+func (o LTMLSNPoolPortBlockAllocation) BlockSize() (int64, error) {
+	return integer(o.node, "block-size")
+}
+
+// ClientBlockLimit returns client-block-limit. client-block-limit. Default: 1.
+func (o LTMLSNPoolPortBlockAllocation) ClientBlockLimit() (int64, error) {
+	return integer(o.node, "client-block-limit")
+}
+
+// ZombieTimeout returns zombie-timeout. zombie-timeout. Default: 0.
+func (o LTMLSNPoolPortBlockAllocation) ZombieTimeout() (int64, error) {
+	return integer(o.node, "zombie-timeout")
 }
 
 // LTMMessageRoutingDiameterPeerConnectionMode is a word of the method ConnectionMode of [LTMMessageRoutingDiameterPeer]. A device of a later version
@@ -5776,6 +7443,11 @@ func (o LTMMessageRoutingDiameterTransportConfig) SourcePortMode() (LTMMessageRo
 	return word[LTMMessageRoutingDiameterTransportConfigSourcePortMode](o.node, "source-port-mode")
 }
 
+// SourceAddressTranslation returns source-address-translation. source-address-translation.
+func (o LTMMessageRoutingDiameterTransportConfig) SourceAddressTranslation() (LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation, error) {
+	return blockOf[LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation](o.node, "source-address-translation")
+}
+
 // LTMMessageRoutingDiameterTransportConfigProfileContext is a word of the method Context of [LTMMessageRoutingDiameterTransportConfigProfile]. A device of a later version
 // can give another word.
 type LTMMessageRoutingDiameterTransportConfigProfileContext string
@@ -5819,6 +7491,61 @@ func (o LTMMessageRoutingDiameterTransportConfigProfile) Ref() Ref[LTMMessageRou
 // Context returns context. context.
 func (o LTMMessageRoutingDiameterTransportConfigProfile) Context() (LTMMessageRoutingDiameterTransportConfigProfileContext, error) {
 	return word[LTMMessageRoutingDiameterTransportConfigProfileContext](o.node, "context")
+}
+
+// LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationType is a word of the method Type of [LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation]. A device of a later version
+// can give another word.
+type LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationType string
+
+// The words that the catalogue has.
+const (
+	LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationTypeAutomap LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationType = "automap"
+	LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationTypeSNAT    LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationType = "snat"
+	LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationTypeNone    LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationType) Known() bool {
+	switch word {
+	case LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationTypeAutomap, LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationTypeSNAT, LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationTypeNone:
+		return true
+	}
+	return false
+}
+
+// LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation is an object of the kind ltm/message-routing/diameter/transport-config/source-address-translation.
+//
+// ltm/message-routing/diameter/transport-config/source-address-translation.
+//
+// Kind ltm/message-routing/diameter/transport-config/source-address-translation. Access: read.
+type LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation struct{ node }
+
+// KindLTMMessageRoutingDiameterTransportConfigSourceAddressTranslation is the kind of [LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation], for a load.
+const KindLTMMessageRoutingDiameterTransportConfigSourceAddressTranslation = "ltm/message-routing/diameter/transport-config/source-address-translation"
+
+// Kind returns ltm/message-routing/diameter/transport-config/source-address-translation.
+func (LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation) Kind() string {
+	return KindLTMMessageRoutingDiameterTransportConfigSourceAddressTranslation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation) Ref() Ref[LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation] {
+	return Ref[LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation]{o.NativeKey()}
+}
+
+// PoolLink returns the link of [LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation.Pool] with its state.
+func (o LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation) PoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation) Pool() (LTMSnatpool, error) {
+	return o.PoolLink().Get()
+}
+
+// Type returns type. type.
+func (o LTMMessageRoutingDiameterTransportConfigSourceAddressTranslation) Type() (LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationType, error) {
+	return word[LTMMessageRoutingDiameterTransportConfigSourceAddressTranslationType](o.node, "type")
 }
 
 // LTMMessageRoutingGenericPeerConnectionMode is a word of the method ConnectionMode of [LTMMessageRoutingGenericPeer]. A device of a later version
@@ -6304,6 +8031,11 @@ func (o LTMMessageRoutingGenericTransportConfig) SourcePortMode() (LTMMessageRou
 	return word[LTMMessageRoutingGenericTransportConfigSourcePortMode](o.node, "source-port-mode")
 }
 
+// SourceAddressTranslation returns source-address-translation. source-address-translation.
+func (o LTMMessageRoutingGenericTransportConfig) SourceAddressTranslation() (LTMMessageRoutingGenericTransportConfigSourceAddressTranslation, error) {
+	return blockOf[LTMMessageRoutingGenericTransportConfigSourceAddressTranslation](o.node, "source-address-translation")
+}
+
 // LTMMessageRoutingGenericTransportConfigProfileContext is a word of the method Context of [LTMMessageRoutingGenericTransportConfigProfile]. A device of a later version
 // can give another word.
 type LTMMessageRoutingGenericTransportConfigProfileContext string
@@ -6347,6 +8079,61 @@ func (o LTMMessageRoutingGenericTransportConfigProfile) Ref() Ref[LTMMessageRout
 // Context returns context. context.
 func (o LTMMessageRoutingGenericTransportConfigProfile) Context() (LTMMessageRoutingGenericTransportConfigProfileContext, error) {
 	return word[LTMMessageRoutingGenericTransportConfigProfileContext](o.node, "context")
+}
+
+// LTMMessageRoutingGenericTransportConfigSourceAddressTranslationType is a word of the method Type of [LTMMessageRoutingGenericTransportConfigSourceAddressTranslation]. A device of a later version
+// can give another word.
+type LTMMessageRoutingGenericTransportConfigSourceAddressTranslationType string
+
+// The words that the catalogue has.
+const (
+	LTMMessageRoutingGenericTransportConfigSourceAddressTranslationTypeAutomap LTMMessageRoutingGenericTransportConfigSourceAddressTranslationType = "automap"
+	LTMMessageRoutingGenericTransportConfigSourceAddressTranslationTypeSNAT    LTMMessageRoutingGenericTransportConfigSourceAddressTranslationType = "snat"
+	LTMMessageRoutingGenericTransportConfigSourceAddressTranslationTypeNone    LTMMessageRoutingGenericTransportConfigSourceAddressTranslationType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMMessageRoutingGenericTransportConfigSourceAddressTranslationType) Known() bool {
+	switch word {
+	case LTMMessageRoutingGenericTransportConfigSourceAddressTranslationTypeAutomap, LTMMessageRoutingGenericTransportConfigSourceAddressTranslationTypeSNAT, LTMMessageRoutingGenericTransportConfigSourceAddressTranslationTypeNone:
+		return true
+	}
+	return false
+}
+
+// LTMMessageRoutingGenericTransportConfigSourceAddressTranslation is an object of the kind ltm/message-routing/generic/transport-config/source-address-translation.
+//
+// ltm/message-routing/generic/transport-config/source-address-translation.
+//
+// Kind ltm/message-routing/generic/transport-config/source-address-translation. Access: read.
+type LTMMessageRoutingGenericTransportConfigSourceAddressTranslation struct{ node }
+
+// KindLTMMessageRoutingGenericTransportConfigSourceAddressTranslation is the kind of [LTMMessageRoutingGenericTransportConfigSourceAddressTranslation], for a load.
+const KindLTMMessageRoutingGenericTransportConfigSourceAddressTranslation = "ltm/message-routing/generic/transport-config/source-address-translation"
+
+// Kind returns ltm/message-routing/generic/transport-config/source-address-translation.
+func (LTMMessageRoutingGenericTransportConfigSourceAddressTranslation) Kind() string {
+	return KindLTMMessageRoutingGenericTransportConfigSourceAddressTranslation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMMessageRoutingGenericTransportConfigSourceAddressTranslation) Ref() Ref[LTMMessageRoutingGenericTransportConfigSourceAddressTranslation] {
+	return Ref[LTMMessageRoutingGenericTransportConfigSourceAddressTranslation]{o.NativeKey()}
+}
+
+// PoolLink returns the link of [LTMMessageRoutingGenericTransportConfigSourceAddressTranslation.Pool] with its state.
+func (o LTMMessageRoutingGenericTransportConfigSourceAddressTranslation) PoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o LTMMessageRoutingGenericTransportConfigSourceAddressTranslation) Pool() (LTMSnatpool, error) {
+	return o.PoolLink().Get()
+}
+
+// Type returns type. type.
+func (o LTMMessageRoutingGenericTransportConfigSourceAddressTranslation) Type() (LTMMessageRoutingGenericTransportConfigSourceAddressTranslationType, error) {
+	return word[LTMMessageRoutingGenericTransportConfigSourceAddressTranslationType](o.node, "type")
 }
 
 // LTMMessageRoutingMqttPeer is an object of the kind ltm/message-routing/mqtt/peer.
@@ -6732,6 +8519,11 @@ func (o LTMMessageRoutingMqttTransportConfig) SourcePortMode() (LTMMessageRoutin
 	return word[LTMMessageRoutingMqttTransportConfigSourcePortMode](o.node, "source-port-mode")
 }
 
+// SourceAddressTranslation returns source-address-translation. source-address-translation.
+func (o LTMMessageRoutingMqttTransportConfig) SourceAddressTranslation() (LTMMessageRoutingMqttTransportConfigSourceAddressTranslation, error) {
+	return blockOf[LTMMessageRoutingMqttTransportConfigSourceAddressTranslation](o.node, "source-address-translation")
+}
+
 // LTMMessageRoutingMqttTransportConfigProfileContext is a word of the method Context of [LTMMessageRoutingMqttTransportConfigProfile]. A device of a later version
 // can give another word.
 type LTMMessageRoutingMqttTransportConfigProfileContext string
@@ -6775,6 +8567,61 @@ func (o LTMMessageRoutingMqttTransportConfigProfile) Ref() Ref[LTMMessageRouting
 // Context returns context. context.
 func (o LTMMessageRoutingMqttTransportConfigProfile) Context() (LTMMessageRoutingMqttTransportConfigProfileContext, error) {
 	return word[LTMMessageRoutingMqttTransportConfigProfileContext](o.node, "context")
+}
+
+// LTMMessageRoutingMqttTransportConfigSourceAddressTranslationType is a word of the method Type of [LTMMessageRoutingMqttTransportConfigSourceAddressTranslation]. A device of a later version
+// can give another word.
+type LTMMessageRoutingMqttTransportConfigSourceAddressTranslationType string
+
+// The words that the catalogue has.
+const (
+	LTMMessageRoutingMqttTransportConfigSourceAddressTranslationTypeAutomap LTMMessageRoutingMqttTransportConfigSourceAddressTranslationType = "automap"
+	LTMMessageRoutingMqttTransportConfigSourceAddressTranslationTypeSNAT    LTMMessageRoutingMqttTransportConfigSourceAddressTranslationType = "snat"
+	LTMMessageRoutingMqttTransportConfigSourceAddressTranslationTypeNone    LTMMessageRoutingMqttTransportConfigSourceAddressTranslationType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMMessageRoutingMqttTransportConfigSourceAddressTranslationType) Known() bool {
+	switch word {
+	case LTMMessageRoutingMqttTransportConfigSourceAddressTranslationTypeAutomap, LTMMessageRoutingMqttTransportConfigSourceAddressTranslationTypeSNAT, LTMMessageRoutingMqttTransportConfigSourceAddressTranslationTypeNone:
+		return true
+	}
+	return false
+}
+
+// LTMMessageRoutingMqttTransportConfigSourceAddressTranslation is an object of the kind ltm/message-routing/mqtt/transport-config/source-address-translation.
+//
+// ltm/message-routing/mqtt/transport-config/source-address-translation.
+//
+// Kind ltm/message-routing/mqtt/transport-config/source-address-translation. Access: read.
+type LTMMessageRoutingMqttTransportConfigSourceAddressTranslation struct{ node }
+
+// KindLTMMessageRoutingMqttTransportConfigSourceAddressTranslation is the kind of [LTMMessageRoutingMqttTransportConfigSourceAddressTranslation], for a load.
+const KindLTMMessageRoutingMqttTransportConfigSourceAddressTranslation = "ltm/message-routing/mqtt/transport-config/source-address-translation"
+
+// Kind returns ltm/message-routing/mqtt/transport-config/source-address-translation.
+func (LTMMessageRoutingMqttTransportConfigSourceAddressTranslation) Kind() string {
+	return KindLTMMessageRoutingMqttTransportConfigSourceAddressTranslation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMMessageRoutingMqttTransportConfigSourceAddressTranslation) Ref() Ref[LTMMessageRoutingMqttTransportConfigSourceAddressTranslation] {
+	return Ref[LTMMessageRoutingMqttTransportConfigSourceAddressTranslation]{o.NativeKey()}
+}
+
+// PoolLink returns the link of [LTMMessageRoutingMqttTransportConfigSourceAddressTranslation.Pool] with its state.
+func (o LTMMessageRoutingMqttTransportConfigSourceAddressTranslation) PoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o LTMMessageRoutingMqttTransportConfigSourceAddressTranslation) Pool() (LTMSnatpool, error) {
+	return o.PoolLink().Get()
+}
+
+// Type returns type. type.
+func (o LTMMessageRoutingMqttTransportConfigSourceAddressTranslation) Type() (LTMMessageRoutingMqttTransportConfigSourceAddressTranslationType, error) {
+	return word[LTMMessageRoutingMqttTransportConfigSourceAddressTranslationType](o.node, "type")
 }
 
 // LTMMessageRoutingSIPPeerConnectionMode is a word of the method ConnectionMode of [LTMMessageRoutingSIPPeer]. A device of a later version
@@ -7097,6 +8944,76 @@ func (o LTMMessageRoutingSIPProfileRouter) UseLocalConnection() (bool, error) {
 	return flag(o.node, "use-local-connection")
 }
 
+// MediaProxy returns media-proxy. media-proxy.
+func (o LTMMessageRoutingSIPProfileRouter) MediaProxy() (LTMMessageRoutingSIPProfileRouterMediaProxy, error) {
+	return blockOf[LTMMessageRoutingSIPProfileRouterMediaProxy](o.node, "media-proxy")
+}
+
+// Session returns session. session.
+func (o LTMMessageRoutingSIPProfileRouter) Session() (LTMMessageRoutingSIPProfileRouterSession, error) {
+	return blockOf[LTMMessageRoutingSIPProfileRouterSession](o.node, "session")
+}
+
+// LTMMessageRoutingSIPProfileRouterMediaProxy is an object of the kind ltm/message-routing/sip/profile/router/media-proxy.
+//
+// ltm/message-routing/sip/profile/router/media-proxy.
+//
+// Kind ltm/message-routing/sip/profile/router/media-proxy. Access: read.
+type LTMMessageRoutingSIPProfileRouterMediaProxy struct{ node }
+
+// KindLTMMessageRoutingSIPProfileRouterMediaProxy is the kind of [LTMMessageRoutingSIPProfileRouterMediaProxy], for a load.
+const KindLTMMessageRoutingSIPProfileRouterMediaProxy = "ltm/message-routing/sip/profile/router/media-proxy"
+
+// Kind returns ltm/message-routing/sip/profile/router/media-proxy.
+func (LTMMessageRoutingSIPProfileRouterMediaProxy) Kind() string {
+	return KindLTMMessageRoutingSIPProfileRouterMediaProxy
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMMessageRoutingSIPProfileRouterMediaProxy) Ref() Ref[LTMMessageRoutingSIPProfileRouterMediaProxy] {
+	return Ref[LTMMessageRoutingSIPProfileRouterMediaProxy]{o.NativeKey()}
+}
+
+// MaxMediaSessions returns max-media-sessions. max-media-sessions.
+func (o LTMMessageRoutingSIPProfileRouterMediaProxy) MaxMediaSessions() (int64, error) {
+	return integer(o.node, "max-media-sessions")
+}
+
+// MediaInactivityTimeout returns media-inactivity-timeout. media-inactivity-timeout.
+func (o LTMMessageRoutingSIPProfileRouterMediaProxy) MediaInactivityTimeout() (int64, error) {
+	return integer(o.node, "media-inactivity-timeout")
+}
+
+// LTMMessageRoutingSIPProfileRouterSession is an object of the kind ltm/message-routing/sip/profile/router/session.
+//
+// ltm/message-routing/sip/profile/router/session.
+//
+// Kind ltm/message-routing/sip/profile/router/session. Access: read.
+type LTMMessageRoutingSIPProfileRouterSession struct{ node }
+
+// KindLTMMessageRoutingSIPProfileRouterSession is the kind of [LTMMessageRoutingSIPProfileRouterSession], for a load.
+const KindLTMMessageRoutingSIPProfileRouterSession = "ltm/message-routing/sip/profile/router/session"
+
+// Kind returns ltm/message-routing/sip/profile/router/session.
+func (LTMMessageRoutingSIPProfileRouterSession) Kind() string {
+	return KindLTMMessageRoutingSIPProfileRouterSession
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMMessageRoutingSIPProfileRouterSession) Ref() Ref[LTMMessageRoutingSIPProfileRouterSession] {
+	return Ref[LTMMessageRoutingSIPProfileRouterSession]{o.NativeKey()}
+}
+
+// MaxSessionTimeout returns max-session-timeout. max-session-timeout.
+func (o LTMMessageRoutingSIPProfileRouterSession) MaxSessionTimeout() (int64, error) {
+	return integer(o.node, "max-session-timeout")
+}
+
+// TransactionTimeout returns transaction-timeout. transaction-timeout.
+func (o LTMMessageRoutingSIPProfileRouterSession) TransactionTimeout() (int64, error) {
+	return integer(o.node, "transaction-timeout")
+}
+
 // LTMMessageRoutingSIPProfileSessionHonorRouteMode is a word of the method HonorRouteMode of [LTMMessageRoutingSIPProfileSession]. A device of a later version
 // can give another word.
 type LTMMessageRoutingSIPProfileSessionHonorRouteMode string
@@ -7299,6 +9216,85 @@ func (o LTMMessageRoutingSIPProfileSession) ServicePort() (int64, error) {
 	return integer(o.node, "service-port")
 }
 
+// Persistence returns persistence. persistence.
+func (o LTMMessageRoutingSIPProfileSession) Persistence() (LTMMessageRoutingSIPProfileSessionPersistence, error) {
+	return blockOf[LTMMessageRoutingSIPProfileSessionPersistence](o.node, "persistence")
+}
+
+// LTMMessageRoutingSIPProfileSessionPersistencePersistKey is a word of the method PersistKey of [LTMMessageRoutingSIPProfileSessionPersistence]. A device of a later version
+// can give another word.
+type LTMMessageRoutingSIPProfileSessionPersistencePersistKey string
+
+// The words that the catalogue has.
+const (
+	LTMMessageRoutingSIPProfileSessionPersistencePersistKeyCallID  LTMMessageRoutingSIPProfileSessionPersistencePersistKey = "Call-ID"
+	LTMMessageRoutingSIPProfileSessionPersistencePersistKeyCustom  LTMMessageRoutingSIPProfileSessionPersistencePersistKey = "Custom"
+	LTMMessageRoutingSIPProfileSessionPersistencePersistKeySrcAddr LTMMessageRoutingSIPProfileSessionPersistencePersistKey = "Src-Addr"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMMessageRoutingSIPProfileSessionPersistencePersistKey) Known() bool {
+	switch word {
+	case LTMMessageRoutingSIPProfileSessionPersistencePersistKeyCallID, LTMMessageRoutingSIPProfileSessionPersistencePersistKeyCustom, LTMMessageRoutingSIPProfileSessionPersistencePersistKeySrcAddr:
+		return true
+	}
+	return false
+}
+
+// LTMMessageRoutingSIPProfileSessionPersistencePersistType is a word of the method PersistType of [LTMMessageRoutingSIPProfileSessionPersistence]. A device of a later version
+// can give another word.
+type LTMMessageRoutingSIPProfileSessionPersistencePersistType string
+
+// The words that the catalogue has.
+const (
+	LTMMessageRoutingSIPProfileSessionPersistencePersistTypeSession LTMMessageRoutingSIPProfileSessionPersistencePersistType = "session"
+	LTMMessageRoutingSIPProfileSessionPersistencePersistTypeNone    LTMMessageRoutingSIPProfileSessionPersistencePersistType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMMessageRoutingSIPProfileSessionPersistencePersistType) Known() bool {
+	switch word {
+	case LTMMessageRoutingSIPProfileSessionPersistencePersistTypeSession, LTMMessageRoutingSIPProfileSessionPersistencePersistTypeNone:
+		return true
+	}
+	return false
+}
+
+// LTMMessageRoutingSIPProfileSessionPersistence is an object of the kind ltm/message-routing/sip/profile/session/persistence.
+//
+// ltm/message-routing/sip/profile/session/persistence.
+//
+// Kind ltm/message-routing/sip/profile/session/persistence. Access: read.
+type LTMMessageRoutingSIPProfileSessionPersistence struct{ node }
+
+// KindLTMMessageRoutingSIPProfileSessionPersistence is the kind of [LTMMessageRoutingSIPProfileSessionPersistence], for a load.
+const KindLTMMessageRoutingSIPProfileSessionPersistence = "ltm/message-routing/sip/profile/session/persistence"
+
+// Kind returns ltm/message-routing/sip/profile/session/persistence.
+func (LTMMessageRoutingSIPProfileSessionPersistence) Kind() string {
+	return KindLTMMessageRoutingSIPProfileSessionPersistence
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMMessageRoutingSIPProfileSessionPersistence) Ref() Ref[LTMMessageRoutingSIPProfileSessionPersistence] {
+	return Ref[LTMMessageRoutingSIPProfileSessionPersistence]{o.NativeKey()}
+}
+
+// PersistKey returns persist-key. persist-key.
+func (o LTMMessageRoutingSIPProfileSessionPersistence) PersistKey() (LTMMessageRoutingSIPProfileSessionPersistencePersistKey, error) {
+	return word[LTMMessageRoutingSIPProfileSessionPersistencePersistKey](o.node, "persist-key")
+}
+
+// PersistTimeout returns persist-timeout. persist-timeout.
+func (o LTMMessageRoutingSIPProfileSessionPersistence) PersistTimeout() (int64, error) {
+	return integer(o.node, "persist-timeout")
+}
+
+// PersistType returns persist-type. persist-type.
+func (o LTMMessageRoutingSIPProfileSessionPersistence) PersistType() (LTMMessageRoutingSIPProfileSessionPersistencePersistType, error) {
+	return word[LTMMessageRoutingSIPProfileSessionPersistencePersistType](o.node, "persist-type")
+}
+
 // LTMMessageRoutingSIPRoutePeerSelectionMode is a word of the method PeerSelectionMode of [LTMMessageRoutingSIPRoute]. A device of a later version
 // can give another word.
 type LTMMessageRoutingSIPRoutePeerSelectionMode string
@@ -7453,6 +9449,11 @@ func (o LTMMessageRoutingSIPTransportConfig) SourcePortMode() (LTMMessageRouting
 	return word[LTMMessageRoutingSIPTransportConfigSourcePortMode](o.node, "source-port-mode")
 }
 
+// SourceAddressTranslation returns source-address-translation. source-address-translation.
+func (o LTMMessageRoutingSIPTransportConfig) SourceAddressTranslation() (LTMMessageRoutingSIPTransportConfigSourceAddressTranslation, error) {
+	return blockOf[LTMMessageRoutingSIPTransportConfigSourceAddressTranslation](o.node, "source-address-translation")
+}
+
 // LTMMessageRoutingSIPTransportConfigProfileContext is a word of the method Context of [LTMMessageRoutingSIPTransportConfigProfile]. A device of a later version
 // can give another word.
 type LTMMessageRoutingSIPTransportConfigProfileContext string
@@ -7496,6 +9497,61 @@ func (o LTMMessageRoutingSIPTransportConfigProfile) Ref() Ref[LTMMessageRoutingS
 // Context returns context. context.
 func (o LTMMessageRoutingSIPTransportConfigProfile) Context() (LTMMessageRoutingSIPTransportConfigProfileContext, error) {
 	return word[LTMMessageRoutingSIPTransportConfigProfileContext](o.node, "context")
+}
+
+// LTMMessageRoutingSIPTransportConfigSourceAddressTranslationType is a word of the method Type of [LTMMessageRoutingSIPTransportConfigSourceAddressTranslation]. A device of a later version
+// can give another word.
+type LTMMessageRoutingSIPTransportConfigSourceAddressTranslationType string
+
+// The words that the catalogue has.
+const (
+	LTMMessageRoutingSIPTransportConfigSourceAddressTranslationTypeAutomap LTMMessageRoutingSIPTransportConfigSourceAddressTranslationType = "automap"
+	LTMMessageRoutingSIPTransportConfigSourceAddressTranslationTypeSNAT    LTMMessageRoutingSIPTransportConfigSourceAddressTranslationType = "snat"
+	LTMMessageRoutingSIPTransportConfigSourceAddressTranslationTypeNone    LTMMessageRoutingSIPTransportConfigSourceAddressTranslationType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMMessageRoutingSIPTransportConfigSourceAddressTranslationType) Known() bool {
+	switch word {
+	case LTMMessageRoutingSIPTransportConfigSourceAddressTranslationTypeAutomap, LTMMessageRoutingSIPTransportConfigSourceAddressTranslationTypeSNAT, LTMMessageRoutingSIPTransportConfigSourceAddressTranslationTypeNone:
+		return true
+	}
+	return false
+}
+
+// LTMMessageRoutingSIPTransportConfigSourceAddressTranslation is an object of the kind ltm/message-routing/sip/transport-config/source-address-translation.
+//
+// ltm/message-routing/sip/transport-config/source-address-translation.
+//
+// Kind ltm/message-routing/sip/transport-config/source-address-translation. Access: read.
+type LTMMessageRoutingSIPTransportConfigSourceAddressTranslation struct{ node }
+
+// KindLTMMessageRoutingSIPTransportConfigSourceAddressTranslation is the kind of [LTMMessageRoutingSIPTransportConfigSourceAddressTranslation], for a load.
+const KindLTMMessageRoutingSIPTransportConfigSourceAddressTranslation = "ltm/message-routing/sip/transport-config/source-address-translation"
+
+// Kind returns ltm/message-routing/sip/transport-config/source-address-translation.
+func (LTMMessageRoutingSIPTransportConfigSourceAddressTranslation) Kind() string {
+	return KindLTMMessageRoutingSIPTransportConfigSourceAddressTranslation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMMessageRoutingSIPTransportConfigSourceAddressTranslation) Ref() Ref[LTMMessageRoutingSIPTransportConfigSourceAddressTranslation] {
+	return Ref[LTMMessageRoutingSIPTransportConfigSourceAddressTranslation]{o.NativeKey()}
+}
+
+// PoolLink returns the link of [LTMMessageRoutingSIPTransportConfigSourceAddressTranslation.Pool] with its state.
+func (o LTMMessageRoutingSIPTransportConfigSourceAddressTranslation) PoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o LTMMessageRoutingSIPTransportConfigSourceAddressTranslation) Pool() (LTMSnatpool, error) {
+	return o.PoolLink().Get()
+}
+
+// Type returns type. type.
+func (o LTMMessageRoutingSIPTransportConfigSourceAddressTranslation) Type() (LTMMessageRoutingSIPTransportConfigSourceAddressTranslationType, error) {
+	return word[LTMMessageRoutingSIPTransportConfigSourceAddressTranslationType](o.node, "type")
 }
 
 // LTMMonitorARPAdaptiveDivergenceType is a word of the method AdaptiveDivergenceType of [LTMMonitorARP]. A device of a later version
@@ -11935,6 +13991,11 @@ func (o LTMNode) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o LTMNode) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
+// Metadata returns the parts metadata. metadata.
+func (o LTMNode) Metadata() (Parts[LTMNodeMetadata], error) {
+	return partsOf[LTMNodeMetadata](o.node, "metadata")
+}
+
 // Fqdn returns fqdn. fqdn. Default: none. Only a replacement of the object changes it.
 func (o LTMNode) Fqdn() (string, error) { return text(o.node, "fqdn") }
 
@@ -12165,6 +14226,36 @@ func (e LTMNodeEdit) ClearFqdnInterval() LTMNodeEdit {
 	e.clear("fqdn-interval")
 	return e
 }
+
+// LTMNodeMetadata is an object of the kind ltm/node/metadata.
+//
+// ltm/node/metadata.
+//
+// Kind ltm/node/metadata. Access: read.
+type LTMNodeMetadata struct{ node }
+
+// KindLTMNodeMetadata is the kind of [LTMNodeMetadata], for a load.
+const KindLTMNodeMetadata = "ltm/node/metadata"
+
+// Kind returns ltm/node/metadata.
+func (LTMNodeMetadata) Kind() string { return KindLTMNodeMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMNodeMetadata) Ref() Ref[LTMNodeMetadata] { return Ref[LTMNodeMetadata]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [LTMNodeMetadata.AppService] with its state.
+func (o LTMNodeMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMNodeMetadata) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Persist returns persist. persist. Default: true.
+func (o LTMNodeMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o LTMNodeMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // LTMPersistenceCookieCookieEncryption is a word of the method CookieEncryption of [LTMPersistenceCookie]. A device of a later version
 // can give another word.
@@ -13382,6 +15473,11 @@ func (o LTMPolicy) Rules() (Parts[LTMPolicyRule], error) {
 	return partsOf[LTMPolicyRule](o.node, "rules")
 }
 
+// References returns references. references.
+func (o LTMPolicy) References() (LTMPolicyReferences, error) {
+	return blockOf[LTMPolicyReferences](o.node, "references")
+}
+
 // LTMPolicyStrategyStrategy is a word of the method Strategy of [LTMPolicyStrategy]. A device of a later version
 // can give another word.
 type LTMPolicyStrategyStrategy string
@@ -13714,6 +15810,115 @@ func (o LTMPolicyStrategyOperand) VLANID() (bool, error) { return flag(o.node, "
 
 // Websocket returns websocket. websocket.
 func (o LTMPolicyStrategyOperand) Websocket() (bool, error) { return flag(o.node, "websocket") }
+
+// LTMPolicyReferences is an object of the kind ltm/policy/references.
+//
+// ltm/policy/references.
+//
+// Kind ltm/policy/references. Access: read.
+type LTMPolicyReferences struct{ node }
+
+// KindLTMPolicyReferences is the kind of [LTMPolicyReferences], for a load.
+const KindLTMPolicyReferences = "ltm/policy/references"
+
+// Kind returns ltm/policy/references.
+func (LTMPolicyReferences) Kind() string { return KindLTMPolicyReferences }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMPolicyReferences) Ref() Ref[LTMPolicyReferences] {
+	return Ref[LTMPolicyReferences]{o.NativeKey()}
+}
+
+// CeProfiles returns ce-profiles. ce-profiles.
+func (o LTMPolicyReferences) CeProfiles() (LTMPolicyReferencesCeProfiles, error) {
+	return blockOf[LTMPolicyReferencesCeProfiles](o.node, "ce-profiles")
+}
+
+// VirtualServers returns virtual-servers. virtual-servers.
+func (o LTMPolicyReferences) VirtualServers() (LTMPolicyReferencesVirtualServers, error) {
+	return blockOf[LTMPolicyReferencesVirtualServers](o.node, "virtual-servers")
+}
+
+// LTMPolicyReferencesCeProfiles is an object of the kind ltm/policy/references/ce-profiles.
+//
+// ltm/policy/references/ce-profiles.
+//
+// Kind ltm/policy/references/ce-profiles. Access: read.
+type LTMPolicyReferencesCeProfiles struct{ node }
+
+// KindLTMPolicyReferencesCeProfiles is the kind of [LTMPolicyReferencesCeProfiles], for a load.
+const KindLTMPolicyReferencesCeProfiles = "ltm/policy/references/ce-profiles"
+
+// Kind returns ltm/policy/references/ce-profiles.
+func (LTMPolicyReferencesCeProfiles) Kind() string { return KindLTMPolicyReferencesCeProfiles }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMPolicyReferencesCeProfiles) Ref() Ref[LTMPolicyReferencesCeProfiles] {
+	return Ref[LTMPolicyReferencesCeProfiles]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMPolicyReferencesCeProfiles.AppService] with its state.
+func (o LTMPolicyReferencesCeProfiles) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMPolicyReferencesCeProfiles) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// UnsupportedControls returns unsupported-controls. unsupported-controls.
+func (o LTMPolicyReferencesCeProfiles) UnsupportedControls() (string, error) {
+	return text(o.node, "unsupported-controls")
+}
+
+// UnsupportedRequires returns unsupported-requires. unsupported-requires.
+func (o LTMPolicyReferencesCeProfiles) UnsupportedRequires() (string, error) {
+	return text(o.node, "unsupported-requires")
+}
+
+// LTMPolicyReferencesVirtualServers is an object of the kind ltm/policy/references/virtual-servers.
+//
+// ltm/policy/references/virtual-servers.
+//
+// Kind ltm/policy/references/virtual-servers. Access: read.
+type LTMPolicyReferencesVirtualServers struct{ node }
+
+// KindLTMPolicyReferencesVirtualServers is the kind of [LTMPolicyReferencesVirtualServers], for a load.
+const KindLTMPolicyReferencesVirtualServers = "ltm/policy/references/virtual-servers"
+
+// Kind returns ltm/policy/references/virtual-servers.
+func (LTMPolicyReferencesVirtualServers) Kind() string { return KindLTMPolicyReferencesVirtualServers }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMPolicyReferencesVirtualServers) Ref() Ref[LTMPolicyReferencesVirtualServers] {
+	return Ref[LTMPolicyReferencesVirtualServers]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMPolicyReferencesVirtualServers.AppService] with its state.
+func (o LTMPolicyReferencesVirtualServers) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMPolicyReferencesVirtualServers) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// MissingControls returns missing-controls. missing-controls.
+func (o LTMPolicyReferencesVirtualServers) MissingControls() (string, error) {
+	return text(o.node, "missing-controls")
+}
+
+// MissingRequires returns missing-requires. missing-requires.
+func (o LTMPolicyReferencesVirtualServers) MissingRequires() (string, error) {
+	return text(o.node, "missing-requires")
+}
+
+// RedundantControls returns redundant-controls. redundant-controls.
+func (o LTMPolicyReferencesVirtualServers) RedundantControls() (string, error) {
+	return text(o.node, "redundant-controls")
+}
 
 // LTMPolicyRule is an object of the kind ltm/policy/rules.
 //
@@ -14726,6 +16931,11 @@ func (o LTMPool) TrafficAccelerationStatus() (string, error) {
 // Profiles follows the links profiles. profiles.
 func (o LTMPool) Profiles() Links[Object] { return linksOf[Object](o.node, "profiles", "") }
 
+// Metadata returns the parts metadata. metadata.
+func (o LTMPool) Metadata() (Parts[LTMPoolMetadata], error) {
+	return partsOf[LTMPoolMetadata](o.node, "metadata")
+}
+
 // LTMPoolEdit changes one ltm/pool in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -15180,6 +17390,11 @@ func (o LTMPoolMember) TrafficAccelerationStatus() (string, error) {
 // Profiles follows the links profiles. profiles.
 func (o LTMPoolMember) Profiles() Links[Object] { return linksOf[Object](o.node, "profiles", "") }
 
+// Metadata returns the parts metadata. metadata.
+func (o LTMPoolMember) Metadata() (Parts[LTMPoolMemberMetadata], error) {
+	return partsOf[LTMPoolMemberMetadata](o.node, "metadata")
+}
+
 // Fqdn returns fqdn. fqdn. Default: none. Only a replacement of the object changes it.
 func (o LTMPoolMember) Fqdn() (string, error) { return text(o.node, "fqdn") }
 
@@ -15406,6 +17621,70 @@ func (e LTMPoolMemberEdit) ClearFqdnAutopopulate() LTMPoolMemberEdit {
 	e.clear("fqdn-autopopulate")
 	return e
 }
+
+// LTMPoolMemberMetadata is an object of the kind ltm/pool/members/metadata.
+//
+// ltm/pool/members/metadata.
+//
+// Kind ltm/pool/members/metadata. Access: read.
+type LTMPoolMemberMetadata struct{ node }
+
+// KindLTMPoolMemberMetadata is the kind of [LTMPoolMemberMetadata], for a load.
+const KindLTMPoolMemberMetadata = "ltm/pool/members/metadata"
+
+// Kind returns ltm/pool/members/metadata.
+func (LTMPoolMemberMetadata) Kind() string { return KindLTMPoolMemberMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMPoolMemberMetadata) Ref() Ref[LTMPoolMemberMetadata] {
+	return Ref[LTMPoolMemberMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMPoolMemberMetadata.AppService] with its state.
+func (o LTMPoolMemberMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMPoolMemberMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o LTMPoolMemberMetadata) Persist() (string, error) { return text(o.node, "persist") }
+
+// Value returns value. value.
+func (o LTMPoolMemberMetadata) Value() (string, error) { return text(o.node, "value") }
+
+// LTMPoolMetadata is an object of the kind ltm/pool/metadata.
+//
+// ltm/pool/metadata.
+//
+// Kind ltm/pool/metadata. Access: read.
+type LTMPoolMetadata struct{ node }
+
+// KindLTMPoolMetadata is the kind of [LTMPoolMetadata], for a load.
+const KindLTMPoolMetadata = "ltm/pool/metadata"
+
+// Kind returns ltm/pool/metadata.
+func (LTMPoolMetadata) Kind() string { return KindLTMPoolMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMPoolMetadata) Ref() Ref[LTMPoolMetadata] { return Ref[LTMPoolMetadata]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [LTMPoolMetadata.AppService] with its state.
+func (o LTMPoolMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMPoolMetadata) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Persist returns persist. persist. Default: true.
+func (o LTMPoolMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o LTMPoolMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // LTMProfileAimcp is an object of the kind ltm/profile/aimcp.
 //
@@ -15680,6 +17959,11 @@ func (o LTMProfileAnalytics) URLsForStatCollection() ([]string, error) {
 	return list(o.node, "urls-for-stat-collection", asWord[string])
 }
 
+// SubnetMasks returns the parts subnet-masks. subnet-masks.
+func (o LTMProfileAnalytics) SubnetMasks() (Parts[LTMProfileAnalyticsSubnetMask], error) {
+	return partsOf[LTMProfileAnalyticsSubnetMask](o.node, "subnet-masks")
+}
+
 // LTMProfileAnalyticsAlertGranularity is a word of the method Granularity of [LTMProfileAnalyticsAlert]. A device of a later version
 // can give another word.
 type LTMProfileAnalyticsAlertGranularity string
@@ -15796,6 +18080,37 @@ func (o LTMProfileAnalyticsAlert) Threshold() (int64, error) { return integer(o.
 func (o LTMProfileAnalyticsAlert) ThresholdRelation() (LTMProfileAnalyticsAlertThresholdRelation, error) {
 	return word[LTMProfileAnalyticsAlertThresholdRelation](o.node, "threshold-relation")
 }
+
+// LTMProfileAnalyticsSubnetMask is an object of the kind ltm/profile/analytics/subnet-masks.
+//
+// ltm/profile/analytics/subnet-masks.
+//
+// Kind ltm/profile/analytics/subnet-masks. Access: read.
+type LTMProfileAnalyticsSubnetMask struct{ node }
+
+// KindLTMProfileAnalyticsSubnetMask is the kind of [LTMProfileAnalyticsSubnetMask], for a load.
+const KindLTMProfileAnalyticsSubnetMask = "ltm/profile/analytics/subnet-masks"
+
+// Kind returns ltm/profile/analytics/subnet-masks.
+func (LTMProfileAnalyticsSubnetMask) Kind() string { return KindLTMProfileAnalyticsSubnetMask }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileAnalyticsSubnetMask) Ref() Ref[LTMProfileAnalyticsSubnetMask] {
+	return Ref[LTMProfileAnalyticsSubnetMask]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMProfileAnalyticsSubnetMask.AppService] with its state.
+func (o LTMProfileAnalyticsSubnetMask) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMProfileAnalyticsSubnetMask) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Subnet returns subnet. subnet.
+func (o LTMProfileAnalyticsSubnetMask) Subnet() (string, error) { return text(o.node, "subnet") }
 
 // LTMProfileAnalyticsTrafficCaptureCapturedProtocols is a word of the method CapturedProtocols of [LTMProfileAnalyticsTrafficCapture]. A device of a later version
 // can give another word.
@@ -16027,6 +18342,126 @@ func (o LTMProfileAnalyticsTrafficCapture) URLFilterType() (LTMProfileAnalyticsT
 // VirtualServers returns virtual-servers. virtual-servers.
 func (o LTMProfileAnalyticsTrafficCapture) VirtualServers() ([]string, error) {
 	return list(o.node, "virtual-servers", asWord[string])
+}
+
+// Methods returns methods. methods.
+func (o LTMProfileAnalyticsTrafficCapture) Methods() (LTMProfileAnalyticsTrafficCaptureMethods, error) {
+	return blockOf[LTMProfileAnalyticsTrafficCaptureMethods](o.node, "methods")
+}
+
+// ResponseCodes returns response-codes. response-codes.
+func (o LTMProfileAnalyticsTrafficCapture) ResponseCodes() (LTMProfileAnalyticsTrafficCaptureResponseCodes, error) {
+	return blockOf[LTMProfileAnalyticsTrafficCaptureResponseCodes](o.node, "response-codes")
+}
+
+// URLPathPrefixes returns url-path-prefixes. url-path-prefixes.
+func (o LTMProfileAnalyticsTrafficCapture) URLPathPrefixes() (LTMProfileAnalyticsTrafficCaptureURLPathPrefixes, error) {
+	return blockOf[LTMProfileAnalyticsTrafficCaptureURLPathPrefixes](o.node, "url-path-prefixes")
+}
+
+// UserAgentSubstrings returns user-agent-substrings. user-agent-substrings.
+func (o LTMProfileAnalyticsTrafficCapture) UserAgentSubstrings() (LTMProfileAnalyticsTrafficCaptureUserAgentSubstrings, error) {
+	return blockOf[LTMProfileAnalyticsTrafficCaptureUserAgentSubstrings](o.node, "user-agent-substrings")
+}
+
+// LTMProfileAnalyticsTrafficCaptureMethods is an object of the kind ltm/profile/analytics/traffic-capture/methods.
+//
+// ltm/profile/analytics/traffic-capture/methods.
+//
+// Kind ltm/profile/analytics/traffic-capture/methods. Access: read.
+type LTMProfileAnalyticsTrafficCaptureMethods struct{ node }
+
+// KindLTMProfileAnalyticsTrafficCaptureMethods is the kind of [LTMProfileAnalyticsTrafficCaptureMethods], for a load.
+const KindLTMProfileAnalyticsTrafficCaptureMethods = "ltm/profile/analytics/traffic-capture/methods"
+
+// Kind returns ltm/profile/analytics/traffic-capture/methods.
+func (LTMProfileAnalyticsTrafficCaptureMethods) Kind() string {
+	return KindLTMProfileAnalyticsTrafficCaptureMethods
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileAnalyticsTrafficCaptureMethods) Ref() Ref[LTMProfileAnalyticsTrafficCaptureMethods] {
+	return Ref[LTMProfileAnalyticsTrafficCaptureMethods]{o.NativeKey()}
+}
+
+// Method returns method. method.
+func (o LTMProfileAnalyticsTrafficCaptureMethods) Method() (string, error) {
+	return text(o.node, "method")
+}
+
+// LTMProfileAnalyticsTrafficCaptureResponseCodes is an object of the kind ltm/profile/analytics/traffic-capture/response-codes.
+//
+// ltm/profile/analytics/traffic-capture/response-codes.
+//
+// Kind ltm/profile/analytics/traffic-capture/response-codes. Access: read.
+type LTMProfileAnalyticsTrafficCaptureResponseCodes struct{ node }
+
+// KindLTMProfileAnalyticsTrafficCaptureResponseCodes is the kind of [LTMProfileAnalyticsTrafficCaptureResponseCodes], for a load.
+const KindLTMProfileAnalyticsTrafficCaptureResponseCodes = "ltm/profile/analytics/traffic-capture/response-codes"
+
+// Kind returns ltm/profile/analytics/traffic-capture/response-codes.
+func (LTMProfileAnalyticsTrafficCaptureResponseCodes) Kind() string {
+	return KindLTMProfileAnalyticsTrafficCaptureResponseCodes
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileAnalyticsTrafficCaptureResponseCodes) Ref() Ref[LTMProfileAnalyticsTrafficCaptureResponseCodes] {
+	return Ref[LTMProfileAnalyticsTrafficCaptureResponseCodes]{o.NativeKey()}
+}
+
+// ResponseCode returns response-code. response-code.
+func (o LTMProfileAnalyticsTrafficCaptureResponseCodes) ResponseCode() (int64, error) {
+	return integer(o.node, "response-code")
+}
+
+// LTMProfileAnalyticsTrafficCaptureURLPathPrefixes is an object of the kind ltm/profile/analytics/traffic-capture/url-path-prefixes.
+//
+// ltm/profile/analytics/traffic-capture/url-path-prefixes.
+//
+// Kind ltm/profile/analytics/traffic-capture/url-path-prefixes. Access: read.
+type LTMProfileAnalyticsTrafficCaptureURLPathPrefixes struct{ node }
+
+// KindLTMProfileAnalyticsTrafficCaptureURLPathPrefixes is the kind of [LTMProfileAnalyticsTrafficCaptureURLPathPrefixes], for a load.
+const KindLTMProfileAnalyticsTrafficCaptureURLPathPrefixes = "ltm/profile/analytics/traffic-capture/url-path-prefixes"
+
+// Kind returns ltm/profile/analytics/traffic-capture/url-path-prefixes.
+func (LTMProfileAnalyticsTrafficCaptureURLPathPrefixes) Kind() string {
+	return KindLTMProfileAnalyticsTrafficCaptureURLPathPrefixes
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileAnalyticsTrafficCaptureURLPathPrefixes) Ref() Ref[LTMProfileAnalyticsTrafficCaptureURLPathPrefixes] {
+	return Ref[LTMProfileAnalyticsTrafficCaptureURLPathPrefixes]{o.NativeKey()}
+}
+
+// URLPathPrefix returns url-path-prefix. url-path-prefix.
+func (o LTMProfileAnalyticsTrafficCaptureURLPathPrefixes) URLPathPrefix() (string, error) {
+	return text(o.node, "url-path-prefix")
+}
+
+// LTMProfileAnalyticsTrafficCaptureUserAgentSubstrings is an object of the kind ltm/profile/analytics/traffic-capture/user-agent-substrings.
+//
+// ltm/profile/analytics/traffic-capture/user-agent-substrings.
+//
+// Kind ltm/profile/analytics/traffic-capture/user-agent-substrings. Access: read.
+type LTMProfileAnalyticsTrafficCaptureUserAgentSubstrings struct{ node }
+
+// KindLTMProfileAnalyticsTrafficCaptureUserAgentSubstrings is the kind of [LTMProfileAnalyticsTrafficCaptureUserAgentSubstrings], for a load.
+const KindLTMProfileAnalyticsTrafficCaptureUserAgentSubstrings = "ltm/profile/analytics/traffic-capture/user-agent-substrings"
+
+// Kind returns ltm/profile/analytics/traffic-capture/user-agent-substrings.
+func (LTMProfileAnalyticsTrafficCaptureUserAgentSubstrings) Kind() string {
+	return KindLTMProfileAnalyticsTrafficCaptureUserAgentSubstrings
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileAnalyticsTrafficCaptureUserAgentSubstrings) Ref() Ref[LTMProfileAnalyticsTrafficCaptureUserAgentSubstrings] {
+	return Ref[LTMProfileAnalyticsTrafficCaptureUserAgentSubstrings]{o.NativeKey()}
+}
+
+// UserAgentSubstring returns user-agent-substring. user-agent-substring.
+func (o LTMProfileAnalyticsTrafficCaptureUserAgentSubstrings) UserAgentSubstring() (string, error) {
+	return text(o.node, "user-agent-substring")
 }
 
 // LTMProfileCertificateAuthority is an object of the kind ltm/profile/certificate-authority.
@@ -18386,6 +20821,330 @@ func (o LTMProfileDhcpv4) LeaseQueryMaxRetry() (int64, error) {
 // LeaseQueryOnly returns lease-query-only. lease-query-only.
 func (o LTMProfileDhcpv4) LeaseQueryOnly() (bool, error) { return flag(o.node, "lease-query-only") }
 
+// Authentication returns authentication. authentication.
+func (o LTMProfileDhcpv4) Authentication() (LTMProfileDhcpv4Authentication, error) {
+	return blockOf[LTMProfileDhcpv4Authentication](o.node, "authentication")
+}
+
+// RelayAgentID returns relay-agent-id. relay-agent-id.
+func (o LTMProfileDhcpv4) RelayAgentID() (LTMProfileDhcpv4RelayAgentID, error) {
+	return blockOf[LTMProfileDhcpv4RelayAgentID](o.node, "relay-agent-id")
+}
+
+// SubscriberDiscovery returns subscriber-discovery. subscriber-discovery.
+func (o LTMProfileDhcpv4) SubscriberDiscovery() (LTMProfileDhcpv4SubscriberDiscovery, error) {
+	return blockOf[LTMProfileDhcpv4SubscriberDiscovery](o.node, "subscriber-discovery")
+}
+
+// LTMProfileDhcpv4Authentication is an object of the kind ltm/profile/dhcpv4/authentication.
+//
+// ltm/profile/dhcpv4/authentication.
+//
+// Kind ltm/profile/dhcpv4/authentication. Access: read.
+type LTMProfileDhcpv4Authentication struct{ node }
+
+// KindLTMProfileDhcpv4Authentication is the kind of [LTMProfileDhcpv4Authentication], for a load.
+const KindLTMProfileDhcpv4Authentication = "ltm/profile/dhcpv4/authentication"
+
+// Kind returns ltm/profile/dhcpv4/authentication.
+func (LTMProfileDhcpv4Authentication) Kind() string { return KindLTMProfileDhcpv4Authentication }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv4Authentication) Ref() Ref[LTMProfileDhcpv4Authentication] {
+	return Ref[LTMProfileDhcpv4Authentication]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMProfileDhcpv4Authentication) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// VirtualLink returns the link of [LTMProfileDhcpv4Authentication.Virtual] with its state.
+func (o LTMProfileDhcpv4Authentication) VirtualLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual")
+}
+
+// Virtual follows the link virtual. virtual.
+func (o LTMProfileDhcpv4Authentication) Virtual() (LTMVirtual, error) { return o.VirtualLink().Get() }
+
+// UserName returns user-name. user-name.
+func (o LTMProfileDhcpv4Authentication) UserName() (LTMProfileDhcpv4AuthenticationUserName, error) {
+	return blockOf[LTMProfileDhcpv4AuthenticationUserName](o.node, "user-name")
+}
+
+// LTMProfileDhcpv4AuthenticationUserNameFormat is a word of the method Format of [LTMProfileDhcpv4AuthenticationUserName]. A device of a later version
+// can give another word.
+type LTMProfileDhcpv4AuthenticationUserNameFormat string
+
+// The words that the catalogue has.
+const (
+	LTMProfileDhcpv4AuthenticationUserNameFormatMACAddress        LTMProfileDhcpv4AuthenticationUserNameFormat = "mac-address"
+	LTMProfileDhcpv4AuthenticationUserNameFormatMACAndRelayOption LTMProfileDhcpv4AuthenticationUserNameFormat = "mac-and-relay-option"
+	LTMProfileDhcpv4AuthenticationUserNameFormatRelayOption       LTMProfileDhcpv4AuthenticationUserNameFormat = "relay-option"
+	LTMProfileDhcpv4AuthenticationUserNameFormatTclSnippet        LTMProfileDhcpv4AuthenticationUserNameFormat = "tcl-snippet"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileDhcpv4AuthenticationUserNameFormat) Known() bool {
+	switch word {
+	case LTMProfileDhcpv4AuthenticationUserNameFormatMACAddress, LTMProfileDhcpv4AuthenticationUserNameFormatMACAndRelayOption, LTMProfileDhcpv4AuthenticationUserNameFormatRelayOption, LTMProfileDhcpv4AuthenticationUserNameFormatTclSnippet:
+		return true
+	}
+	return false
+}
+
+// LTMProfileDhcpv4AuthenticationUserName is an object of the kind ltm/profile/dhcpv4/authentication/user-name.
+//
+// ltm/profile/dhcpv4/authentication/user-name.
+//
+// Kind ltm/profile/dhcpv4/authentication/user-name. Access: read.
+type LTMProfileDhcpv4AuthenticationUserName struct{ node }
+
+// KindLTMProfileDhcpv4AuthenticationUserName is the kind of [LTMProfileDhcpv4AuthenticationUserName], for a load.
+const KindLTMProfileDhcpv4AuthenticationUserName = "ltm/profile/dhcpv4/authentication/user-name"
+
+// Kind returns ltm/profile/dhcpv4/authentication/user-name.
+func (LTMProfileDhcpv4AuthenticationUserName) Kind() string {
+	return KindLTMProfileDhcpv4AuthenticationUserName
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv4AuthenticationUserName) Ref() Ref[LTMProfileDhcpv4AuthenticationUserName] {
+	return Ref[LTMProfileDhcpv4AuthenticationUserName]{o.NativeKey()}
+}
+
+// Format returns format. format. Default: mac-address.
+func (o LTMProfileDhcpv4AuthenticationUserName) Format() (LTMProfileDhcpv4AuthenticationUserNameFormat, error) {
+	return word[LTMProfileDhcpv4AuthenticationUserNameFormat](o.node, "format")
+}
+
+// Separator1 returns separator1. separator1. Default: @.
+func (o LTMProfileDhcpv4AuthenticationUserName) Separator1() (string, error) {
+	return text(o.node, "separator1")
+}
+
+// Separator2 returns separator2. separator2. Default: @.
+func (o LTMProfileDhcpv4AuthenticationUserName) Separator2() (string, error) {
+	return text(o.node, "separator2")
+}
+
+// SuboptionId1 returns suboption-id1. suboption-id1. Default: 1.
+func (o LTMProfileDhcpv4AuthenticationUserName) SuboptionId1() (int64, error) {
+	return integer(o.node, "suboption-id1")
+}
+
+// SuboptionId2 returns suboption-id2. suboption-id2. Default: 2.
+func (o LTMProfileDhcpv4AuthenticationUserName) SuboptionId2() (int64, error) {
+	return integer(o.node, "suboption-id2")
+}
+
+// Tcl returns tcl. tcl.
+func (o LTMProfileDhcpv4AuthenticationUserName) Tcl() (string, error) { return text(o.node, "tcl") }
+
+// LTMProfileDhcpv4RelayAgentID is an object of the kind ltm/profile/dhcpv4/relay-agent-id.
+//
+// ltm/profile/dhcpv4/relay-agent-id.
+//
+// Kind ltm/profile/dhcpv4/relay-agent-id. Access: read.
+type LTMProfileDhcpv4RelayAgentID struct{ node }
+
+// KindLTMProfileDhcpv4RelayAgentID is the kind of [LTMProfileDhcpv4RelayAgentID], for a load.
+const KindLTMProfileDhcpv4RelayAgentID = "ltm/profile/dhcpv4/relay-agent-id"
+
+// Kind returns ltm/profile/dhcpv4/relay-agent-id.
+func (LTMProfileDhcpv4RelayAgentID) Kind() string { return KindLTMProfileDhcpv4RelayAgentID }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv4RelayAgentID) Ref() Ref[LTMProfileDhcpv4RelayAgentID] {
+	return Ref[LTMProfileDhcpv4RelayAgentID]{o.NativeKey()}
+}
+
+// Add returns add. add. Default: false.
+func (o LTMProfileDhcpv4RelayAgentID) Add() (bool, error) { return flag(o.node, "add") }
+
+// Remove returns remove. remove. Default: false.
+func (o LTMProfileDhcpv4RelayAgentID) Remove() (bool, error) { return flag(o.node, "remove") }
+
+// Suboptions returns suboptions. suboptions.
+func (o LTMProfileDhcpv4RelayAgentID) Suboptions() (LTMProfileDhcpv4RelayAgentIDSuboptions, error) {
+	return blockOf[LTMProfileDhcpv4RelayAgentIDSuboptions](o.node, "suboptions")
+}
+
+// Suboption returns suboption. suboption.
+func (o LTMProfileDhcpv4RelayAgentID) Suboption() (LTMProfileDhcpv4RelayAgentIDSuboption, error) {
+	return blockOf[LTMProfileDhcpv4RelayAgentIDSuboption](o.node, "suboption")
+}
+
+// LTMProfileDhcpv4RelayAgentIDSuboption is an object of the kind ltm/profile/dhcpv4/relay-agent-id/suboption.
+//
+// ltm/profile/dhcpv4/relay-agent-id/suboption.
+//
+// Kind ltm/profile/dhcpv4/relay-agent-id/suboption. Access: read.
+type LTMProfileDhcpv4RelayAgentIDSuboption struct{ node }
+
+// KindLTMProfileDhcpv4RelayAgentIDSuboption is the kind of [LTMProfileDhcpv4RelayAgentIDSuboption], for a load.
+const KindLTMProfileDhcpv4RelayAgentIDSuboption = "ltm/profile/dhcpv4/relay-agent-id/suboption"
+
+// Kind returns ltm/profile/dhcpv4/relay-agent-id/suboption.
+func (LTMProfileDhcpv4RelayAgentIDSuboption) Kind() string {
+	return KindLTMProfileDhcpv4RelayAgentIDSuboption
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv4RelayAgentIDSuboption) Ref() Ref[LTMProfileDhcpv4RelayAgentIDSuboption] {
+	return Ref[LTMProfileDhcpv4RelayAgentIDSuboption]{o.NativeKey()}
+}
+
+// Id1 returns id1. id1.
+func (o LTMProfileDhcpv4RelayAgentIDSuboption) Id1() (int64, error) { return integer(o.node, "id1") }
+
+// Id2 returns id2. id2.
+func (o LTMProfileDhcpv4RelayAgentIDSuboption) Id2() (int64, error) { return integer(o.node, "id2") }
+
+// Value1 returns value1. value1.
+func (o LTMProfileDhcpv4RelayAgentIDSuboption) Value1() (string, error) {
+	return text(o.node, "value1")
+}
+
+// Value2 returns value2. value2.
+func (o LTMProfileDhcpv4RelayAgentIDSuboption) Value2() (string, error) {
+	return text(o.node, "value2")
+}
+
+// LTMProfileDhcpv4RelayAgentIDSuboptions is an object of the kind ltm/profile/dhcpv4/relay-agent-id/suboptions.
+//
+// ltm/profile/dhcpv4/relay-agent-id/suboptions.
+//
+// Kind ltm/profile/dhcpv4/relay-agent-id/suboptions. Access: read.
+type LTMProfileDhcpv4RelayAgentIDSuboptions struct{ node }
+
+// KindLTMProfileDhcpv4RelayAgentIDSuboptions is the kind of [LTMProfileDhcpv4RelayAgentIDSuboptions], for a load.
+const KindLTMProfileDhcpv4RelayAgentIDSuboptions = "ltm/profile/dhcpv4/relay-agent-id/suboptions"
+
+// Kind returns ltm/profile/dhcpv4/relay-agent-id/suboptions.
+func (LTMProfileDhcpv4RelayAgentIDSuboptions) Kind() string {
+	return KindLTMProfileDhcpv4RelayAgentIDSuboptions
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv4RelayAgentIDSuboptions) Ref() Ref[LTMProfileDhcpv4RelayAgentIDSuboptions] {
+	return Ref[LTMProfileDhcpv4RelayAgentIDSuboptions]{o.NativeKey()}
+}
+
+// Id1 returns id1. id1. Default: 1.
+func (o LTMProfileDhcpv4RelayAgentIDSuboptions) Id1() (int64, error) { return integer(o.node, "id1") }
+
+// Id2 returns id2. id2.
+func (o LTMProfileDhcpv4RelayAgentIDSuboptions) Id2() (int64, error) { return integer(o.node, "id2") }
+
+// Value1 returns value1. value1. Default: 2.
+func (o LTMProfileDhcpv4RelayAgentIDSuboptions) Value1() (string, error) {
+	return text(o.node, "value1")
+}
+
+// Value2 returns value2. value2.
+func (o LTMProfileDhcpv4RelayAgentIDSuboptions) Value2() (string, error) {
+	return text(o.node, "value2")
+}
+
+// LTMProfileDhcpv4SubscriberDiscovery is an object of the kind ltm/profile/dhcpv4/subscriber-discovery.
+//
+// ltm/profile/dhcpv4/subscriber-discovery.
+//
+// Kind ltm/profile/dhcpv4/subscriber-discovery. Access: read.
+type LTMProfileDhcpv4SubscriberDiscovery struct{ node }
+
+// KindLTMProfileDhcpv4SubscriberDiscovery is the kind of [LTMProfileDhcpv4SubscriberDiscovery], for a load.
+const KindLTMProfileDhcpv4SubscriberDiscovery = "ltm/profile/dhcpv4/subscriber-discovery"
+
+// Kind returns ltm/profile/dhcpv4/subscriber-discovery.
+func (LTMProfileDhcpv4SubscriberDiscovery) Kind() string {
+	return KindLTMProfileDhcpv4SubscriberDiscovery
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv4SubscriberDiscovery) Ref() Ref[LTMProfileDhcpv4SubscriberDiscovery] {
+	return Ref[LTMProfileDhcpv4SubscriberDiscovery]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMProfileDhcpv4SubscriberDiscovery) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// SubscriberID returns subscriber-id. subscriber-id.
+func (o LTMProfileDhcpv4SubscriberDiscovery) SubscriberID() (LTMProfileDhcpv4SubscriberDiscoverySubscriberID, error) {
+	return blockOf[LTMProfileDhcpv4SubscriberDiscoverySubscriberID](o.node, "subscriber-id")
+}
+
+// LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormat is a word of the method Format of [LTMProfileDhcpv4SubscriberDiscoverySubscriberID]. A device of a later version
+// can give another word.
+type LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormat string
+
+// The words that the catalogue has.
+const (
+	LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormatMACAddress        LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormat = "mac-address"
+	LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormatMACAndRelayID     LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormat = "mac-and-relay-id"
+	LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormatTclSnippet        LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormat = "tcl-snippet"
+	LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormatMACAndRelayOption LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormat = "mac-and-relay-option"
+	LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormatRelayOption       LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormat = "relay-option"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormat) Known() bool {
+	switch word {
+	case LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormatMACAddress, LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormatMACAndRelayID, LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormatTclSnippet, LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormatMACAndRelayOption, LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormatRelayOption:
+		return true
+	}
+	return false
+}
+
+// LTMProfileDhcpv4SubscriberDiscoverySubscriberID is an object of the kind ltm/profile/dhcpv4/subscriber-discovery/subscriber-id.
+//
+// ltm/profile/dhcpv4/subscriber-discovery/subscriber-id.
+//
+// Kind ltm/profile/dhcpv4/subscriber-discovery/subscriber-id. Access: read.
+type LTMProfileDhcpv4SubscriberDiscoverySubscriberID struct{ node }
+
+// KindLTMProfileDhcpv4SubscriberDiscoverySubscriberID is the kind of [LTMProfileDhcpv4SubscriberDiscoverySubscriberID], for a load.
+const KindLTMProfileDhcpv4SubscriberDiscoverySubscriberID = "ltm/profile/dhcpv4/subscriber-discovery/subscriber-id"
+
+// Kind returns ltm/profile/dhcpv4/subscriber-discovery/subscriber-id.
+func (LTMProfileDhcpv4SubscriberDiscoverySubscriberID) Kind() string {
+	return KindLTMProfileDhcpv4SubscriberDiscoverySubscriberID
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv4SubscriberDiscoverySubscriberID) Ref() Ref[LTMProfileDhcpv4SubscriberDiscoverySubscriberID] {
+	return Ref[LTMProfileDhcpv4SubscriberDiscoverySubscriberID]{o.NativeKey()}
+}
+
+// Format returns format. format. Default: mac-address.
+func (o LTMProfileDhcpv4SubscriberDiscoverySubscriberID) Format() (LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormat, error) {
+	return word[LTMProfileDhcpv4SubscriberDiscoverySubscriberIDFormat](o.node, "format")
+}
+
+// Separator1 returns separator1. separator1. Default: @.
+func (o LTMProfileDhcpv4SubscriberDiscoverySubscriberID) Separator1() (string, error) {
+	return text(o.node, "separator1")
+}
+
+// Separator2 returns separator2. separator2. Default: @.
+func (o LTMProfileDhcpv4SubscriberDiscoverySubscriberID) Separator2() (string, error) {
+	return text(o.node, "separator2")
+}
+
+// SuboptionId1 returns suboption-id1. suboption-id1. Default: 1.
+func (o LTMProfileDhcpv4SubscriberDiscoverySubscriberID) SuboptionId1() (int64, error) {
+	return integer(o.node, "suboption-id1")
+}
+
+// SuboptionId2 returns suboption-id2. suboption-id2. Default: 2.
+func (o LTMProfileDhcpv4SubscriberDiscoverySubscriberID) SuboptionId2() (int64, error) {
+	return integer(o.node, "suboption-id2")
+}
+
+// Tcl returns tcl. tcl.
+func (o LTMProfileDhcpv4SubscriberDiscoverySubscriberID) Tcl() (string, error) {
+	return text(o.node, "tcl")
+}
+
 // LTMProfileDhcpv6Mode is a word of the method Mode of [LTMProfileDhcpv6]. A device of a later version
 // can give another word.
 type LTMProfileDhcpv6Mode string
@@ -18475,6 +21234,277 @@ func (o LTMProfileDhcpv6) LeaseQueryMaxRetry() (int64, error) {
 
 // LeaseQueryOnly returns lease-query-only. lease-query-only.
 func (o LTMProfileDhcpv6) LeaseQueryOnly() (bool, error) { return flag(o.node, "lease-query-only") }
+
+// Authentication returns authentication. authentication.
+func (o LTMProfileDhcpv6) Authentication() (LTMProfileDhcpv6Authentication, error) {
+	return blockOf[LTMProfileDhcpv6Authentication](o.node, "authentication")
+}
+
+// RemoteIDOption returns remote-id-option. remote-id-option.
+func (o LTMProfileDhcpv6) RemoteIDOption() (LTMProfileDhcpv6RemoteIDOption, error) {
+	return blockOf[LTMProfileDhcpv6RemoteIDOption](o.node, "remote-id-option")
+}
+
+// SubscriberDiscovery returns subscriber-discovery. subscriber-discovery.
+func (o LTMProfileDhcpv6) SubscriberDiscovery() (LTMProfileDhcpv6SubscriberDiscovery, error) {
+	return blockOf[LTMProfileDhcpv6SubscriberDiscovery](o.node, "subscriber-discovery")
+}
+
+// SubscriberIDOption returns subscriber-id-option. subscriber-id-option.
+func (o LTMProfileDhcpv6) SubscriberIDOption() (LTMProfileDhcpv6SubscriberIDOption, error) {
+	return blockOf[LTMProfileDhcpv6SubscriberIDOption](o.node, "subscriber-id-option")
+}
+
+// LTMProfileDhcpv6Authentication is an object of the kind ltm/profile/dhcpv6/authentication.
+//
+// ltm/profile/dhcpv6/authentication.
+//
+// Kind ltm/profile/dhcpv6/authentication. Access: read.
+type LTMProfileDhcpv6Authentication struct{ node }
+
+// KindLTMProfileDhcpv6Authentication is the kind of [LTMProfileDhcpv6Authentication], for a load.
+const KindLTMProfileDhcpv6Authentication = "ltm/profile/dhcpv6/authentication"
+
+// Kind returns ltm/profile/dhcpv6/authentication.
+func (LTMProfileDhcpv6Authentication) Kind() string { return KindLTMProfileDhcpv6Authentication }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv6Authentication) Ref() Ref[LTMProfileDhcpv6Authentication] {
+	return Ref[LTMProfileDhcpv6Authentication]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMProfileDhcpv6Authentication) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// VirtualLink returns the link of [LTMProfileDhcpv6Authentication.Virtual] with its state.
+func (o LTMProfileDhcpv6Authentication) VirtualLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "virtual")
+}
+
+// Virtual follows the link virtual. virtual.
+func (o LTMProfileDhcpv6Authentication) Virtual() (LTMVirtual, error) { return o.VirtualLink().Get() }
+
+// UserName returns user-name. user-name.
+func (o LTMProfileDhcpv6Authentication) UserName() (LTMProfileDhcpv6AuthenticationUserName, error) {
+	return blockOf[LTMProfileDhcpv6AuthenticationUserName](o.node, "user-name")
+}
+
+// LTMProfileDhcpv6AuthenticationUserNameFormat is a word of the method Format of [LTMProfileDhcpv6AuthenticationUserName]. A device of a later version
+// can give another word.
+type LTMProfileDhcpv6AuthenticationUserNameFormat string
+
+// The words that the catalogue has.
+const (
+	LTMProfileDhcpv6AuthenticationUserNameFormatMACAddress                LTMProfileDhcpv6AuthenticationUserNameFormat = "mac-address"
+	LTMProfileDhcpv6AuthenticationUserNameFormatOption37                  LTMProfileDhcpv6AuthenticationUserNameFormat = "option37"
+	LTMProfileDhcpv6AuthenticationUserNameFormatMACAndOption37            LTMProfileDhcpv6AuthenticationUserNameFormat = "mac-and-option37"
+	LTMProfileDhcpv6AuthenticationUserNameFormatOption38                  LTMProfileDhcpv6AuthenticationUserNameFormat = "option38"
+	LTMProfileDhcpv6AuthenticationUserNameFormatMACAndOption38            LTMProfileDhcpv6AuthenticationUserNameFormat = "mac-and-option38"
+	LTMProfileDhcpv6AuthenticationUserNameFormatOption37AndOption38       LTMProfileDhcpv6AuthenticationUserNameFormat = "option37-and-option38"
+	LTMProfileDhcpv6AuthenticationUserNameFormatMACAndOption37AndOption38 LTMProfileDhcpv6AuthenticationUserNameFormat = "mac-and-option37-and-option38"
+	LTMProfileDhcpv6AuthenticationUserNameFormatTclSnippet                LTMProfileDhcpv6AuthenticationUserNameFormat = "tcl-snippet"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileDhcpv6AuthenticationUserNameFormat) Known() bool {
+	switch word {
+	case LTMProfileDhcpv6AuthenticationUserNameFormatMACAddress, LTMProfileDhcpv6AuthenticationUserNameFormatOption37, LTMProfileDhcpv6AuthenticationUserNameFormatMACAndOption37, LTMProfileDhcpv6AuthenticationUserNameFormatOption38, LTMProfileDhcpv6AuthenticationUserNameFormatMACAndOption38, LTMProfileDhcpv6AuthenticationUserNameFormatOption37AndOption38, LTMProfileDhcpv6AuthenticationUserNameFormatMACAndOption37AndOption38, LTMProfileDhcpv6AuthenticationUserNameFormatTclSnippet:
+		return true
+	}
+	return false
+}
+
+// LTMProfileDhcpv6AuthenticationUserName is an object of the kind ltm/profile/dhcpv6/authentication/user-name.
+//
+// ltm/profile/dhcpv6/authentication/user-name.
+//
+// Kind ltm/profile/dhcpv6/authentication/user-name. Access: read.
+type LTMProfileDhcpv6AuthenticationUserName struct{ node }
+
+// KindLTMProfileDhcpv6AuthenticationUserName is the kind of [LTMProfileDhcpv6AuthenticationUserName], for a load.
+const KindLTMProfileDhcpv6AuthenticationUserName = "ltm/profile/dhcpv6/authentication/user-name"
+
+// Kind returns ltm/profile/dhcpv6/authentication/user-name.
+func (LTMProfileDhcpv6AuthenticationUserName) Kind() string {
+	return KindLTMProfileDhcpv6AuthenticationUserName
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv6AuthenticationUserName) Ref() Ref[LTMProfileDhcpv6AuthenticationUserName] {
+	return Ref[LTMProfileDhcpv6AuthenticationUserName]{o.NativeKey()}
+}
+
+// Format returns format. format. Default: mac-address.
+func (o LTMProfileDhcpv6AuthenticationUserName) Format() (LTMProfileDhcpv6AuthenticationUserNameFormat, error) {
+	return word[LTMProfileDhcpv6AuthenticationUserNameFormat](o.node, "format")
+}
+
+// Separator1 returns separator1. separator1. Default: @.
+func (o LTMProfileDhcpv6AuthenticationUserName) Separator1() (string, error) {
+	return text(o.node, "separator1")
+}
+
+// Separator2 returns separator2. separator2. Default: @.
+func (o LTMProfileDhcpv6AuthenticationUserName) Separator2() (string, error) {
+	return text(o.node, "separator2")
+}
+
+// Tcl returns tcl. tcl.
+func (o LTMProfileDhcpv6AuthenticationUserName) Tcl() (string, error) { return text(o.node, "tcl") }
+
+// LTMProfileDhcpv6RemoteIDOption is an object of the kind ltm/profile/dhcpv6/remote-id-option.
+//
+// ltm/profile/dhcpv6/remote-id-option.
+//
+// Kind ltm/profile/dhcpv6/remote-id-option. Access: read.
+type LTMProfileDhcpv6RemoteIDOption struct{ node }
+
+// KindLTMProfileDhcpv6RemoteIDOption is the kind of [LTMProfileDhcpv6RemoteIDOption], for a load.
+const KindLTMProfileDhcpv6RemoteIDOption = "ltm/profile/dhcpv6/remote-id-option"
+
+// Kind returns ltm/profile/dhcpv6/remote-id-option.
+func (LTMProfileDhcpv6RemoteIDOption) Kind() string { return KindLTMProfileDhcpv6RemoteIDOption }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv6RemoteIDOption) Ref() Ref[LTMProfileDhcpv6RemoteIDOption] {
+	return Ref[LTMProfileDhcpv6RemoteIDOption]{o.NativeKey()}
+}
+
+// Add returns add. add. Default: false.
+func (o LTMProfileDhcpv6RemoteIDOption) Add() (bool, error) { return flag(o.node, "add") }
+
+// EnterpriseNumber returns enterprise-number. enterprise-number.
+func (o LTMProfileDhcpv6RemoteIDOption) EnterpriseNumber() (int64, error) {
+	return integer(o.node, "enterprise-number")
+}
+
+// Remove returns remove. remove. Default: false.
+func (o LTMProfileDhcpv6RemoteIDOption) Remove() (bool, error) { return flag(o.node, "remove") }
+
+// Value returns value. value.
+func (o LTMProfileDhcpv6RemoteIDOption) Value() (string, error) { return text(o.node, "value") }
+
+// LTMProfileDhcpv6SubscriberDiscovery is an object of the kind ltm/profile/dhcpv6/subscriber-discovery.
+//
+// ltm/profile/dhcpv6/subscriber-discovery.
+//
+// Kind ltm/profile/dhcpv6/subscriber-discovery. Access: read.
+type LTMProfileDhcpv6SubscriberDiscovery struct{ node }
+
+// KindLTMProfileDhcpv6SubscriberDiscovery is the kind of [LTMProfileDhcpv6SubscriberDiscovery], for a load.
+const KindLTMProfileDhcpv6SubscriberDiscovery = "ltm/profile/dhcpv6/subscriber-discovery"
+
+// Kind returns ltm/profile/dhcpv6/subscriber-discovery.
+func (LTMProfileDhcpv6SubscriberDiscovery) Kind() string {
+	return KindLTMProfileDhcpv6SubscriberDiscovery
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv6SubscriberDiscovery) Ref() Ref[LTMProfileDhcpv6SubscriberDiscovery] {
+	return Ref[LTMProfileDhcpv6SubscriberDiscovery]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: false.
+func (o LTMProfileDhcpv6SubscriberDiscovery) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// SubscriberID returns subscriber-id. subscriber-id.
+func (o LTMProfileDhcpv6SubscriberDiscovery) SubscriberID() (LTMProfileDhcpv6SubscriberDiscoverySubscriberID, error) {
+	return blockOf[LTMProfileDhcpv6SubscriberDiscoverySubscriberID](o.node, "subscriber-id")
+}
+
+// LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat is a word of the method Format of [LTMProfileDhcpv6SubscriberDiscoverySubscriberID]. A device of a later version
+// can give another word.
+type LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat string
+
+// The words that the catalogue has.
+const (
+	LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatMACAddress                LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat = "mac-address"
+	LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatOption37                  LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat = "option37"
+	LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatMACAndOption37            LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat = "mac-and-option37"
+	LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatOption38                  LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat = "option38"
+	LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatMACAndOption38            LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat = "mac-and-option38"
+	LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatOption37AndOption38       LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat = "option37-and-option38"
+	LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatMACAndOption37AndOption38 LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat = "mac-and-option37-and-option38"
+	LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatTclSnippet                LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat = "tcl-snippet"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat) Known() bool {
+	switch word {
+	case LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatMACAddress, LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatOption37, LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatMACAndOption37, LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatOption38, LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatMACAndOption38, LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatOption37AndOption38, LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatMACAndOption37AndOption38, LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormatTclSnippet:
+		return true
+	}
+	return false
+}
+
+// LTMProfileDhcpv6SubscriberDiscoverySubscriberID is an object of the kind ltm/profile/dhcpv6/subscriber-discovery/subscriber-id.
+//
+// ltm/profile/dhcpv6/subscriber-discovery/subscriber-id.
+//
+// Kind ltm/profile/dhcpv6/subscriber-discovery/subscriber-id. Access: read.
+type LTMProfileDhcpv6SubscriberDiscoverySubscriberID struct{ node }
+
+// KindLTMProfileDhcpv6SubscriberDiscoverySubscriberID is the kind of [LTMProfileDhcpv6SubscriberDiscoverySubscriberID], for a load.
+const KindLTMProfileDhcpv6SubscriberDiscoverySubscriberID = "ltm/profile/dhcpv6/subscriber-discovery/subscriber-id"
+
+// Kind returns ltm/profile/dhcpv6/subscriber-discovery/subscriber-id.
+func (LTMProfileDhcpv6SubscriberDiscoverySubscriberID) Kind() string {
+	return KindLTMProfileDhcpv6SubscriberDiscoverySubscriberID
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv6SubscriberDiscoverySubscriberID) Ref() Ref[LTMProfileDhcpv6SubscriberDiscoverySubscriberID] {
+	return Ref[LTMProfileDhcpv6SubscriberDiscoverySubscriberID]{o.NativeKey()}
+}
+
+// Format returns format. format. Default: mac-address.
+func (o LTMProfileDhcpv6SubscriberDiscoverySubscriberID) Format() (LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat, error) {
+	return word[LTMProfileDhcpv6SubscriberDiscoverySubscriberIDFormat](o.node, "format")
+}
+
+// Separator1 returns separator1. separator1. Default: @.
+func (o LTMProfileDhcpv6SubscriberDiscoverySubscriberID) Separator1() (string, error) {
+	return text(o.node, "separator1")
+}
+
+// Separator2 returns separator2. separator2. Default: @.
+func (o LTMProfileDhcpv6SubscriberDiscoverySubscriberID) Separator2() (string, error) {
+	return text(o.node, "separator2")
+}
+
+// Tcl returns tcl. tcl.
+func (o LTMProfileDhcpv6SubscriberDiscoverySubscriberID) Tcl() (string, error) {
+	return text(o.node, "tcl")
+}
+
+// LTMProfileDhcpv6SubscriberIDOption is an object of the kind ltm/profile/dhcpv6/subscriber-id-option.
+//
+// ltm/profile/dhcpv6/subscriber-id-option.
+//
+// Kind ltm/profile/dhcpv6/subscriber-id-option. Access: read.
+type LTMProfileDhcpv6SubscriberIDOption struct{ node }
+
+// KindLTMProfileDhcpv6SubscriberIDOption is the kind of [LTMProfileDhcpv6SubscriberIDOption], for a load.
+const KindLTMProfileDhcpv6SubscriberIDOption = "ltm/profile/dhcpv6/subscriber-id-option"
+
+// Kind returns ltm/profile/dhcpv6/subscriber-id-option.
+func (LTMProfileDhcpv6SubscriberIDOption) Kind() string {
+	return KindLTMProfileDhcpv6SubscriberIDOption
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileDhcpv6SubscriberIDOption) Ref() Ref[LTMProfileDhcpv6SubscriberIDOption] {
+	return Ref[LTMProfileDhcpv6SubscriberIDOption]{o.NativeKey()}
+}
+
+// Add returns add. add. Default: false.
+func (o LTMProfileDhcpv6SubscriberIDOption) Add() (bool, error) { return flag(o.node, "add") }
+
+// Remove returns remove. remove. Default: false.
+func (o LTMProfileDhcpv6SubscriberIDOption) Remove() (bool, error) { return flag(o.node, "remove") }
+
+// Value returns value. value.
+func (o LTMProfileDhcpv6SubscriberIDOption) Value() (string, error) { return text(o.node, "value") }
 
 // LTMProfileDiameter is an object of the kind ltm/profile/diameter.
 //
@@ -21129,6 +24159,26 @@ func (o LTMProfileHTTP) OneconnectStatusReuse() (string, error) {
 	return text(o.node, "oneconnect-status-reuse")
 }
 
+// Enforcement returns enforcement. enforcement.
+func (o LTMProfileHTTP) Enforcement() (LTMProfileHTTPEnforcement, error) {
+	return blockOf[LTMProfileHTTPEnforcement](o.node, "enforcement")
+}
+
+// ExplicitProxy returns explicit-proxy. explicit-proxy.
+func (o LTMProfileHTTP) ExplicitProxy() (LTMProfileHTTPExplicitProxy, error) {
+	return blockOf[LTMProfileHTTPExplicitProxy](o.node, "explicit-proxy")
+}
+
+// Hsts returns hsts. hsts.
+func (o LTMProfileHTTP) Hsts() (LTMProfileHTTPHsts, error) {
+	return blockOf[LTMProfileHTTPHsts](o.node, "hsts")
+}
+
+// Sflow returns sflow. sflow.
+func (o LTMProfileHTTP) Sflow() (LTMProfileHTTPSflow, error) {
+	return blockOf[LTMProfileHTTPSflow](o.node, "sflow")
+}
+
 // LTMProfileHTTPEdit changes one ltm/profile/http in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -21937,6 +24987,303 @@ func (o LTMProfileHTTPProxyConnect) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o LTMProfileHTTPProxyConnect) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
+}
+
+// LTMProfileHTTPEnforcementPipeline is a word of the method Pipeline of [LTMProfileHTTPEnforcement]. A device of a later version
+// can give another word.
+type LTMProfileHTTPEnforcementPipeline string
+
+// The words that the catalogue has.
+const (
+	LTMProfileHTTPEnforcementPipelineAllow       LTMProfileHTTPEnforcementPipeline = "allow"
+	LTMProfileHTTPEnforcementPipelinePassThrough LTMProfileHTTPEnforcementPipeline = "pass-through"
+	LTMProfileHTTPEnforcementPipelineReject      LTMProfileHTTPEnforcementPipeline = "reject"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileHTTPEnforcementPipeline) Known() bool {
+	switch word {
+	case LTMProfileHTTPEnforcementPipelineAllow, LTMProfileHTTPEnforcementPipelinePassThrough, LTMProfileHTTPEnforcementPipelineReject:
+		return true
+	}
+	return false
+}
+
+// LTMProfileHTTPEnforcementUnknownMethod is a word of the method UnknownMethod of [LTMProfileHTTPEnforcement]. A device of a later version
+// can give another word.
+type LTMProfileHTTPEnforcementUnknownMethod string
+
+// The words that the catalogue has.
+const (
+	LTMProfileHTTPEnforcementUnknownMethodAllow       LTMProfileHTTPEnforcementUnknownMethod = "allow"
+	LTMProfileHTTPEnforcementUnknownMethodPassThrough LTMProfileHTTPEnforcementUnknownMethod = "pass-through"
+	LTMProfileHTTPEnforcementUnknownMethodReject      LTMProfileHTTPEnforcementUnknownMethod = "reject"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileHTTPEnforcementUnknownMethod) Known() bool {
+	switch word {
+	case LTMProfileHTTPEnforcementUnknownMethodAllow, LTMProfileHTTPEnforcementUnknownMethodPassThrough, LTMProfileHTTPEnforcementUnknownMethodReject:
+		return true
+	}
+	return false
+}
+
+// LTMProfileHTTPEnforcement is an object of the kind ltm/profile/http/enforcement.
+//
+// ltm/profile/http/enforcement.
+//
+// Kind ltm/profile/http/enforcement. Access: read.
+type LTMProfileHTTPEnforcement struct{ node }
+
+// KindLTMProfileHTTPEnforcement is the kind of [LTMProfileHTTPEnforcement], for a load.
+const KindLTMProfileHTTPEnforcement = "ltm/profile/http/enforcement"
+
+// Kind returns ltm/profile/http/enforcement.
+func (LTMProfileHTTPEnforcement) Kind() string { return KindLTMProfileHTTPEnforcement }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileHTTPEnforcement) Ref() Ref[LTMProfileHTTPEnforcement] {
+	return Ref[LTMProfileHTTPEnforcement]{o.NativeKey()}
+}
+
+// ExcessClientHeaders returns excess-client-headers. excess-client-headers. Default: reject.
+func (o LTMProfileHTTPEnforcement) ExcessClientHeaders() (string, error) {
+	return text(o.node, "excess-client-headers")
+}
+
+// ExcessServerHeaders returns excess-server-headers. excess-server-headers. Default: reject.
+func (o LTMProfileHTTPEnforcement) ExcessServerHeaders() (string, error) {
+	return text(o.node, "excess-server-headers")
+}
+
+// KnownMethods returns known-methods. known-methods. Default: CONNECT DELETE GET HEAD LOCK OPTIONS POST PROPFIND PUT TRACE UNLOCK.
+func (o LTMProfileHTTPEnforcement) KnownMethods() ([]string, error) {
+	return list(o.node, "known-methods", asWord[string])
+}
+
+// MaxHeaderCount returns max-header-count. max-header-count. Default: 64.
+func (o LTMProfileHTTPEnforcement) MaxHeaderCount() (int64, error) {
+	return integer(o.node, "max-header-count")
+}
+
+// MaxHeaderSize returns max-header-size. max-header-size. Default: 32768.
+func (o LTMProfileHTTPEnforcement) MaxHeaderSize() (int64, error) {
+	return integer(o.node, "max-header-size")
+}
+
+// MaxRequests returns max-requests. max-requests.
+func (o LTMProfileHTTPEnforcement) MaxRequests() (int64, error) {
+	return integer(o.node, "max-requests")
+}
+
+// OversizeClientHeaders returns oversize-client-headers. oversize-client-headers. Default: reject.
+func (o LTMProfileHTTPEnforcement) OversizeClientHeaders() (string, error) {
+	return text(o.node, "oversize-client-headers")
+}
+
+// OversizeServerHeaders returns oversize-server-headers. oversize-server-headers. Default: reject.
+func (o LTMProfileHTTPEnforcement) OversizeServerHeaders() (string, error) {
+	return text(o.node, "oversize-server-headers")
+}
+
+// Pipeline returns pipeline. pipeline. Default: allow.
+func (o LTMProfileHTTPEnforcement) Pipeline() (LTMProfileHTTPEnforcementPipeline, error) {
+	return word[LTMProfileHTTPEnforcementPipeline](o.node, "pipeline")
+}
+
+// TruncatedRedirects returns truncated-redirects. truncated-redirects. Default: disabled.
+func (o LTMProfileHTTPEnforcement) TruncatedRedirects() (bool, error) {
+	return flag(o.node, "truncated-redirects")
+}
+
+// UnknownMethod returns unknown-method. unknown-method. Default: allow.
+func (o LTMProfileHTTPEnforcement) UnknownMethod() (LTMProfileHTTPEnforcementUnknownMethod, error) {
+	return word[LTMProfileHTTPEnforcementUnknownMethod](o.node, "unknown-method")
+}
+
+// AllowWsHeaderName returns allow-ws-header-name. allow-ws-header-name.
+func (o LTMProfileHTTPEnforcement) AllowWsHeaderName() (bool, error) {
+	return flag(o.node, "allow-ws-header-name")
+}
+
+// RfcCompliance returns rfc-compliance. rfc-compliance.
+func (o LTMProfileHTTPEnforcement) RfcCompliance() (bool, error) {
+	return flag(o.node, "rfc-compliance")
+}
+
+// LTMProfileHTTPExplicitProxyDefaultConnectHandling is a word of the method DefaultConnectHandling of [LTMProfileHTTPExplicitProxy]. A device of a later version
+// can give another word.
+type LTMProfileHTTPExplicitProxyDefaultConnectHandling string
+
+// The words that the catalogue has.
+const (
+	LTMProfileHTTPExplicitProxyDefaultConnectHandlingDeny  LTMProfileHTTPExplicitProxyDefaultConnectHandling = "deny"
+	LTMProfileHTTPExplicitProxyDefaultConnectHandlingAllow LTMProfileHTTPExplicitProxyDefaultConnectHandling = "allow"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileHTTPExplicitProxyDefaultConnectHandling) Known() bool {
+	switch word {
+	case LTMProfileHTTPExplicitProxyDefaultConnectHandlingDeny, LTMProfileHTTPExplicitProxyDefaultConnectHandlingAllow:
+		return true
+	}
+	return false
+}
+
+// LTMProfileHTTPExplicitProxy is an object of the kind ltm/profile/http/explicit-proxy.
+//
+// ltm/profile/http/explicit-proxy.
+//
+// Kind ltm/profile/http/explicit-proxy. Access: read.
+type LTMProfileHTTPExplicitProxy struct{ node }
+
+// KindLTMProfileHTTPExplicitProxy is the kind of [LTMProfileHTTPExplicitProxy], for a load.
+const KindLTMProfileHTTPExplicitProxy = "ltm/profile/http/explicit-proxy"
+
+// Kind returns ltm/profile/http/explicit-proxy.
+func (LTMProfileHTTPExplicitProxy) Kind() string { return KindLTMProfileHTTPExplicitProxy }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileHTTPExplicitProxy) Ref() Ref[LTMProfileHTTPExplicitProxy] {
+	return Ref[LTMProfileHTTPExplicitProxy]{o.NativeKey()}
+}
+
+// BadRequestMessage returns bad-request-message. bad-request-message.
+func (o LTMProfileHTTPExplicitProxy) BadRequestMessage() (string, error) {
+	return text(o.node, "bad-request-message")
+}
+
+// BadResponseMessage returns bad-response-message. bad-response-message.
+func (o LTMProfileHTTPExplicitProxy) BadResponseMessage() (string, error) {
+	return text(o.node, "bad-response-message")
+}
+
+// ConnectErrorMessage returns connect-error-message. connect-error-message.
+func (o LTMProfileHTTPExplicitProxy) ConnectErrorMessage() (string, error) {
+	return text(o.node, "connect-error-message")
+}
+
+// DefaultConnectHandling returns default-connect-handling. default-connect-handling. Default: deny.
+func (o LTMProfileHTTPExplicitProxy) DefaultConnectHandling() (LTMProfileHTTPExplicitProxyDefaultConnectHandling, error) {
+	return word[LTMProfileHTTPExplicitProxyDefaultConnectHandling](o.node, "default-connect-handling")
+}
+
+// DNSErrorMessage returns dns-error-message. dns-error-message.
+func (o LTMProfileHTTPExplicitProxy) DNSErrorMessage() (string, error) {
+	return text(o.node, "dns-error-message")
+}
+
+// DNSResolverLink returns the link of [LTMProfileHTTPExplicitProxy.DNSResolver] with its state.
+func (o LTMProfileHTTPExplicitProxy) DNSResolverLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver")
+}
+
+// DNSResolver follows the link dns-resolver. dns-resolver.
+func (o LTMProfileHTTPExplicitProxy) DNSResolver() (NetDNSResolver, error) {
+	return o.DNSResolverLink().Get()
+}
+
+// HostNames returns host-names. host-names.
+func (o LTMProfileHTTPExplicitProxy) HostNames() ([]string, error) {
+	return list(o.node, "host-names", asWord[string])
+}
+
+// RouteDomainLink returns the link of [LTMProfileHTTPExplicitProxy.RouteDomain] with its state.
+func (o LTMProfileHTTPExplicitProxy) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o LTMProfileHTTPExplicitProxy) RouteDomain() (NetRouteDomain, error) {
+	return o.RouteDomainLink().Get()
+}
+
+// TunnelNameLink returns the link of [LTMProfileHTTPExplicitProxy.TunnelName] with its state.
+func (o LTMProfileHTTPExplicitProxy) TunnelNameLink() Link[NetTunnelsTunnel] {
+	return linkOf[NetTunnelsTunnel](o.node, "tunnel-name")
+}
+
+// TunnelName follows the link tunnel-name. tunnel-name.
+func (o LTMProfileHTTPExplicitProxy) TunnelName() (NetTunnelsTunnel, error) {
+	return o.TunnelNameLink().Get()
+}
+
+// Enabled returns enabled. enabled.
+func (o LTMProfileHTTPExplicitProxy) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// Ipv6 returns ipv6. ipv6.
+func (o LTMProfileHTTPExplicitProxy) Ipv6() (bool, error) { return flag(o.node, "ipv6") }
+
+// TunnelOnAnyRequest returns tunnel-on-any-request. tunnel-on-any-request.
+func (o LTMProfileHTTPExplicitProxy) TunnelOnAnyRequest() (bool, error) {
+	return flag(o.node, "tunnel-on-any-request")
+}
+
+// LTMProfileHTTPHsts is an object of the kind ltm/profile/http/hsts.
+//
+// ltm/profile/http/hsts.
+//
+// Kind ltm/profile/http/hsts. Access: read.
+type LTMProfileHTTPHsts struct{ node }
+
+// KindLTMProfileHTTPHsts is the kind of [LTMProfileHTTPHsts], for a load.
+const KindLTMProfileHTTPHsts = "ltm/profile/http/hsts"
+
+// Kind returns ltm/profile/http/hsts.
+func (LTMProfileHTTPHsts) Kind() string { return KindLTMProfileHTTPHsts }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileHTTPHsts) Ref() Ref[LTMProfileHTTPHsts] {
+	return Ref[LTMProfileHTTPHsts]{o.NativeKey()}
+}
+
+// IncludeSubdomains returns include-subdomains. include-subdomains. Default: enabled.
+func (o LTMProfileHTTPHsts) IncludeSubdomains() (bool, error) {
+	return flag(o.node, "include-subdomains")
+}
+
+// MaximumAge returns maximum-age. maximum-age. Default: 16070400.
+func (o LTMProfileHTTPHsts) MaximumAge() (int64, error) { return integer(o.node, "maximum-age") }
+
+// Mode returns mode. mode. Default: disabled.
+func (o LTMProfileHTTPHsts) Mode() (bool, error) { return flag(o.node, "mode") }
+
+// Preload returns preload. preload. Default: disabled.
+func (o LTMProfileHTTPHsts) Preload() (bool, error) { return flag(o.node, "preload") }
+
+// LTMProfileHTTPSflow is an object of the kind ltm/profile/http/sflow.
+//
+// ltm/profile/http/sflow.
+//
+// Kind ltm/profile/http/sflow. Access: read.
+type LTMProfileHTTPSflow struct{ node }
+
+// KindLTMProfileHTTPSflow is the kind of [LTMProfileHTTPSflow], for a load.
+const KindLTMProfileHTTPSflow = "ltm/profile/http/sflow"
+
+// Kind returns ltm/profile/http/sflow.
+func (LTMProfileHTTPSflow) Kind() string { return KindLTMProfileHTTPSflow }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileHTTPSflow) Ref() Ref[LTMProfileHTTPSflow] {
+	return Ref[LTMProfileHTTPSflow]{o.NativeKey()}
+}
+
+// PollInterval returns poll-interval. poll-interval. Default: 0.
+func (o LTMProfileHTTPSflow) PollInterval() (int64, error) { return integer(o.node, "poll-interval") }
+
+// PollIntervalGlobal returns poll-interval-global. poll-interval-global. Default: yes.
+func (o LTMProfileHTTPSflow) PollIntervalGlobal() (bool, error) {
+	return flag(o.node, "poll-interval-global")
+}
+
+// SamplingRate returns sampling-rate. sampling-rate. Default: 0.
+func (o LTMProfileHTTPSflow) SamplingRate() (int64, error) { return integer(o.node, "sampling-rate") }
+
+// SamplingRateGlobal returns sampling-rate-global. sampling-rate-global. Default: yes.
+func (o LTMProfileHTTPSflow) SamplingRateGlobal() (bool, error) {
+	return flag(o.node, "sampling-rate-global")
 }
 
 // LTMProfileHttp2ActivationModes is a word of the method ActivationModes of [LTMProfileHttp2]. A device of a later version
@@ -22986,6 +26333,16 @@ func (o LTMProfileMrRatelimit) IngressMsgRateThresholdPerConn() (int64, error) {
 	return integer(o.node, "ingress-msg-rate-threshold-per-conn")
 }
 
+// ActionEgress returns action-egress. action-egress.
+func (o LTMProfileMrRatelimit) ActionEgress() (LTMProfileMrRatelimitActionEgress, error) {
+	return blockOf[LTMProfileMrRatelimitActionEgress](o.node, "action-egress")
+}
+
+// ActionIngress returns action-ingress. action-ingress.
+func (o LTMProfileMrRatelimit) ActionIngress() (LTMProfileMrRatelimitActionIngress, error) {
+	return blockOf[LTMProfileMrRatelimitActionIngress](o.node, "action-ingress")
+}
+
 // LTMProfileMrRatelimitActionPriority1 is a word of the method Priority1 of [LTMProfileMrRatelimitAction]. A device of a later version
 // can give another word.
 type LTMProfileMrRatelimitActionPriority1 string
@@ -23145,6 +26502,1268 @@ func (o LTMProfileMrRatelimitAction) Priority3() (LTMProfileMrRatelimitActionPri
 // Priority4 returns priority-4. priority-4.
 func (o LTMProfileMrRatelimitAction) Priority4() (LTMProfileMrRatelimitActionPriority4, error) {
 	return word[LTMProfileMrRatelimitActionPriority4](o.node, "priority-4")
+}
+
+// LTMProfileMrRatelimitActionEgress is an object of the kind ltm/profile/mr-ratelimit/action-egress.
+//
+// ltm/profile/mr-ratelimit/action-egress.
+//
+// Kind ltm/profile/mr-ratelimit/action-egress. Access: read.
+type LTMProfileMrRatelimitActionEgress struct{ node }
+
+// KindLTMProfileMrRatelimitActionEgress is the kind of [LTMProfileMrRatelimitActionEgress], for a load.
+const KindLTMProfileMrRatelimitActionEgress = "ltm/profile/mr-ratelimit/action-egress"
+
+// Kind returns ltm/profile/mr-ratelimit/action-egress.
+func (LTMProfileMrRatelimitActionEgress) Kind() string { return KindLTMProfileMrRatelimitActionEgress }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileMrRatelimitActionEgress) Ref() Ref[LTMProfileMrRatelimitActionEgress] {
+	return Ref[LTMProfileMrRatelimitActionEgress]{o.NativeKey()}
+}
+
+// Limit100 returns limit-100. limit-100.
+func (o LTMProfileMrRatelimitActionEgress) Limit100() (LTMProfileMrRatelimitActionEgressLimit100, error) {
+	return blockOf[LTMProfileMrRatelimitActionEgressLimit100](o.node, "limit-100")
+}
+
+// Limit50 returns limit-50. limit-50.
+func (o LTMProfileMrRatelimitActionEgress) Limit50() (LTMProfileMrRatelimitActionEgressLimit50, error) {
+	return blockOf[LTMProfileMrRatelimitActionEgressLimit50](o.node, "limit-50")
+}
+
+// Limit75 returns limit-75. limit-75.
+func (o LTMProfileMrRatelimitActionEgress) Limit75() (LTMProfileMrRatelimitActionEgressLimit75, error) {
+	return blockOf[LTMProfileMrRatelimitActionEgressLimit75](o.node, "limit-75")
+}
+
+// Limit90 returns limit-90. limit-90.
+func (o LTMProfileMrRatelimitActionEgress) Limit90() (LTMProfileMrRatelimitActionEgressLimit90, error) {
+	return blockOf[LTMProfileMrRatelimitActionEgressLimit90](o.node, "limit-90")
+}
+
+// LTMProfileMrRatelimitActionEgressLimit100Priority1 is a word of the method Priority1 of [LTMProfileMrRatelimitActionEgressLimit100]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit100Priority1 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit100Priority1None      LTMProfileMrRatelimitActionEgressLimit100Priority1 = "none"
+	LTMProfileMrRatelimitActionEgressLimit100Priority1Delay25   LTMProfileMrRatelimitActionEgressLimit100Priority1 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority1Delay50   LTMProfileMrRatelimitActionEgressLimit100Priority1 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority1Delay100  LTMProfileMrRatelimitActionEgressLimit100Priority1 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit100Priority1Return25  LTMProfileMrRatelimitActionEgressLimit100Priority1 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority1Return50  LTMProfileMrRatelimitActionEgressLimit100Priority1 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority1Return100 LTMProfileMrRatelimitActionEgressLimit100Priority1 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit100Priority1Drop25    LTMProfileMrRatelimitActionEgressLimit100Priority1 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority1Drop50    LTMProfileMrRatelimitActionEgressLimit100Priority1 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority1Drop100   LTMProfileMrRatelimitActionEgressLimit100Priority1 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit100Priority1) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit100Priority1None, LTMProfileMrRatelimitActionEgressLimit100Priority1Delay25, LTMProfileMrRatelimitActionEgressLimit100Priority1Delay50, LTMProfileMrRatelimitActionEgressLimit100Priority1Delay100, LTMProfileMrRatelimitActionEgressLimit100Priority1Return25, LTMProfileMrRatelimitActionEgressLimit100Priority1Return50, LTMProfileMrRatelimitActionEgressLimit100Priority1Return100, LTMProfileMrRatelimitActionEgressLimit100Priority1Drop25, LTMProfileMrRatelimitActionEgressLimit100Priority1Drop50, LTMProfileMrRatelimitActionEgressLimit100Priority1Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit100Priority2 is a word of the method Priority2 of [LTMProfileMrRatelimitActionEgressLimit100]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit100Priority2 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit100Priority2None      LTMProfileMrRatelimitActionEgressLimit100Priority2 = "none"
+	LTMProfileMrRatelimitActionEgressLimit100Priority2Delay25   LTMProfileMrRatelimitActionEgressLimit100Priority2 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority2Delay50   LTMProfileMrRatelimitActionEgressLimit100Priority2 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority2Delay100  LTMProfileMrRatelimitActionEgressLimit100Priority2 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit100Priority2Return25  LTMProfileMrRatelimitActionEgressLimit100Priority2 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority2Return50  LTMProfileMrRatelimitActionEgressLimit100Priority2 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority2Return100 LTMProfileMrRatelimitActionEgressLimit100Priority2 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit100Priority2Drop25    LTMProfileMrRatelimitActionEgressLimit100Priority2 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority2Drop50    LTMProfileMrRatelimitActionEgressLimit100Priority2 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority2Drop100   LTMProfileMrRatelimitActionEgressLimit100Priority2 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit100Priority2) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit100Priority2None, LTMProfileMrRatelimitActionEgressLimit100Priority2Delay25, LTMProfileMrRatelimitActionEgressLimit100Priority2Delay50, LTMProfileMrRatelimitActionEgressLimit100Priority2Delay100, LTMProfileMrRatelimitActionEgressLimit100Priority2Return25, LTMProfileMrRatelimitActionEgressLimit100Priority2Return50, LTMProfileMrRatelimitActionEgressLimit100Priority2Return100, LTMProfileMrRatelimitActionEgressLimit100Priority2Drop25, LTMProfileMrRatelimitActionEgressLimit100Priority2Drop50, LTMProfileMrRatelimitActionEgressLimit100Priority2Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit100Priority3 is a word of the method Priority3 of [LTMProfileMrRatelimitActionEgressLimit100]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit100Priority3 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit100Priority3None      LTMProfileMrRatelimitActionEgressLimit100Priority3 = "none"
+	LTMProfileMrRatelimitActionEgressLimit100Priority3Delay25   LTMProfileMrRatelimitActionEgressLimit100Priority3 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority3Delay50   LTMProfileMrRatelimitActionEgressLimit100Priority3 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority3Delay100  LTMProfileMrRatelimitActionEgressLimit100Priority3 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit100Priority3Return25  LTMProfileMrRatelimitActionEgressLimit100Priority3 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority3Return50  LTMProfileMrRatelimitActionEgressLimit100Priority3 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority3Return100 LTMProfileMrRatelimitActionEgressLimit100Priority3 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit100Priority3Drop25    LTMProfileMrRatelimitActionEgressLimit100Priority3 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority3Drop50    LTMProfileMrRatelimitActionEgressLimit100Priority3 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority3Drop100   LTMProfileMrRatelimitActionEgressLimit100Priority3 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit100Priority3) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit100Priority3None, LTMProfileMrRatelimitActionEgressLimit100Priority3Delay25, LTMProfileMrRatelimitActionEgressLimit100Priority3Delay50, LTMProfileMrRatelimitActionEgressLimit100Priority3Delay100, LTMProfileMrRatelimitActionEgressLimit100Priority3Return25, LTMProfileMrRatelimitActionEgressLimit100Priority3Return50, LTMProfileMrRatelimitActionEgressLimit100Priority3Return100, LTMProfileMrRatelimitActionEgressLimit100Priority3Drop25, LTMProfileMrRatelimitActionEgressLimit100Priority3Drop50, LTMProfileMrRatelimitActionEgressLimit100Priority3Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit100Priority4 is a word of the method Priority4 of [LTMProfileMrRatelimitActionEgressLimit100]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit100Priority4 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit100Priority4None      LTMProfileMrRatelimitActionEgressLimit100Priority4 = "none"
+	LTMProfileMrRatelimitActionEgressLimit100Priority4Delay25   LTMProfileMrRatelimitActionEgressLimit100Priority4 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority4Delay50   LTMProfileMrRatelimitActionEgressLimit100Priority4 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority4Delay100  LTMProfileMrRatelimitActionEgressLimit100Priority4 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit100Priority4Return25  LTMProfileMrRatelimitActionEgressLimit100Priority4 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority4Return50  LTMProfileMrRatelimitActionEgressLimit100Priority4 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority4Return100 LTMProfileMrRatelimitActionEgressLimit100Priority4 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit100Priority4Drop25    LTMProfileMrRatelimitActionEgressLimit100Priority4 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit100Priority4Drop50    LTMProfileMrRatelimitActionEgressLimit100Priority4 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit100Priority4Drop100   LTMProfileMrRatelimitActionEgressLimit100Priority4 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit100Priority4) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit100Priority4None, LTMProfileMrRatelimitActionEgressLimit100Priority4Delay25, LTMProfileMrRatelimitActionEgressLimit100Priority4Delay50, LTMProfileMrRatelimitActionEgressLimit100Priority4Delay100, LTMProfileMrRatelimitActionEgressLimit100Priority4Return25, LTMProfileMrRatelimitActionEgressLimit100Priority4Return50, LTMProfileMrRatelimitActionEgressLimit100Priority4Return100, LTMProfileMrRatelimitActionEgressLimit100Priority4Drop25, LTMProfileMrRatelimitActionEgressLimit100Priority4Drop50, LTMProfileMrRatelimitActionEgressLimit100Priority4Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit100 is an object of the kind ltm/profile/mr-ratelimit/action-egress/limit-100.
+//
+// ltm/profile/mr-ratelimit/action-egress/limit-100.
+//
+// Kind ltm/profile/mr-ratelimit/action-egress/limit-100. Access: read.
+type LTMProfileMrRatelimitActionEgressLimit100 struct{ node }
+
+// KindLTMProfileMrRatelimitActionEgressLimit100 is the kind of [LTMProfileMrRatelimitActionEgressLimit100], for a load.
+const KindLTMProfileMrRatelimitActionEgressLimit100 = "ltm/profile/mr-ratelimit/action-egress/limit-100"
+
+// Kind returns ltm/profile/mr-ratelimit/action-egress/limit-100.
+func (LTMProfileMrRatelimitActionEgressLimit100) Kind() string {
+	return KindLTMProfileMrRatelimitActionEgressLimit100
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileMrRatelimitActionEgressLimit100) Ref() Ref[LTMProfileMrRatelimitActionEgressLimit100] {
+	return Ref[LTMProfileMrRatelimitActionEgressLimit100]{o.NativeKey()}
+}
+
+// Priority1 returns priority-1. priority-1.
+func (o LTMProfileMrRatelimitActionEgressLimit100) Priority1() (LTMProfileMrRatelimitActionEgressLimit100Priority1, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit100Priority1](o.node, "priority-1")
+}
+
+// Priority2 returns priority-2. priority-2.
+func (o LTMProfileMrRatelimitActionEgressLimit100) Priority2() (LTMProfileMrRatelimitActionEgressLimit100Priority2, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit100Priority2](o.node, "priority-2")
+}
+
+// Priority3 returns priority-3. priority-3.
+func (o LTMProfileMrRatelimitActionEgressLimit100) Priority3() (LTMProfileMrRatelimitActionEgressLimit100Priority3, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit100Priority3](o.node, "priority-3")
+}
+
+// Priority4 returns priority-4. priority-4.
+func (o LTMProfileMrRatelimitActionEgressLimit100) Priority4() (LTMProfileMrRatelimitActionEgressLimit100Priority4, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit100Priority4](o.node, "priority-4")
+}
+
+// LTMProfileMrRatelimitActionEgressLimit50Priority1 is a word of the method Priority1 of [LTMProfileMrRatelimitActionEgressLimit50]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit50Priority1 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit50Priority1None      LTMProfileMrRatelimitActionEgressLimit50Priority1 = "none"
+	LTMProfileMrRatelimitActionEgressLimit50Priority1Delay25   LTMProfileMrRatelimitActionEgressLimit50Priority1 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority1Delay50   LTMProfileMrRatelimitActionEgressLimit50Priority1 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority1Delay100  LTMProfileMrRatelimitActionEgressLimit50Priority1 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit50Priority1Return25  LTMProfileMrRatelimitActionEgressLimit50Priority1 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority1Return50  LTMProfileMrRatelimitActionEgressLimit50Priority1 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority1Return100 LTMProfileMrRatelimitActionEgressLimit50Priority1 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit50Priority1Drop25    LTMProfileMrRatelimitActionEgressLimit50Priority1 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority1Drop50    LTMProfileMrRatelimitActionEgressLimit50Priority1 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority1Drop100   LTMProfileMrRatelimitActionEgressLimit50Priority1 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit50Priority1) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit50Priority1None, LTMProfileMrRatelimitActionEgressLimit50Priority1Delay25, LTMProfileMrRatelimitActionEgressLimit50Priority1Delay50, LTMProfileMrRatelimitActionEgressLimit50Priority1Delay100, LTMProfileMrRatelimitActionEgressLimit50Priority1Return25, LTMProfileMrRatelimitActionEgressLimit50Priority1Return50, LTMProfileMrRatelimitActionEgressLimit50Priority1Return100, LTMProfileMrRatelimitActionEgressLimit50Priority1Drop25, LTMProfileMrRatelimitActionEgressLimit50Priority1Drop50, LTMProfileMrRatelimitActionEgressLimit50Priority1Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit50Priority2 is a word of the method Priority2 of [LTMProfileMrRatelimitActionEgressLimit50]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit50Priority2 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit50Priority2None      LTMProfileMrRatelimitActionEgressLimit50Priority2 = "none"
+	LTMProfileMrRatelimitActionEgressLimit50Priority2Delay25   LTMProfileMrRatelimitActionEgressLimit50Priority2 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority2Delay50   LTMProfileMrRatelimitActionEgressLimit50Priority2 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority2Delay100  LTMProfileMrRatelimitActionEgressLimit50Priority2 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit50Priority2Return25  LTMProfileMrRatelimitActionEgressLimit50Priority2 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority2Return50  LTMProfileMrRatelimitActionEgressLimit50Priority2 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority2Return100 LTMProfileMrRatelimitActionEgressLimit50Priority2 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit50Priority2Drop25    LTMProfileMrRatelimitActionEgressLimit50Priority2 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority2Drop50    LTMProfileMrRatelimitActionEgressLimit50Priority2 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority2Drop100   LTMProfileMrRatelimitActionEgressLimit50Priority2 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit50Priority2) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit50Priority2None, LTMProfileMrRatelimitActionEgressLimit50Priority2Delay25, LTMProfileMrRatelimitActionEgressLimit50Priority2Delay50, LTMProfileMrRatelimitActionEgressLimit50Priority2Delay100, LTMProfileMrRatelimitActionEgressLimit50Priority2Return25, LTMProfileMrRatelimitActionEgressLimit50Priority2Return50, LTMProfileMrRatelimitActionEgressLimit50Priority2Return100, LTMProfileMrRatelimitActionEgressLimit50Priority2Drop25, LTMProfileMrRatelimitActionEgressLimit50Priority2Drop50, LTMProfileMrRatelimitActionEgressLimit50Priority2Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit50Priority3 is a word of the method Priority3 of [LTMProfileMrRatelimitActionEgressLimit50]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit50Priority3 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit50Priority3None      LTMProfileMrRatelimitActionEgressLimit50Priority3 = "none"
+	LTMProfileMrRatelimitActionEgressLimit50Priority3Delay25   LTMProfileMrRatelimitActionEgressLimit50Priority3 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority3Delay50   LTMProfileMrRatelimitActionEgressLimit50Priority3 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority3Delay100  LTMProfileMrRatelimitActionEgressLimit50Priority3 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit50Priority3Return25  LTMProfileMrRatelimitActionEgressLimit50Priority3 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority3Return50  LTMProfileMrRatelimitActionEgressLimit50Priority3 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority3Return100 LTMProfileMrRatelimitActionEgressLimit50Priority3 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit50Priority3Drop25    LTMProfileMrRatelimitActionEgressLimit50Priority3 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority3Drop50    LTMProfileMrRatelimitActionEgressLimit50Priority3 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority3Drop100   LTMProfileMrRatelimitActionEgressLimit50Priority3 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit50Priority3) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit50Priority3None, LTMProfileMrRatelimitActionEgressLimit50Priority3Delay25, LTMProfileMrRatelimitActionEgressLimit50Priority3Delay50, LTMProfileMrRatelimitActionEgressLimit50Priority3Delay100, LTMProfileMrRatelimitActionEgressLimit50Priority3Return25, LTMProfileMrRatelimitActionEgressLimit50Priority3Return50, LTMProfileMrRatelimitActionEgressLimit50Priority3Return100, LTMProfileMrRatelimitActionEgressLimit50Priority3Drop25, LTMProfileMrRatelimitActionEgressLimit50Priority3Drop50, LTMProfileMrRatelimitActionEgressLimit50Priority3Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit50Priority4 is a word of the method Priority4 of [LTMProfileMrRatelimitActionEgressLimit50]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit50Priority4 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit50Priority4None      LTMProfileMrRatelimitActionEgressLimit50Priority4 = "none"
+	LTMProfileMrRatelimitActionEgressLimit50Priority4Delay25   LTMProfileMrRatelimitActionEgressLimit50Priority4 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority4Delay50   LTMProfileMrRatelimitActionEgressLimit50Priority4 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority4Delay100  LTMProfileMrRatelimitActionEgressLimit50Priority4 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit50Priority4Return25  LTMProfileMrRatelimitActionEgressLimit50Priority4 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority4Return50  LTMProfileMrRatelimitActionEgressLimit50Priority4 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority4Return100 LTMProfileMrRatelimitActionEgressLimit50Priority4 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit50Priority4Drop25    LTMProfileMrRatelimitActionEgressLimit50Priority4 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit50Priority4Drop50    LTMProfileMrRatelimitActionEgressLimit50Priority4 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit50Priority4Drop100   LTMProfileMrRatelimitActionEgressLimit50Priority4 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit50Priority4) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit50Priority4None, LTMProfileMrRatelimitActionEgressLimit50Priority4Delay25, LTMProfileMrRatelimitActionEgressLimit50Priority4Delay50, LTMProfileMrRatelimitActionEgressLimit50Priority4Delay100, LTMProfileMrRatelimitActionEgressLimit50Priority4Return25, LTMProfileMrRatelimitActionEgressLimit50Priority4Return50, LTMProfileMrRatelimitActionEgressLimit50Priority4Return100, LTMProfileMrRatelimitActionEgressLimit50Priority4Drop25, LTMProfileMrRatelimitActionEgressLimit50Priority4Drop50, LTMProfileMrRatelimitActionEgressLimit50Priority4Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit50 is an object of the kind ltm/profile/mr-ratelimit/action-egress/limit-50.
+//
+// ltm/profile/mr-ratelimit/action-egress/limit-50.
+//
+// Kind ltm/profile/mr-ratelimit/action-egress/limit-50. Access: read.
+type LTMProfileMrRatelimitActionEgressLimit50 struct{ node }
+
+// KindLTMProfileMrRatelimitActionEgressLimit50 is the kind of [LTMProfileMrRatelimitActionEgressLimit50], for a load.
+const KindLTMProfileMrRatelimitActionEgressLimit50 = "ltm/profile/mr-ratelimit/action-egress/limit-50"
+
+// Kind returns ltm/profile/mr-ratelimit/action-egress/limit-50.
+func (LTMProfileMrRatelimitActionEgressLimit50) Kind() string {
+	return KindLTMProfileMrRatelimitActionEgressLimit50
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileMrRatelimitActionEgressLimit50) Ref() Ref[LTMProfileMrRatelimitActionEgressLimit50] {
+	return Ref[LTMProfileMrRatelimitActionEgressLimit50]{o.NativeKey()}
+}
+
+// Priority1 returns priority-1. priority-1.
+func (o LTMProfileMrRatelimitActionEgressLimit50) Priority1() (LTMProfileMrRatelimitActionEgressLimit50Priority1, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit50Priority1](o.node, "priority-1")
+}
+
+// Priority2 returns priority-2. priority-2.
+func (o LTMProfileMrRatelimitActionEgressLimit50) Priority2() (LTMProfileMrRatelimitActionEgressLimit50Priority2, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit50Priority2](o.node, "priority-2")
+}
+
+// Priority3 returns priority-3. priority-3.
+func (o LTMProfileMrRatelimitActionEgressLimit50) Priority3() (LTMProfileMrRatelimitActionEgressLimit50Priority3, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit50Priority3](o.node, "priority-3")
+}
+
+// Priority4 returns priority-4. priority-4.
+func (o LTMProfileMrRatelimitActionEgressLimit50) Priority4() (LTMProfileMrRatelimitActionEgressLimit50Priority4, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit50Priority4](o.node, "priority-4")
+}
+
+// LTMProfileMrRatelimitActionEgressLimit75Priority1 is a word of the method Priority1 of [LTMProfileMrRatelimitActionEgressLimit75]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit75Priority1 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit75Priority1None      LTMProfileMrRatelimitActionEgressLimit75Priority1 = "none"
+	LTMProfileMrRatelimitActionEgressLimit75Priority1Delay25   LTMProfileMrRatelimitActionEgressLimit75Priority1 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority1Delay50   LTMProfileMrRatelimitActionEgressLimit75Priority1 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority1Delay100  LTMProfileMrRatelimitActionEgressLimit75Priority1 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit75Priority1Return25  LTMProfileMrRatelimitActionEgressLimit75Priority1 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority1Return50  LTMProfileMrRatelimitActionEgressLimit75Priority1 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority1Return100 LTMProfileMrRatelimitActionEgressLimit75Priority1 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit75Priority1Drop25    LTMProfileMrRatelimitActionEgressLimit75Priority1 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority1Drop50    LTMProfileMrRatelimitActionEgressLimit75Priority1 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority1Drop100   LTMProfileMrRatelimitActionEgressLimit75Priority1 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit75Priority1) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit75Priority1None, LTMProfileMrRatelimitActionEgressLimit75Priority1Delay25, LTMProfileMrRatelimitActionEgressLimit75Priority1Delay50, LTMProfileMrRatelimitActionEgressLimit75Priority1Delay100, LTMProfileMrRatelimitActionEgressLimit75Priority1Return25, LTMProfileMrRatelimitActionEgressLimit75Priority1Return50, LTMProfileMrRatelimitActionEgressLimit75Priority1Return100, LTMProfileMrRatelimitActionEgressLimit75Priority1Drop25, LTMProfileMrRatelimitActionEgressLimit75Priority1Drop50, LTMProfileMrRatelimitActionEgressLimit75Priority1Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit75Priority2 is a word of the method Priority2 of [LTMProfileMrRatelimitActionEgressLimit75]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit75Priority2 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit75Priority2None      LTMProfileMrRatelimitActionEgressLimit75Priority2 = "none"
+	LTMProfileMrRatelimitActionEgressLimit75Priority2Delay25   LTMProfileMrRatelimitActionEgressLimit75Priority2 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority2Delay50   LTMProfileMrRatelimitActionEgressLimit75Priority2 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority2Delay100  LTMProfileMrRatelimitActionEgressLimit75Priority2 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit75Priority2Return25  LTMProfileMrRatelimitActionEgressLimit75Priority2 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority2Return50  LTMProfileMrRatelimitActionEgressLimit75Priority2 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority2Return100 LTMProfileMrRatelimitActionEgressLimit75Priority2 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit75Priority2Drop25    LTMProfileMrRatelimitActionEgressLimit75Priority2 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority2Drop50    LTMProfileMrRatelimitActionEgressLimit75Priority2 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority2Drop100   LTMProfileMrRatelimitActionEgressLimit75Priority2 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit75Priority2) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit75Priority2None, LTMProfileMrRatelimitActionEgressLimit75Priority2Delay25, LTMProfileMrRatelimitActionEgressLimit75Priority2Delay50, LTMProfileMrRatelimitActionEgressLimit75Priority2Delay100, LTMProfileMrRatelimitActionEgressLimit75Priority2Return25, LTMProfileMrRatelimitActionEgressLimit75Priority2Return50, LTMProfileMrRatelimitActionEgressLimit75Priority2Return100, LTMProfileMrRatelimitActionEgressLimit75Priority2Drop25, LTMProfileMrRatelimitActionEgressLimit75Priority2Drop50, LTMProfileMrRatelimitActionEgressLimit75Priority2Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit75Priority3 is a word of the method Priority3 of [LTMProfileMrRatelimitActionEgressLimit75]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit75Priority3 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit75Priority3None      LTMProfileMrRatelimitActionEgressLimit75Priority3 = "none"
+	LTMProfileMrRatelimitActionEgressLimit75Priority3Delay25   LTMProfileMrRatelimitActionEgressLimit75Priority3 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority3Delay50   LTMProfileMrRatelimitActionEgressLimit75Priority3 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority3Delay100  LTMProfileMrRatelimitActionEgressLimit75Priority3 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit75Priority3Return25  LTMProfileMrRatelimitActionEgressLimit75Priority3 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority3Return50  LTMProfileMrRatelimitActionEgressLimit75Priority3 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority3Return100 LTMProfileMrRatelimitActionEgressLimit75Priority3 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit75Priority3Drop25    LTMProfileMrRatelimitActionEgressLimit75Priority3 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority3Drop50    LTMProfileMrRatelimitActionEgressLimit75Priority3 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority3Drop100   LTMProfileMrRatelimitActionEgressLimit75Priority3 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit75Priority3) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit75Priority3None, LTMProfileMrRatelimitActionEgressLimit75Priority3Delay25, LTMProfileMrRatelimitActionEgressLimit75Priority3Delay50, LTMProfileMrRatelimitActionEgressLimit75Priority3Delay100, LTMProfileMrRatelimitActionEgressLimit75Priority3Return25, LTMProfileMrRatelimitActionEgressLimit75Priority3Return50, LTMProfileMrRatelimitActionEgressLimit75Priority3Return100, LTMProfileMrRatelimitActionEgressLimit75Priority3Drop25, LTMProfileMrRatelimitActionEgressLimit75Priority3Drop50, LTMProfileMrRatelimitActionEgressLimit75Priority3Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit75Priority4 is a word of the method Priority4 of [LTMProfileMrRatelimitActionEgressLimit75]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit75Priority4 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit75Priority4None      LTMProfileMrRatelimitActionEgressLimit75Priority4 = "none"
+	LTMProfileMrRatelimitActionEgressLimit75Priority4Delay25   LTMProfileMrRatelimitActionEgressLimit75Priority4 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority4Delay50   LTMProfileMrRatelimitActionEgressLimit75Priority4 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority4Delay100  LTMProfileMrRatelimitActionEgressLimit75Priority4 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit75Priority4Return25  LTMProfileMrRatelimitActionEgressLimit75Priority4 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority4Return50  LTMProfileMrRatelimitActionEgressLimit75Priority4 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority4Return100 LTMProfileMrRatelimitActionEgressLimit75Priority4 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit75Priority4Drop25    LTMProfileMrRatelimitActionEgressLimit75Priority4 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit75Priority4Drop50    LTMProfileMrRatelimitActionEgressLimit75Priority4 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit75Priority4Drop100   LTMProfileMrRatelimitActionEgressLimit75Priority4 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit75Priority4) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit75Priority4None, LTMProfileMrRatelimitActionEgressLimit75Priority4Delay25, LTMProfileMrRatelimitActionEgressLimit75Priority4Delay50, LTMProfileMrRatelimitActionEgressLimit75Priority4Delay100, LTMProfileMrRatelimitActionEgressLimit75Priority4Return25, LTMProfileMrRatelimitActionEgressLimit75Priority4Return50, LTMProfileMrRatelimitActionEgressLimit75Priority4Return100, LTMProfileMrRatelimitActionEgressLimit75Priority4Drop25, LTMProfileMrRatelimitActionEgressLimit75Priority4Drop50, LTMProfileMrRatelimitActionEgressLimit75Priority4Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit75 is an object of the kind ltm/profile/mr-ratelimit/action-egress/limit-75.
+//
+// ltm/profile/mr-ratelimit/action-egress/limit-75.
+//
+// Kind ltm/profile/mr-ratelimit/action-egress/limit-75. Access: read.
+type LTMProfileMrRatelimitActionEgressLimit75 struct{ node }
+
+// KindLTMProfileMrRatelimitActionEgressLimit75 is the kind of [LTMProfileMrRatelimitActionEgressLimit75], for a load.
+const KindLTMProfileMrRatelimitActionEgressLimit75 = "ltm/profile/mr-ratelimit/action-egress/limit-75"
+
+// Kind returns ltm/profile/mr-ratelimit/action-egress/limit-75.
+func (LTMProfileMrRatelimitActionEgressLimit75) Kind() string {
+	return KindLTMProfileMrRatelimitActionEgressLimit75
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileMrRatelimitActionEgressLimit75) Ref() Ref[LTMProfileMrRatelimitActionEgressLimit75] {
+	return Ref[LTMProfileMrRatelimitActionEgressLimit75]{o.NativeKey()}
+}
+
+// Priority1 returns priority-1. priority-1.
+func (o LTMProfileMrRatelimitActionEgressLimit75) Priority1() (LTMProfileMrRatelimitActionEgressLimit75Priority1, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit75Priority1](o.node, "priority-1")
+}
+
+// Priority2 returns priority-2. priority-2.
+func (o LTMProfileMrRatelimitActionEgressLimit75) Priority2() (LTMProfileMrRatelimitActionEgressLimit75Priority2, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit75Priority2](o.node, "priority-2")
+}
+
+// Priority3 returns priority-3. priority-3.
+func (o LTMProfileMrRatelimitActionEgressLimit75) Priority3() (LTMProfileMrRatelimitActionEgressLimit75Priority3, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit75Priority3](o.node, "priority-3")
+}
+
+// Priority4 returns priority-4. priority-4.
+func (o LTMProfileMrRatelimitActionEgressLimit75) Priority4() (LTMProfileMrRatelimitActionEgressLimit75Priority4, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit75Priority4](o.node, "priority-4")
+}
+
+// LTMProfileMrRatelimitActionEgressLimit90Priority1 is a word of the method Priority1 of [LTMProfileMrRatelimitActionEgressLimit90]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit90Priority1 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit90Priority1None      LTMProfileMrRatelimitActionEgressLimit90Priority1 = "none"
+	LTMProfileMrRatelimitActionEgressLimit90Priority1Delay25   LTMProfileMrRatelimitActionEgressLimit90Priority1 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority1Delay50   LTMProfileMrRatelimitActionEgressLimit90Priority1 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority1Delay100  LTMProfileMrRatelimitActionEgressLimit90Priority1 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit90Priority1Return25  LTMProfileMrRatelimitActionEgressLimit90Priority1 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority1Return50  LTMProfileMrRatelimitActionEgressLimit90Priority1 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority1Return100 LTMProfileMrRatelimitActionEgressLimit90Priority1 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit90Priority1Drop25    LTMProfileMrRatelimitActionEgressLimit90Priority1 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority1Drop50    LTMProfileMrRatelimitActionEgressLimit90Priority1 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority1Drop100   LTMProfileMrRatelimitActionEgressLimit90Priority1 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit90Priority1) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit90Priority1None, LTMProfileMrRatelimitActionEgressLimit90Priority1Delay25, LTMProfileMrRatelimitActionEgressLimit90Priority1Delay50, LTMProfileMrRatelimitActionEgressLimit90Priority1Delay100, LTMProfileMrRatelimitActionEgressLimit90Priority1Return25, LTMProfileMrRatelimitActionEgressLimit90Priority1Return50, LTMProfileMrRatelimitActionEgressLimit90Priority1Return100, LTMProfileMrRatelimitActionEgressLimit90Priority1Drop25, LTMProfileMrRatelimitActionEgressLimit90Priority1Drop50, LTMProfileMrRatelimitActionEgressLimit90Priority1Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit90Priority2 is a word of the method Priority2 of [LTMProfileMrRatelimitActionEgressLimit90]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit90Priority2 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit90Priority2None      LTMProfileMrRatelimitActionEgressLimit90Priority2 = "none"
+	LTMProfileMrRatelimitActionEgressLimit90Priority2Delay25   LTMProfileMrRatelimitActionEgressLimit90Priority2 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority2Delay50   LTMProfileMrRatelimitActionEgressLimit90Priority2 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority2Delay100  LTMProfileMrRatelimitActionEgressLimit90Priority2 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit90Priority2Return25  LTMProfileMrRatelimitActionEgressLimit90Priority2 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority2Return50  LTMProfileMrRatelimitActionEgressLimit90Priority2 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority2Return100 LTMProfileMrRatelimitActionEgressLimit90Priority2 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit90Priority2Drop25    LTMProfileMrRatelimitActionEgressLimit90Priority2 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority2Drop50    LTMProfileMrRatelimitActionEgressLimit90Priority2 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority2Drop100   LTMProfileMrRatelimitActionEgressLimit90Priority2 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit90Priority2) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit90Priority2None, LTMProfileMrRatelimitActionEgressLimit90Priority2Delay25, LTMProfileMrRatelimitActionEgressLimit90Priority2Delay50, LTMProfileMrRatelimitActionEgressLimit90Priority2Delay100, LTMProfileMrRatelimitActionEgressLimit90Priority2Return25, LTMProfileMrRatelimitActionEgressLimit90Priority2Return50, LTMProfileMrRatelimitActionEgressLimit90Priority2Return100, LTMProfileMrRatelimitActionEgressLimit90Priority2Drop25, LTMProfileMrRatelimitActionEgressLimit90Priority2Drop50, LTMProfileMrRatelimitActionEgressLimit90Priority2Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit90Priority3 is a word of the method Priority3 of [LTMProfileMrRatelimitActionEgressLimit90]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit90Priority3 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit90Priority3None      LTMProfileMrRatelimitActionEgressLimit90Priority3 = "none"
+	LTMProfileMrRatelimitActionEgressLimit90Priority3Delay25   LTMProfileMrRatelimitActionEgressLimit90Priority3 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority3Delay50   LTMProfileMrRatelimitActionEgressLimit90Priority3 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority3Delay100  LTMProfileMrRatelimitActionEgressLimit90Priority3 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit90Priority3Return25  LTMProfileMrRatelimitActionEgressLimit90Priority3 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority3Return50  LTMProfileMrRatelimitActionEgressLimit90Priority3 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority3Return100 LTMProfileMrRatelimitActionEgressLimit90Priority3 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit90Priority3Drop25    LTMProfileMrRatelimitActionEgressLimit90Priority3 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority3Drop50    LTMProfileMrRatelimitActionEgressLimit90Priority3 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority3Drop100   LTMProfileMrRatelimitActionEgressLimit90Priority3 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit90Priority3) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit90Priority3None, LTMProfileMrRatelimitActionEgressLimit90Priority3Delay25, LTMProfileMrRatelimitActionEgressLimit90Priority3Delay50, LTMProfileMrRatelimitActionEgressLimit90Priority3Delay100, LTMProfileMrRatelimitActionEgressLimit90Priority3Return25, LTMProfileMrRatelimitActionEgressLimit90Priority3Return50, LTMProfileMrRatelimitActionEgressLimit90Priority3Return100, LTMProfileMrRatelimitActionEgressLimit90Priority3Drop25, LTMProfileMrRatelimitActionEgressLimit90Priority3Drop50, LTMProfileMrRatelimitActionEgressLimit90Priority3Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit90Priority4 is a word of the method Priority4 of [LTMProfileMrRatelimitActionEgressLimit90]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionEgressLimit90Priority4 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionEgressLimit90Priority4None      LTMProfileMrRatelimitActionEgressLimit90Priority4 = "none"
+	LTMProfileMrRatelimitActionEgressLimit90Priority4Delay25   LTMProfileMrRatelimitActionEgressLimit90Priority4 = "delay-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority4Delay50   LTMProfileMrRatelimitActionEgressLimit90Priority4 = "delay-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority4Delay100  LTMProfileMrRatelimitActionEgressLimit90Priority4 = "delay-100"
+	LTMProfileMrRatelimitActionEgressLimit90Priority4Return25  LTMProfileMrRatelimitActionEgressLimit90Priority4 = "return-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority4Return50  LTMProfileMrRatelimitActionEgressLimit90Priority4 = "return-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority4Return100 LTMProfileMrRatelimitActionEgressLimit90Priority4 = "return-100"
+	LTMProfileMrRatelimitActionEgressLimit90Priority4Drop25    LTMProfileMrRatelimitActionEgressLimit90Priority4 = "drop-25"
+	LTMProfileMrRatelimitActionEgressLimit90Priority4Drop50    LTMProfileMrRatelimitActionEgressLimit90Priority4 = "drop-50"
+	LTMProfileMrRatelimitActionEgressLimit90Priority4Drop100   LTMProfileMrRatelimitActionEgressLimit90Priority4 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionEgressLimit90Priority4) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionEgressLimit90Priority4None, LTMProfileMrRatelimitActionEgressLimit90Priority4Delay25, LTMProfileMrRatelimitActionEgressLimit90Priority4Delay50, LTMProfileMrRatelimitActionEgressLimit90Priority4Delay100, LTMProfileMrRatelimitActionEgressLimit90Priority4Return25, LTMProfileMrRatelimitActionEgressLimit90Priority4Return50, LTMProfileMrRatelimitActionEgressLimit90Priority4Return100, LTMProfileMrRatelimitActionEgressLimit90Priority4Drop25, LTMProfileMrRatelimitActionEgressLimit90Priority4Drop50, LTMProfileMrRatelimitActionEgressLimit90Priority4Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionEgressLimit90 is an object of the kind ltm/profile/mr-ratelimit/action-egress/limit-90.
+//
+// ltm/profile/mr-ratelimit/action-egress/limit-90.
+//
+// Kind ltm/profile/mr-ratelimit/action-egress/limit-90. Access: read.
+type LTMProfileMrRatelimitActionEgressLimit90 struct{ node }
+
+// KindLTMProfileMrRatelimitActionEgressLimit90 is the kind of [LTMProfileMrRatelimitActionEgressLimit90], for a load.
+const KindLTMProfileMrRatelimitActionEgressLimit90 = "ltm/profile/mr-ratelimit/action-egress/limit-90"
+
+// Kind returns ltm/profile/mr-ratelimit/action-egress/limit-90.
+func (LTMProfileMrRatelimitActionEgressLimit90) Kind() string {
+	return KindLTMProfileMrRatelimitActionEgressLimit90
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileMrRatelimitActionEgressLimit90) Ref() Ref[LTMProfileMrRatelimitActionEgressLimit90] {
+	return Ref[LTMProfileMrRatelimitActionEgressLimit90]{o.NativeKey()}
+}
+
+// Priority1 returns priority-1. priority-1.
+func (o LTMProfileMrRatelimitActionEgressLimit90) Priority1() (LTMProfileMrRatelimitActionEgressLimit90Priority1, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit90Priority1](o.node, "priority-1")
+}
+
+// Priority2 returns priority-2. priority-2.
+func (o LTMProfileMrRatelimitActionEgressLimit90) Priority2() (LTMProfileMrRatelimitActionEgressLimit90Priority2, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit90Priority2](o.node, "priority-2")
+}
+
+// Priority3 returns priority-3. priority-3.
+func (o LTMProfileMrRatelimitActionEgressLimit90) Priority3() (LTMProfileMrRatelimitActionEgressLimit90Priority3, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit90Priority3](o.node, "priority-3")
+}
+
+// Priority4 returns priority-4. priority-4.
+func (o LTMProfileMrRatelimitActionEgressLimit90) Priority4() (LTMProfileMrRatelimitActionEgressLimit90Priority4, error) {
+	return word[LTMProfileMrRatelimitActionEgressLimit90Priority4](o.node, "priority-4")
+}
+
+// LTMProfileMrRatelimitActionIngress is an object of the kind ltm/profile/mr-ratelimit/action-ingress.
+//
+// ltm/profile/mr-ratelimit/action-ingress.
+//
+// Kind ltm/profile/mr-ratelimit/action-ingress. Access: read.
+type LTMProfileMrRatelimitActionIngress struct{ node }
+
+// KindLTMProfileMrRatelimitActionIngress is the kind of [LTMProfileMrRatelimitActionIngress], for a load.
+const KindLTMProfileMrRatelimitActionIngress = "ltm/profile/mr-ratelimit/action-ingress"
+
+// Kind returns ltm/profile/mr-ratelimit/action-ingress.
+func (LTMProfileMrRatelimitActionIngress) Kind() string {
+	return KindLTMProfileMrRatelimitActionIngress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileMrRatelimitActionIngress) Ref() Ref[LTMProfileMrRatelimitActionIngress] {
+	return Ref[LTMProfileMrRatelimitActionIngress]{o.NativeKey()}
+}
+
+// Limit100 returns limit-100. limit-100.
+func (o LTMProfileMrRatelimitActionIngress) Limit100() (LTMProfileMrRatelimitActionIngressLimit100, error) {
+	return blockOf[LTMProfileMrRatelimitActionIngressLimit100](o.node, "limit-100")
+}
+
+// Limit50 returns limit-50. limit-50.
+func (o LTMProfileMrRatelimitActionIngress) Limit50() (LTMProfileMrRatelimitActionIngressLimit50, error) {
+	return blockOf[LTMProfileMrRatelimitActionIngressLimit50](o.node, "limit-50")
+}
+
+// Limit75 returns limit-75. limit-75.
+func (o LTMProfileMrRatelimitActionIngress) Limit75() (LTMProfileMrRatelimitActionIngressLimit75, error) {
+	return blockOf[LTMProfileMrRatelimitActionIngressLimit75](o.node, "limit-75")
+}
+
+// Limit90 returns limit-90. limit-90.
+func (o LTMProfileMrRatelimitActionIngress) Limit90() (LTMProfileMrRatelimitActionIngressLimit90, error) {
+	return blockOf[LTMProfileMrRatelimitActionIngressLimit90](o.node, "limit-90")
+}
+
+// LTMProfileMrRatelimitActionIngressLimit100Priority1 is a word of the method Priority1 of [LTMProfileMrRatelimitActionIngressLimit100]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit100Priority1 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit100Priority1None      LTMProfileMrRatelimitActionIngressLimit100Priority1 = "none"
+	LTMProfileMrRatelimitActionIngressLimit100Priority1Delay25   LTMProfileMrRatelimitActionIngressLimit100Priority1 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority1Delay50   LTMProfileMrRatelimitActionIngressLimit100Priority1 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority1Delay100  LTMProfileMrRatelimitActionIngressLimit100Priority1 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit100Priority1Return25  LTMProfileMrRatelimitActionIngressLimit100Priority1 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority1Return50  LTMProfileMrRatelimitActionIngressLimit100Priority1 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority1Return100 LTMProfileMrRatelimitActionIngressLimit100Priority1 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit100Priority1Drop25    LTMProfileMrRatelimitActionIngressLimit100Priority1 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority1Drop50    LTMProfileMrRatelimitActionIngressLimit100Priority1 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority1Drop100   LTMProfileMrRatelimitActionIngressLimit100Priority1 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit100Priority1) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit100Priority1None, LTMProfileMrRatelimitActionIngressLimit100Priority1Delay25, LTMProfileMrRatelimitActionIngressLimit100Priority1Delay50, LTMProfileMrRatelimitActionIngressLimit100Priority1Delay100, LTMProfileMrRatelimitActionIngressLimit100Priority1Return25, LTMProfileMrRatelimitActionIngressLimit100Priority1Return50, LTMProfileMrRatelimitActionIngressLimit100Priority1Return100, LTMProfileMrRatelimitActionIngressLimit100Priority1Drop25, LTMProfileMrRatelimitActionIngressLimit100Priority1Drop50, LTMProfileMrRatelimitActionIngressLimit100Priority1Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit100Priority2 is a word of the method Priority2 of [LTMProfileMrRatelimitActionIngressLimit100]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit100Priority2 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit100Priority2None      LTMProfileMrRatelimitActionIngressLimit100Priority2 = "none"
+	LTMProfileMrRatelimitActionIngressLimit100Priority2Delay25   LTMProfileMrRatelimitActionIngressLimit100Priority2 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority2Delay50   LTMProfileMrRatelimitActionIngressLimit100Priority2 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority2Delay100  LTMProfileMrRatelimitActionIngressLimit100Priority2 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit100Priority2Return25  LTMProfileMrRatelimitActionIngressLimit100Priority2 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority2Return50  LTMProfileMrRatelimitActionIngressLimit100Priority2 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority2Return100 LTMProfileMrRatelimitActionIngressLimit100Priority2 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit100Priority2Drop25    LTMProfileMrRatelimitActionIngressLimit100Priority2 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority2Drop50    LTMProfileMrRatelimitActionIngressLimit100Priority2 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority2Drop100   LTMProfileMrRatelimitActionIngressLimit100Priority2 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit100Priority2) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit100Priority2None, LTMProfileMrRatelimitActionIngressLimit100Priority2Delay25, LTMProfileMrRatelimitActionIngressLimit100Priority2Delay50, LTMProfileMrRatelimitActionIngressLimit100Priority2Delay100, LTMProfileMrRatelimitActionIngressLimit100Priority2Return25, LTMProfileMrRatelimitActionIngressLimit100Priority2Return50, LTMProfileMrRatelimitActionIngressLimit100Priority2Return100, LTMProfileMrRatelimitActionIngressLimit100Priority2Drop25, LTMProfileMrRatelimitActionIngressLimit100Priority2Drop50, LTMProfileMrRatelimitActionIngressLimit100Priority2Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit100Priority3 is a word of the method Priority3 of [LTMProfileMrRatelimitActionIngressLimit100]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit100Priority3 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit100Priority3None      LTMProfileMrRatelimitActionIngressLimit100Priority3 = "none"
+	LTMProfileMrRatelimitActionIngressLimit100Priority3Delay25   LTMProfileMrRatelimitActionIngressLimit100Priority3 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority3Delay50   LTMProfileMrRatelimitActionIngressLimit100Priority3 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority3Delay100  LTMProfileMrRatelimitActionIngressLimit100Priority3 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit100Priority3Return25  LTMProfileMrRatelimitActionIngressLimit100Priority3 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority3Return50  LTMProfileMrRatelimitActionIngressLimit100Priority3 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority3Return100 LTMProfileMrRatelimitActionIngressLimit100Priority3 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit100Priority3Drop25    LTMProfileMrRatelimitActionIngressLimit100Priority3 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority3Drop50    LTMProfileMrRatelimitActionIngressLimit100Priority3 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority3Drop100   LTMProfileMrRatelimitActionIngressLimit100Priority3 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit100Priority3) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit100Priority3None, LTMProfileMrRatelimitActionIngressLimit100Priority3Delay25, LTMProfileMrRatelimitActionIngressLimit100Priority3Delay50, LTMProfileMrRatelimitActionIngressLimit100Priority3Delay100, LTMProfileMrRatelimitActionIngressLimit100Priority3Return25, LTMProfileMrRatelimitActionIngressLimit100Priority3Return50, LTMProfileMrRatelimitActionIngressLimit100Priority3Return100, LTMProfileMrRatelimitActionIngressLimit100Priority3Drop25, LTMProfileMrRatelimitActionIngressLimit100Priority3Drop50, LTMProfileMrRatelimitActionIngressLimit100Priority3Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit100Priority4 is a word of the method Priority4 of [LTMProfileMrRatelimitActionIngressLimit100]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit100Priority4 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit100Priority4None      LTMProfileMrRatelimitActionIngressLimit100Priority4 = "none"
+	LTMProfileMrRatelimitActionIngressLimit100Priority4Delay25   LTMProfileMrRatelimitActionIngressLimit100Priority4 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority4Delay50   LTMProfileMrRatelimitActionIngressLimit100Priority4 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority4Delay100  LTMProfileMrRatelimitActionIngressLimit100Priority4 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit100Priority4Return25  LTMProfileMrRatelimitActionIngressLimit100Priority4 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority4Return50  LTMProfileMrRatelimitActionIngressLimit100Priority4 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority4Return100 LTMProfileMrRatelimitActionIngressLimit100Priority4 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit100Priority4Drop25    LTMProfileMrRatelimitActionIngressLimit100Priority4 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit100Priority4Drop50    LTMProfileMrRatelimitActionIngressLimit100Priority4 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit100Priority4Drop100   LTMProfileMrRatelimitActionIngressLimit100Priority4 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit100Priority4) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit100Priority4None, LTMProfileMrRatelimitActionIngressLimit100Priority4Delay25, LTMProfileMrRatelimitActionIngressLimit100Priority4Delay50, LTMProfileMrRatelimitActionIngressLimit100Priority4Delay100, LTMProfileMrRatelimitActionIngressLimit100Priority4Return25, LTMProfileMrRatelimitActionIngressLimit100Priority4Return50, LTMProfileMrRatelimitActionIngressLimit100Priority4Return100, LTMProfileMrRatelimitActionIngressLimit100Priority4Drop25, LTMProfileMrRatelimitActionIngressLimit100Priority4Drop50, LTMProfileMrRatelimitActionIngressLimit100Priority4Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit100 is an object of the kind ltm/profile/mr-ratelimit/action-ingress/limit-100.
+//
+// ltm/profile/mr-ratelimit/action-ingress/limit-100.
+//
+// Kind ltm/profile/mr-ratelimit/action-ingress/limit-100. Access: read.
+type LTMProfileMrRatelimitActionIngressLimit100 struct{ node }
+
+// KindLTMProfileMrRatelimitActionIngressLimit100 is the kind of [LTMProfileMrRatelimitActionIngressLimit100], for a load.
+const KindLTMProfileMrRatelimitActionIngressLimit100 = "ltm/profile/mr-ratelimit/action-ingress/limit-100"
+
+// Kind returns ltm/profile/mr-ratelimit/action-ingress/limit-100.
+func (LTMProfileMrRatelimitActionIngressLimit100) Kind() string {
+	return KindLTMProfileMrRatelimitActionIngressLimit100
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileMrRatelimitActionIngressLimit100) Ref() Ref[LTMProfileMrRatelimitActionIngressLimit100] {
+	return Ref[LTMProfileMrRatelimitActionIngressLimit100]{o.NativeKey()}
+}
+
+// Priority1 returns priority-1. priority-1.
+func (o LTMProfileMrRatelimitActionIngressLimit100) Priority1() (LTMProfileMrRatelimitActionIngressLimit100Priority1, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit100Priority1](o.node, "priority-1")
+}
+
+// Priority2 returns priority-2. priority-2.
+func (o LTMProfileMrRatelimitActionIngressLimit100) Priority2() (LTMProfileMrRatelimitActionIngressLimit100Priority2, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit100Priority2](o.node, "priority-2")
+}
+
+// Priority3 returns priority-3. priority-3.
+func (o LTMProfileMrRatelimitActionIngressLimit100) Priority3() (LTMProfileMrRatelimitActionIngressLimit100Priority3, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit100Priority3](o.node, "priority-3")
+}
+
+// Priority4 returns priority-4. priority-4.
+func (o LTMProfileMrRatelimitActionIngressLimit100) Priority4() (LTMProfileMrRatelimitActionIngressLimit100Priority4, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit100Priority4](o.node, "priority-4")
+}
+
+// LTMProfileMrRatelimitActionIngressLimit50Priority1 is a word of the method Priority1 of [LTMProfileMrRatelimitActionIngressLimit50]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit50Priority1 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit50Priority1None      LTMProfileMrRatelimitActionIngressLimit50Priority1 = "none"
+	LTMProfileMrRatelimitActionIngressLimit50Priority1Delay25   LTMProfileMrRatelimitActionIngressLimit50Priority1 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority1Delay50   LTMProfileMrRatelimitActionIngressLimit50Priority1 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority1Delay100  LTMProfileMrRatelimitActionIngressLimit50Priority1 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit50Priority1Return25  LTMProfileMrRatelimitActionIngressLimit50Priority1 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority1Return50  LTMProfileMrRatelimitActionIngressLimit50Priority1 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority1Return100 LTMProfileMrRatelimitActionIngressLimit50Priority1 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit50Priority1Drop25    LTMProfileMrRatelimitActionIngressLimit50Priority1 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority1Drop50    LTMProfileMrRatelimitActionIngressLimit50Priority1 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority1Drop100   LTMProfileMrRatelimitActionIngressLimit50Priority1 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit50Priority1) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit50Priority1None, LTMProfileMrRatelimitActionIngressLimit50Priority1Delay25, LTMProfileMrRatelimitActionIngressLimit50Priority1Delay50, LTMProfileMrRatelimitActionIngressLimit50Priority1Delay100, LTMProfileMrRatelimitActionIngressLimit50Priority1Return25, LTMProfileMrRatelimitActionIngressLimit50Priority1Return50, LTMProfileMrRatelimitActionIngressLimit50Priority1Return100, LTMProfileMrRatelimitActionIngressLimit50Priority1Drop25, LTMProfileMrRatelimitActionIngressLimit50Priority1Drop50, LTMProfileMrRatelimitActionIngressLimit50Priority1Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit50Priority2 is a word of the method Priority2 of [LTMProfileMrRatelimitActionIngressLimit50]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit50Priority2 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit50Priority2None      LTMProfileMrRatelimitActionIngressLimit50Priority2 = "none"
+	LTMProfileMrRatelimitActionIngressLimit50Priority2Delay25   LTMProfileMrRatelimitActionIngressLimit50Priority2 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority2Delay50   LTMProfileMrRatelimitActionIngressLimit50Priority2 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority2Delay100  LTMProfileMrRatelimitActionIngressLimit50Priority2 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit50Priority2Return25  LTMProfileMrRatelimitActionIngressLimit50Priority2 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority2Return50  LTMProfileMrRatelimitActionIngressLimit50Priority2 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority2Return100 LTMProfileMrRatelimitActionIngressLimit50Priority2 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit50Priority2Drop25    LTMProfileMrRatelimitActionIngressLimit50Priority2 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority2Drop50    LTMProfileMrRatelimitActionIngressLimit50Priority2 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority2Drop100   LTMProfileMrRatelimitActionIngressLimit50Priority2 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit50Priority2) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit50Priority2None, LTMProfileMrRatelimitActionIngressLimit50Priority2Delay25, LTMProfileMrRatelimitActionIngressLimit50Priority2Delay50, LTMProfileMrRatelimitActionIngressLimit50Priority2Delay100, LTMProfileMrRatelimitActionIngressLimit50Priority2Return25, LTMProfileMrRatelimitActionIngressLimit50Priority2Return50, LTMProfileMrRatelimitActionIngressLimit50Priority2Return100, LTMProfileMrRatelimitActionIngressLimit50Priority2Drop25, LTMProfileMrRatelimitActionIngressLimit50Priority2Drop50, LTMProfileMrRatelimitActionIngressLimit50Priority2Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit50Priority3 is a word of the method Priority3 of [LTMProfileMrRatelimitActionIngressLimit50]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit50Priority3 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit50Priority3None      LTMProfileMrRatelimitActionIngressLimit50Priority3 = "none"
+	LTMProfileMrRatelimitActionIngressLimit50Priority3Delay25   LTMProfileMrRatelimitActionIngressLimit50Priority3 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority3Delay50   LTMProfileMrRatelimitActionIngressLimit50Priority3 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority3Delay100  LTMProfileMrRatelimitActionIngressLimit50Priority3 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit50Priority3Return25  LTMProfileMrRatelimitActionIngressLimit50Priority3 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority3Return50  LTMProfileMrRatelimitActionIngressLimit50Priority3 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority3Return100 LTMProfileMrRatelimitActionIngressLimit50Priority3 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit50Priority3Drop25    LTMProfileMrRatelimitActionIngressLimit50Priority3 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority3Drop50    LTMProfileMrRatelimitActionIngressLimit50Priority3 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority3Drop100   LTMProfileMrRatelimitActionIngressLimit50Priority3 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit50Priority3) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit50Priority3None, LTMProfileMrRatelimitActionIngressLimit50Priority3Delay25, LTMProfileMrRatelimitActionIngressLimit50Priority3Delay50, LTMProfileMrRatelimitActionIngressLimit50Priority3Delay100, LTMProfileMrRatelimitActionIngressLimit50Priority3Return25, LTMProfileMrRatelimitActionIngressLimit50Priority3Return50, LTMProfileMrRatelimitActionIngressLimit50Priority3Return100, LTMProfileMrRatelimitActionIngressLimit50Priority3Drop25, LTMProfileMrRatelimitActionIngressLimit50Priority3Drop50, LTMProfileMrRatelimitActionIngressLimit50Priority3Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit50Priority4 is a word of the method Priority4 of [LTMProfileMrRatelimitActionIngressLimit50]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit50Priority4 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit50Priority4None      LTMProfileMrRatelimitActionIngressLimit50Priority4 = "none"
+	LTMProfileMrRatelimitActionIngressLimit50Priority4Delay25   LTMProfileMrRatelimitActionIngressLimit50Priority4 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority4Delay50   LTMProfileMrRatelimitActionIngressLimit50Priority4 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority4Delay100  LTMProfileMrRatelimitActionIngressLimit50Priority4 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit50Priority4Return25  LTMProfileMrRatelimitActionIngressLimit50Priority4 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority4Return50  LTMProfileMrRatelimitActionIngressLimit50Priority4 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority4Return100 LTMProfileMrRatelimitActionIngressLimit50Priority4 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit50Priority4Drop25    LTMProfileMrRatelimitActionIngressLimit50Priority4 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit50Priority4Drop50    LTMProfileMrRatelimitActionIngressLimit50Priority4 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit50Priority4Drop100   LTMProfileMrRatelimitActionIngressLimit50Priority4 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit50Priority4) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit50Priority4None, LTMProfileMrRatelimitActionIngressLimit50Priority4Delay25, LTMProfileMrRatelimitActionIngressLimit50Priority4Delay50, LTMProfileMrRatelimitActionIngressLimit50Priority4Delay100, LTMProfileMrRatelimitActionIngressLimit50Priority4Return25, LTMProfileMrRatelimitActionIngressLimit50Priority4Return50, LTMProfileMrRatelimitActionIngressLimit50Priority4Return100, LTMProfileMrRatelimitActionIngressLimit50Priority4Drop25, LTMProfileMrRatelimitActionIngressLimit50Priority4Drop50, LTMProfileMrRatelimitActionIngressLimit50Priority4Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit50 is an object of the kind ltm/profile/mr-ratelimit/action-ingress/limit-50.
+//
+// ltm/profile/mr-ratelimit/action-ingress/limit-50.
+//
+// Kind ltm/profile/mr-ratelimit/action-ingress/limit-50. Access: read.
+type LTMProfileMrRatelimitActionIngressLimit50 struct{ node }
+
+// KindLTMProfileMrRatelimitActionIngressLimit50 is the kind of [LTMProfileMrRatelimitActionIngressLimit50], for a load.
+const KindLTMProfileMrRatelimitActionIngressLimit50 = "ltm/profile/mr-ratelimit/action-ingress/limit-50"
+
+// Kind returns ltm/profile/mr-ratelimit/action-ingress/limit-50.
+func (LTMProfileMrRatelimitActionIngressLimit50) Kind() string {
+	return KindLTMProfileMrRatelimitActionIngressLimit50
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileMrRatelimitActionIngressLimit50) Ref() Ref[LTMProfileMrRatelimitActionIngressLimit50] {
+	return Ref[LTMProfileMrRatelimitActionIngressLimit50]{o.NativeKey()}
+}
+
+// Priority1 returns priority-1. priority-1.
+func (o LTMProfileMrRatelimitActionIngressLimit50) Priority1() (LTMProfileMrRatelimitActionIngressLimit50Priority1, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit50Priority1](o.node, "priority-1")
+}
+
+// Priority2 returns priority-2. priority-2.
+func (o LTMProfileMrRatelimitActionIngressLimit50) Priority2() (LTMProfileMrRatelimitActionIngressLimit50Priority2, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit50Priority2](o.node, "priority-2")
+}
+
+// Priority3 returns priority-3. priority-3.
+func (o LTMProfileMrRatelimitActionIngressLimit50) Priority3() (LTMProfileMrRatelimitActionIngressLimit50Priority3, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit50Priority3](o.node, "priority-3")
+}
+
+// Priority4 returns priority-4. priority-4.
+func (o LTMProfileMrRatelimitActionIngressLimit50) Priority4() (LTMProfileMrRatelimitActionIngressLimit50Priority4, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit50Priority4](o.node, "priority-4")
+}
+
+// LTMProfileMrRatelimitActionIngressLimit75Priority1 is a word of the method Priority1 of [LTMProfileMrRatelimitActionIngressLimit75]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit75Priority1 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit75Priority1None      LTMProfileMrRatelimitActionIngressLimit75Priority1 = "none"
+	LTMProfileMrRatelimitActionIngressLimit75Priority1Delay25   LTMProfileMrRatelimitActionIngressLimit75Priority1 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority1Delay50   LTMProfileMrRatelimitActionIngressLimit75Priority1 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority1Delay100  LTMProfileMrRatelimitActionIngressLimit75Priority1 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit75Priority1Return25  LTMProfileMrRatelimitActionIngressLimit75Priority1 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority1Return50  LTMProfileMrRatelimitActionIngressLimit75Priority1 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority1Return100 LTMProfileMrRatelimitActionIngressLimit75Priority1 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit75Priority1Drop25    LTMProfileMrRatelimitActionIngressLimit75Priority1 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority1Drop50    LTMProfileMrRatelimitActionIngressLimit75Priority1 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority1Drop100   LTMProfileMrRatelimitActionIngressLimit75Priority1 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit75Priority1) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit75Priority1None, LTMProfileMrRatelimitActionIngressLimit75Priority1Delay25, LTMProfileMrRatelimitActionIngressLimit75Priority1Delay50, LTMProfileMrRatelimitActionIngressLimit75Priority1Delay100, LTMProfileMrRatelimitActionIngressLimit75Priority1Return25, LTMProfileMrRatelimitActionIngressLimit75Priority1Return50, LTMProfileMrRatelimitActionIngressLimit75Priority1Return100, LTMProfileMrRatelimitActionIngressLimit75Priority1Drop25, LTMProfileMrRatelimitActionIngressLimit75Priority1Drop50, LTMProfileMrRatelimitActionIngressLimit75Priority1Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit75Priority2 is a word of the method Priority2 of [LTMProfileMrRatelimitActionIngressLimit75]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit75Priority2 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit75Priority2None      LTMProfileMrRatelimitActionIngressLimit75Priority2 = "none"
+	LTMProfileMrRatelimitActionIngressLimit75Priority2Delay25   LTMProfileMrRatelimitActionIngressLimit75Priority2 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority2Delay50   LTMProfileMrRatelimitActionIngressLimit75Priority2 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority2Delay100  LTMProfileMrRatelimitActionIngressLimit75Priority2 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit75Priority2Return25  LTMProfileMrRatelimitActionIngressLimit75Priority2 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority2Return50  LTMProfileMrRatelimitActionIngressLimit75Priority2 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority2Return100 LTMProfileMrRatelimitActionIngressLimit75Priority2 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit75Priority2Drop25    LTMProfileMrRatelimitActionIngressLimit75Priority2 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority2Drop50    LTMProfileMrRatelimitActionIngressLimit75Priority2 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority2Drop100   LTMProfileMrRatelimitActionIngressLimit75Priority2 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit75Priority2) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit75Priority2None, LTMProfileMrRatelimitActionIngressLimit75Priority2Delay25, LTMProfileMrRatelimitActionIngressLimit75Priority2Delay50, LTMProfileMrRatelimitActionIngressLimit75Priority2Delay100, LTMProfileMrRatelimitActionIngressLimit75Priority2Return25, LTMProfileMrRatelimitActionIngressLimit75Priority2Return50, LTMProfileMrRatelimitActionIngressLimit75Priority2Return100, LTMProfileMrRatelimitActionIngressLimit75Priority2Drop25, LTMProfileMrRatelimitActionIngressLimit75Priority2Drop50, LTMProfileMrRatelimitActionIngressLimit75Priority2Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit75Priority3 is a word of the method Priority3 of [LTMProfileMrRatelimitActionIngressLimit75]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit75Priority3 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit75Priority3None      LTMProfileMrRatelimitActionIngressLimit75Priority3 = "none"
+	LTMProfileMrRatelimitActionIngressLimit75Priority3Delay25   LTMProfileMrRatelimitActionIngressLimit75Priority3 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority3Delay50   LTMProfileMrRatelimitActionIngressLimit75Priority3 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority3Delay100  LTMProfileMrRatelimitActionIngressLimit75Priority3 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit75Priority3Return25  LTMProfileMrRatelimitActionIngressLimit75Priority3 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority3Return50  LTMProfileMrRatelimitActionIngressLimit75Priority3 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority3Return100 LTMProfileMrRatelimitActionIngressLimit75Priority3 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit75Priority3Drop25    LTMProfileMrRatelimitActionIngressLimit75Priority3 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority3Drop50    LTMProfileMrRatelimitActionIngressLimit75Priority3 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority3Drop100   LTMProfileMrRatelimitActionIngressLimit75Priority3 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit75Priority3) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit75Priority3None, LTMProfileMrRatelimitActionIngressLimit75Priority3Delay25, LTMProfileMrRatelimitActionIngressLimit75Priority3Delay50, LTMProfileMrRatelimitActionIngressLimit75Priority3Delay100, LTMProfileMrRatelimitActionIngressLimit75Priority3Return25, LTMProfileMrRatelimitActionIngressLimit75Priority3Return50, LTMProfileMrRatelimitActionIngressLimit75Priority3Return100, LTMProfileMrRatelimitActionIngressLimit75Priority3Drop25, LTMProfileMrRatelimitActionIngressLimit75Priority3Drop50, LTMProfileMrRatelimitActionIngressLimit75Priority3Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit75Priority4 is a word of the method Priority4 of [LTMProfileMrRatelimitActionIngressLimit75]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit75Priority4 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit75Priority4None      LTMProfileMrRatelimitActionIngressLimit75Priority4 = "none"
+	LTMProfileMrRatelimitActionIngressLimit75Priority4Delay25   LTMProfileMrRatelimitActionIngressLimit75Priority4 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority4Delay50   LTMProfileMrRatelimitActionIngressLimit75Priority4 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority4Delay100  LTMProfileMrRatelimitActionIngressLimit75Priority4 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit75Priority4Return25  LTMProfileMrRatelimitActionIngressLimit75Priority4 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority4Return50  LTMProfileMrRatelimitActionIngressLimit75Priority4 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority4Return100 LTMProfileMrRatelimitActionIngressLimit75Priority4 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit75Priority4Drop25    LTMProfileMrRatelimitActionIngressLimit75Priority4 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit75Priority4Drop50    LTMProfileMrRatelimitActionIngressLimit75Priority4 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit75Priority4Drop100   LTMProfileMrRatelimitActionIngressLimit75Priority4 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit75Priority4) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit75Priority4None, LTMProfileMrRatelimitActionIngressLimit75Priority4Delay25, LTMProfileMrRatelimitActionIngressLimit75Priority4Delay50, LTMProfileMrRatelimitActionIngressLimit75Priority4Delay100, LTMProfileMrRatelimitActionIngressLimit75Priority4Return25, LTMProfileMrRatelimitActionIngressLimit75Priority4Return50, LTMProfileMrRatelimitActionIngressLimit75Priority4Return100, LTMProfileMrRatelimitActionIngressLimit75Priority4Drop25, LTMProfileMrRatelimitActionIngressLimit75Priority4Drop50, LTMProfileMrRatelimitActionIngressLimit75Priority4Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit75 is an object of the kind ltm/profile/mr-ratelimit/action-ingress/limit-75.
+//
+// ltm/profile/mr-ratelimit/action-ingress/limit-75.
+//
+// Kind ltm/profile/mr-ratelimit/action-ingress/limit-75. Access: read.
+type LTMProfileMrRatelimitActionIngressLimit75 struct{ node }
+
+// KindLTMProfileMrRatelimitActionIngressLimit75 is the kind of [LTMProfileMrRatelimitActionIngressLimit75], for a load.
+const KindLTMProfileMrRatelimitActionIngressLimit75 = "ltm/profile/mr-ratelimit/action-ingress/limit-75"
+
+// Kind returns ltm/profile/mr-ratelimit/action-ingress/limit-75.
+func (LTMProfileMrRatelimitActionIngressLimit75) Kind() string {
+	return KindLTMProfileMrRatelimitActionIngressLimit75
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileMrRatelimitActionIngressLimit75) Ref() Ref[LTMProfileMrRatelimitActionIngressLimit75] {
+	return Ref[LTMProfileMrRatelimitActionIngressLimit75]{o.NativeKey()}
+}
+
+// Priority1 returns priority-1. priority-1.
+func (o LTMProfileMrRatelimitActionIngressLimit75) Priority1() (LTMProfileMrRatelimitActionIngressLimit75Priority1, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit75Priority1](o.node, "priority-1")
+}
+
+// Priority2 returns priority-2. priority-2.
+func (o LTMProfileMrRatelimitActionIngressLimit75) Priority2() (LTMProfileMrRatelimitActionIngressLimit75Priority2, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit75Priority2](o.node, "priority-2")
+}
+
+// Priority3 returns priority-3. priority-3.
+func (o LTMProfileMrRatelimitActionIngressLimit75) Priority3() (LTMProfileMrRatelimitActionIngressLimit75Priority3, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit75Priority3](o.node, "priority-3")
+}
+
+// Priority4 returns priority-4. priority-4.
+func (o LTMProfileMrRatelimitActionIngressLimit75) Priority4() (LTMProfileMrRatelimitActionIngressLimit75Priority4, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit75Priority4](o.node, "priority-4")
+}
+
+// LTMProfileMrRatelimitActionIngressLimit90Priority1 is a word of the method Priority1 of [LTMProfileMrRatelimitActionIngressLimit90]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit90Priority1 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit90Priority1None      LTMProfileMrRatelimitActionIngressLimit90Priority1 = "none"
+	LTMProfileMrRatelimitActionIngressLimit90Priority1Delay25   LTMProfileMrRatelimitActionIngressLimit90Priority1 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority1Delay50   LTMProfileMrRatelimitActionIngressLimit90Priority1 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority1Delay100  LTMProfileMrRatelimitActionIngressLimit90Priority1 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit90Priority1Return25  LTMProfileMrRatelimitActionIngressLimit90Priority1 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority1Return50  LTMProfileMrRatelimitActionIngressLimit90Priority1 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority1Return100 LTMProfileMrRatelimitActionIngressLimit90Priority1 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit90Priority1Drop25    LTMProfileMrRatelimitActionIngressLimit90Priority1 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority1Drop50    LTMProfileMrRatelimitActionIngressLimit90Priority1 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority1Drop100   LTMProfileMrRatelimitActionIngressLimit90Priority1 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit90Priority1) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit90Priority1None, LTMProfileMrRatelimitActionIngressLimit90Priority1Delay25, LTMProfileMrRatelimitActionIngressLimit90Priority1Delay50, LTMProfileMrRatelimitActionIngressLimit90Priority1Delay100, LTMProfileMrRatelimitActionIngressLimit90Priority1Return25, LTMProfileMrRatelimitActionIngressLimit90Priority1Return50, LTMProfileMrRatelimitActionIngressLimit90Priority1Return100, LTMProfileMrRatelimitActionIngressLimit90Priority1Drop25, LTMProfileMrRatelimitActionIngressLimit90Priority1Drop50, LTMProfileMrRatelimitActionIngressLimit90Priority1Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit90Priority2 is a word of the method Priority2 of [LTMProfileMrRatelimitActionIngressLimit90]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit90Priority2 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit90Priority2None      LTMProfileMrRatelimitActionIngressLimit90Priority2 = "none"
+	LTMProfileMrRatelimitActionIngressLimit90Priority2Delay25   LTMProfileMrRatelimitActionIngressLimit90Priority2 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority2Delay50   LTMProfileMrRatelimitActionIngressLimit90Priority2 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority2Delay100  LTMProfileMrRatelimitActionIngressLimit90Priority2 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit90Priority2Return25  LTMProfileMrRatelimitActionIngressLimit90Priority2 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority2Return50  LTMProfileMrRatelimitActionIngressLimit90Priority2 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority2Return100 LTMProfileMrRatelimitActionIngressLimit90Priority2 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit90Priority2Drop25    LTMProfileMrRatelimitActionIngressLimit90Priority2 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority2Drop50    LTMProfileMrRatelimitActionIngressLimit90Priority2 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority2Drop100   LTMProfileMrRatelimitActionIngressLimit90Priority2 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit90Priority2) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit90Priority2None, LTMProfileMrRatelimitActionIngressLimit90Priority2Delay25, LTMProfileMrRatelimitActionIngressLimit90Priority2Delay50, LTMProfileMrRatelimitActionIngressLimit90Priority2Delay100, LTMProfileMrRatelimitActionIngressLimit90Priority2Return25, LTMProfileMrRatelimitActionIngressLimit90Priority2Return50, LTMProfileMrRatelimitActionIngressLimit90Priority2Return100, LTMProfileMrRatelimitActionIngressLimit90Priority2Drop25, LTMProfileMrRatelimitActionIngressLimit90Priority2Drop50, LTMProfileMrRatelimitActionIngressLimit90Priority2Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit90Priority3 is a word of the method Priority3 of [LTMProfileMrRatelimitActionIngressLimit90]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit90Priority3 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit90Priority3None      LTMProfileMrRatelimitActionIngressLimit90Priority3 = "none"
+	LTMProfileMrRatelimitActionIngressLimit90Priority3Delay25   LTMProfileMrRatelimitActionIngressLimit90Priority3 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority3Delay50   LTMProfileMrRatelimitActionIngressLimit90Priority3 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority3Delay100  LTMProfileMrRatelimitActionIngressLimit90Priority3 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit90Priority3Return25  LTMProfileMrRatelimitActionIngressLimit90Priority3 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority3Return50  LTMProfileMrRatelimitActionIngressLimit90Priority3 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority3Return100 LTMProfileMrRatelimitActionIngressLimit90Priority3 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit90Priority3Drop25    LTMProfileMrRatelimitActionIngressLimit90Priority3 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority3Drop50    LTMProfileMrRatelimitActionIngressLimit90Priority3 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority3Drop100   LTMProfileMrRatelimitActionIngressLimit90Priority3 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit90Priority3) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit90Priority3None, LTMProfileMrRatelimitActionIngressLimit90Priority3Delay25, LTMProfileMrRatelimitActionIngressLimit90Priority3Delay50, LTMProfileMrRatelimitActionIngressLimit90Priority3Delay100, LTMProfileMrRatelimitActionIngressLimit90Priority3Return25, LTMProfileMrRatelimitActionIngressLimit90Priority3Return50, LTMProfileMrRatelimitActionIngressLimit90Priority3Return100, LTMProfileMrRatelimitActionIngressLimit90Priority3Drop25, LTMProfileMrRatelimitActionIngressLimit90Priority3Drop50, LTMProfileMrRatelimitActionIngressLimit90Priority3Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit90Priority4 is a word of the method Priority4 of [LTMProfileMrRatelimitActionIngressLimit90]. A device of a later version
+// can give another word.
+type LTMProfileMrRatelimitActionIngressLimit90Priority4 string
+
+// The words that the catalogue has.
+const (
+	LTMProfileMrRatelimitActionIngressLimit90Priority4None      LTMProfileMrRatelimitActionIngressLimit90Priority4 = "none"
+	LTMProfileMrRatelimitActionIngressLimit90Priority4Delay25   LTMProfileMrRatelimitActionIngressLimit90Priority4 = "delay-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority4Delay50   LTMProfileMrRatelimitActionIngressLimit90Priority4 = "delay-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority4Delay100  LTMProfileMrRatelimitActionIngressLimit90Priority4 = "delay-100"
+	LTMProfileMrRatelimitActionIngressLimit90Priority4Return25  LTMProfileMrRatelimitActionIngressLimit90Priority4 = "return-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority4Return50  LTMProfileMrRatelimitActionIngressLimit90Priority4 = "return-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority4Return100 LTMProfileMrRatelimitActionIngressLimit90Priority4 = "return-100"
+	LTMProfileMrRatelimitActionIngressLimit90Priority4Drop25    LTMProfileMrRatelimitActionIngressLimit90Priority4 = "drop-25"
+	LTMProfileMrRatelimitActionIngressLimit90Priority4Drop50    LTMProfileMrRatelimitActionIngressLimit90Priority4 = "drop-50"
+	LTMProfileMrRatelimitActionIngressLimit90Priority4Drop100   LTMProfileMrRatelimitActionIngressLimit90Priority4 = "drop-100"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileMrRatelimitActionIngressLimit90Priority4) Known() bool {
+	switch word {
+	case LTMProfileMrRatelimitActionIngressLimit90Priority4None, LTMProfileMrRatelimitActionIngressLimit90Priority4Delay25, LTMProfileMrRatelimitActionIngressLimit90Priority4Delay50, LTMProfileMrRatelimitActionIngressLimit90Priority4Delay100, LTMProfileMrRatelimitActionIngressLimit90Priority4Return25, LTMProfileMrRatelimitActionIngressLimit90Priority4Return50, LTMProfileMrRatelimitActionIngressLimit90Priority4Return100, LTMProfileMrRatelimitActionIngressLimit90Priority4Drop25, LTMProfileMrRatelimitActionIngressLimit90Priority4Drop50, LTMProfileMrRatelimitActionIngressLimit90Priority4Drop100:
+		return true
+	}
+	return false
+}
+
+// LTMProfileMrRatelimitActionIngressLimit90 is an object of the kind ltm/profile/mr-ratelimit/action-ingress/limit-90.
+//
+// ltm/profile/mr-ratelimit/action-ingress/limit-90.
+//
+// Kind ltm/profile/mr-ratelimit/action-ingress/limit-90. Access: read.
+type LTMProfileMrRatelimitActionIngressLimit90 struct{ node }
+
+// KindLTMProfileMrRatelimitActionIngressLimit90 is the kind of [LTMProfileMrRatelimitActionIngressLimit90], for a load.
+const KindLTMProfileMrRatelimitActionIngressLimit90 = "ltm/profile/mr-ratelimit/action-ingress/limit-90"
+
+// Kind returns ltm/profile/mr-ratelimit/action-ingress/limit-90.
+func (LTMProfileMrRatelimitActionIngressLimit90) Kind() string {
+	return KindLTMProfileMrRatelimitActionIngressLimit90
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileMrRatelimitActionIngressLimit90) Ref() Ref[LTMProfileMrRatelimitActionIngressLimit90] {
+	return Ref[LTMProfileMrRatelimitActionIngressLimit90]{o.NativeKey()}
+}
+
+// Priority1 returns priority-1. priority-1.
+func (o LTMProfileMrRatelimitActionIngressLimit90) Priority1() (LTMProfileMrRatelimitActionIngressLimit90Priority1, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit90Priority1](o.node, "priority-1")
+}
+
+// Priority2 returns priority-2. priority-2.
+func (o LTMProfileMrRatelimitActionIngressLimit90) Priority2() (LTMProfileMrRatelimitActionIngressLimit90Priority2, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit90Priority2](o.node, "priority-2")
+}
+
+// Priority3 returns priority-3. priority-3.
+func (o LTMProfileMrRatelimitActionIngressLimit90) Priority3() (LTMProfileMrRatelimitActionIngressLimit90Priority3, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit90Priority3](o.node, "priority-3")
+}
+
+// Priority4 returns priority-4. priority-4.
+func (o LTMProfileMrRatelimitActionIngressLimit90) Priority4() (LTMProfileMrRatelimitActionIngressLimit90Priority4, error) {
+	return word[LTMProfileMrRatelimitActionIngressLimit90Priority4](o.node, "priority-4")
 }
 
 // LTMProfileMssql is an object of the kind ltm/profile/mssql.
@@ -24846,6 +29465,177 @@ func (o LTMProfileRewrite) URIRules() (Parts[LTMProfileRewriteURIRule], error) {
 	return partsOf[LTMProfileRewriteURIRule](o.node, "uri-rules")
 }
 
+// Request returns request. request.
+func (o LTMProfileRewrite) Request() (LTMProfileRewriteRequest, error) {
+	return blockOf[LTMProfileRewriteRequest](o.node, "request")
+}
+
+// Response returns response. response.
+func (o LTMProfileRewrite) Response() (LTMProfileRewriteResponse, error) {
+	return blockOf[LTMProfileRewriteResponse](o.node, "response")
+}
+
+// SetCookieRules returns the parts set-cookie-rules. set-cookie-rules.
+func (o LTMProfileRewrite) SetCookieRules() (Parts[LTMProfileRewriteSetCookieRule], error) {
+	return partsOf[LTMProfileRewriteSetCookieRule](o.node, "set-cookie-rules")
+}
+
+// LTMProfileRewriteRequest is an object of the kind ltm/profile/rewrite/request.
+//
+// ltm/profile/rewrite/request.
+//
+// Kind ltm/profile/rewrite/request. Access: read.
+type LTMProfileRewriteRequest struct{ node }
+
+// KindLTMProfileRewriteRequest is the kind of [LTMProfileRewriteRequest], for a load.
+const KindLTMProfileRewriteRequest = "ltm/profile/rewrite/request"
+
+// Kind returns ltm/profile/rewrite/request.
+func (LTMProfileRewriteRequest) Kind() string { return KindLTMProfileRewriteRequest }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileRewriteRequest) Ref() Ref[LTMProfileRewriteRequest] {
+	return Ref[LTMProfileRewriteRequest]{o.NativeKey()}
+}
+
+// InsertXforwardedFor returns insert-xforwarded-for. insert-xforwarded-for. Default: enabled.
+func (o LTMProfileRewriteRequest) InsertXforwardedFor() (bool, error) {
+	return flag(o.node, "insert-xforwarded-for")
+}
+
+// InsertXforwardedHost returns insert-xforwarded-host. insert-xforwarded-host. Default: disabled.
+func (o LTMProfileRewriteRequest) InsertXforwardedHost() (bool, error) {
+	return flag(o.node, "insert-xforwarded-host")
+}
+
+// InsertXforwardedProto returns insert-xforwarded-proto. insert-xforwarded-proto. Default: disabled.
+func (o LTMProfileRewriteRequest) InsertXforwardedProto() (bool, error) {
+	return flag(o.node, "insert-xforwarded-proto")
+}
+
+// RewriteHeaders returns rewrite-headers. rewrite-headers. Default: enabled.
+func (o LTMProfileRewriteRequest) RewriteHeaders() (bool, error) {
+	return flag(o.node, "rewrite-headers")
+}
+
+// LTMProfileRewriteResponse is an object of the kind ltm/profile/rewrite/response.
+//
+// ltm/profile/rewrite/response.
+//
+// Kind ltm/profile/rewrite/response. Access: read.
+type LTMProfileRewriteResponse struct{ node }
+
+// KindLTMProfileRewriteResponse is the kind of [LTMProfileRewriteResponse], for a load.
+const KindLTMProfileRewriteResponse = "ltm/profile/rewrite/response"
+
+// Kind returns ltm/profile/rewrite/response.
+func (LTMProfileRewriteResponse) Kind() string { return KindLTMProfileRewriteResponse }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileRewriteResponse) Ref() Ref[LTMProfileRewriteResponse] {
+	return Ref[LTMProfileRewriteResponse]{o.NativeKey()}
+}
+
+// RewriteContent returns rewrite-content. rewrite-content. Default: enabled.
+func (o LTMProfileRewriteResponse) RewriteContent() (bool, error) {
+	return flag(o.node, "rewrite-content")
+}
+
+// RewriteHeaders returns rewrite-headers. rewrite-headers. Default: enabled.
+func (o LTMProfileRewriteResponse) RewriteHeaders() (bool, error) {
+	return flag(o.node, "rewrite-headers")
+}
+
+// LTMProfileRewriteSetCookieRule is an object of the kind ltm/profile/rewrite/set-cookie-rules.
+//
+// ltm/profile/rewrite/set-cookie-rules.
+//
+// Kind ltm/profile/rewrite/set-cookie-rules. Access: read.
+type LTMProfileRewriteSetCookieRule struct{ node }
+
+// KindLTMProfileRewriteSetCookieRule is the kind of [LTMProfileRewriteSetCookieRule], for a load.
+const KindLTMProfileRewriteSetCookieRule = "ltm/profile/rewrite/set-cookie-rules"
+
+// Kind returns ltm/profile/rewrite/set-cookie-rules.
+func (LTMProfileRewriteSetCookieRule) Kind() string { return KindLTMProfileRewriteSetCookieRule }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileRewriteSetCookieRule) Ref() Ref[LTMProfileRewriteSetCookieRule] {
+	return Ref[LTMProfileRewriteSetCookieRule]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMProfileRewriteSetCookieRule.AppService] with its state.
+func (o LTMProfileRewriteSetCookieRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMProfileRewriteSetCookieRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Client returns client. client.
+func (o LTMProfileRewriteSetCookieRule) Client() (LTMProfileRewriteSetCookieRuleClient, error) {
+	return blockOf[LTMProfileRewriteSetCookieRuleClient](o.node, "client")
+}
+
+// Server returns server. server.
+func (o LTMProfileRewriteSetCookieRule) Server() (LTMProfileRewriteSetCookieRuleServer, error) {
+	return blockOf[LTMProfileRewriteSetCookieRuleServer](o.node, "server")
+}
+
+// LTMProfileRewriteSetCookieRuleClient is an object of the kind ltm/profile/rewrite/set-cookie-rules/client.
+//
+// ltm/profile/rewrite/set-cookie-rules/client.
+//
+// Kind ltm/profile/rewrite/set-cookie-rules/client. Access: read.
+type LTMProfileRewriteSetCookieRuleClient struct{ node }
+
+// KindLTMProfileRewriteSetCookieRuleClient is the kind of [LTMProfileRewriteSetCookieRuleClient], for a load.
+const KindLTMProfileRewriteSetCookieRuleClient = "ltm/profile/rewrite/set-cookie-rules/client"
+
+// Kind returns ltm/profile/rewrite/set-cookie-rules/client.
+func (LTMProfileRewriteSetCookieRuleClient) Kind() string {
+	return KindLTMProfileRewriteSetCookieRuleClient
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileRewriteSetCookieRuleClient) Ref() Ref[LTMProfileRewriteSetCookieRuleClient] {
+	return Ref[LTMProfileRewriteSetCookieRuleClient]{o.NativeKey()}
+}
+
+// Domain returns domain. domain.
+func (o LTMProfileRewriteSetCookieRuleClient) Domain() (string, error) { return text(o.node, "domain") }
+
+// Path returns path. path.
+func (o LTMProfileRewriteSetCookieRuleClient) Path() (string, error) { return text(o.node, "path") }
+
+// LTMProfileRewriteSetCookieRuleServer is an object of the kind ltm/profile/rewrite/set-cookie-rules/server.
+//
+// ltm/profile/rewrite/set-cookie-rules/server.
+//
+// Kind ltm/profile/rewrite/set-cookie-rules/server. Access: read.
+type LTMProfileRewriteSetCookieRuleServer struct{ node }
+
+// KindLTMProfileRewriteSetCookieRuleServer is the kind of [LTMProfileRewriteSetCookieRuleServer], for a load.
+const KindLTMProfileRewriteSetCookieRuleServer = "ltm/profile/rewrite/set-cookie-rules/server"
+
+// Kind returns ltm/profile/rewrite/set-cookie-rules/server.
+func (LTMProfileRewriteSetCookieRuleServer) Kind() string {
+	return KindLTMProfileRewriteSetCookieRuleServer
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileRewriteSetCookieRuleServer) Ref() Ref[LTMProfileRewriteSetCookieRuleServer] {
+	return Ref[LTMProfileRewriteSetCookieRuleServer]{o.NativeKey()}
+}
+
+// Domain returns domain. domain.
+func (o LTMProfileRewriteSetCookieRuleServer) Domain() (string, error) { return text(o.node, "domain") }
+
+// Path returns path. path.
+func (o LTMProfileRewriteSetCookieRuleServer) Path() (string, error) { return text(o.node, "path") }
+
 // LTMProfileRewriteURIRuleType is a word of the method Type of [LTMProfileRewriteURIRule]. A device of a later version
 // can give another word.
 type LTMProfileRewriteURIRuleType string
@@ -24888,6 +29678,76 @@ func (o LTMProfileRewriteURIRule) Ref() Ref[LTMProfileRewriteURIRule] {
 func (o LTMProfileRewriteURIRule) Type() (LTMProfileRewriteURIRuleType, error) {
 	return word[LTMProfileRewriteURIRuleType](o.node, "type")
 }
+
+// Client returns client. client.
+func (o LTMProfileRewriteURIRule) Client() (LTMProfileRewriteURIRuleClient, error) {
+	return blockOf[LTMProfileRewriteURIRuleClient](o.node, "client")
+}
+
+// Server returns server. server.
+func (o LTMProfileRewriteURIRule) Server() (LTMProfileRewriteURIRuleServer, error) {
+	return blockOf[LTMProfileRewriteURIRuleServer](o.node, "server")
+}
+
+// LTMProfileRewriteURIRuleClient is an object of the kind ltm/profile/rewrite/uri-rules/client.
+//
+// ltm/profile/rewrite/uri-rules/client.
+//
+// Kind ltm/profile/rewrite/uri-rules/client. Access: read.
+type LTMProfileRewriteURIRuleClient struct{ node }
+
+// KindLTMProfileRewriteURIRuleClient is the kind of [LTMProfileRewriteURIRuleClient], for a load.
+const KindLTMProfileRewriteURIRuleClient = "ltm/profile/rewrite/uri-rules/client"
+
+// Kind returns ltm/profile/rewrite/uri-rules/client.
+func (LTMProfileRewriteURIRuleClient) Kind() string { return KindLTMProfileRewriteURIRuleClient }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileRewriteURIRuleClient) Ref() Ref[LTMProfileRewriteURIRuleClient] {
+	return Ref[LTMProfileRewriteURIRuleClient]{o.NativeKey()}
+}
+
+// Host returns host. host.
+func (o LTMProfileRewriteURIRuleClient) Host() (string, error) { return text(o.node, "host") }
+
+// Path returns path. path.
+func (o LTMProfileRewriteURIRuleClient) Path() (string, error) { return text(o.node, "path") }
+
+// Port returns port. port.
+func (o LTMProfileRewriteURIRuleClient) Port() (int64, error) { return integer(o.node, "port") }
+
+// Scheme returns scheme. scheme.
+func (o LTMProfileRewriteURIRuleClient) Scheme() (string, error) { return text(o.node, "scheme") }
+
+// LTMProfileRewriteURIRuleServer is an object of the kind ltm/profile/rewrite/uri-rules/server.
+//
+// ltm/profile/rewrite/uri-rules/server.
+//
+// Kind ltm/profile/rewrite/uri-rules/server. Access: read.
+type LTMProfileRewriteURIRuleServer struct{ node }
+
+// KindLTMProfileRewriteURIRuleServer is the kind of [LTMProfileRewriteURIRuleServer], for a load.
+const KindLTMProfileRewriteURIRuleServer = "ltm/profile/rewrite/uri-rules/server"
+
+// Kind returns ltm/profile/rewrite/uri-rules/server.
+func (LTMProfileRewriteURIRuleServer) Kind() string { return KindLTMProfileRewriteURIRuleServer }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileRewriteURIRuleServer) Ref() Ref[LTMProfileRewriteURIRuleServer] {
+	return Ref[LTMProfileRewriteURIRuleServer]{o.NativeKey()}
+}
+
+// Host returns host. host.
+func (o LTMProfileRewriteURIRuleServer) Host() (string, error) { return text(o.node, "host") }
+
+// Path returns path. path.
+func (o LTMProfileRewriteURIRuleServer) Path() (string, error) { return text(o.node, "path") }
+
+// Port returns port. port.
+func (o LTMProfileRewriteURIRuleServer) Port() (int64, error) { return integer(o.node, "port") }
+
+// Scheme returns scheme. scheme.
+func (o LTMProfileRewriteURIRuleServer) Scheme() (string, error) { return text(o.node, "scheme") }
 
 // LTMProfileRTSPProxy is a word of the method Proxy of [LTMProfileRTSP]. A device of a later version
 // can give another word.
@@ -29383,6 +34243,258 @@ func (o LTMProfileTdrFilter) TrafficDirection() (LTMProfileTdrFilterTrafficDirec
 	return word[LTMProfileTdrFilterTrafficDirection](o.node, "traffic-direction")
 }
 
+// ConditionPattern1 returns condition-pattern-1. condition-pattern-1.
+func (o LTMProfileTdrFilter) ConditionPattern1() (LTMProfileTdrFilterConditionPattern1, error) {
+	return blockOf[LTMProfileTdrFilterConditionPattern1](o.node, "condition-pattern-1")
+}
+
+// ConditionPattern2 returns condition-pattern-2. condition-pattern-2.
+func (o LTMProfileTdrFilter) ConditionPattern2() (LTMProfileTdrFilterConditionPattern2, error) {
+	return blockOf[LTMProfileTdrFilterConditionPattern2](o.node, "condition-pattern-2")
+}
+
+// ConditionPattern3 returns condition-pattern-3. condition-pattern-3.
+func (o LTMProfileTdrFilter) ConditionPattern3() (LTMProfileTdrFilterConditionPattern3, error) {
+	return blockOf[LTMProfileTdrFilterConditionPattern3](o.node, "condition-pattern-3")
+}
+
+// ConditionPattern4 returns condition-pattern-4. condition-pattern-4.
+func (o LTMProfileTdrFilter) ConditionPattern4() (LTMProfileTdrFilterConditionPattern4, error) {
+	return blockOf[LTMProfileTdrFilterConditionPattern4](o.node, "condition-pattern-4")
+}
+
+// LTMProfileTdrFilterConditionPattern1CmpOperator is a word of the method CmpOperator of [LTMProfileTdrFilterConditionPattern1]. A device of a later version
+// can give another word.
+type LTMProfileTdrFilterConditionPattern1CmpOperator string
+
+// The words that the catalogue has.
+const (
+	LTMProfileTdrFilterConditionPattern1CmpOperatorContains   LTMProfileTdrFilterConditionPattern1CmpOperator = "contains"
+	LTMProfileTdrFilterConditionPattern1CmpOperatorEndsWith   LTMProfileTdrFilterConditionPattern1CmpOperator = "ends-with"
+	LTMProfileTdrFilterConditionPattern1CmpOperatorEqual      LTMProfileTdrFilterConditionPattern1CmpOperator = "equal"
+	LTMProfileTdrFilterConditionPattern1CmpOperatorNone       LTMProfileTdrFilterConditionPattern1CmpOperator = "none"
+	LTMProfileTdrFilterConditionPattern1CmpOperatorNotEqual   LTMProfileTdrFilterConditionPattern1CmpOperator = "not-equal"
+	LTMProfileTdrFilterConditionPattern1CmpOperatorStartsWith LTMProfileTdrFilterConditionPattern1CmpOperator = "starts-with"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileTdrFilterConditionPattern1CmpOperator) Known() bool {
+	switch word {
+	case LTMProfileTdrFilterConditionPattern1CmpOperatorContains, LTMProfileTdrFilterConditionPattern1CmpOperatorEndsWith, LTMProfileTdrFilterConditionPattern1CmpOperatorEqual, LTMProfileTdrFilterConditionPattern1CmpOperatorNone, LTMProfileTdrFilterConditionPattern1CmpOperatorNotEqual, LTMProfileTdrFilterConditionPattern1CmpOperatorStartsWith:
+		return true
+	}
+	return false
+}
+
+// LTMProfileTdrFilterConditionPattern1 is an object of the kind ltm/profile/tdr/filters/condition-pattern-1.
+//
+// ltm/profile/tdr/filters/condition-pattern-1.
+//
+// Kind ltm/profile/tdr/filters/condition-pattern-1. Access: read.
+type LTMProfileTdrFilterConditionPattern1 struct{ node }
+
+// KindLTMProfileTdrFilterConditionPattern1 is the kind of [LTMProfileTdrFilterConditionPattern1], for a load.
+const KindLTMProfileTdrFilterConditionPattern1 = "ltm/profile/tdr/filters/condition-pattern-1"
+
+// Kind returns ltm/profile/tdr/filters/condition-pattern-1.
+func (LTMProfileTdrFilterConditionPattern1) Kind() string {
+	return KindLTMProfileTdrFilterConditionPattern1
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileTdrFilterConditionPattern1) Ref() Ref[LTMProfileTdrFilterConditionPattern1] {
+	return Ref[LTMProfileTdrFilterConditionPattern1]{o.NativeKey()}
+}
+
+// CmpOperator returns cmp-operator. cmp-operator.
+func (o LTMProfileTdrFilterConditionPattern1) CmpOperator() (LTMProfileTdrFilterConditionPattern1CmpOperator, error) {
+	return word[LTMProfileTdrFilterConditionPattern1CmpOperator](o.node, "cmp-operator")
+}
+
+// FieldName returns field-name. field-name.
+func (o LTMProfileTdrFilterConditionPattern1) FieldName() (string, error) {
+	return text(o.node, "field-name")
+}
+
+// FieldValue returns field-value. field-value.
+func (o LTMProfileTdrFilterConditionPattern1) FieldValue() (string, error) {
+	return text(o.node, "field-value")
+}
+
+// LTMProfileTdrFilterConditionPattern2CmpOperator is a word of the method CmpOperator of [LTMProfileTdrFilterConditionPattern2]. A device of a later version
+// can give another word.
+type LTMProfileTdrFilterConditionPattern2CmpOperator string
+
+// The words that the catalogue has.
+const (
+	LTMProfileTdrFilterConditionPattern2CmpOperatorContains   LTMProfileTdrFilterConditionPattern2CmpOperator = "contains"
+	LTMProfileTdrFilterConditionPattern2CmpOperatorEndsWith   LTMProfileTdrFilterConditionPattern2CmpOperator = "ends-with"
+	LTMProfileTdrFilterConditionPattern2CmpOperatorEqual      LTMProfileTdrFilterConditionPattern2CmpOperator = "equal"
+	LTMProfileTdrFilterConditionPattern2CmpOperatorNone       LTMProfileTdrFilterConditionPattern2CmpOperator = "none"
+	LTMProfileTdrFilterConditionPattern2CmpOperatorNotEqual   LTMProfileTdrFilterConditionPattern2CmpOperator = "not-equal"
+	LTMProfileTdrFilterConditionPattern2CmpOperatorStartsWith LTMProfileTdrFilterConditionPattern2CmpOperator = "starts-with"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileTdrFilterConditionPattern2CmpOperator) Known() bool {
+	switch word {
+	case LTMProfileTdrFilterConditionPattern2CmpOperatorContains, LTMProfileTdrFilterConditionPattern2CmpOperatorEndsWith, LTMProfileTdrFilterConditionPattern2CmpOperatorEqual, LTMProfileTdrFilterConditionPattern2CmpOperatorNone, LTMProfileTdrFilterConditionPattern2CmpOperatorNotEqual, LTMProfileTdrFilterConditionPattern2CmpOperatorStartsWith:
+		return true
+	}
+	return false
+}
+
+// LTMProfileTdrFilterConditionPattern2 is an object of the kind ltm/profile/tdr/filters/condition-pattern-2.
+//
+// ltm/profile/tdr/filters/condition-pattern-2.
+//
+// Kind ltm/profile/tdr/filters/condition-pattern-2. Access: read.
+type LTMProfileTdrFilterConditionPattern2 struct{ node }
+
+// KindLTMProfileTdrFilterConditionPattern2 is the kind of [LTMProfileTdrFilterConditionPattern2], for a load.
+const KindLTMProfileTdrFilterConditionPattern2 = "ltm/profile/tdr/filters/condition-pattern-2"
+
+// Kind returns ltm/profile/tdr/filters/condition-pattern-2.
+func (LTMProfileTdrFilterConditionPattern2) Kind() string {
+	return KindLTMProfileTdrFilterConditionPattern2
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileTdrFilterConditionPattern2) Ref() Ref[LTMProfileTdrFilterConditionPattern2] {
+	return Ref[LTMProfileTdrFilterConditionPattern2]{o.NativeKey()}
+}
+
+// CmpOperator returns cmp-operator. cmp-operator.
+func (o LTMProfileTdrFilterConditionPattern2) CmpOperator() (LTMProfileTdrFilterConditionPattern2CmpOperator, error) {
+	return word[LTMProfileTdrFilterConditionPattern2CmpOperator](o.node, "cmp-operator")
+}
+
+// FieldName returns field-name. field-name.
+func (o LTMProfileTdrFilterConditionPattern2) FieldName() (string, error) {
+	return text(o.node, "field-name")
+}
+
+// FieldValue returns field-value. field-value.
+func (o LTMProfileTdrFilterConditionPattern2) FieldValue() (string, error) {
+	return text(o.node, "field-value")
+}
+
+// LTMProfileTdrFilterConditionPattern3CmpOperator is a word of the method CmpOperator of [LTMProfileTdrFilterConditionPattern3]. A device of a later version
+// can give another word.
+type LTMProfileTdrFilterConditionPattern3CmpOperator string
+
+// The words that the catalogue has.
+const (
+	LTMProfileTdrFilterConditionPattern3CmpOperatorContains   LTMProfileTdrFilterConditionPattern3CmpOperator = "contains"
+	LTMProfileTdrFilterConditionPattern3CmpOperatorEndsWith   LTMProfileTdrFilterConditionPattern3CmpOperator = "ends-with"
+	LTMProfileTdrFilterConditionPattern3CmpOperatorEqual      LTMProfileTdrFilterConditionPattern3CmpOperator = "equal"
+	LTMProfileTdrFilterConditionPattern3CmpOperatorNone       LTMProfileTdrFilterConditionPattern3CmpOperator = "none"
+	LTMProfileTdrFilterConditionPattern3CmpOperatorNotEqual   LTMProfileTdrFilterConditionPattern3CmpOperator = "not-equal"
+	LTMProfileTdrFilterConditionPattern3CmpOperatorStartsWith LTMProfileTdrFilterConditionPattern3CmpOperator = "starts-with"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileTdrFilterConditionPattern3CmpOperator) Known() bool {
+	switch word {
+	case LTMProfileTdrFilterConditionPattern3CmpOperatorContains, LTMProfileTdrFilterConditionPattern3CmpOperatorEndsWith, LTMProfileTdrFilterConditionPattern3CmpOperatorEqual, LTMProfileTdrFilterConditionPattern3CmpOperatorNone, LTMProfileTdrFilterConditionPattern3CmpOperatorNotEqual, LTMProfileTdrFilterConditionPattern3CmpOperatorStartsWith:
+		return true
+	}
+	return false
+}
+
+// LTMProfileTdrFilterConditionPattern3 is an object of the kind ltm/profile/tdr/filters/condition-pattern-3.
+//
+// ltm/profile/tdr/filters/condition-pattern-3.
+//
+// Kind ltm/profile/tdr/filters/condition-pattern-3. Access: read.
+type LTMProfileTdrFilterConditionPattern3 struct{ node }
+
+// KindLTMProfileTdrFilterConditionPattern3 is the kind of [LTMProfileTdrFilterConditionPattern3], for a load.
+const KindLTMProfileTdrFilterConditionPattern3 = "ltm/profile/tdr/filters/condition-pattern-3"
+
+// Kind returns ltm/profile/tdr/filters/condition-pattern-3.
+func (LTMProfileTdrFilterConditionPattern3) Kind() string {
+	return KindLTMProfileTdrFilterConditionPattern3
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileTdrFilterConditionPattern3) Ref() Ref[LTMProfileTdrFilterConditionPattern3] {
+	return Ref[LTMProfileTdrFilterConditionPattern3]{o.NativeKey()}
+}
+
+// CmpOperator returns cmp-operator. cmp-operator.
+func (o LTMProfileTdrFilterConditionPattern3) CmpOperator() (LTMProfileTdrFilterConditionPattern3CmpOperator, error) {
+	return word[LTMProfileTdrFilterConditionPattern3CmpOperator](o.node, "cmp-operator")
+}
+
+// FieldName returns field-name. field-name.
+func (o LTMProfileTdrFilterConditionPattern3) FieldName() (string, error) {
+	return text(o.node, "field-name")
+}
+
+// FieldValue returns field-value. field-value.
+func (o LTMProfileTdrFilterConditionPattern3) FieldValue() (string, error) {
+	return text(o.node, "field-value")
+}
+
+// LTMProfileTdrFilterConditionPattern4CmpOperator is a word of the method CmpOperator of [LTMProfileTdrFilterConditionPattern4]. A device of a later version
+// can give another word.
+type LTMProfileTdrFilterConditionPattern4CmpOperator string
+
+// The words that the catalogue has.
+const (
+	LTMProfileTdrFilterConditionPattern4CmpOperatorContains   LTMProfileTdrFilterConditionPattern4CmpOperator = "contains"
+	LTMProfileTdrFilterConditionPattern4CmpOperatorEndsWith   LTMProfileTdrFilterConditionPattern4CmpOperator = "ends-with"
+	LTMProfileTdrFilterConditionPattern4CmpOperatorEqual      LTMProfileTdrFilterConditionPattern4CmpOperator = "equal"
+	LTMProfileTdrFilterConditionPattern4CmpOperatorNone       LTMProfileTdrFilterConditionPattern4CmpOperator = "none"
+	LTMProfileTdrFilterConditionPattern4CmpOperatorNotEqual   LTMProfileTdrFilterConditionPattern4CmpOperator = "not-equal"
+	LTMProfileTdrFilterConditionPattern4CmpOperatorStartsWith LTMProfileTdrFilterConditionPattern4CmpOperator = "starts-with"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileTdrFilterConditionPattern4CmpOperator) Known() bool {
+	switch word {
+	case LTMProfileTdrFilterConditionPattern4CmpOperatorContains, LTMProfileTdrFilterConditionPattern4CmpOperatorEndsWith, LTMProfileTdrFilterConditionPattern4CmpOperatorEqual, LTMProfileTdrFilterConditionPattern4CmpOperatorNone, LTMProfileTdrFilterConditionPattern4CmpOperatorNotEqual, LTMProfileTdrFilterConditionPattern4CmpOperatorStartsWith:
+		return true
+	}
+	return false
+}
+
+// LTMProfileTdrFilterConditionPattern4 is an object of the kind ltm/profile/tdr/filters/condition-pattern-4.
+//
+// ltm/profile/tdr/filters/condition-pattern-4.
+//
+// Kind ltm/profile/tdr/filters/condition-pattern-4. Access: read.
+type LTMProfileTdrFilterConditionPattern4 struct{ node }
+
+// KindLTMProfileTdrFilterConditionPattern4 is the kind of [LTMProfileTdrFilterConditionPattern4], for a load.
+const KindLTMProfileTdrFilterConditionPattern4 = "ltm/profile/tdr/filters/condition-pattern-4"
+
+// Kind returns ltm/profile/tdr/filters/condition-pattern-4.
+func (LTMProfileTdrFilterConditionPattern4) Kind() string {
+	return KindLTMProfileTdrFilterConditionPattern4
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMProfileTdrFilterConditionPattern4) Ref() Ref[LTMProfileTdrFilterConditionPattern4] {
+	return Ref[LTMProfileTdrFilterConditionPattern4]{o.NativeKey()}
+}
+
+// CmpOperator returns cmp-operator. cmp-operator.
+func (o LTMProfileTdrFilterConditionPattern4) CmpOperator() (LTMProfileTdrFilterConditionPattern4CmpOperator, error) {
+	return word[LTMProfileTdrFilterConditionPattern4CmpOperator](o.node, "cmp-operator")
+}
+
+// FieldName returns field-name. field-name.
+func (o LTMProfileTdrFilterConditionPattern4) FieldName() (string, error) {
+	return text(o.node, "field-name")
+}
+
+// FieldValue returns field-value. field-value.
+func (o LTMProfileTdrFilterConditionPattern4) FieldValue() (string, error) {
+	return text(o.node, "field-value")
+}
+
 // LTMProfileTFTP is an object of the kind ltm/profile/tftp.
 //
 // ltm/profile/tftp.
@@ -30544,6 +35656,16 @@ func (o LTMRule) Plugin() (string, error) { return text(o.node, "plugin") }
 // PublicCert returns public-cert. public-cert.
 func (o LTMRule) PublicCert() (string, error) { return text(o.node, "public-cert") }
 
+// Metadata returns the parts metadata. metadata.
+func (o LTMRule) Metadata() (Parts[LTMRuleMetadata], error) {
+	return partsOf[LTMRuleMetadata](o.node, "metadata")
+}
+
+// APIRawValues returns api-raw-values. api-raw-values.
+func (o LTMRule) APIRawValues() (LTMRuleAPIRawValues, error) {
+	return blockOf[LTMRuleAPIRawValues](o.node, "api-raw-values")
+}
+
 // LTMRuleEdit changes one ltm/rule in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -30733,6 +35855,59 @@ func (o LTMRuleProfiler) VsFilter() ([]string, error) {
 	return list(o.node, "vs-filter", asWord[string])
 }
 
+// LTMRuleAPIRawValues is an object of the kind ltm/rule/api-raw-values.
+//
+// ltm/rule/api-raw-values.
+//
+// Kind ltm/rule/api-raw-values. Access: read.
+type LTMRuleAPIRawValues struct{ node }
+
+// KindLTMRuleAPIRawValues is the kind of [LTMRuleAPIRawValues], for a load.
+const KindLTMRuleAPIRawValues = "ltm/rule/api-raw-values"
+
+// Kind returns ltm/rule/api-raw-values.
+func (LTMRuleAPIRawValues) Kind() string { return KindLTMRuleAPIRawValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMRuleAPIRawValues) Ref() Ref[LTMRuleAPIRawValues] {
+	return Ref[LTMRuleAPIRawValues]{o.NativeKey()}
+}
+
+// VerificationStatus returns verification-status. verification-status.
+func (o LTMRuleAPIRawValues) VerificationStatus() (string, error) {
+	return text(o.node, "verification-status")
+}
+
+// LTMRuleMetadata is an object of the kind ltm/rule/metadata.
+//
+// ltm/rule/metadata.
+//
+// Kind ltm/rule/metadata. Access: read.
+type LTMRuleMetadata struct{ node }
+
+// KindLTMRuleMetadata is the kind of [LTMRuleMetadata], for a load.
+const KindLTMRuleMetadata = "ltm/rule/metadata"
+
+// Kind returns ltm/rule/metadata.
+func (LTMRuleMetadata) Kind() string { return KindLTMRuleMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMRuleMetadata) Ref() Ref[LTMRuleMetadata] { return Ref[LTMRuleMetadata]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [LTMRuleMetadata.AppService] with its state.
+func (o LTMRuleMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMRuleMetadata) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Persist returns persist. persist. Default: true.
+func (o LTMRuleMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o LTMRuleMetadata) Value() (string, error) { return text(o.node, "value") }
+
 // LTMSNATAutoLasthop is a word of the method AutoLasthop of [LTMSNAT]. A device of a later version
 // can give another word.
 type LTMSNATAutoLasthop string
@@ -30868,6 +36043,16 @@ func (o LTMSNAT) VLANsEnabled() (bool, error) { return flag(o.node, "vlans-enabl
 // VLANs follows the links vlans. vlans.
 func (o LTMSNAT) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }
 
+// Metadata returns the parts metadata. metadata.
+func (o LTMSNAT) Metadata() (Parts[LTMSNATMetadata], error) {
+	return partsOf[LTMSNATMetadata](o.node, "metadata")
+}
+
+// Origins returns the parts origins. origins.
+func (o LTMSNAT) Origins() (Parts[LTMSNATOrigin], error) {
+	return partsOf[LTMSNATOrigin](o.node, "origins")
+}
+
 // LTMSNATTranslation is an object of the kind ltm/snat-translation.
 //
 // ltm/snat-translation.
@@ -30959,6 +36144,63 @@ func (o LTMSNATTranslation) UDPIdleTimeout() (Number, error) {
 
 // Unit returns unit. unit. Default: 1.
 func (o LTMSNATTranslation) Unit() (int64, error) { return integer(o.node, "unit") }
+
+// LTMSNATMetadata is an object of the kind ltm/snat/metadata.
+//
+// ltm/snat/metadata.
+//
+// Kind ltm/snat/metadata. Access: read.
+type LTMSNATMetadata struct{ node }
+
+// KindLTMSNATMetadata is the kind of [LTMSNATMetadata], for a load.
+const KindLTMSNATMetadata = "ltm/snat/metadata"
+
+// Kind returns ltm/snat/metadata.
+func (LTMSNATMetadata) Kind() string { return KindLTMSNATMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMSNATMetadata) Ref() Ref[LTMSNATMetadata] { return Ref[LTMSNATMetadata]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [LTMSNATMetadata.AppService] with its state.
+func (o LTMSNATMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMSNATMetadata) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Persist returns persist. persist. Default: true.
+func (o LTMSNATMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o LTMSNATMetadata) Value() (string, error) { return text(o.node, "value") }
+
+// LTMSNATOrigin is an object of the kind ltm/snat/origins.
+//
+// ltm/snat/origins.
+//
+// Kind ltm/snat/origins. Access: read.
+type LTMSNATOrigin struct{ node }
+
+// KindLTMSNATOrigin is the kind of [LTMSNATOrigin], for a load.
+const KindLTMSNATOrigin = "ltm/snat/origins"
+
+// Kind returns ltm/snat/origins.
+func (LTMSNATOrigin) Kind() string { return KindLTMSNATOrigin }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMSNATOrigin) Ref() Ref[LTMSNATOrigin] { return Ref[LTMSNATOrigin]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [LTMSNATOrigin.AppService] with its state.
+func (o LTMSNATOrigin) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMSNATOrigin) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// ListenerSyncookie returns listener-syncookie. listener-syncookie.
+func (o LTMSNATOrigin) ListenerSyncookie() (bool, error) { return flag(o.node, "listener-syncookie") }
 
 // LTMSnatpool is an object of the kind ltm/snatpool.
 //
@@ -32034,6 +37276,36 @@ func (o LTMVirtual) LastModifiedTime() (time.Time, error) {
 	return moment(o.node, "last-modified-time")
 }
 
+// SecurityNATPolicy returns security-nat-policy. security-nat-policy.
+func (o LTMVirtual) SecurityNATPolicy() (LTMVirtualSecurityNATPolicy, error) {
+	return blockOf[LTMVirtualSecurityNATPolicy](o.node, "security-nat-policy")
+}
+
+// SourceAddressTranslation returns source-address-translation. source-address-translation.
+func (o LTMVirtual) SourceAddressTranslation() (LTMVirtualSourceAddressTranslation, error) {
+	return blockOf[LTMVirtualSourceAddressTranslation](o.node, "source-address-translation")
+}
+
+// ClonePools returns the parts clone-pools. clone-pools.
+func (o LTMVirtual) ClonePools() (Parts[LTMVirtualClonePool], error) {
+	return partsOf[LTMVirtualClonePool](o.node, "clone-pools")
+}
+
+// Metadata returns the parts metadata. metadata.
+func (o LTMVirtual) Metadata() (Parts[LTMVirtualMetadata], error) {
+	return partsOf[LTMVirtualMetadata](o.node, "metadata")
+}
+
+// Persist returns the parts persist. persist.
+func (o LTMVirtual) Persist() (Parts[LTMVirtualPersist], error) {
+	return partsOf[LTMVirtualPersist](o.node, "persist")
+}
+
+// VirtualPersist returns the parts virtual-persist. virtual-persist.
+func (o LTMVirtual) VirtualPersist() (Parts[LTMVirtualVirtualPersist], error) {
+	return partsOf[LTMVirtualVirtualPersist](o.node, "virtual-persist")
+}
+
 // LTMVirtualEdit changes one ltm/virtual in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -33012,6 +38284,87 @@ func (o LTMVirtualAddress) TrafficGroup() (CmTrafficGroup, error) { return o.Tra
 // Unit returns unit. unit. Default: 1.
 func (o LTMVirtualAddress) Unit() (int64, error) { return integer(o.node, "unit") }
 
+// Metadata returns the parts metadata. metadata.
+func (o LTMVirtualAddress) Metadata() (Parts[LTMVirtualAddressMetadata], error) {
+	return partsOf[LTMVirtualAddressMetadata](o.node, "metadata")
+}
+
+// LTMVirtualAddressMetadata is an object of the kind ltm/virtual-address/metadata.
+//
+// ltm/virtual-address/metadata.
+//
+// Kind ltm/virtual-address/metadata. Access: read.
+type LTMVirtualAddressMetadata struct{ node }
+
+// KindLTMVirtualAddressMetadata is the kind of [LTMVirtualAddressMetadata], for a load.
+const KindLTMVirtualAddressMetadata = "ltm/virtual-address/metadata"
+
+// Kind returns ltm/virtual-address/metadata.
+func (LTMVirtualAddressMetadata) Kind() string { return KindLTMVirtualAddressMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualAddressMetadata) Ref() Ref[LTMVirtualAddressMetadata] {
+	return Ref[LTMVirtualAddressMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualAddressMetadata.AppService] with its state.
+func (o LTMVirtualAddressMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualAddressMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o LTMVirtualAddressMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o LTMVirtualAddressMetadata) Value() (string, error) { return text(o.node, "value") }
+
+// LTMVirtualClonePoolContext is a word of the method Context of [LTMVirtualClonePool]. A device of a later version
+// can give another word.
+type LTMVirtualClonePoolContext string
+
+// The words that the catalogue has.
+const (
+	LTMVirtualClonePoolContextClientside LTMVirtualClonePoolContext = "clientside"
+	LTMVirtualClonePoolContextServerside LTMVirtualClonePoolContext = "serverside"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMVirtualClonePoolContext) Known() bool {
+	switch word {
+	case LTMVirtualClonePoolContextClientside, LTMVirtualClonePoolContextServerside:
+		return true
+	}
+	return false
+}
+
+// LTMVirtualClonePool is an object of the kind ltm/virtual/clone-pools.
+//
+// ltm/virtual/clone-pools.
+//
+// Kind ltm/virtual/clone-pools. Access: read.
+type LTMVirtualClonePool struct{ node }
+
+// KindLTMVirtualClonePool is the kind of [LTMVirtualClonePool], for a load.
+const KindLTMVirtualClonePool = "ltm/virtual/clone-pools"
+
+// Kind returns ltm/virtual/clone-pools.
+func (LTMVirtualClonePool) Kind() string { return KindLTMVirtualClonePool }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualClonePool) Ref() Ref[LTMVirtualClonePool] {
+	return Ref[LTMVirtualClonePool]{o.NativeKey()}
+}
+
+// Context returns context. context.
+func (o LTMVirtualClonePool) Context() (LTMVirtualClonePoolContext, error) {
+	return word[LTMVirtualClonePoolContext](o.node, "context")
+}
+
 // LTMVirtualFwActive is an object of the kind ltm/virtual/fw-active.
 //
 // ltm/virtual/fw-active.
@@ -33109,6 +38462,562 @@ func (o LTMVirtualFwActive) VirtualServerLink() Link[LTMVirtual] {
 
 // VirtualServer follows the link virtual-server. virtual-server.
 func (o LTMVirtualFwActive) VirtualServer() (LTMVirtual, error) { return o.VirtualServerLink().Get() }
+
+// Destination returns destination. destination.
+func (o LTMVirtualFwActive) Destination() (LTMVirtualFwActiveDestination, error) {
+	return blockOf[LTMVirtualFwActiveDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o LTMVirtualFwActive) Source() (LTMVirtualFwActiveSource, error) {
+	return blockOf[LTMVirtualFwActiveSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o LTMVirtualFwActive) ICMP() (Parts[LTMVirtualFwActiveICMP], error) {
+	return partsOf[LTMVirtualFwActiveICMP](o.node, "icmp")
+}
+
+// LTMVirtualFwActiveDestination is an object of the kind ltm/virtual/fw-active/destination.
+//
+// ltm/virtual/fw-active/destination.
+//
+// Kind ltm/virtual/fw-active/destination. Access: read.
+type LTMVirtualFwActiveDestination struct{ node }
+
+// KindLTMVirtualFwActiveDestination is the kind of [LTMVirtualFwActiveDestination], for a load.
+const KindLTMVirtualFwActiveDestination = "ltm/virtual/fw-active/destination"
+
+// Kind returns ltm/virtual/fw-active/destination.
+func (LTMVirtualFwActiveDestination) Kind() string { return KindLTMVirtualFwActiveDestination }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveDestination) Ref() Ref[LTMVirtualFwActiveDestination] {
+	return Ref[LTMVirtualFwActiveDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o LTMVirtualFwActiveDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o LTMVirtualFwActiveDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o LTMVirtualFwActiveDestination) Addresses() (Parts[LTMVirtualFwActiveDestinationAddress], error) {
+	return partsOf[LTMVirtualFwActiveDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o LTMVirtualFwActiveDestination) Fqdns() (Parts[LTMVirtualFwActiveDestinationFqdns], error) {
+	return partsOf[LTMVirtualFwActiveDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o LTMVirtualFwActiveDestination) Geo() (Parts[LTMVirtualFwActiveDestinationGeo], error) {
+	return partsOf[LTMVirtualFwActiveDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o LTMVirtualFwActiveDestination) Ports() (Parts[LTMVirtualFwActiveDestinationPort], error) {
+	return partsOf[LTMVirtualFwActiveDestinationPort](o.node, "ports")
+}
+
+// LTMVirtualFwActiveDestinationAddress is an object of the kind ltm/virtual/fw-active/destination/addresses.
+//
+// ltm/virtual/fw-active/destination/addresses.
+//
+// Kind ltm/virtual/fw-active/destination/addresses. Access: read.
+type LTMVirtualFwActiveDestinationAddress struct{ node }
+
+// KindLTMVirtualFwActiveDestinationAddress is the kind of [LTMVirtualFwActiveDestinationAddress], for a load.
+const KindLTMVirtualFwActiveDestinationAddress = "ltm/virtual/fw-active/destination/addresses"
+
+// Kind returns ltm/virtual/fw-active/destination/addresses.
+func (LTMVirtualFwActiveDestinationAddress) Kind() string {
+	return KindLTMVirtualFwActiveDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveDestinationAddress) Ref() Ref[LTMVirtualFwActiveDestinationAddress] {
+	return Ref[LTMVirtualFwActiveDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwActiveDestinationAddress.AppService] with its state.
+func (o LTMVirtualFwActiveDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwActiveDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveDestinationFqdns is an object of the kind ltm/virtual/fw-active/destination/fqdns.
+//
+// ltm/virtual/fw-active/destination/fqdns.
+//
+// Kind ltm/virtual/fw-active/destination/fqdns. Access: read.
+type LTMVirtualFwActiveDestinationFqdns struct{ node }
+
+// KindLTMVirtualFwActiveDestinationFqdns is the kind of [LTMVirtualFwActiveDestinationFqdns], for a load.
+const KindLTMVirtualFwActiveDestinationFqdns = "ltm/virtual/fw-active/destination/fqdns"
+
+// Kind returns ltm/virtual/fw-active/destination/fqdns.
+func (LTMVirtualFwActiveDestinationFqdns) Kind() string {
+	return KindLTMVirtualFwActiveDestinationFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveDestinationFqdns) Ref() Ref[LTMVirtualFwActiveDestinationFqdns] {
+	return Ref[LTMVirtualFwActiveDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwActiveDestinationFqdns.AppService] with its state.
+func (o LTMVirtualFwActiveDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwActiveDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveDestinationGeo is an object of the kind ltm/virtual/fw-active/destination/geo.
+//
+// ltm/virtual/fw-active/destination/geo.
+//
+// Kind ltm/virtual/fw-active/destination/geo. Access: read.
+type LTMVirtualFwActiveDestinationGeo struct{ node }
+
+// KindLTMVirtualFwActiveDestinationGeo is the kind of [LTMVirtualFwActiveDestinationGeo], for a load.
+const KindLTMVirtualFwActiveDestinationGeo = "ltm/virtual/fw-active/destination/geo"
+
+// Kind returns ltm/virtual/fw-active/destination/geo.
+func (LTMVirtualFwActiveDestinationGeo) Kind() string { return KindLTMVirtualFwActiveDestinationGeo }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveDestinationGeo) Ref() Ref[LTMVirtualFwActiveDestinationGeo] {
+	return Ref[LTMVirtualFwActiveDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwActiveDestinationGeo.AppService] with its state.
+func (o LTMVirtualFwActiveDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwActiveDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveDestinationPort is an object of the kind ltm/virtual/fw-active/destination/ports.
+//
+// ltm/virtual/fw-active/destination/ports.
+//
+// Kind ltm/virtual/fw-active/destination/ports. Access: read.
+type LTMVirtualFwActiveDestinationPort struct{ node }
+
+// KindLTMVirtualFwActiveDestinationPort is the kind of [LTMVirtualFwActiveDestinationPort], for a load.
+const KindLTMVirtualFwActiveDestinationPort = "ltm/virtual/fw-active/destination/ports"
+
+// Kind returns ltm/virtual/fw-active/destination/ports.
+func (LTMVirtualFwActiveDestinationPort) Kind() string { return KindLTMVirtualFwActiveDestinationPort }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveDestinationPort) Ref() Ref[LTMVirtualFwActiveDestinationPort] {
+	return Ref[LTMVirtualFwActiveDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwActiveDestinationPort.AppService] with its state.
+func (o LTMVirtualFwActiveDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwActiveDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveICMP is an object of the kind ltm/virtual/fw-active/icmp.
+//
+// ltm/virtual/fw-active/icmp.
+//
+// Kind ltm/virtual/fw-active/icmp. Access: read.
+type LTMVirtualFwActiveICMP struct{ node }
+
+// KindLTMVirtualFwActiveICMP is the kind of [LTMVirtualFwActiveICMP], for a load.
+const KindLTMVirtualFwActiveICMP = "ltm/virtual/fw-active/icmp"
+
+// Kind returns ltm/virtual/fw-active/icmp.
+func (LTMVirtualFwActiveICMP) Kind() string { return KindLTMVirtualFwActiveICMP }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveICMP) Ref() Ref[LTMVirtualFwActiveICMP] {
+	return Ref[LTMVirtualFwActiveICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwActiveICMP.AppService] with its state.
+func (o LTMVirtualFwActiveICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwActiveICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveICMP) Description() (string, error) { return text(o.node, "description") }
+
+// LTMVirtualFwActiveSource is an object of the kind ltm/virtual/fw-active/source.
+//
+// ltm/virtual/fw-active/source.
+//
+// Kind ltm/virtual/fw-active/source. Access: read.
+type LTMVirtualFwActiveSource struct{ node }
+
+// KindLTMVirtualFwActiveSource is the kind of [LTMVirtualFwActiveSource], for a load.
+const KindLTMVirtualFwActiveSource = "ltm/virtual/fw-active/source"
+
+// Kind returns ltm/virtual/fw-active/source.
+func (LTMVirtualFwActiveSource) Kind() string { return KindLTMVirtualFwActiveSource }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveSource) Ref() Ref[LTMVirtualFwActiveSource] {
+	return Ref[LTMVirtualFwActiveSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o LTMVirtualFwActiveSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o LTMVirtualFwActiveSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o LTMVirtualFwActiveSource) VLANs() Links[Object] { return linksOf[Object](o.node, "vlans", "") }
+
+// Addresses returns the parts addresses. addresses.
+func (o LTMVirtualFwActiveSource) Addresses() (Parts[LTMVirtualFwActiveSourceAddress], error) {
+	return partsOf[LTMVirtualFwActiveSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o LTMVirtualFwActiveSource) Fqdns() (Parts[LTMVirtualFwActiveSourceFqdns], error) {
+	return partsOf[LTMVirtualFwActiveSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o LTMVirtualFwActiveSource) Geo() (Parts[LTMVirtualFwActiveSourceGeo], error) {
+	return partsOf[LTMVirtualFwActiveSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o LTMVirtualFwActiveSource) Ports() (Parts[LTMVirtualFwActiveSourcePort], error) {
+	return partsOf[LTMVirtualFwActiveSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o LTMVirtualFwActiveSource) Identity() (LTMVirtualFwActiveSourceIdentity, error) {
+	return blockOf[LTMVirtualFwActiveSourceIdentity](o.node, "identity")
+}
+
+// LTMVirtualFwActiveSourceAddress is an object of the kind ltm/virtual/fw-active/source/addresses.
+//
+// ltm/virtual/fw-active/source/addresses.
+//
+// Kind ltm/virtual/fw-active/source/addresses. Access: read.
+type LTMVirtualFwActiveSourceAddress struct{ node }
+
+// KindLTMVirtualFwActiveSourceAddress is the kind of [LTMVirtualFwActiveSourceAddress], for a load.
+const KindLTMVirtualFwActiveSourceAddress = "ltm/virtual/fw-active/source/addresses"
+
+// Kind returns ltm/virtual/fw-active/source/addresses.
+func (LTMVirtualFwActiveSourceAddress) Kind() string { return KindLTMVirtualFwActiveSourceAddress }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveSourceAddress) Ref() Ref[LTMVirtualFwActiveSourceAddress] {
+	return Ref[LTMVirtualFwActiveSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwActiveSourceAddress.AppService] with its state.
+func (o LTMVirtualFwActiveSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwActiveSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveSourceFqdns is an object of the kind ltm/virtual/fw-active/source/fqdns.
+//
+// ltm/virtual/fw-active/source/fqdns.
+//
+// Kind ltm/virtual/fw-active/source/fqdns. Access: read.
+type LTMVirtualFwActiveSourceFqdns struct{ node }
+
+// KindLTMVirtualFwActiveSourceFqdns is the kind of [LTMVirtualFwActiveSourceFqdns], for a load.
+const KindLTMVirtualFwActiveSourceFqdns = "ltm/virtual/fw-active/source/fqdns"
+
+// Kind returns ltm/virtual/fw-active/source/fqdns.
+func (LTMVirtualFwActiveSourceFqdns) Kind() string { return KindLTMVirtualFwActiveSourceFqdns }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveSourceFqdns) Ref() Ref[LTMVirtualFwActiveSourceFqdns] {
+	return Ref[LTMVirtualFwActiveSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwActiveSourceFqdns.AppService] with its state.
+func (o LTMVirtualFwActiveSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwActiveSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveSourceFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveSourceGeo is an object of the kind ltm/virtual/fw-active/source/geo.
+//
+// ltm/virtual/fw-active/source/geo.
+//
+// Kind ltm/virtual/fw-active/source/geo. Access: read.
+type LTMVirtualFwActiveSourceGeo struct{ node }
+
+// KindLTMVirtualFwActiveSourceGeo is the kind of [LTMVirtualFwActiveSourceGeo], for a load.
+const KindLTMVirtualFwActiveSourceGeo = "ltm/virtual/fw-active/source/geo"
+
+// Kind returns ltm/virtual/fw-active/source/geo.
+func (LTMVirtualFwActiveSourceGeo) Kind() string { return KindLTMVirtualFwActiveSourceGeo }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveSourceGeo) Ref() Ref[LTMVirtualFwActiveSourceGeo] {
+	return Ref[LTMVirtualFwActiveSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwActiveSourceGeo.AppService] with its state.
+func (o LTMVirtualFwActiveSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwActiveSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveSourceGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveSourceIdentity is an object of the kind ltm/virtual/fw-active/source/identity.
+//
+// ltm/virtual/fw-active/source/identity.
+//
+// Kind ltm/virtual/fw-active/source/identity. Access: read.
+type LTMVirtualFwActiveSourceIdentity struct{ node }
+
+// KindLTMVirtualFwActiveSourceIdentity is the kind of [LTMVirtualFwActiveSourceIdentity], for a load.
+const KindLTMVirtualFwActiveSourceIdentity = "ltm/virtual/fw-active/source/identity"
+
+// Kind returns ltm/virtual/fw-active/source/identity.
+func (LTMVirtualFwActiveSourceIdentity) Kind() string { return KindLTMVirtualFwActiveSourceIdentity }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveSourceIdentity) Ref() Ref[LTMVirtualFwActiveSourceIdentity] {
+	return Ref[LTMVirtualFwActiveSourceIdentity]{o.NativeKey()}
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o LTMVirtualFwActiveSourceIdentity) SubscriberGroups() (Parts[LTMVirtualFwActiveSourceIdentitySubscriberGroup], error) {
+	return partsOf[LTMVirtualFwActiveSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o LTMVirtualFwActiveSourceIdentity) Subscribers() (Parts[LTMVirtualFwActiveSourceIdentitySubscriber], error) {
+	return partsOf[LTMVirtualFwActiveSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o LTMVirtualFwActiveSourceIdentity) UserGroups() (Parts[LTMVirtualFwActiveSourceIdentityUserGroup], error) {
+	return partsOf[LTMVirtualFwActiveSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o LTMVirtualFwActiveSourceIdentity) Users() (Parts[LTMVirtualFwActiveSourceIdentityUser], error) {
+	return partsOf[LTMVirtualFwActiveSourceIdentityUser](o.node, "users")
+}
+
+// LTMVirtualFwActiveSourceIdentitySubscriberGroup is an object of the kind ltm/virtual/fw-active/source/identity/subscriber-groups.
+//
+// ltm/virtual/fw-active/source/identity/subscriber-groups.
+//
+// Kind ltm/virtual/fw-active/source/identity/subscriber-groups. Access: read.
+type LTMVirtualFwActiveSourceIdentitySubscriberGroup struct{ node }
+
+// KindLTMVirtualFwActiveSourceIdentitySubscriberGroup is the kind of [LTMVirtualFwActiveSourceIdentitySubscriberGroup], for a load.
+const KindLTMVirtualFwActiveSourceIdentitySubscriberGroup = "ltm/virtual/fw-active/source/identity/subscriber-groups"
+
+// Kind returns ltm/virtual/fw-active/source/identity/subscriber-groups.
+func (LTMVirtualFwActiveSourceIdentitySubscriberGroup) Kind() string {
+	return KindLTMVirtualFwActiveSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveSourceIdentitySubscriberGroup) Ref() Ref[LTMVirtualFwActiveSourceIdentitySubscriberGroup] {
+	return Ref[LTMVirtualFwActiveSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveSourceIdentitySubscriber is an object of the kind ltm/virtual/fw-active/source/identity/subscribers.
+//
+// ltm/virtual/fw-active/source/identity/subscribers.
+//
+// Kind ltm/virtual/fw-active/source/identity/subscribers. Access: read.
+type LTMVirtualFwActiveSourceIdentitySubscriber struct{ node }
+
+// KindLTMVirtualFwActiveSourceIdentitySubscriber is the kind of [LTMVirtualFwActiveSourceIdentitySubscriber], for a load.
+const KindLTMVirtualFwActiveSourceIdentitySubscriber = "ltm/virtual/fw-active/source/identity/subscribers"
+
+// Kind returns ltm/virtual/fw-active/source/identity/subscribers.
+func (LTMVirtualFwActiveSourceIdentitySubscriber) Kind() string {
+	return KindLTMVirtualFwActiveSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveSourceIdentitySubscriber) Ref() Ref[LTMVirtualFwActiveSourceIdentitySubscriber] {
+	return Ref[LTMVirtualFwActiveSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveSourceIdentityUserGroup is an object of the kind ltm/virtual/fw-active/source/identity/user-groups.
+//
+// ltm/virtual/fw-active/source/identity/user-groups.
+//
+// Kind ltm/virtual/fw-active/source/identity/user-groups. Access: read.
+type LTMVirtualFwActiveSourceIdentityUserGroup struct{ node }
+
+// KindLTMVirtualFwActiveSourceIdentityUserGroup is the kind of [LTMVirtualFwActiveSourceIdentityUserGroup], for a load.
+const KindLTMVirtualFwActiveSourceIdentityUserGroup = "ltm/virtual/fw-active/source/identity/user-groups"
+
+// Kind returns ltm/virtual/fw-active/source/identity/user-groups.
+func (LTMVirtualFwActiveSourceIdentityUserGroup) Kind() string {
+	return KindLTMVirtualFwActiveSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveSourceIdentityUserGroup) Ref() Ref[LTMVirtualFwActiveSourceIdentityUserGroup] {
+	return Ref[LTMVirtualFwActiveSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveSourceIdentityUser is an object of the kind ltm/virtual/fw-active/source/identity/users.
+//
+// ltm/virtual/fw-active/source/identity/users.
+//
+// Kind ltm/virtual/fw-active/source/identity/users. Access: read.
+type LTMVirtualFwActiveSourceIdentityUser struct{ node }
+
+// KindLTMVirtualFwActiveSourceIdentityUser is the kind of [LTMVirtualFwActiveSourceIdentityUser], for a load.
+const KindLTMVirtualFwActiveSourceIdentityUser = "ltm/virtual/fw-active/source/identity/users"
+
+// Kind returns ltm/virtual/fw-active/source/identity/users.
+func (LTMVirtualFwActiveSourceIdentityUser) Kind() string {
+	return KindLTMVirtualFwActiveSourceIdentityUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveSourceIdentityUser) Ref() Ref[LTMVirtualFwActiveSourceIdentityUser] {
+	return Ref[LTMVirtualFwActiveSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwActiveSourcePort is an object of the kind ltm/virtual/fw-active/source/ports.
+//
+// ltm/virtual/fw-active/source/ports.
+//
+// Kind ltm/virtual/fw-active/source/ports. Access: read.
+type LTMVirtualFwActiveSourcePort struct{ node }
+
+// KindLTMVirtualFwActiveSourcePort is the kind of [LTMVirtualFwActiveSourcePort], for a load.
+const KindLTMVirtualFwActiveSourcePort = "ltm/virtual/fw-active/source/ports"
+
+// Kind returns ltm/virtual/fw-active/source/ports.
+func (LTMVirtualFwActiveSourcePort) Kind() string { return KindLTMVirtualFwActiveSourcePort }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwActiveSourcePort) Ref() Ref[LTMVirtualFwActiveSourcePort] {
+	return Ref[LTMVirtualFwActiveSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwActiveSourcePort.AppService] with its state.
+func (o LTMVirtualFwActiveSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwActiveSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwActiveSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
 
 // LTMVirtualFwEnforcedPolicyRule is an object of the kind ltm/virtual/fw-enforced-policy-rules.
 //
@@ -33218,6 +39127,586 @@ func (o LTMVirtualFwEnforcedPolicyRule) VirtualServerLink() Link[LTMVirtual] {
 // VirtualServer follows the link virtual-server. virtual-server.
 func (o LTMVirtualFwEnforcedPolicyRule) VirtualServer() (LTMVirtual, error) {
 	return o.VirtualServerLink().Get()
+}
+
+// Destination returns destination. destination.
+func (o LTMVirtualFwEnforcedPolicyRule) Destination() (LTMVirtualFwEnforcedPolicyRuleDestination, error) {
+	return blockOf[LTMVirtualFwEnforcedPolicyRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o LTMVirtualFwEnforcedPolicyRule) Source() (LTMVirtualFwEnforcedPolicyRuleSource, error) {
+	return blockOf[LTMVirtualFwEnforcedPolicyRuleSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o LTMVirtualFwEnforcedPolicyRule) ICMP() (Parts[LTMVirtualFwEnforcedPolicyRuleICMP], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleICMP](o.node, "icmp")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleDestination is an object of the kind ltm/virtual/fw-enforced-policy-rules/destination.
+//
+// ltm/virtual/fw-enforced-policy-rules/destination.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/destination. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleDestination struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleDestination is the kind of [LTMVirtualFwEnforcedPolicyRuleDestination], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleDestination = "ltm/virtual/fw-enforced-policy-rules/destination"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/destination.
+func (LTMVirtualFwEnforcedPolicyRuleDestination) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleDestination) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleDestination] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o LTMVirtualFwEnforcedPolicyRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o LTMVirtualFwEnforcedPolicyRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o LTMVirtualFwEnforcedPolicyRuleDestination) Addresses() (Parts[LTMVirtualFwEnforcedPolicyRuleDestinationAddress], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o LTMVirtualFwEnforcedPolicyRuleDestination) Fqdns() (Parts[LTMVirtualFwEnforcedPolicyRuleDestinationFqdns], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o LTMVirtualFwEnforcedPolicyRuleDestination) Geo() (Parts[LTMVirtualFwEnforcedPolicyRuleDestinationGeo], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o LTMVirtualFwEnforcedPolicyRuleDestination) Ports() (Parts[LTMVirtualFwEnforcedPolicyRuleDestinationPort], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleDestinationPort](o.node, "ports")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleDestinationAddress is an object of the kind ltm/virtual/fw-enforced-policy-rules/destination/addresses.
+//
+// ltm/virtual/fw-enforced-policy-rules/destination/addresses.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/destination/addresses. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleDestinationAddress struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleDestinationAddress is the kind of [LTMVirtualFwEnforcedPolicyRuleDestinationAddress], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleDestinationAddress = "ltm/virtual/fw-enforced-policy-rules/destination/addresses"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/destination/addresses.
+func (LTMVirtualFwEnforcedPolicyRuleDestinationAddress) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationAddress) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleDestinationAddress] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwEnforcedPolicyRuleDestinationAddress.AppService] with its state.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleDestinationFqdns is an object of the kind ltm/virtual/fw-enforced-policy-rules/destination/fqdns.
+//
+// ltm/virtual/fw-enforced-policy-rules/destination/fqdns.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/destination/fqdns. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleDestinationFqdns struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleDestinationFqdns is the kind of [LTMVirtualFwEnforcedPolicyRuleDestinationFqdns], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleDestinationFqdns = "ltm/virtual/fw-enforced-policy-rules/destination/fqdns"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/destination/fqdns.
+func (LTMVirtualFwEnforcedPolicyRuleDestinationFqdns) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleDestinationFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationFqdns) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleDestinationFqdns] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwEnforcedPolicyRuleDestinationFqdns.AppService] with its state.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleDestinationGeo is an object of the kind ltm/virtual/fw-enforced-policy-rules/destination/geo.
+//
+// ltm/virtual/fw-enforced-policy-rules/destination/geo.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/destination/geo. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleDestinationGeo struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleDestinationGeo is the kind of [LTMVirtualFwEnforcedPolicyRuleDestinationGeo], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleDestinationGeo = "ltm/virtual/fw-enforced-policy-rules/destination/geo"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/destination/geo.
+func (LTMVirtualFwEnforcedPolicyRuleDestinationGeo) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleDestinationGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationGeo) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleDestinationGeo] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwEnforcedPolicyRuleDestinationGeo.AppService] with its state.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleDestinationPort is an object of the kind ltm/virtual/fw-enforced-policy-rules/destination/ports.
+//
+// ltm/virtual/fw-enforced-policy-rules/destination/ports.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/destination/ports. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleDestinationPort struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleDestinationPort is the kind of [LTMVirtualFwEnforcedPolicyRuleDestinationPort], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleDestinationPort = "ltm/virtual/fw-enforced-policy-rules/destination/ports"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/destination/ports.
+func (LTMVirtualFwEnforcedPolicyRuleDestinationPort) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationPort) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleDestinationPort] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwEnforcedPolicyRuleDestinationPort.AppService] with its state.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleICMP is an object of the kind ltm/virtual/fw-enforced-policy-rules/icmp.
+//
+// ltm/virtual/fw-enforced-policy-rules/icmp.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/icmp. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleICMP struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleICMP is the kind of [LTMVirtualFwEnforcedPolicyRuleICMP], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleICMP = "ltm/virtual/fw-enforced-policy-rules/icmp"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/icmp.
+func (LTMVirtualFwEnforcedPolicyRuleICMP) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleICMP
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleICMP) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleICMP] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwEnforcedPolicyRuleICMP.AppService] with its state.
+func (o LTMVirtualFwEnforcedPolicyRuleICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwEnforcedPolicyRuleICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleICMP) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleSource is an object of the kind ltm/virtual/fw-enforced-policy-rules/source.
+//
+// ltm/virtual/fw-enforced-policy-rules/source.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/source. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleSource struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleSource is the kind of [LTMVirtualFwEnforcedPolicyRuleSource], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleSource = "ltm/virtual/fw-enforced-policy-rules/source"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/source.
+func (LTMVirtualFwEnforcedPolicyRuleSource) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleSource
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleSource) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleSource] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o LTMVirtualFwEnforcedPolicyRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o LTMVirtualFwEnforcedPolicyRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o LTMVirtualFwEnforcedPolicyRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o LTMVirtualFwEnforcedPolicyRuleSource) Addresses() (Parts[LTMVirtualFwEnforcedPolicyRuleSourceAddress], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o LTMVirtualFwEnforcedPolicyRuleSource) Fqdns() (Parts[LTMVirtualFwEnforcedPolicyRuleSourceFqdns], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o LTMVirtualFwEnforcedPolicyRuleSource) Geo() (Parts[LTMVirtualFwEnforcedPolicyRuleSourceGeo], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o LTMVirtualFwEnforcedPolicyRuleSource) Ports() (Parts[LTMVirtualFwEnforcedPolicyRuleSourcePort], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o LTMVirtualFwEnforcedPolicyRuleSource) Identity() (LTMVirtualFwEnforcedPolicyRuleSourceIdentity, error) {
+	return blockOf[LTMVirtualFwEnforcedPolicyRuleSourceIdentity](o.node, "identity")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleSourceAddress is an object of the kind ltm/virtual/fw-enforced-policy-rules/source/addresses.
+//
+// ltm/virtual/fw-enforced-policy-rules/source/addresses.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/source/addresses. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleSourceAddress struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleSourceAddress is the kind of [LTMVirtualFwEnforcedPolicyRuleSourceAddress], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleSourceAddress = "ltm/virtual/fw-enforced-policy-rules/source/addresses"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/source/addresses.
+func (LTMVirtualFwEnforcedPolicyRuleSourceAddress) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceAddress) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleSourceAddress] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwEnforcedPolicyRuleSourceAddress.AppService] with its state.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleSourceFqdns is an object of the kind ltm/virtual/fw-enforced-policy-rules/source/fqdns.
+//
+// ltm/virtual/fw-enforced-policy-rules/source/fqdns.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/source/fqdns. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleSourceFqdns struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleSourceFqdns is the kind of [LTMVirtualFwEnforcedPolicyRuleSourceFqdns], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleSourceFqdns = "ltm/virtual/fw-enforced-policy-rules/source/fqdns"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/source/fqdns.
+func (LTMVirtualFwEnforcedPolicyRuleSourceFqdns) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleSourceFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceFqdns) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleSourceFqdns] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwEnforcedPolicyRuleSourceFqdns.AppService] with its state.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleSourceGeo is an object of the kind ltm/virtual/fw-enforced-policy-rules/source/geo.
+//
+// ltm/virtual/fw-enforced-policy-rules/source/geo.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/source/geo. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleSourceGeo struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleSourceGeo is the kind of [LTMVirtualFwEnforcedPolicyRuleSourceGeo], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleSourceGeo = "ltm/virtual/fw-enforced-policy-rules/source/geo"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/source/geo.
+func (LTMVirtualFwEnforcedPolicyRuleSourceGeo) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleSourceGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceGeo) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleSourceGeo] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwEnforcedPolicyRuleSourceGeo.AppService] with its state.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleSourceIdentity is an object of the kind ltm/virtual/fw-enforced-policy-rules/source/identity.
+//
+// ltm/virtual/fw-enforced-policy-rules/source/identity.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/source/identity. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleSourceIdentity struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleSourceIdentity is the kind of [LTMVirtualFwEnforcedPolicyRuleSourceIdentity], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleSourceIdentity = "ltm/virtual/fw-enforced-policy-rules/source/identity"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/source/identity.
+func (LTMVirtualFwEnforcedPolicyRuleSourceIdentity) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleSourceIdentity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentity) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleSourceIdentity] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleSourceIdentity]{o.NativeKey()}
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentity) SubscriberGroups() (Parts[LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentity) Subscribers() (Parts[LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentity) UserGroups() (Parts[LTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentity) Users() (Parts[LTMVirtualFwEnforcedPolicyRuleSourceIdentityUser], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRuleSourceIdentityUser](o.node, "users")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup is an object of the kind ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups.
+//
+// ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup is the kind of [LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup = "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups.
+func (LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber is an object of the kind ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers.
+//
+// ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber is the kind of [LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber = "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers.
+func (LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup is an object of the kind ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups.
+//
+// ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup is the kind of [LTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup = "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups.
+func (LTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleSourceIdentityUser is an object of the kind ltm/virtual/fw-enforced-policy-rules/source/identity/users.
+//
+// ltm/virtual/fw-enforced-policy-rules/source/identity/users.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/source/identity/users. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleSourceIdentityUser struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleSourceIdentityUser is the kind of [LTMVirtualFwEnforcedPolicyRuleSourceIdentityUser], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleSourceIdentityUser = "ltm/virtual/fw-enforced-policy-rules/source/identity/users"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/source/identity/users.
+func (LTMVirtualFwEnforcedPolicyRuleSourceIdentityUser) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleSourceIdentityUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentityUser) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleSourceIdentityUser] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwEnforcedPolicyRuleSourcePort is an object of the kind ltm/virtual/fw-enforced-policy-rules/source/ports.
+//
+// ltm/virtual/fw-enforced-policy-rules/source/ports.
+//
+// Kind ltm/virtual/fw-enforced-policy-rules/source/ports. Access: read.
+type LTMVirtualFwEnforcedPolicyRuleSourcePort struct{ node }
+
+// KindLTMVirtualFwEnforcedPolicyRuleSourcePort is the kind of [LTMVirtualFwEnforcedPolicyRuleSourcePort], for a load.
+const KindLTMVirtualFwEnforcedPolicyRuleSourcePort = "ltm/virtual/fw-enforced-policy-rules/source/ports"
+
+// Kind returns ltm/virtual/fw-enforced-policy-rules/source/ports.
+func (LTMVirtualFwEnforcedPolicyRuleSourcePort) Kind() string {
+	return KindLTMVirtualFwEnforcedPolicyRuleSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwEnforcedPolicyRuleSourcePort) Ref() Ref[LTMVirtualFwEnforcedPolicyRuleSourcePort] {
+	return Ref[LTMVirtualFwEnforcedPolicyRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwEnforcedPolicyRuleSourcePort.AppService] with its state.
+func (o LTMVirtualFwEnforcedPolicyRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwEnforcedPolicyRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwEnforcedPolicyRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
 }
 
 // LTMVirtualFwStagedPolicyRule is an object of the kind ltm/virtual/fw-staged-policy-rules.
@@ -33330,6 +39819,637 @@ func (o LTMVirtualFwStagedPolicyRule) VirtualServer() (LTMVirtual, error) {
 	return o.VirtualServerLink().Get()
 }
 
+// Destination returns destination. destination.
+func (o LTMVirtualFwStagedPolicyRule) Destination() (LTMVirtualFwStagedPolicyRuleDestination, error) {
+	return blockOf[LTMVirtualFwStagedPolicyRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o LTMVirtualFwStagedPolicyRule) Source() (LTMVirtualFwStagedPolicyRuleSource, error) {
+	return blockOf[LTMVirtualFwStagedPolicyRuleSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o LTMVirtualFwStagedPolicyRule) ICMP() (Parts[LTMVirtualFwStagedPolicyRuleICMP], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleICMP](o.node, "icmp")
+}
+
+// LTMVirtualFwStagedPolicyRuleDestination is an object of the kind ltm/virtual/fw-staged-policy-rules/destination.
+//
+// ltm/virtual/fw-staged-policy-rules/destination.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/destination. Access: read.
+type LTMVirtualFwStagedPolicyRuleDestination struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleDestination is the kind of [LTMVirtualFwStagedPolicyRuleDestination], for a load.
+const KindLTMVirtualFwStagedPolicyRuleDestination = "ltm/virtual/fw-staged-policy-rules/destination"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/destination.
+func (LTMVirtualFwStagedPolicyRuleDestination) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleDestination) Ref() Ref[LTMVirtualFwStagedPolicyRuleDestination] {
+	return Ref[LTMVirtualFwStagedPolicyRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o LTMVirtualFwStagedPolicyRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o LTMVirtualFwStagedPolicyRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o LTMVirtualFwStagedPolicyRuleDestination) Addresses() (Parts[LTMVirtualFwStagedPolicyRuleDestinationAddress], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o LTMVirtualFwStagedPolicyRuleDestination) Fqdns() (Parts[LTMVirtualFwStagedPolicyRuleDestinationFqdns], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o LTMVirtualFwStagedPolicyRuleDestination) Geo() (Parts[LTMVirtualFwStagedPolicyRuleDestinationGeo], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o LTMVirtualFwStagedPolicyRuleDestination) Ports() (Parts[LTMVirtualFwStagedPolicyRuleDestinationPort], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleDestinationPort](o.node, "ports")
+}
+
+// LTMVirtualFwStagedPolicyRuleDestinationAddress is an object of the kind ltm/virtual/fw-staged-policy-rules/destination/addresses.
+//
+// ltm/virtual/fw-staged-policy-rules/destination/addresses.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/destination/addresses. Access: read.
+type LTMVirtualFwStagedPolicyRuleDestinationAddress struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleDestinationAddress is the kind of [LTMVirtualFwStagedPolicyRuleDestinationAddress], for a load.
+const KindLTMVirtualFwStagedPolicyRuleDestinationAddress = "ltm/virtual/fw-staged-policy-rules/destination/addresses"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/destination/addresses.
+func (LTMVirtualFwStagedPolicyRuleDestinationAddress) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleDestinationAddress) Ref() Ref[LTMVirtualFwStagedPolicyRuleDestinationAddress] {
+	return Ref[LTMVirtualFwStagedPolicyRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwStagedPolicyRuleDestinationAddress.AppService] with its state.
+func (o LTMVirtualFwStagedPolicyRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwStagedPolicyRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleDestinationFqdns is an object of the kind ltm/virtual/fw-staged-policy-rules/destination/fqdns.
+//
+// ltm/virtual/fw-staged-policy-rules/destination/fqdns.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/destination/fqdns. Access: read.
+type LTMVirtualFwStagedPolicyRuleDestinationFqdns struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleDestinationFqdns is the kind of [LTMVirtualFwStagedPolicyRuleDestinationFqdns], for a load.
+const KindLTMVirtualFwStagedPolicyRuleDestinationFqdns = "ltm/virtual/fw-staged-policy-rules/destination/fqdns"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/destination/fqdns.
+func (LTMVirtualFwStagedPolicyRuleDestinationFqdns) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleDestinationFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleDestinationFqdns) Ref() Ref[LTMVirtualFwStagedPolicyRuleDestinationFqdns] {
+	return Ref[LTMVirtualFwStagedPolicyRuleDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwStagedPolicyRuleDestinationFqdns.AppService] with its state.
+func (o LTMVirtualFwStagedPolicyRuleDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwStagedPolicyRuleDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleDestinationGeo is an object of the kind ltm/virtual/fw-staged-policy-rules/destination/geo.
+//
+// ltm/virtual/fw-staged-policy-rules/destination/geo.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/destination/geo. Access: read.
+type LTMVirtualFwStagedPolicyRuleDestinationGeo struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleDestinationGeo is the kind of [LTMVirtualFwStagedPolicyRuleDestinationGeo], for a load.
+const KindLTMVirtualFwStagedPolicyRuleDestinationGeo = "ltm/virtual/fw-staged-policy-rules/destination/geo"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/destination/geo.
+func (LTMVirtualFwStagedPolicyRuleDestinationGeo) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleDestinationGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleDestinationGeo) Ref() Ref[LTMVirtualFwStagedPolicyRuleDestinationGeo] {
+	return Ref[LTMVirtualFwStagedPolicyRuleDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwStagedPolicyRuleDestinationGeo.AppService] with its state.
+func (o LTMVirtualFwStagedPolicyRuleDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwStagedPolicyRuleDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleDestinationPort is an object of the kind ltm/virtual/fw-staged-policy-rules/destination/ports.
+//
+// ltm/virtual/fw-staged-policy-rules/destination/ports.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/destination/ports. Access: read.
+type LTMVirtualFwStagedPolicyRuleDestinationPort struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleDestinationPort is the kind of [LTMVirtualFwStagedPolicyRuleDestinationPort], for a load.
+const KindLTMVirtualFwStagedPolicyRuleDestinationPort = "ltm/virtual/fw-staged-policy-rules/destination/ports"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/destination/ports.
+func (LTMVirtualFwStagedPolicyRuleDestinationPort) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleDestinationPort) Ref() Ref[LTMVirtualFwStagedPolicyRuleDestinationPort] {
+	return Ref[LTMVirtualFwStagedPolicyRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwStagedPolicyRuleDestinationPort.AppService] with its state.
+func (o LTMVirtualFwStagedPolicyRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwStagedPolicyRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleICMP is an object of the kind ltm/virtual/fw-staged-policy-rules/icmp.
+//
+// ltm/virtual/fw-staged-policy-rules/icmp.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/icmp. Access: read.
+type LTMVirtualFwStagedPolicyRuleICMP struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleICMP is the kind of [LTMVirtualFwStagedPolicyRuleICMP], for a load.
+const KindLTMVirtualFwStagedPolicyRuleICMP = "ltm/virtual/fw-staged-policy-rules/icmp"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/icmp.
+func (LTMVirtualFwStagedPolicyRuleICMP) Kind() string { return KindLTMVirtualFwStagedPolicyRuleICMP }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleICMP) Ref() Ref[LTMVirtualFwStagedPolicyRuleICMP] {
+	return Ref[LTMVirtualFwStagedPolicyRuleICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwStagedPolicyRuleICMP.AppService] with its state.
+func (o LTMVirtualFwStagedPolicyRuleICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwStagedPolicyRuleICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleICMP) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleSource is an object of the kind ltm/virtual/fw-staged-policy-rules/source.
+//
+// ltm/virtual/fw-staged-policy-rules/source.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/source. Access: read.
+type LTMVirtualFwStagedPolicyRuleSource struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleSource is the kind of [LTMVirtualFwStagedPolicyRuleSource], for a load.
+const KindLTMVirtualFwStagedPolicyRuleSource = "ltm/virtual/fw-staged-policy-rules/source"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/source.
+func (LTMVirtualFwStagedPolicyRuleSource) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleSource
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleSource) Ref() Ref[LTMVirtualFwStagedPolicyRuleSource] {
+	return Ref[LTMVirtualFwStagedPolicyRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o LTMVirtualFwStagedPolicyRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o LTMVirtualFwStagedPolicyRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o LTMVirtualFwStagedPolicyRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o LTMVirtualFwStagedPolicyRuleSource) Addresses() (Parts[LTMVirtualFwStagedPolicyRuleSourceAddress], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o LTMVirtualFwStagedPolicyRuleSource) Fqdns() (Parts[LTMVirtualFwStagedPolicyRuleSourceFqdns], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o LTMVirtualFwStagedPolicyRuleSource) Geo() (Parts[LTMVirtualFwStagedPolicyRuleSourceGeo], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o LTMVirtualFwStagedPolicyRuleSource) Ports() (Parts[LTMVirtualFwStagedPolicyRuleSourcePort], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o LTMVirtualFwStagedPolicyRuleSource) Identity() (LTMVirtualFwStagedPolicyRuleSourceIdentity, error) {
+	return blockOf[LTMVirtualFwStagedPolicyRuleSourceIdentity](o.node, "identity")
+}
+
+// LTMVirtualFwStagedPolicyRuleSourceAddress is an object of the kind ltm/virtual/fw-staged-policy-rules/source/addresses.
+//
+// ltm/virtual/fw-staged-policy-rules/source/addresses.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/source/addresses. Access: read.
+type LTMVirtualFwStagedPolicyRuleSourceAddress struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleSourceAddress is the kind of [LTMVirtualFwStagedPolicyRuleSourceAddress], for a load.
+const KindLTMVirtualFwStagedPolicyRuleSourceAddress = "ltm/virtual/fw-staged-policy-rules/source/addresses"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/source/addresses.
+func (LTMVirtualFwStagedPolicyRuleSourceAddress) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleSourceAddress) Ref() Ref[LTMVirtualFwStagedPolicyRuleSourceAddress] {
+	return Ref[LTMVirtualFwStagedPolicyRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwStagedPolicyRuleSourceAddress.AppService] with its state.
+func (o LTMVirtualFwStagedPolicyRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwStagedPolicyRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleSourceFqdns is an object of the kind ltm/virtual/fw-staged-policy-rules/source/fqdns.
+//
+// ltm/virtual/fw-staged-policy-rules/source/fqdns.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/source/fqdns. Access: read.
+type LTMVirtualFwStagedPolicyRuleSourceFqdns struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleSourceFqdns is the kind of [LTMVirtualFwStagedPolicyRuleSourceFqdns], for a load.
+const KindLTMVirtualFwStagedPolicyRuleSourceFqdns = "ltm/virtual/fw-staged-policy-rules/source/fqdns"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/source/fqdns.
+func (LTMVirtualFwStagedPolicyRuleSourceFqdns) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleSourceFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleSourceFqdns) Ref() Ref[LTMVirtualFwStagedPolicyRuleSourceFqdns] {
+	return Ref[LTMVirtualFwStagedPolicyRuleSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwStagedPolicyRuleSourceFqdns.AppService] with its state.
+func (o LTMVirtualFwStagedPolicyRuleSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwStagedPolicyRuleSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleSourceFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleSourceGeo is an object of the kind ltm/virtual/fw-staged-policy-rules/source/geo.
+//
+// ltm/virtual/fw-staged-policy-rules/source/geo.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/source/geo. Access: read.
+type LTMVirtualFwStagedPolicyRuleSourceGeo struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleSourceGeo is the kind of [LTMVirtualFwStagedPolicyRuleSourceGeo], for a load.
+const KindLTMVirtualFwStagedPolicyRuleSourceGeo = "ltm/virtual/fw-staged-policy-rules/source/geo"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/source/geo.
+func (LTMVirtualFwStagedPolicyRuleSourceGeo) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleSourceGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleSourceGeo) Ref() Ref[LTMVirtualFwStagedPolicyRuleSourceGeo] {
+	return Ref[LTMVirtualFwStagedPolicyRuleSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwStagedPolicyRuleSourceGeo.AppService] with its state.
+func (o LTMVirtualFwStagedPolicyRuleSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwStagedPolicyRuleSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleSourceGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleSourceIdentity is an object of the kind ltm/virtual/fw-staged-policy-rules/source/identity.
+//
+// ltm/virtual/fw-staged-policy-rules/source/identity.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/source/identity. Access: read.
+type LTMVirtualFwStagedPolicyRuleSourceIdentity struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleSourceIdentity is the kind of [LTMVirtualFwStagedPolicyRuleSourceIdentity], for a load.
+const KindLTMVirtualFwStagedPolicyRuleSourceIdentity = "ltm/virtual/fw-staged-policy-rules/source/identity"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/source/identity.
+func (LTMVirtualFwStagedPolicyRuleSourceIdentity) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleSourceIdentity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentity) Ref() Ref[LTMVirtualFwStagedPolicyRuleSourceIdentity] {
+	return Ref[LTMVirtualFwStagedPolicyRuleSourceIdentity]{o.NativeKey()}
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentity) SubscriberGroups() (Parts[LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentity) Subscribers() (Parts[LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentity) UserGroups() (Parts[LTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentity) Users() (Parts[LTMVirtualFwStagedPolicyRuleSourceIdentityUser], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRuleSourceIdentityUser](o.node, "users")
+}
+
+// LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup is an object of the kind ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups.
+//
+// ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups. Access: read.
+type LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup is the kind of [LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup], for a load.
+const KindLTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup = "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups.
+func (LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup) Ref() Ref[LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup] {
+	return Ref[LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber is an object of the kind ltm/virtual/fw-staged-policy-rules/source/identity/subscribers.
+//
+// ltm/virtual/fw-staged-policy-rules/source/identity/subscribers.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/source/identity/subscribers. Access: read.
+type LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber is the kind of [LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber], for a load.
+const KindLTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber = "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/source/identity/subscribers.
+func (LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber) Ref() Ref[LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber] {
+	return Ref[LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup is an object of the kind ltm/virtual/fw-staged-policy-rules/source/identity/user-groups.
+//
+// ltm/virtual/fw-staged-policy-rules/source/identity/user-groups.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/source/identity/user-groups. Access: read.
+type LTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup is the kind of [LTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup], for a load.
+const KindLTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup = "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/source/identity/user-groups.
+func (LTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup) Ref() Ref[LTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup] {
+	return Ref[LTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleSourceIdentityUser is an object of the kind ltm/virtual/fw-staged-policy-rules/source/identity/users.
+//
+// ltm/virtual/fw-staged-policy-rules/source/identity/users.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/source/identity/users. Access: read.
+type LTMVirtualFwStagedPolicyRuleSourceIdentityUser struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleSourceIdentityUser is the kind of [LTMVirtualFwStagedPolicyRuleSourceIdentityUser], for a load.
+const KindLTMVirtualFwStagedPolicyRuleSourceIdentityUser = "ltm/virtual/fw-staged-policy-rules/source/identity/users"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/source/identity/users.
+func (LTMVirtualFwStagedPolicyRuleSourceIdentityUser) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleSourceIdentityUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentityUser) Ref() Ref[LTMVirtualFwStagedPolicyRuleSourceIdentityUser] {
+	return Ref[LTMVirtualFwStagedPolicyRuleSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualFwStagedPolicyRuleSourcePort is an object of the kind ltm/virtual/fw-staged-policy-rules/source/ports.
+//
+// ltm/virtual/fw-staged-policy-rules/source/ports.
+//
+// Kind ltm/virtual/fw-staged-policy-rules/source/ports. Access: read.
+type LTMVirtualFwStagedPolicyRuleSourcePort struct{ node }
+
+// KindLTMVirtualFwStagedPolicyRuleSourcePort is the kind of [LTMVirtualFwStagedPolicyRuleSourcePort], for a load.
+const KindLTMVirtualFwStagedPolicyRuleSourcePort = "ltm/virtual/fw-staged-policy-rules/source/ports"
+
+// Kind returns ltm/virtual/fw-staged-policy-rules/source/ports.
+func (LTMVirtualFwStagedPolicyRuleSourcePort) Kind() string {
+	return KindLTMVirtualFwStagedPolicyRuleSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualFwStagedPolicyRuleSourcePort) Ref() Ref[LTMVirtualFwStagedPolicyRuleSourcePort] {
+	return Ref[LTMVirtualFwStagedPolicyRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualFwStagedPolicyRuleSourcePort.AppService] with its state.
+func (o LTMVirtualFwStagedPolicyRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualFwStagedPolicyRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualFwStagedPolicyRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualMetadata is an object of the kind ltm/virtual/metadata.
+//
+// ltm/virtual/metadata.
+//
+// Kind ltm/virtual/metadata. Access: read.
+type LTMVirtualMetadata struct{ node }
+
+// KindLTMVirtualMetadata is the kind of [LTMVirtualMetadata], for a load.
+const KindLTMVirtualMetadata = "ltm/virtual/metadata"
+
+// Kind returns ltm/virtual/metadata.
+func (LTMVirtualMetadata) Kind() string { return KindLTMVirtualMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualMetadata) Ref() Ref[LTMVirtualMetadata] {
+	return Ref[LTMVirtualMetadata]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualMetadata.AppService] with its state.
+func (o LTMVirtualMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o LTMVirtualMetadata) Persist() (bool, error) { return flag(o.node, "persist") }
+
+// Value returns value. value.
+func (o LTMVirtualMetadata) Value() (string, error) { return text(o.node, "value") }
+
+// LTMVirtualPersist is an object of the kind ltm/virtual/persist.
+//
+// ltm/virtual/persist.
+//
+// Kind ltm/virtual/persist. Access: read.
+type LTMVirtualPersist struct{ node }
+
+// KindLTMVirtualPersist is the kind of [LTMVirtualPersist], for a load.
+const KindLTMVirtualPersist = "ltm/virtual/persist"
+
+// Kind returns ltm/virtual/persist.
+func (LTMVirtualPersist) Kind() string { return KindLTMVirtualPersist }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualPersist) Ref() Ref[LTMVirtualPersist] { return Ref[LTMVirtualPersist]{o.NativeKey()} }
+
+// Default returns default. default. Default: no.
+func (o LTMVirtualPersist) Default() (bool, error) { return flag(o.node, "default") }
+
 // LTMVirtualPolicy is an object of the kind ltm/virtual/policies.
 //
 // ltm/virtual/policies.
@@ -33427,6 +40547,42 @@ func (e LTMVirtualProfileEdit) ClearContext() LTMVirtualProfileEdit {
 	return e
 }
 
+// LTMVirtualSecurityNATPolicy is an object of the kind ltm/virtual/security-nat-policy.
+//
+// ltm/virtual/security-nat-policy.
+//
+// Kind ltm/virtual/security-nat-policy. Access: read.
+type LTMVirtualSecurityNATPolicy struct{ node }
+
+// KindLTMVirtualSecurityNATPolicy is the kind of [LTMVirtualSecurityNATPolicy], for a load.
+const KindLTMVirtualSecurityNATPolicy = "ltm/virtual/security-nat-policy"
+
+// Kind returns ltm/virtual/security-nat-policy.
+func (LTMVirtualSecurityNATPolicy) Kind() string { return KindLTMVirtualSecurityNATPolicy }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualSecurityNATPolicy) Ref() Ref[LTMVirtualSecurityNATPolicy] {
+	return Ref[LTMVirtualSecurityNATPolicy]{o.NativeKey()}
+}
+
+// PolicyLink returns the link of [LTMVirtualSecurityNATPolicy.Policy] with its state.
+func (o LTMVirtualSecurityNATPolicy) PolicyLink() Link[SecurityNATPolicy] {
+	return linkOf[SecurityNATPolicy](o.node, "policy")
+}
+
+// Policy follows the link policy. policy.
+func (o LTMVirtualSecurityNATPolicy) Policy() (SecurityNATPolicy, error) { return o.PolicyLink().Get() }
+
+// UseDevicePolicy returns use-device-policy. use-device-policy. Default: no.
+func (o LTMVirtualSecurityNATPolicy) UseDevicePolicy() (bool, error) {
+	return flag(o.node, "use-device-policy")
+}
+
+// UseRouteDomainPolicy returns use-route-domain-policy. use-route-domain-policy. Default: no.
+func (o LTMVirtualSecurityNATPolicy) UseRouteDomainPolicy() (bool, error) {
+	return flag(o.node, "use-route-domain-policy")
+}
+
 // LTMVirtualSecurityNATRule is an object of the kind ltm/virtual/security-nat-rules.
 //
 // ltm/virtual/security-nat-rules.
@@ -33472,3 +40628,357 @@ func (o LTMVirtualSecurityNATRule) PlaceBefore() (string, error) { return text(o
 
 // Status returns status. status. Default: enabled.
 func (o LTMVirtualSecurityNATRule) Status() (string, error) { return text(o.node, "status") }
+
+// Destination returns destination. destination.
+func (o LTMVirtualSecurityNATRule) Destination() (LTMVirtualSecurityNATRuleDestination, error) {
+	return blockOf[LTMVirtualSecurityNATRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o LTMVirtualSecurityNATRule) Source() (LTMVirtualSecurityNATRuleSource, error) {
+	return blockOf[LTMVirtualSecurityNATRuleSource](o.node, "source")
+}
+
+// Translation returns translation. translation.
+func (o LTMVirtualSecurityNATRule) Translation() (LTMVirtualSecurityNATRuleTranslation, error) {
+	return blockOf[LTMVirtualSecurityNATRuleTranslation](o.node, "translation")
+}
+
+// LTMVirtualSecurityNATRuleDestination is an object of the kind ltm/virtual/security-nat-rules/destination.
+//
+// ltm/virtual/security-nat-rules/destination.
+//
+// Kind ltm/virtual/security-nat-rules/destination. Access: read.
+type LTMVirtualSecurityNATRuleDestination struct{ node }
+
+// KindLTMVirtualSecurityNATRuleDestination is the kind of [LTMVirtualSecurityNATRuleDestination], for a load.
+const KindLTMVirtualSecurityNATRuleDestination = "ltm/virtual/security-nat-rules/destination"
+
+// Kind returns ltm/virtual/security-nat-rules/destination.
+func (LTMVirtualSecurityNATRuleDestination) Kind() string {
+	return KindLTMVirtualSecurityNATRuleDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualSecurityNATRuleDestination) Ref() Ref[LTMVirtualSecurityNATRuleDestination] {
+	return Ref[LTMVirtualSecurityNATRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o LTMVirtualSecurityNATRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o LTMVirtualSecurityNATRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o LTMVirtualSecurityNATRuleDestination) Addresses() (Parts[LTMVirtualSecurityNATRuleDestinationAddress], error) {
+	return partsOf[LTMVirtualSecurityNATRuleDestinationAddress](o.node, "addresses")
+}
+
+// Ports returns the parts ports. ports.
+func (o LTMVirtualSecurityNATRuleDestination) Ports() (Parts[LTMVirtualSecurityNATRuleDestinationPort], error) {
+	return partsOf[LTMVirtualSecurityNATRuleDestinationPort](o.node, "ports")
+}
+
+// LTMVirtualSecurityNATRuleDestinationAddress is an object of the kind ltm/virtual/security-nat-rules/destination/addresses.
+//
+// ltm/virtual/security-nat-rules/destination/addresses.
+//
+// Kind ltm/virtual/security-nat-rules/destination/addresses. Access: read.
+type LTMVirtualSecurityNATRuleDestinationAddress struct{ node }
+
+// KindLTMVirtualSecurityNATRuleDestinationAddress is the kind of [LTMVirtualSecurityNATRuleDestinationAddress], for a load.
+const KindLTMVirtualSecurityNATRuleDestinationAddress = "ltm/virtual/security-nat-rules/destination/addresses"
+
+// Kind returns ltm/virtual/security-nat-rules/destination/addresses.
+func (LTMVirtualSecurityNATRuleDestinationAddress) Kind() string {
+	return KindLTMVirtualSecurityNATRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualSecurityNATRuleDestinationAddress) Ref() Ref[LTMVirtualSecurityNATRuleDestinationAddress] {
+	return Ref[LTMVirtualSecurityNATRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualSecurityNATRuleDestinationAddress.AppService] with its state.
+func (o LTMVirtualSecurityNATRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualSecurityNATRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualSecurityNATRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualSecurityNATRuleDestinationPort is an object of the kind ltm/virtual/security-nat-rules/destination/ports.
+//
+// ltm/virtual/security-nat-rules/destination/ports.
+//
+// Kind ltm/virtual/security-nat-rules/destination/ports. Access: read.
+type LTMVirtualSecurityNATRuleDestinationPort struct{ node }
+
+// KindLTMVirtualSecurityNATRuleDestinationPort is the kind of [LTMVirtualSecurityNATRuleDestinationPort], for a load.
+const KindLTMVirtualSecurityNATRuleDestinationPort = "ltm/virtual/security-nat-rules/destination/ports"
+
+// Kind returns ltm/virtual/security-nat-rules/destination/ports.
+func (LTMVirtualSecurityNATRuleDestinationPort) Kind() string {
+	return KindLTMVirtualSecurityNATRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualSecurityNATRuleDestinationPort) Ref() Ref[LTMVirtualSecurityNATRuleDestinationPort] {
+	return Ref[LTMVirtualSecurityNATRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualSecurityNATRuleDestinationPort.AppService] with its state.
+func (o LTMVirtualSecurityNATRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualSecurityNATRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualSecurityNATRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualSecurityNATRuleSource is an object of the kind ltm/virtual/security-nat-rules/source.
+//
+// ltm/virtual/security-nat-rules/source.
+//
+// Kind ltm/virtual/security-nat-rules/source. Access: read.
+type LTMVirtualSecurityNATRuleSource struct{ node }
+
+// KindLTMVirtualSecurityNATRuleSource is the kind of [LTMVirtualSecurityNATRuleSource], for a load.
+const KindLTMVirtualSecurityNATRuleSource = "ltm/virtual/security-nat-rules/source"
+
+// Kind returns ltm/virtual/security-nat-rules/source.
+func (LTMVirtualSecurityNATRuleSource) Kind() string { return KindLTMVirtualSecurityNATRuleSource }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualSecurityNATRuleSource) Ref() Ref[LTMVirtualSecurityNATRuleSource] {
+	return Ref[LTMVirtualSecurityNATRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o LTMVirtualSecurityNATRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o LTMVirtualSecurityNATRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o LTMVirtualSecurityNATRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o LTMVirtualSecurityNATRuleSource) Addresses() (Parts[LTMVirtualSecurityNATRuleSourceAddress], error) {
+	return partsOf[LTMVirtualSecurityNATRuleSourceAddress](o.node, "addresses")
+}
+
+// Ports returns the parts ports. ports.
+func (o LTMVirtualSecurityNATRuleSource) Ports() (Parts[LTMVirtualSecurityNATRuleSourcePort], error) {
+	return partsOf[LTMVirtualSecurityNATRuleSourcePort](o.node, "ports")
+}
+
+// LTMVirtualSecurityNATRuleSourceAddress is an object of the kind ltm/virtual/security-nat-rules/source/addresses.
+//
+// ltm/virtual/security-nat-rules/source/addresses.
+//
+// Kind ltm/virtual/security-nat-rules/source/addresses. Access: read.
+type LTMVirtualSecurityNATRuleSourceAddress struct{ node }
+
+// KindLTMVirtualSecurityNATRuleSourceAddress is the kind of [LTMVirtualSecurityNATRuleSourceAddress], for a load.
+const KindLTMVirtualSecurityNATRuleSourceAddress = "ltm/virtual/security-nat-rules/source/addresses"
+
+// Kind returns ltm/virtual/security-nat-rules/source/addresses.
+func (LTMVirtualSecurityNATRuleSourceAddress) Kind() string {
+	return KindLTMVirtualSecurityNATRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualSecurityNATRuleSourceAddress) Ref() Ref[LTMVirtualSecurityNATRuleSourceAddress] {
+	return Ref[LTMVirtualSecurityNATRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualSecurityNATRuleSourceAddress.AppService] with its state.
+func (o LTMVirtualSecurityNATRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualSecurityNATRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualSecurityNATRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualSecurityNATRuleSourcePort is an object of the kind ltm/virtual/security-nat-rules/source/ports.
+//
+// ltm/virtual/security-nat-rules/source/ports.
+//
+// Kind ltm/virtual/security-nat-rules/source/ports. Access: read.
+type LTMVirtualSecurityNATRuleSourcePort struct{ node }
+
+// KindLTMVirtualSecurityNATRuleSourcePort is the kind of [LTMVirtualSecurityNATRuleSourcePort], for a load.
+const KindLTMVirtualSecurityNATRuleSourcePort = "ltm/virtual/security-nat-rules/source/ports"
+
+// Kind returns ltm/virtual/security-nat-rules/source/ports.
+func (LTMVirtualSecurityNATRuleSourcePort) Kind() string {
+	return KindLTMVirtualSecurityNATRuleSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualSecurityNATRuleSourcePort) Ref() Ref[LTMVirtualSecurityNATRuleSourcePort] {
+	return Ref[LTMVirtualSecurityNATRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualSecurityNATRuleSourcePort.AppService] with its state.
+func (o LTMVirtualSecurityNATRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualSecurityNATRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o LTMVirtualSecurityNATRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LTMVirtualSecurityNATRuleTranslation is an object of the kind ltm/virtual/security-nat-rules/translation.
+//
+// ltm/virtual/security-nat-rules/translation.
+//
+// Kind ltm/virtual/security-nat-rules/translation. Access: read.
+type LTMVirtualSecurityNATRuleTranslation struct{ node }
+
+// KindLTMVirtualSecurityNATRuleTranslation is the kind of [LTMVirtualSecurityNATRuleTranslation], for a load.
+const KindLTMVirtualSecurityNATRuleTranslation = "ltm/virtual/security-nat-rules/translation"
+
+// Kind returns ltm/virtual/security-nat-rules/translation.
+func (LTMVirtualSecurityNATRuleTranslation) Kind() string {
+	return KindLTMVirtualSecurityNATRuleTranslation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualSecurityNATRuleTranslation) Ref() Ref[LTMVirtualSecurityNATRuleTranslation] {
+	return Ref[LTMVirtualSecurityNATRuleTranslation]{o.NativeKey()}
+}
+
+// Destination returns destination. destination.
+func (o LTMVirtualSecurityNATRuleTranslation) Destination() (string, error) {
+	return text(o.node, "destination")
+}
+
+// Source returns source. source.
+func (o LTMVirtualSecurityNATRuleTranslation) Source() (string, error) { return text(o.node, "source") }
+
+// LTMVirtualSourceAddressTranslationType is a word of the method Type of [LTMVirtualSourceAddressTranslation]. A device of a later version
+// can give another word.
+type LTMVirtualSourceAddressTranslationType string
+
+// The words that the catalogue has.
+const (
+	LTMVirtualSourceAddressTranslationTypeAutomap LTMVirtualSourceAddressTranslationType = "automap"
+	LTMVirtualSourceAddressTranslationTypeLSN     LTMVirtualSourceAddressTranslationType = "lsn"
+	LTMVirtualSourceAddressTranslationTypeSNAT    LTMVirtualSourceAddressTranslationType = "snat"
+	LTMVirtualSourceAddressTranslationTypeNone    LTMVirtualSourceAddressTranslationType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMVirtualSourceAddressTranslationType) Known() bool {
+	switch word {
+	case LTMVirtualSourceAddressTranslationTypeAutomap, LTMVirtualSourceAddressTranslationTypeLSN, LTMVirtualSourceAddressTranslationTypeSNAT, LTMVirtualSourceAddressTranslationTypeNone:
+		return true
+	}
+	return false
+}
+
+// LTMVirtualSourceAddressTranslation is an object of the kind ltm/virtual/source-address-translation.
+//
+// ltm/virtual/source-address-translation.
+//
+// Kind ltm/virtual/source-address-translation. Access: read.
+type LTMVirtualSourceAddressTranslation struct{ node }
+
+// KindLTMVirtualSourceAddressTranslation is the kind of [LTMVirtualSourceAddressTranslation], for a load.
+const KindLTMVirtualSourceAddressTranslation = "ltm/virtual/source-address-translation"
+
+// Kind returns ltm/virtual/source-address-translation.
+func (LTMVirtualSourceAddressTranslation) Kind() string {
+	return KindLTMVirtualSourceAddressTranslation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualSourceAddressTranslation) Ref() Ref[LTMVirtualSourceAddressTranslation] {
+	return Ref[LTMVirtualSourceAddressTranslation]{o.NativeKey()}
+}
+
+// PoolLink returns the link of [LTMVirtualSourceAddressTranslation.Pool] with its state.
+func (o LTMVirtualSourceAddressTranslation) PoolLink() Link[Object] {
+	return linkOf[Object](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o LTMVirtualSourceAddressTranslation) Pool() (Object, error) { return o.PoolLink().Get() }
+
+// Type returns type. type. Default: none.
+func (o LTMVirtualSourceAddressTranslation) Type() (LTMVirtualSourceAddressTranslationType, error) {
+	return word[LTMVirtualSourceAddressTranslationType](o.node, "type")
+}
+
+// LTMVirtualVirtualPersist is an object of the kind ltm/virtual/virtual-persist.
+//
+// ltm/virtual/virtual-persist.
+//
+// Kind ltm/virtual/virtual-persist. Access: read.
+type LTMVirtualVirtualPersist struct{ node }
+
+// KindLTMVirtualVirtualPersist is the kind of [LTMVirtualVirtualPersist], for a load.
+const KindLTMVirtualVirtualPersist = "ltm/virtual/virtual-persist"
+
+// Kind returns ltm/virtual/virtual-persist.
+func (LTMVirtualVirtualPersist) Kind() string { return KindLTMVirtualVirtualPersist }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMVirtualVirtualPersist) Ref() Ref[LTMVirtualVirtualPersist] {
+	return Ref[LTMVirtualVirtualPersist]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [LTMVirtualVirtualPersist.AppService] with its state.
+func (o LTMVirtualVirtualPersist) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o LTMVirtualVirtualPersist) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Mode returns mode. mode.
+func (o LTMVirtualVirtualPersist) Mode() (string, error) { return text(o.node, "mode") }
+
+// Partition returns partition. partition. Default: Common.
+func (o LTMVirtualVirtualPersist) Partition() (string, error) { return text(o.node, "partition") }

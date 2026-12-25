@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -184,6 +185,17 @@ public final class ResourceRemoteDesktopQuest extends TypedObject
      */
     public Optional<ValueOrText<UsernameSource>> usernameSource() {
         return readOpenWord("username-source", UsernameSource.values());
+    }
+
+    /**
+     * customization-group.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ResourceRemoteDesktopQuestCustomizationGroup> customizationGroup() {
+        return readParts("customization-group", ResourceRemoteDesktopQuestCustomizationGroup.class);
     }
 
     /** The words of <code>domain-source</code>. */

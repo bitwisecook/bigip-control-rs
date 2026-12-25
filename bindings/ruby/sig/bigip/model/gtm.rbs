@@ -53,12 +53,41 @@ module BigIP
 
         # prober-preference. Default: <tt>inside-datacenter</tt>.
         def prober_preference: () -> (:inside_datacenter | :outside_datacenter | :pool | String)?
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::DatacenterMetadata]
       end
 
       # The state of each link of a <tt>gtm/datacenter</tt>.
       class DatacenterLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def prober_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::ProberPool]
+      end
+
+      # gtm/datacenter/metadata.
+      #
+      # Kind <tt>gtm/datacenter/metadata</tt>. Access: read.
+      class DatacenterMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DatacenterMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/datacenter/metadata</tt>.
+      class DatacenterMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/distributed-app.
@@ -95,12 +124,56 @@ module BigIP
 
         # ttl-persistence. Default: <tt>3600</tt>.
         def ttl_persistence: () -> Integer?
+
+        # disabled-contexts.
+        def disabled_contexts: () -> Hash[String, ::BigIP::Model::Gtm::DistributedAppDisabledContext]
+
+        # wideips.
+        def wideips: () -> Hash[String, ::BigIP::Model::Gtm::DistributedAppWideip]
       end
 
       # The state of each link of a <tt>gtm/distributed-app</tt>.
       class DistributedAppLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # gtm/distributed-app/disabled-contexts.
+      #
+      # Kind <tt>gtm/distributed-app/disabled-contexts</tt>. Access: read.
+      class DistributedAppDisabledContext < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DistributedAppDisabledContextLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>gtm/distributed-app/disabled-contexts</tt>.
+      class DistributedAppDisabledContextLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # gtm/distributed-app/wideips.
+      #
+      # Kind <tt>gtm/distributed-app/wideips</tt>. Access: read.
+      class DistributedAppWideip < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DistributedAppWideipLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>gtm/distributed-app/wideips</tt>.
+      class DistributedAppWideipLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/global-settings/general.
@@ -461,12 +534,44 @@ module BigIP
 
         # of.
         def of: () -> Array[String]?
+
+        # router-addresses.
+        def router_addresses: () -> Hash[String, ::BigIP::Model::Gtm::LinkRouterAddress]
       end
 
       # The state of each link of a <tt>gtm/link</tt>.
       class LinkObjectLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def datacenter: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::Datacenter]
+      end
+
+      # gtm/link/router-addresses.
+      #
+      # Kind <tt>gtm/link/router-addresses</tt>. Access: read.
+      class LinkRouterAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> LinkRouterAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # device-name.
+        def device_name: () -> String?
+
+        # translation.
+        def translation: () -> bool?
+        def translation?: () -> bool
+      end
+
+      # The state of each link of a <tt>gtm/link/router-addresses</tt>.
+      class LinkRouterAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/listener.
@@ -551,6 +656,12 @@ module BigIP
 
         # vlans.
         def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # source-address-translation.
+        def source_address_translation: () -> ::BigIP::Model::Gtm::ListenerSourceAddressTranslation?
+
+        # persist.
+        def persist: () -> Hash[String, ::BigIP::Model::Gtm::ListenerPersist]
       end
 
       # The state of each link of a <tt>gtm/listener</tt>.
@@ -627,6 +738,9 @@ module BigIP
 
         # vlans.
         def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # source-address-translation.
+        def source_address_translation: () -> ::BigIP::Model::Gtm::ListenerDohProxySourceAddressTranslation?
       end
 
       # The state of each link of a <tt>gtm/listener-doh-proxy</tt>.
@@ -649,6 +763,28 @@ module BigIP
 
         # context.
         def context: () -> (:all | :clientside | :serverside | String)?
+      end
+
+      # gtm/listener-doh-proxy/source-address-translation.
+      #
+      # Kind <tt>gtm/listener-doh-proxy/source-address-translation</tt>. Access: read.
+      class ListenerDohProxySourceAddressTranslation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ListenerDohProxySourceAddressTranslationLinks
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::Snatpool)?
+
+        # type.
+        def `type`: () -> (:automap | :snat | :none | String)?
+      end
+
+      # The state of each link of a <tt>gtm/listener-doh-proxy/source-address-translation</tt>.
+      class ListenerDohProxySourceAddressTranslationLinks < ::BigIP::Model::ObjectLinks
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
       end
 
       # gtm/listener-doh-server.
@@ -714,6 +850,9 @@ module BigIP
 
         # vlans.
         def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # source-address-translation.
+        def source_address_translation: () -> ::BigIP::Model::Gtm::ListenerDohServerSourceAddressTranslation?
       end
 
       # The state of each link of a <tt>gtm/listener-doh-server</tt>.
@@ -738,6 +877,40 @@ module BigIP
         def context: () -> (:all | :clientside | :serverside | String)?
       end
 
+      # gtm/listener-doh-server/source-address-translation.
+      #
+      # Kind <tt>gtm/listener-doh-server/source-address-translation</tt>. Access: read.
+      class ListenerDohServerSourceAddressTranslation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ListenerDohServerSourceAddressTranslationLinks
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::Snatpool)?
+
+        # type.
+        def `type`: () -> (:automap | :snat | :none | String)?
+      end
+
+      # The state of each link of a <tt>gtm/listener-doh-server/source-address-translation</tt>.
+      class ListenerDohServerSourceAddressTranslationLinks < ::BigIP::Model::ObjectLinks
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
+      end
+
+      # gtm/listener/persist.
+      #
+      # Kind <tt>gtm/listener/persist</tt>. Access: read.
+      class ListenerPersist < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # default. Default: <tt>no</tt>.
+        def default: () -> bool?
+        def default?: () -> bool
+      end
+
       # gtm/listener/profiles.
       #
       # Kind <tt>gtm/listener/profiles</tt>. Access: read.
@@ -747,6 +920,28 @@ module BigIP
 
         # context. Default: <tt>all</tt>.
         def context: () -> (:all | :clientside | :serverside | String)?
+      end
+
+      # gtm/listener/source-address-translation.
+      #
+      # Kind <tt>gtm/listener/source-address-translation</tt>. Access: read.
+      class ListenerSourceAddressTranslation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ListenerSourceAddressTranslationLinks
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::Snatpool)?
+
+        # type. Default: <tt>none</tt>.
+        def `type`: () -> (:automap | :snat | :none | String)?
+      end
+
+      # The state of each link of a <tt>gtm/listener/source-address-translation</tt>.
+      class ListenerSourceAddressTranslationLinks < ::BigIP::Model::ObjectLinks
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
       end
 
       # gtm/monitor/bigip.
@@ -2980,6 +3175,9 @@ module BigIP
 
         # require.
         def require: () -> Integer?
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::PoolAMetadata]
       end
 
       # The state of each link of a <tt>gtm/pool/a</tt>.
@@ -3010,6 +3208,32 @@ module BigIP
 
         # monitor. Default: <tt>default</tt>.
         def monitor: () -> String?
+      end
+
+      # gtm/pool/a/metadata.
+      #
+      # Kind <tt>gtm/pool/a/metadata</tt>. Access: read.
+      class PoolAMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolAMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/pool/a/metadata</tt>.
+      class PoolAMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/pool/aaaa.
@@ -3140,6 +3364,9 @@ module BigIP
 
         # require.
         def require: () -> Integer?
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::PoolAaaaMetadata]
       end
 
       # The state of each link of a <tt>gtm/pool/aaaa</tt>.
@@ -3170,6 +3397,32 @@ module BigIP
 
         # monitor. Default: <tt>default</tt>.
         def monitor: () -> String?
+      end
+
+      # gtm/pool/aaaa/metadata.
+      #
+      # Kind <tt>gtm/pool/aaaa/metadata</tt>. Access: read.
+      class PoolAaaaMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolAaaaMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/pool/aaaa/metadata</tt>.
+      class PoolAaaaMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/pool/cname.
@@ -3258,6 +3511,9 @@ module BigIP
         # ratio.
         def ratio: () -> bool?
         def ratio?: () -> bool
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::PoolCnameMetadata]
       end
 
       # The state of each link of a <tt>gtm/pool/cname</tt>.
@@ -3285,6 +3541,32 @@ module BigIP
 
         # description.
         def description: () -> String?
+      end
+
+      # gtm/pool/cname/metadata.
+      #
+      # Kind <tt>gtm/pool/cname/metadata</tt>. Access: read.
+      class PoolCnameMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolCnameMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/pool/cname/metadata</tt>.
+      class PoolCnameMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/pool/https.
@@ -3362,6 +3644,9 @@ module BigIP
 
         # members.
         def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolHttpsMember]
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::PoolHttpsMetadata]
       end
 
       # The state of each link of a <tt>gtm/pool/https</tt>.
@@ -3388,6 +3673,32 @@ module BigIP
 
         # description.
         def description: () -> String?
+      end
+
+      # gtm/pool/https/metadata.
+      #
+      # Kind <tt>gtm/pool/https/metadata</tt>. Access: read.
+      class PoolHttpsMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolHttpsMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/pool/https/metadata</tt>.
+      class PoolHttpsMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/pool/mx.
@@ -3479,6 +3790,9 @@ module BigIP
         # ratio.
         def ratio: () -> bool?
         def ratio?: () -> bool
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::PoolMxMetadata]
       end
 
       # The state of each link of a <tt>gtm/pool/mx</tt>.
@@ -3506,6 +3820,32 @@ module BigIP
 
         # description.
         def description: () -> String?
+      end
+
+      # gtm/pool/mx/metadata.
+      #
+      # Kind <tt>gtm/pool/mx/metadata</tt>. Access: read.
+      class PoolMxMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolMxMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/pool/mx/metadata</tt>.
+      class PoolMxMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/pool/naptr.
@@ -3597,6 +3937,9 @@ module BigIP
         # ratio.
         def ratio: () -> bool?
         def ratio?: () -> bool
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::PoolNaptrMetadata]
       end
 
       # The state of each link of a <tt>gtm/pool/naptr</tt>.
@@ -3624,6 +3967,32 @@ module BigIP
 
         # description.
         def description: () -> String?
+      end
+
+      # gtm/pool/naptr/metadata.
+      #
+      # Kind <tt>gtm/pool/naptr/metadata</tt>. Access: read.
+      class PoolNaptrMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolNaptrMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/pool/naptr/metadata</tt>.
+      class PoolNaptrMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/pool/srv.
@@ -3715,6 +4084,9 @@ module BigIP
         # ratio.
         def ratio: () -> bool?
         def ratio?: () -> bool
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::PoolSrvMetadata]
       end
 
       # The state of each link of a <tt>gtm/pool/srv</tt>.
@@ -3742,6 +4114,32 @@ module BigIP
 
         # description.
         def description: () -> String?
+      end
+
+      # gtm/pool/srv/metadata.
+      #
+      # Kind <tt>gtm/pool/srv/metadata</tt>. Access: read.
+      class PoolSrvMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolSrvMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/pool/srv/metadata</tt>.
+      class PoolSrvMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/pool/svcb.
@@ -3819,6 +4217,9 @@ module BigIP
 
         # members.
         def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSvcbMember]
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::PoolSvcbMetadata]
       end
 
       # The state of each link of a <tt>gtm/pool/svcb</tt>.
@@ -3845,6 +4246,32 @@ module BigIP
 
         # description.
         def description: () -> String?
+      end
+
+      # gtm/pool/svcb/metadata.
+      #
+      # Kind <tt>gtm/pool/svcb/metadata</tt>. Access: read.
+      class PoolSvcbMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolSvcbMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/pool/svcb/metadata</tt>.
+      class PoolSvcbMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/prober-pool.
@@ -3961,6 +4388,9 @@ module BigIP
 
         # state.
         def state: () -> String?
+
+        # region-members.
+        def region_members: () -> ::BigIP::Model::Gtm::RegionRegionMembers?
       end
 
       # The state of each link of a <tt>gtm/region</tt>.
@@ -3969,6 +4399,25 @@ module BigIP
         def datacenter: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::Datacenter]
         def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::PoolA | ::BigIP::Model::Gtm::PoolAaaa | ::BigIP::Model::Gtm::PoolCname | ::BigIP::Model::Gtm::PoolHttps | ::BigIP::Model::Gtm::PoolMx | ::BigIP::Model::Gtm::PoolNaptr | ::BigIP::Model::Gtm::PoolSrv | ::BigIP::Model::Gtm::PoolSvcb]
         def region_name: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::Region]
+      end
+
+      # gtm/region/region-members.
+      #
+      # Kind <tt>gtm/region/region-members</tt>. Access: read.
+      class RegionRegionMembers < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RegionRegionMembersLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>gtm/region/region-members</tt>.
+      class RegionRegionMembersLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # GTM iRule.
@@ -3997,6 +4446,9 @@ module BigIP
 
         # when.
         def when_: () -> String?
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::RuleMetadata]
       end
 
       # The state of each link of a <tt>gtm/rule</tt>.
@@ -4034,6 +4486,32 @@ module BigIP
         def when_=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>when</tt> its default.
         def clear_when: () -> self
+      end
+
+      # gtm/rule/metadata.
+      #
+      # Kind <tt>gtm/rule/metadata</tt>. Access: read.
+      class RuleMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RuleMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/rule/metadata</tt>.
+      class RuleMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/server.
@@ -4158,6 +4636,12 @@ module BigIP
 
         # require.
         def require: () -> Integer?
+
+        # addresses.
+        def addresses: () -> ::BigIP::Model::Gtm::ServerAddresses?
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::ServerMetadata]
       end
 
       # The state of each link of a <tt>gtm/server</tt>.
@@ -4165,6 +4649,37 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def datacenter: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::Datacenter]
         def prober_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::ProberPool]
+      end
+
+      # gtm/server/addresses.
+      #
+      # Kind <tt>gtm/server/addresses</tt>. Access: read.
+      class ServerAddresses < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ServerAddressesLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # device-name.
+        def device_name: () -> String?
+
+        # explicit-link-name.
+        def explicit_link_name: () -> String?
+
+        # translation.
+        def translation: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/server/addresses</tt>.
+      class ServerAddressesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/server/devices.
@@ -4179,6 +4694,32 @@ module BigIP
 
         # description.
         def description: () -> String?
+      end
+
+      # gtm/server/metadata.
+      #
+      # Kind <tt>gtm/server/metadata</tt>. Access: read.
+      class ServerMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ServerMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/server/metadata</tt>.
+      class ServerMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/server/virtual-servers.
@@ -4244,6 +4785,9 @@ module BigIP
         # translation-port. Default: <tt>0</tt>.
         def translation_port: () -> Integer?
 
+        # depends-on.
+        def depends_on: () -> Hash[String, ::BigIP::Model::Gtm::ServerVirtualServerDependsOn]
+
         # from.
         def from: () -> Array[String]?
 
@@ -4261,6 +4805,25 @@ module BigIP
       class ServerVirtualServerLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def explicit_link_name: () -> ::BigIP::Model::Link[::BigIP::Model::Gtm::LinkObject]
+      end
+
+      # gtm/server/virtual-servers/depends-on.
+      #
+      # Kind <tt>gtm/server/virtual-servers/depends-on</tt>. Access: read.
+      class ServerVirtualServerDependsOn < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ServerVirtualServerDependsOnLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>gtm/server/virtual-servers/depends-on</tt>.
+      class ServerVirtualServerDependsOnLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/topology.
@@ -4378,6 +4941,12 @@ module BigIP
         def topology_prefer_edns0_client_subnet: () -> bool?
         def topology_prefer_edns0_client_subnet?: () -> bool
 
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::WideipAMetadata]
+
+        # pools-cname.
+        def pools_cname: () -> Hash[String, ::BigIP::Model::Gtm::WideipAPoolsCname]
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAPool]
       end
@@ -4387,6 +4956,32 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
+      end
+
+      # gtm/wideip/a/metadata.
+      #
+      # Kind <tt>gtm/wideip/a/metadata</tt>. Access: read.
+      class WideipAMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipAMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/a/metadata</tt>.
+      class WideipAMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/a/pools.
@@ -4401,6 +4996,34 @@ module BigIP
 
         # ratio.
         def ratio: () -> Integer?
+      end
+
+      # gtm/wideip/a/pools-cname.
+      #
+      # Kind <tt>gtm/wideip/a/pools-cname</tt>. Access: read.
+      class WideipAPoolsCname < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipAPoolsCnameLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # type.
+        def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/a/pools-cname</tt>.
+      class WideipAPoolsCnameLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/aaaa.
@@ -4482,6 +5105,12 @@ module BigIP
         def topology_prefer_edns0_client_subnet: () -> bool?
         def topology_prefer_edns0_client_subnet?: () -> bool
 
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::WideipAaaaMetadata]
+
+        # pools-cname.
+        def pools_cname: () -> Hash[String, ::BigIP::Model::Gtm::WideipAaaaPoolsCname]
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAaaaPool]
       end
@@ -4491,6 +5120,32 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
+      end
+
+      # gtm/wideip/aaaa/metadata.
+      #
+      # Kind <tt>gtm/wideip/aaaa/metadata</tt>. Access: read.
+      class WideipAaaaMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipAaaaMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/aaaa/metadata</tt>.
+      class WideipAaaaMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/aaaa/pools.
@@ -4505,6 +5160,34 @@ module BigIP
 
         # ratio.
         def ratio: () -> Integer?
+      end
+
+      # gtm/wideip/aaaa/pools-cname.
+      #
+      # Kind <tt>gtm/wideip/aaaa/pools-cname</tt>. Access: read.
+      class WideipAaaaPoolsCname < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipAaaaPoolsCnameLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # type.
+        def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/aaaa/pools-cname</tt>.
+      class WideipAaaaPoolsCnameLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/cname.
@@ -4586,6 +5269,9 @@ module BigIP
         def topology_prefer_edns0_client_subnet: () -> bool?
         def topology_prefer_edns0_client_subnet?: () -> bool
 
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::WideipCnameMetadata]
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipCnamePool]
       end
@@ -4595,6 +5281,32 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
+      end
+
+      # gtm/wideip/cname/metadata.
+      #
+      # Kind <tt>gtm/wideip/cname/metadata</tt>. Access: read.
+      class WideipCnameMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipCnameMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/cname/metadata</tt>.
+      class WideipCnameMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/cname/pools.
@@ -4673,6 +5385,9 @@ module BigIP
         # ttl-persistence.
         def ttl_persistence: () -> Integer?
 
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::WideipHttpsMetadata]
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipHttpsPool]
       end
@@ -4681,6 +5396,21 @@ module BigIP
       class WideipHttpsLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
+      end
+
+      # gtm/wideip/https/metadata.
+      #
+      # Kind <tt>gtm/wideip/https/metadata</tt>. Access: read.
+      class WideipHttpsMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # persist.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
       end
 
       # gtm/wideip/https/pools.
@@ -4776,6 +5506,12 @@ module BigIP
         def topology_prefer_edns0_client_subnet: () -> bool?
         def topology_prefer_edns0_client_subnet?: () -> bool
 
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::WideipMxMetadata]
+
+        # pools-cname.
+        def pools_cname: () -> Hash[String, ::BigIP::Model::Gtm::WideipMxPoolsCname]
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipMxPool]
       end
@@ -4785,6 +5521,32 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
+      end
+
+      # gtm/wideip/mx/metadata.
+      #
+      # Kind <tt>gtm/wideip/mx/metadata</tt>. Access: read.
+      class WideipMxMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipMxMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/mx/metadata</tt>.
+      class WideipMxMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/mx/pools.
@@ -4799,6 +5561,34 @@ module BigIP
 
         # ratio.
         def ratio: () -> Integer?
+      end
+
+      # gtm/wideip/mx/pools-cname.
+      #
+      # Kind <tt>gtm/wideip/mx/pools-cname</tt>. Access: read.
+      class WideipMxPoolsCname < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipMxPoolsCnameLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # type.
+        def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/mx/pools-cname</tt>.
+      class WideipMxPoolsCnameLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/naptr.
@@ -4880,6 +5670,12 @@ module BigIP
         def topology_prefer_edns0_client_subnet: () -> bool?
         def topology_prefer_edns0_client_subnet?: () -> bool
 
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::WideipNaptrMetadata]
+
+        # pools-cname.
+        def pools_cname: () -> Hash[String, ::BigIP::Model::Gtm::WideipNaptrPoolsCname]
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipNaptrPool]
       end
@@ -4889,6 +5685,32 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
+      end
+
+      # gtm/wideip/naptr/metadata.
+      #
+      # Kind <tt>gtm/wideip/naptr/metadata</tt>. Access: read.
+      class WideipNaptrMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipNaptrMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/naptr/metadata</tt>.
+      class WideipNaptrMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/naptr/pools.
@@ -4903,6 +5725,34 @@ module BigIP
 
         # ratio.
         def ratio: () -> Integer?
+      end
+
+      # gtm/wideip/naptr/pools-cname.
+      #
+      # Kind <tt>gtm/wideip/naptr/pools-cname</tt>. Access: read.
+      class WideipNaptrPoolsCname < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipNaptrPoolsCnameLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # type.
+        def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/naptr/pools-cname</tt>.
+      class WideipNaptrPoolsCnameLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/srv.
@@ -4984,6 +5834,12 @@ module BigIP
         def topology_prefer_edns0_client_subnet: () -> bool?
         def topology_prefer_edns0_client_subnet?: () -> bool
 
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::WideipSrvMetadata]
+
+        # pools-cname.
+        def pools_cname: () -> Hash[String, ::BigIP::Model::Gtm::WideipSrvPoolsCname]
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSrvPool]
       end
@@ -4993,6 +5849,32 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
+      end
+
+      # gtm/wideip/srv/metadata.
+      #
+      # Kind <tt>gtm/wideip/srv/metadata</tt>. Access: read.
+      class WideipSrvMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipSrvMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/srv/metadata</tt>.
+      class WideipSrvMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/srv/pools.
@@ -5007,6 +5889,34 @@ module BigIP
 
         # ratio.
         def ratio: () -> Integer?
+      end
+
+      # gtm/wideip/srv/pools-cname.
+      #
+      # Kind <tt>gtm/wideip/srv/pools-cname</tt>. Access: read.
+      class WideipSrvPoolsCname < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> WideipSrvPoolsCnameLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # type.
+        def `type`: () -> String?
+      end
+
+      # The state of each link of a <tt>gtm/wideip/srv/pools-cname</tt>.
+      class WideipSrvPoolsCnameLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # gtm/wideip/svcb.
@@ -5071,6 +5981,9 @@ module BigIP
         # ttl-persistence.
         def ttl_persistence: () -> Integer?
 
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Gtm::WideipSvcbMetadata]
+
         # pools.
         def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSvcbPool]
       end
@@ -5079,6 +5992,21 @@ module BigIP
       class WideipSvcbLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def rules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Rule]]
+      end
+
+      # gtm/wideip/svcb/metadata.
+      #
+      # Kind <tt>gtm/wideip/svcb/metadata</tt>. Access: read.
+      class WideipSvcbMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # persist.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
       end
 
       # gtm/wideip/svcb/pools.

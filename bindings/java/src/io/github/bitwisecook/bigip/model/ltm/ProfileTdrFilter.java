@@ -106,6 +106,50 @@ public final class ProfileTdrFilter extends TypedObject implements Named<Profile
         return readWord("traffic-direction", TrafficDirection.values());
     }
 
+    /**
+     * condition-pattern-1.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileTdrFilterConditionPattern1> conditionPattern1() {
+        return readBlock("condition-pattern-1", ProfileTdrFilterConditionPattern1.class);
+    }
+
+    /**
+     * condition-pattern-2.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileTdrFilterConditionPattern2> conditionPattern2() {
+        return readBlock("condition-pattern-2", ProfileTdrFilterConditionPattern2.class);
+    }
+
+    /**
+     * condition-pattern-3.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileTdrFilterConditionPattern3> conditionPattern3() {
+        return readBlock("condition-pattern-3", ProfileTdrFilterConditionPattern3.class);
+    }
+
+    /**
+     * condition-pattern-4.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileTdrFilterConditionPattern4> conditionPattern4() {
+        return readBlock("condition-pattern-4", ProfileTdrFilterConditionPattern4.class);
+    }
+
     /** The words of <code>message-type</code>. */
     public enum MessageType implements Word {
         /** <code>all</code>. */

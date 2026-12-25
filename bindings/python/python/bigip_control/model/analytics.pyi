@@ -196,6 +196,33 @@ class AfmSweeperScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> AfmSweeperScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class AfmSweeperScheduledReportMultiLeveledReport(Object):
+    """analytics/afm-sweeper/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/afm-sweeper/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class ApmApiProtectionScheduledReportLinks(ObjectLinks):
     """The state of each link of a ``analytics/apm-api-protection/scheduled-report``."""
@@ -240,6 +267,33 @@ class ApmApiProtectionScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> ApmApiProtectionScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class ApmApiProtectionScheduledReportMultiLeveledReport(Object):
+    """analytics/apm-api-protection/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/apm-api-protection/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class ApplicationSecurityAnomaliesReportFormat(Word):
     """The words of ``ApplicationSecurityAnomaliesReport.format``."""
@@ -404,6 +458,33 @@ class ApplicationSecurityAnomaliesScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport(Object):
+    """analytics/application-security-anomalies/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/application-security-anomalies/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class ApplicationSecurityIncidentsReportFormat(Word):
     """The words of ``ApplicationSecurityIncidentsReport.format``."""
@@ -649,6 +730,33 @@ class ApplicationSecurityNetworkScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> ApplicationSecurityNetworkScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class ApplicationSecurityNetworkScheduledReportMultiLeveledReport(Object):
+    """analytics/application-security-network/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/application-security-network/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class ApplicationSecurityReportFormat(Word):
     """The words of ``ApplicationSecurityReport.format``."""
@@ -826,6 +934,33 @@ class ApplicationSecurityScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> ApplicationSecurityScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class ApplicationSecurityScheduledReportMultiLeveledReport(Object):
+    """analytics/application-security/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/application-security/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class AsmBypassReportFormat(Word):
     """The words of ``AsmBypassReport.format``."""
@@ -988,6 +1123,31 @@ class AsmBypassScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> AsmBypassScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class AsmBypassScheduledReportMultiLeveledReport(Object):
+    """analytics/asm-bypass/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/asm-bypass/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class AsmCpuReportFormat(Word):
     """The words of ``AsmCpuReport.format``."""
@@ -1149,6 +1309,31 @@ class AsmCpuScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> AsmCpuScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class AsmCpuScheduledReportMultiLeveledReport(Object):
+    """analytics/asm-cpu/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/asm-cpu/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class AsmEnforcedEntitiesReportFormat(Word):
     """The words of ``AsmEnforcedEntitiesReport.format``."""
@@ -1452,6 +1637,31 @@ class AsmMemoryScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> AsmMemoryScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class AsmMemoryScheduledReportMultiLeveledReport(Object):
+    """analytics/asm-memory/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/asm-memory/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class AsmPolicyChangesReportFormat(Word):
     """The words of ``AsmPolicyChangesReport.format``."""
@@ -1610,6 +1820,65 @@ class AsmViolationReport(Object):
     @property
     def view_by(self) -> AsmViolationReportViewBy | None:
         """view-by."""
+    @property
+    def drilldown(self) -> Mapping[str, AsmViolationReportDrilldown]:
+        """drilldown."""
+    @property
+    def order_by(self) -> Mapping[str, AsmViolationReportOrderBy]:
+        """order-by."""
+
+class AsmViolationReportDrilldownEntity(Word):
+    """The words of ``AsmViolationReportDrilldown.entity``."""
+
+    APPLICATION = "application"
+    ATTACK_TYPE = "attack-type"
+    MICROSERVICE = "microservice"
+    POLICY = "policy"
+    PROTOCOL = "protocol"
+    REQUEST_TYPE = "request-type"
+    SEVERITY = "severity"
+    VIOLATION = "violation"
+    VIOLATION_RATING = "violation-rating"
+    VIRTUAL = "virtual"
+    VIRUS = "virus"
+
+class AsmViolationReportDrilldown(Object):
+    """analytics/asm-violation/report/drilldown.
+
+    Kind ``analytics/asm-violation/report/drilldown``. Access: read.
+    """
+
+    @property
+    def entity(self) -> AsmViolationReportDrilldownEntity | None:
+        """entity."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class AsmViolationReportOrderByMeasure(Word):
+    """The words of ``AsmViolationReportOrderBy.measure``."""
+
+    OCCURRENCES = "occurrences"
+    REQUESTS = "requests"
+
+class AsmViolationReportOrderBySortType(Word):
+    """The words of ``AsmViolationReportOrderBy.sort_type``."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+class AsmViolationReportOrderBy(Object):
+    """analytics/asm-violation/report/order-by.
+
+    Kind ``analytics/asm-violation/report/order-by``. Access: read.
+    """
+
+    @property
+    def measure(self) -> AsmViolationReportOrderByMeasure | None:
+        """measure."""
+    @property
+    def sort_type(self) -> AsmViolationReportOrderBySortType | None:
+        """sort-type."""
 
 class AsmViolationScheduledReportFrequency(Word):
     """The words of ``AsmViolationScheduledReport.frequency``."""
@@ -1663,6 +1932,55 @@ class AsmViolationScheduledReport(Object):
     @property
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def email_addresses(self) -> Mapping[str, AsmViolationScheduledReportEmailAddress]:
+        """email-addresses."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> AsmViolationScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class AsmViolationScheduledReportEmailAddress(Object):
+    """analytics/asm-violation/scheduled-report/email-addresses.
+
+    Kind ``analytics/asm-violation/scheduled-report/email-addresses``. Access: read.
+    """
+
+    @property
+    def email_address(self) -> str | None:
+        """email-address."""
+
+class AsmViolationScheduledReportMultiLeveledReportTimeDiff(Word):
+    """The words of ``AsmViolationScheduledReportMultiLeveledReport.time_diff``."""
+
+    LAST_HOUR = "last-hour"
+    LAST_DAY = "last-day"
+    LAST_WEEK = "last-week"
+    LAST_MONTH = "last-month"
+    LAST_YEAR = "last-year"
+
+class AsmViolationScheduledReportMultiLeveledReport(Object):
+    """analytics/asm-violation/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/asm-violation/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> AsmViolationScheduledReportMultiLeveledReportTimeDiff | None:
+        """time-diff."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class BotDefenseEventReportFormat(Word):
     """The words of ``BotDefenseEventReport.format``."""
@@ -1744,6 +2062,60 @@ class BotDefenseEventReport(Object):
     @property
     def view_by(self) -> BotDefenseEventReportViewBy | None:
         """view-by."""
+    @property
+    def drilldown(self) -> Mapping[str, BotDefenseEventReportDrilldown]:
+        """drilldown."""
+    @property
+    def order_by(self) -> Mapping[str, BotDefenseEventReportOrderBy]:
+        """order-by."""
+
+class BotDefenseEventReportDrilldownEntity(Word):
+    """The words of ``BotDefenseEventReportDrilldown.entity``."""
+
+    BOT_CATEGORY = "bot-category"
+    BOT_CLASSIFICATION = "bot-classification"
+    IMPLIED_MITIGATION_ACTION = "implied-mitigation-action"
+    MICRO_SERVICE_TYPE = "micro-service-type"
+    MOBILE_APP_EMULATION_MODE = "mobile-app-emulation-mode"
+    MOBILE_APP_JAILBROKEN = "mobile-app-jailbroken"
+    MOBILE_APP_VERSION = "mobile-app-version"
+    MOBILE_IS_HUMAN_BEHAVIOR = "mobile-is-human-behavior"
+    PROFILE = "profile"
+    VIRTUAL = "virtual"
+    MICRO_SERVICE_NAME = "micro-service-name"
+    MOBILE_APP_NAME = "mobile-app-name"
+
+class BotDefenseEventReportDrilldown(Object):
+    """analytics/bot-defense-event/report/drilldown.
+
+    Kind ``analytics/bot-defense-event/report/drilldown``. Access: read.
+    """
+
+    @property
+    def entity(self) -> BotDefenseEventReportDrilldownEntity | None:
+        """entity."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class BotDefenseEventReportOrderBySortType(Word):
+    """The words of ``BotDefenseEventReportOrderBy.sort_type``."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+class BotDefenseEventReportOrderBy(Object):
+    """analytics/bot-defense-event/report/order-by.
+
+    Kind ``analytics/bot-defense-event/report/order-by``. Access: read.
+    """
+
+    @property
+    def measure(self) -> str | None:
+        """measure."""
+    @property
+    def sort_type(self) -> BotDefenseEventReportOrderBySortType | None:
+        """sort-type."""
 
 class CpuPerVipReportFormat(Word):
     """The words of ``CpuPerVipReport.format``."""
@@ -1795,6 +2167,57 @@ class CpuPerVipReport(Object):
     @property
     def view_by(self) -> CpuPerVipReportViewBy | None:
         """view-by."""
+    @property
+    def drilldown(self) -> Mapping[str, CpuPerVipReportDrilldown]:
+        """drilldown."""
+    @property
+    def order_by(self) -> Mapping[str, CpuPerVipReportOrderBy]:
+        """order-by."""
+
+class CpuPerVipReportDrilldownEntity(Word):
+    """The words of ``CpuPerVipReportDrilldown.entity``."""
+
+    SLOT = "slot"
+    VIRTUAL = "virtual"
+
+class CpuPerVipReportDrilldown(Object):
+    """analytics/cpu-per-vip/report/drilldown.
+
+    Kind ``analytics/cpu-per-vip/report/drilldown``. Access: read.
+    """
+
+    @property
+    def entity(self) -> CpuPerVipReportDrilldownEntity | None:
+        """entity."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class CpuPerVipReportOrderByMeasure(Word):
+    """The words of ``CpuPerVipReportOrderBy.measure``."""
+
+    AVG_1MIN = "avg-1min"
+    AVG_5MIN = "avg-5min"
+    AVG_5SEC = "avg-5sec"
+
+class CpuPerVipReportOrderBySortType(Word):
+    """The words of ``CpuPerVipReportOrderBy.sort_type``."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+class CpuPerVipReportOrderBy(Object):
+    """analytics/cpu-per-vip/report/order-by.
+
+    Kind ``analytics/cpu-per-vip/report/order-by``. Access: read.
+    """
+
+    @property
+    def measure(self) -> CpuPerVipReportOrderByMeasure | None:
+        """measure."""
+    @property
+    def sort_type(self) -> CpuPerVipReportOrderBySortType | None:
+        """sort-type."""
 
 class CpuReportFormat(Word):
     """The words of ``CpuReport.format``."""
@@ -1957,6 +2380,31 @@ class CpuScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> CpuScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class CpuScheduledReportMultiLeveledReport(Object):
+    """analytics/cpu/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/cpu/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class DeviceTrafficReportFormat(Word):
     """The words of ``DeviceTrafficReport.format``."""
@@ -2020,6 +2468,69 @@ class DeviceTrafficReport(Object):
     @property
     def view_by(self) -> DeviceTrafficReportViewBy | None:
         """view-by."""
+    @property
+    def drilldown(self) -> Mapping[str, DeviceTrafficReportDrilldown]:
+        """drilldown."""
+    @property
+    def order_by(self) -> Mapping[str, DeviceTrafficReportOrderBy]:
+        """order-by."""
+
+class DeviceTrafficReportDrilldownEntity(Word):
+    """The words of ``DeviceTrafficReportDrilldown.entity``."""
+
+    CPU_NUM = "cpu-num"
+    SLOT_ID = "slot-id"
+
+class DeviceTrafficReportDrilldown(Object):
+    """analytics/device-traffic/report/drilldown.
+
+    Kind ``analytics/device-traffic/report/drilldown``. Access: read.
+    """
+
+    @property
+    def entity(self) -> DeviceTrafficReportDrilldownEntity | None:
+        """entity."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class DeviceTrafficReportOrderByMeasure(Word):
+    """The words of ``DeviceTrafficReportOrderBy.measure``."""
+
+    AVG_CLIENT_CONCURRENT_CONNECTIONS = "avg-client-concurrent-connections"
+    AVG_SERVER_CONCURRENT_CONNECTIONS = "avg-server-concurrent-connections"
+    CLIENT_BITS_IN = "client-bits-in"
+    CLIENT_BITS_OUT = "client-bits-out"
+    CLIENT_CONNECTIONS = "client-connections"
+    CLIENT_PACKETS_IN = "client-packets-in"
+    CLIENT_PACKETS_OUT = "client-packets-out"
+    MAX_CLIENT_CONCURRENT_CONNECTIONS = "max-client-concurrent-connections"
+    MAX_SERVER_CONCURRENT_CONNECTIONS = "max-server-concurrent-connections"
+    REQUESTS = "requests"
+    SERVER_BITS_IN = "server-bits-in"
+    SERVER_BITS_OUT = "server-bits-out"
+    SERVER_CONNECTIONS = "server-connections"
+    SERVER_PACKETS_IN = "server-packets-in"
+    SERVER_PACKETS_OUT = "server-packets-out"
+
+class DeviceTrafficReportOrderBySortType(Word):
+    """The words of ``DeviceTrafficReportOrderBy.sort_type``."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+class DeviceTrafficReportOrderBy(Object):
+    """analytics/device-traffic/report/order-by.
+
+    Kind ``analytics/device-traffic/report/order-by``. Access: read.
+    """
+
+    @property
+    def measure(self) -> DeviceTrafficReportOrderByMeasure | None:
+        """measure."""
+    @property
+    def sort_type(self) -> DeviceTrafficReportOrderBySortType | None:
+        """sort-type."""
 
 class DeviceTrafficScheduledReportFrequency(Word):
     """The words of ``DeviceTrafficScheduledReport.frequency``."""
@@ -2067,6 +2578,57 @@ class DeviceTrafficScheduledReport(Object):
     @property
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def email_addresses(self) -> DeviceTrafficScheduledReportEmailAddresses | None:
+        """email-addresses."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> DeviceTrafficScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class DeviceTrafficScheduledReportEmailAddresses(Object):
+    """analytics/device-traffic/scheduled-report/email-addresses.
+
+    Kind ``analytics/device-traffic/scheduled-report/email-addresses``. Access: read.
+    """
+
+    @property
+    def email_address(self) -> str | None:
+        """email-address."""
+
+class DeviceTrafficScheduledReportMultiLeveledReportTimeDiff(Word):
+    """The words of ``DeviceTrafficScheduledReportMultiLeveledReport.time_diff``."""
+
+    LAST_HOUR = "last-hour"
+    LAST_DAY = "last-day"
+    LAST_WEEK = "last-week"
+    LAST_MONTH = "last-month"
+    LAST_YEAR = "last-year"
+
+class DeviceTrafficScheduledReportMultiLeveledReport(Object):
+    """analytics/device-traffic/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/device-traffic/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(
+        self,
+    ) -> DeviceTrafficScheduledReportMultiLeveledReportTimeDiff | None:
+        """time-diff."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class DiskInfoReportFormat(Word):
     """The words of ``DiskInfoReport.format``."""
@@ -2229,6 +2791,31 @@ class DiskInfoScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> DiskInfoScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class DiskInfoScheduledReportMultiLeveledReport(Object):
+    """analytics/disk-info/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/disk-info/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class DnsCacheResolverReportFormat(Word):
     """The words of ``DnsCacheResolverReport.format``."""
@@ -2585,6 +3172,55 @@ class DnsProtocolScheduledReport(Object):
     @property
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def email_addresses(self) -> DnsProtocolScheduledReportEmailAddresses | None:
+        """email-addresses."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> DnsProtocolScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class DnsProtocolScheduledReportEmailAddresses(Object):
+    """analytics/dns-protocol/scheduled-report/email-addresses.
+
+    Kind ``analytics/dns-protocol/scheduled-report/email-addresses``. Access: read.
+    """
+
+    @property
+    def email_address(self) -> str | None:
+        """email-address."""
+
+class DnsProtocolScheduledReportMultiLeveledReportTimeDiff(Word):
+    """The words of ``DnsProtocolScheduledReportMultiLeveledReport.time_diff``."""
+
+    LAST_HOUR = "last-hour"
+    LAST_DAY = "last-day"
+    LAST_WEEK = "last-week"
+    LAST_MONTH = "last-month"
+    LAST_YEAR = "last-year"
+
+class DnsProtocolScheduledReportMultiLeveledReport(Object):
+    """analytics/dns-protocol/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/dns-protocol/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> DnsProtocolScheduledReportMultiLeveledReportTimeDiff | None:
+        """time-diff."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class DnsRpzReportFormat(Word):
     """The words of ``DnsRpzReport.format``."""
@@ -2629,6 +3265,50 @@ class DnsRpzReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
+    @property
+    def drilldown(self) -> Mapping[str, DnsRpzReportDrilldown]:
+        """drilldown."""
+    @property
+    def order_by(self) -> Mapping[str, DnsRpzReportOrderBy]:
+        """order-by."""
+
+class DnsRpzReportDrilldown(Object):
+    """analytics/dns-rpz/report/drilldown.
+
+    Kind ``analytics/dns-rpz/report/drilldown``. Access: read.
+    """
+
+    @property
+    def entity(self) -> str | None:
+        """entity."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class DnsRpzReportOrderByMeasure(Word):
+    """The words of ``DnsRpzReportOrderBy.measure``."""
+
+    QUERIES = "queries"
+    RPZ_QUERIES = "rpz-queries"
+
+class DnsRpzReportOrderBySortType(Word):
+    """The words of ``DnsRpzReportOrderBy.sort_type``."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+class DnsRpzReportOrderBy(Object):
+    """analytics/dns-rpz/report/order-by.
+
+    Kind ``analytics/dns-rpz/report/order-by``. Access: read.
+    """
+
+    @property
+    def measure(self) -> DnsRpzReportOrderByMeasure | None:
+        """measure."""
+    @property
+    def sort_type(self) -> DnsRpzReportOrderBySortType | None:
+        """sort-type."""
 
 class DnsReportFormat(Word):
     """The words of ``DnsReport.format``."""
@@ -2804,6 +3484,31 @@ class DnsScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> DnsScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class DnsScheduledReportMultiLeveledReport(Object):
+    """analytics/dns/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/dns/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class DosL3ReportFormat(Word):
     """The words of ``DosL3Report.format``."""
@@ -2987,6 +3692,31 @@ class DosL3ScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> DosL3ScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class DosL3ScheduledReportMultiLeveledReport(Object):
+    """analytics/dos-l3/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/dos-l3/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class DosL7ReportFormat(Word):
     """The words of ``DosL7Report.format``."""
@@ -3484,6 +4214,68 @@ class FwNatReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
+    @property
+    def drilldown(self) -> Mapping[str, FwNatReportDrilldown]:
+        """drilldown."""
+    @property
+    def order_by(self) -> Mapping[str, FwNatReportOrderBy]:
+        """order-by."""
+
+class FwNatReportDrilldown(Object):
+    """analytics/fw-nat/report/drilldown.
+
+    Kind ``analytics/fw-nat/report/drilldown``. Access: read.
+    """
+
+    @property
+    def entity(self) -> str | None:
+        """entity."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class FwNatReportOrderByMeasure(Word):
+    """The words of ``FwNatReportOrderBy.measure``."""
+
+    AVG_SOURCE_TRANSLATION_REQUESTS = "avg-source-translation-requests"
+    AVG_SOURCE_TRANSLATION_REQUEST_FAILURES = "avg-source-translation-request-failures"
+    AVG_DESTINATION_TRANSLATION_REQUESTS = "avg-destination-translation-requests"
+    AVG_DESTINATION_TRANSLATION_REQUEST_FAILURES = (
+        "avg-destination-translation-request-failures"
+    )
+    AVG_ACTIVE_TRANSLATIONS = "avg-active-translations"
+    AVG_BACKUP_POOL_TRANSLATIONS = "avg-backup-pool-translations"
+    AVG_LOG_ATTEMPTS = "avg-log-attempts"
+    AVG_LOG_FAILURES = "avg-log-failures"
+    AVG_ACTIVE_PORT_BLOCKS = "avg-active-port-blocks"
+    AVG_PORT_BLOCK_ALLOCATIONS = "avg-port-block-allocations"
+    AVG_PORT_BLOCK_DEALLOCATIONS = "avg-port-block-deallocations"
+    AVG_ZOMBIE_PORT_BLOCKS_CREATED = "avg-zombie-port-blocks-created"
+    AVG_ZOMBIE_PORT_BLOCKS_DELETED = "avg-zombie-port-blocks-deleted"
+    AVG_ACTIVE_CLIENTS_REACHED_LIMIT = "avg-active-clients-reached-limit"
+    AVG_CLIENTS_REACHED_LIMIT = "avg-clients-reached-limit"
+    AVG_PCP_REQUEST = "avg-pcp-request"
+    AVG_PCP_RESPONSE = "avg-pcp-response"
+    AVG_PCP_ERROR = "avg-pcp-error"
+
+class FwNatReportOrderBySortType(Word):
+    """The words of ``FwNatReportOrderBy.sort_type``."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+class FwNatReportOrderBy(Object):
+    """analytics/fw-nat/report/order-by.
+
+    Kind ``analytics/fw-nat/report/order-by``. Access: read.
+    """
+
+    @property
+    def measure(self) -> FwNatReportOrderByMeasure | None:
+        """measure."""
+    @property
+    def sort_type(self) -> FwNatReportOrderBySortType | None:
+        """sort-type."""
 
 class FwNatScheduledReportFrequency(Word):
     """The words of ``FwNatScheduledReport.frequency``."""
@@ -3531,6 +4323,53 @@ class FwNatScheduledReport(Object):
     @property
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def email_addresses(self) -> FwNatScheduledReportEmailAddresses | None:
+        """email-addresses."""
+    @property
+    def multi_leveled_report(self) -> FwNatScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class FwNatScheduledReportEmailAddresses(Object):
+    """analytics/fw-nat/scheduled-report/email-addresses.
+
+    Kind ``analytics/fw-nat/scheduled-report/email-addresses``. Access: read.
+    """
+
+    @property
+    def email_address(self) -> str | None:
+        """email-address."""
+
+class FwNatScheduledReportMultiLeveledReportTimeDiff(Word):
+    """The words of ``FwNatScheduledReportMultiLeveledReport.time_diff``."""
+
+    LAST_HOUR = "last-hour"
+    LAST_DAY = "last-day"
+    LAST_WEEK = "last-week"
+    LAST_MONTH = "last-month"
+    LAST_YEAR = "last-year"
+
+class FwNatScheduledReportMultiLeveledReport(Object):
+    """analytics/fw-nat/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/fw-nat/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> FwNatScheduledReportMultiLeveledReportTimeDiff | None:
+        """time-diff."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class GlobalSettingsLinks(ObjectLinks):
     """The state of each link of a ``analytics/global-settings``."""
@@ -3964,6 +4803,31 @@ class HttpScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> HttpScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class HttpScheduledReportMultiLeveledReport(Object):
+    """analytics/http/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/http/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class IpIntelligenceReportFormat(Word):
     """The words of ``IpIntelligenceReport.format``."""
@@ -4132,6 +4996,33 @@ class IpIntelligenceScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> IpIntelligenceScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class IpIntelligenceScheduledReportMultiLeveledReport(Object):
+    """analytics/ip-intelligence/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/ip-intelligence/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class IpLayerReportFormat(Word):
     """The words of ``IpLayerReport.format``."""
@@ -4300,6 +5191,31 @@ class IpLayerScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> IpLayerScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class IpLayerScheduledReportMultiLeveledReport(Object):
+    """analytics/ip-layer/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/ip-layer/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class LsnPoolReportFormat(Word):
     """The words of ``LsnPoolReport.format``."""
@@ -4469,6 +5385,31 @@ class LsnPoolScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> LsnPoolScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class LsnPoolScheduledReportMultiLeveledReport(Object):
+    """analytics/lsn-pool/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/lsn-pool/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class MemoryPerProcessReportFormat(Word):
     """The words of ``MemoryPerProcessReport.format``."""
@@ -4520,6 +5461,57 @@ class MemoryPerProcessReport(Object):
     @property
     def view_by(self) -> MemoryPerProcessReportViewBy | None:
         """view-by."""
+    @property
+    def drilldown(self) -> Mapping[str, MemoryPerProcessReportDrilldown]:
+        """drilldown."""
+    @property
+    def order_by(self) -> Mapping[str, MemoryPerProcessReportOrderBy]:
+        """order-by."""
+
+class MemoryPerProcessReportDrilldownEntity(Word):
+    """The words of ``MemoryPerProcessReportDrilldown.entity``."""
+
+    PID = "pid"
+    SLOT = "slot"
+    PROC_NAME = "proc-name"
+
+class MemoryPerProcessReportDrilldown(Object):
+    """analytics/memory-per-process/report/drilldown.
+
+    Kind ``analytics/memory-per-process/report/drilldown``. Access: read.
+    """
+
+    @property
+    def entity(self) -> MemoryPerProcessReportDrilldownEntity | None:
+        """entity."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class MemoryPerProcessReportOrderByMeasure(Word):
+    """The words of ``MemoryPerProcessReportOrderBy.measure``."""
+
+    RSS = "rss"
+    VSZ = "vsz"
+
+class MemoryPerProcessReportOrderBySortType(Word):
+    """The words of ``MemoryPerProcessReportOrderBy.sort_type``."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+class MemoryPerProcessReportOrderBy(Object):
+    """analytics/memory-per-process/report/order-by.
+
+    Kind ``analytics/memory-per-process/report/order-by``. Access: read.
+    """
+
+    @property
+    def measure(self) -> MemoryPerProcessReportOrderByMeasure | None:
+        """measure."""
+    @property
+    def sort_type(self) -> MemoryPerProcessReportOrderBySortType | None:
+        """sort-type."""
 
 class MemoryReportFormat(Word):
     """The words of ``MemoryReport.format``."""
@@ -4669,6 +5661,31 @@ class MemoryScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> MemoryScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class MemoryScheduledReportMultiLeveledReport(Object):
+    """analytics/memory/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/memory/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class NetworkReportFormat(Word):
     """The words of ``NetworkReport.format``."""
@@ -4872,6 +5889,31 @@ class NetworkScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> NetworkScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class NetworkScheduledReportMultiLeveledReport(Object):
+    """analytics/network/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/network/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class NetworkStaleRules(Object):
     """analytics/network/stale-rules.
@@ -5076,6 +6118,31 @@ class PemScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> PemScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class PemScheduledReportMultiLeveledReport(Object):
+    """analytics/pem/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/pem/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class PoolTrafficReportFormat(Word):
     """The words of ``PoolTrafficReport.format``."""
@@ -5242,6 +6309,33 @@ class PoolTrafficScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> PoolTrafficScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class PoolTrafficScheduledReportMultiLeveledReport(Object):
+    """analytics/pool-traffic/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/pool-traffic/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class PredefinedReportLinks(ObjectLinks):
     """The state of each link of a ``analytics/predefined-report``."""
@@ -5474,6 +6568,31 @@ class ProcCpuScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> ProcCpuScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class ProcCpuScheduledReportMultiLeveledReport(Object):
+    """analytics/proc-cpu/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/proc-cpu/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class ProtocolInspectionReportFormat(Word):
     """The words of ``ProtocolInspectionReport.format``."""
@@ -5544,6 +6663,76 @@ class ProtocolInspectionReport(Object):
     @property
     def view_by(self) -> ProtocolInspectionReportViewBy | None:
         """view-by."""
+    @property
+    def drilldown(self) -> Mapping[str, ProtocolInspectionReportDrilldown]:
+        """drilldown."""
+    @property
+    def order_by(self) -> Mapping[str, ProtocolInspectionReportOrderBy]:
+        """order-by."""
+
+class ProtocolInspectionReportDrilldownEntity(Word):
+    """The words of ``ProtocolInspectionReportDrilldown.entity``."""
+
+    ACCURACY = "accuracy"
+    ACTION = "action"
+    ATTACK_TYPE = "attack-type"
+    DEST_IP = "dest-ip"
+    DEST_PORT = "dest-port"
+    INSPECTION_ID = "inspection-id"
+    PERFIMPACT = "perfimpact"
+    PROFILE = "profile"
+    PROTOCOL = "protocol"
+    REFERENCE = "reference"
+    RISK = "risk"
+    SERVICE = "service"
+    SOURCE_COUNTRY = "source-country"
+    SRC_IP = "src-ip"
+    SUBSCRIBER = "subscriber"
+    SUPPORT_ID = "support-id"
+    VIRTUAL = "virtual"
+    VLAN = "vlan"
+    INSPECTION_NAME = "inspection-name"
+
+class ProtocolInspectionReportDrilldown(Object):
+    """analytics/protocol-inspection/report/drilldown.
+
+    Kind ``analytics/protocol-inspection/report/drilldown``. Access: read.
+    """
+
+    @property
+    def entity(self) -> ProtocolInspectionReportDrilldownEntity | None:
+        """entity."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class ProtocolInspectionReportOrderByMeasure(Word):
+    """The words of ``ProtocolInspectionReportOrderBy.measure``."""
+
+    DEST_IP_COUNT = "dest-ip-count"
+    LAST_UPDATED = "last-updated"
+    OCCURRENCES = "occurrences"
+    SOURCE_IP_COUNT = "source-ip-count"
+    VIRTUAL_COUNT = "virtual-count"
+
+class ProtocolInspectionReportOrderBySortType(Word):
+    """The words of ``ProtocolInspectionReportOrderBy.sort_type``."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+class ProtocolInspectionReportOrderBy(Object):
+    """analytics/protocol-inspection/report/order-by.
+
+    Kind ``analytics/protocol-inspection/report/order-by``. Access: read.
+    """
+
+    @property
+    def measure(self) -> ProtocolInspectionReportOrderByMeasure | None:
+        """measure."""
+    @property
+    def sort_type(self) -> ProtocolInspectionReportOrderBySortType | None:
+        """sort-type."""
 
 class ProtocolSecurityHttpReportFormat(Word):
     """The words of ``ProtocolSecurityHttpReport.format``."""
@@ -5709,6 +6898,33 @@ class ProtocolSecurityHttpScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> ProtocolSecurityHttpScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class ProtocolSecurityHttpScheduledReportMultiLeveledReport(Object):
+    """analytics/protocol-security-http/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/protocol-security-http/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class ProtocolSecurityReportFormat(Word):
     """The words of ``ProtocolSecurityReport.format``."""
@@ -5874,6 +7090,33 @@ class ProtocolSecurityScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> ProtocolSecurityScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class ProtocolSecurityScheduledReportMultiLeveledReport(Object):
+    """analytics/protocol-security/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/protocol-security/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class ReportFormat(Word):
     """The words of ``Report.format``."""
@@ -6192,6 +7435,31 @@ class SipDosScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> SipDosScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class SipDosScheduledReportMultiLeveledReport(Object):
+    """analytics/sip-dos/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/sip-dos/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class SipReportFormat(Word):
     """The words of ``SipReport.format``."""
@@ -6369,6 +7637,31 @@ class SipScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> SipScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class SipScheduledReportMultiLeveledReport(Object):
+    """analytics/sip/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/sip/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class SslOrchestratorServiceVirtualReportFormat(Word):
     """The words of ``SslOrchestratorServiceVirtualReport.format``."""
@@ -6418,6 +7711,53 @@ class SslOrchestratorServiceVirtualReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
+    @property
+    def drilldown(self) -> Mapping[str, SslOrchestratorServiceVirtualReportDrilldown]:
+        """drilldown."""
+    @property
+    def order_by(self) -> Mapping[str, SslOrchestratorServiceVirtualReportOrderBy]:
+        """order-by."""
+
+class SslOrchestratorServiceVirtualReportDrilldown(Object):
+    """analytics/ssl-orchestrator-service-virtual/report/drilldown.
+
+    Kind ``analytics/ssl-orchestrator-service-virtual/report/drilldown``. Access: read.
+    """
+
+    @property
+    def entity(self) -> str | None:
+        """entity."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class SslOrchestratorServiceVirtualReportOrderByMeasure(Word):
+    """The words of ``SslOrchestratorServiceVirtualReportOrderBy.measure``."""
+
+    AVG_SERVER_SIDE_CONCURRENT_CONNS = "avg-server-side-concurrent-conns"
+    MAX_SERVER_SIDE_CONCURRENT_CONNS = "max-server-side-concurrent-conns"
+    SERVER_SIDE_BITS_IN = "server-side-bits-in"
+    SERVER_SIDE_BITS_OUT = "server-side-bits-out"
+    SERVER_SIDE_CONNS = "server-side-conns"
+
+class SslOrchestratorServiceVirtualReportOrderBySortType(Word):
+    """The words of ``SslOrchestratorServiceVirtualReportOrderBy.sort_type``."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+class SslOrchestratorServiceVirtualReportOrderBy(Object):
+    """analytics/ssl-orchestrator-service-virtual/report/order-by.
+
+    Kind ``analytics/ssl-orchestrator-service-virtual/report/order-by``. Access: read.
+    """
+
+    @property
+    def measure(self) -> SslOrchestratorServiceVirtualReportOrderByMeasure | None:
+        """measure."""
+    @property
+    def sort_type(self) -> SslOrchestratorServiceVirtualReportOrderBySortType | None:
+        """sort-type."""
 
 class SslOrchestratorServiceVirtualScheduledReportFrequency(Word):
     """The words of ``SslOrchestratorServiceVirtualScheduledReport.frequency``."""
@@ -6465,6 +7805,59 @@ class SslOrchestratorServiceVirtualScheduledReport(Object):
     @property
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def email_addresses(
+        self,
+    ) -> SslOrchestratorServiceVirtualScheduledReportEmailAddresses | None:
+        """email-addresses."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class SslOrchestratorServiceVirtualScheduledReportEmailAddresses(Object):
+    """analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses.
+
+    Kind ``analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses``. Access: read.
+    """
+
+    @property
+    def email_address(self) -> str | None:
+        """email-address."""
+
+class SslOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff(Word):
+    """The words of ``SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport.time_diff``."""
+
+    LAST_HOUR = "last-hour"
+    LAST_DAY = "last-day"
+    LAST_WEEK = "last-week"
+    LAST_MONTH = "last-month"
+    LAST_YEAR = "last-year"
+
+class SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport(Object):
+    """analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(
+        self,
+    ) -> SslOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff | None:
+        """time-diff."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class SslOrchestratorReportFormat(Word):
     """The words of ``SslOrchestratorReport.format``."""
@@ -6648,6 +8041,33 @@ class SslOrchestratorScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> SslOrchestratorScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class SslOrchestratorScheduledReportMultiLeveledReport(Object):
+    """analytics/ssl-orchestrator/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/ssl-orchestrator/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class SwgBlockedReportFormat(Word):
     """The words of ``SwgBlockedReport.format``."""
@@ -6815,6 +8235,33 @@ class SwgBlockedScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> SwgBlockedScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class SwgBlockedScheduledReportMultiLeveledReport(Object):
+    """analytics/swg-blocked/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/swg-blocked/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class SwgReportFormat(Word):
     """The words of ``SwgReport.format``."""
@@ -6982,6 +8429,31 @@ class SwgScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> SwgScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class SwgScheduledReportMultiLeveledReport(Object):
+    """analytics/swg/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/swg/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class SystemMonitorReportFormat(Word):
     """The words of ``SystemMonitorReport.format``."""
@@ -7260,6 +8732,33 @@ class TcpAnalyticsScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> TcpAnalyticsScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class TcpAnalyticsScheduledReportMultiLeveledReport(Object):
+    """analytics/tcp-analytics/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/tcp-analytics/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class TcpReportFormat(Word):
     """The words of ``TcpReport.format``."""
@@ -7436,6 +8935,31 @@ class TcpScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> TcpScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class TcpScheduledReportMultiLeveledReport(Object):
+    """analytics/tcp/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/tcp/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class TmmDnsZoneReportFormat(Word):
     """The words of ``TmmDnsZoneReport.format``."""
@@ -7703,6 +9227,33 @@ class TrafficClassificationScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(
+        self,
+    ) -> TrafficClassificationScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class TrafficClassificationScheduledReportMultiLeveledReport(Object):
+    """analytics/traffic-classification/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/traffic-classification/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class UdpReportFormat(Word):
     """The words of ``UdpReport.format``."""
@@ -7875,6 +9426,31 @@ class UdpScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> UdpScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class UdpScheduledReportMultiLeveledReport(Object):
+    """analytics/udp/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/udp/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class UriTypeLinks(ObjectLinks):
     """The state of each link of a ``analytics/uri-type``."""
@@ -8111,6 +9687,31 @@ class VcmpScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> VcmpScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class VcmpScheduledReportMultiLeveledReport(Object):
+    """analytics/vcmp/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/vcmp/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 class VirtualReportFormat(Word):
     """The words of ``VirtualReport.format``."""
@@ -8283,6 +9884,31 @@ class VirtualScheduledReport(Object):
     @property
     def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+    @property
+    def multi_leveled_report(self) -> VirtualScheduledReportMultiLeveledReport | None:
+        """multi-leveled-report."""
+
+class VirtualScheduledReportMultiLeveledReport(Object):
+    """analytics/virtual/scheduled-report/multi-leveled-report.
+
+    Kind ``analytics/virtual/scheduled-report/multi-leveled-report``. Access: read.
+    """
+
+    @property
+    def chart_path(self) -> tuple[str, ...] | None:
+        """chart-path."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``10``."""
+    @property
+    def measures(self) -> tuple[str, ...] | None:
+        """measures."""
+    @property
+    def time_diff(self) -> str | None:
+        """time-diff. Default: ``0``."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
 
 __all__ = [
     "AfmSweeperReport",
@@ -8293,9 +9919,11 @@ __all__ = [
     "AfmSweeperScheduledReport",
     "AfmSweeperScheduledReportFrequency",
     "AfmSweeperScheduledReportLinks",
+    "AfmSweeperScheduledReportMultiLeveledReport",
     "Analytics",
     "ApmApiProtectionScheduledReport",
     "ApmApiProtectionScheduledReportLinks",
+    "ApmApiProtectionScheduledReportMultiLeveledReport",
     "ApplicationSecurityAnomaliesReport",
     "ApplicationSecurityAnomaliesReportFormat",
     "ApplicationSecurityAnomaliesReportLinks",
@@ -8304,6 +9932,7 @@ __all__ = [
     "ApplicationSecurityAnomaliesScheduledReport",
     "ApplicationSecurityAnomaliesScheduledReportFrequency",
     "ApplicationSecurityAnomaliesScheduledReportLinks",
+    "ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport",
     "ApplicationSecurityIncidentsReport",
     "ApplicationSecurityIncidentsReportFormat",
     "ApplicationSecurityIncidentsReportLinks",
@@ -8317,6 +9946,7 @@ __all__ = [
     "ApplicationSecurityNetworkScheduledReport",
     "ApplicationSecurityNetworkScheduledReportFrequency",
     "ApplicationSecurityNetworkScheduledReportLinks",
+    "ApplicationSecurityNetworkScheduledReportMultiLeveledReport",
     "ApplicationSecurityReport",
     "ApplicationSecurityReportFormat",
     "ApplicationSecurityReportLinks",
@@ -8325,6 +9955,7 @@ __all__ = [
     "ApplicationSecurityScheduledReport",
     "ApplicationSecurityScheduledReportFrequency",
     "ApplicationSecurityScheduledReportLinks",
+    "ApplicationSecurityScheduledReportMultiLeveledReport",
     "AsmBypassReport",
     "AsmBypassReportFormat",
     "AsmBypassReportLinks",
@@ -8333,6 +9964,7 @@ __all__ = [
     "AsmBypassScheduledReport",
     "AsmBypassScheduledReportFrequency",
     "AsmBypassScheduledReportLinks",
+    "AsmBypassScheduledReportMultiLeveledReport",
     "AsmCpuReport",
     "AsmCpuReportFormat",
     "AsmCpuReportLinks",
@@ -8341,6 +9973,7 @@ __all__ = [
     "AsmCpuScheduledReport",
     "AsmCpuScheduledReportFrequency",
     "AsmCpuScheduledReportLinks",
+    "AsmCpuScheduledReportMultiLeveledReport",
     "AsmEnforcedEntitiesReport",
     "AsmEnforcedEntitiesReportFormat",
     "AsmEnforcedEntitiesReportLinks",
@@ -8356,27 +9989,45 @@ __all__ = [
     "AsmMemoryScheduledReport",
     "AsmMemoryScheduledReportFrequency",
     "AsmMemoryScheduledReportLinks",
+    "AsmMemoryScheduledReportMultiLeveledReport",
     "AsmPolicyChangesReport",
     "AsmPolicyChangesReportFormat",
     "AsmPolicyChangesReportLinks",
     "AsmPolicyChangesReportMeasures",
     "AsmPolicyChangesReportViewBy",
     "AsmViolationReport",
+    "AsmViolationReportDrilldown",
+    "AsmViolationReportDrilldownEntity",
     "AsmViolationReportFormat",
     "AsmViolationReportLinks",
     "AsmViolationReportMeasures",
+    "AsmViolationReportOrderBy",
+    "AsmViolationReportOrderByMeasure",
+    "AsmViolationReportOrderBySortType",
     "AsmViolationReportViewBy",
     "AsmViolationScheduledReport",
+    "AsmViolationScheduledReportEmailAddress",
     "AsmViolationScheduledReportFrequency",
     "AsmViolationScheduledReportLinks",
+    "AsmViolationScheduledReportMultiLeveledReport",
+    "AsmViolationScheduledReportMultiLeveledReportTimeDiff",
     "BotDefenseEventReport",
+    "BotDefenseEventReportDrilldown",
+    "BotDefenseEventReportDrilldownEntity",
     "BotDefenseEventReportFormat",
     "BotDefenseEventReportLinks",
     "BotDefenseEventReportMeasures",
+    "BotDefenseEventReportOrderBy",
+    "BotDefenseEventReportOrderBySortType",
     "BotDefenseEventReportViewBy",
     "CpuPerVipReport",
+    "CpuPerVipReportDrilldown",
+    "CpuPerVipReportDrilldownEntity",
     "CpuPerVipReportFormat",
     "CpuPerVipReportMeasures",
+    "CpuPerVipReportOrderBy",
+    "CpuPerVipReportOrderByMeasure",
+    "CpuPerVipReportOrderBySortType",
     "CpuPerVipReportViewBy",
     "CpuReport",
     "CpuReportFormat",
@@ -8386,13 +10037,22 @@ __all__ = [
     "CpuScheduledReport",
     "CpuScheduledReportFrequency",
     "CpuScheduledReportLinks",
+    "CpuScheduledReportMultiLeveledReport",
     "DeviceTrafficReport",
+    "DeviceTrafficReportDrilldown",
+    "DeviceTrafficReportDrilldownEntity",
     "DeviceTrafficReportFormat",
     "DeviceTrafficReportMeasures",
+    "DeviceTrafficReportOrderBy",
+    "DeviceTrafficReportOrderByMeasure",
+    "DeviceTrafficReportOrderBySortType",
     "DeviceTrafficReportViewBy",
     "DeviceTrafficScheduledReport",
+    "DeviceTrafficScheduledReportEmailAddresses",
     "DeviceTrafficScheduledReportFrequency",
     "DeviceTrafficScheduledReportLinks",
+    "DeviceTrafficScheduledReportMultiLeveledReport",
+    "DeviceTrafficScheduledReportMultiLeveledReportTimeDiff",
     "DiskInfoReport",
     "DiskInfoReportFormat",
     "DiskInfoReportLinks",
@@ -8400,6 +10060,7 @@ __all__ = [
     "DiskInfoScheduledReport",
     "DiskInfoScheduledReportFrequency",
     "DiskInfoScheduledReportLinks",
+    "DiskInfoScheduledReportMultiLeveledReport",
     "DnsCacheResolverReport",
     "DnsCacheResolverReportFormat",
     "DnsCacheResolverReportLinks",
@@ -8414,19 +10075,27 @@ __all__ = [
     "DnsProtocolReport",
     "DnsProtocolReportLinks",
     "DnsProtocolScheduledReport",
+    "DnsProtocolScheduledReportEmailAddresses",
     "DnsProtocolScheduledReportFrequency",
     "DnsProtocolScheduledReportLinks",
+    "DnsProtocolScheduledReportMultiLeveledReport",
+    "DnsProtocolScheduledReportMultiLeveledReportTimeDiff",
     "DnsReport",
     "DnsReportFormat",
     "DnsReportLinks",
     "DnsReportMeasures",
     "DnsReportViewBy",
     "DnsRpzReport",
+    "DnsRpzReportDrilldown",
     "DnsRpzReportFormat",
     "DnsRpzReportMeasures",
+    "DnsRpzReportOrderBy",
+    "DnsRpzReportOrderByMeasure",
+    "DnsRpzReportOrderBySortType",
     "DnsScheduledReport",
     "DnsScheduledReportFrequency",
     "DnsScheduledReportLinks",
+    "DnsScheduledReportMultiLeveledReport",
     "DosL3Report",
     "DosL3ReportFormat",
     "DosL3ReportLinks",
@@ -8435,6 +10104,7 @@ __all__ = [
     "DosL3ScheduledReport",
     "DosL3ScheduledReportFrequency",
     "DosL3ScheduledReportLinks",
+    "DosL3ScheduledReportMultiLeveledReport",
     "DosL7Report",
     "DosL7ReportFormat",
     "DosL7ReportLinks",
@@ -8455,11 +10125,18 @@ __all__ = [
     "DosVisVipsReportLinks",
     "DosVisVipsReportMeasures",
     "FwNatReport",
+    "FwNatReportDrilldown",
     "FwNatReportFormat",
     "FwNatReportMeasures",
+    "FwNatReportOrderBy",
+    "FwNatReportOrderByMeasure",
+    "FwNatReportOrderBySortType",
     "FwNatScheduledReport",
+    "FwNatScheduledReportEmailAddresses",
     "FwNatScheduledReportFrequency",
     "FwNatScheduledReportLinks",
+    "FwNatScheduledReportMultiLeveledReport",
+    "FwNatScheduledReportMultiLeveledReportTimeDiff",
     "GlobalSettings",
     "GlobalSettingsLinks",
     "GtmWideipReport",
@@ -8476,6 +10153,7 @@ __all__ = [
     "HttpScheduledReport",
     "HttpScheduledReportFrequency",
     "HttpScheduledReportLinks",
+    "HttpScheduledReportMultiLeveledReport",
     "IpIntelligenceReport",
     "IpIntelligenceReportFormat",
     "IpIntelligenceReportLinks",
@@ -8484,6 +10162,7 @@ __all__ = [
     "IpIntelligenceScheduledReport",
     "IpIntelligenceScheduledReportFrequency",
     "IpIntelligenceScheduledReportLinks",
+    "IpIntelligenceScheduledReportMultiLeveledReport",
     "IpLayerReport",
     "IpLayerReportFormat",
     "IpLayerReportLinks",
@@ -8491,6 +10170,7 @@ __all__ = [
     "IpLayerScheduledReport",
     "IpLayerScheduledReportFrequency",
     "IpLayerScheduledReportLinks",
+    "IpLayerScheduledReportMultiLeveledReport",
     "LsnPoolReport",
     "LsnPoolReportFormat",
     "LsnPoolReportLinks",
@@ -8498,9 +10178,15 @@ __all__ = [
     "LsnPoolScheduledReport",
     "LsnPoolScheduledReportFrequency",
     "LsnPoolScheduledReportLinks",
+    "LsnPoolScheduledReportMultiLeveledReport",
     "MemoryPerProcessReport",
+    "MemoryPerProcessReportDrilldown",
+    "MemoryPerProcessReportDrilldownEntity",
     "MemoryPerProcessReportFormat",
     "MemoryPerProcessReportMeasures",
+    "MemoryPerProcessReportOrderBy",
+    "MemoryPerProcessReportOrderByMeasure",
+    "MemoryPerProcessReportOrderBySortType",
     "MemoryPerProcessReportViewBy",
     "MemoryReport",
     "MemoryReportFormat",
@@ -8508,6 +10194,7 @@ __all__ = [
     "MemoryScheduledReport",
     "MemoryScheduledReportFrequency",
     "MemoryScheduledReportLinks",
+    "MemoryScheduledReportMultiLeveledReport",
     "NetworkReport",
     "NetworkReportFormat",
     "NetworkReportLinks",
@@ -8516,6 +10203,7 @@ __all__ = [
     "NetworkScheduledReport",
     "NetworkScheduledReportFrequency",
     "NetworkScheduledReportLinks",
+    "NetworkScheduledReportMultiLeveledReport",
     "NetworkStaleRules",
     "PemReport",
     "PemReportFormat",
@@ -8525,6 +10213,7 @@ __all__ = [
     "PemScheduledReport",
     "PemScheduledReportFrequency",
     "PemScheduledReportLinks",
+    "PemScheduledReportMultiLeveledReport",
     "PoolTrafficReport",
     "PoolTrafficReportFormat",
     "PoolTrafficReportLinks",
@@ -8533,6 +10222,7 @@ __all__ = [
     "PoolTrafficScheduledReport",
     "PoolTrafficScheduledReportFrequency",
     "PoolTrafficScheduledReportLinks",
+    "PoolTrafficScheduledReportMultiLeveledReport",
     "PredefinedReport",
     "PredefinedReportLinks",
     "ProcCpuReport",
@@ -8543,9 +10233,15 @@ __all__ = [
     "ProcCpuScheduledReport",
     "ProcCpuScheduledReportFrequency",
     "ProcCpuScheduledReportLinks",
+    "ProcCpuScheduledReportMultiLeveledReport",
     "ProtocolInspectionReport",
+    "ProtocolInspectionReportDrilldown",
+    "ProtocolInspectionReportDrilldownEntity",
     "ProtocolInspectionReportFormat",
     "ProtocolInspectionReportMeasures",
+    "ProtocolInspectionReportOrderBy",
+    "ProtocolInspectionReportOrderByMeasure",
+    "ProtocolInspectionReportOrderBySortType",
     "ProtocolInspectionReportViewBy",
     "ProtocolSecurityHttpReport",
     "ProtocolSecurityHttpReportFormat",
@@ -8555,6 +10251,7 @@ __all__ = [
     "ProtocolSecurityHttpScheduledReport",
     "ProtocolSecurityHttpScheduledReportFrequency",
     "ProtocolSecurityHttpScheduledReportLinks",
+    "ProtocolSecurityHttpScheduledReportMultiLeveledReport",
     "ProtocolSecurityReport",
     "ProtocolSecurityReportFormat",
     "ProtocolSecurityReportLinks",
@@ -8563,6 +10260,7 @@ __all__ = [
     "ProtocolSecurityScheduledReport",
     "ProtocolSecurityScheduledReportFrequency",
     "ProtocolSecurityScheduledReportLinks",
+    "ProtocolSecurityScheduledReportMultiLeveledReport",
     "Report",
     "ReportFormat",
     "ReportLinks",
@@ -8576,6 +10274,7 @@ __all__ = [
     "SipDosScheduledReport",
     "SipDosScheduledReportFrequency",
     "SipDosScheduledReportLinks",
+    "SipDosScheduledReportMultiLeveledReport",
     "SipReport",
     "SipReportFormat",
     "SipReportLinks",
@@ -8584,6 +10283,7 @@ __all__ = [
     "SipScheduledReport",
     "SipScheduledReportFrequency",
     "SipScheduledReportLinks",
+    "SipScheduledReportMultiLeveledReport",
     "SslOrchestratorReport",
     "SslOrchestratorReportFormat",
     "SslOrchestratorReportLinks",
@@ -8592,12 +10292,20 @@ __all__ = [
     "SslOrchestratorScheduledReport",
     "SslOrchestratorScheduledReportFrequency",
     "SslOrchestratorScheduledReportLinks",
+    "SslOrchestratorScheduledReportMultiLeveledReport",
     "SslOrchestratorServiceVirtualReport",
+    "SslOrchestratorServiceVirtualReportDrilldown",
     "SslOrchestratorServiceVirtualReportFormat",
     "SslOrchestratorServiceVirtualReportMeasures",
+    "SslOrchestratorServiceVirtualReportOrderBy",
+    "SslOrchestratorServiceVirtualReportOrderByMeasure",
+    "SslOrchestratorServiceVirtualReportOrderBySortType",
     "SslOrchestratorServiceVirtualScheduledReport",
+    "SslOrchestratorServiceVirtualScheduledReportEmailAddresses",
     "SslOrchestratorServiceVirtualScheduledReportFrequency",
     "SslOrchestratorServiceVirtualScheduledReportLinks",
+    "SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport",
+    "SslOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff",
     "SwgBlockedReport",
     "SwgBlockedReportFormat",
     "SwgBlockedReportLinks",
@@ -8606,6 +10314,7 @@ __all__ = [
     "SwgBlockedScheduledReport",
     "SwgBlockedScheduledReportFrequency",
     "SwgBlockedScheduledReportLinks",
+    "SwgBlockedScheduledReportMultiLeveledReport",
     "SwgReport",
     "SwgReportFormat",
     "SwgReportLinks",
@@ -8614,6 +10323,7 @@ __all__ = [
     "SwgScheduledReport",
     "SwgScheduledReportFrequency",
     "SwgScheduledReportLinks",
+    "SwgScheduledReportMultiLeveledReport",
     "SystemMonitorReport",
     "SystemMonitorReportFormat",
     "SystemMonitorReportLinks",
@@ -8626,6 +10336,7 @@ __all__ = [
     "TcpAnalyticsScheduledReport",
     "TcpAnalyticsScheduledReportFrequency",
     "TcpAnalyticsScheduledReportLinks",
+    "TcpAnalyticsScheduledReportMultiLeveledReport",
     "TcpReport",
     "TcpReportFormat",
     "TcpReportLinks",
@@ -8634,6 +10345,7 @@ __all__ = [
     "TcpScheduledReport",
     "TcpScheduledReportFrequency",
     "TcpScheduledReportLinks",
+    "TcpScheduledReportMultiLeveledReport",
     "TmmDnsZoneReport",
     "TmmDnsZoneReportFormat",
     "TmmDnsZoneReportLinks",
@@ -8646,6 +10358,7 @@ __all__ = [
     "TrafficClassificationScheduledReport",
     "TrafficClassificationScheduledReportFrequency",
     "TrafficClassificationScheduledReportLinks",
+    "TrafficClassificationScheduledReportMultiLeveledReport",
     "UdpReport",
     "UdpReportFormat",
     "UdpReportLinks",
@@ -8654,6 +10367,7 @@ __all__ = [
     "UdpScheduledReport",
     "UdpScheduledReportFrequency",
     "UdpScheduledReportLinks",
+    "UdpScheduledReportMultiLeveledReport",
     "UriType",
     "UriTypeLinks",
     "VcmpReport",
@@ -8664,6 +10378,7 @@ __all__ = [
     "VcmpScheduledReport",
     "VcmpScheduledReportFrequency",
     "VcmpScheduledReportLinks",
+    "VcmpScheduledReportMultiLeveledReport",
     "VirtualReport",
     "VirtualReportFormat",
     "VirtualReportLinks",
@@ -8671,4 +10386,5 @@ __all__ = [
     "VirtualScheduledReport",
     "VirtualScheduledReportFrequency",
     "VirtualScheduledReportLinks",
+    "VirtualScheduledReportMultiLeveledReport",
 ]

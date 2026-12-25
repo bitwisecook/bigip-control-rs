@@ -18,6 +18,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -281,6 +282,72 @@ public final class NatSourceTranslation extends TypedObject implements Named<Nat
      */
     public Optional<Boolean> proxyArp() {
         return readFlag("proxy-arp");
+    }
+
+    /**
+     * mapping.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NatSourceTranslationMapping> mapping() {
+        return readBlock("mapping", NatSourceTranslationMapping.class);
+    }
+
+    /**
+     * pcp.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NatSourceTranslationPcp> pcp() {
+        return readBlock("pcp", NatSourceTranslationPcp.class);
+    }
+
+    /**
+     * port-block-allocation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NatSourceTranslationPortBlockAllocation> portBlockAllocation() {
+        return readBlock("port-block-allocation", NatSourceTranslationPortBlockAllocation.class);
+    }
+
+    /**
+     * addresses.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, NatSourceTranslationAddress> addresses() {
+        return readParts("addresses", NatSourceTranslationAddress.class);
+    }
+
+    /**
+     * backup-addresses.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, NatSourceTranslationBackupAddress> backupAddresses() {
+        return readParts("backup-addresses", NatSourceTranslationBackupAddress.class);
+    }
+
+    /**
+     * ports.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, NatSourceTranslationPort> ports() {
+        return readParts("ports", NatSourceTranslationPort.class);
     }
 
     /** The words of <code>inbound-mode</code>. */

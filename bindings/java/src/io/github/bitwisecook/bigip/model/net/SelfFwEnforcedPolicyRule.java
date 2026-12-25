@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -204,5 +205,38 @@ public final class SelfFwEnforcedPolicyRule extends TypedObject
      */
     public Optional<String> virtualServer() {
         return readText("virtual-server");
+    }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SelfFwEnforcedPolicyRuleDestination> destination() {
+        return readBlock("destination", SelfFwEnforcedPolicyRuleDestination.class);
+    }
+
+    /**
+     * source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SelfFwEnforcedPolicyRuleSource> source() {
+        return readBlock("source", SelfFwEnforcedPolicyRuleSource.class);
+    }
+
+    /**
+     * icmp.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SelfFwEnforcedPolicyRuleIcmp> icmp() {
+        return readParts("icmp", SelfFwEnforcedPolicyRuleIcmp.class);
     }
 }

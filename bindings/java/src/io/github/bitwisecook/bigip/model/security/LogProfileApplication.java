@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -250,6 +251,39 @@ public final class LogProfileApplication extends TypedObject
      */
     public Optional<Boolean> reportChallengeFailureMessages() {
         return readFlag("report-challenge-failure-messages");
+    }
+
+    /**
+     * format.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileApplicationFormat> format() {
+        return readBlock("format", LogProfileApplicationFormat.class);
+    }
+
+    /**
+     * filter.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, LogProfileApplicationFilter> filter() {
+        return readParts("filter", LogProfileApplicationFilter.class);
+    }
+
+    /**
+     * servers.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, LogProfileApplicationServer> servers() {
+        return readParts("servers", LogProfileApplicationServer.class);
     }
 
     /** The words of <code>facility</code>. */

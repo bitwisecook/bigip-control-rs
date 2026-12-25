@@ -102,7 +102,13 @@ pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> Result<BTreeMap<&'v str, T>, 
 pub(crate) fn check_kind(view: &View, kind: &str) -> Result<(), Error> {
     let known = Kind::new(kind);
     let entry = bigip_adaptor::catalogue().kind(kind);
-    if entry.is_some_and(|entry| entry.part_of.is_some())
+    let is_block = kind.rsplit_once('/').is_some_and(|(owner, field)| {
+        let owner = bigip_adaptor::schema().get(&Kind::new(owner));
+        let field = owner.and_then(|owner| owner.get(field));
+        field.and_then(|field| field.form.block()) == Some(&known)
+    });
+    if is_block
+        || entry.is_some_and(|entry| entry.part_of.is_some())
         || view
             .objects()
             .any(|o| *o.kind() == known && o.parent().is_some())
@@ -165,10 +171,13 @@ pub(crate) fn not_loaded(kind: &str, field: &str, why: &str) -> Error {
     Problem::new(Class::Invalid, "bigip.view.not-loaded", text).into()
 }
 
+/// The code of a value that does not fit its field.
+pub(crate) const NOT_RECOGNISED: &str = "bigip.view.not-recognised";
+
 fn not_recognised(kind: &str, field: &str, value: &Value) -> Error {
     Problem::new(
         Class::Invalid,
-        "bigip.view.not-recognised",
+        NOT_RECOGNISED,
         format!("{kind} {field}: {value} does not fit the field"),
     )
     .into()
@@ -371,6 +380,25 @@ impl<'v> Fields<'v> {
             Value::Text(text) => text.parse().ok(),
             _ => None,
         })
+    }
+
+    /// The nested block of a field, or `None` if the field is not set.
+    pub fn block<T: ReadKind<'v>>(self, field: &str) -> Result<Option<T>, Error> {
+        Ok(self.block_list(field)?.into_iter().next())
+    }
+
+    /// The nested blocks of a field, in the order of the source.
+    pub fn block_list<T: ReadKind<'v>>(self, field: &str) -> Result<Vec<T>, Error> {
+        let blocks = dynamic::blocks(self.0, field)?;
+        Ok(blocks.into_iter().map(T::of).collect())
+    }
+
+    /// The nested blocks of a field, by name.
+    pub fn block_map<T: ReadKind<'v>>(self, field: &str) -> Result<BTreeMap<&'v str, T>, Error> {
+        let blocks = dynamic::blocks(self.0, field)?.into_iter();
+        Ok(blocks
+            .filter_map(|block| Some((block.name()?, T::of(block))))
+            .collect())
     }
 
     pub fn parts<T: ReadKind<'v>>(self) -> BTreeMap<&'v str, T> {

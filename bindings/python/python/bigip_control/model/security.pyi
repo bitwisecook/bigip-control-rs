@@ -94,6 +94,92 @@ class AnalyticsSettings(Object):
     @property
     def sip_collect_stats(self) -> str | None:
         """sip-collect-stats. Default: ``enabled``."""
+    @property
+    def acl_rules(self) -> AnalyticsSettingsAclRules | None:
+        """acl-rules."""
+    @property
+    def dns(self) -> AnalyticsSettingsDns | None:
+        """dns."""
+    @property
+    def dos_l2_l4(self) -> AnalyticsSettingsDosL2L4 | None:
+        """dos-l2-l4."""
+    @property
+    def l3_l4_errors(self) -> AnalyticsSettingsL3L4Errors | None:
+        """l3-l4-errors."""
+    @property
+    def stale_rules(self) -> AnalyticsSettingsStaleRules | None:
+        """stale-rules."""
+
+class AnalyticsSettingsAclRules(Object):
+    """security/analytics/settings/acl-rules.
+
+    Kind ``security/analytics/settings/acl-rules``. Access: read.
+    """
+
+    @property
+    def collect_client_ip(self) -> bool | None:
+        """collect-client-ip. Default: ``enabled``."""
+    @property
+    def collect_client_port(self) -> bool | None:
+        """collect-client-port. Default: ``disabled``."""
+    @property
+    def collect_dest_ip(self) -> bool | None:
+        """collect-dest-ip. Default: ``enabled``."""
+    @property
+    def collect_dest_port(self) -> bool | None:
+        """collect-dest-port. Default: ``enabled``."""
+    @property
+    def collect_server_side_stats(self) -> bool | None:
+        """collect-server-side-stats. Default: ``disabled``."""
+
+class AnalyticsSettingsDns(Object):
+    """security/analytics/settings/dns.
+
+    Kind ``security/analytics/settings/dns``. Access: read.
+    """
+
+    @property
+    def collect_client_ip(self) -> bool | None:
+        """collect-client-ip. Default: ``enabled``."""
+    @property
+    def collect_destination_ip(self) -> str | None:
+        """collect-destination-ip."""
+
+class AnalyticsSettingsDosL2L4(Object):
+    """security/analytics/settings/dos-l2-l4.
+
+    Kind ``security/analytics/settings/dos-l2-l4``. Access: read.
+    """
+
+    @property
+    def collect_client_ip(self) -> bool | None:
+        """collect-client-ip. Default: ``enabled``."""
+    @property
+    def collect_dest_geo(self) -> str | None:
+        """collect-dest-geo. Default: ``enabled``."""
+
+class AnalyticsSettingsL3L4Errors(Object):
+    """security/analytics/settings/l3-l4-errors.
+
+    Kind ``security/analytics/settings/l3-l4-errors``. Access: read.
+    """
+
+    @property
+    def collect_client_ip(self) -> bool | None:
+        """collect-client-ip. Default: ``enabled``."""
+    @property
+    def collect_dest_ip(self) -> bool | None:
+        """collect-dest-ip. Default: ``enabled``."""
+
+class AnalyticsSettingsStaleRules(Object):
+    """security/analytics/settings/stale-rules.
+
+    Kind ``security/analytics/settings/stale-rules``. Access: read.
+    """
+
+    @property
+    def collect(self) -> bool | None:
+        """collect. Default: ``disabled``."""
 
 class AntiFraudEngineUpdateLinks(ObjectLinks):
     """The state of each link of a ``security/anti-fraud/engine-update``."""
@@ -287,8 +373,1268 @@ class AntiFraudProfile(Object):
     @property
     def risk_engine_path(self) -> str | None:
         """risk-engine-path."""
+    @property
+    def auto_transactions(self) -> AntiFraudProfileAutoTransactions | None:
+        """auto-transactions."""
+    @property
+    def blocking_page(self) -> AntiFraudProfileBlockingPage | None:
+        """blocking-page."""
+    @property
+    def cookies(self) -> AntiFraudProfileCookies | None:
+        """cookies."""
+    @property
+    def debug(self) -> AntiFraudProfileDebug | None:
+        """debug."""
+    @property
+    def fingerprint(self) -> AntiFraudProfileFingerprint | None:
+        """fingerprint."""
+    @property
+    def forensic(self) -> AntiFraudProfileForensic | None:
+        """forensic."""
+    @property
+    def inject_main_javascript(
+        self,
+    ) -> Mapping[str, AntiFraudProfileInjectMainJavascript]:
+        """inject-main-javascript."""
+    @property
+    def malware(self) -> AntiFraudProfileMalware | None:
+        """malware."""
+    @property
+    def mobilesafe(self) -> AntiFraudProfileMobilesafe | None:
+        """mobilesafe."""
+    @property
+    def phishing(self) -> AntiFraudProfilePhishing | None:
+        """phishing."""
+    @property
+    def rules(self) -> AntiFraudProfileRules | None:
+        """rules."""
+    @property
+    def urls(self) -> Mapping[str, AntiFraudProfileUrl]:
+        """urls."""
+    @property
+    def app_layer_encryption(self) -> AntiFraudProfileAppLayerEncryption | None:
+        """app-layer-encryption."""
 
-class AntiFraudProfileRuleLinks(ObjectLinks):
+class AntiFraudProfileAppLayerEncryption(Object):
+    """security/anti-fraud/profile/app-layer-encryption.
+
+    Kind ``security/anti-fraud/profile/app-layer-encryption``. Access: read.
+    """
+
+    @property
+    def fail_open(self) -> bool | None:
+        """fail-open."""
+
+class AntiFraudProfileAutoTransactions(Object):
+    """security/anti-fraud/profile/auto-transactions.
+
+    Kind ``security/anti-fraud/profile/auto-transactions``. Access: read.
+    """
+
+    @property
+    def bot_score(self) -> int | None:
+        """bot-score. Default: ``50``."""
+    @property
+    def click_score(self) -> int | None:
+        """click-score. Default: ``40``."""
+    @property
+    def integrity_fail_score(self) -> int | None:
+        """integrity-fail-score. Default: ``50``."""
+    @property
+    def min_mouse_move_count(self) -> int | None:
+        """min-mouse-move-count. Default: ``5``."""
+    @property
+    def min_mouse_over_count(self) -> int | None:
+        """min-mouse-over-count. Default: ``2``."""
+    @property
+    def min_report_score(self) -> int | None:
+        """min-report-score. Default: ``50``."""
+    @property
+    def min_time_to_request(self) -> int | None:
+        """min-time-to-request. Default: ``2``."""
+    @property
+    def not_human_score(self) -> int | None:
+        """not-human-score. Default: ``25``."""
+    @property
+    def score_tampered_cookie(self) -> int | None:
+        """score-tampered-cookie. Default: ``50``."""
+    @property
+    def tampered_cookie_score(self) -> int | None:
+        """tampered-cookie-score. Default: ``50``."""
+    @property
+    def time_fail_score(self) -> int | None:
+        """time-fail-score. Default: ``20``."""
+    @property
+    def strong_integrity(
+        self,
+    ) -> AntiFraudProfileAutoTransactionsStrongIntegrity | None:
+        """strong-integrity."""
+
+class AntiFraudProfileAutoTransactionsStrongIntegrity(Object):
+    """security/anti-fraud/profile/auto-transactions/strong-integrity.
+
+    Kind ``security/anti-fraud/profile/auto-transactions/strong-integrity``. Access: read.
+    """
+
+    @property
+    def hide_encrypted_parameters(self) -> bool | None:
+        """hide-encrypted-parameters. Default: ``disabled``."""
+    @property
+    def parameter(self) -> str | None:
+        """parameter. Default: ``strongintegrity``."""
+
+class AntiFraudProfileBlockingPage(Object):
+    """security/anti-fraud/profile/blocking-page.
+
+    Kind ``security/anti-fraud/profile/blocking-page``. Access: read.
+    """
+
+    @property
+    def response_body(self) -> str | None:
+        """response-body."""
+    @property
+    def response_headers(self) -> str | None:
+        """response-headers."""
+
+class AntiFraudProfileCookiesSecureMode(Word):
+    """The words of ``AntiFraudProfileCookies.secure_mode``."""
+
+    AUTO = "auto"
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class AntiFraudProfileCookies(Object):
+    """security/anti-fraud/profile/cookies.
+
+    Kind ``security/anti-fraud/profile/cookies``. Access: read.
+    """
+
+    @property
+    def application(self) -> tuple[str, ...] | None:
+        """application."""
+    @property
+    def client_side(self) -> str | None:
+        """client-side. Default: ``jtyrewtazq``."""
+    @property
+    def client_side_lifetime(self) -> int | str | None:
+        """client-side-lifetime. Default: ``43200``."""
+    @property
+    def components_state(self) -> str | None:
+        """components-state. Default: ``blsoap``."""
+    @property
+    def components_state_lifetime(self) -> int | str | None:
+        """components-state-lifetime. Default: ``0``."""
+    @property
+    def components_state_removal_protection(self) -> bool | None:
+        """components-state-removal-protection. Default: ``enabled``."""
+    @property
+    def encryption_disabled(self) -> str | None:
+        """encryption-disabled. Default: ``RBSENB``."""
+    @property
+    def encryption_disabled_lifetime(self) -> int | str | None:
+        """encryption-disabled-lifetime. Default: ``0``."""
+    @property
+    def encryption_disabled_removal_protection(self) -> bool | None:
+        """encryption-disabled-removal-protection. Default: ``enabled``."""
+    @property
+    def fingerprint(self) -> str | None:
+        """fingerprint. Default: ``xnnOiqv``."""
+    @property
+    def fingerprint_lifetime(self) -> int | str | None:
+        """fingerprint-lifetime. Default: ``1440``."""
+    @property
+    def fingerprint_removal_protection(self) -> bool | None:
+        """fingerprint-removal-protection. Default: ``enabled``."""
+    @property
+    def html_field_obfuscation(self) -> str | None:
+        """html-field-obfuscation. Default: ``kuwalla``."""
+    @property
+    def html_field_obfuscation_lifetime(self) -> int | str | None:
+        """html-field-obfuscation-lifetime. Default: ``1440``."""
+    @property
+    def malware_cache(self) -> str | None:
+        """malware-cache. Default: ``jtyrewtazq``."""
+    @property
+    def malware_cache_lifetime(self) -> str | None:
+        """malware-cache-lifetime. Default: ``43200``."""
+    @property
+    def malware_counter(self) -> str | None:
+        """malware-counter. Default: ``ctr``."""
+    @property
+    def malware_counter_lifetime(self) -> str | None:
+        """malware-counter-lifetime. Default: ``43200``."""
+    @property
+    def malware_forensic(self) -> str | None:
+        """malware-forensic. Default: ``FuicaIWr``."""
+    @property
+    def malware_forensic_lifetime(self) -> int | str | None:
+        """malware-forensic-lifetime. Default: ``1440``."""
+    @property
+    def malware_guid(self) -> str | None:
+        """malware-guid. Default: ``kubdum``."""
+    @property
+    def malware_guid_lifetime(self) -> int | str | None:
+        """malware-guid-lifetime. Default: ``1440``."""
+    @property
+    def malware_guid_removal_protection(self) -> bool | None:
+        """malware-guid-removal-protection. Default: ``enabled``."""
+    @property
+    def phishing_cache(self) -> str | None:
+        """phishing-cache. Default: ``imgtype``."""
+    @property
+    def phishing_cache_lifetime(self) -> str | None:
+        """phishing-cache-lifetime. Default: ``43200``."""
+    @property
+    def rules(self) -> str | None:
+        """rules. Default: ``BrrbosUP``."""
+    @property
+    def rules_lifetime(self) -> int | str | None:
+        """rules-lifetime. Default: ``1440``."""
+    @property
+    def rules_removal_protection(self) -> bool | None:
+        """rules-removal-protection. Default: ``enabled``."""
+    @property
+    def secure_alert(self) -> str | None:
+        """secure-alert. Default: ``sEcuaL``."""
+    @property
+    def secure_alert_lifetime(self) -> int | str | None:
+        """secure-alert-lifetime. Default: ``0``."""
+    @property
+    def secure_alert_removal_protection(self) -> bool | None:
+        """secure-alert-removal-protection. Default: ``enabled``."""
+    @property
+    def secure_channel(self) -> str | None:
+        """secure-channel. Default: ``INHEJ``."""
+    @property
+    def secure_channel_lifetime(self) -> int | str | None:
+        """secure-channel-lifetime. Default: ``1440``."""
+    @property
+    def secure_channel_removal_protection(self) -> bool | None:
+        """secure-channel-removal-protection. Default: ``enabled``."""
+    @property
+    def transaction_data(self) -> str | None:
+        """transaction-data. Default: ``PAGELINKS``."""
+    @property
+    def transaction_data_lifetime(self) -> int | str | None:
+        """transaction-data-lifetime. Default: ``1440``."""
+    @property
+    def user_inspection(self) -> str | None:
+        """user-inspection. Default: ``G3CmE``."""
+    @property
+    def user_name(self) -> str | None:
+        """user-name. Default: ``IkoYTT``."""
+    @property
+    def user_name_lifetime(self) -> int | str | None:
+        """user-name-lifetime. Default: ``1440``."""
+    @property
+    def user_name_removal_protection(self) -> bool | None:
+        """user-name-removal-protection. Default: ``enabled``."""
+    @property
+    def secure_mode(self) -> AntiFraudProfileCookiesSecureMode | None:
+        """secure-mode."""
+    @property
+    def base_domain(self) -> AntiFraudProfileCookiesBaseDomain | None:
+        """base-domain."""
+
+class AntiFraudProfileCookiesBaseDomain(Object):
+    """security/anti-fraud/profile/cookies/base-domain.
+
+    Kind ``security/anti-fraud/profile/cookies/base-domain``. Access: read.
+    """
+
+    @property
+    def apply(self) -> bool | None:
+        """apply. Default: ``disabled``."""
+    @property
+    def exceptions(self) -> tuple[str, ...] | None:
+        """exceptions."""
+
+class AntiFraudProfileDebug(Object):
+    """security/anti-fraud/profile/debug.
+
+    Kind ``security/anti-fraud/profile/debug``. Access: read.
+    """
+
+    @property
+    def console_log(self) -> AntiFraudProfileDebugConsoleLog | None:
+        """console-log."""
+    @property
+    def send_alert(self) -> AntiFraudProfileDebugSendAlert | None:
+        """send-alert."""
+
+class AntiFraudProfileDebugConsoleLog(Object):
+    """security/anti-fraud/profile/debug/console-log.
+
+    Kind ``security/anti-fraud/profile/debug/console-log``. Access: read.
+    """
+
+    @property
+    def client_ips(self) -> tuple[str, ...] | None:
+        """client-ips."""
+    @property
+    def fingerprints(self) -> tuple[str, ...] | None:
+        """fingerprints."""
+    @property
+    def user_agents(self) -> tuple[str, ...] | None:
+        """user-agents."""
+
+class AntiFraudProfileDebugSendAlert(Object):
+    """security/anti-fraud/profile/debug/send-alert.
+
+    Kind ``security/anti-fraud/profile/debug/send-alert``. Access: read.
+    """
+
+    @property
+    def client_ips(self) -> tuple[str, ...] | None:
+        """client-ips."""
+    @property
+    def fingerprints(self) -> tuple[str, ...] | None:
+        """fingerprints."""
+    @property
+    def user_agents(self) -> tuple[str, ...] | None:
+        """user-agents."""
+
+class AntiFraudProfileFingerprint(Object):
+    """security/anti-fraud/profile/fingerprint.
+
+    Kind ``security/anti-fraud/profile/fingerprint``. Access: read.
+    """
+
+    @property
+    def collect(self) -> bool | None:
+        """collect. Default: ``enabled``."""
+    @property
+    def location(self) -> str | None:
+        """location. Default: ``/files/fingerprint.js``."""
+
+class AntiFraudProfileForensic(Object):
+    """security/anti-fraud/profile/forensic.
+
+    Kind ``security/anti-fraud/profile/forensic``. Access: read.
+    """
+
+    @property
+    def alert_path(self) -> str | None:
+        """alert-path. Default: ``/nstats/``."""
+    @property
+    def client_domains(self) -> tuple[str, ...] | None:
+        """client-domains."""
+    @property
+    def cloud_config_path(self) -> str | None:
+        """cloud-config-path. Default: ``/forensicscloud/``."""
+    @property
+    def cloud_forensics_mode(self) -> int | None:
+        """cloud-forensics-mode. Default: ``0``."""
+    @property
+    def cloud_remediation_mode(self) -> int | None:
+        """cloud-remediation-mode. Default: ``1``."""
+    @property
+    def continue_element(self) -> str | None:
+        """continue-element."""
+    @property
+    def exe_location(self) -> str | None:
+        """exe-location. Default: ``/files/forensics.exe``."""
+    @property
+    def html(self) -> str | None:
+        """html."""
+    @property
+    def self_post_location(self) -> str | None:
+        """self-post-location. Default: ``/html/selfpost.html``."""
+    @property
+    def skip_element(self) -> str | None:
+        """skip-element."""
+    @property
+    def skip_path(self) -> str | None:
+        """skip-path. Default: ``/skipforensics/``."""
+
+class AntiFraudProfileInjectMainJavascript(Object):
+    """security/anti-fraud/profile/inject-main-javascript.
+
+    Kind ``security/anti-fraud/profile/inject-main-javascript``. Access: read.
+    """
+
+    @property
+    def after(self) -> bool | None:
+        """after. Default: ``false``."""
+    @property
+    def before(self) -> bool | None:
+        """before. Default: ``false``."""
+    @property
+    def tag(self) -> str | None:
+        """tag. Default: ``/head``."""
+
+class AntiFraudProfileMalware(Object):
+    """security/anti-fraud/profile/malware.
+
+    Kind ``security/anti-fraud/profile/malware``. Access: read.
+    """
+
+    @property
+    def allowed_domains(self) -> tuple[str, ...] | None:
+        """allowed-domains."""
+    @property
+    def bait_check_generic(self) -> bool | None:
+        """bait-check-generic. Default: ``enabled``."""
+    @property
+    def bait_content(self) -> str | None:
+        """bait-content."""
+    @property
+    def bait_location(self) -> str | None:
+        """bait-location. Default: ``/files/html/banner.html``."""
+    @property
+    def blacklist_words(self) -> tuple[str, ...] | None:
+        """blacklist-words."""
+    @property
+    def domain_availability_urls(self) -> str | None:
+        """domain-availability-urls."""
+    @property
+    def external_sources_targets(self) -> tuple[str, ...] | None:
+        """external-sources-targets."""
+    @property
+    def flash_cookie_content(self) -> str | None:
+        """flash-cookie-content."""
+    @property
+    def flash_cookie_location(self) -> str | None:
+        """flash-cookie-location. Default: ``/files/ad.swf``."""
+    @property
+    def flash_cookies(self) -> bool | None:
+        """flash-cookies. Default: ``disabled``."""
+    @property
+    def generic_whitelist_words(self) -> tuple[str, ...] | None:
+        """generic-whitelist-words."""
+    @property
+    def inline_scripts_whitelist_signatures(self) -> tuple[str, ...] | None:
+        """inline-scripts-whitelist-signatures."""
+    @property
+    def source_integrity_location(self) -> str | None:
+        """source-integrity-location. Default: ``/istats/``."""
+    @property
+    def same_domain_scripts_validation_header(self) -> str | None:
+        """same-domain-scripts-validation-header."""
+    @property
+    def self_bait_header(self) -> str | None:
+        """self-bait-header."""
+    @property
+    def detected_malware(self) -> Mapping[str, AntiFraudProfileMalwareDetectedMalware]:
+        """detected-malware."""
+    @property
+    def removed_scripts(self) -> AntiFraudProfileMalwareRemovedScripts | None:
+        """removed-scripts."""
+    @property
+    def web_rootkit(self) -> AntiFraudProfileMalwareWebRootkit | None:
+        """web-rootkit."""
+
+class AntiFraudProfileMalwareDetectedMalwareLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/malware/detected-malware``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class AntiFraudProfileMalwareDetectedMalware(Object):
+    """security/anti-fraud/profile/malware/detected-malware.
+
+    Kind ``security/anti-fraud/profile/malware/detected-malware``. Access: read.
+    """
+
+    @property
+    def links(self) -> AntiFraudProfileMalwareDetectedMalwareLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def blacklist_functions(self) -> tuple[str, ...] | None:
+        """blacklist-functions."""
+    @property
+    def blacklist_js_words(self) -> tuple[str, ...] | None:
+        """blacklist-js-words."""
+    @property
+    def blacklist_urls(self) -> tuple[str, ...] | None:
+        """blacklist-urls."""
+    @property
+    def blacklist_words(self) -> tuple[str, ...] | None:
+        """blacklist-words."""
+    @property
+    def generic_whitelist_words(self) -> tuple[str, ...] | None:
+        """generic-whitelist-words."""
+    @property
+    def baits(self) -> Mapping[str, AntiFraudProfileMalwareDetectedMalwareBait]:
+        """baits."""
+    @property
+    def browser_cache(
+        self,
+    ) -> AntiFraudProfileMalwareDetectedMalwareBrowserCache | None:
+        """browser-cache."""
+    @property
+    def dom_signatures(
+        self,
+    ) -> Mapping[str, AntiFraudProfileMalwareDetectedMalwareDomSignature]:
+        """dom-signatures."""
+    @property
+    def domain_availability(
+        self,
+    ) -> AntiFraudProfileMalwareDetectedMalwareDomainAvailability | None:
+        """domain-availability."""
+
+class AntiFraudProfileMalwareDetectedMalwareBait(Object):
+    """security/anti-fraud/profile/malware/detected-malware/baits.
+
+    Kind ``security/anti-fraud/profile/malware/detected-malware/baits``. Access: read.
+    """
+
+    @property
+    def data_before(self) -> str | None:
+        """data-before."""
+    @property
+    def data_inject(self) -> str | None:
+        """data-inject."""
+    @property
+    def trigger_url(
+        self,
+    ) -> AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrl | None:
+        """trigger-url."""
+
+class AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrlPosition(Word):
+    """The words of ``AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrl.position``."""
+
+    ALONE = "alone"
+    ANY = "any"
+    LAST = "last"
+
+class AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrl(Object):
+    """security/anti-fraud/profile/malware/detected-malware/baits/trigger-url.
+
+    Kind ``security/anti-fraud/profile/malware/detected-malware/baits/trigger-url``. Access: read.
+    """
+
+    @property
+    def name_value(self) -> str | None:
+        """name."""
+    @property
+    def position(
+        self,
+    ) -> AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrlPosition | None:
+        """position."""
+
+class AntiFraudProfileMalwareDetectedMalwareBrowserCache(Object):
+    """security/anti-fraud/profile/malware/detected-malware/browser-cache.
+
+    Kind ``security/anti-fraud/profile/malware/detected-malware/browser-cache``. Access: read.
+    """
+
+    @property
+    def blacklist_urls(self) -> tuple[str, ...] | None:
+        """blacklist-urls."""
+    @property
+    def whitelist_urls(self) -> tuple[str, ...] | None:
+        """whitelist-urls."""
+
+class AntiFraudProfileMalwareDetectedMalwareDomSignatureMatchType(Word):
+    """The words of ``AntiFraudProfileMalwareDetectedMalwareDomSignature.match_type``."""
+
+    CONTAINS = "contains"
+    IS = "is"
+
+class AntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn(Word):
+    """The words of ``AntiFraudProfileMalwareDetectedMalwareDomSignature.search_in``."""
+
+    ALL = "all"
+    ATTRIBUTE = "attribute"
+    HTML = "html"
+    JS_GLOBAL_VARIABLE = "js-global-variable"
+
+class AntiFraudProfileMalwareDetectedMalwareDomSignature(Object):
+    """security/anti-fraud/profile/malware/detected-malware/dom-signatures.
+
+    Kind ``security/anti-fraud/profile/malware/detected-malware/dom-signatures``. Access: read.
+    """
+
+    @property
+    def attribute_name(self) -> str | None:
+        """attribute-name."""
+    @property
+    def hash_id(self) -> str | None:
+        """hash-id."""
+    @property
+    def html_tag(self) -> str | None:
+        """html-tag."""
+    @property
+    def match_type(
+        self,
+    ) -> AntiFraudProfileMalwareDetectedMalwareDomSignatureMatchType | None:
+        """match-type."""
+    @property
+    def search_for(self) -> str | None:
+        """search-for."""
+    @property
+    def search_in(
+        self,
+    ) -> AntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn | None:
+        """search-in."""
+
+class AntiFraudProfileMalwareDetectedMalwareDomainAvailability(Object):
+    """security/anti-fraud/profile/malware/detected-malware/domain-availability.
+
+    Kind ``security/anti-fraud/profile/malware/detected-malware/domain-availability``. Access: read.
+    """
+
+    @property
+    def blacklist_urls(self) -> tuple[str, ...] | None:
+        """blacklist-urls."""
+    @property
+    def whitelist_urls(self) -> tuple[str, ...] | None:
+        """whitelist-urls."""
+
+class AntiFraudProfileMalwareRemovedScripts(Object):
+    """security/anti-fraud/profile/malware/removed-scripts.
+
+    Kind ``security/anti-fraud/profile/malware/removed-scripts``. Access: read.
+    """
+
+    @property
+    def blacklist_functions(self) -> tuple[str, ...] | None:
+        """blacklist-functions."""
+    @property
+    def whitelist_functions(self) -> tuple[str, ...] | None:
+        """whitelist-functions."""
+
+class AntiFraudProfileMalwareWebRootkit(Object):
+    """security/anti-fraud/profile/malware/web-rootkit.
+
+    Kind ``security/anti-fraud/profile/malware/web-rootkit``. Access: read.
+    """
+
+    @property
+    def blacklist_functions(self) -> tuple[str, ...] | None:
+        """blacklist-functions."""
+    @property
+    def whitelist_functions(self) -> tuple[str, ...] | None:
+        """whitelist-functions."""
+
+class AntiFraudProfileMobilesafe(Object):
+    """security/anti-fraud/profile/mobilesafe.
+
+    Kind ``security/anti-fraud/profile/mobilesafe``. Access: read.
+    """
+
+    @property
+    def alert_custom_config(self) -> str | None:
+        """alert-custom-config."""
+    @property
+    def alert_threshold(self) -> int | None:
+        """alert-threshold. Default: ``24``."""
+    @property
+    def general_custom_config(self) -> str | None:
+        """general-custom-config."""
+    @property
+    def app_integrity(self) -> AntiFraudProfileMobilesafeAppIntegrity | None:
+        """app-integrity."""
+    @property
+    def malware(self) -> AntiFraudProfileMobilesafeMalware | None:
+        """malware."""
+    @property
+    def mitm(self) -> AntiFraudProfileMobilesafeMitm | None:
+        """mitm."""
+    @property
+    def os_security(self) -> AntiFraudProfileMobilesafeOsSecurity | None:
+        """os-security."""
+    @property
+    def rooting_jailbreak(self) -> AntiFraudProfileMobilesafeRootingJailbreak | None:
+        """rooting-jailbreak."""
+
+class AntiFraudProfileMobilesafeAppIntegrity(Object):
+    """security/anti-fraud/profile/mobilesafe/app-integrity.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/app-integrity``. Access: read.
+    """
+
+    @property
+    def custom_config(self) -> str | None:
+        """custom-config."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def android(self) -> AntiFraudProfileMobilesafeAppIntegrityAndroid | None:
+        """android."""
+    @property
+    def ios(self) -> AntiFraudProfileMobilesafeAppIntegrityIos | None:
+        """ios."""
+
+class AntiFraudProfileMobilesafeAppIntegrityAndroid(Object):
+    """security/anti-fraud/profile/mobilesafe/app-integrity/android.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/app-integrity/android``. Access: read.
+    """
+
+    @property
+    def score(self) -> int | None:
+        """score. Default: ``100``."""
+    @property
+    def signature(self) -> str | None:
+        """signature."""
+
+class AntiFraudProfileMobilesafeAppIntegrityIos(Object):
+    """security/anti-fraud/profile/mobilesafe/app-integrity/ios.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/app-integrity/ios``. Access: read.
+    """
+
+    @property
+    def score(self) -> int | None:
+        """score. Default: ``100``."""
+    @property
+    def hashes(self) -> Mapping[str, AntiFraudProfileMobilesafeAppIntegrityIosHashe]:
+        """hashes."""
+
+class AntiFraudProfileMobilesafeAppIntegrityIosHasheLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class AntiFraudProfileMobilesafeAppIntegrityIosHashe(Object):
+    """security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes``. Access: read.
+    """
+
+    @property
+    def links(self) -> AntiFraudProfileMobilesafeAppIntegrityIosHasheLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def version(self) -> str | None:
+        """version."""
+
+class AntiFraudProfileMobilesafeMalware(Object):
+    """security/anti-fraud/profile/mobilesafe/malware.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/malware``. Access: read.
+    """
+
+    @property
+    def check_custom(self) -> bool | None:
+        """check-custom. Default: ``enabled``."""
+    @property
+    def check_generic(self) -> bool | None:
+        """check-generic. Default: ``enabled``."""
+    @property
+    def custom_config(self) -> str | None:
+        """custom-config."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def android(self) -> AntiFraudProfileMobilesafeMalwareAndroid | None:
+        """android."""
+    @property
+    def behaviour_analysis(
+        self,
+    ) -> AntiFraudProfileMobilesafeMalwareBehaviourAnalysis | None:
+        """behaviour-analysis."""
+    @property
+    def ios(self) -> AntiFraudProfileMobilesafeMalwareIos | None:
+        """ios."""
+
+class AntiFraudProfileMobilesafeMalwareAndroid(Object):
+    """security/anti-fraud/profile/mobilesafe/malware/android.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/malware/android``. Access: read.
+    """
+
+    @property
+    def custom_malware(
+        self,
+    ) -> Mapping[str, AntiFraudProfileMobilesafeMalwareAndroidCustomMalware]:
+        """custom-malware."""
+    @property
+    def custom_whitelist(
+        self,
+    ) -> Mapping[str, AntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist]:
+        """custom-whitelist."""
+
+class AntiFraudProfileMobilesafeMalwareAndroidCustomMalwareLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/mobilesafe/malware/android/custom-malware``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class AntiFraudProfileMobilesafeMalwareAndroidCustomMalware(Object):
+    """security/anti-fraud/profile/mobilesafe/malware/android/custom-malware.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/malware/android/custom-malware``. Access: read.
+    """
+
+    @property
+    def links(self) -> AntiFraudProfileMobilesafeMalwareAndroidCustomMalwareLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def package(self) -> str | None:
+        """package."""
+    @property
+    def score(self) -> int | None:
+        """score. Default: ``25``."""
+
+class AntiFraudProfileMobilesafeMalwareAndroidCustomWhitelistLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class AntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist(Object):
+    """security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist``. Access: read.
+    """
+
+    @property
+    def links(self) -> AntiFraudProfileMobilesafeMalwareAndroidCustomWhitelistLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def package(self) -> str | None:
+        """package."""
+
+class AntiFraudProfileMobilesafeMalwareBehaviourAnalysis(Object):
+    """security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis``. Access: read.
+    """
+
+    @property
+    def run(self) -> bool | None:
+        """run. Default: ``enabled``."""
+    @property
+    def score(self) -> int | None:
+        """score. Default: ``25``."""
+
+class AntiFraudProfileMobilesafeMalwareIos(Object):
+    """security/anti-fraud/profile/mobilesafe/malware/ios.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/malware/ios``. Access: read.
+    """
+
+    @property
+    def custom_malware(
+        self,
+    ) -> Mapping[str, AntiFraudProfileMobilesafeMalwareIosCustomMalware]:
+        """custom-malware."""
+    @property
+    def custom_whitelist(
+        self,
+    ) -> Mapping[str, AntiFraudProfileMobilesafeMalwareIosCustomWhitelist]:
+        """custom-whitelist."""
+
+class AntiFraudProfileMobilesafeMalwareIosCustomMalwareLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class AntiFraudProfileMobilesafeMalwareIosCustomMalware(Object):
+    """security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware``. Access: read.
+    """
+
+    @property
+    def links(self) -> AntiFraudProfileMobilesafeMalwareIosCustomMalwareLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def path(self) -> str | None:
+        """path."""
+    @property
+    def score(self) -> int | None:
+        """score. Default: ``25``."""
+
+class AntiFraudProfileMobilesafeMalwareIosCustomWhitelistLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class AntiFraudProfileMobilesafeMalwareIosCustomWhitelist(Object):
+    """security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist``. Access: read.
+    """
+
+    @property
+    def links(self) -> AntiFraudProfileMobilesafeMalwareIosCustomWhitelistLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def path(self) -> str | None:
+        """path."""
+
+class AntiFraudProfileMobilesafeMitm(Object):
+    """security/anti-fraud/profile/mobilesafe/mitm.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/mitm``. Access: read.
+    """
+
+    @property
+    def certificate_custom_config(self) -> str | None:
+        """certificate-custom-config."""
+    @property
+    def dns_custom_config(self) -> str | None:
+        """dns-custom-config."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def domains(self) -> Mapping[str, AntiFraudProfileMobilesafeMitmDomain]:
+        """domains."""
+
+class AntiFraudProfileMobilesafeMitmDomainLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/mobilesafe/mitm/domains``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class AntiFraudProfileMobilesafeMitmDomain(Object):
+    """security/anti-fraud/profile/mobilesafe/mitm/domains.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/mitm/domains``. Access: read.
+    """
+
+    @property
+    def links(self) -> AntiFraudProfileMobilesafeMitmDomainLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def certificate(self) -> AntiFraudProfileMobilesafeMitmDomainCertificate | None:
+        """certificate."""
+    @property
+    def dns(self) -> AntiFraudProfileMobilesafeMitmDomainDns | None:
+        """dns."""
+
+class AntiFraudProfileMobilesafeMitmDomainCertificate(Object):
+    """security/anti-fraud/profile/mobilesafe/mitm/domains/certificate.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/mitm/domains/certificate``. Access: read.
+    """
+
+    @property
+    def forging_score(self) -> int | None:
+        """forging-score."""
+    @property
+    def hash(self) -> str | None:
+        """hash."""
+
+class AntiFraudProfileMobilesafeMitmDomainDns(Object):
+    """security/anti-fraud/profile/mobilesafe/mitm/domains/dns.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/mitm/domains/dns``. Access: read.
+    """
+
+    @property
+    def ip_ranges(self) -> tuple[str, ...] | None:
+        """ip-ranges."""
+    @property
+    def spoofing_score(self) -> int | None:
+        """spoofing-score."""
+
+class AntiFraudProfileMobilesafeOsSecurity(Object):
+    """security/anti-fraud/profile/mobilesafe/os-security.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/os-security``. Access: read.
+    """
+
+    @property
+    def custom_config(self) -> str | None:
+        """custom-config."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def android(self) -> AntiFraudProfileMobilesafeOsSecurityAndroid | None:
+        """android."""
+    @property
+    def ios(self) -> AntiFraudProfileMobilesafeOsSecurityIos | None:
+        """ios."""
+
+class AntiFraudProfileMobilesafeOsSecurityAndroid(Object):
+    """security/anti-fraud/profile/mobilesafe/os-security/android.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/os-security/android``. Access: read.
+    """
+
+    @property
+    def untrusted_apps_score(self) -> int | None:
+        """untrusted-apps-score. Default: ``20``."""
+    @property
+    def versions(self) -> AntiFraudProfileMobilesafeOsSecurityAndroidVersions | None:
+        """versions."""
+
+class AntiFraudProfileMobilesafeOsSecurityAndroidVersionsLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/mobilesafe/os-security/android/versions``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class AntiFraudProfileMobilesafeOsSecurityAndroidVersions(Object):
+    """security/anti-fraud/profile/mobilesafe/os-security/android/versions.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/os-security/android/versions``. Access: read.
+    """
+
+    @property
+    def links(self) -> AntiFraudProfileMobilesafeOsSecurityAndroidVersionsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def from_(self) -> str | None:
+        """from."""
+    @property
+    def score(self) -> int | None:
+        """score."""
+    @property
+    def to(self) -> str | None:
+        """to."""
+    @property
+    def priority(
+        self,
+    ) -> AntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority | None:
+        """priority."""
+
+class AntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority(Object):
+    """security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority``. Access: read.
+    """
+
+    @property
+    def from_(self) -> str | None:
+        """from."""
+    @property
+    def score(self) -> int | None:
+        """score."""
+    @property
+    def to(self) -> str | None:
+        """to."""
+
+class AntiFraudProfileMobilesafeOsSecurityIos(Object):
+    """security/anti-fraud/profile/mobilesafe/os-security/ios.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/os-security/ios``. Access: read.
+    """
+
+    @property
+    def versions(self) -> AntiFraudProfileMobilesafeOsSecurityIosVersions | None:
+        """versions."""
+
+class AntiFraudProfileMobilesafeOsSecurityIosVersionsLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/mobilesafe/os-security/ios/versions``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class AntiFraudProfileMobilesafeOsSecurityIosVersions(Object):
+    """security/anti-fraud/profile/mobilesafe/os-security/ios/versions.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/os-security/ios/versions``. Access: read.
+    """
+
+    @property
+    def links(self) -> AntiFraudProfileMobilesafeOsSecurityIosVersionsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def from_(self) -> str | None:
+        """from."""
+    @property
+    def score(self) -> int | None:
+        """score."""
+    @property
+    def to(self) -> str | None:
+        """to."""
+    @property
+    def priority(
+        self,
+    ) -> AntiFraudProfileMobilesafeOsSecurityIosVersionsPriority | None:
+        """priority."""
+
+class AntiFraudProfileMobilesafeOsSecurityIosVersionsPriority(Object):
+    """security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority``. Access: read.
+    """
+
+    @property
+    def from_(self) -> str | None:
+        """from."""
+    @property
+    def score(self) -> int | None:
+        """score."""
+    @property
+    def to(self) -> str | None:
+        """to."""
+
+class AntiFraudProfileMobilesafeRootingJailbreak(Object):
+    """security/anti-fraud/profile/mobilesafe/rooting-jailbreak.
+
+    Kind ``security/anti-fraud/profile/mobilesafe/rooting-jailbreak``. Access: read.
+    """
+
+    @property
+    def custom_config(self) -> str | None:
+        """custom-config."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def jailbreak_score(self) -> int | None:
+        """jailbreak-score. Default: ``25``."""
+    @property
+    def rooting_score(self) -> int | None:
+        """rooting-score. Default: ``25``."""
+
+class AntiFraudProfilePhishingApplicationCss(Word):
+    """The words of ``AntiFraudProfilePhishing.application_css``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class AntiFraudProfilePhishingExpirationChecks(Word):
+    """The words of ``AntiFraudProfilePhishing.expiration_checks``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class AntiFraudProfilePhishing(Object):
+    """security/anti-fraud/profile/phishing.
+
+    Kind ``security/anti-fraud/profile/phishing``. Access: read.
+    """
+
+    @property
+    def alert_path(self) -> str | None:
+        """alert-path. Default: ``/phstats/``."""
+    @property
+    def allowed_elements(self) -> tuple[str, ...] | None:
+        """allowed-elements."""
+    @property
+    def allowed_referrers(self) -> tuple[str, ...] | None:
+        """allowed-referrers."""
+    @property
+    def application_css(self) -> AntiFraudProfilePhishingApplicationCss | None:
+        """application-css. Default: ``disabled``."""
+    @property
+    def application_css_locations(self) -> tuple[str, ...] | None:
+        """application-css-locations."""
+    @property
+    def css_attribute_name(self) -> str | None:
+        """css-attribute-name. Default: ``clear2both``."""
+    @property
+    def css_content(self) -> str | None:
+        """css-content."""
+    @property
+    def css_location(self) -> str | None:
+        """css-location. Default: ``/files/css/style.css``."""
+    @property
+    def expiration_checks(self) -> AntiFraudProfilePhishingExpirationChecks | None:
+        """expiration-checks. Default: ``enabled``."""
+    @property
+    def image_location(self) -> str | None:
+        """image-location. Default: ``/images/bsrmu.gif``."""
+    @property
+    def protected_elements(self) -> tuple[str, ...] | None:
+        """protected-elements."""
+    @property
+    def referrer_checks(self) -> bool | None:
+        """referrer-checks. Default: ``disabled``."""
+    @property
+    def inject_css_element(
+        self,
+    ) -> Mapping[str, AntiFraudProfilePhishingInjectCssElement]:
+        """inject-css-element."""
+    @property
+    def inject_css_link(self) -> Mapping[str, AntiFraudProfilePhishingInjectCssLink]:
+        """inject-css-link."""
+    @property
+    def inject_inline_javascript(
+        self,
+    ) -> Mapping[str, AntiFraudProfilePhishingInjectInlineJavascript]:
+        """inject-inline-javascript."""
+
+class AntiFraudProfilePhishingInjectCssElement(Object):
+    """security/anti-fraud/profile/phishing/inject-css-element.
+
+    Kind ``security/anti-fraud/profile/phishing/inject-css-element``. Access: read.
+    """
+
+    @property
+    def after(self) -> bool | None:
+        """after. Default: ``false``."""
+    @property
+    def before(self) -> bool | None:
+        """before. Default: ``false``."""
+    @property
+    def tag(self) -> str | None:
+        """tag. Default: ``/body``."""
+
+class AntiFraudProfilePhishingInjectCssLink(Object):
+    """security/anti-fraud/profile/phishing/inject-css-link.
+
+    Kind ``security/anti-fraud/profile/phishing/inject-css-link``. Access: read.
+    """
+
+    @property
+    def after(self) -> bool | None:
+        """after. Default: ``true``."""
+    @property
+    def before(self) -> bool | None:
+        """before. Default: ``true``."""
+    @property
+    def tag(self) -> str | None:
+        """tag. Default: ``head``."""
+
+class AntiFraudProfilePhishingInjectInlineJavascript(Object):
+    """security/anti-fraud/profile/phishing/inject-inline-javascript.
+
+    Kind ``security/anti-fraud/profile/phishing/inject-inline-javascript``. Access: read.
+    """
+
+    @property
+    def after(self) -> bool | None:
+        """after. Default: ``true``."""
+    @property
+    def before(self) -> bool | None:
+        """before. Default: ``true``."""
+    @property
+    def tag(self) -> str | None:
+        """tag. Default: ``body``."""
+
+class AntiFraudProfileRulesLinks(ObjectLinks):
     """The state of each link of a ``security/anti-fraud/profile/rules``."""
 
     @property
@@ -301,14 +1647,14 @@ class AntiFraudProfileRuleLinks(ObjectLinks):
     def publisher(self) -> Link[_sys.LogConfigPublisher]:
         """publisher."""
 
-class AntiFraudProfileRule(Object):
+class AntiFraudProfileRules(Object):
     """security/anti-fraud/profile/rules.
 
     Kind ``security/anti-fraud/profile/rules``. Access: read.
     """
 
     @property
-    def links(self) -> AntiFraudProfileRuleLinks:
+    def links(self) -> AntiFraudProfileRulesLinks:
         """Each link of the object with its state."""
     @property
     def action(self) -> str | None:
@@ -328,6 +1674,71 @@ class AntiFraudProfileRule(Object):
     @property
     def payload(self) -> str | None:
         """payload. Default: ``username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%``."""
+    @property
+    def pool(self) -> _ltm.Pool | None:
+        """pool."""
+    @property
+    def publisher(self) -> _sys.LogConfigPublisher | None:
+        """publisher."""
+    @property
+    def url(self) -> str | None:
+        """url."""
+    @property
+    def event(self) -> AntiFraudProfileRulesEvent | None:
+        """event."""
+
+class AntiFraudProfileRulesEventAction(Word):
+    """The words of ``AntiFraudProfileRulesEvent.action``."""
+
+    BLOCK_USER = "block-user"
+    FORENSIC = "forensic"
+    INSPECTION = "inspection"
+    REDIRECT = "redirect"
+    REMEDIATION = "remediation"
+    ROUTE = "route"
+    WEB_SERVICE = "web-service"
+
+class AntiFraudProfileRulesEventEnforcePolicy(Word):
+    """The words of ``AntiFraudProfileRulesEvent.enforce_policy``."""
+
+    ENFORCE = "enforce"
+    TIME_LIMITED = "time-limited"
+    UNLIMITED = "unlimited"
+
+class AntiFraudProfileRulesEventLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile/rules/event``."""
+
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
+
+class AntiFraudProfileRulesEvent(Object):
+    """security/anti-fraud/profile/rules/event.
+
+    Kind ``security/anti-fraud/profile/rules/event``. Access: read.
+    """
+
+    @property
+    def links(self) -> AntiFraudProfileRulesEventLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> AntiFraudProfileRulesEventAction | None:
+        """action."""
+    @property
+    def duration(self) -> int | None:
+        """duration."""
+    @property
+    def enforce_policy(self) -> AntiFraudProfileRulesEventEnforcePolicy | None:
+        """enforce-policy."""
+    @property
+    def min_score(self) -> int | None:
+        """min-score."""
+    @property
+    def payload(self) -> str | None:
+        """payload."""
     @property
     def pool(self) -> _ltm.Pool | None:
         """pool."""
@@ -411,6 +1822,445 @@ class AntiFraudProfileUrl(Object):
     @property
     def fallback_to_base_url(self) -> bool | None:
         """fallback-to-base-url."""
+    @property
+    def app_layer_encryption(self) -> AntiFraudProfileUrlAppLayerEncryption | None:
+        """app-layer-encryption."""
+    @property
+    def auto_transactions(self) -> AntiFraudProfileUrlAutoTransactions | None:
+        """auto-transactions."""
+    @property
+    def custom_alerts(self) -> Mapping[str, AntiFraudProfileUrlCustomAlert]:
+        """custom-alerts."""
+    @property
+    def inject_javascript_removal(
+        self,
+    ) -> Mapping[str, AntiFraudProfileUrlInjectJavascriptRemoval]:
+        """inject-javascript-removal."""
+    @property
+    def inject_main_javascript(
+        self,
+    ) -> Mapping[str, AntiFraudProfileUrlInjectMainJavascript]:
+        """inject-main-javascript."""
+    @property
+    def login_response(self) -> AntiFraudProfileUrlLoginResponse | None:
+        """login-response."""
+    @property
+    def malware(self) -> AntiFraudProfileUrlMalware | None:
+        """malware."""
+    @property
+    def parameters(self) -> Mapping[str, AntiFraudProfileUrlParameter]:
+        """parameters."""
+    @property
+    def phishing(self) -> AntiFraudProfileUrlPhishing | None:
+        """phishing."""
+
+class AntiFraudProfileUrlAppLayerEncryption(Object):
+    """security/anti-fraud/profile/urls/app-layer-encryption.
+
+    Kind ``security/anti-fraud/profile/urls/app-layer-encryption``. Access: read.
+    """
+
+    @property
+    def add_decoy_inputs(self) -> bool | None:
+        """add-decoy-inputs."""
+    @property
+    def auto_complete_block(self) -> bool | None:
+        """auto-complete-block."""
+    @property
+    def auto_complete_whitelist_functions(self) -> tuple[str, ...] | None:
+        """auto-complete-whitelist-functions."""
+    @property
+    def custom_encryption_function(self) -> str | None:
+        """custom-encryption-function."""
+    @property
+    def fake_strokes(self) -> bool | None:
+        """fake-strokes."""
+    @property
+    def full_ajax_encryption(self) -> bool | None:
+        """full-ajax-encryption."""
+    @property
+    def hide_password_revealer(self) -> bool | None:
+        """hide-password-revealer."""
+    @property
+    def html_field_obfuscation(self) -> bool | None:
+        """html-field-obfuscation."""
+    @property
+    def real_time_encryption(self) -> bool | None:
+        """real-time-encryption."""
+    @property
+    def remove_element_ids(self) -> bool | None:
+        """remove-element-ids."""
+    @property
+    def remove_event_listeners(self) -> bool | None:
+        """remove-event-listeners."""
+    @property
+    def stolen_creds(self) -> bool | None:
+        """stolen-creds."""
+    @property
+    def substitute_value_function(self) -> str | None:
+        """substitute-value-function."""
+
+class AntiFraudProfileUrlAutoTransactions(Object):
+    """security/anti-fraud/profile/urls/auto-transactions.
+
+    Kind ``security/anti-fraud/profile/urls/auto-transactions``. Access: read.
+    """
+
+    @property
+    def attach_ajax_payload_to_alerts(self) -> bool | None:
+        """attach-ajax-payload-to-alerts."""
+    @property
+    def bot_score(self) -> int | None:
+        """bot-score."""
+    @property
+    def browser(self) -> bool | None:
+        """browser."""
+    @property
+    def click_score(self) -> int | None:
+        """click-score."""
+    @property
+    def full_ajax_integrity(self) -> bool | None:
+        """full-ajax-integrity."""
+    @property
+    def integrity_fail_max_score(self) -> int | None:
+        """integrity-fail-max-score."""
+    @property
+    def integrity_fail_score(self) -> int | None:
+        """integrity-fail-score."""
+    @property
+    def min_mouse_move_count(self) -> int | None:
+        """min-mouse-move-count."""
+    @property
+    def min_mouse_over_count(self) -> int | None:
+        """min-mouse-over-count."""
+    @property
+    def min_report_score(self) -> int | None:
+        """min-report-score."""
+    @property
+    def min_time_to_request(self) -> int | None:
+        """min-time-to-request."""
+    @property
+    def non_browser(self) -> bool | None:
+        """non-browser."""
+    @property
+    def not_human_score(self) -> int | None:
+        """not-human-score."""
+    @property
+    def strong_integrity(self) -> bool | None:
+        """strong-integrity."""
+    @property
+    def strong_integrity_user_functions(self) -> tuple[str, ...] | None:
+        """strong-integrity-user-functions."""
+    @property
+    def submit_buttons(self) -> tuple[str, ...] | None:
+        """submit-buttons."""
+    @property
+    def tampered_cookie_score(self) -> int | None:
+        """tampered-cookie-score."""
+    @property
+    def time_fail_score(self) -> int | None:
+        """time-fail-score."""
+
+class AntiFraudProfileUrlCustomAlertComponent(Word):
+    """The words of ``AntiFraudProfileUrlCustomAlert.component``."""
+
+    AUTO_TRANSACTIONS = "auto-transactions"
+    MALWARE = "malware"
+    MOBILESAFE = "mobilesafe"
+    PHISHING = "phishing"
+
+class AntiFraudProfileUrlCustomAlertSearchIn(Word):
+    """The words of ``AntiFraudProfileUrlCustomAlert.search_in``."""
+
+    CLIENT_IP = "client-ip"
+    HEADER = "header"
+    PAYLOAD = "payload"
+    QUERY_STRING = "query-string"
+
+class AntiFraudProfileUrlCustomAlert(Object):
+    """security/anti-fraud/profile/urls/custom-alerts.
+
+    Kind ``security/anti-fraud/profile/urls/custom-alerts``. Access: read.
+    """
+
+    @property
+    def attach_request_part(self) -> bool | None:
+        """attach-request-part."""
+    @property
+    def component(self) -> AntiFraudProfileUrlCustomAlertComponent | None:
+        """component."""
+    @property
+    def header_name(self) -> str | None:
+        """header-name."""
+    @property
+    def malware_name(self) -> str | None:
+        """malware-name."""
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def search_in(self) -> AntiFraudProfileUrlCustomAlertSearchIn | None:
+        """search-in."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+
+class AntiFraudProfileUrlInjectJavascriptRemoval(Object):
+    """security/anti-fraud/profile/urls/inject-javascript-removal.
+
+    Kind ``security/anti-fraud/profile/urls/inject-javascript-removal``. Access: read.
+    """
+
+    @property
+    def tag(self) -> str | None:
+        """tag."""
+
+class AntiFraudProfileUrlInjectMainJavascript(Object):
+    """security/anti-fraud/profile/urls/inject-main-javascript.
+
+    Kind ``security/anti-fraud/profile/urls/inject-main-javascript``. Access: read.
+    """
+
+    @property
+    def tag(self) -> str | None:
+        """tag."""
+
+class AntiFraudProfileUrlLoginResponse(Object):
+    """security/anti-fraud/profile/urls/login-response.
+
+    Kind ``security/anti-fraud/profile/urls/login-response``. Access: read.
+    """
+
+    @property
+    def domain_cookie(self) -> str | None:
+        """domain-cookie."""
+    @property
+    def exclude_string(self) -> str | None:
+        """exclude-string."""
+    @property
+    def header(self) -> str | None:
+        """header."""
+    @property
+    def include_string(self) -> str | None:
+        """include-string."""
+    @property
+    def status_code(self) -> int | str | None:
+        """status-code."""
+    @property
+    def validation(self) -> bool | None:
+        """validation."""
+
+class AntiFraudProfileUrlMalware(Object):
+    """security/anti-fraud/profile/urls/malware.
+
+    Kind ``security/anti-fraud/profile/urls/malware``. Access: read.
+    """
+
+    @property
+    def attach_html_to_alerts(self) -> bool | None:
+        """attach-html-to-alerts."""
+    @property
+    def auto_learn_form_tags(self) -> bool | None:
+        """auto-learn-form-tags."""
+    @property
+    def auto_learn_input_tags(self) -> bool | None:
+        """auto-learn-input-tags."""
+    @property
+    def auto_learn_script_tags(self) -> bool | None:
+        """auto-learn-script-tags."""
+    @property
+    def blocked_enter_key_detection(self) -> bool | None:
+        """blocked-enter-key-detection."""
+    @property
+    def deferred_execution(self) -> bool | None:
+        """deferred-execution."""
+    @property
+    def domain_availability(self) -> bool | None:
+        """domain-availability."""
+    @property
+    def enable_symbols(self) -> bool | None:
+        """enable-symbols."""
+    @property
+    def external_injection(self) -> bool | None:
+        """external-injection."""
+    @property
+    def generic_malware(self) -> bool | None:
+        """generic-malware."""
+    @property
+    def manual_count_form_tags(self) -> int | None:
+        """manual-count-form-tags."""
+    @property
+    def manual_count_input_tags(self) -> int | None:
+        """manual-count-input-tags."""
+    @property
+    def manual_count_script_tags(self) -> int | None:
+        """manual-count-script-tags."""
+    @property
+    def password_exfiltration_detection(self) -> bool | None:
+        """password-exfiltration-detection."""
+    @property
+    def rat_detection(self) -> bool | None:
+        """rat-detection."""
+    @property
+    def removed_scripts_detection(self) -> bool | None:
+        """removed-scripts-detection."""
+    @property
+    def same_domain_scripts_validation(self) -> bool | None:
+        """same-domain-scripts-validation."""
+    @property
+    def self_bait(self) -> bool | None:
+        """self-bait."""
+    @property
+    def source_integrity(self) -> bool | None:
+        """source-integrity."""
+    @property
+    def vbklip_detection(self) -> bool | None:
+        """vbklip-detection."""
+    @property
+    def visibility_check(self) -> bool | None:
+        """visibility-check."""
+    @property
+    def visibility_check_items(self) -> tuple[str, ...] | None:
+        """visibility-check-items."""
+    @property
+    def web_rootkit_detection(self) -> bool | None:
+        """web-rootkit-detection."""
+    @property
+    def whitelist_dom_signatures(self) -> tuple[str, ...] | None:
+        """whitelist-dom-signatures."""
+    @property
+    def whitelist_words(self) -> tuple[str, ...] | None:
+        """whitelist-words."""
+
+class AntiFraudProfileUrlParameterMethod(Word):
+    """The words of ``AntiFraudProfileUrlParameter.method``."""
+
+    GET = "GET"
+    POST = "POST"
+
+class AntiFraudProfileUrlParameterSearchIn(Word):
+    """The words of ``AntiFraudProfileUrlParameter.search_in``."""
+
+    PAYLOAD = "payload"
+    QUERY_STRING = "query-string"
+    ANY = "any"
+
+class AntiFraudProfileUrlParameterType(Word):
+    """The words of ``AntiFraudProfileUrlParameter.type``."""
+
+    EXPLICIT = "explicit"
+    WILDCARD = "wildcard"
+
+class AntiFraudProfileUrlParameter(Object):
+    """security/anti-fraud/profile/urls/parameters.
+
+    Kind ``security/anti-fraud/profile/urls/parameters``. Access: read.
+    """
+
+    @property
+    def ajax_mapping(self) -> str | None:
+        """ajax-mapping."""
+    @property
+    def attach_to_vtoken_report(self) -> bool | None:
+        """attach-to-vtoken-report."""
+    @property
+    def check_integrity(self) -> bool | None:
+        """check-integrity."""
+    @property
+    def encrypt(self) -> bool | None:
+        """encrypt."""
+    @property
+    def identify_as_username(self) -> bool | None:
+        """identify-as-username."""
+    @property
+    def method(self) -> AntiFraudProfileUrlParameterMethod | None:
+        """method."""
+    @property
+    def mobilesafe_encrypt(self) -> bool | None:
+        """mobilesafe-encrypt."""
+    @property
+    def mobilesafe_entangle(self) -> bool | None:
+        """mobilesafe-entangle."""
+    @property
+    def obfuscate(self) -> bool | None:
+        """obfuscate."""
+    @property
+    def priority(self) -> int | None:
+        """priority."""
+    @property
+    def protect_by_selector(self) -> bool | None:
+        """protect-by-selector."""
+    @property
+    def search_in(self) -> AntiFraudProfileUrlParameterSearchIn | None:
+        """search-in."""
+    @property
+    def substitute_value(self) -> bool | None:
+        """substitute-value."""
+    @property
+    def type(self) -> AntiFraudProfileUrlParameterType | None:
+        """type."""
+
+class AntiFraudProfileUrlPhishing(Object):
+    """security/anti-fraud/profile/urls/phishing.
+
+    Kind ``security/anti-fraud/profile/urls/phishing``. Access: read.
+    """
+
+    @property
+    def capture_users(self) -> bool | None:
+        """capture-users."""
+    @property
+    def copy_detection(self) -> bool | None:
+        """copy-detection."""
+    @property
+    def css_protection(self) -> bool | None:
+        """css-protection."""
+    @property
+    def field_types_to_send(self) -> tuple[str, ...] | None:
+        """field-types-to-send."""
+    @property
+    def inject_css_element(
+        self,
+    ) -> Mapping[str, AntiFraudProfileUrlPhishingInjectCssElement]:
+        """inject-css-element."""
+    @property
+    def inject_css_link(self) -> Mapping[str, AntiFraudProfileUrlPhishingInjectCssLink]:
+        """inject-css-link."""
+    @property
+    def inject_inline_javascript(
+        self,
+    ) -> Mapping[str, AntiFraudProfileUrlPhishingInjectInlineJavascript]:
+        """inject-inline-javascript."""
+
+class AntiFraudProfileUrlPhishingInjectCssElement(Object):
+    """security/anti-fraud/profile/urls/phishing/inject-css-element.
+
+    Kind ``security/anti-fraud/profile/urls/phishing/inject-css-element``. Access: read.
+    """
+
+    @property
+    def tag(self) -> str | None:
+        """tag."""
+
+class AntiFraudProfileUrlPhishingInjectCssLink(Object):
+    """security/anti-fraud/profile/urls/phishing/inject-css-link.
+
+    Kind ``security/anti-fraud/profile/urls/phishing/inject-css-link``. Access: read.
+    """
+
+    @property
+    def tag(self) -> str | None:
+        """tag."""
+
+class AntiFraudProfileUrlPhishingInjectInlineJavascript(Object):
+    """security/anti-fraud/profile/urls/phishing/inject-inline-javascript.
+
+    Kind ``security/anti-fraud/profile/urls/phishing/inject-inline-javascript``. Access: read.
+    """
+
+    @property
+    def tag(self) -> str | None:
+        """tag."""
 
 class AntiFraudProfileUser(Object):
     """security/anti-fraud/profile/users.
@@ -433,6 +2283,32 @@ class AntiFraudProfileUserMode(Object):
         """duration."""
     @property
     def enforce_policy(self) -> str | None:
+        """enforce-policy."""
+    @property
+    def first_login_time(self) -> str | None:
+        """first-login-time."""
+    @property
+    def mode(self) -> AntiFraudProfileUserModeMode | None:
+        """mode."""
+
+class AntiFraudProfileUserModeModeEnforcePolicy(Word):
+    """The words of ``AntiFraudProfileUserModeMode.enforce_policy``."""
+
+    ENFORCE = "enforce"
+    TIME_LIMITED = "time-limited"
+    UNLIMITED = "unlimited"
+
+class AntiFraudProfileUserModeMode(Object):
+    """security/anti-fraud/profile/users/modes/mode.
+
+    Kind ``security/anti-fraud/profile/users/modes/mode``. Access: read.
+    """
+
+    @property
+    def duration(self) -> int | None:
+        """duration."""
+    @property
+    def enforce_policy(self) -> AntiFraudProfileUserModeModeEnforcePolicy | None:
         """enforce-policy."""
     @property
     def first_login_time(self) -> str | None:
@@ -660,6 +2536,9 @@ class BotDefenseAnomaly(Object):
     @property
     def type(self) -> str | None:
         """type."""
+    @property
+    def thresholds(self) -> BotDefenseAnomalyThresholds | None:
+        """thresholds."""
 
 class BotDefenseAnomalyCategoryLinks(ObjectLinks):
     """The state of each link of a ``security/bot-defense/anomaly-category``."""
@@ -683,6 +2562,25 @@ class BotDefenseAnomalyCategory(Object):
     @property
     def tm_class(self) -> BotDefenseClass | None:
         """tm-class."""
+
+class BotDefenseAnomalyThresholds(Object):
+    """security/bot-defense/anomaly/thresholds.
+
+    Kind ``security/bot-defense/anomaly/thresholds``. Access: read.
+    """
+
+    @property
+    def detection_threshold(self) -> int | None:
+        """detection-threshold."""
+    @property
+    def detection_time(self) -> int | None:
+        """detection-time."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def mitigation_time(self) -> int | None:
+        """mitigation-time."""
 
 class BotDefenseAsmProfileLinks(ObjectLinks):
     """The state of each link of a ``security/bot-defense/asm-profile``."""
@@ -733,6 +2631,29 @@ class BotDefenseAsmProfile(Object):
     @property
     def persistent_data_validity_period(self) -> int | None:
         """persistent-data-validity-period."""
+    @property
+    def white_ip(self) -> BotDefenseAsmProfileWhiteIp | None:
+        """white-ip."""
+
+class BotDefenseAsmProfileWhiteIpLinks(ObjectLinks):
+    """The state of each link of a ``security/bot-defense/asm-profile/white-ip``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class BotDefenseAsmProfileWhiteIp(Object):
+    """security/bot-defense/asm-profile/white-ip.
+
+    Kind ``security/bot-defense/asm-profile/white-ip``. Access: read.
+    """
+
+    @property
+    def links(self) -> BotDefenseAsmProfileWhiteIpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
 
 class BotDefenseClass(Object):
     """security/bot-defense/class.
@@ -753,8 +2674,38 @@ class BotDefenseClass(Object):
 class BotDefenseClassTemplate(Object):
     """security/bot-defense/class/templates.
 
-    Kind ``security/bot-defense/class/templates``. Access: refer.
+    Kind ``security/bot-defense/class/templates``. Access: read.
     """
+
+    @property
+    def mitigation(self) -> BotDefenseClassTemplateMitigation | None:
+        """mitigation."""
+    @property
+    def verification(self) -> BotDefenseClassTemplateVerification | None:
+        """verification."""
+
+class BotDefenseClassTemplateMitigation(Object):
+    """security/bot-defense/class/templates/mitigation.
+
+    Kind ``security/bot-defense/class/templates/mitigation``. Access: read.
+    """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def rate_limit_tps(self) -> int | None:
+        """rate-limit-tps."""
+
+class BotDefenseClassTemplateVerification(Object):
+    """security/bot-defense/class/templates/verification.
+
+    Kind ``security/bot-defense/class/templates/verification``. Access: read.
+    """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
 
 class BotDefenseMicroServiceLinks(ObjectLinks):
     """The state of each link of a ``security/bot-defense/micro-service``."""
@@ -803,8 +2754,38 @@ class BotDefenseMicroService(Object):
 class BotDefenseMicroServiceClass(Object):
     """security/bot-defense/micro-service/classes.
 
-    Kind ``security/bot-defense/micro-service/classes``. Access: refer.
+    Kind ``security/bot-defense/micro-service/classes``. Access: read.
     """
+
+    @property
+    def mitigation(self) -> BotDefenseMicroServiceClassMitigation | None:
+        """mitigation."""
+    @property
+    def verification(self) -> BotDefenseMicroServiceClassVerification | None:
+        """verification."""
+
+class BotDefenseMicroServiceClassMitigation(Object):
+    """security/bot-defense/micro-service/classes/mitigation.
+
+    Kind ``security/bot-defense/micro-service/classes/mitigation``. Access: read.
+    """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def rate_limit_tps(self) -> int | None:
+        """rate-limit-tps."""
+
+class BotDefenseMicroServiceClassVerification(Object):
+    """security/bot-defense/micro-service/classes/verification.
+
+    Kind ``security/bot-defense/micro-service/classes/verification``. Access: read.
+    """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
 
 class BotDefenseProfileBrowserMitigationAction(Word):
     """The words of ``BotDefenseProfile.browser_mitigation_action``."""
@@ -950,6 +2931,18 @@ class BotDefenseProfile(Object):
     @property
     def whitelist(self) -> Mapping[str, BotDefenseProfileWhitelist]:
         """whitelist."""
+    @property
+    def blocking_page(self) -> BotDefenseProfileBlockingPage | None:
+        """blocking-page."""
+    @property
+    def captcha_response(self) -> BotDefenseProfileCaptchaResponse | None:
+        """captcha-response."""
+    @property
+    def honeypot_page(self) -> BotDefenseProfileHoneypotPage | None:
+        """honeypot-page."""
+    @property
+    def mobile_detection(self) -> BotDefenseProfileMobileDetection | None:
+        """mobile-detection."""
 
 class BotDefenseProfileAnomalyCategoryOverrideAction(Word):
     """The words of ``BotDefenseProfileAnomalyCategoryOverride.action``."""
@@ -1005,18 +2998,184 @@ class BotDefenseProfileAnomalyOverride(Object):
     @property
     def action(self) -> BotDefenseProfileAnomalyOverrideAction | None:
         """action."""
+    @property
+    def thresholds(self) -> BotDefenseProfileAnomalyOverrideThresholds | None:
+        """thresholds."""
+
+class BotDefenseProfileAnomalyOverrideThresholds(Object):
+    """security/bot-defense/profile/anomaly-overrides/thresholds.
+
+    Kind ``security/bot-defense/profile/anomaly-overrides/thresholds``. Access: read.
+    """
+
+    @property
+    def detection_threshold(self) -> int | None:
+        """detection-threshold."""
+    @property
+    def detection_time(self) -> int | None:
+        """detection-time."""
+    @property
+    def mitigation_time(self) -> int | None:
+        """mitigation-time."""
+
+class BotDefenseProfileBlockingPageType(Word):
+    """The words of ``BotDefenseProfileBlockingPage.type``."""
+
+    CUSTOM = "custom"
+    DEFAULT = "default"
+
+class BotDefenseProfileBlockingPage(Object):
+    """security/bot-defense/profile/blocking-page.
+
+    Kind ``security/bot-defense/profile/blocking-page``. Access: read.
+    """
+
+    @property
+    def body(self) -> str | None:
+        """body."""
+    @property
+    def headers(self) -> str | None:
+        """headers."""
+    @property
+    def status_code(self) -> int | None:
+        """status-code."""
+    @property
+    def type(self) -> BotDefenseProfileBlockingPageType | None:
+        """type."""
+
+class BotDefenseProfileCaptchaResponse(Object):
+    """security/bot-defense/profile/captcha-response.
+
+    Kind ``security/bot-defense/profile/captcha-response``. Access: read.
+    """
+
+    @property
+    def failure(self) -> BotDefenseProfileCaptchaResponseFailure | None:
+        """failure."""
+    @property
+    def first(self) -> BotDefenseProfileCaptchaResponseFirst | None:
+        """first."""
+
+class BotDefenseProfileCaptchaResponseFailureType(Word):
+    """The words of ``BotDefenseProfileCaptchaResponseFailure.type``."""
+
+    CUSTOM = "custom"
+    DEFAULT = "default"
+
+class BotDefenseProfileCaptchaResponseFailure(Object):
+    """security/bot-defense/profile/captcha-response/failure.
+
+    Kind ``security/bot-defense/profile/captcha-response/failure``. Access: read.
+    """
+
+    @property
+    def body(self) -> str | None:
+        """body."""
+    @property
+    def type(self) -> BotDefenseProfileCaptchaResponseFailureType | None:
+        """type."""
+
+class BotDefenseProfileCaptchaResponseFirstType(Word):
+    """The words of ``BotDefenseProfileCaptchaResponseFirst.type``."""
+
+    CUSTOM = "custom"
+    DEFAULT = "default"
+
+class BotDefenseProfileCaptchaResponseFirst(Object):
+    """security/bot-defense/profile/captcha-response/first.
+
+    Kind ``security/bot-defense/profile/captcha-response/first``. Access: read.
+    """
+
+    @property
+    def body(self) -> str | None:
+        """body."""
+    @property
+    def type(self) -> BotDefenseProfileCaptchaResponseFirstType | None:
+        """type."""
 
 class BotDefenseProfileClassOverride(Object):
     """security/bot-defense/profile/class-overrides.
 
-    Kind ``security/bot-defense/profile/class-overrides``. Access: refer.
+    Kind ``security/bot-defense/profile/class-overrides``. Access: read.
     """
+
+    @property
+    def mitigation(self) -> BotDefenseProfileClassOverrideMitigation | None:
+        """mitigation."""
+    @property
+    def verification(self) -> BotDefenseProfileClassOverrideVerification | None:
+        """verification."""
+
+class BotDefenseProfileClassOverrideMitigationAction(Word):
+    """The words of ``BotDefenseProfileClassOverrideMitigation.action``."""
+
+    ALARM = "alarm"
+    BLOCK = "block"
+    CAPTCHA = "captcha"
+    NONE = "none"
+    RATE_LIMIT = "rate-limit"
+    TCP_RESET = "tcp-reset"
+    REDIRECT_TO_POOL = "redirect-to-pool"
+    HONEYPOT_PAGE = "honeypot-page"
+
+class BotDefenseProfileClassOverrideMitigation(Object):
+    """security/bot-defense/profile/class-overrides/mitigation.
+
+    Kind ``security/bot-defense/profile/class-overrides/mitigation``. Access: read.
+    """
+
+    @property
+    def action(self) -> BotDefenseProfileClassOverrideMitigationAction | None:
+        """action."""
+    @property
+    def rate_limit_tps(self) -> int | None:
+        """rate-limit-tps."""
+
+class BotDefenseProfileClassOverrideVerificationAction(Word):
+    """The words of ``BotDefenseProfileClassOverrideVerification.action``."""
+
+    BROWSER_CHALLENGE_FREE_VERIFICATION = "browser-challenge-free-verification"
+    BROWSER_VERIFY_AFTER_ACCESS_DETECTION = "browser-verify-after-access-detection"
+    BROWSER_VERIFY_BEFORE_ACCESS = "browser-verify-before-access"
+    NONE = "none"
+    BROWSER_VERIFY_AFTER_ACCESS_BLOCKING = "browser-verify-after-access-blocking"
+    MOBILE_VERIFY_INTEGRITY = "mobile-verify-integrity"
+
+class BotDefenseProfileClassOverrideVerification(Object):
+    """security/bot-defense/profile/class-overrides/verification.
+
+    Kind ``security/bot-defense/profile/class-overrides/verification``. Access: read.
+    """
+
+    @property
+    def action(self) -> BotDefenseProfileClassOverrideVerificationAction | None:
+        """action."""
 
 class BotDefenseProfileExternalDomain(Object):
     """security/bot-defense/profile/external-domains.
 
     Kind ``security/bot-defense/profile/external-domains``. Access: refer.
     """
+
+class BotDefenseProfileHoneypotPage(Object):
+    """security/bot-defense/profile/honeypot-page.
+
+    Kind ``security/bot-defense/profile/honeypot-page``. Access: read.
+    """
+
+    @property
+    def body(self) -> str | None:
+        """body."""
+    @property
+    def headers(self) -> str | None:
+        """headers."""
+    @property
+    def status_code(self) -> int | None:
+        """status-code."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class BotDefenseProfileMicroServiceAction(Word):
     """The words of ``BotDefenseProfileMicroService.action``."""
@@ -1108,8 +3267,61 @@ class BotDefenseProfileMicroService(Object):
 class BotDefenseProfileMicroServiceClassOverride(Object):
     """security/bot-defense/profile/micro-services/class-overrides.
 
-    Kind ``security/bot-defense/profile/micro-services/class-overrides``. Access: refer.
+    Kind ``security/bot-defense/profile/micro-services/class-overrides``. Access: read.
     """
+
+    @property
+    def mitigation(self) -> BotDefenseProfileMicroServiceClassOverrideMitigation | None:
+        """mitigation."""
+    @property
+    def verification(
+        self,
+    ) -> BotDefenseProfileMicroServiceClassOverrideVerification | None:
+        """verification."""
+
+class BotDefenseProfileMicroServiceClassOverrideMitigationAction(Word):
+    """The words of ``BotDefenseProfileMicroServiceClassOverrideMitigation.action``."""
+
+    ALARM = "alarm"
+    BLOCK = "block"
+    CAPTCHA = "captcha"
+    NONE = "none"
+    TCP_RESET = "tcp-reset"
+    REDIRECT_TO_POOL = "redirect-to-pool"
+    HONEYPOT_PAGE = "honeypot-page"
+
+class BotDefenseProfileMicroServiceClassOverrideMitigation(Object):
+    """security/bot-defense/profile/micro-services/class-overrides/mitigation.
+
+    Kind ``security/bot-defense/profile/micro-services/class-overrides/mitigation``. Access: read.
+    """
+
+    @property
+    def action(
+        self,
+    ) -> BotDefenseProfileMicroServiceClassOverrideMitigationAction | None:
+        """action."""
+
+class BotDefenseProfileMicroServiceClassOverrideVerificationAction(Word):
+    """The words of ``BotDefenseProfileMicroServiceClassOverrideVerification.action``."""
+
+    BROWSER_CAPTCHA = "browser-captcha"
+    BROWSER_CHALLENGE_FREE_VERIFICATION = "browser-challenge-free-verification"
+    BROWSER_VERIFY_AFTER_ACCESS_DETECTION = "browser-verify-after-access-detection"
+    BROWSER_VERIFY_BEFORE_ACCESS = "browser-verify-before-access"
+    NONE = "none"
+
+class BotDefenseProfileMicroServiceClassOverrideVerification(Object):
+    """security/bot-defense/profile/micro-services/class-overrides/verification.
+
+    Kind ``security/bot-defense/profile/micro-services/class-overrides/verification``. Access: read.
+    """
+
+    @property
+    def action(
+        self,
+    ) -> BotDefenseProfileMicroServiceClassOverrideVerificationAction | None:
+        """action."""
 
 class BotDefenseProfileMicroServiceUrl(Object):
     """security/bot-defense/profile/micro-services/urls.
@@ -1123,6 +3335,51 @@ class BotDefenseProfileMicroServiceUrl(Object):
     @property
     def url(self) -> str | None:
         """url."""
+
+class BotDefenseProfileMobileDetectionClientSideChallengeMode(Word):
+    """The words of ``BotDefenseProfileMobileDetection.client_side_challenge_mode``."""
+
+    CSHUI = "cshui"
+    PASS = "pass"
+
+class BotDefenseProfileMobileDetection(Object):
+    """security/bot-defense/profile/mobile-detection.
+
+    Kind ``security/bot-defense/profile/mobile-detection``. Access: read.
+    """
+
+    @property
+    def allow_android_rooted_device(self) -> bool | None:
+        """allow-android-rooted-device."""
+    @property
+    def allow_any_android_package(self) -> bool | None:
+        """allow-any-android-package."""
+    @property
+    def allow_any_ios_package(self) -> bool | None:
+        """allow-any-ios-package."""
+    @property
+    def allow_emulators(self) -> bool | None:
+        """allow-emulators."""
+    @property
+    def allow_jailbroken_devices(self) -> bool | None:
+        """allow-jailbroken-devices."""
+    @property
+    def android_publishers(self) -> tuple[str, ...] | None:
+        """android-publishers."""
+    @property
+    def block_debugger_enabled_device(self) -> bool | None:
+        """block-debugger-enabled-device."""
+    @property
+    def client_side_challenge_mode(
+        self,
+    ) -> BotDefenseProfileMobileDetectionClientSideChallengeMode | None:
+        """client-side-challenge-mode."""
+    @property
+    def ios_allowed_packages(self) -> tuple[str, ...] | None:
+        """ios-allowed-packages."""
+    @property
+    def signatures(self) -> tuple[str, ...] | None:
+        """signatures."""
 
 class BotDefenseProfileSignatureCategoryOverrideAction(Word):
     """The words of ``BotDefenseProfileSignatureCategoryOverride.action``."""
@@ -1259,6 +3516,12 @@ class BotDefenseSignature(Object):
     @property
     def user_defined(self) -> str | None:
         """user-defined."""
+    @property
+    def url(self) -> BotDefenseSignatureUrl | None:
+        """url."""
+    @property
+    def user_agent(self) -> BotDefenseSignatureUserAgent | None:
+        """user-agent."""
 
 class BotDefenseSignatureCategoryLinks(ObjectLinks):
     """The state of each link of a ``security/bot-defense/signature-category``."""
@@ -1294,6 +3557,44 @@ class BotDefenseSignatureCategory(Object):
     @property
     def user_defined(self) -> str | None:
         """user-defined."""
+
+class BotDefenseSignatureUrlMatchType(Word):
+    """The words of ``BotDefenseSignatureUrl.match_type``."""
+
+    CONTAINS = "contains"
+    REGEXP = "regexp"
+
+class BotDefenseSignatureUrl(Object):
+    """security/bot-defense/signature/url.
+
+    Kind ``security/bot-defense/signature/url``. Access: read.
+    """
+
+    @property
+    def match_type(self) -> BotDefenseSignatureUrlMatchType | None:
+        """match-type."""
+    @property
+    def search_string(self) -> str | None:
+        """search-string."""
+
+class BotDefenseSignatureUserAgentMatchType(Word):
+    """The words of ``BotDefenseSignatureUserAgent.match_type``."""
+
+    CONTAINS = "contains"
+    REGEXP = "regexp"
+
+class BotDefenseSignatureUserAgent(Object):
+    """security/bot-defense/signature/user-agent.
+
+    Kind ``security/bot-defense/signature/user-agent``. Access: read.
+    """
+
+    @property
+    def match_type(self) -> BotDefenseSignatureUserAgentMatchType | None:
+        """match-type."""
+    @property
+    def search_string(self) -> str | None:
+        """search-string."""
 
 class BotDefenseTemplate(Object):
     """security/bot-defense/template.
@@ -1426,6 +3727,31 @@ class CloudServicesConnector(Object):
     @property
     def params(self) -> str | None:
         """params."""
+    @property
+    def services(self) -> CloudServicesConnectorServices | None:
+        """services."""
+
+class CloudServicesConnectorServices(Object):
+    """security/cloud-services/connector/services.
+
+    Kind ``security/cloud-services/connector/services``. Access: read.
+    """
+
+    @property
+    def centralized_device_id(
+        self,
+    ) -> CloudServicesConnectorServicesCentralizedDeviceId | None:
+        """centralized-device-id."""
+
+class CloudServicesConnectorServicesCentralizedDeviceId(Object):
+    """security/cloud-services/connector/services/centralized-device-id.
+
+    Kind ``security/cloud-services/connector/services/centralized-device-id``. Access: read.
+    """
+
+    @property
+    def disabled(self) -> bool | None:
+        """disabled."""
 
 class CloudServicesEndpointLinks(ObjectLinks):
     """The state of each link of a ``security/cloud-services/endpoint``."""
@@ -1795,8 +4121,32 @@ class DebugDropRedirectStats(Object):
 class DebugMatcher(Object):
     """security/debug/matcher.
 
-    Kind ``security/debug/matcher``. Access: refer.
+    Kind ``security/debug/matcher``. Access: read.
     """
+
+    @property
+    def matcher(self) -> DebugMatcherMatcher | None:
+        """matcher."""
+
+class DebugMatcherMatcher(Object):
+    """security/debug/matcher/matcher.
+
+    Kind ``security/debug/matcher/matcher``. Access: read.
+    """
+
+    @property
+    def drop_redirect(self) -> DebugMatcherMatcherDropRedirect | None:
+        """drop-redirect."""
+
+class DebugMatcherMatcherDropRedirect(Object):
+    """security/debug/matcher/matcher/drop-redirect.
+
+    Kind ``security/debug/matcher/matcher/drop-redirect``. Access: read.
+    """
+
+    @property
+    def drop_redirect_mode(self) -> tuple[str, ...] | None:
+        """drop-redirect-mode."""
 
 class DebugRegister(Object):
     """security/debug/register.
@@ -1813,6 +4163,51 @@ class DebugRegister(Object):
     @property
     def protocol(self) -> str | None:
         """protocol."""
+    @property
+    def destination(self) -> DebugRegisterDestination | None:
+        """destination."""
+    @property
+    def source(self) -> DebugRegisterSource | None:
+        """source."""
+
+class DebugRegisterDestination(Object):
+    """security/debug/register/destination.
+
+    Kind ``security/debug/register/destination``. Access: read.
+    """
+
+    @property
+    def address(self) -> addresses.Network | None:
+        """address."""
+    @property
+    def port(self) -> str | None:
+        """port."""
+
+class DebugRegisterSourceLinks(ObjectLinks):
+    """The state of each link of a ``security/debug/register/source``."""
+
+    @property
+    def vlan(self) -> Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlan."""
+
+class DebugRegisterSource(Object):
+    """security/debug/register/source.
+
+    Kind ``security/debug/register/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> DebugRegisterSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address(self) -> addresses.Network | None:
+        """address."""
+    @property
+    def port(self) -> str | None:
+        """port."""
+    @property
+    def vlan(self) -> _net.TunnelsTunnel | _net.Vlan | _net.VlanGroup | None:
+        """vlan."""
 
 class DeviceIdAttributeCollect(Word):
     """The words of ``DeviceIdAttribute.collect``."""
@@ -2097,6 +4492,12 @@ class DosBotSignature(Object):
     @property
     def user_defined(self) -> str | None:
         """user-defined. Default: ``true``."""
+    @property
+    def url(self) -> DosBotSignatureUrl | None:
+        """url."""
+    @property
+    def user_agent(self) -> DosBotSignatureUserAgent | None:
+        """user-agent."""
 
 class DosBotSignatureCategoryType(Word):
     """The words of ``DosBotSignatureCategory.type``."""
@@ -2135,6 +4536,44 @@ class DosBotSignatureCategory(Object):
     @property
     def user_defined(self) -> str | None:
         """user-defined. Default: ``true``."""
+
+class DosBotSignatureUrlMatchType(Word):
+    """The words of ``DosBotSignatureUrl.match_type``."""
+
+    CONTAINS = "contains"
+    REGEXP = "regexp"
+
+class DosBotSignatureUrl(Object):
+    """security/dos/bot-signature/url.
+
+    Kind ``security/dos/bot-signature/url``. Access: read.
+    """
+
+    @property
+    def match_type(self) -> DosBotSignatureUrlMatchType | None:
+        """match-type. Default: ``contains``."""
+    @property
+    def search_string(self) -> str | None:
+        """search-string."""
+
+class DosBotSignatureUserAgentMatchType(Word):
+    """The words of ``DosBotSignatureUserAgent.match_type``."""
+
+    CONTAINS = "contains"
+    REGEXP = "regexp"
+
+class DosBotSignatureUserAgent(Object):
+    """security/dos/bot-signature/user-agent.
+
+    Kind ``security/dos/bot-signature/user-agent``. Access: read.
+    """
+
+    @property
+    def match_type(self) -> DosBotSignatureUserAgentMatchType | None:
+        """match-type. Default: ``contains``."""
+    @property
+    def search_string(self) -> str | None:
+        """search-string."""
 
 class DosDeviceConfigThresholdSensitivity(Word):
     """The words of ``DosDeviceConfig.threshold_sensitivity``."""
@@ -2204,6 +4643,378 @@ class DosDeviceConfig(Object):
     @property
     def syn_cookie_whitelist(self) -> bool | None:
         """syn-cookie-whitelist."""
+    @property
+    def dynamic_signatures(self) -> DosDeviceConfigDynamicSignatures | None:
+        """dynamic-signatures."""
+    @property
+    def dos_device_vector(self) -> Mapping[str, DosDeviceConfigDosDeviceVector]:
+        """dos-device-vector."""
+    @property
+    def custom_signatures(self) -> Mapping[str, DosDeviceConfigCustomSignature]:
+        """custom-signatures."""
+
+class DosDeviceConfigCustomSignatureState(Word):
+    """The words of ``DosDeviceConfigCustomSignature.state``."""
+
+    DISABLED = "disabled"
+    LEARN_ONLY = "learn-only"
+    DETECT_ONLY = "detect-only"
+    MITIGATE = "mitigate"
+
+class DosDeviceConfigCustomSignatureThresholdMode(Word):
+    """The words of ``DosDeviceConfigCustomSignature.threshold_mode``."""
+
+    FULLY_AUTOMATIC = "fully-automatic"
+    MANUAL = "manual"
+    MANUAL_MULTIPLIER_MITIGATION = "manual-multiplier-mitigation"
+    STRESS_BASED_MITIGATION = "stress-based-mitigation"
+
+class DosDeviceConfigCustomSignature(Object):
+    """security/dos/device-config/custom-signatures.
+
+    Kind ``security/dos/device-config/custom-signatures``. Access: read.
+    """
+
+    @property
+    def manual_detection_threshold(self) -> int | None:
+        """manual-detection-threshold."""
+    @property
+    def manual_mitigation_threshold(self) -> int | None:
+        """manual-mitigation-threshold."""
+    @property
+    def state(self) -> DosDeviceConfigCustomSignatureState | None:
+        """state."""
+    @property
+    def threshold_mode(self) -> DosDeviceConfigCustomSignatureThresholdMode | None:
+        """threshold-mode."""
+
+class DosDeviceConfigDosDeviceVectorPacketTypes(Word):
+    """The words of ``DosDeviceConfigDosDeviceVector.packet_types``."""
+
+    ATOMIC_FRAG = "atomic-frag"
+    BAD_PACKET = "bad-packet"
+    DNS_A_QUERY = "dns-a-query"
+    DNS_AAAA_QUERY = "dns-aaaa-query"
+    DNS_ANY_QUERY = "dns-any-query"
+    DNS_AXFR_QUERY = "dns-axfr-query"
+    DNS_CNAME_QUERY = "dns-cname-query"
+    DNS_IXFR_QUERY = "dns-ixfr-query"
+    DNS_MX_QUERY = "dns-mx-query"
+    DNS_NS_QUERY = "dns-ns-query"
+    DNS_OTHER_QUERY = "dns-other-query"
+    DNS_OVERSIZE = "dns-oversize"
+    DNS_PTR_QUERY = "dns-ptr-query"
+    DNS_RESPONSE_FLOOD = "dns-response-flood"
+    DNS_SOA_QUERY = "dns-soa-query"
+    DNS_SRV_QUERY = "dns-srv-query"
+    DNS_TXT_QUERY = "dns-txt-query"
+    EXTHDR = "exthdr"
+    HOST_UNRCH = "host-unrch"
+    IGMP = "igmp"
+    IP_OVERLAP_FRAG = "ip-overlap-frag"
+    IPFRAG = "ipfrag"
+    IPV4_ALL = "ipv4-all"
+    IPV4_ANY_OTHER = "ipv4-any-other"
+    IPV4_ICMP = "ipv4-icmp"
+    IPV6_ALL = "ipv6-all"
+    IPV6_ANY_OTHER = "ipv6-any-other"
+    IPV6_ICMP = "ipv6-icmp"
+    NO_L4 = "no-l4"
+    RTHDR0 = "rthdr0"
+    SIP_ACK_METHOD = "sip-ack-method"
+    SIP_BYE_METHOD = "sip-bye-method"
+    SIP_CANCEL_METHOD = "sip-cancel-method"
+    SIP_INVITE_METHOD = "sip-invite-method"
+    SIP_MALFORMED = "sip-malformed"
+    SIP_MESSAGE_METHOD = "sip-message-method"
+    SIP_NOTIFY_METHOD = "sip-notify-method"
+    SIP_OPTIONS_METHOD = "sip-options-method"
+    SIP_OTHER_METHOD = "sip-other-method"
+    SIP_PRACK_METHOD = "sip-prack-method"
+    SIP_PUBLISH_METHOD = "sip-publish-method"
+    SIP_REGISTER_METHOD = "sip-register-method"
+    SIP_SUBSCRIBE_METHOD = "sip-subscribe-method"
+    SIP_URI_LIMIT = "sip-uri-limit"
+    SUSPICIOUS = "suspicious"
+    TCP_RST = "tcp-rst"
+    TCP_SYN_ONLY = "tcp-syn-only"
+    TCP_SYNACK = "tcp-synack"
+    TCP_WINSIZE = "tcp-winsize"
+    TIDCMP = "tidcmp"
+    UDP = "udp"
+
+class DosDeviceConfigDosDeviceVectorState(Word):
+    """The words of ``DosDeviceConfigDosDeviceVector.state``."""
+
+    DISABLED = "disabled"
+    LEARN_ONLY = "learn-only"
+    DETECT_ONLY = "detect-only"
+    MITIGATE = "mitigate"
+
+class DosDeviceConfigDosDeviceVectorThresholdMode(Word):
+    """The words of ``DosDeviceConfigDosDeviceVector.threshold_mode``."""
+
+    MANUAL = "manual"
+    STRESS_BASED_MITIGATION = "stress-based-mitigation"
+    FULLY_AUTOMATIC = "fully-automatic"
+    MANUAL_MULTIPLIER_MITIGATION = "manual-multiplier-mitigation"
+
+class DosDeviceConfigDosDeviceVectorTscookie(Word):
+    """The words of ``DosDeviceConfigDosDeviceVector.tscookie``."""
+
+    DISABLE = "disable"
+    ENABLE = "enable"
+
+class DosDeviceConfigDosDeviceVectorLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/device-config/dos-device-vector``."""
+
+    @property
+    def blacklist_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """blacklist-category."""
+    @property
+    def scrubbing_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """scrubbing-category."""
+
+class DosDeviceConfigDosDeviceVector(Object):
+    """security/dos/device-config/dos-device-vector.
+
+    Kind ``security/dos/device-config/dos-device-vector``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosDeviceConfigDosDeviceVectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_advertisement(self) -> bool | None:
+        """allow-advertisement. Default: ``disabled``."""
+    @property
+    def auto_blacklisting(self) -> bool | None:
+        """auto-blacklisting. Default: ``disabled``."""
+    @property
+    def auto_threshold(self) -> bool | None:
+        """auto-threshold. Default: ``disabled``."""
+    @property
+    def bad_actor(self) -> bool | None:
+        """bad-actor. Default: ``disabled``."""
+    @property
+    def blacklist_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """blacklist-category."""
+    @property
+    def blacklist_detection_seconds(self) -> int | None:
+        """blacklist-detection-seconds. Default: ``60``."""
+    @property
+    def blacklist_duration(self) -> int | None:
+        """blacklist-duration. Default: ``14400``."""
+    @property
+    def ceiling(self) -> int | str | None:
+        """ceiling. Default: ``2147483647``."""
+    @property
+    def default_internal_rate_limit(self) -> int | str | None:
+        """default-internal-rate-limit. Default: ``2147483647``."""
+    @property
+    def detection_threshold_percent(self) -> int | str | None:
+        """detection-threshold-percent. Default: ``2147483647``."""
+    @property
+    def detection_threshold_pps(self) -> int | str | None:
+        """detection-threshold-pps. Default: ``2147483647``."""
+    @property
+    def enforce(self) -> bool | None:
+        """enforce. Default: ``enabled``."""
+    @property
+    def floor(self) -> int | None:
+        """floor. Default: ``100``."""
+    @property
+    def packet_types(
+        self,
+    ) -> tuple[DosDeviceConfigDosDeviceVectorPacketTypes, ...] | None:
+        """packet-types."""
+    @property
+    def per_source_ip_detection_pps(self) -> int | None:
+        """per-source-ip-detection-pps. Default: ``2147483647``."""
+    @property
+    def per_source_ip_limit_pps(self) -> int | None:
+        """per-source-ip-limit-pps. Default: ``2147483647``."""
+    @property
+    def simulate_auto_threshold(self) -> str | None:
+        """simulate-auto-threshold. Default: ``disabled``."""
+    @property
+    def allow_upstream_scrubbing(self) -> bool | None:
+        """allow-upstream-scrubbing."""
+    @property
+    def attacked_dst(self) -> bool | None:
+        """attacked-dst."""
+    @property
+    def auto_scrubbing(self) -> bool | None:
+        """auto-scrubbing."""
+    @property
+    def multiplier_mitigation_percentage(self) -> int | str | None:
+        """multiplier-mitigation-percentage."""
+    @property
+    def per_dst_ip_detection_pps(self) -> int | None:
+        """per-dst-ip-detection-pps."""
+    @property
+    def per_dst_ip_limit_pps(self) -> int | None:
+        """per-dst-ip-limit-pps."""
+    @property
+    def scrubbing_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """scrubbing-category."""
+    @property
+    def scrubbing_detection_seconds(self) -> int | None:
+        """scrubbing-detection-seconds."""
+    @property
+    def scrubbing_duration(self) -> int | None:
+        """scrubbing-duration."""
+    @property
+    def state(self) -> DosDeviceConfigDosDeviceVectorState | None:
+        """state."""
+    @property
+    def suspicious(self) -> bool | None:
+        """suspicious."""
+    @property
+    def threshold_mode(self) -> DosDeviceConfigDosDeviceVectorThresholdMode | None:
+        """threshold-mode."""
+    @property
+    def tscookie(self) -> DosDeviceConfigDosDeviceVectorTscookie | None:
+        """tscookie."""
+    @property
+    def valid_domains(self) -> tuple[str, ...] | None:
+        """valid-domains."""
+
+class DosDeviceConfigDynamicSignaturesDetection(Word):
+    """The words of ``DosDeviceConfigDynamicSignatures.detection``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    LEARN_ONLY = "learn-only"
+
+class DosDeviceConfigDynamicSignaturesMitigation(Word):
+    """The words of ``DosDeviceConfigDynamicSignatures.mitigation``."""
+
+    NONE = "none"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+class DosDeviceConfigDynamicSignaturesScrubberEnable(Word):
+    """The words of ``DosDeviceConfigDynamicSignatures.scrubber_enable``."""
+
+    YES = "yes"
+    NO = "no"
+
+class DosDeviceConfigDynamicSignaturesLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/device-config/dynamic-signatures``."""
+
+    @property
+    def scrubber_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """scrubber-category."""
+
+class DosDeviceConfigDynamicSignatures(Object):
+    """security/dos/device-config/dynamic-signatures.
+
+    Kind ``security/dos/device-config/dynamic-signatures``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosDeviceConfigDynamicSignaturesLinks:
+        """Each link of the object with its state."""
+    @property
+    def detection(self) -> DosDeviceConfigDynamicSignaturesDetection | None:
+        """detection. Default: ``disabled``."""
+    @property
+    def mitigation(self) -> DosDeviceConfigDynamicSignaturesMitigation | None:
+        """mitigation. Default: ``none``."""
+    @property
+    def scrubber_advertisement_period(self) -> int | None:
+        """scrubber-advertisement-period. Default: ``300``."""
+    @property
+    def scrubber_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """scrubber-category."""
+    @property
+    def scrubber_enable(self) -> DosDeviceConfigDynamicSignaturesScrubberEnable | None:
+        """scrubber-enable. Default: ``no``."""
+    @property
+    def dns(self) -> DosDeviceConfigDynamicSignaturesDns | None:
+        """dns."""
+    @property
+    def network(self) -> DosDeviceConfigDynamicSignaturesNetwork | None:
+        """network."""
+
+class DosDeviceConfigDynamicSignaturesDnsDetection(Word):
+    """The words of ``DosDeviceConfigDynamicSignaturesDns.detection``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    LEARN_ONLY = "learn-only"
+
+class DosDeviceConfigDynamicSignaturesDnsMitigation(Word):
+    """The words of ``DosDeviceConfigDynamicSignaturesDns.mitigation``."""
+
+    NONE = "none"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    MANUAL_MULTIPLIER = "manual-multiplier"
+
+class DosDeviceConfigDynamicSignaturesDns(Object):
+    """security/dos/device-config/dynamic-signatures/dns.
+
+    Kind ``security/dos/device-config/dynamic-signatures/dns``. Access: read.
+    """
+
+    @property
+    def detection(self) -> DosDeviceConfigDynamicSignaturesDnsDetection | None:
+        """detection."""
+    @property
+    def mitigation(self) -> DosDeviceConfigDynamicSignaturesDnsMitigation | None:
+        """mitigation."""
+
+class DosDeviceConfigDynamicSignaturesNetworkDetection(Word):
+    """The words of ``DosDeviceConfigDynamicSignaturesNetwork.detection``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    LEARN_ONLY = "learn-only"
+
+class DosDeviceConfigDynamicSignaturesNetworkMitigation(Word):
+    """The words of ``DosDeviceConfigDynamicSignaturesNetwork.mitigation``."""
+
+    NONE = "none"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    MANUAL_MULTIPLIER = "manual-multiplier"
+
+class DosDeviceConfigDynamicSignaturesNetworkLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/device-config/dynamic-signatures/network``."""
+
+    @property
+    def scrubber_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """scrubber-category."""
+
+class DosDeviceConfigDynamicSignaturesNetwork(Object):
+    """security/dos/device-config/dynamic-signatures/network.
+
+    Kind ``security/dos/device-config/dynamic-signatures/network``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosDeviceConfigDynamicSignaturesNetworkLinks:
+        """Each link of the object with its state."""
+    @property
+    def detection(self) -> DosDeviceConfigDynamicSignaturesNetworkDetection | None:
+        """detection."""
+    @property
+    def mitigation(self) -> DosDeviceConfigDynamicSignaturesNetworkMitigation | None:
+        """mitigation."""
+    @property
+    def scrubber_advertisement_period(self) -> int | None:
+        """scrubber-advertisement-period."""
+    @property
+    def scrubber_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """scrubber-category."""
+    @property
+    def scrubber_enable(self) -> bool | None:
+        """scrubber-enable."""
 
 class DosDnsNxdomainStat(Object):
     """security/dos/dns-nxdomain-stat.
@@ -2454,6 +5265,146 @@ class DosNetworkWhitelist(Object):
     @property
     def description(self) -> str | None:
         """description."""
+    @property
+    def entries(self) -> Mapping[str, DosNetworkWhitelistEntry]:
+        """entries."""
+    @property
+    def extended_entries(self) -> Mapping[str, DosNetworkWhitelistExtendedEntry]:
+        """extended-entries."""
+
+class DosNetworkWhitelistEntryIpProtocol(Word):
+    """The words of ``DosNetworkWhitelistEntry.ip_protocol``."""
+
+    ANY = "any"
+    ICMP = "icmp"
+    IGMP = "igmp"
+    TCP = "tcp"
+    UDP = "udp"
+
+class DosNetworkWhitelistEntryLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/network-whitelist/entries``."""
+
+    @property
+    def vlans(self) -> Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
+
+class DosNetworkWhitelistEntry(Object):
+    """security/dos/network-whitelist/entries.
+
+    Kind ``security/dos/network-whitelist/entries``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosNetworkWhitelistEntryLinks:
+        """Each link of the object with its state."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def ip_protocol(self) -> DosNetworkWhitelistEntryIpProtocol | None:
+        """ip-protocol. Default: ``any``."""
+    @property
+    def match_ip_version(self) -> bool | None:
+        """match-ip-version."""
+    @property
+    def vlans(self) -> _net.TunnelsTunnel | _net.Vlan | _net.VlanGroup | str | None:
+        """vlans."""
+    @property
+    def destination(self) -> DosNetworkWhitelistEntryDestination | None:
+        """destination."""
+    @property
+    def source(self) -> DosNetworkWhitelistEntrySource | None:
+        """source."""
+
+class DosNetworkWhitelistEntryDestination(Object):
+    """security/dos/network-whitelist/entries/destination.
+
+    Kind ``security/dos/network-whitelist/entries/destination``. Access: read.
+    """
+
+    @property
+    def address(self) -> addresses.Network | None:
+        """address."""
+    @property
+    def port(self) -> str | None:
+        """port."""
+
+class DosNetworkWhitelistEntrySource(Object):
+    """security/dos/network-whitelist/entries/source.
+
+    Kind ``security/dos/network-whitelist/entries/source``. Access: read.
+    """
+
+    @property
+    def address(self) -> addresses.Network | None:
+        """address."""
+
+class DosNetworkWhitelistExtendedEntryIpProtocol(Word):
+    """The words of ``DosNetworkWhitelistExtendedEntry.ip_protocol``."""
+
+    ANY = "any"
+    ICMP = "icmp"
+    IGMP = "igmp"
+    TCP = "tcp"
+    UDP = "udp"
+
+class DosNetworkWhitelistExtendedEntryLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/network-whitelist/extended-entries``."""
+
+    @property
+    def vlans(self) -> Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
+
+class DosNetworkWhitelistExtendedEntry(Object):
+    """security/dos/network-whitelist/extended-entries.
+
+    Kind ``security/dos/network-whitelist/extended-entries``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosNetworkWhitelistExtendedEntryLinks:
+        """Each link of the object with its state."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def ip_protocol(self) -> DosNetworkWhitelistExtendedEntryIpProtocol | None:
+        """ip-protocol."""
+    @property
+    def match_ip_version(self) -> bool | None:
+        """match-ip-version."""
+    @property
+    def vlans(self) -> _net.TunnelsTunnel | _net.Vlan | _net.VlanGroup | str | None:
+        """vlans."""
+    @property
+    def destination(self) -> DosNetworkWhitelistExtendedEntryDestination | None:
+        """destination."""
+    @property
+    def source(self) -> DosNetworkWhitelistExtendedEntrySource | None:
+        """source."""
+
+class DosNetworkWhitelistExtendedEntryDestination(Object):
+    """security/dos/network-whitelist/extended-entries/destination.
+
+    Kind ``security/dos/network-whitelist/extended-entries/destination``. Access: read.
+    """
+
+    @property
+    def address(self) -> addresses.Network | None:
+        """address."""
+    @property
+    def port(self) -> str | None:
+        """port."""
+
+class DosNetworkWhitelistExtendedEntrySource(Object):
+    """security/dos/network-whitelist/extended-entries/source.
+
+    Kind ``security/dos/network-whitelist/extended-entries/source``. Access: read.
+    """
+
+    @property
+    def address(self) -> addresses.Network | None:
+        """address."""
 
 class DosProfileThresholdSensitivity(Word):
     """The words of ``DosProfile.threshold_sensitivity``."""
@@ -2585,6 +5536,748 @@ class DosProfileApplication(Object):
     @property
     def scrubbing_enable(self) -> bool | None:
         """scrubbing-enable."""
+    @property
+    def bot_defense(self) -> DosProfileApplicationBotDefense | None:
+        """bot-defense."""
+    @property
+    def bot_signatures(self) -> DosProfileApplicationBotSignatures | None:
+        """bot-signatures."""
+    @property
+    def captcha_response(self) -> DosProfileApplicationCaptchaResponse | None:
+        """captcha-response."""
+    @property
+    def heavy_urls(self) -> DosProfileApplicationHeavyUrls | None:
+        """heavy-urls."""
+    @property
+    def stress_based(self) -> DosProfileApplicationStressBased | None:
+        """stress-based."""
+    @property
+    def tcp_dump(self) -> DosProfileApplicationTcpDump | None:
+        """tcp-dump."""
+    @property
+    def tps_based(self) -> DosProfileApplicationTpsBased | None:
+        """tps-based."""
+    @property
+    def geolocations(self) -> Mapping[str, DosProfileApplicationGeolocation]:
+        """geolocations."""
+    @property
+    def ip_whitelist(self) -> Mapping[str, DosProfileApplicationIpWhitelist]:
+        """ip-whitelist."""
+
+class DosProfileApplicationBotDefenseCrossDomainRequests(Word):
+    """The words of ``DosProfileApplicationBotDefense.cross_domain_requests``."""
+
+    ALLOW_ALL = "allow-all"
+    VALIDATE_BULK = "validate-bulk"
+    VALIDATE_UPON_REQUEST = "validate-upon-request"
+
+class DosProfileApplicationBotDefenseMode(Word):
+    """The words of ``DosProfileApplicationBotDefense.mode``."""
+
+    ALWAYS = "always"
+    DISABLED = "disabled"
+    DURING_ATTACKS = "during-attacks"
+
+class DosProfileApplicationBotDefense(Object):
+    """security/dos/profile/application/bot-defense.
+
+    Kind ``security/dos/profile/application/bot-defense``. Access: read.
+    """
+
+    @property
+    def browser_legit_captcha(self) -> bool | None:
+        """browser-legit-captcha. Default: ``enabled``."""
+    @property
+    def browser_legit_enabled(self) -> bool | None:
+        """browser-legit-enabled. Default: ``enabled``."""
+    @property
+    def cross_domain_requests(
+        self,
+    ) -> DosProfileApplicationBotDefenseCrossDomainRequests | None:
+        """cross-domain-requests. Default: ``allow-all``."""
+    @property
+    def external_domains(self) -> tuple[str, ...] | None:
+        """external-domains."""
+    @property
+    def grace_period(self) -> int | None:
+        """grace-period. Default: ``300``."""
+    @property
+    def mode(self) -> DosProfileApplicationBotDefenseMode | None:
+        """mode. Default: ``disabled``."""
+    @property
+    def site_domains(self) -> tuple[str, ...] | None:
+        """site-domains."""
+    @property
+    def url_whitelist(self) -> tuple[str, ...] | None:
+        """url-whitelist."""
+    @property
+    def collect_stats(self) -> bool | None:
+        """collect-stats."""
+
+class DosProfileApplicationBotSignatures(Object):
+    """security/dos/profile/application/bot-signatures.
+
+    Kind ``security/dos/profile/application/bot-signatures``. Access: read.
+    """
+
+    @property
+    def check(self) -> bool | None:
+        """check. Default: ``disabled``."""
+    @property
+    def categories(self) -> DosProfileApplicationBotSignaturesCategories | None:
+        """categories."""
+    @property
+    def disabled_signatures(
+        self,
+    ) -> Mapping[str, DosProfileApplicationBotSignaturesDisabledSignature]:
+        """disabled-signatures."""
+
+class DosProfileApplicationBotSignaturesCategoriesAction(Word):
+    """The words of ``DosProfileApplicationBotSignaturesCategories.action``."""
+
+    BLOCK = "block"
+    REPORT = "report"
+
+class DosProfileApplicationBotSignaturesCategoriesLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/application/bot-signatures/categories``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DosProfileApplicationBotSignaturesCategories(Object):
+    """security/dos/profile/application/bot-signatures/categories.
+
+    Kind ``security/dos/profile/application/bot-signatures/categories``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosProfileApplicationBotSignaturesCategoriesLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(
+        self,
+    ) -> tuple[DosProfileApplicationBotSignaturesCategoriesAction, ...] | None:
+        """action. Default: ``none``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class DosProfileApplicationBotSignaturesDisabledSignatureLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/application/bot-signatures/disabled-signatures``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DosProfileApplicationBotSignaturesDisabledSignature(Object):
+    """security/dos/profile/application/bot-signatures/disabled-signatures.
+
+    Kind ``security/dos/profile/application/bot-signatures/disabled-signatures``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosProfileApplicationBotSignaturesDisabledSignatureLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class DosProfileApplicationCaptchaResponse(Object):
+    """security/dos/profile/application/captcha-response.
+
+    Kind ``security/dos/profile/application/captcha-response``. Access: read.
+    """
+
+    @property
+    def failure(self) -> DosProfileApplicationCaptchaResponseFailure | None:
+        """failure."""
+    @property
+    def first(self) -> DosProfileApplicationCaptchaResponseFirst | None:
+        """first."""
+
+class DosProfileApplicationCaptchaResponseFailureType(Word):
+    """The words of ``DosProfileApplicationCaptchaResponseFailure.type``."""
+
+    CUSTOM = "custom"
+    DEFAULT = "default"
+
+class DosProfileApplicationCaptchaResponseFailure(Object):
+    """security/dos/profile/application/captcha-response/failure.
+
+    Kind ``security/dos/profile/application/captcha-response/failure``. Access: read.
+    """
+
+    @property
+    def body(self) -> str | None:
+        """body."""
+    @property
+    def type(self) -> DosProfileApplicationCaptchaResponseFailureType | None:
+        """type. Default: ``default``."""
+
+class DosProfileApplicationCaptchaResponseFirstType(Word):
+    """The words of ``DosProfileApplicationCaptchaResponseFirst.type``."""
+
+    CUSTOM = "custom"
+    DEFAULT = "default"
+
+class DosProfileApplicationCaptchaResponseFirst(Object):
+    """security/dos/profile/application/captcha-response/first.
+
+    Kind ``security/dos/profile/application/captcha-response/first``. Access: read.
+    """
+
+    @property
+    def body(self) -> str | None:
+        """body."""
+    @property
+    def type(self) -> DosProfileApplicationCaptchaResponseFirstType | None:
+        """type. Default: ``default``."""
+
+class DosProfileApplicationGeolocationLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/application/geolocations``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DosProfileApplicationGeolocation(Object):
+    """security/dos/profile/application/geolocations.
+
+    Kind ``security/dos/profile/application/geolocations``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosProfileApplicationGeolocationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def black_listed(self) -> bool | None:
+        """black-listed. Default: ``false``."""
+    @property
+    def white_listed(self) -> bool | None:
+        """white-listed. Default: ``false``."""
+
+class DosProfileApplicationHeavyUrls(Object):
+    """security/dos/profile/application/heavy-urls.
+
+    Kind ``security/dos/profile/application/heavy-urls``. Access: read.
+    """
+
+    @property
+    def automatic_detection(self) -> bool | None:
+        """automatic-detection. Default: ``enabled``."""
+    @property
+    def exclude(self) -> tuple[str, ...] | None:
+        """exclude."""
+    @property
+    def include(self) -> tuple[str, ...] | None:
+        """include."""
+    @property
+    def latency_threshold(self) -> int | None:
+        """latency-threshold. Default: ``1000``."""
+    @property
+    def protection(self) -> bool | None:
+        """protection. Default: ``enabled``."""
+    @property
+    def include_list(self) -> Mapping[str, DosProfileApplicationHeavyUrlsIncludeList]:
+        """include-list."""
+
+class DosProfileApplicationHeavyUrlsIncludeListLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/application/heavy-urls/include-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DosProfileApplicationHeavyUrlsIncludeList(Object):
+    """security/dos/profile/application/heavy-urls/include-list.
+
+    Kind ``security/dos/profile/application/heavy-urls/include-list``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosProfileApplicationHeavyUrlsIncludeListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def threshold(self) -> str | None:
+        """threshold. Default: ``0``."""
+    @property
+    def url(self) -> str | None:
+        """url."""
+
+class DosProfileApplicationIpWhitelistLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/application/ip-whitelist``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DosProfileApplicationIpWhitelist(Object):
+    """security/dos/profile/application/ip-whitelist.
+
+    Kind ``security/dos/profile/application/ip-whitelist``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosProfileApplicationIpWhitelistLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class DosProfileApplicationStressBasedDeviceRequestBlockingMode(Word):
+    """The words of ``DosProfileApplicationStressBased.device_request_blocking_mode``."""
+
+    BLOCK_ALL = "block-all"
+    RATE_LIMIT = "rate-limit"
+
+class DosProfileApplicationStressBasedGeoRequestBlockingMode(Word):
+    """The words of ``DosProfileApplicationStressBased.geo_request_blocking_mode``."""
+
+    BLOCK_ALL = "block-all"
+    RATE_LIMIT = "rate-limit"
+
+class DosProfileApplicationStressBasedIpRequestBlockingMode(Word):
+    """The words of ``DosProfileApplicationStressBased.ip_request_blocking_mode``."""
+
+    BLOCK_ALL = "block-all"
+    RATE_LIMIT = "rate-limit"
+
+class DosProfileApplicationStressBasedMode(Word):
+    """The words of ``DosProfileApplicationStressBased.mode``."""
+
+    OFF = "off"
+    TRANSPARENT = "transparent"
+    BLOCKING = "blocking"
+
+class DosProfileApplicationStressBasedThresholdsMode(Word):
+    """The words of ``DosProfileApplicationStressBased.thresholds_mode``."""
+
+    MANUAL = "manual"
+    AUTOMATIC = "automatic"
+
+class DosProfileApplicationStressBased(Object):
+    """security/dos/profile/application/stress-based.
+
+    Kind ``security/dos/profile/application/stress-based``. Access: read.
+    """
+
+    @property
+    def de_escalation_period(self) -> int | None:
+        """de-escalation-period. Default: ``7200``."""
+    @property
+    def device_captcha_challenge(self) -> bool | None:
+        """device-captcha-challenge. Default: ``disabled``."""
+    @property
+    def device_client_side_defense(self) -> bool | None:
+        """device-client-side-defense. Default: ``disabled``."""
+    @property
+    def device_maximum_auto_tps(self) -> int | None:
+        """device-maximum-auto-tps. Default: ``5000``."""
+    @property
+    def device_maximum_tps(self) -> int | None:
+        """device-maximum-tps. Default: ``200``."""
+    @property
+    def device_minimum_auto_tps(self) -> int | None:
+        """device-minimum-auto-tps. Default: ``5``."""
+    @property
+    def device_minimum_tps(self) -> int | None:
+        """device-minimum-tps. Default: ``40``."""
+    @property
+    def device_rate_limiting(self) -> bool | None:
+        """device-rate-limiting. Default: ``disabled``."""
+    @property
+    def device_request_blocking_mode(
+        self,
+    ) -> DosProfileApplicationStressBasedDeviceRequestBlockingMode | None:
+        """device-request-blocking-mode. Default: ``rate-limit``."""
+    @property
+    def device_tps_increase_rate(self) -> int | None:
+        """device-tps-increase-rate. Default: ``500``."""
+    @property
+    def escalation_period(self) -> int | None:
+        """escalation-period. Default: ``120``."""
+    @property
+    def geo_captcha_challenge(self) -> bool | None:
+        """geo-captcha-challenge. Default: ``disabled``."""
+    @property
+    def geo_client_side_defense(self) -> bool | None:
+        """geo-client-side-defense. Default: ``disabled``."""
+    @property
+    def geo_maximum_auto_tps(self) -> int | None:
+        """geo-maximum-auto-tps. Default: ``20000``."""
+    @property
+    def geo_minimum_auto_tps(self) -> int | None:
+        """geo-minimum-auto-tps. Default: ``50``."""
+    @property
+    def geo_minimum_share(self) -> int | None:
+        """geo-minimum-share. Default: ``10``."""
+    @property
+    def geo_rate_limiting(self) -> bool | None:
+        """geo-rate-limiting. Default: ``disabled``."""
+    @property
+    def geo_request_blocking_mode(
+        self,
+    ) -> DosProfileApplicationStressBasedGeoRequestBlockingMode | None:
+        """geo-request-blocking-mode. Default: ``rate-limit``."""
+    @property
+    def geo_share_increase_rate(self) -> int | None:
+        """geo-share-increase-rate. Default: ``500``."""
+    @property
+    def ip_captcha_challenge(self) -> bool | None:
+        """ip-captcha-challenge. Default: ``disabled``."""
+    @property
+    def ip_client_side_defense(self) -> bool | None:
+        """ip-client-side-defense. Default: ``disabled``."""
+    @property
+    def ip_maximum_auto_tps(self) -> int | None:
+        """ip-maximum-auto-tps. Default: ``5000``."""
+    @property
+    def ip_maximum_tps(self) -> int | None:
+        """ip-maximum-tps. Default: ``200``."""
+    @property
+    def ip_minimum_auto_tps(self) -> int | None:
+        """ip-minimum-auto-tps. Default: ``5``."""
+    @property
+    def ip_minimum_tps(self) -> int | None:
+        """ip-minimum-tps. Default: ``40``."""
+    @property
+    def ip_rate_limiting(self) -> bool | None:
+        """ip-rate-limiting. Default: ``enabled``."""
+    @property
+    def ip_request_blocking_mode(
+        self,
+    ) -> DosProfileApplicationStressBasedIpRequestBlockingMode | None:
+        """ip-request-blocking-mode. Default: ``rate-limit``."""
+    @property
+    def ip_tps_increase_rate(self) -> int | None:
+        """ip-tps-increase-rate. Default: ``500``."""
+    @property
+    def mode(self) -> DosProfileApplicationStressBasedMode | None:
+        """mode. Default: ``off``."""
+    @property
+    def site_captcha_challenge(self) -> bool | None:
+        """site-captcha-challenge. Default: ``disabled``."""
+    @property
+    def site_client_side_defense(self) -> bool | None:
+        """site-client-side-defense. Default: ``disabled``."""
+    @property
+    def site_maximum_auto_tps(self) -> int | None:
+        """site-maximum-auto-tps. Default: ``20000``."""
+    @property
+    def site_maximum_tps(self) -> int | None:
+        """site-maximum-tps. Default: ``10000``."""
+    @property
+    def site_minimum_auto_tps(self) -> int | None:
+        """site-minimum-auto-tps. Default: ``50``."""
+    @property
+    def site_minimum_tps(self) -> int | None:
+        """site-minimum-tps. Default: ``2000``."""
+    @property
+    def site_rate_limiting(self) -> bool | None:
+        """site-rate-limiting. Default: ``disabled``."""
+    @property
+    def site_tps_increase_rate(self) -> int | None:
+        """site-tps-increase-rate. Default: ``500``."""
+    @property
+    def thresholds_mode(self) -> DosProfileApplicationStressBasedThresholdsMode | None:
+        """thresholds-mode. Default: ``manual``."""
+    @property
+    def url_captcha_challenge(self) -> bool | None:
+        """url-captcha-challenge. Default: ``disabled``."""
+    @property
+    def url_client_side_defense(self) -> bool | None:
+        """url-client-side-defense. Default: ``disabled``."""
+    @property
+    def url_enable_heavy(self) -> bool | None:
+        """url-enable-heavy. Default: ``enabled``."""
+    @property
+    def url_maximum_auto_tps(self) -> int | None:
+        """url-maximum-auto-tps. Default: ``5000``."""
+    @property
+    def url_maximum_tps(self) -> int | None:
+        """url-maximum-tps. Default: ``1000``."""
+    @property
+    def url_minimum_auto_tps(self) -> int | None:
+        """url-minimum-auto-tps. Default: ``50``."""
+    @property
+    def url_minimum_tps(self) -> int | None:
+        """url-minimum-tps. Default: ``200``."""
+    @property
+    def url_rate_limiting(self) -> bool | None:
+        """url-rate-limiting. Default: ``enabled``."""
+    @property
+    def url_tps_increase_rate(self) -> int | None:
+        """url-tps-increase-rate. Default: ``500``."""
+    @property
+    def static_url_mitigation(self) -> bool | None:
+        """static-url-mitigation."""
+    @property
+    def behavioral(self) -> DosProfileApplicationStressBasedBehavioral | None:
+        """behavioral."""
+
+class DosProfileApplicationStressBasedBehavioralMitigationMode(Word):
+    """The words of ``DosProfileApplicationStressBasedBehavioral.mitigation_mode``."""
+
+    NONE = "none"
+    CONSERVATIVE = "conservative"
+    STANDARD = "standard"
+    AGGRESSIVE = "aggressive"
+
+class DosProfileApplicationStressBasedBehavioral(Object):
+    """security/dos/profile/application/stress-based/behavioral.
+
+    Kind ``security/dos/profile/application/stress-based/behavioral``. Access: read.
+    """
+
+    @property
+    def anomaly_detection(self) -> str | None:
+        """anomaly-detection. Default: ``disabled``."""
+    @property
+    def dos_detection(self) -> bool | None:
+        """dos-detection. Default: ``disabled``."""
+    @property
+    def mitigation_mode(
+        self,
+    ) -> DosProfileApplicationStressBasedBehavioralMitigationMode | None:
+        """mitigation-mode. Default: ``standard``."""
+    @property
+    def rate_limit_incoming_requests(self) -> str | None:
+        """rate-limit-incoming-requests. Default: ``disabled``."""
+    @property
+    def signatures(self) -> bool | None:
+        """signatures. Default: ``disabled``."""
+    @property
+    def signatures_approved_only(self) -> bool | None:
+        """signatures-approved-only. Default: ``disabled``."""
+    @property
+    def slowdown_incoming_requests(self) -> str | None:
+        """slowdown-incoming-requests. Default: ``disabled``."""
+    @property
+    def traffic_burst_protection(self) -> str | None:
+        """traffic-burst-protection. Default: ``disabled``."""
+    @property
+    def accelerated_signatures(self) -> bool | None:
+        """accelerated-signatures."""
+    @property
+    def tls_fp(self) -> bool | None:
+        """tls-fp."""
+    @property
+    def tls_signatures(self) -> bool | None:
+        """tls-signatures."""
+
+class DosProfileApplicationTcpDump(Object):
+    """security/dos/profile/application/tcp-dump.
+
+    Kind ``security/dos/profile/application/tcp-dump``. Access: read.
+    """
+
+    @property
+    def maximum_duration(self) -> int | None:
+        """maximum-duration. Default: ``30``."""
+    @property
+    def maximum_size(self) -> int | None:
+        """maximum-size. Default: ``10``."""
+    @property
+    def record_traffic(self) -> bool | None:
+        """record-traffic. Default: ``disabled``."""
+    @property
+    def repetition_interval(self) -> int | str | None:
+        """repetition-interval. Default: ``120``."""
+
+class DosProfileApplicationTpsBasedDeviceRequestBlockingMode(Word):
+    """The words of ``DosProfileApplicationTpsBased.device_request_blocking_mode``."""
+
+    BLOCK_ALL = "block-all"
+    RATE_LIMIT = "rate-limit"
+
+class DosProfileApplicationTpsBasedGeoRequestBlockingMode(Word):
+    """The words of ``DosProfileApplicationTpsBased.geo_request_blocking_mode``."""
+
+    BLOCK_ALL = "block-all"
+    RATE_LIMIT = "rate-limit"
+
+class DosProfileApplicationTpsBasedIpRequestBlockingMode(Word):
+    """The words of ``DosProfileApplicationTpsBased.ip_request_blocking_mode``."""
+
+    BLOCK_ALL = "block-all"
+    RATE_LIMIT = "rate-limit"
+
+class DosProfileApplicationTpsBasedMode(Word):
+    """The words of ``DosProfileApplicationTpsBased.mode``."""
+
+    OFF = "off"
+    TRANSPARENT = "transparent"
+    BLOCKING = "blocking"
+
+class DosProfileApplicationTpsBasedThresholdsMode(Word):
+    """The words of ``DosProfileApplicationTpsBased.thresholds_mode``."""
+
+    MANUAL = "manual"
+    AUTOMATIC = "automatic"
+
+class DosProfileApplicationTpsBased(Object):
+    """security/dos/profile/application/tps-based.
+
+    Kind ``security/dos/profile/application/tps-based``. Access: read.
+    """
+
+    @property
+    def de_escalation_period(self) -> int | None:
+        """de-escalation-period. Default: ``7200``."""
+    @property
+    def device_captcha_challenge(self) -> bool | None:
+        """device-captcha-challenge. Default: ``disabled``."""
+    @property
+    def device_client_side_defense(self) -> bool | None:
+        """device-client-side-defense. Default: ``disabled``."""
+    @property
+    def device_maximum_auto_tps(self) -> int | None:
+        """device-maximum-auto-tps. Default: ``5000``."""
+    @property
+    def device_maximum_tps(self) -> int | None:
+        """device-maximum-tps. Default: ``200``."""
+    @property
+    def device_minimum_auto_tps(self) -> int | None:
+        """device-minimum-auto-tps. Default: ``5``."""
+    @property
+    def device_minimum_tps(self) -> int | None:
+        """device-minimum-tps. Default: ``40``."""
+    @property
+    def device_rate_limiting(self) -> bool | None:
+        """device-rate-limiting. Default: ``disabled``."""
+    @property
+    def device_request_blocking_mode(
+        self,
+    ) -> DosProfileApplicationTpsBasedDeviceRequestBlockingMode | None:
+        """device-request-blocking-mode. Default: ``rate-limit``."""
+    @property
+    def device_tps_increase_rate(self) -> int | None:
+        """device-tps-increase-rate. Default: ``500``."""
+    @property
+    def escalation_period(self) -> int | None:
+        """escalation-period. Default: ``120``."""
+    @property
+    def geo_captcha_challenge(self) -> bool | None:
+        """geo-captcha-challenge. Default: ``disabled``."""
+    @property
+    def geo_client_side_defense(self) -> bool | None:
+        """geo-client-side-defense. Default: ``disabled``."""
+    @property
+    def geo_maximum_auto_tps(self) -> int | None:
+        """geo-maximum-auto-tps. Default: ``20000``."""
+    @property
+    def geo_minimum_auto_tps(self) -> int | None:
+        """geo-minimum-auto-tps. Default: ``50``."""
+    @property
+    def geo_minimum_share(self) -> int | None:
+        """geo-minimum-share. Default: ``10``."""
+    @property
+    def geo_rate_limiting(self) -> bool | None:
+        """geo-rate-limiting. Default: ``disabled``."""
+    @property
+    def geo_request_blocking_mode(
+        self,
+    ) -> DosProfileApplicationTpsBasedGeoRequestBlockingMode | None:
+        """geo-request-blocking-mode. Default: ``rate-limit``."""
+    @property
+    def geo_share_increase_rate(self) -> int | None:
+        """geo-share-increase-rate. Default: ``500``."""
+    @property
+    def ip_captcha_challenge(self) -> bool | None:
+        """ip-captcha-challenge. Default: ``disabled``."""
+    @property
+    def ip_client_side_defense(self) -> bool | None:
+        """ip-client-side-defense. Default: ``disabled``."""
+    @property
+    def ip_maximum_auto_tps(self) -> int | None:
+        """ip-maximum-auto-tps. Default: ``5000``."""
+    @property
+    def ip_maximum_tps(self) -> int | None:
+        """ip-maximum-tps. Default: ``200``."""
+    @property
+    def ip_minimum_auto_tps(self) -> int | None:
+        """ip-minimum-auto-tps. Default: ``5``."""
+    @property
+    def ip_minimum_tps(self) -> int | None:
+        """ip-minimum-tps. Default: ``40``."""
+    @property
+    def ip_rate_limiting(self) -> bool | None:
+        """ip-rate-limiting. Default: ``enabled``."""
+    @property
+    def ip_request_blocking_mode(
+        self,
+    ) -> DosProfileApplicationTpsBasedIpRequestBlockingMode | None:
+        """ip-request-blocking-mode. Default: ``rate-limit``."""
+    @property
+    def ip_tps_increase_rate(self) -> int | None:
+        """ip-tps-increase-rate. Default: ``500``."""
+    @property
+    def mode(self) -> DosProfileApplicationTpsBasedMode | None:
+        """mode. Default: ``blocking``."""
+    @property
+    def site_captcha_challenge(self) -> bool | None:
+        """site-captcha-challenge. Default: ``disabled``."""
+    @property
+    def site_client_side_defense(self) -> bool | None:
+        """site-client-side-defense. Default: ``disabled``."""
+    @property
+    def site_maximum_auto_tps(self) -> int | None:
+        """site-maximum-auto-tps. Default: ``20000``."""
+    @property
+    def site_maximum_tps(self) -> int | None:
+        """site-maximum-tps. Default: ``10000``."""
+    @property
+    def site_minimum_auto_tps(self) -> int | None:
+        """site-minimum-auto-tps. Default: ``50``."""
+    @property
+    def site_minimum_tps(self) -> int | None:
+        """site-minimum-tps. Default: ``2000``."""
+    @property
+    def site_rate_limiting(self) -> bool | None:
+        """site-rate-limiting. Default: ``disabled``."""
+    @property
+    def site_tps_increase_rate(self) -> int | None:
+        """site-tps-increase-rate. Default: ``500``."""
+    @property
+    def thresholds_mode(self) -> DosProfileApplicationTpsBasedThresholdsMode | None:
+        """thresholds-mode. Default: ``manual``."""
+    @property
+    def url_captcha_challenge(self) -> bool | None:
+        """url-captcha-challenge. Default: ``disabled``."""
+    @property
+    def url_client_side_defense(self) -> bool | None:
+        """url-client-side-defense. Default: ``disabled``."""
+    @property
+    def url_enable_heavy(self) -> bool | None:
+        """url-enable-heavy. Default: ``enabled``."""
+    @property
+    def url_maximum_auto_tps(self) -> int | None:
+        """url-maximum-auto-tps. Default: ``5000``."""
+    @property
+    def url_maximum_tps(self) -> int | None:
+        """url-maximum-tps. Default: ``1000``."""
+    @property
+    def url_minimum_auto_tps(self) -> int | None:
+        """url-minimum-auto-tps. Default: ``50``."""
+    @property
+    def url_minimum_tps(self) -> int | None:
+        """url-minimum-tps. Default: ``200``."""
+    @property
+    def url_rate_limiting(self) -> bool | None:
+        """url-rate-limiting. Default: ``enabled``."""
+    @property
+    def url_tps_increase_rate(self) -> int | None:
+        """url-tps-increase-rate. Default: ``500``."""
+    @property
+    def static_url_mitigation(self) -> bool | None:
+        """static-url-mitigation."""
 
 class DosProfileCustomSignatureState(Word):
     """The words of ``DosProfileCustomSignature.state``."""
@@ -2645,6 +6338,263 @@ class DosProfileDosNetwork(Object):
     @property
     def multiplier_mitigation_percentage(self) -> int | None:
         """multiplier-mitigation-percentage."""
+    @property
+    def dynamic_signatures(self) -> DosProfileDosNetworkDynamicSignatures | None:
+        """dynamic-signatures."""
+    @property
+    def network_attack_vector(self) -> DosProfileDosNetworkNetworkAttackVector | None:
+        """network-attack-vector."""
+
+class DosProfileDosNetworkDynamicSignaturesDetection(Word):
+    """The words of ``DosProfileDosNetworkDynamicSignatures.detection``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    LEARN_ONLY = "learn-only"
+
+class DosProfileDosNetworkDynamicSignaturesMitigation(Word):
+    """The words of ``DosProfileDosNetworkDynamicSignatures.mitigation``."""
+
+    NONE = "none"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    MANUAL_MULTIPLIER = "manual-multiplier"
+
+class DosProfileDosNetworkDynamicSignaturesLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/dos-network/dynamic-signatures``."""
+
+    @property
+    def scrubber_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """scrubber-category."""
+
+class DosProfileDosNetworkDynamicSignatures(Object):
+    """security/dos/profile/dos-network/dynamic-signatures.
+
+    Kind ``security/dos/profile/dos-network/dynamic-signatures``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosProfileDosNetworkDynamicSignaturesLinks:
+        """Each link of the object with its state."""
+    @property
+    def detection(self) -> DosProfileDosNetworkDynamicSignaturesDetection | None:
+        """detection. Default: ``disabled``."""
+    @property
+    def mitigation(self) -> DosProfileDosNetworkDynamicSignaturesMitigation | None:
+        """mitigation. Default: ``none``."""
+    @property
+    def scrubber_advertisement_period(self) -> int | None:
+        """scrubber-advertisement-period. Default: ``300``."""
+    @property
+    def scrubber_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """scrubber-category."""
+    @property
+    def scrubber_enable(self) -> bool | None:
+        """scrubber-enable. Default: ``no``."""
+
+class DosProfileDosNetworkNetworkAttackVectorPacketTypes(Word):
+    """The words of ``DosProfileDosNetworkNetworkAttackVector.packet_types``."""
+
+    SUSPICIOUS = "suspicious"
+    IPFRAG = "ipfrag"
+    EXTHDR = "exthdr"
+    TCP_SYN_ONLY = "tcp-syn-only"
+    TCP_SYNACK = "tcp-synack"
+    TCP_RST = "tcp-rst"
+    HOST_UNRCH = "host-unrch"
+    TIDCMP = "tidcmp"
+    ICMP = "icmp"
+    UDP_FLOOD = "udp-flood"
+    DNS_QUERY_A = "dns-query-a"
+    DNS_QUERY_AAAA = "dns-query-aaaa"
+    DNS_QUERY_ANY = "dns-query-any"
+    DNS_QUERY_AXFR = "dns-query-axfr"
+    DNS_QUERY_CNAME = "dns-query-cname"
+    DNS_QUERY_IXFR = "dns-query-ixfr"
+    DNS_QUERY_MX = "dns-query-mx"
+    DNS_QUERY_NS = "dns-query-ns"
+    DNS_QUERY_OTHER = "dns-query-other"
+    DNS_QUERY_PTR = "dns-query-ptr"
+    DNS_QUERY_SOA = "dns-query-soa"
+    DNS_QUERY_SRV = "dns-query-srv"
+    DNS_QUERY_SRC = "dns-query-src"
+    DNS_QUERY_TXT = "dns-query-txt"
+    SIP_METHOD_ACK = "sip-method-ack"
+    SIP_METHOD_CANCEL = "sip-method-cancel"
+    SIP_METHOD_MESSAGE = "sip-method-message"
+    SIP_METHOD_OPTIONS = "sip-method-options"
+    SIP_METHOD_PRACK = "sip-method-prack"
+    SIP_METHOD_REGISTER = "sip-method-register"
+    SIP_METHOD_BYE = "sip-method-bye"
+    SIP_METHOD_INVITE = "sip-method-invite"
+    SIP_METHOD_NOTIFY = "sip-method-notify"
+    SIP_METHOD_OTHER = "sip-method-other"
+    SIP_METHOD_PUBLISH = "sip-method-publish"
+    SIP_METHOD_SUBSCRIBE = "sip-method-subscribe"
+
+class DosProfileDosNetworkNetworkAttackVectorAttackType(Word):
+    """The words of ``DosProfileDosNetworkNetworkAttackVector.attack_type``."""
+
+    EXT_HDR_TOO_LARGE = "ext-hdr-too-large"
+    HOP_CNT_LOW = "hop-cnt-low"
+    HOST_UNREACHABLE = "host-unreachable"
+    ICMPV4_FLOOD = "icmpv4-flood"
+    ICMPV6_FLOOD = "icmpv6-flood"
+    ICMP_FRAG = "icmp-frag"
+    IP_FRAG_FLOOD = "ip-frag-flood"
+    IP_OPT_FRAMES = "ip-opt-frames"
+    IPV6_EXT_HDR_FRAMES = "ipv6-ext-hdr-frames"
+    IPV6_FRAG_FLOOD = "ipv6-frag-flood"
+    NON_TCP_CONNECTION = "non-tcp-connection"
+    OPT_PRESENT_WITH_ILLEGAL_LEN = "opt-present-with-illegal-len"
+    SWEEP = "sweep"
+    TCP_HALF_OPEN = "tcp-half-open"
+    TCP_OPT_OVERRUNS_TCP_HDR = "tcp-opt-overruns-tcp-hdr"
+    TCP_PSH_FLOOD = "tcp-psh-flood"
+    TCP_RST_FLOOD = "tcp-rst-flood"
+    TCP_SYN_FLOOD = "tcp-syn-flood"
+    TCP_SYNACK_FLOOD = "tcp-synack-flood"
+    TCP_SYN_OVERSIZE = "tcp-syn-oversize"
+    TCP_BAD_URG = "tcp-bad-urg"
+    TCP_WINDOW_SIZE = "tcp-window-size"
+    TIDCMP = "tidcmp"
+    TOO_MANY_EXT_HDRS = "too-many-ext-hdrs"
+    UDP_FLOOD = "udp-flood"
+    UNK_TCP_OPT_TYPE = "unk-tcp-opt-type"
+
+class DosProfileDosNetworkNetworkAttackVectorState(Word):
+    """The words of ``DosProfileDosNetworkNetworkAttackVector.state``."""
+
+    DISABLED = "disabled"
+    LEARN_ONLY = "learn-only"
+    DETECT_ONLY = "detect-only"
+    MITIGATE = "mitigate"
+
+class DosProfileDosNetworkNetworkAttackVectorThresholdMode(Word):
+    """The words of ``DosProfileDosNetworkNetworkAttackVector.threshold_mode``."""
+
+    MANUAL = "manual"
+    STRESS_BASED_MITIGATION = "stress-based-mitigation"
+    FULLY_AUTOMATIC = "fully-automatic"
+
+class DosProfileDosNetworkNetworkAttackVectorLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/dos-network/network-attack-vector``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def blacklist_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """blacklist-category."""
+    @property
+    def scrubbing_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """scrubbing-category."""
+
+class DosProfileDosNetworkNetworkAttackVector(Object):
+    """security/dos/profile/dos-network/network-attack-vector.
+
+    Kind ``security/dos/profile/dos-network/network-attack-vector``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosProfileDosNetworkNetworkAttackVectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_advertisement(self) -> str | None:
+        """allow-advertisement. Default: ``disabled``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auto_blacklisting(self) -> bool | None:
+        """auto-blacklisting. Default: ``disabled``."""
+    @property
+    def auto_threshold(self) -> bool | None:
+        """auto-threshold. Default: ``disabled``."""
+    @property
+    def bad_actor(self) -> bool | None:
+        """bad-actor. Default: ``disabled``."""
+    @property
+    def blacklist_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """blacklist-category."""
+    @property
+    def blacklist_detection_seconds(self) -> int | None:
+        """blacklist-detection-seconds. Default: ``60``."""
+    @property
+    def blacklist_duration(self) -> int | None:
+        """blacklist-duration. Default: ``14400``."""
+    @property
+    def ceiling(self) -> str | None:
+        """ceiling. Default: ``2147483647``."""
+    @property
+    def enforce(self) -> bool | None:
+        """enforce. Default: ``enabled``."""
+    @property
+    def floor(self) -> str | None:
+        """floor. Default: ``100``."""
+    @property
+    def packet_types(self) -> DosProfileDosNetworkNetworkAttackVectorPacketTypes | None:
+        """packet-types."""
+    @property
+    def per_source_ip_detection_pps(self) -> int | None:
+        """per-source-ip-detection-pps. Default: ``2147483647``."""
+    @property
+    def per_source_ip_limit_pps(self) -> int | None:
+        """per-source-ip-limit-pps. Default: ``2147483647``."""
+    @property
+    def rate_increase(self) -> int | None:
+        """rate-increase. Default: ``500``."""
+    @property
+    def rate_limit(self) -> int | str | None:
+        """rate-limit. Default: ``2147483647``."""
+    @property
+    def rate_threshold(self) -> int | str | None:
+        """rate-threshold. Default: ``2147483647``."""
+    @property
+    def simulate_auto_threshold(self) -> str | None:
+        """simulate-auto-threshold. Default: ``disabled``."""
+    @property
+    def allow_upstream_scrubbing(self) -> bool | None:
+        """allow-upstream-scrubbing."""
+    @property
+    def attack_type(self) -> DosProfileDosNetworkNetworkAttackVectorAttackType | None:
+        """attack-type."""
+    @property
+    def attacked_dst(self) -> bool | None:
+        """attacked-dst."""
+    @property
+    def auto_scrubbing(self) -> bool | None:
+        """auto-scrubbing."""
+    @property
+    def multiplier_mitigation_percentage(self) -> int | None:
+        """multiplier-mitigation-percentage."""
+    @property
+    def per_dst_ip_detection_pps(self) -> int | None:
+        """per-dst-ip-detection-pps."""
+    @property
+    def per_dst_ip_limit_pps(self) -> int | None:
+        """per-dst-ip-limit-pps."""
+    @property
+    def scrubbing_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """scrubbing-category."""
+    @property
+    def scrubbing_detection_seconds(self) -> int | None:
+        """scrubbing-detection-seconds."""
+    @property
+    def scrubbing_duration(self) -> int | None:
+        """scrubbing-duration."""
+    @property
+    def state(self) -> DosProfileDosNetworkNetworkAttackVectorState | None:
+        """state."""
+    @property
+    def suspicious(self) -> bool | None:
+        """suspicious."""
+    @property
+    def threshold_mode(
+        self,
+    ) -> DosProfileDosNetworkNetworkAttackVectorThresholdMode | None:
+        """threshold-mode."""
 
 class DosProfileProtocolDnsLinks(ObjectLinks):
     """The state of each link of a ``security/dos/profile/protocol-dns``."""
@@ -2689,6 +6639,158 @@ class DosProfileProtocolDns(Object):
     @property
     def use_from_dns_profile(self) -> bool | None:
         """use-from-dns-profile."""
+    @property
+    def dns_query_vector(self) -> DosProfileProtocolDnsDnsQueryVector | None:
+        """dns-query-vector."""
+
+class DosProfileProtocolDnsDnsQueryVectorQueryType(Word):
+    """The words of ``DosProfileProtocolDnsDnsQueryVector.query_type``."""
+
+    A = "a"
+    AAAA = "aaaa"
+    ANY = "any"
+    AXFR = "axfr"
+    CNAME = "cname"
+    IXFR = "ixfr"
+    MX = "mx"
+    NS = "ns"
+    NXDOMAIN = "nxdomain"
+    OTHER = "other"
+    PTR = "ptr"
+    SOA = "soa"
+    SRV = "srv"
+    TXT = "txt"
+
+class DosProfileProtocolDnsDnsQueryVectorState(Word):
+    """The words of ``DosProfileProtocolDnsDnsQueryVector.state``."""
+
+    DISABLED = "disabled"
+    LEARN_ONLY = "learn-only"
+    DETECT_ONLY = "detect-only"
+    MITIGATE = "mitigate"
+
+class DosProfileProtocolDnsDnsQueryVectorThresholdMode(Word):
+    """The words of ``DosProfileProtocolDnsDnsQueryVector.threshold_mode``."""
+
+    MANUAL = "manual"
+    STRESS_BASED_MITIGATION = "stress-based-mitigation"
+    FULLY_AUTOMATIC = "fully-automatic"
+
+class DosProfileProtocolDnsDnsQueryVectorLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/protocol-dns/dns-query-vector``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def blacklist_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """blacklist-category."""
+    @property
+    def scrubbing_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """scrubbing-category."""
+
+class DosProfileProtocolDnsDnsQueryVector(Object):
+    """security/dos/profile/protocol-dns/dns-query-vector.
+
+    Kind ``security/dos/profile/protocol-dns/dns-query-vector``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosProfileProtocolDnsDnsQueryVectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_advertisement(self) -> str | None:
+        """allow-advertisement. Default: ``disabled``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auto_blacklisting(self) -> bool | None:
+        """auto-blacklisting. Default: ``disabled``."""
+    @property
+    def auto_threshold(self) -> bool | None:
+        """auto-threshold. Default: ``disabled``."""
+    @property
+    def bad_actor(self) -> bool | None:
+        """bad-actor. Default: ``disabled``."""
+    @property
+    def blacklist_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """blacklist-category."""
+    @property
+    def blacklist_detection_seconds(self) -> int | None:
+        """blacklist-detection-seconds. Default: ``60``."""
+    @property
+    def blacklist_duration(self) -> int | None:
+        """blacklist-duration. Default: ``14400``."""
+    @property
+    def ceiling(self) -> str | None:
+        """ceiling. Default: ``2147483647``."""
+    @property
+    def enforce(self) -> bool | None:
+        """enforce. Default: ``enabled``."""
+    @property
+    def floor(self) -> str | None:
+        """floor. Default: ``100``."""
+    @property
+    def per_source_ip_detection_pps(self) -> int | None:
+        """per-source-ip-detection-pps. Default: ``2147483647``."""
+    @property
+    def per_source_ip_limit_pps(self) -> int | None:
+        """per-source-ip-limit-pps. Default: ``2147483647``."""
+    @property
+    def rate_increase(self) -> int | None:
+        """rate-increase. Default: ``500``."""
+    @property
+    def rate_limit(self) -> int | str | None:
+        """rate-limit. Default: ``2147483647``."""
+    @property
+    def rate_threshold(self) -> int | str | None:
+        """rate-threshold. Default: ``2147483647``."""
+    @property
+    def simulate_auto_threshold(self) -> str | None:
+        """simulate-auto-threshold. Default: ``disabled``."""
+    @property
+    def allow_upstream_scrubbing(self) -> bool | None:
+        """allow-upstream-scrubbing."""
+    @property
+    def attacked_dst(self) -> bool | None:
+        """attacked-dst."""
+    @property
+    def auto_scrubbing(self) -> bool | None:
+        """auto-scrubbing."""
+    @property
+    def multiplier_mitigation_percentage(self) -> int | None:
+        """multiplier-mitigation-percentage."""
+    @property
+    def per_dst_ip_detection_pps(self) -> int | None:
+        """per-dst-ip-detection-pps."""
+    @property
+    def per_dst_ip_limit_pps(self) -> int | None:
+        """per-dst-ip-limit-pps."""
+    @property
+    def query_type(self) -> DosProfileProtocolDnsDnsQueryVectorQueryType | None:
+        """query-type."""
+    @property
+    def scrubbing_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """scrubbing-category."""
+    @property
+    def scrubbing_detection_seconds(self) -> int | None:
+        """scrubbing-detection-seconds."""
+    @property
+    def scrubbing_duration(self) -> int | None:
+        """scrubbing-duration."""
+    @property
+    def state(self) -> DosProfileProtocolDnsDnsQueryVectorState | None:
+        """state."""
+    @property
+    def suspicious(self) -> bool | None:
+        """suspicious."""
+    @property
+    def threshold_mode(self) -> DosProfileProtocolDnsDnsQueryVectorThresholdMode | None:
+        """threshold-mode."""
+    @property
+    def valid_domains(self) -> tuple[str, ...] | None:
+        """valid-domains."""
 
 class DosProfileProtocolSipLinks(ObjectLinks):
     """The state of each link of a ``security/dos/profile/protocol-sip``."""
@@ -2724,6 +6826,156 @@ class DosProfileProtocolSip(Object):
     @property
     def multiplier_mitigation_percentage(self) -> int | None:
         """multiplier-mitigation-percentage."""
+    @property
+    def sip_attack_vector(self) -> DosProfileProtocolSipSipAttackVector | None:
+        """sip-attack-vector."""
+
+class DosProfileProtocolSipSipAttackVectorState(Word):
+    """The words of ``DosProfileProtocolSipSipAttackVector.state``."""
+
+    DISABLED = "disabled"
+    LEARN_ONLY = "learn-only"
+    DETECT_ONLY = "detect-only"
+    MITIGATE = "mitigate"
+
+class DosProfileProtocolSipSipAttackVectorThresholdMode(Word):
+    """The words of ``DosProfileProtocolSipSipAttackVector.threshold_mode``."""
+
+    MANUAL = "manual"
+    MANUAL_MULTIPLIER_MITIGATION = "manual-multiplier-mitigation"
+    STRESS_BASED_MITIGATION = "stress-based-mitigation"
+    FULLY_AUTOMATIC = "fully-automatic"
+
+class DosProfileProtocolSipSipAttackVectorType(Word):
+    """The words of ``DosProfileProtocolSipSipAttackVector.type``."""
+
+    ACK = "ack"
+    CANCEL = "cancel"
+    OPTIONS = "options"
+    PRACK = "prack"
+    REGISTER = "register"
+    BYE = "bye"
+    INVITE = "invite"
+    NOTIFY = "notify"
+    OTHER = "other"
+    PUBLISH = "publish"
+    SUBSCRIBE = "subscribe"
+    URI_LIMIT = "uri-limit"
+
+class DosProfileProtocolSipSipAttackVectorLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/protocol-sip/sip-attack-vector``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def blacklist_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """blacklist-category."""
+    @property
+    def scrubbing_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """scrubbing-category."""
+
+class DosProfileProtocolSipSipAttackVector(Object):
+    """security/dos/profile/protocol-sip/sip-attack-vector.
+
+    Kind ``security/dos/profile/protocol-sip/sip-attack-vector``. Access: read.
+    """
+
+    @property
+    def links(self) -> DosProfileProtocolSipSipAttackVectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_advertisement(self) -> str | None:
+        """allow-advertisement. Default: ``disabled``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auto_blacklisting(self) -> bool | None:
+        """auto-blacklisting. Default: ``disabled``."""
+    @property
+    def auto_threshold(self) -> bool | None:
+        """auto-threshold. Default: ``disabled``."""
+    @property
+    def bad_actor(self) -> bool | None:
+        """bad-actor. Default: ``disabled``."""
+    @property
+    def blacklist_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """blacklist-category."""
+    @property
+    def blacklist_detection_seconds(self) -> int | None:
+        """blacklist-detection-seconds. Default: ``60``."""
+    @property
+    def blacklist_duration(self) -> int | None:
+        """blacklist-duration. Default: ``14400``."""
+    @property
+    def ceiling(self) -> str | None:
+        """ceiling. Default: ``2147483647``."""
+    @property
+    def enforce(self) -> bool | None:
+        """enforce. Default: ``enabled``."""
+    @property
+    def floor(self) -> str | None:
+        """floor. Default: ``100``."""
+    @property
+    def per_source_ip_detection_pps(self) -> int | None:
+        """per-source-ip-detection-pps. Default: ``2147483647``."""
+    @property
+    def per_source_ip_limit_pps(self) -> int | None:
+        """per-source-ip-limit-pps. Default: ``2147483647``."""
+    @property
+    def rate_increase(self) -> int | None:
+        """rate-increase. Default: ``500``."""
+    @property
+    def rate_limit(self) -> int | str | None:
+        """rate-limit. Default: ``2147483647``."""
+    @property
+    def rate_threshold(self) -> int | str | None:
+        """rate-threshold. Default: ``2147483647``."""
+    @property
+    def simulate_auto_threshold(self) -> str | None:
+        """simulate-auto-threshold. Default: ``disabled``."""
+    @property
+    def allow_upstream_scrubbing(self) -> bool | None:
+        """allow-upstream-scrubbing."""
+    @property
+    def attacked_dst(self) -> bool | None:
+        """attacked-dst."""
+    @property
+    def auto_scrubbing(self) -> bool | None:
+        """auto-scrubbing."""
+    @property
+    def multiplier_mitigation_percentage(self) -> int | None:
+        """multiplier-mitigation-percentage."""
+    @property
+    def per_dst_ip_detection_pps(self) -> int | None:
+        """per-dst-ip-detection-pps."""
+    @property
+    def per_dst_ip_limit_pps(self) -> int | None:
+        """per-dst-ip-limit-pps."""
+    @property
+    def scrubbing_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """scrubbing-category."""
+    @property
+    def scrubbing_detection_seconds(self) -> int | None:
+        """scrubbing-detection-seconds."""
+    @property
+    def scrubbing_duration(self) -> int | None:
+        """scrubbing-duration."""
+    @property
+    def state(self) -> DosProfileProtocolSipSipAttackVectorState | None:
+        """state."""
+    @property
+    def suspicious(self) -> bool | None:
+        """suspicious."""
+    @property
+    def threshold_mode(
+        self,
+    ) -> DosProfileProtocolSipSipAttackVectorThresholdMode | None:
+        """threshold-mode."""
+    @property
+    def type(self) -> DosProfileProtocolSipSipAttackVectorType | None:
+        """type."""
 
 class DosSpvaStats(Object):
     """security/dos/spva-stats.
@@ -2755,6 +7007,33 @@ class DosUdpPortlist(Object):
     @property
     def list_type(self) -> DosUdpPortlistListType | None:
         """list-type."""
+    @property
+    def entries(self) -> Mapping[str, DosUdpPortlistEntry]:
+        """entries."""
+
+class DosUdpPortlistEntryMatchDirection(Word):
+    """The words of ``DosUdpPortlistEntry.match_direction``."""
+
+    BOTH = "both"
+    DST = "dst"
+    NONE = "none"
+    SRC = "src"
+
+class DosUdpPortlistEntry(Object):
+    """security/dos/udp-portlist/entries.
+
+    Kind ``security/dos/udp-portlist/entries``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def match_direction(self) -> DosUdpPortlistEntryMatchDirection | None:
+        """match-direction. Default: ``none``."""
+    @property
+    def port_number(self) -> str | None:
+        """port-number. Default: ``0``."""
 
 class DosVirtual(Object):
     """security/dos/virtual.
@@ -2790,6 +7069,97 @@ class FirewallAddressList(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def address_lists(self) -> Mapping[str, FirewallAddressListAddressList]:
+        """address-lists."""
+    @property
+    def addresses(self) -> Mapping[str, FirewallAddressListAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, FirewallAddressListFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, FirewallAddressListGeo]:
+        """geo."""
+
+class FirewallAddressListAddressList(Object):
+    """security/firewall/address-list/address-lists.
+
+    Kind ``security/firewall/address-list/address-lists``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallAddressListAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/address-list/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallAddressListAddress(Object):
+    """security/firewall/address-list/addresses.
+
+    Kind ``security/firewall/address-list/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallAddressListAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallAddressListFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/address-list/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallAddressListFqdns(Object):
+    """security/firewall/address-list/fqdns.
+
+    Kind ``security/firewall/address-list/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallAddressListFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallAddressListGeoLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/address-list/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallAddressListGeo(Object):
+    """security/firewall/address-list/geo.
+
+    Kind ``security/firewall/address-list/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallAddressListGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class FirewallConfigChangeLogLinks(ObjectLinks):
     """The state of each link of a ``security/firewall/config-change-log``."""
@@ -3110,6 +7480,219 @@ class FirewallManagementIpRulesRules(Object):
     @property
     def uuid(self) -> FirewallManagementIpRulesRulesUuid | None:
         """uuid."""
+    @property
+    def destination(self) -> FirewallManagementIpRulesRulesDestination | None:
+        """destination."""
+    @property
+    def source(self) -> FirewallManagementIpRulesRulesSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, FirewallManagementIpRulesRulesIcmp]:
+        """icmp."""
+
+class FirewallManagementIpRulesRulesDestinationLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/management-ip-rules/rules/destination``."""
+
+    @property
+    def address_lists(self) -> tuple[Link[_net.AddressList | FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[_net.PortList | FirewallPortList], ...]:
+        """port-lists."""
+
+class FirewallManagementIpRulesRulesDestination(Object):
+    """security/firewall/management-ip-rules/rules/destination.
+
+    Kind ``security/firewall/management-ip-rules/rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallManagementIpRulesRulesDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(
+        self,
+    ) -> Mapping[str, FirewallManagementIpRulesRulesDestinationAddress]:
+        """addresses."""
+    @property
+    def ports(self) -> Mapping[str, FirewallManagementIpRulesRulesDestinationPort]:
+        """ports."""
+
+class FirewallManagementIpRulesRulesDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/management-ip-rules/rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallManagementIpRulesRulesDestinationAddress(Object):
+    """security/firewall/management-ip-rules/rules/destination/addresses.
+
+    Kind ``security/firewall/management-ip-rules/rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallManagementIpRulesRulesDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def container_name(self) -> str | None:
+        """container-name."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallManagementIpRulesRulesDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/management-ip-rules/rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallManagementIpRulesRulesDestinationPort(Object):
+    """security/firewall/management-ip-rules/rules/destination/ports.
+
+    Kind ``security/firewall/management-ip-rules/rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallManagementIpRulesRulesDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def container_name(self) -> str | None:
+        """container-name."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallManagementIpRulesRulesIcmpLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/management-ip-rules/rules/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallManagementIpRulesRulesIcmp(Object):
+    """security/firewall/management-ip-rules/rules/icmp.
+
+    Kind ``security/firewall/management-ip-rules/rules/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallManagementIpRulesRulesIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def container_name(self) -> str | None:
+        """container-name."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallManagementIpRulesRulesSourceLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/management-ip-rules/rules/source``."""
+
+    @property
+    def address_lists(self) -> tuple[Link[_net.AddressList | FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[_net.PortList | FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
+        """vlans."""
+
+class FirewallManagementIpRulesRulesSource(Object):
+    """security/firewall/management-ip-rules/rules/source.
+
+    Kind ``security/firewall/management-ip-rules/rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallManagementIpRulesRulesSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, FirewallManagementIpRulesRulesSourceAddress]:
+        """addresses."""
+    @property
+    def ports(self) -> Mapping[str, FirewallManagementIpRulesRulesSourcePort]:
+        """ports."""
+
+class FirewallManagementIpRulesRulesSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/management-ip-rules/rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallManagementIpRulesRulesSourceAddress(Object):
+    """security/firewall/management-ip-rules/rules/source/addresses.
+
+    Kind ``security/firewall/management-ip-rules/rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallManagementIpRulesRulesSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def container_name(self) -> str | None:
+        """container-name."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallManagementIpRulesRulesSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/management-ip-rules/rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallManagementIpRulesRulesSourcePort(Object):
+    """security/firewall/management-ip-rules/rules/source/ports.
+
+    Kind ``security/firewall/management-ip-rules/rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallManagementIpRulesRulesSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def container_name(self) -> str | None:
+        """container-name."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class FirewallMatchingRule(Object):
     """security/firewall/matching-rule.
@@ -3327,6 +7910,15 @@ class FirewallPolicyRule(Object):
     @property
     def virtual_server(self) -> _ltm.Virtual | None:
         """virtual-server."""
+    @property
+    def destination(self) -> FirewallPolicyRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> FirewallPolicyRuleSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, FirewallPolicyRuleIcmp]:
+        """icmp."""
     def _edit(self) -> FirewallPolicyRuleEdit: ...
 
 class FirewallPolicyRuleEdit(Edit):
@@ -3438,6 +8030,398 @@ class FirewallPolicyRuleEdit(Edit):
     def virtual_server(self, value: _ltm.Virtual | Key[_ltm.Virtual] | str) -> None: ...
     def clear_virtual_server(self) -> None: ...
 
+class FirewallPolicyRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/destination``."""
+
+    @property
+    def address_lists(self) -> tuple[Link[_net.AddressList | FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[_net.PortList | FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def ipi_category(self) -> tuple[Link[IpIntelligenceBlacklistCategory], ...]:
+        """ipi-category."""
+    @property
+    def zones(self) -> tuple[Link[Zone], ...]:
+        """zones."""
+
+class FirewallPolicyRuleDestination(Object):
+    """security/firewall/policy/rules/destination.
+
+    Kind ``security/firewall/policy/rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | FirewallPortList]:
+        """port-lists."""
+    @property
+    def ipi_category(self) -> Links[IpIntelligenceBlacklistCategory]:
+        """ipi-category."""
+    @property
+    def zones(self) -> Links[Zone]:
+        """zones."""
+    @property
+    def addresses(self) -> Mapping[str, FirewallPolicyRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, FirewallPolicyRuleDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, FirewallPolicyRuleDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, FirewallPolicyRuleDestinationPort]:
+        """ports."""
+
+class FirewallPolicyRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPolicyRuleDestinationAddress(Object):
+    """security/firewall/policy/rules/destination/addresses.
+
+    Kind ``security/firewall/policy/rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPolicyRuleDestinationFqdns(Object):
+    """security/firewall/policy/rules/destination/fqdns.
+
+    Kind ``security/firewall/policy/rules/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPolicyRuleDestinationGeo(Object):
+    """security/firewall/policy/rules/destination/geo.
+
+    Kind ``security/firewall/policy/rules/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPolicyRuleDestinationPort(Object):
+    """security/firewall/policy/rules/destination/ports.
+
+    Kind ``security/firewall/policy/rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleIcmpLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPolicyRuleIcmp(Object):
+    """security/firewall/policy/rules/icmp.
+
+    Kind ``security/firewall/policy/rules/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/source``."""
+
+    @property
+    def address_lists(self) -> tuple[Link[_net.AddressList | FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[_net.PortList | FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
+        """vlans."""
+    @property
+    def ipi_category(self) -> tuple[Link[IpIntelligenceBlacklistCategory], ...]:
+        """ipi-category."""
+    @property
+    def zones(self) -> tuple[Link[Zone], ...]:
+        """zones."""
+
+class FirewallPolicyRuleSource(Object):
+    """security/firewall/policy/rules/source.
+
+    Kind ``security/firewall/policy/rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
+    @property
+    def ipi_category(self) -> Links[IpIntelligenceBlacklistCategory]:
+        """ipi-category."""
+    @property
+    def zones(self) -> Links[Zone]:
+        """zones."""
+    @property
+    def addresses(self) -> Mapping[str, FirewallPolicyRuleSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, FirewallPolicyRuleSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, FirewallPolicyRuleSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, FirewallPolicyRuleSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> FirewallPolicyRuleSourceIdentity | None:
+        """identity."""
+
+class FirewallPolicyRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPolicyRuleSourceAddress(Object):
+    """security/firewall/policy/rules/source/addresses.
+
+    Kind ``security/firewall/policy/rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPolicyRuleSourceFqdns(Object):
+    """security/firewall/policy/rules/source/fqdns.
+
+    Kind ``security/firewall/policy/rules/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPolicyRuleSourceGeo(Object):
+    """security/firewall/policy/rules/source/geo.
+
+    Kind ``security/firewall/policy/rules/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleSourceIdentityLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/source/identity``."""
+
+    @property
+    def user_lists(self) -> tuple[Link[FirewallUserList], ...]:
+        """user-lists."""
+
+class FirewallPolicyRuleSourceIdentity(Object):
+    """security/firewall/policy/rules/source/identity.
+
+    Kind ``security/firewall/policy/rules/source/identity``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleSourceIdentityLinks:
+        """Each link of the object with its state."""
+    @property
+    def user_lists(self) -> Links[FirewallUserList]:
+        """user-lists."""
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, FirewallPolicyRuleSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(self) -> Mapping[str, FirewallPolicyRuleSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(self) -> Mapping[str, FirewallPolicyRuleSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, FirewallPolicyRuleSourceIdentityUser]:
+        """users."""
+
+class FirewallPolicyRuleSourceIdentitySubscriberGroup(Object):
+    """security/firewall/policy/rules/source/identity/subscriber-groups.
+
+    Kind ``security/firewall/policy/rules/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleSourceIdentitySubscriber(Object):
+    """security/firewall/policy/rules/source/identity/subscribers.
+
+    Kind ``security/firewall/policy/rules/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleSourceIdentityUserGroup(Object):
+    """security/firewall/policy/rules/source/identity/user-groups.
+
+    Kind ``security/firewall/policy/rules/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleSourceIdentityUser(Object):
+    """security/firewall/policy/rules/source/identity/users.
+
+    Kind ``security/firewall/policy/rules/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPolicyRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy/rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPolicyRuleSourcePort(Object):
+    """security/firewall/policy/rules/source/ports.
+
+    Kind ``security/firewall/policy/rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPolicyRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
 class FirewallPortListLinks(ObjectLinks):
     """The state of each link of a ``security/firewall/port-list``."""
 
@@ -3466,6 +8450,45 @@ class FirewallPortList(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def port_lists(self) -> Mapping[str, FirewallPortListPortList]:
+        """port-lists."""
+    @property
+    def ports(self) -> Mapping[str, FirewallPortListPort]:
+        """ports."""
+
+class FirewallPortListPortList(Object):
+    """security/firewall/port-list/port-lists.
+
+    Kind ``security/firewall/port-list/port-lists``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallPortListPortLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/port-list/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPortListPort(Object):
+    """security/firewall/port-list/ports.
+
+    Kind ``security/firewall/port-list/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPortListPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class FirewallPortMisusePolicyLinks(ObjectLinks):
     """The state of each link of a ``security/firewall/port-misuse-policy``."""
@@ -3501,6 +8524,80 @@ class FirewallPortMisusePolicy(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def rules(self) -> Mapping[str, FirewallPortMisusePolicyRule]:
+        """rules."""
+
+class FirewallPortMisusePolicyRuleDropOnL7Mismatch(Word):
+    """The words of ``FirewallPortMisusePolicyRule.drop_on_l7_mismatch``."""
+
+    NO = "no"
+    YES = "yes"
+    USE_POLICY_SETTING = "use-policy-setting"
+
+class FirewallPortMisusePolicyRuleIpProtocol(Word):
+    """The words of ``FirewallPortMisusePolicyRule.ip_protocol``."""
+
+    SCTP = "sctp"
+    TCP = "tcp"
+    UDP = "udp"
+
+class FirewallPortMisusePolicyRuleL7Protocol(Word):
+    """The words of ``FirewallPortMisusePolicyRule.l7_protocol``."""
+
+    AIM = "aim"
+    BGP = "bgp"
+    CSTRIKE = "cstrike"
+    DC = "dc"
+    DHCP = "dhcp"
+    DIAMETER = "diameter"
+
+class FirewallPortMisusePolicyRuleLogOnL7Mismatch(Word):
+    """The words of ``FirewallPortMisusePolicyRule.log_on_l7_mismatch``."""
+
+    NO = "no"
+    YES = "yes"
+    USE_POLICY_SETTING = "use-policy-setting"
+
+class FirewallPortMisusePolicyRuleLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/port-misuse-policy/rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallPortMisusePolicyRule(Object):
+    """security/firewall/port-misuse-policy/rules.
+
+    Kind ``security/firewall/port-misuse-policy/rules``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallPortMisusePolicyRuleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def drop_on_l7_mismatch(
+        self,
+    ) -> FirewallPortMisusePolicyRuleDropOnL7Mismatch | None:
+        """drop-on-l7-mismatch. Default: ``use-policy-setting``."""
+    @property
+    def ip_protocol(self) -> FirewallPortMisusePolicyRuleIpProtocol | None:
+        """ip-protocol. Default: ``tcp``."""
+    @property
+    def l7_protocol(self) -> FirewallPortMisusePolicyRuleL7Protocol | None:
+        """l7-protocol. Default: ``aim``."""
+    @property
+    def log_on_l7_mismatch(self) -> FirewallPortMisusePolicyRuleLogOnL7Mismatch | None:
+        """log-on-l7-mismatch. Default: ``use-policy-setting``."""
+    @property
+    def port(self) -> int | None:
+        """port."""
 
 class FirewallRuleListLinks(ObjectLinks):
     """The state of each link of a ``security/firewall/rule-list``."""
@@ -3651,6 +8748,395 @@ class FirewallRuleListRule(Object):
     @property
     def uuid(self) -> FirewallRuleListRuleUuid | None:
         """uuid."""
+    @property
+    def destination(self) -> FirewallRuleListRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> FirewallRuleListRuleSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, FirewallRuleListRuleIcmp]:
+        """icmp."""
+
+class FirewallRuleListRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/destination``."""
+
+    @property
+    def address_lists(self) -> tuple[Link[_net.AddressList | FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[_net.PortList | FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def ipi_category(self) -> tuple[Link[IpIntelligenceBlacklistCategory], ...]:
+        """ipi-category."""
+
+class FirewallRuleListRuleDestination(Object):
+    """security/firewall/rule-list/rules/destination.
+
+    Kind ``security/firewall/rule-list/rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | FirewallPortList]:
+        """port-lists."""
+    @property
+    def ipi_category(self) -> Links[IpIntelligenceBlacklistCategory]:
+        """ipi-category."""
+    @property
+    def addresses(self) -> Mapping[str, FirewallRuleListRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, FirewallRuleListRuleDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, FirewallRuleListRuleDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, FirewallRuleListRuleDestinationPort]:
+        """ports."""
+
+class FirewallRuleListRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallRuleListRuleDestinationAddress(Object):
+    """security/firewall/rule-list/rules/destination/addresses.
+
+    Kind ``security/firewall/rule-list/rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallRuleListRuleDestinationFqdns(Object):
+    """security/firewall/rule-list/rules/destination/fqdns.
+
+    Kind ``security/firewall/rule-list/rules/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallRuleListRuleDestinationGeo(Object):
+    """security/firewall/rule-list/rules/destination/geo.
+
+    Kind ``security/firewall/rule-list/rules/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallRuleListRuleDestinationPort(Object):
+    """security/firewall/rule-list/rules/destination/ports.
+
+    Kind ``security/firewall/rule-list/rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleIcmpLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallRuleListRuleIcmp(Object):
+    """security/firewall/rule-list/rules/icmp.
+
+    Kind ``security/firewall/rule-list/rules/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/source``."""
+
+    @property
+    def address_lists(self) -> tuple[Link[_net.AddressList | FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[_net.PortList | FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
+        """vlans."""
+    @property
+    def ipi_category(self) -> tuple[Link[IpIntelligenceBlacklistCategory], ...]:
+        """ipi-category."""
+
+class FirewallRuleListRuleSource(Object):
+    """security/firewall/rule-list/rules/source.
+
+    Kind ``security/firewall/rule-list/rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
+    @property
+    def ipi_category(self) -> Links[IpIntelligenceBlacklistCategory]:
+        """ipi-category."""
+    @property
+    def addresses(self) -> Mapping[str, FirewallRuleListRuleSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, FirewallRuleListRuleSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, FirewallRuleListRuleSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, FirewallRuleListRuleSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> FirewallRuleListRuleSourceIdentity | None:
+        """identity."""
+
+class FirewallRuleListRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallRuleListRuleSourceAddress(Object):
+    """security/firewall/rule-list/rules/source/addresses.
+
+    Kind ``security/firewall/rule-list/rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallRuleListRuleSourceFqdns(Object):
+    """security/firewall/rule-list/rules/source/fqdns.
+
+    Kind ``security/firewall/rule-list/rules/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallRuleListRuleSourceGeo(Object):
+    """security/firewall/rule-list/rules/source/geo.
+
+    Kind ``security/firewall/rule-list/rules/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleSourceIdentityLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/source/identity``."""
+
+    @property
+    def user_lists(self) -> tuple[Link[FirewallUserList], ...]:
+        """user-lists."""
+
+class FirewallRuleListRuleSourceIdentity(Object):
+    """security/firewall/rule-list/rules/source/identity.
+
+    Kind ``security/firewall/rule-list/rules/source/identity``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleSourceIdentityLinks:
+        """Each link of the object with its state."""
+    @property
+    def user_lists(self) -> Links[FirewallUserList]:
+        """user-lists."""
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, FirewallRuleListRuleSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(self) -> Mapping[str, FirewallRuleListRuleSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(self) -> Mapping[str, FirewallRuleListRuleSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, FirewallRuleListRuleSourceIdentityUser]:
+        """users."""
+
+class FirewallRuleListRuleSourceIdentitySubscriberGroup(Object):
+    """security/firewall/rule-list/rules/source/identity/subscriber-groups.
+
+    Kind ``security/firewall/rule-list/rules/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleSourceIdentitySubscriber(Object):
+    """security/firewall/rule-list/rules/source/identity/subscribers.
+
+    Kind ``security/firewall/rule-list/rules/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleSourceIdentityUserGroup(Object):
+    """security/firewall/rule-list/rules/source/identity/user-groups.
+
+    Kind ``security/firewall/rule-list/rules/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleSourceIdentityUser(Object):
+    """security/firewall/rule-list/rules/source/identity/users.
+
+    Kind ``security/firewall/rule-list/rules/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallRuleListRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class FirewallRuleListRuleSourcePort(Object):
+    """security/firewall/rule-list/rules/source/ports.
+
+    Kind ``security/firewall/rule-list/rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> FirewallRuleListRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class FirewallRuleStat(Object):
     """security/firewall/rule-stat.
@@ -3747,6 +9233,56 @@ class FirewallUserDomain(Object):
     @property
     def ifmap_service(self) -> tuple[str, ...] | None:
         """ifmap-service."""
+    @property
+    def identity_server(self) -> FirewallUserDomainIdentityServer | None:
+        """identity-server."""
+    @property
+    def ifmap_server(self) -> FirewallUserDomainIfmapServer | None:
+        """ifmap-server."""
+
+class FirewallUserDomainIdentityServer(Object):
+    """security/firewall/user-domain/identity-server.
+
+    Kind ``security/firewall/user-domain/identity-server``. Access: read.
+    """
+
+    @property
+    def ip(self) -> str | None:
+        """ip."""
+    @property
+    def login(self) -> str | None:
+        """login."""
+    @property
+    def password(self) -> str | None:
+        """password."""
+    @property
+    def port(self) -> int | None:
+        """port. Default: ``0``."""
+    @property
+    def priority(self) -> int | None:
+        """priority."""
+
+class FirewallUserDomainIfmapServer(Object):
+    """security/firewall/user-domain/ifmap-server.
+
+    Kind ``security/firewall/user-domain/ifmap-server``. Access: read.
+    """
+
+    @property
+    def ip(self) -> str | None:
+        """ip."""
+    @property
+    def login(self) -> str | None:
+        """login."""
+    @property
+    def password(self) -> str | None:
+        """password."""
+    @property
+    def port(self) -> int | None:
+        """port. Default: ``0``."""
+    @property
+    def priority(self) -> int | None:
+        """priority."""
 
 class FirewallUserGroupEntityLinks(ObjectLinks):
     """The state of each link of a ``security/firewall/user-group-entity``."""
@@ -3805,6 +9341,32 @@ class FirewallUserList(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def user_groups(self) -> Mapping[str, FirewallUserListUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, FirewallUserListUser]:
+        """users."""
+
+class FirewallUserListUserGroup(Object):
+    """security/firewall/user-list/user-groups.
+
+    Kind ``security/firewall/user-list/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class FirewallUserListUser(Object):
+    """security/firewall/user-list/users.
+
+    Kind ``security/firewall/user-list/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class FirewallUuidDefaultAutogenerate(Object):
     """security/firewall/uuid-default-autogenerate.
@@ -3865,11 +9427,51 @@ class FlowspecRouteInjectorProfile(Object):
     @property
     def security_log_profile(self) -> _sys.LogConfigPublisher | None:
         """security-log-profile."""
+    @property
+    def peer_group(self) -> FlowspecRouteInjectorProfilePeerGroup | None:
+        """peer-group."""
 
 class FlowspecRouteInjectorProfileNeighbor(Object):
     """security/flowspec-route-injector/profile/neighbor.
 
     Kind ``security/flowspec-route-injector/profile/neighbor``. Access: read.
+    """
+
+    @property
+    def adj_out(self) -> bool | None:
+        """adj-out."""
+    @property
+    def bgp_multiple_instance(self) -> bool | None:
+        """bgp-multiple-instance."""
+    @property
+    def extended_asn_cap(self) -> bool | None:
+        """extended-asn-cap."""
+    @property
+    def graceful_restart(self) -> bool | None:
+        """graceful-restart."""
+    @property
+    def graceful_restart_time(self) -> int | None:
+        """graceful-restart-time."""
+    @property
+    def hold_time(self) -> int | None:
+        """hold-time."""
+    @property
+    def local_address(self) -> addresses.Address | None:
+        """local-address."""
+    @property
+    def local_as(self) -> int | None:
+        """local-as."""
+    @property
+    def remote_as(self) -> int | None:
+        """remote-as."""
+    @property
+    def router_id(self) -> addresses.Address | None:
+        """router-id."""
+
+class FlowspecRouteInjectorProfilePeerGroup(Object):
+    """security/flowspec-route-injector/profile/peer-group.
+
+    Kind ``security/flowspec-route-injector/profile/peer-group``. Access: read.
     """
 
     @property
@@ -3993,6 +9595,214 @@ class HttpProfile(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def evasion_techniques(self) -> HttpProfileEvasionTechniques | None:
+        """evasion-techniques."""
+    @property
+    def file_types(self) -> HttpProfileFileTypes | None:
+        """file-types."""
+    @property
+    def http_rfc(self) -> HttpProfileHttpRfc | None:
+        """http-rfc."""
+    @property
+    def mandatory_headers(self) -> HttpProfileMandatoryHeaders | None:
+        """mandatory-headers."""
+    @property
+    def maximum_length(self) -> HttpProfileMaximumLength | None:
+        """maximum-length."""
+    @property
+    def methods(self) -> HttpProfileMethods | None:
+        """methods."""
+    @property
+    def response(self) -> HttpProfileResponse | None:
+        """response."""
+
+class HttpProfileEvasionTechniques(Object):
+    """security/http/profile/evasion-techniques.
+
+    Kind ``security/http/profile/evasion-techniques``. Access: read.
+    """
+
+    @property
+    def alarm(self) -> bool | None:
+        """alarm. Default: ``enabled``."""
+    @property
+    def block(self) -> bool | None:
+        """block. Default: ``disabled``."""
+
+class HttpProfileFileTypesLinks(ObjectLinks):
+    """The state of each link of a ``security/http/profile/file-types``."""
+
+    @property
+    def values(self) -> tuple[Link[HttpFileType], ...]:
+        """values."""
+
+class HttpProfileFileTypes(Object):
+    """security/http/profile/file-types.
+
+    Kind ``security/http/profile/file-types``. Access: read.
+    """
+
+    @property
+    def links(self) -> HttpProfileFileTypesLinks:
+        """Each link of the object with its state."""
+    @property
+    def alarm(self) -> bool | None:
+        """alarm. Default: ``enabled``."""
+    @property
+    def allowed(self) -> bool | None:
+        """allowed. Default: ``false``."""
+    @property
+    def block(self) -> bool | None:
+        """block. Default: ``disabled``."""
+    @property
+    def disallowed(self) -> bool | None:
+        """disallowed. Default: ``false``."""
+    @property
+    def values(self) -> Links[HttpFileType]:
+        """values."""
+
+class HttpProfileHttpRfc(Object):
+    """security/http/profile/http-rfc.
+
+    Kind ``security/http/profile/http-rfc``. Access: read.
+    """
+
+    @property
+    def alarm(self) -> bool | None:
+        """alarm. Default: ``enabled``."""
+    @property
+    def bad_host_header(self) -> bool | None:
+        """bad-host-header. Default: ``enabled``."""
+    @property
+    def bad_version(self) -> bool | None:
+        """bad-version. Default: ``enabled``."""
+    @property
+    def block(self) -> bool | None:
+        """block. Default: ``disabled``."""
+    @property
+    def body_in_get_head(self) -> bool | None:
+        """body-in-get-head. Default: ``disabled``."""
+    @property
+    def chunked_with_content_length(self) -> bool | None:
+        """chunked-with-content-length. Default: ``enabled``."""
+    @property
+    def content_length_is_positive(self) -> bool | None:
+        """content-length-is-positive. Default: ``enabled``."""
+    @property
+    def header_name_without_value(self) -> bool | None:
+        """header-name-without-value. Default: ``enabled``."""
+    @property
+    def high_ascii_in_headers(self) -> bool | None:
+        """high-ascii-in-headers. Default: ``disabled``."""
+    @property
+    def host_header_is_ip(self) -> bool | None:
+        """host-header-is-ip. Default: ``disabled``."""
+    @property
+    def maximum_headers(self) -> int | str | None:
+        """maximum-headers. Default: ``20``."""
+    @property
+    def null_in_body(self) -> bool | None:
+        """null-in-body. Default: ``disabled``."""
+    @property
+    def null_in_headers(self) -> bool | None:
+        """null-in-headers. Default: ``enabled``."""
+    @property
+    def post_with_zero_length(self) -> bool | None:
+        """post-with-zero-length. Default: ``disabled``."""
+    @property
+    def several_content_length(self) -> bool | None:
+        """several-content-length. Default: ``enabled``."""
+    @property
+    def unparsable_content(self) -> bool | None:
+        """unparsable-content. Default: ``enabled``."""
+    @property
+    def linefolding_in_headers(self) -> bool | None:
+        """linefolding-in-headers."""
+
+class HttpProfileMandatoryHeaders(Object):
+    """security/http/profile/mandatory-headers.
+
+    Kind ``security/http/profile/mandatory-headers``. Access: read.
+    """
+
+    @property
+    def alarm(self) -> bool | None:
+        """alarm. Default: ``enabled``."""
+    @property
+    def block(self) -> bool | None:
+        """block. Default: ``disabled``."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class HttpProfileMaximumLength(Object):
+    """security/http/profile/maximum-length.
+
+    Kind ``security/http/profile/maximum-length``. Access: read.
+    """
+
+    @property
+    def alarm(self) -> bool | None:
+        """alarm. Default: ``enabled``."""
+    @property
+    def block(self) -> bool | None:
+        """block. Default: ``disabled``."""
+    @property
+    def post_data(self) -> int | str | None:
+        """post-data. Default: ``0``."""
+    @property
+    def query_string(self) -> int | str | None:
+        """query-string. Default: ``1024``."""
+    @property
+    def request(self) -> int | str | None:
+        """request. Default: ``0``."""
+    @property
+    def uri(self) -> int | str | None:
+        """uri. Default: ``1024``."""
+
+class HttpProfileMethods(Object):
+    """security/http/profile/methods.
+
+    Kind ``security/http/profile/methods``. Access: read.
+    """
+
+    @property
+    def alarm(self) -> bool | None:
+        """alarm. Default: ``enabled``."""
+    @property
+    def block(self) -> bool | None:
+        """block. Default: ``disabled``."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values. Default: ``GET HEAD POST``."""
+
+class HttpProfileResponseType(Word):
+    """The words of ``HttpProfileResponse.type``."""
+
+    CUSTOM = "custom"
+    DEFAULT = "default"
+    REDIRECT = "redirect"
+    SOAP_FAULT = "soap-fault"
+
+class HttpProfileResponse(Object):
+    """security/http/profile/response.
+
+    Kind ``security/http/profile/response``. Access: read.
+    """
+
+    @property
+    def body(self) -> str | None:
+        """body."""
+    @property
+    def headers(self) -> str | None:
+        """headers."""
+    @property
+    def type(self) -> HttpProfileResponseType | None:
+        """type. Default: ``default``."""
+    @property
+    def url(self) -> str | None:
+        """url."""
 
 class IpIntelligenceBlacklistCategoryBlMatchDirection(Word):
     """The words of ``IpIntelligenceBlacklistCategory.bl_match_direction``."""
@@ -4076,6 +9886,66 @@ class IpIntelligenceFeedList(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def feeds(self) -> Mapping[str, IpIntelligenceFeedListFeed]:
+        """feeds."""
+
+class IpIntelligenceFeedListFeedDefaultListType(Word):
+    """The words of ``IpIntelligenceFeedListFeed.default_list_type``."""
+
+    WHITELIST = "whitelist"
+    BLACKLIST = "blacklist"
+
+class IpIntelligenceFeedListFeedLinks(ObjectLinks):
+    """The state of each link of a ``security/ip-intelligence/feed-list/feeds``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def default_blacklist_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """default-blacklist-category."""
+
+class IpIntelligenceFeedListFeed(Object):
+    """security/ip-intelligence/feed-list/feeds.
+
+    Kind ``security/ip-intelligence/feed-list/feeds``. Access: read.
+    """
+
+    @property
+    def links(self) -> IpIntelligenceFeedListFeedLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def default_blacklist_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """default-blacklist-category."""
+    @property
+    def default_list_type(self) -> IpIntelligenceFeedListFeedDefaultListType | None:
+        """default-list-type. Default: ``blacklist``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def poll(self) -> IpIntelligenceFeedListFeedPoll | None:
+        """poll."""
+
+class IpIntelligenceFeedListFeedPoll(Object):
+    """security/ip-intelligence/feed-list/feeds/poll.
+
+    Kind ``security/ip-intelligence/feed-list/feeds/poll``. Access: read.
+    """
+
+    @property
+    def interval(self) -> int | None:
+        """interval."""
+    @property
+    def url(self) -> str | None:
+        """url."""
+    @property
+    def user(self) -> str | None:
+        """user."""
 
 class IpIntelligenceFqdnEntity(Object):
     """security/ip-intelligence/fqdn-entity.
@@ -4208,6 +10078,81 @@ class IpIntelligencePolicy(Object):
     @property
     def feed_lists(self) -> Links[IpIntelligenceFeedList]:
         """feed-lists."""
+    @property
+    def blacklist_categories(
+        self,
+    ) -> Mapping[str, IpIntelligencePolicyBlacklistCategory]:
+        """blacklist-categories."""
+
+class IpIntelligencePolicyBlacklistCategoryAction(Word):
+    """The words of ``IpIntelligencePolicyBlacklistCategory.action``."""
+
+    ACCEPT = "accept"
+    DROP = "drop"
+    USE_POLICY_SETTING = "use-policy-setting"
+
+class IpIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly(Word):
+    """The words of ``IpIntelligencePolicyBlacklistCategory.log_blacklist_hit_only``."""
+
+    USE_POLICY_SETTING = "use-policy-setting"
+    NO = "no"
+    YES = "yes"
+    LIMITED = "limited"
+
+class IpIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit(Word):
+    """The words of ``IpIntelligencePolicyBlacklistCategory.log_blacklist_whitelist_hit``."""
+
+    NO = "no"
+    YES = "yes"
+    USE_POLICY_SETTING = "use-policy-setting"
+
+class IpIntelligencePolicyBlacklistCategoryMatchDirectionOverride(Word):
+    """The words of ``IpIntelligencePolicyBlacklistCategory.match_direction_override``."""
+
+    MATCH_DESTINATION = "match-destination"
+    MATCH_SOURCE = "match-source"
+    MATCH_SOURCE_AND_DESTINATION = "match-source-and-destination"
+
+class IpIntelligencePolicyBlacklistCategoryLinks(ObjectLinks):
+    """The state of each link of a ``security/ip-intelligence/policy/blacklist-categories``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class IpIntelligencePolicyBlacklistCategory(Object):
+    """security/ip-intelligence/policy/blacklist-categories.
+
+    Kind ``security/ip-intelligence/policy/blacklist-categories``. Access: read.
+    """
+
+    @property
+    def links(self) -> IpIntelligencePolicyBlacklistCategoryLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> IpIntelligencePolicyBlacklistCategoryAction | None:
+        """action. Default: ``use-policy-setting``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def log_blacklist_hit_only(
+        self,
+    ) -> IpIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly | None:
+        """log-blacklist-hit-only. Default: ``use-policy-setting``."""
+    @property
+    def log_blacklist_whitelist_hit(
+        self,
+    ) -> IpIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit | None:
+        """log-blacklist-whitelist-hit. Default: ``use-policy-setting``."""
+    @property
+    def match_direction_override(
+        self,
+    ) -> IpIntelligencePolicyBlacklistCategoryMatchDirectionOverride | None:
+        """match-direction-override."""
 
 class LogAntifraudStorageField(Object):
     """security/log/antifraud-storage-field.
@@ -4338,6 +10283,48 @@ class LogProfile(Object):
     @property
     def hidden(self) -> str | None:
         """hidden."""
+    @property
+    def ip_intelligence(self) -> LogProfileIpIntelligence | None:
+        """ip-intelligence."""
+    @property
+    def nat(self) -> LogProfileNat | None:
+        """nat."""
+    @property
+    def port_misuse(self) -> LogProfilePortMisuse | None:
+        """port-misuse."""
+    @property
+    def traffic_statistics(self) -> LogProfileTrafficStatistics | None:
+        """traffic-statistics."""
+    @property
+    def bot_defense(self) -> Mapping[str, LogProfileBotDefense]:
+        """bot-defense."""
+    @property
+    def dos_application(self) -> Mapping[str, LogProfileDosApplication]:
+        """dos-application."""
+    @property
+    def protocol_transfer(self) -> Mapping[str, LogProfileProtocolTransfer]:
+        """protocol-transfer."""
+    @property
+    def ssh_proxy(self) -> Mapping[str, LogProfileSshProxy]:
+        """ssh-proxy."""
+    @property
+    def auto_discovery(self) -> LogProfileAutoDiscovery | None:
+        """auto-discovery."""
+    @property
+    def classification(self) -> LogProfileClassification | None:
+        """classification."""
+    @property
+    def flowspec(self) -> LogProfileFlowspec | None:
+        """flowspec."""
+    @property
+    def netflow(self) -> LogProfileNetflow | None:
+        """netflow."""
+    @property
+    def packet_filter(self) -> LogProfilePacketFilter | None:
+        """packet-filter."""
+    @property
+    def protocol_inspection(self) -> LogProfileProtocolInspection | None:
+        """protocol-inspection."""
 
 class LogProfileAntifraudLinks(ObjectLinks):
     """The state of each link of a ``security/log/profile/antifraud``."""
@@ -4374,8 +10361,45 @@ class LogProfileAntifraud(Object):
 class LogProfileAntifraudEvent(Object):
     """security/log/profile/antifraud/events.
 
-    Kind ``security/log/profile/antifraud/events``. Access: refer.
+    Kind ``security/log/profile/antifraud/events``. Access: read.
     """
+
+    @property
+    def type(self) -> LogProfileAntifraudEventType | None:
+        """type."""
+
+class LogProfileAntifraudEventType(Object):
+    """security/log/profile/antifraud/events/type.
+
+    Kind ``security/log/profile/antifraud/events/type``. Access: read.
+    """
+
+    @property
+    def rate_limit(self) -> int | None:
+        """rate-limit."""
+    @property
+    def format(self) -> LogProfileAntifraudEventTypeFormat | None:
+        """format."""
+
+class LogProfileAntifraudEventTypeFormatType(Word):
+    """The words of ``LogProfileAntifraudEventTypeFormat.type``."""
+
+    NONE = "none"
+    DEFAULT = "default"
+    USER_DEFINED = "user-defined"
+
+class LogProfileAntifraudEventTypeFormat(Object):
+    """security/log/profile/antifraud/events/type/format.
+
+    Kind ``security/log/profile/antifraud/events/type/format``. Access: read.
+    """
+
+    @property
+    def type(self) -> LogProfileAntifraudEventTypeFormatType | None:
+        """type."""
+    @property
+    def user_template(self) -> str | None:
+        """user-template."""
 
 class LogProfileApplicationFacility(Word):
     """The words of ``LogProfileApplication.facility``."""
@@ -4518,6 +10542,796 @@ class LogProfileApplication(Object):
     @property
     def report_challenge_failure_messages(self) -> bool | None:
         """report-challenge-failure-messages."""
+    @property
+    def format(self) -> LogProfileApplicationFormat | None:
+        """format."""
+    @property
+    def filter(self) -> Mapping[str, LogProfileApplicationFilter]:
+        """filter."""
+    @property
+    def servers(self) -> Mapping[str, LogProfileApplicationServer]:
+        """servers."""
+
+class LogProfileApplicationFilterLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/application/filter``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class LogProfileApplicationFilter(Object):
+    """security/log/profile/application/filter.
+
+    Kind ``security/log/profile/application/filter``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileApplicationFilterLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
+
+class LogProfileApplicationFormatType(Word):
+    """The words of ``LogProfileApplicationFormat.type``."""
+
+    PREDEFINED = "predefined"
+    USER_DEFINED = "user-defined"
+
+class LogProfileApplicationFormat(Object):
+    """security/log/profile/application/format.
+
+    Kind ``security/log/profile/application/format``. Access: read.
+    """
+
+    @property
+    def field_delimiter(self) -> str | None:
+        """field-delimiter. Default: ``,``."""
+    @property
+    def field_format(self) -> str | None:
+        """field-format."""
+    @property
+    def fields_value(self) -> tuple[str, ...] | None:
+        """fields."""
+    @property
+    def type(self) -> LogProfileApplicationFormatType | None:
+        """type. Default: ``predefined``."""
+    @property
+    def user_string(self) -> str | None:
+        """user-string."""
+
+class LogProfileApplicationServerLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/application/servers``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class LogProfileApplicationServer(Object):
+    """security/log/profile/application/servers.
+
+    Kind ``security/log/profile/application/servers``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileApplicationServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class LogProfileAutoDiscoveryLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/auto-discovery``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfileAutoDiscovery(Object):
+    """security/log/profile/auto-discovery.
+
+    Kind ``security/log/profile/auto-discovery``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileAutoDiscoveryLinks:
+        """Each link of the object with its state."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+
+class LogProfileBotDefenseLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/bot-defense``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def local_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """local-publisher."""
+    @property
+    def remote_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """remote-publisher."""
+
+class LogProfileBotDefense(Object):
+    """security/log/profile/bot-defense.
+
+    Kind ``security/log/profile/bot-defense``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileBotDefenseLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def local_publisher(self) -> _sys.LogConfigPublisher | None:
+        """local-publisher."""
+    @property
+    def remote_publisher(self) -> _sys.LogConfigPublisher | None:
+        """remote-publisher."""
+    @property
+    def send_remote_challenge_failure_messages(self) -> bool | None:
+        """send-remote-challenge-failure-messages."""
+    @property
+    def filter(self) -> LogProfileBotDefenseFilter | None:
+        """filter."""
+
+class LogProfileBotDefenseFilter(Object):
+    """security/log/profile/bot-defense/filter.
+
+    Kind ``security/log/profile/bot-defense/filter``. Access: read.
+    """
+
+    @property
+    def log_alarm(self) -> bool | None:
+        """log-alarm."""
+    @property
+    def log_block(self) -> bool | None:
+        """log-block."""
+    @property
+    def log_bot_signature_matched_requests(self) -> bool | None:
+        """log-bot-signature-matched-requests."""
+    @property
+    def log_browser(self) -> bool | None:
+        """log-browser."""
+    @property
+    def log_browser_verification_action(self) -> bool | None:
+        """log-browser-verification-action."""
+    @property
+    def log_captcha(self) -> bool | None:
+        """log-captcha."""
+    @property
+    def log_captcha_challenged_requests(self) -> bool | None:
+        """log-captcha-challenged-requests."""
+    @property
+    def log_challenge_failure_request(self) -> bool | None:
+        """log-challenge-failure-request."""
+    @property
+    def log_challenged_requests(self) -> bool | None:
+        """log-challenged-requests."""
+    @property
+    def log_device_id_collection_request(self) -> bool | None:
+        """log-device-id-collection-request."""
+    @property
+    def log_honey_pot_page(self) -> bool | None:
+        """log-honey-pot-page."""
+    @property
+    def log_illegal_requests(self) -> bool | None:
+        """log-illegal-requests."""
+    @property
+    def log_legal_requests(self) -> bool | None:
+        """log-legal-requests."""
+    @property
+    def log_malicious_bot(self) -> bool | None:
+        """log-malicious-bot."""
+    @property
+    def log_mobile_application(self) -> bool | None:
+        """log-mobile-application."""
+    @property
+    def log_none(self) -> bool | None:
+        """log-none."""
+    @property
+    def log_rate_limit(self) -> bool | None:
+        """log-rate-limit."""
+    @property
+    def log_redirect_to_pool(self) -> bool | None:
+        """log-redirect-to-pool."""
+    @property
+    def log_suspicious_browser(self) -> bool | None:
+        """log-suspicious-browser."""
+    @property
+    def log_tcp_reset(self) -> bool | None:
+        """log-tcp-reset."""
+    @property
+    def log_trusted_bot(self) -> bool | None:
+        """log-trusted-bot."""
+    @property
+    def log_unknown(self) -> bool | None:
+        """log-unknown."""
+    @property
+    def log_untrusted_bot(self) -> bool | None:
+        """log-untrusted-bot."""
+
+class LogProfileClassificationLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/classification``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfileClassification(Object):
+    """security/log/profile/classification.
+
+    Kind ``security/log/profile/classification``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileClassificationLinks:
+        """Each link of the object with its state."""
+    @property
+    def log_all_classification_matches(self) -> bool | None:
+        """log-all-classification-matches."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+
+class LogProfileDosApplicationLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/dos-application``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def local_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """local-publisher."""
+    @property
+    def remote_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """remote-publisher."""
+
+class LogProfileDosApplication(Object):
+    """security/log/profile/dos-application.
+
+    Kind ``security/log/profile/dos-application``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileDosApplicationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def local_publisher(self) -> _sys.LogConfigPublisher | None:
+        """local-publisher."""
+    @property
+    def remote_publisher(self) -> _sys.LogConfigPublisher | None:
+        """remote-publisher."""
+
+class LogProfileFlowspecLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/flowspec``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfileFlowspec(Object):
+    """security/log/profile/flowspec.
+
+    Kind ``security/log/profile/flowspec``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileFlowspecLinks:
+        """Each link of the object with its state."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+
+class LogProfileIpIntelligenceLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/ip-intelligence``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfileIpIntelligence(Object):
+    """security/log/profile/ip-intelligence.
+
+    Kind ``security/log/profile/ip-intelligence``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileIpIntelligenceLinks:
+        """Each link of the object with its state."""
+    @property
+    def aggregate_rate(self) -> int | None:
+        """aggregate-rate. Default: ``-1``."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+    @property
+    def log_rtbh(self) -> bool | None:
+        """log-rtbh. Default: ``disabled``."""
+    @property
+    def log_scrubber(self) -> bool | None:
+        """log-scrubber. Default: ``disabled``."""
+    @property
+    def log_shun(self) -> bool | None:
+        """log-shun. Default: ``disabled``."""
+    @property
+    def log_translation_fields(self) -> bool | None:
+        """log-translation-fields. Default: ``disabled``."""
+    @property
+    def log_geo(self) -> bool | None:
+        """log-geo."""
+
+class LogProfileNatEndInboundSession(Word):
+    """The words of ``LogProfileNat.end_inbound_session``."""
+
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class LogProfileNatStartInboundSession(Word):
+    """The words of ``LogProfileNat.start_inbound_session``."""
+
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class LogProfileNatLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/nat``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfileNat(Object):
+    """security/log/profile/nat.
+
+    Kind ``security/log/profile/nat``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileNatLinks:
+        """Each link of the object with its state."""
+    @property
+    def end_inbound_session(self) -> LogProfileNatEndInboundSession | None:
+        """end-inbound-session. Default: ``disabled``."""
+    @property
+    def errors(self) -> bool | None:
+        """errors. Default: ``disabled``."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+    @property
+    def lsn_legacy_mode(self) -> bool | None:
+        """lsn-legacy-mode. Default: ``disabled``."""
+    @property
+    def quota_exceeded(self) -> bool | None:
+        """quota-exceeded. Default: ``disabled``."""
+    @property
+    def start_inbound_session(self) -> LogProfileNatStartInboundSession | None:
+        """start-inbound-session. Default: ``disabled``."""
+    @property
+    def log_subscriber_id(self) -> bool | None:
+        """log-subscriber-id."""
+    @property
+    def end_outbound_session(self) -> LogProfileNatEndOutboundSession | None:
+        """end-outbound-session."""
+    @property
+    def rate_limit(self) -> LogProfileNatRateLimit | None:
+        """rate-limit."""
+    @property
+    def start_outbound_session(self) -> LogProfileNatStartOutboundSession | None:
+        """start-outbound-session."""
+    @property
+    def format(self) -> LogProfileNatFormat | None:
+        """format."""
+
+class LogProfileNatEndOutboundSessionAction(Word):
+    """The words of ``LogProfileNatEndOutboundSession.action``."""
+
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class LogProfileNatEndOutboundSession(Object):
+    """security/log/profile/nat/end-outbound-session.
+
+    Kind ``security/log/profile/nat/end-outbound-session``. Access: read.
+    """
+
+    @property
+    def action(self) -> LogProfileNatEndOutboundSessionAction | None:
+        """action. Default: ``disabled``."""
+    @property
+    def elements(self) -> tuple[str, ...] | None:
+        """elements."""
+
+class LogProfileNatFormat(Object):
+    """security/log/profile/nat/format.
+
+    Kind ``security/log/profile/nat/format``. Access: read.
+    """
+
+    @property
+    def end_inbound_session(self) -> LogProfileNatFormatEndInboundSession | None:
+        """end-inbound-session."""
+    @property
+    def end_outbound_session(self) -> LogProfileNatFormatEndOutboundSession | None:
+        """end-outbound-session."""
+    @property
+    def errors(self) -> LogProfileNatFormatErrors | None:
+        """errors."""
+    @property
+    def quota_exceeded(self) -> LogProfileNatFormatQuotaExceeded | None:
+        """quota-exceeded."""
+    @property
+    def start_inbound_session(self) -> LogProfileNatFormatStartInboundSession | None:
+        """start-inbound-session."""
+    @property
+    def start_outbound_session(self) -> LogProfileNatFormatStartOutboundSession | None:
+        """start-outbound-session."""
+
+class LogProfileNatFormatEndInboundSessionFieldList(Word):
+    """The words of ``LogProfileNatFormatEndInboundSession.field_list``."""
+
+    CONTEXT_NAME = "context_name"
+    DURATION = "duration"
+    ROUTE_DOMAIN = "route_domain"
+    SUB_ID = "sub_id"
+    TRANSLATED_DEST_PORT = "translated_dest_port"
+    TRANSLATED_SRC_PORT = "translated_src_port"
+    DEST_IP = "dest_ip"
+    EVENT_NAME = "event_name"
+    SRC_IP = "src_ip"
+    TIMESTAMP = "timestamp"
+    TRANSLATED_ROUTE_DOMAIN = "translated_route_domain"
+    DEST_PORT = "dest_port"
+    PROTOCOL = "protocol"
+    SRC_PORT = "src_port"
+    TRANSLATED_DEST_IP = "translated_dest_ip"
+    TRANSLATED_SRC_IP = "translated_src_ip"
+
+class LogProfileNatFormatEndInboundSessionType(Word):
+    """The words of ``LogProfileNatFormatEndInboundSession.type``."""
+
+    FIELD_LIST = "field-list"
+    NONE = "none"
+    USER_DEFINED = "user-defined"
+
+class LogProfileNatFormatEndInboundSession(Object):
+    """security/log/profile/nat/format/end-inbound-session.
+
+    Kind ``security/log/profile/nat/format/end-inbound-session``. Access: read.
+    """
+
+    @property
+    def field_list(
+        self,
+    ) -> tuple[LogProfileNatFormatEndInboundSessionFieldList, ...] | None:
+        """field-list."""
+    @property
+    def field_list_delimiter(self) -> str | None:
+        """field-list-delimiter."""
+    @property
+    def type(self) -> LogProfileNatFormatEndInboundSessionType | None:
+        """type."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
+
+class LogProfileNatFormatEndOutboundSessionFieldList(Word):
+    """The words of ``LogProfileNatFormatEndOutboundSession.field_list``."""
+
+    CONTEXT_NAME = "context_name"
+    DURATION = "duration"
+    ROUTE_DOMAIN = "route_domain"
+    SUB_ID = "sub_id"
+    TRANSLATED_DEST_PORT = "translated_dest_port"
+    TRANSLATED_SRC_PORT = "translated_src_port"
+    DEST_IP = "dest_ip"
+    EVENT_NAME = "event_name"
+    SRC_IP = "src_ip"
+    TIMESTAMP = "timestamp"
+    TRANSLATED_ROUTE_DOMAIN = "translated_route_domain"
+    DEST_PORT = "dest_port"
+    PROTOCOL = "protocol"
+    SRC_PORT = "src_port"
+    TRANSLATED_DEST_IP = "translated_dest_ip"
+    TRANSLATED_SRC_IP = "translated_src_ip"
+
+class LogProfileNatFormatEndOutboundSessionType(Word):
+    """The words of ``LogProfileNatFormatEndOutboundSession.type``."""
+
+    FIELD_LIST = "field-list"
+    NONE = "none"
+    USER_DEFINED = "user-defined"
+
+class LogProfileNatFormatEndOutboundSession(Object):
+    """security/log/profile/nat/format/end-outbound-session.
+
+    Kind ``security/log/profile/nat/format/end-outbound-session``. Access: read.
+    """
+
+    @property
+    def field_list(
+        self,
+    ) -> tuple[LogProfileNatFormatEndOutboundSessionFieldList, ...] | None:
+        """field-list."""
+    @property
+    def field_list_delimiter(self) -> str | None:
+        """field-list-delimiter."""
+    @property
+    def type(self) -> LogProfileNatFormatEndOutboundSessionType | None:
+        """type."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
+
+class LogProfileNatFormatErrorsFieldList(Word):
+    """The words of ``LogProfileNatFormatErrors.field_list``."""
+
+    CONTEXT_NAME = "context_name"
+    DURATION = "duration"
+    ROUTE_DOMAIN = "route_domain"
+    SUB_ID = "sub_id"
+    TRANSLATED_DEST_PORT = "translated_dest_port"
+    TRANSLATED_SRC_PORT = "translated_src_port"
+    DEST_IP = "dest_ip"
+    EVENT_NAME = "event_name"
+    SRC_IP = "src_ip"
+    TIMESTAMP = "timestamp"
+    TRANSLATED_ROUTE_DOMAIN = "translated_route_domain"
+    DEST_PORT = "dest_port"
+    PROTOCOL = "protocol"
+    SRC_PORT = "src_port"
+    TRANSLATED_DEST_IP = "translated_dest_ip"
+    TRANSLATED_SRC_IP = "translated_src_ip"
+
+class LogProfileNatFormatErrorsType(Word):
+    """The words of ``LogProfileNatFormatErrors.type``."""
+
+    FIELD_LIST = "field-list"
+    NONE = "none"
+    USER_DEFINED = "user-defined"
+
+class LogProfileNatFormatErrors(Object):
+    """security/log/profile/nat/format/errors.
+
+    Kind ``security/log/profile/nat/format/errors``. Access: read.
+    """
+
+    @property
+    def field_list(self) -> tuple[LogProfileNatFormatErrorsFieldList, ...] | None:
+        """field-list."""
+    @property
+    def field_list_delimiter(self) -> str | None:
+        """field-list-delimiter."""
+    @property
+    def type(self) -> LogProfileNatFormatErrorsType | None:
+        """type."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
+
+class LogProfileNatFormatQuotaExceededFieldList(Word):
+    """The words of ``LogProfileNatFormatQuotaExceeded.field_list``."""
+
+    CONTEXT_NAME = "context_name"
+    DURATION = "duration"
+    ROUTE_DOMAIN = "route_domain"
+    SUB_ID = "sub_id"
+    TRANSLATED_DEST_PORT = "translated_dest_port"
+    TRANSLATED_SRC_PORT = "translated_src_port"
+    DEST_IP = "dest_ip"
+    EVENT_NAME = "event_name"
+    SRC_IP = "src_ip"
+    TIMESTAMP = "timestamp"
+    TRANSLATED_ROUTE_DOMAIN = "translated_route_domain"
+    DEST_PORT = "dest_port"
+    PROTOCOL = "protocol"
+    SRC_PORT = "src_port"
+    TRANSLATED_DEST_IP = "translated_dest_ip"
+    TRANSLATED_SRC_IP = "translated_src_ip"
+
+class LogProfileNatFormatQuotaExceededType(Word):
+    """The words of ``LogProfileNatFormatQuotaExceeded.type``."""
+
+    FIELD_LIST = "field-list"
+    NONE = "none"
+    USER_DEFINED = "user-defined"
+
+class LogProfileNatFormatQuotaExceeded(Object):
+    """security/log/profile/nat/format/quota-exceeded.
+
+    Kind ``security/log/profile/nat/format/quota-exceeded``. Access: read.
+    """
+
+    @property
+    def field_list(
+        self,
+    ) -> tuple[LogProfileNatFormatQuotaExceededFieldList, ...] | None:
+        """field-list."""
+    @property
+    def field_list_delimiter(self) -> str | None:
+        """field-list-delimiter."""
+    @property
+    def type(self) -> LogProfileNatFormatQuotaExceededType | None:
+        """type."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
+
+class LogProfileNatFormatStartInboundSessionFieldList(Word):
+    """The words of ``LogProfileNatFormatStartInboundSession.field_list``."""
+
+    CONTEXT_NAME = "context_name"
+    DURATION = "duration"
+    ROUTE_DOMAIN = "route_domain"
+    SUB_ID = "sub_id"
+    TRANSLATED_DEST_PORT = "translated_dest_port"
+    TRANSLATED_SRC_PORT = "translated_src_port"
+    DEST_IP = "dest_ip"
+    EVENT_NAME = "event_name"
+    SRC_IP = "src_ip"
+    TIMESTAMP = "timestamp"
+    TRANSLATED_ROUTE_DOMAIN = "translated_route_domain"
+    DEST_PORT = "dest_port"
+    PROTOCOL = "protocol"
+    SRC_PORT = "src_port"
+    TRANSLATED_DEST_IP = "translated_dest_ip"
+    TRANSLATED_SRC_IP = "translated_src_ip"
+
+class LogProfileNatFormatStartInboundSessionType(Word):
+    """The words of ``LogProfileNatFormatStartInboundSession.type``."""
+
+    FIELD_LIST = "field-list"
+    NONE = "none"
+    USER_DEFINED = "user-defined"
+
+class LogProfileNatFormatStartInboundSession(Object):
+    """security/log/profile/nat/format/start-inbound-session.
+
+    Kind ``security/log/profile/nat/format/start-inbound-session``. Access: read.
+    """
+
+    @property
+    def field_list(
+        self,
+    ) -> tuple[LogProfileNatFormatStartInboundSessionFieldList, ...] | None:
+        """field-list."""
+    @property
+    def field_list_delimiter(self) -> str | None:
+        """field-list-delimiter."""
+    @property
+    def type(self) -> LogProfileNatFormatStartInboundSessionType | None:
+        """type."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
+
+class LogProfileNatFormatStartOutboundSessionFieldList(Word):
+    """The words of ``LogProfileNatFormatStartOutboundSession.field_list``."""
+
+    CONTEXT_NAME = "context_name"
+    DURATION = "duration"
+    ROUTE_DOMAIN = "route_domain"
+    SUB_ID = "sub_id"
+    TRANSLATED_DEST_PORT = "translated_dest_port"
+    TRANSLATED_SRC_PORT = "translated_src_port"
+    DEST_IP = "dest_ip"
+    EVENT_NAME = "event_name"
+    SRC_IP = "src_ip"
+    TIMESTAMP = "timestamp"
+    TRANSLATED_ROUTE_DOMAIN = "translated_route_domain"
+    DEST_PORT = "dest_port"
+    PROTOCOL = "protocol"
+    SRC_PORT = "src_port"
+    TRANSLATED_DEST_IP = "translated_dest_ip"
+    TRANSLATED_SRC_IP = "translated_src_ip"
+
+class LogProfileNatFormatStartOutboundSessionType(Word):
+    """The words of ``LogProfileNatFormatStartOutboundSession.type``."""
+
+    FIELD_LIST = "field-list"
+    NONE = "none"
+    USER_DEFINED = "user-defined"
+
+class LogProfileNatFormatStartOutboundSession(Object):
+    """security/log/profile/nat/format/start-outbound-session.
+
+    Kind ``security/log/profile/nat/format/start-outbound-session``. Access: read.
+    """
+
+    @property
+    def field_list(
+        self,
+    ) -> tuple[LogProfileNatFormatStartOutboundSessionFieldList, ...] | None:
+        """field-list."""
+    @property
+    def field_list_delimiter(self) -> str | None:
+        """field-list-delimiter."""
+    @property
+    def type(self) -> LogProfileNatFormatStartOutboundSessionType | None:
+        """type."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
+
+class LogProfileNatRateLimit(Object):
+    """security/log/profile/nat/rate-limit.
+
+    Kind ``security/log/profile/nat/rate-limit``. Access: read.
+    """
+
+    @property
+    def aggregate_rate(self) -> int | None:
+        """aggregate-rate. Default: ``-1``."""
+    @property
+    def end_inbound_session(self) -> int | None:
+        """end-inbound-session. Default: ``-1``."""
+    @property
+    def end_outbound_session(self) -> int | None:
+        """end-outbound-session. Default: ``-1``."""
+    @property
+    def errors(self) -> int | None:
+        """errors. Default: ``-1``."""
+    @property
+    def quota_exceeded(self) -> int | None:
+        """quota-exceeded. Default: ``-1``."""
+    @property
+    def start_inbound_session(self) -> int | None:
+        """start-inbound-session. Default: ``-1``."""
+    @property
+    def start_outbound_session(self) -> int | None:
+        """start-outbound-session. Default: ``-1``."""
+
+class LogProfileNatStartOutboundSessionAction(Word):
+    """The words of ``LogProfileNatStartOutboundSession.action``."""
+
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class LogProfileNatStartOutboundSession(Object):
+    """security/log/profile/nat/start-outbound-session.
+
+    Kind ``security/log/profile/nat/start-outbound-session``. Access: read.
+    """
+
+    @property
+    def action(self) -> LogProfileNatStartOutboundSessionAction | None:
+        """action. Default: ``disabled``."""
+    @property
+    def elements(self) -> tuple[str, ...] | None:
+        """elements."""
+
+class LogProfileNetflowLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/netflow``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfileNetflow(Object):
+    """security/log/profile/netflow.
+
+    Kind ``security/log/profile/netflow``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileNetflowLinks:
+        """Each link of the object with its state."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
 
 class LogProfileNetworkLinks(ObjectLinks):
     """The state of each link of a ``security/log/profile/network``."""
@@ -4544,6 +11358,186 @@ class LogProfileNetwork(Object):
     @property
     def publisher(self) -> _sys.LogConfigPublisher | None:
         """publisher."""
+    @property
+    def filter(self) -> LogProfileNetworkFilter | None:
+        """filter."""
+    @property
+    def format(self) -> LogProfileNetworkFormat | None:
+        """format."""
+    @property
+    def rate_limit(self) -> LogProfileNetworkRateLimit | None:
+        """rate-limit."""
+
+class LogProfileNetworkFilter(Object):
+    """security/log/profile/network/filter.
+
+    Kind ``security/log/profile/network/filter``. Access: read.
+    """
+
+    @property
+    def log_acl_match_accept(self) -> bool | None:
+        """log-acl-match-accept. Default: ``disabled``."""
+    @property
+    def log_acl_match_drop(self) -> bool | None:
+        """log-acl-match-drop. Default: ``disabled``."""
+    @property
+    def log_acl_match_reject(self) -> bool | None:
+        """log-acl-match-reject. Default: ``disabled``."""
+    @property
+    def log_acl_to_box_deny(self) -> bool | None:
+        """log-acl-to-box-deny. Default: ``disabled``."""
+    @property
+    def log_geo_always(self) -> bool | None:
+        """log-geo-always. Default: ``disabled``."""
+    @property
+    def log_ip_errors(self) -> bool | None:
+        """log-ip-errors. Default: ``disabled``."""
+    @property
+    def log_tcp_errors(self) -> bool | None:
+        """log-tcp-errors. Default: ``disabled``."""
+    @property
+    def log_tcp_events(self) -> bool | None:
+        """log-tcp-events. Default: ``disabled``."""
+    @property
+    def log_translation_fields(self) -> bool | None:
+        """log-translation-fields. Default: ``disabled``."""
+    @property
+    def log_user_always(self) -> bool | None:
+        """log-user-always. Default: ``disabled``."""
+    @property
+    def log_uuid_field(self) -> bool | None:
+        """log-uuid-field."""
+
+class LogProfileNetworkFormatFieldList(Word):
+    """The words of ``LogProfileNetworkFormat.field_list``."""
+
+    ACL_POLICY_NAME = "acl_policy_name"
+    ACL_POLICY_TYPE = "acl_policy_type"
+    ACL_RULE_NAME = "acl_rule_name"
+    ACL_RULE_UUID = "acl_rule_uuid"
+    ACTION = "action"
+    BIGIP_HOSTNAME = "bigip_hostname"
+    CONTEXT_NAME = "context_name"
+    CONTEXT_TYPE = "context_type"
+    DATE_TIME = "date_time"
+    DEST_IP = "dest_ip"
+    DEST_PORT = "dest_port"
+    DROP_REASON = "drop_reason"
+    MANAGEMENT_IP_ADDRESS = "management_ip_address"
+    PROTOCOL = "protocol"
+    ROUTE_DOMAIN = "route_domain"
+    SA_TRANSLATION_POOL = "sa_translation_pool"
+    SA_TRANSLATION_TYPE = "sa_translation_type"
+    SRC_IP = "src_ip"
+    SRC_PORT = "src_port"
+    TRANSLATED_DEST_IP = "translated_dest_ip"
+    TRANSLATED_DEST_PORT = "translated_dest_port"
+    TRANSLATED_IP_PROTOCOL = "translated_ip_protocol"
+    TRANSLATED_ROUTE_DOMAIN = "translated_route_domain"
+    TRANSLATED_SRC_IP = "translated_src_ip"
+    TRANSLATED_SRC_PORT = "translated_src_port"
+    TRANSLATED_VLAN = "translated_vlan"
+    VLAN = "vlan"
+
+class LogProfileNetworkFormatType(Word):
+    """The words of ``LogProfileNetworkFormat.type``."""
+
+    FIELD_LIST = "field-list"
+    NONE = "none"
+    USER_DEFINED = "user-defined"
+
+class LogProfileNetworkFormat(Object):
+    """security/log/profile/network/format.
+
+    Kind ``security/log/profile/network/format``. Access: read.
+    """
+
+    @property
+    def field_list(self) -> tuple[LogProfileNetworkFormatFieldList, ...] | None:
+        """field-list."""
+    @property
+    def field_list_delimiter(self) -> str | None:
+        """field-list-delimiter. Default: ``,``."""
+    @property
+    def type(self) -> LogProfileNetworkFormatType | None:
+        """type. Default: ``none``."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
+
+class LogProfileNetworkRateLimit(Object):
+    """security/log/profile/network/rate-limit.
+
+    Kind ``security/log/profile/network/rate-limit``. Access: read.
+    """
+
+    @property
+    def acl_match_accept(self) -> int | None:
+        """acl-match-accept. Default: ``-1``."""
+    @property
+    def acl_match_drop(self) -> int | None:
+        """acl-match-drop. Default: ``-1``."""
+    @property
+    def acl_match_reject(self) -> int | None:
+        """acl-match-reject. Default: ``-1``."""
+    @property
+    def aggregate_rate(self) -> int | None:
+        """aggregate-rate. Default: ``-1``."""
+    @property
+    def ip_errors(self) -> int | None:
+        """ip-errors. Default: ``-1``."""
+    @property
+    def tcp_errors(self) -> int | None:
+        """tcp-errors. Default: ``-1``."""
+    @property
+    def tcp_events(self) -> int | None:
+        """tcp-events. Default: ``-1``."""
+
+class LogProfilePacketFilterLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/packet-filter``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfilePacketFilter(Object):
+    """security/log/profile/packet-filter.
+
+    Kind ``security/log/profile/packet-filter``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfilePacketFilterLinks:
+        """Each link of the object with its state."""
+    @property
+    def aggregate_rate(self) -> int | None:
+        """aggregate-rate."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+
+class LogProfilePortMisuseLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/port-misuse``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfilePortMisuse(Object):
+    """security/log/profile/port-misuse.
+
+    Kind ``security/log/profile/port-misuse``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfilePortMisuseLinks:
+        """Each link of the object with its state."""
+    @property
+    def aggregate_rate(self) -> int | None:
+        """aggregate-rate. Default: ``-1``."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
 
 class LogProfileProtocolDnsLinks(ObjectLinks):
     """The state of each link of a ``security/log/profile/protocol-dns``."""
@@ -4570,6 +11564,99 @@ class LogProfileProtocolDns(Object):
     @property
     def publisher(self) -> _sys.LogConfigPublisher | None:
         """publisher."""
+    @property
+    def filter(self) -> LogProfileProtocolDnsFilter | None:
+        """filter."""
+    @property
+    def format(self) -> LogProfileProtocolDnsFormat | None:
+        """format."""
+
+class LogProfileProtocolDnsFilter(Object):
+    """security/log/profile/protocol-dns/filter.
+
+    Kind ``security/log/profile/protocol-dns/filter``. Access: read.
+    """
+
+    @property
+    def log_dns_drop(self) -> bool | None:
+        """log-dns-drop. Default: ``disabled``."""
+    @property
+    def log_dns_filtered_drop(self) -> bool | None:
+        """log-dns-filtered-drop. Default: ``disabled``."""
+    @property
+    def log_dns_malformed(self) -> bool | None:
+        """log-dns-malformed. Default: ``disabled``."""
+    @property
+    def log_dns_malicious(self) -> bool | None:
+        """log-dns-malicious. Default: ``disabled``."""
+    @property
+    def log_dns_reject(self) -> bool | None:
+        """log-dns-reject. Default: ``disabled``."""
+
+class LogProfileProtocolDnsFormatFieldList(Word):
+    """The words of ``LogProfileProtocolDnsFormat.field_list``."""
+
+    ACTION = "action"
+    ATTACK_TYPE = "attack_type"
+    CONTEXT_NAME = "context_name"
+    DATE_TIME = "date_time"
+    DEST_IP = "dest_ip"
+    DEST_PORT = "dest_port"
+    DNS_QUERY_NAME = "dns_query_name"
+    DNS_QUERY_TYPE = "dns_query_type"
+    SRC_IP = "src_ip"
+    SRC_PORT = "src_port"
+    VLAN = "vlan"
+    ROUTE_DOMAIN = "route_domain"
+
+class LogProfileProtocolDnsFormatType(Word):
+    """The words of ``LogProfileProtocolDnsFormat.type``."""
+
+    FIELD_LIST = "field-list"
+    NONE = "none"
+    USER_DEFINED = "user-defined"
+
+class LogProfileProtocolDnsFormat(Object):
+    """security/log/profile/protocol-dns/format.
+
+    Kind ``security/log/profile/protocol-dns/format``. Access: read.
+    """
+
+    @property
+    def field_list(self) -> tuple[LogProfileProtocolDnsFormatFieldList, ...] | None:
+        """field-list."""
+    @property
+    def field_list_delimiter(self) -> str | None:
+        """field-list-delimiter. Default: ``,``."""
+    @property
+    def type(self) -> LogProfileProtocolDnsFormatType | None:
+        """type. Default: ``none``."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
+
+class LogProfileProtocolInspectionLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/protocol-inspection``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfileProtocolInspection(Object):
+    """security/log/profile/protocol-inspection.
+
+    Kind ``security/log/profile/protocol-inspection``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileProtocolInspectionLinks:
+        """Each link of the object with its state."""
+    @property
+    def log_packet(self) -> bool | None:
+        """log-packet."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
 
 class LogProfileProtocolSipLinks(ObjectLinks):
     """The state of each link of a ``security/log/profile/protocol-sip``."""
@@ -4596,6 +11683,212 @@ class LogProfileProtocolSip(Object):
     @property
     def publisher(self) -> _sys.LogConfigPublisher | None:
         """publisher."""
+    @property
+    def filter(self) -> LogProfileProtocolSipFilter | None:
+        """filter."""
+    @property
+    def format(self) -> LogProfileProtocolSipFormat | None:
+        """format."""
+
+class LogProfileProtocolSipFilter(Object):
+    """security/log/profile/protocol-sip/filter.
+
+    Kind ``security/log/profile/protocol-sip/filter``. Access: read.
+    """
+
+    @property
+    def log_sip_drop(self) -> bool | None:
+        """log-sip-drop. Default: ``disabled``."""
+    @property
+    def log_sip_global_failures(self) -> bool | None:
+        """log-sip-global-failures. Default: ``disabled``."""
+    @property
+    def log_sip_malformed(self) -> bool | None:
+        """log-sip-malformed. Default: ``disabled``."""
+    @property
+    def log_sip_redirection_responses(self) -> bool | None:
+        """log-sip-redirection-responses. Default: ``disabled``."""
+    @property
+    def log_sip_request_failures(self) -> bool | None:
+        """log-sip-request-failures. Default: ``disabled``."""
+    @property
+    def log_sip_server_errors(self) -> bool | None:
+        """log-sip-server-errors. Default: ``disabled``."""
+
+class LogProfileProtocolSipFormatFieldList(Word):
+    """The words of ``LogProfileProtocolSipFormat.field_list``."""
+
+    ACTION = "action"
+    ATTACK_TYPE = "attack_type"
+    CONTEXT_NAME = "context_name"
+    DATE_TIME = "date_time"
+    DEST_IP = "dest_ip"
+    DEST_PORT = "dest_port"
+    SIP_METHOD_TYPE = "sip_method_type"
+    SIP_CALLER = "sip_caller"
+    SIP_CALLEE = "sip_callee"
+    SRC_IP = "src_ip"
+    SRC_PORT = "src_port"
+    VLAN = "vlan"
+    ROUTE_DOMAIN = "route_domain"
+
+class LogProfileProtocolSipFormatType(Word):
+    """The words of ``LogProfileProtocolSipFormat.type``."""
+
+    FIELD_LIST = "field-list"
+    NONE = "none"
+    USER_DEFINED = "user-defined"
+
+class LogProfileProtocolSipFormat(Object):
+    """security/log/profile/protocol-sip/format.
+
+    Kind ``security/log/profile/protocol-sip/format``. Access: read.
+    """
+
+    @property
+    def field_list(self) -> tuple[LogProfileProtocolSipFormatFieldList, ...] | None:
+        """field-list."""
+    @property
+    def field_list_delimiter(self) -> str | None:
+        """field-list-delimiter. Default: ``,``."""
+    @property
+    def type(self) -> LogProfileProtocolSipFormatType | None:
+        """type. Default: ``none``."""
+    @property
+    def user_defined(self) -> str | None:
+        """user-defined."""
+
+class LogProfileProtocolTransferLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/protocol-transfer``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
+
+class LogProfileProtocolTransfer(Object):
+    """security/log/profile/protocol-transfer.
+
+    Kind ``security/log/profile/protocol-transfer``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileProtocolTransferLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def publisher(self) -> _sys.LogConfigPublisher | None:
+        """publisher."""
+
+class LogProfileSshProxyLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/ssh-proxy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfileSshProxy(Object):
+    """security/log/profile/ssh-proxy.
+
+    Kind ``security/log/profile/ssh-proxy``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileSshProxyLinks:
+        """Each link of the object with its state."""
+    @property
+    def allowed_channel_action(self) -> bool | None:
+        """allowed-channel-action. Default: ``disabled``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def disallowed_channel_action(self) -> bool | None:
+        """disallowed-channel-action. Default: ``disabled``."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+    @property
+    def non_ssh_traffic(self) -> bool | None:
+        """non-ssh-traffic. Default: ``disabled``."""
+    @property
+    def ssh_timeout(self) -> bool | None:
+        """ssh-timeout. Default: ``disabled``."""
+    @property
+    def successful_client_side_auth(self) -> bool | None:
+        """successful-client-side-auth. Default: ``disabled``."""
+    @property
+    def successful_server_side_auth(self) -> bool | None:
+        """successful-server-side-auth. Default: ``disabled``."""
+    @property
+    def unsuccessful_client_side_auth(self) -> bool | None:
+        """unsuccessful-client-side-auth. Default: ``disabled``."""
+    @property
+    def unsuccessful_server_side_auth(self) -> bool | None:
+        """unsuccessful-server-side-auth. Default: ``disabled``."""
+    @property
+    def partial_client_side_auth(self) -> bool | None:
+        """partial-client-side-auth."""
+    @property
+    def partial_server_side_auth(self) -> bool | None:
+        """partial-server-side-auth."""
+
+class LogProfileTrafficStatisticsLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/traffic-statistics``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+
+class LogProfileTrafficStatistics(Object):
+    """security/log/profile/traffic-statistics.
+
+    Kind ``security/log/profile/traffic-statistics``. Access: read.
+    """
+
+    @property
+    def links(self) -> LogProfileTrafficStatisticsLinks:
+        """Each link of the object with its state."""
+    @property
+    def active_flows(self) -> bool | None:
+        """active-flows. Default: ``disabled``."""
+    @property
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
+        """log-publisher."""
+    @property
+    def missed_flows(self) -> bool | None:
+        """missed-flows. Default: ``disabled``."""
+    @property
+    def reaped_flows(self) -> bool | None:
+        """reaped-flows. Default: ``disabled``."""
+    @property
+    def syncookies(self) -> bool | None:
+        """syncookies. Default: ``disabled``."""
+    @property
+    def syncookies_whitelist(self) -> bool | None:
+        """syncookies-whitelist. Default: ``disabled``."""
+    @property
+    def log_missed_flows(self) -> bool | None:
+        """log-missed-flows."""
+    @property
+    def log_reaped_flows(self) -> bool | None:
+        """log-reaped-flows."""
+    @property
+    def log_sctive_flows(self) -> bool | None:
+        """log-sctive-flows."""
+    @property
+    def log_syncookies(self) -> bool | None:
+        """log-syncookies."""
+    @property
+    def log_syncookies_whitelist(self) -> bool | None:
+        """log-syncookies-whitelist."""
 
 class LogProtocolDnsStorageFieldLinks(ObjectLinks):
     """The state of each link of a ``security/log/protocol-dns-storage-field``."""
@@ -4738,6 +12031,58 @@ class NatDestinationTranslation(Object):
     @property
     def type(self) -> NatDestinationTranslationType | None:
         """type."""
+    @property
+    def addresses(self) -> Mapping[str, NatDestinationTranslationAddress]:
+        """addresses."""
+    @property
+    def ports(self) -> Mapping[str, NatDestinationTranslationPort]:
+        """ports."""
+
+class NatDestinationTranslationAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/destination-translation/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class NatDestinationTranslationAddress(Object):
+    """security/nat/destination-translation/addresses.
+
+    Kind ``security/nat/destination-translation/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatDestinationTranslationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class NatDestinationTranslationPortLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/destination-translation/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class NatDestinationTranslationPort(Object):
+    """security/nat/destination-translation/ports.
+
+    Kind ``security/nat/destination-translation/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatDestinationTranslationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class NatPbaDebug(Object):
     """security/nat/pba-debug.
@@ -4817,6 +12162,254 @@ class NatPolicyRule(Object):
     @property
     def status(self) -> bool | None:
         """status. Default: ``enabled``."""
+    @property
+    def destination(self) -> NatPolicyRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> NatPolicyRuleSource | None:
+        """source."""
+    @property
+    def translation(self) -> NatPolicyRuleTranslation | None:
+        """translation."""
+    @property
+    def next_hop(self) -> NatPolicyRuleNextHop | None:
+        """next-hop."""
+
+class NatPolicyRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/policy/rules/destination``."""
+
+    @property
+    def address_lists(self) -> tuple[Link[_net.AddressList | FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[_net.PortList | FirewallPortList], ...]:
+        """port-lists."""
+
+class NatPolicyRuleDestination(Object):
+    """security/nat/policy/rules/destination.
+
+    Kind ``security/nat/policy/rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatPolicyRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | FirewallPortList]:
+        """port-lists."""
+    @property
+    def proxy_arp(self) -> bool | None:
+        """proxy-arp."""
+    @property
+    def route_advertisement(self) -> bool | None:
+        """route-advertisement."""
+    @property
+    def addresses(self) -> Mapping[str, NatPolicyRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def ports(self) -> Mapping[str, NatPolicyRuleDestinationPort]:
+        """ports."""
+
+class NatPolicyRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/policy/rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class NatPolicyRuleDestinationAddress(Object):
+    """security/nat/policy/rules/destination/addresses.
+
+    Kind ``security/nat/policy/rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatPolicyRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class NatPolicyRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/policy/rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class NatPolicyRuleDestinationPort(Object):
+    """security/nat/policy/rules/destination/ports.
+
+    Kind ``security/nat/policy/rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatPolicyRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class NatPolicyRuleNextHopType(Word):
+    """The words of ``NatPolicyRuleNextHop.type``."""
+
+    DEFAULT = "default"
+    POOL = "pool"
+    GATEWAY = "gateway"
+    VLAN = "vlan"
+
+class NatPolicyRuleNextHopLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/policy/rules/next-hop``."""
+
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+    @property
+    def vlan(self) -> Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlan."""
+
+class NatPolicyRuleNextHop(Object):
+    """security/nat/policy/rules/next-hop.
+
+    Kind ``security/nat/policy/rules/next-hop``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatPolicyRuleNextHopLinks:
+        """Each link of the object with its state."""
+    @property
+    def gw(self) -> addresses.Address | None:
+        """gw."""
+    @property
+    def pool(self) -> _ltm.Pool | None:
+        """pool."""
+    @property
+    def type(self) -> NatPolicyRuleNextHopType | None:
+        """type."""
+    @property
+    def vlan(self) -> _net.TunnelsTunnel | _net.Vlan | _net.VlanGroup | None:
+        """vlan."""
+
+class NatPolicyRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/policy/rules/source``."""
+
+    @property
+    def address_lists(self) -> tuple[Link[_net.AddressList | FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[_net.PortList | FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
+        """vlans."""
+
+class NatPolicyRuleSource(Object):
+    """security/nat/policy/rules/source.
+
+    Kind ``security/nat/policy/rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatPolicyRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, NatPolicyRuleSourceAddress]:
+        """addresses."""
+    @property
+    def ports(self) -> Mapping[str, NatPolicyRuleSourcePort]:
+        """ports."""
+
+class NatPolicyRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/policy/rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class NatPolicyRuleSourceAddress(Object):
+    """security/nat/policy/rules/source/addresses.
+
+    Kind ``security/nat/policy/rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatPolicyRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class NatPolicyRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/policy/rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class NatPolicyRuleSourcePort(Object):
+    """security/nat/policy/rules/source/ports.
+
+    Kind ``security/nat/policy/rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatPolicyRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class NatPolicyRuleTranslationLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/policy/rules/translation``."""
+
+    @property
+    def destination(self) -> Link[NatDestinationTranslation]:
+        """destination."""
+    @property
+    def source(self) -> Link[NatSourceTranslation]:
+        """source."""
+
+class NatPolicyRuleTranslation(Object):
+    """security/nat/policy/rules/translation.
+
+    Kind ``security/nat/policy/rules/translation``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatPolicyRuleTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def destination(self) -> NatDestinationTranslation | None:
+        """destination."""
+    @property
+    def source(self) -> NatSourceTranslation | str | None:
+        """source."""
 
 class NatSourceTranslationInboundMode(Word):
     """The words of ``NatSourceTranslation.inbound_mode``."""
@@ -4923,6 +12516,167 @@ class NatSourceTranslation(Object):
     @property
     def proxy_arp(self) -> bool | None:
         """proxy-arp."""
+    @property
+    def mapping(self) -> NatSourceTranslationMapping | None:
+        """mapping."""
+    @property
+    def pcp(self) -> NatSourceTranslationPcp | None:
+        """pcp."""
+    @property
+    def port_block_allocation(self) -> NatSourceTranslationPortBlockAllocation | None:
+        """port-block-allocation."""
+    @property
+    def addresses(self) -> Mapping[str, NatSourceTranslationAddress]:
+        """addresses."""
+    @property
+    def backup_addresses(self) -> Mapping[str, NatSourceTranslationBackupAddress]:
+        """backup-addresses."""
+    @property
+    def ports(self) -> Mapping[str, NatSourceTranslationPort]:
+        """ports."""
+
+class NatSourceTranslationAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/source-translation/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class NatSourceTranslationAddress(Object):
+    """security/nat/source-translation/addresses.
+
+    Kind ``security/nat/source-translation/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatSourceTranslationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class NatSourceTranslationBackupAddressLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/source-translation/backup-addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class NatSourceTranslationBackupAddress(Object):
+    """security/nat/source-translation/backup-addresses.
+
+    Kind ``security/nat/source-translation/backup-addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatSourceTranslationBackupAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class NatSourceTranslationMappingMode(Word):
+    """The words of ``NatSourceTranslationMapping.mode``."""
+
+    ADDRESS_POOLING_PAIRED = "address-pooling-paired"
+    ENDPOINT_INDEPENDENT_MAPPING = "endpoint-independent-mapping"
+    NONE = "none"
+
+class NatSourceTranslationMapping(Object):
+    """security/nat/source-translation/mapping.
+
+    Kind ``security/nat/source-translation/mapping``. Access: read.
+    """
+
+    @property
+    def mode(self) -> NatSourceTranslationMappingMode | None:
+        """mode. Default: ``address-pooling-paired``."""
+    @property
+    def timeout(self) -> int | None:
+        """timeout. Default: ``300``."""
+
+class NatSourceTranslationPcpLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/source-translation/pcp``."""
+
+    @property
+    def profile(self) -> Link[_ltm.ProfilePcp]:
+        """profile."""
+    @property
+    def selfip(self) -> Link[_net.Self]:
+        """selfip."""
+
+class NatSourceTranslationPcp(Object):
+    """security/nat/source-translation/pcp.
+
+    Kind ``security/nat/source-translation/pcp``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatSourceTranslationPcpLinks:
+        """Each link of the object with its state."""
+    @property
+    def dslite(self) -> str | None:
+        """dslite."""
+    @property
+    def profile(self) -> _ltm.ProfilePcp | None:
+        """profile."""
+    @property
+    def selfip(self) -> _net.Self | None:
+        """selfip."""
+
+class NatSourceTranslationPortBlockAllocation(Object):
+    """security/nat/source-translation/port-block-allocation.
+
+    Kind ``security/nat/source-translation/port-block-allocation``. Access: read.
+    """
+
+    @property
+    def block_idle_timeout(self) -> int | None:
+        """block-idle-timeout. Default: ``3600``."""
+    @property
+    def block_lifetime(self) -> int | None:
+        """block-lifetime. Default: ``0``."""
+    @property
+    def block_size(self) -> int | None:
+        """block-size. Default: ``64``."""
+    @property
+    def client_block_limit(self) -> int | None:
+        """client-block-limit. Default: ``1``."""
+    @property
+    def zombie_timeout(self) -> int | None:
+        """zombie-timeout. Default: ``0``."""
+    @property
+    def periodic_refresh_log(self) -> int | None:
+        """periodic-refresh-log."""
+
+class NatSourceTranslationPortLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/source-translation/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class NatSourceTranslationPort(Object):
+    """security/nat/source-translation/ports.
+
+    Kind ``security/nat/source-translation/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> NatSourceTranslationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class PacketFilterDefaultRulesLinks(ObjectLinks):
     """The state of each link of a ``security/packet-filter/default-rules``."""
@@ -4981,6 +12735,21 @@ class PacketFilterPolicyRule(Object):
     @property
     def status(self) -> bool | None:
         """status."""
+    @property
+    def ipv6_extension_headers(
+        self,
+    ) -> Mapping[str, PacketFilterPolicyRuleIpv6ExtensionHeader]:
+        """ipv6-extension-headers."""
+
+class PacketFilterPolicyRuleIpv6ExtensionHeader(Object):
+    """security/packet-filter/policy/rules/ipv6-extension-headers.
+
+    Kind ``security/packet-filter/policy/rules/ipv6-extension-headers``. Access: read.
+    """
+
+    @property
+    def values(self) -> tuple[str, ...] | None:
+        """values."""
 
 class PacketFilterRuleStat(Object):
     """security/packet-filter/rule-stat.
@@ -5021,8 +12790,98 @@ class PresentationTmuiProfileDetails(Object):
 class PresentationTmuiProfileList(Object):
     """security/presentation/tmui/profile-list.
 
-    Kind ``security/presentation/tmui/profile-list``. Access: refer.
+    Kind ``security/presentation/tmui/profile-list``. Access: read.
     """
+
+    @property
+    def custom_signature(self) -> PresentationTmuiProfileListCustomSignature | None:
+        """custom-signature."""
+    @property
+    def profile(self) -> PresentationTmuiProfileListProfile | None:
+        """profile."""
+    @property
+    def user(self) -> PresentationTmuiProfileListUser | None:
+        """user."""
+
+class PresentationTmuiProfileListCustomSignature(Object):
+    """security/presentation/tmui/profile-list/custom-signature.
+
+    Kind ``security/presentation/tmui/profile-list/custom-signature``. Access: read.
+    """
+
+    @property
+    def dns(self) -> str | None:
+        """dns."""
+    @property
+    def network(self) -> str | None:
+        """network."""
+
+class PresentationTmuiProfileListProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/presentation/tmui/profile-list/profile``."""
+
+    @property
+    def tm_name(self) -> Link[DosProfile]:
+        """tm-name."""
+
+class PresentationTmuiProfileListProfile(Object):
+    """security/presentation/tmui/profile-list/profile.
+
+    Kind ``security/presentation/tmui/profile-list/profile``. Access: read.
+    """
+
+    @property
+    def links(self) -> PresentationTmuiProfileListProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def application_security(self) -> str | None:
+        """application-security."""
+    @property
+    def application_security_acceleration(self) -> str | None:
+        """application-security-acceleration."""
+    @property
+    def application_security_behavioral(self) -> str | None:
+        """application-security-behavioral."""
+    @property
+    def application_security_volumetric(self) -> str | None:
+        """application-security-volumetric."""
+    @property
+    def threshold_sensitivity(self) -> str | None:
+        """threshold-sensitivity."""
+    @property
+    def tm_name(self) -> DosProfile | None:
+        """tm-name."""
+
+class PresentationTmuiProfileListUserLinks(ObjectLinks):
+    """The state of each link of a ``security/presentation/tmui/profile-list/user``."""
+
+    @property
+    def creation_user(self) -> Link[_auth.User]:
+        """creation-user. The device sets it."""
+    @property
+    def modify_user(self) -> Link[_auth.User]:
+        """modify-user. The device sets it."""
+
+class PresentationTmuiProfileListUser(Object):
+    """security/presentation/tmui/profile-list/user.
+
+    Kind ``security/presentation/tmui/profile-list/user``. Access: read.
+    """
+
+    @property
+    def links(self) -> PresentationTmuiProfileListUserLinks:
+        """Each link of the object with its state."""
+    @property
+    def creation_time(self) -> datetime | None:
+        """creation-time. Unit: seconds since 1970. The device sets it."""
+    @property
+    def creation_user(self) -> _auth.User | None:
+        """creation-user. The device sets it."""
+    @property
+    def modify_time(self) -> datetime | None:
+        """modify-time. Unit: seconds since 1970. The device sets it."""
+    @property
+    def modify_user(self) -> _auth.User | None:
+        """modify-user. The device sets it."""
 
 class PresentationTmuiSignatureDetails(Object):
     """security/presentation/tmui/signature-details.
@@ -5045,8 +12904,136 @@ class PresentationTmuiVirtualDetails(Object):
 class PresentationTmuiVirtualList(Object):
     """security/presentation/tmui/virtual-list.
 
-    Kind ``security/presentation/tmui/virtual-list``. Access: refer.
+    Kind ``security/presentation/tmui/virtual-list``. Access: read.
     """
+
+    @property
+    def bot_profile(self) -> PresentationTmuiVirtualListBotProfile | None:
+        """bot-profile."""
+    @property
+    def server(self) -> PresentationTmuiVirtualListServer | None:
+        """server."""
+
+class PresentationTmuiVirtualListBotProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/presentation/tmui/virtual-list/bot-profile``."""
+
+    @property
+    def tm_name(self) -> Link[BotDefenseAsmProfile]:
+        """tm-name."""
+
+class PresentationTmuiVirtualListBotProfile(Object):
+    """security/presentation/tmui/virtual-list/bot-profile.
+
+    Kind ``security/presentation/tmui/virtual-list/bot-profile``. Access: read.
+    """
+
+    @property
+    def links(self) -> PresentationTmuiVirtualListBotProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def tm_name(self) -> BotDefenseAsmProfile | None:
+        """tm-name."""
+
+class PresentationTmuiVirtualListServerLinks(ObjectLinks):
+    """The state of each link of a ``security/presentation/tmui/virtual-list/server``."""
+
+    @property
+    def tm_name(self) -> Link[_ltm.Virtual]:
+        """tm-name."""
+
+class PresentationTmuiVirtualListServer(Object):
+    """security/presentation/tmui/virtual-list/server.
+
+    Kind ``security/presentation/tmui/virtual-list/server``. Access: read.
+    """
+
+    @property
+    def links(self) -> PresentationTmuiVirtualListServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def attack_status(self) -> str | None:
+        """attack-status."""
+    @property
+    def auto_discovery(self) -> str | None:
+        """auto-discovery."""
+    @property
+    def bandwidth_bps(self) -> int | None:
+        """bandwidth-bps."""
+    @property
+    def bandwidth_cps(self) -> int | None:
+        """bandwidth-cps."""
+    @property
+    def bandwidth_pps(self) -> int | None:
+        """bandwidth-pps."""
+    @property
+    def dst_addr(self) -> addresses.Address | None:
+        """dst-addr."""
+    @property
+    def dst_port(self) -> int | None:
+        """dst-port."""
+    @property
+    def evicting_active(self) -> str | None:
+        """evicting-active."""
+    @property
+    def http_auto_threshold(self) -> str | None:
+        """http-auto-threshold."""
+    @property
+    def http_behavioral_signature_dos(self) -> str | None:
+        """http-behavioral-signature-dos."""
+    @property
+    def l4_protocol(self) -> int | None:
+        """l4-protocol."""
+    @property
+    def l7_protocol(self) -> str | None:
+        """l7-protocol."""
+    @property
+    def mask(self) -> addresses.Address | None:
+        """mask."""
+    @property
+    def max_bandwidth_bps(self) -> int | None:
+        """max-bandwidth-bps."""
+    @property
+    def max_bandwidth_cps(self) -> int | None:
+        """max-bandwidth-cps."""
+    @property
+    def max_bandwidth_pps(self) -> int | None:
+        """max-bandwidth-pps."""
+    @property
+    def network_auto_threshold(self) -> str | None:
+        """network-auto-threshold."""
+    @property
+    def network_behavioral_signature_dos(self) -> str | None:
+        """network-behavioral-signature-dos."""
+    @property
+    def route_doman(self) -> str | None:
+        """route-doman."""
+    @property
+    def scrub_monitored(self) -> str | None:
+        """scrub-monitored."""
+    @property
+    def scrubbable_advertisement_method(self) -> str | None:
+        """scrubbable-advertisement-method."""
+    @property
+    def scrubbable_bandwith_threshold(self) -> int | None:
+        """scrubbable-bandwith-threshold."""
+    @property
+    def scrubbing_active(self) -> str | None:
+        """scrubbing-active."""
+    @property
+    def src_addr(self) -> addresses.Network | None:
+        """src-addr."""
+    @property
+    def src_port(self) -> int | None:
+        """src-port."""
+    @property
+    def tm_name(self) -> _ltm.Virtual | None:
+        """tm-name."""
+    @property
+    def total_discovered_services(self) -> str | None:
+        """total-discovered-services."""
+    @property
+    def traffic_type(self) -> str | None:
+        """traffic-type."""
 
 class ProtectedServersAutoDiscoveryProtectedServer(Object):
     """security/protected-servers/auto-discovery/protected-server.
@@ -5201,6 +13188,17 @@ class ProtocolInspectionCommonConfigComplianceMeta(Object):
     @property
     def id(self) -> int | None:
         """id."""
+    @property
+    def compliances(
+        self,
+    ) -> Mapping[str, ProtocolInspectionCommonConfigComplianceMetaCompliance]:
+        """compliances."""
+
+class ProtocolInspectionCommonConfigComplianceMetaCompliance(Object):
+    """security/protocol-inspection/common-config-compliance-meta/compliances.
+
+    Kind ``security/protocol-inspection/common-config-compliance-meta/compliances``. Access: read.
+    """
 
 class ProtocolInspectionCommonConfigServiceMeta(Object):
     """security/protocol-inspection/common-config-service-meta.
@@ -5419,12 +13417,118 @@ class ProtocolInspectionProfile(Object):
     @property
     def system_enable(self) -> ProtocolInspectionProfileSystemEnable | None:
         """system-enable."""
+    @property
+    def services(self) -> Mapping[str, ProtocolInspectionProfileService]:
+        """services."""
+    @property
+    def system(self) -> Mapping[str, ProtocolInspectionProfileSystem]:
+        """system."""
 
 class ProtocolInspectionProfileStatus(Object):
     """security/protocol-inspection/profile-status.
 
     Kind ``security/protocol-inspection/profile-status``. Access: refer.
     """
+
+class ProtocolInspectionProfileService(Object):
+    """security/protocol-inspection/profile/services.
+
+    Kind ``security/protocol-inspection/profile/services``. Access: read.
+    """
+
+    @property
+    def status(self) -> bool | None:
+        """status."""
+    @property
+    def compliance(self) -> Mapping[str, ProtocolInspectionProfileServiceCompliance]:
+        """compliance."""
+    @property
+    def ports(self) -> Mapping[str, ProtocolInspectionProfileServicePort]:
+        """ports."""
+    @property
+    def signature(self) -> Mapping[str, ProtocolInspectionProfileServiceSignature]:
+        """signature."""
+
+class ProtocolInspectionProfileServiceComplianceAction(Word):
+    """The words of ``ProtocolInspectionProfileServiceCompliance.action``."""
+
+    ACCEPT = "accept"
+    DROP = "drop"
+    REJECT = "reject"
+
+class ProtocolInspectionProfileServiceCompliance(Object):
+    """security/protocol-inspection/profile/services/compliance.
+
+    Kind ``security/protocol-inspection/profile/services/compliance``. Access: read.
+    """
+
+    @property
+    def action(self) -> ProtocolInspectionProfileServiceComplianceAction | None:
+        """action."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+
+class ProtocolInspectionProfileServicePort(Object):
+    """security/protocol-inspection/profile/services/ports.
+
+    Kind ``security/protocol-inspection/profile/services/ports``. Access: read.
+    """
+
+class ProtocolInspectionProfileServiceSignatureAction(Word):
+    """The words of ``ProtocolInspectionProfileServiceSignature.action``."""
+
+    ACCEPT = "accept"
+    DROP = "drop"
+    REJECT = "reject"
+
+class ProtocolInspectionProfileServiceSignature(Object):
+    """security/protocol-inspection/profile/services/signature.
+
+    Kind ``security/protocol-inspection/profile/services/signature``. Access: read.
+    """
+
+    @property
+    def action(self) -> ProtocolInspectionProfileServiceSignatureAction | None:
+        """action."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class ProtocolInspectionProfileSystemAction(Word):
+    """The words of ``ProtocolInspectionProfileSystem.action``."""
+
+    ACCEPT = "accept"
+    DROP = "drop"
+    REJECT = "reject"
+
+class ProtocolInspectionProfileSystem(Object):
+    """security/protocol-inspection/profile/system.
+
+    Kind ``security/protocol-inspection/profile/system``. Access: read.
+    """
+
+    @property
+    def action(self) -> ProtocolInspectionProfileSystemAction | None:
+        """action."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ProtocolInspectionService(Object):
     """security/protocol-inspection/service.
@@ -5693,6 +13797,77 @@ class ScrubberProfile(Object):
     @property
     def value(self) -> str | None:
         """value."""
+    @property
+    def action(self) -> Mapping[str, ScrubberProfileAction]:
+        """action."""
+    @property
+    def silverline(self) -> ScrubberProfileSilverline | None:
+        """silverline."""
+
+class ScrubberProfileActionAdvertisementMethod(Word):
+    """The words of ``ScrubberProfileAction.advertisement_method``."""
+
+    BGP_FLOWSPEC_METHOD = "bgp-flowspec-method"
+    BGP_METHOD = "bgp-method"
+    NONE_METHOD = "none-method"
+    SILVERLINE_METHOD = "silverline-method"
+
+class ScrubberProfileActionBgpFlowspecAdvertisementAction(Word):
+    """The words of ``ScrubberProfileAction.bgp_flowspec_advertisement_action``."""
+
+    DROP = "drop"
+    REDIRECT = "redirect"
+    RATE_LIMIT = "rate-limit"
+    QOS = "qos"
+
+class ScrubberProfileActionLinks(ObjectLinks):
+    """The state of each link of a ``security/scrubber/profile/action``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def blacklist_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """blacklist-category."""
+
+class ScrubberProfileAction(Object):
+    """security/scrubber/profile/action.
+
+    Kind ``security/scrubber/profile/action``. Access: read.
+    """
+
+    @property
+    def links(self) -> ScrubberProfileActionLinks:
+        """Each link of the object with its state."""
+    @property
+    def advertisement_method(self) -> ScrubberProfileActionAdvertisementMethod | None:
+        """advertisement-method."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def bgp_flowspec_advertisement_action(
+        self,
+    ) -> ScrubberProfileActionBgpFlowspecAdvertisementAction | None:
+        """bgp-flowspec-advertisement-action."""
+    @property
+    def bgp_flowspec_dscp_value(self) -> int | None:
+        """bgp-flowspec-dscp-value."""
+    @property
+    def bgp_flowspec_rate_limit(self) -> int | None:
+        """bgp-flowspec-rate-limit."""
+    @property
+    def blacklist_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """blacklist-category."""
+    @property
+    def next_hop(self) -> addresses.Address | None:
+        """next-hop."""
+    @property
+    def next_hop_v6(self) -> addresses.Address | None:
+        """next-hop-v6."""
+    @property
+    def route_domain_name(self) -> str | None:
+        """route-domain-name."""
 
 class ScrubberProfileScrubberCategory(Object):
     """security/scrubber/profile/scrubber-categories.
@@ -5788,6 +13963,19 @@ class ScrubberProfileScrubberVirtualServer(Object):
     Kind ``security/scrubber/profile/scrubber-virtual-server``. Access: refer.
     """
 
+class ScrubberProfileSilverline(Object):
+    """security/scrubber/profile/silverline.
+
+    Kind ``security/scrubber/profile/silverline``. Access: read.
+    """
+
+    @property
+    def url(self) -> str | None:
+        """url."""
+    @property
+    def user_id(self) -> str | None:
+        """user-id."""
+
 class ScrubberUnredirect(Object):
     """security/scrubber/unredirect.
 
@@ -5854,12 +14042,204 @@ class SharedObjectsPortList(Object):
     @property
     def port_lists(self) -> tuple[str, ...] | None:
         """port-lists."""
+    @property
+    def ports(self) -> Mapping[str, SharedObjectsPortListPort]:
+        """ports."""
+
+class SharedObjectsPortListPort(Object):
+    """security/shared-objects/port-list/ports.
+
+    Kind ``security/shared-objects/port-list/ports``. Access: read.
+    """
 
 class SshCiphers(Object):
     """security/ssh/ciphers.
 
-    Kind ``security/ssh/ciphers``. Access: refer.
+    Kind ``security/ssh/ciphers``. Access: read.
     """
+
+    @property
+    def client(self) -> SshCiphersClient | None:
+        """client."""
+    @property
+    def server(self) -> SshCiphersServer | None:
+        """server."""
+
+class SshCiphersClient(Object):
+    """security/ssh/ciphers/client.
+
+    Kind ``security/ssh/ciphers/client``. Access: read.
+    """
+
+    @property
+    def aes128_cbc(self) -> bool | None:
+        """aes128-cbc."""
+    @property
+    def aes128_ctr(self) -> bool | None:
+        """aes128-ctr."""
+    @property
+    def aes128_gcm_openssh_com(self) -> bool | None:
+        """aes128-gcm-openssh-com."""
+    @property
+    def aes192_cbc(self) -> bool | None:
+        """aes192-cbc."""
+    @property
+    def aes192_ctr(self) -> bool | None:
+        """aes192-ctr."""
+    @property
+    def aes256_cbc(self) -> bool | None:
+        """aes256-cbc."""
+    @property
+    def aes256_ctr(self) -> bool | None:
+        """aes256-ctr."""
+    @property
+    def aes256_gcm_openssh_com(self) -> bool | None:
+        """aes256-gcm-openssh-com."""
+    @property
+    def curve25519_sha256(self) -> bool | None:
+        """curve25519-sha256."""
+    @property
+    def curve25519_sha256_libssh_org(self) -> bool | None:
+        """curve25519-sha256-libssh-org."""
+    @property
+    def diffie_hellman_group_exchange_sha256(self) -> bool | None:
+        """diffie-hellman-group-exchange-sha256."""
+    @property
+    def diffie_hellman_group1_sha1(self) -> bool | None:
+        """diffie-hellman-group1-sha1."""
+    @property
+    def diffie_hellman_group14_sha1(self) -> bool | None:
+        """diffie-hellman-group14-sha1."""
+    @property
+    def diffie_hellman_group14_sha256(self) -> bool | None:
+        """diffie-hellman-group14-sha256."""
+    @property
+    def diffie_hellman_group16_sha512(self) -> bool | None:
+        """diffie-hellman-group16-sha512."""
+    @property
+    def diffie_hellman_group18_sha512(self) -> bool | None:
+        """diffie-hellman-group18-sha512."""
+    @property
+    def ecdh_sha2_nistp256(self) -> bool | None:
+        """ecdh-sha2-nistp256."""
+    @property
+    def ecdh_sha2_nistp384(self) -> bool | None:
+        """ecdh-sha2-nistp384."""
+    @property
+    def ecdh_sha2_nistp521(self) -> bool | None:
+        """ecdh-sha2-nistp521."""
+    @property
+    def ext_info_c(self) -> bool | None:
+        """ext-info-c."""
+    @property
+    def hmac_sha1(self) -> bool | None:
+        """hmac-sha1."""
+    @property
+    def hmac_sha1_etm_openssh_com(self) -> bool | None:
+        """hmac-sha1-etm-openssh-com."""
+    @property
+    def hmac_sha2_256(self) -> bool | None:
+        """hmac-sha2-256."""
+    @property
+    def hmac_sha2_256_etm_openssh_com(self) -> bool | None:
+        """hmac-sha2-256-etm-openssh-com."""
+    @property
+    def hmac_sha2_512(self) -> bool | None:
+        """hmac-sha2-512."""
+    @property
+    def hmac_sha2_512_etm_openssh_com(self) -> bool | None:
+        """hmac-sha2-512-etm-openssh-com."""
+    @property
+    def three_des_cbc(self) -> bool | None:
+        """three-des-cbc."""
+
+class SshCiphersServer(Object):
+    """security/ssh/ciphers/server.
+
+    Kind ``security/ssh/ciphers/server``. Access: read.
+    """
+
+    @property
+    def aes128_cbc(self) -> bool | None:
+        """aes128-cbc."""
+    @property
+    def aes128_ctr(self) -> bool | None:
+        """aes128-ctr."""
+    @property
+    def aes128_gcm_openssh_com(self) -> bool | None:
+        """aes128-gcm-openssh-com."""
+    @property
+    def aes192_cbc(self) -> bool | None:
+        """aes192-cbc."""
+    @property
+    def aes192_ctr(self) -> bool | None:
+        """aes192-ctr."""
+    @property
+    def aes256_cbc(self) -> bool | None:
+        """aes256-cbc."""
+    @property
+    def aes256_ctr(self) -> bool | None:
+        """aes256-ctr."""
+    @property
+    def aes256_gcm_openssh_com(self) -> bool | None:
+        """aes256-gcm-openssh-com."""
+    @property
+    def curve25519_sha256(self) -> bool | None:
+        """curve25519-sha256."""
+    @property
+    def curve25519_sha256_libssh_org(self) -> bool | None:
+        """curve25519-sha256-libssh-org."""
+    @property
+    def diffie_hellman_group_exchange_sha256(self) -> bool | None:
+        """diffie-hellman-group-exchange-sha256."""
+    @property
+    def diffie_hellman_group1_sha1(self) -> bool | None:
+        """diffie-hellman-group1-sha1."""
+    @property
+    def diffie_hellman_group14_sha1(self) -> bool | None:
+        """diffie-hellman-group14-sha1."""
+    @property
+    def diffie_hellman_group14_sha256(self) -> bool | None:
+        """diffie-hellman-group14-sha256."""
+    @property
+    def diffie_hellman_group16_sha512(self) -> bool | None:
+        """diffie-hellman-group16-sha512."""
+    @property
+    def diffie_hellman_group18_sha512(self) -> bool | None:
+        """diffie-hellman-group18-sha512."""
+    @property
+    def ecdh_sha2_nistp256(self) -> bool | None:
+        """ecdh-sha2-nistp256."""
+    @property
+    def ecdh_sha2_nistp384(self) -> bool | None:
+        """ecdh-sha2-nistp384."""
+    @property
+    def ecdh_sha2_nistp521(self) -> bool | None:
+        """ecdh-sha2-nistp521."""
+    @property
+    def ext_info_c(self) -> bool | None:
+        """ext-info-c."""
+    @property
+    def hmac_sha1(self) -> bool | None:
+        """hmac-sha1."""
+    @property
+    def hmac_sha1_etm_openssh_com(self) -> bool | None:
+        """hmac-sha1-etm-openssh-com."""
+    @property
+    def hmac_sha2_256(self) -> bool | None:
+        """hmac-sha2-256."""
+    @property
+    def hmac_sha2_256_etm_openssh_com(self) -> bool | None:
+        """hmac-sha2-256-etm-openssh-com."""
+    @property
+    def hmac_sha2_512(self) -> bool | None:
+        """hmac-sha2-512."""
+    @property
+    def hmac_sha2_512_etm_openssh_com(self) -> bool | None:
+        """hmac-sha2-512-etm-openssh-com."""
+    @property
+    def three_des_cbc(self) -> bool | None:
+        """three-des-cbc."""
 
 class SshProfileLangEnvTolerance(Word):
     """The words of ``SshProfile.lang_env_tolerance``."""
@@ -5909,6 +14289,305 @@ class SshProfile(Object):
     @property
     def lang_env_tolerance(self) -> SshProfileLangEnvTolerance | None:
         """lang-env-tolerance."""
+    @property
+    def actions(self) -> Mapping[str, SshProfileAction]:
+        """actions."""
+
+class SshProfileActionLinks(ObjectLinks):
+    """The state of each link of a ``security/ssh/profile/actions``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SshProfileAction(Object):
+    """security/ssh/profile/actions.
+
+    Kind ``security/ssh/profile/actions``. Access: read.
+    """
+
+    @property
+    def links(self) -> SshProfileActionLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def agent_action(self) -> SshProfileActionAgentAction | None:
+        """agent-action."""
+    @property
+    def local_forward_action(self) -> SshProfileActionLocalForwardAction | None:
+        """local-forward-action."""
+    @property
+    def other_action(self) -> SshProfileActionOtherAction | None:
+        """other-action."""
+    @property
+    def remote_forward_action(self) -> SshProfileActionRemoteForwardAction | None:
+        """remote-forward-action."""
+    @property
+    def rexec_action(self) -> SshProfileActionRexecAction | None:
+        """rexec-action."""
+    @property
+    def scp_down_action(self) -> SshProfileActionScpDownAction | None:
+        """scp-down-action."""
+    @property
+    def scp_up_action(self) -> SshProfileActionScpUpAction | None:
+        """scp-up-action."""
+    @property
+    def sftp_down_action(self) -> SshProfileActionSftpDownAction | None:
+        """sftp-down-action."""
+    @property
+    def sftp_up_action(self) -> SshProfileActionSftpUpAction | None:
+        """sftp-up-action."""
+    @property
+    def shell_action(self) -> SshProfileActionShellAction | None:
+        """shell-action."""
+    @property
+    def sub_system_action(self) -> SshProfileActionSubSystemAction | None:
+        """sub-system-action."""
+    @property
+    def x11_forward_action(self) -> SshProfileActionX11ForwardAction | None:
+        """x11-forward-action."""
+
+class SshProfileActionAgentActionControl(Word):
+    """The words of ``SshProfileActionAgentAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionAgentAction(Object):
+    """security/ssh/profile/actions/agent-action.
+
+    Kind ``security/ssh/profile/actions/agent-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionAgentActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionLocalForwardActionControl(Word):
+    """The words of ``SshProfileActionLocalForwardAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionLocalForwardAction(Object):
+    """security/ssh/profile/actions/local-forward-action.
+
+    Kind ``security/ssh/profile/actions/local-forward-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionLocalForwardActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionOtherActionControl(Word):
+    """The words of ``SshProfileActionOtherAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionOtherAction(Object):
+    """security/ssh/profile/actions/other-action.
+
+    Kind ``security/ssh/profile/actions/other-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionOtherActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionRemoteForwardActionControl(Word):
+    """The words of ``SshProfileActionRemoteForwardAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionRemoteForwardAction(Object):
+    """security/ssh/profile/actions/remote-forward-action.
+
+    Kind ``security/ssh/profile/actions/remote-forward-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionRemoteForwardActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionRexecActionControl(Word):
+    """The words of ``SshProfileActionRexecAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionRexecAction(Object):
+    """security/ssh/profile/actions/rexec-action.
+
+    Kind ``security/ssh/profile/actions/rexec-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionRexecActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionScpDownActionControl(Word):
+    """The words of ``SshProfileActionScpDownAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionScpDownAction(Object):
+    """security/ssh/profile/actions/scp-down-action.
+
+    Kind ``security/ssh/profile/actions/scp-down-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionScpDownActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionScpUpActionControl(Word):
+    """The words of ``SshProfileActionScpUpAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionScpUpAction(Object):
+    """security/ssh/profile/actions/scp-up-action.
+
+    Kind ``security/ssh/profile/actions/scp-up-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionScpUpActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionSftpDownActionControl(Word):
+    """The words of ``SshProfileActionSftpDownAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionSftpDownAction(Object):
+    """security/ssh/profile/actions/sftp-down-action.
+
+    Kind ``security/ssh/profile/actions/sftp-down-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionSftpDownActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionSftpUpActionControl(Word):
+    """The words of ``SshProfileActionSftpUpAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionSftpUpAction(Object):
+    """security/ssh/profile/actions/sftp-up-action.
+
+    Kind ``security/ssh/profile/actions/sftp-up-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionSftpUpActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionShellActionControl(Word):
+    """The words of ``SshProfileActionShellAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionShellAction(Object):
+    """security/ssh/profile/actions/shell-action.
+
+    Kind ``security/ssh/profile/actions/shell-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionShellActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionSubSystemActionControl(Word):
+    """The words of ``SshProfileActionSubSystemAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionSubSystemAction(Object):
+    """security/ssh/profile/actions/sub-system-action.
+
+    Kind ``security/ssh/profile/actions/sub-system-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionSubSystemActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileActionX11ForwardActionControl(Word):
+    """The words of ``SshProfileActionX11ForwardAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileActionX11ForwardAction(Object):
+    """security/ssh/profile/actions/x11-forward-action.
+
+    Kind ``security/ssh/profile/actions/x11-forward-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileActionX11ForwardActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
 
 class SshProfileAuthInfoLinks(ObjectLinks):
     """The state of each link of a ``security/ssh/profile/auth-info``."""
@@ -5929,6 +14608,51 @@ class SshProfileAuthInfo(Object):
     @property
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
+    @property
+    def proxy_client_auth(self) -> SshProfileAuthInfoProxyClientAuth | None:
+        """proxy-client-auth."""
+    @property
+    def proxy_server_auth(self) -> SshProfileAuthInfoProxyServerAuth | None:
+        """proxy-server-auth."""
+    @property
+    def real_server_auth(self) -> SshProfileAuthInfoRealServerAuth | None:
+        """real-server-auth."""
+
+class SshProfileAuthInfoProxyClientAuth(Object):
+    """security/ssh/profile/auth-info/proxy-client-auth.
+
+    Kind ``security/ssh/profile/auth-info/proxy-client-auth``. Access: read.
+    """
+
+    @property
+    def private_key(self) -> str | None:
+        """private-key."""
+    @property
+    def public_key(self) -> str | None:
+        """public-key."""
+
+class SshProfileAuthInfoProxyServerAuth(Object):
+    """security/ssh/profile/auth-info/proxy-server-auth.
+
+    Kind ``security/ssh/profile/auth-info/proxy-server-auth``. Access: read.
+    """
+
+    @property
+    def private_key(self) -> str | None:
+        """private-key."""
+    @property
+    def public_key(self) -> str | None:
+        """public-key."""
+
+class SshProfileAuthInfoRealServerAuth(Object):
+    """security/ssh/profile/auth-info/real-server-auth.
+
+    Kind ``security/ssh/profile/auth-info/real-server-auth``. Access: read.
+    """
+
+    @property
+    def public_key(self) -> str | None:
+        """public-key."""
 
 class SshProfileRuleLinks(ObjectLinks):
     """The state of each link of a ``security/ssh/profile/rules``."""
@@ -5961,6 +14685,308 @@ class SshProfileRule(Object):
     @property
     def log(self) -> bool | None:
         """log. Default: ``no``."""
+    @property
+    def actions(self) -> Mapping[str, SshProfileRuleAction]:
+        """actions."""
+
+class SshProfileRuleActionLinks(ObjectLinks):
+    """The state of each link of a ``security/ssh/profile/rules/actions``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SshProfileRuleAction(Object):
+    """security/ssh/profile/rules/actions.
+
+    Kind ``security/ssh/profile/rules/actions``. Access: read.
+    """
+
+    @property
+    def links(self) -> SshProfileRuleActionLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def log(self) -> bool | None:
+        """log. Default: ``no``."""
+    @property
+    def agent_action(self) -> SshProfileRuleActionAgentAction | None:
+        """agent-action."""
+    @property
+    def local_forward_action(self) -> SshProfileRuleActionLocalForwardAction | None:
+        """local-forward-action."""
+    @property
+    def other_action(self) -> SshProfileRuleActionOtherAction | None:
+        """other-action."""
+    @property
+    def remote_forward_action(self) -> SshProfileRuleActionRemoteForwardAction | None:
+        """remote-forward-action."""
+    @property
+    def rexec_action(self) -> SshProfileRuleActionRexecAction | None:
+        """rexec-action."""
+    @property
+    def scp_down_action(self) -> SshProfileRuleActionScpDownAction | None:
+        """scp-down-action."""
+    @property
+    def scp_up_action(self) -> SshProfileRuleActionScpUpAction | None:
+        """scp-up-action."""
+    @property
+    def sftp_down_action(self) -> SshProfileRuleActionSftpDownAction | None:
+        """sftp-down-action."""
+    @property
+    def sftp_up_action(self) -> SshProfileRuleActionSftpUpAction | None:
+        """sftp-up-action."""
+    @property
+    def shell_action(self) -> SshProfileRuleActionShellAction | None:
+        """shell-action."""
+    @property
+    def sub_system_action(self) -> SshProfileRuleActionSubSystemAction | None:
+        """sub-system-action."""
+    @property
+    def x11_forward_action(self) -> SshProfileRuleActionX11ForwardAction | None:
+        """x11-forward-action."""
+
+class SshProfileRuleActionAgentActionControl(Word):
+    """The words of ``SshProfileRuleActionAgentAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionAgentAction(Object):
+    """security/ssh/profile/rules/actions/agent-action.
+
+    Kind ``security/ssh/profile/rules/actions/agent-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionAgentActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionLocalForwardActionControl(Word):
+    """The words of ``SshProfileRuleActionLocalForwardAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionLocalForwardAction(Object):
+    """security/ssh/profile/rules/actions/local-forward-action.
+
+    Kind ``security/ssh/profile/rules/actions/local-forward-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionLocalForwardActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionOtherActionControl(Word):
+    """The words of ``SshProfileRuleActionOtherAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionOtherAction(Object):
+    """security/ssh/profile/rules/actions/other-action.
+
+    Kind ``security/ssh/profile/rules/actions/other-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionOtherActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionRemoteForwardActionControl(Word):
+    """The words of ``SshProfileRuleActionRemoteForwardAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionRemoteForwardAction(Object):
+    """security/ssh/profile/rules/actions/remote-forward-action.
+
+    Kind ``security/ssh/profile/rules/actions/remote-forward-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionRemoteForwardActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionRexecActionControl(Word):
+    """The words of ``SshProfileRuleActionRexecAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionRexecAction(Object):
+    """security/ssh/profile/rules/actions/rexec-action.
+
+    Kind ``security/ssh/profile/rules/actions/rexec-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionRexecActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionScpDownActionControl(Word):
+    """The words of ``SshProfileRuleActionScpDownAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionScpDownAction(Object):
+    """security/ssh/profile/rules/actions/scp-down-action.
+
+    Kind ``security/ssh/profile/rules/actions/scp-down-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionScpDownActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionScpUpActionControl(Word):
+    """The words of ``SshProfileRuleActionScpUpAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionScpUpAction(Object):
+    """security/ssh/profile/rules/actions/scp-up-action.
+
+    Kind ``security/ssh/profile/rules/actions/scp-up-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionScpUpActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionSftpDownActionControl(Word):
+    """The words of ``SshProfileRuleActionSftpDownAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionSftpDownAction(Object):
+    """security/ssh/profile/rules/actions/sftp-down-action.
+
+    Kind ``security/ssh/profile/rules/actions/sftp-down-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionSftpDownActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionSftpUpActionControl(Word):
+    """The words of ``SshProfileRuleActionSftpUpAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionSftpUpAction(Object):
+    """security/ssh/profile/rules/actions/sftp-up-action.
+
+    Kind ``security/ssh/profile/rules/actions/sftp-up-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionSftpUpActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionShellActionControl(Word):
+    """The words of ``SshProfileRuleActionShellAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionShellAction(Object):
+    """security/ssh/profile/rules/actions/shell-action.
+
+    Kind ``security/ssh/profile/rules/actions/shell-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionShellActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionSubSystemActionControl(Word):
+    """The words of ``SshProfileRuleActionSubSystemAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionSubSystemAction(Object):
+    """security/ssh/profile/rules/actions/sub-system-action.
+
+    Kind ``security/ssh/profile/rules/actions/sub-system-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionSubSystemActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+
+class SshProfileRuleActionX11ForwardActionControl(Word):
+    """The words of ``SshProfileRuleActionX11ForwardAction.control``."""
+
+    ALLOW = "allow"
+    DISALLOW = "disallow"
+    TERMINATE = "terminate"
+
+class SshProfileRuleActionX11ForwardAction(Object):
+    """security/ssh/profile/rules/actions/x11-forward-action.
+
+    Kind ``security/ssh/profile/rules/actions/x11-forward-action``. Access: read.
+    """
+
+    @property
+    def control(self) -> SshProfileRuleActionX11ForwardActionControl | None:
+        """control."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
 
 class SshSshpluginStats(Object):
     """security/ssh/sshplugin-stats.
@@ -6005,22 +15031,115 @@ class Zone(Object):
 
 __all__ = [
     "AnalyticsSettings",
+    "AnalyticsSettingsAclRules",
+    "AnalyticsSettingsDns",
+    "AnalyticsSettingsDosL2L4",
+    "AnalyticsSettingsL3L4Errors",
     "AnalyticsSettingsLinks",
+    "AnalyticsSettingsStaleRules",
     "AntiFraudEngineUpdate",
     "AntiFraudEngineUpdateLinks",
     "AntiFraudProfile",
+    "AntiFraudProfileAppLayerEncryption",
+    "AntiFraudProfileAutoTransactions",
+    "AntiFraudProfileAutoTransactionsStrongIntegrity",
+    "AntiFraudProfileBlockingPage",
+    "AntiFraudProfileCookies",
+    "AntiFraudProfileCookiesBaseDomain",
+    "AntiFraudProfileCookiesSecureMode",
+    "AntiFraudProfileDebug",
+    "AntiFraudProfileDebugConsoleLog",
+    "AntiFraudProfileDebugSendAlert",
+    "AntiFraudProfileFingerprint",
+    "AntiFraudProfileForensic",
+    "AntiFraudProfileInjectMainJavascript",
     "AntiFraudProfileLinks",
-    "AntiFraudProfileRule",
-    "AntiFraudProfileRuleLinks",
+    "AntiFraudProfileMalware",
+    "AntiFraudProfileMalwareDetectedMalware",
+    "AntiFraudProfileMalwareDetectedMalwareBait",
+    "AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrl",
+    "AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrlPosition",
+    "AntiFraudProfileMalwareDetectedMalwareBrowserCache",
+    "AntiFraudProfileMalwareDetectedMalwareDomSignature",
+    "AntiFraudProfileMalwareDetectedMalwareDomSignatureMatchType",
+    "AntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn",
+    "AntiFraudProfileMalwareDetectedMalwareDomainAvailability",
+    "AntiFraudProfileMalwareDetectedMalwareLinks",
+    "AntiFraudProfileMalwareRemovedScripts",
+    "AntiFraudProfileMalwareWebRootkit",
+    "AntiFraudProfileMobilesafe",
+    "AntiFraudProfileMobilesafeAppIntegrity",
+    "AntiFraudProfileMobilesafeAppIntegrityAndroid",
+    "AntiFraudProfileMobilesafeAppIntegrityIos",
+    "AntiFraudProfileMobilesafeAppIntegrityIosHashe",
+    "AntiFraudProfileMobilesafeAppIntegrityIosHasheLinks",
+    "AntiFraudProfileMobilesafeMalware",
+    "AntiFraudProfileMobilesafeMalwareAndroid",
+    "AntiFraudProfileMobilesafeMalwareAndroidCustomMalware",
+    "AntiFraudProfileMobilesafeMalwareAndroidCustomMalwareLinks",
+    "AntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist",
+    "AntiFraudProfileMobilesafeMalwareAndroidCustomWhitelistLinks",
+    "AntiFraudProfileMobilesafeMalwareBehaviourAnalysis",
+    "AntiFraudProfileMobilesafeMalwareIos",
+    "AntiFraudProfileMobilesafeMalwareIosCustomMalware",
+    "AntiFraudProfileMobilesafeMalwareIosCustomMalwareLinks",
+    "AntiFraudProfileMobilesafeMalwareIosCustomWhitelist",
+    "AntiFraudProfileMobilesafeMalwareIosCustomWhitelistLinks",
+    "AntiFraudProfileMobilesafeMitm",
+    "AntiFraudProfileMobilesafeMitmDomain",
+    "AntiFraudProfileMobilesafeMitmDomainCertificate",
+    "AntiFraudProfileMobilesafeMitmDomainDns",
+    "AntiFraudProfileMobilesafeMitmDomainLinks",
+    "AntiFraudProfileMobilesafeOsSecurity",
+    "AntiFraudProfileMobilesafeOsSecurityAndroid",
+    "AntiFraudProfileMobilesafeOsSecurityAndroidVersions",
+    "AntiFraudProfileMobilesafeOsSecurityAndroidVersionsLinks",
+    "AntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority",
+    "AntiFraudProfileMobilesafeOsSecurityIos",
+    "AntiFraudProfileMobilesafeOsSecurityIosVersions",
+    "AntiFraudProfileMobilesafeOsSecurityIosVersionsLinks",
+    "AntiFraudProfileMobilesafeOsSecurityIosVersionsPriority",
+    "AntiFraudProfileMobilesafeRootingJailbreak",
+    "AntiFraudProfilePhishing",
+    "AntiFraudProfilePhishingApplicationCss",
+    "AntiFraudProfilePhishingExpirationChecks",
+    "AntiFraudProfilePhishingInjectCssElement",
+    "AntiFraudProfilePhishingInjectCssLink",
+    "AntiFraudProfilePhishingInjectInlineJavascript",
+    "AntiFraudProfileRules",
+    "AntiFraudProfileRulesEvent",
+    "AntiFraudProfileRulesEventAction",
+    "AntiFraudProfileRulesEventEnforcePolicy",
+    "AntiFraudProfileRulesEventLinks",
+    "AntiFraudProfileRulesLinks",
     "AntiFraudProfileTriggerIrule",
     "AntiFraudProfileUrl",
+    "AntiFraudProfileUrlAppLayerEncryption",
+    "AntiFraudProfileUrlAutoTransactions",
+    "AntiFraudProfileUrlCustomAlert",
+    "AntiFraudProfileUrlCustomAlertComponent",
+    "AntiFraudProfileUrlCustomAlertSearchIn",
     "AntiFraudProfileUrlIncludeQueryString",
     "AntiFraudProfileUrlInjectJavascript",
+    "AntiFraudProfileUrlInjectJavascriptRemoval",
+    "AntiFraudProfileUrlInjectMainJavascript",
     "AntiFraudProfileUrlLinks",
+    "AntiFraudProfileUrlLoginResponse",
+    "AntiFraudProfileUrlMalware",
     "AntiFraudProfileUrlMobilesafeEncryption",
+    "AntiFraudProfileUrlParameter",
+    "AntiFraudProfileUrlParameterMethod",
+    "AntiFraudProfileUrlParameterSearchIn",
+    "AntiFraudProfileUrlParameterType",
+    "AntiFraudProfileUrlPhishing",
+    "AntiFraudProfileUrlPhishingInjectCssElement",
+    "AntiFraudProfileUrlPhishingInjectCssLink",
+    "AntiFraudProfileUrlPhishingInjectInlineJavascript",
     "AntiFraudProfileUrlType",
     "AntiFraudProfileUser",
     "AntiFraudProfileUserMode",
+    "AntiFraudProfileUserModeMode",
+    "AntiFraudProfileUserModeModeEnforcePolicy",
     "AntiFraudSignaturesUpdate",
     "AntiFraudSignaturesUpdateLinks",
     "BlacklistPublisherAllBlacklistPublisher",
@@ -6037,12 +15156,19 @@ __all__ = [
     "BotDefenseAnomalyCategory",
     "BotDefenseAnomalyCategoryLinks",
     "BotDefenseAnomalyLinks",
+    "BotDefenseAnomalyThresholds",
     "BotDefenseAsmProfile",
     "BotDefenseAsmProfileLinks",
+    "BotDefenseAsmProfileWhiteIp",
+    "BotDefenseAsmProfileWhiteIpLinks",
     "BotDefenseClass",
     "BotDefenseClassTemplate",
+    "BotDefenseClassTemplateMitigation",
+    "BotDefenseClassTemplateVerification",
     "BotDefenseMicroService",
     "BotDefenseMicroServiceClass",
+    "BotDefenseMicroServiceClassMitigation",
+    "BotDefenseMicroServiceClassVerification",
     "BotDefenseMicroServiceLinks",
     "BotDefenseProfile",
     "BotDefenseProfileAnomalyCategoryOverride",
@@ -6050,20 +15176,39 @@ __all__ = [
     "BotDefenseProfileAnomalyCategoryOverrideLinks",
     "BotDefenseProfileAnomalyOverride",
     "BotDefenseProfileAnomalyOverrideAction",
+    "BotDefenseProfileAnomalyOverrideThresholds",
+    "BotDefenseProfileBlockingPage",
+    "BotDefenseProfileBlockingPageType",
     "BotDefenseProfileBrowserMitigationAction",
+    "BotDefenseProfileCaptchaResponse",
+    "BotDefenseProfileCaptchaResponseFailure",
+    "BotDefenseProfileCaptchaResponseFailureType",
+    "BotDefenseProfileCaptchaResponseFirst",
+    "BotDefenseProfileCaptchaResponseFirstType",
     "BotDefenseProfileClassOverride",
+    "BotDefenseProfileClassOverrideMitigation",
+    "BotDefenseProfileClassOverrideMitigationAction",
+    "BotDefenseProfileClassOverrideVerification",
+    "BotDefenseProfileClassOverrideVerificationAction",
     "BotDefenseProfileCrossDomainRequests",
     "BotDefenseProfileDeviceidMode",
     "BotDefenseProfileEnforcementMode",
     "BotDefenseProfileExternalDomain",
+    "BotDefenseProfileHoneypotPage",
     "BotDefenseProfileLinks",
     "BotDefenseProfileMicroService",
     "BotDefenseProfileMicroServiceAction",
     "BotDefenseProfileMicroServiceBrowserMitigationAction",
     "BotDefenseProfileMicroServiceClassOverride",
+    "BotDefenseProfileMicroServiceClassOverrideMitigation",
+    "BotDefenseProfileMicroServiceClassOverrideMitigationAction",
+    "BotDefenseProfileMicroServiceClassOverrideVerification",
+    "BotDefenseProfileMicroServiceClassOverrideVerificationAction",
     "BotDefenseProfileMicroServiceEnforcementMode",
     "BotDefenseProfileMicroServiceLinks",
     "BotDefenseProfileMicroServiceUrl",
+    "BotDefenseProfileMobileDetection",
+    "BotDefenseProfileMobileDetectionClientSideChallengeMode",
     "BotDefenseProfileSignatureCategoryOverride",
     "BotDefenseProfileSignatureCategoryOverrideAction",
     "BotDefenseProfileSignatureOverride",
@@ -6077,6 +15222,10 @@ __all__ = [
     "BotDefenseSignatureCategoryLinks",
     "BotDefenseSignatureLinks",
     "BotDefenseSignatureRisk",
+    "BotDefenseSignatureUrl",
+    "BotDefenseSignatureUrlMatchType",
+    "BotDefenseSignatureUserAgent",
+    "BotDefenseSignatureUserAgentMatchType",
     "BotDefenseTemplate",
     "CloudServicesApplication",
     "CloudServicesApplicationLinks",
@@ -6086,6 +15235,8 @@ __all__ = [
     "CloudServicesCmd",
     "CloudServicesConnector",
     "CloudServicesConnectorLinks",
+    "CloudServicesConnectorServices",
+    "CloudServicesConnectorServicesCentralizedDeviceId",
     "CloudServicesEndpoint",
     "CloudServicesEndpointApi",
     "CloudServicesEndpointLinks",
@@ -6105,7 +15256,12 @@ __all__ = [
     "DatasyncUpdateFileLinks",
     "DebugDropRedirectStats",
     "DebugMatcher",
+    "DebugMatcherMatcher",
+    "DebugMatcherMatcherDropRedirect",
     "DebugRegister",
+    "DebugRegisterDestination",
+    "DebugRegisterSource",
+    "DebugRegisterSourceLinks",
     "DeviceDeviceContext",
     "DeviceDeviceContextLinks",
     "DeviceDeviceContextNatRules",
@@ -6133,7 +15289,32 @@ __all__ = [
     "DosBotSignatureCategoryType",
     "DosBotSignatureLinks",
     "DosBotSignatureRisk",
+    "DosBotSignatureUrl",
+    "DosBotSignatureUrlMatchType",
+    "DosBotSignatureUserAgent",
+    "DosBotSignatureUserAgentMatchType",
     "DosDeviceConfig",
+    "DosDeviceConfigCustomSignature",
+    "DosDeviceConfigCustomSignatureState",
+    "DosDeviceConfigCustomSignatureThresholdMode",
+    "DosDeviceConfigDosDeviceVector",
+    "DosDeviceConfigDosDeviceVectorLinks",
+    "DosDeviceConfigDosDeviceVectorPacketTypes",
+    "DosDeviceConfigDosDeviceVectorState",
+    "DosDeviceConfigDosDeviceVectorThresholdMode",
+    "DosDeviceConfigDosDeviceVectorTscookie",
+    "DosDeviceConfigDynamicSignatures",
+    "DosDeviceConfigDynamicSignaturesDetection",
+    "DosDeviceConfigDynamicSignaturesDns",
+    "DosDeviceConfigDynamicSignaturesDnsDetection",
+    "DosDeviceConfigDynamicSignaturesDnsMitigation",
+    "DosDeviceConfigDynamicSignaturesLinks",
+    "DosDeviceConfigDynamicSignaturesMitigation",
+    "DosDeviceConfigDynamicSignaturesNetwork",
+    "DosDeviceConfigDynamicSignaturesNetworkDetection",
+    "DosDeviceConfigDynamicSignaturesNetworkLinks",
+    "DosDeviceConfigDynamicSignaturesNetworkMitigation",
+    "DosDeviceConfigDynamicSignaturesScrubberEnable",
     "DosDeviceConfigLinks",
     "DosDeviceConfigSynCookieDsrFlowResetBy",
     "DosDeviceConfigThresholdSensitivity",
@@ -6154,27 +15335,102 @@ __all__ = [
     "DosL4bdosFileObject",
     "DosL4bdosFileObjectLinks",
     "DosNetworkWhitelist",
+    "DosNetworkWhitelistEntry",
+    "DosNetworkWhitelistEntryDestination",
+    "DosNetworkWhitelistEntryIpProtocol",
+    "DosNetworkWhitelistEntryLinks",
+    "DosNetworkWhitelistEntrySource",
+    "DosNetworkWhitelistExtendedEntry",
+    "DosNetworkWhitelistExtendedEntryDestination",
+    "DosNetworkWhitelistExtendedEntryIpProtocol",
+    "DosNetworkWhitelistExtendedEntryLinks",
+    "DosNetworkWhitelistExtendedEntrySource",
     "DosNetworkWhitelistLinks",
     "DosProfile",
     "DosProfileApplication",
+    "DosProfileApplicationBotDefense",
+    "DosProfileApplicationBotDefenseCrossDomainRequests",
+    "DosProfileApplicationBotDefenseMode",
+    "DosProfileApplicationBotSignatures",
+    "DosProfileApplicationBotSignaturesCategories",
+    "DosProfileApplicationBotSignaturesCategoriesAction",
+    "DosProfileApplicationBotSignaturesCategoriesLinks",
+    "DosProfileApplicationBotSignaturesDisabledSignature",
+    "DosProfileApplicationBotSignaturesDisabledSignatureLinks",
+    "DosProfileApplicationCaptchaResponse",
+    "DosProfileApplicationCaptchaResponseFailure",
+    "DosProfileApplicationCaptchaResponseFailureType",
+    "DosProfileApplicationCaptchaResponseFirst",
+    "DosProfileApplicationCaptchaResponseFirstType",
+    "DosProfileApplicationGeolocation",
+    "DosProfileApplicationGeolocationLinks",
+    "DosProfileApplicationHeavyUrls",
+    "DosProfileApplicationHeavyUrlsIncludeList",
+    "DosProfileApplicationHeavyUrlsIncludeListLinks",
+    "DosProfileApplicationIpWhitelist",
+    "DosProfileApplicationIpWhitelistLinks",
     "DosProfileApplicationLinks",
+    "DosProfileApplicationStressBased",
+    "DosProfileApplicationStressBasedBehavioral",
+    "DosProfileApplicationStressBasedBehavioralMitigationMode",
+    "DosProfileApplicationStressBasedDeviceRequestBlockingMode",
+    "DosProfileApplicationStressBasedGeoRequestBlockingMode",
+    "DosProfileApplicationStressBasedIpRequestBlockingMode",
+    "DosProfileApplicationStressBasedMode",
+    "DosProfileApplicationStressBasedThresholdsMode",
+    "DosProfileApplicationTcpDump",
+    "DosProfileApplicationTpsBased",
+    "DosProfileApplicationTpsBasedDeviceRequestBlockingMode",
+    "DosProfileApplicationTpsBasedGeoRequestBlockingMode",
+    "DosProfileApplicationTpsBasedIpRequestBlockingMode",
+    "DosProfileApplicationTpsBasedMode",
+    "DosProfileApplicationTpsBasedThresholdsMode",
     "DosProfileCustomSignature",
     "DosProfileCustomSignatureState",
     "DosProfileCustomSignatureThresholdMode",
     "DosProfileDosNetwork",
+    "DosProfileDosNetworkDynamicSignatures",
+    "DosProfileDosNetworkDynamicSignaturesDetection",
+    "DosProfileDosNetworkDynamicSignaturesLinks",
+    "DosProfileDosNetworkDynamicSignaturesMitigation",
     "DosProfileDosNetworkLinks",
+    "DosProfileDosNetworkNetworkAttackVector",
+    "DosProfileDosNetworkNetworkAttackVectorAttackType",
+    "DosProfileDosNetworkNetworkAttackVectorLinks",
+    "DosProfileDosNetworkNetworkAttackVectorPacketTypes",
+    "DosProfileDosNetworkNetworkAttackVectorState",
+    "DosProfileDosNetworkNetworkAttackVectorThresholdMode",
     "DosProfileLinks",
     "DosProfileProtocolDns",
+    "DosProfileProtocolDnsDnsQueryVector",
+    "DosProfileProtocolDnsDnsQueryVectorLinks",
+    "DosProfileProtocolDnsDnsQueryVectorQueryType",
+    "DosProfileProtocolDnsDnsQueryVectorState",
+    "DosProfileProtocolDnsDnsQueryVectorThresholdMode",
     "DosProfileProtocolDnsLinks",
     "DosProfileProtocolSip",
     "DosProfileProtocolSipLinks",
+    "DosProfileProtocolSipSipAttackVector",
+    "DosProfileProtocolSipSipAttackVectorLinks",
+    "DosProfileProtocolSipSipAttackVectorState",
+    "DosProfileProtocolSipSipAttackVectorThresholdMode",
+    "DosProfileProtocolSipSipAttackVectorType",
     "DosProfileThresholdSensitivity",
     "DosSpvaStats",
     "DosStressStats",
     "DosUdpPortlist",
+    "DosUdpPortlistEntry",
+    "DosUdpPortlistEntryMatchDirection",
     "DosUdpPortlistListType",
     "DosVirtual",
     "FirewallAddressList",
+    "FirewallAddressListAddress",
+    "FirewallAddressListAddressLinks",
+    "FirewallAddressListAddressList",
+    "FirewallAddressListFqdns",
+    "FirewallAddressListFqdnsLinks",
+    "FirewallAddressListGeo",
+    "FirewallAddressListGeoLinks",
     "FirewallAddressListLinks",
     "FirewallConfigChangeLog",
     "FirewallConfigChangeLogLinks",
@@ -6198,7 +15454,21 @@ __all__ = [
     "FirewallIpiCategoryInfo",
     "FirewallManagementIpRules",
     "FirewallManagementIpRulesRules",
+    "FirewallManagementIpRulesRulesDestination",
+    "FirewallManagementIpRulesRulesDestinationAddress",
+    "FirewallManagementIpRulesRulesDestinationAddressLinks",
+    "FirewallManagementIpRulesRulesDestinationLinks",
+    "FirewallManagementIpRulesRulesDestinationPort",
+    "FirewallManagementIpRulesRulesDestinationPortLinks",
+    "FirewallManagementIpRulesRulesIcmp",
+    "FirewallManagementIpRulesRulesIcmpLinks",
     "FirewallManagementIpRulesRulesLinks",
+    "FirewallManagementIpRulesRulesSource",
+    "FirewallManagementIpRulesRulesSourceAddress",
+    "FirewallManagementIpRulesRulesSourceAddressLinks",
+    "FirewallManagementIpRulesRulesSourceLinks",
+    "FirewallManagementIpRulesRulesSourcePort",
+    "FirewallManagementIpRulesRulesSourcePortLinks",
     "FirewallManagementIpRulesRulesStatus",
     "FirewallManagementIpRulesRulesUuid",
     "FirewallMatchingRule",
@@ -6209,19 +15479,84 @@ __all__ = [
     "FirewallPolicyLinks",
     "FirewallPolicyRule",
     "FirewallPolicyRuleAction",
+    "FirewallPolicyRuleDestination",
+    "FirewallPolicyRuleDestinationAddress",
+    "FirewallPolicyRuleDestinationAddressLinks",
+    "FirewallPolicyRuleDestinationFqdns",
+    "FirewallPolicyRuleDestinationFqdnsLinks",
+    "FirewallPolicyRuleDestinationGeo",
+    "FirewallPolicyRuleDestinationGeoLinks",
+    "FirewallPolicyRuleDestinationLinks",
+    "FirewallPolicyRuleDestinationPort",
+    "FirewallPolicyRuleDestinationPortLinks",
     "FirewallPolicyRuleEdit",
+    "FirewallPolicyRuleIcmp",
+    "FirewallPolicyRuleIcmpLinks",
     "FirewallPolicyRuleLinks",
+    "FirewallPolicyRuleSource",
+    "FirewallPolicyRuleSourceAddress",
+    "FirewallPolicyRuleSourceAddressLinks",
+    "FirewallPolicyRuleSourceFqdns",
+    "FirewallPolicyRuleSourceFqdnsLinks",
+    "FirewallPolicyRuleSourceGeo",
+    "FirewallPolicyRuleSourceGeoLinks",
+    "FirewallPolicyRuleSourceIdentity",
+    "FirewallPolicyRuleSourceIdentityLinks",
+    "FirewallPolicyRuleSourceIdentitySubscriber",
+    "FirewallPolicyRuleSourceIdentitySubscriberGroup",
+    "FirewallPolicyRuleSourceIdentityUser",
+    "FirewallPolicyRuleSourceIdentityUserGroup",
+    "FirewallPolicyRuleSourceLinks",
+    "FirewallPolicyRuleSourcePort",
+    "FirewallPolicyRuleSourcePortLinks",
     "FirewallPolicyRuleStatus",
     "FirewallPortList",
     "FirewallPortListLinks",
+    "FirewallPortListPort",
+    "FirewallPortListPortLinks",
+    "FirewallPortListPortList",
     "FirewallPortMisusePolicy",
     "FirewallPortMisusePolicyLinks",
+    "FirewallPortMisusePolicyRule",
+    "FirewallPortMisusePolicyRuleDropOnL7Mismatch",
+    "FirewallPortMisusePolicyRuleIpProtocol",
+    "FirewallPortMisusePolicyRuleL7Protocol",
+    "FirewallPortMisusePolicyRuleLinks",
+    "FirewallPortMisusePolicyRuleLogOnL7Mismatch",
     "FirewallRuleList",
     "FirewallRuleListLinks",
     "FirewallRuleListRule",
     "FirewallRuleListRuleAction",
+    "FirewallRuleListRuleDestination",
+    "FirewallRuleListRuleDestinationAddress",
+    "FirewallRuleListRuleDestinationAddressLinks",
+    "FirewallRuleListRuleDestinationFqdns",
+    "FirewallRuleListRuleDestinationFqdnsLinks",
+    "FirewallRuleListRuleDestinationGeo",
+    "FirewallRuleListRuleDestinationGeoLinks",
+    "FirewallRuleListRuleDestinationLinks",
+    "FirewallRuleListRuleDestinationPort",
+    "FirewallRuleListRuleDestinationPortLinks",
+    "FirewallRuleListRuleIcmp",
+    "FirewallRuleListRuleIcmpLinks",
     "FirewallRuleListRuleIpProtocol",
     "FirewallRuleListRuleLinks",
+    "FirewallRuleListRuleSource",
+    "FirewallRuleListRuleSourceAddress",
+    "FirewallRuleListRuleSourceAddressLinks",
+    "FirewallRuleListRuleSourceFqdns",
+    "FirewallRuleListRuleSourceFqdnsLinks",
+    "FirewallRuleListRuleSourceGeo",
+    "FirewallRuleListRuleSourceGeoLinks",
+    "FirewallRuleListRuleSourceIdentity",
+    "FirewallRuleListRuleSourceIdentityLinks",
+    "FirewallRuleListRuleSourceIdentitySubscriber",
+    "FirewallRuleListRuleSourceIdentitySubscriberGroup",
+    "FirewallRuleListRuleSourceIdentityUser",
+    "FirewallRuleListRuleSourceIdentityUserGroup",
+    "FirewallRuleListRuleSourceLinks",
+    "FirewallRuleListRuleSourcePort",
+    "FirewallRuleListRuleSourcePortLinks",
     "FirewallRuleListRuleStatus",
     "FirewallRuleListRuleUuid",
     "FirewallRuleStat",
@@ -6229,28 +15564,46 @@ __all__ = [
     "FirewallScheduleDaysOfWeek",
     "FirewallScheduleLinks",
     "FirewallUserDomain",
+    "FirewallUserDomainIdentityServer",
+    "FirewallUserDomainIfmapServer",
     "FirewallUserDomainLinks",
     "FirewallUserGroupEntity",
     "FirewallUserGroupEntityLinks",
     "FirewallUserList",
     "FirewallUserListLinks",
+    "FirewallUserListUser",
+    "FirewallUserListUserGroup",
     "FirewallUuidDefaultAutogenerate",
     "FlowspecRouteInjectorFlowspecAdvertisedRouteInfo",
     "FlowspecRouteInjectorProfile",
     "FlowspecRouteInjectorProfileLinks",
     "FlowspecRouteInjectorProfileNeighbor",
+    "FlowspecRouteInjectorProfilePeerGroup",
     "FlowspecRouteInjectorProfileRule",
     "HttpFileType",
     "HttpFileTypeLinks",
     "HttpMandatoryHeader",
     "HttpMandatoryHeaderLinks",
     "HttpProfile",
+    "HttpProfileEvasionTechniques",
+    "HttpProfileFileTypes",
+    "HttpProfileFileTypesLinks",
+    "HttpProfileHttpRfc",
     "HttpProfileLinks",
+    "HttpProfileMandatoryHeaders",
+    "HttpProfileMaximumLength",
+    "HttpProfileMethods",
+    "HttpProfileResponse",
+    "HttpProfileResponseType",
     "IpIntelligenceBlacklistCategory",
     "IpIntelligenceBlacklistCategoryBlMatchDirection",
     "IpIntelligenceBlacklistCategoryLinks",
     "IpIntelligenceCategory",
     "IpIntelligenceFeedList",
+    "IpIntelligenceFeedListFeed",
+    "IpIntelligenceFeedListFeedDefaultListType",
+    "IpIntelligenceFeedListFeedLinks",
+    "IpIntelligenceFeedListFeedPoll",
     "IpIntelligenceFeedListLinks",
     "IpIntelligenceFqdnEntity",
     "IpIntelligenceGlobalPolicy",
@@ -6258,6 +15611,12 @@ __all__ = [
     "IpIntelligenceInfo",
     "IpIntelligenceInfoLinks",
     "IpIntelligencePolicy",
+    "IpIntelligencePolicyBlacklistCategory",
+    "IpIntelligencePolicyBlacklistCategoryAction",
+    "IpIntelligencePolicyBlacklistCategoryLinks",
+    "IpIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly",
+    "IpIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit",
+    "IpIntelligencePolicyBlacklistCategoryMatchDirectionOverride",
     "IpIntelligencePolicyDefaultAction",
     "IpIntelligencePolicyDefaultLogBlacklistHitOnly",
     "IpIntelligencePolicyLinks",
@@ -6273,10 +15632,17 @@ __all__ = [
     "LogProfile",
     "LogProfileAntifraud",
     "LogProfileAntifraudEvent",
+    "LogProfileAntifraudEventType",
+    "LogProfileAntifraudEventTypeFormat",
+    "LogProfileAntifraudEventTypeFormatType",
     "LogProfileAntifraudLinks",
     "LogProfileApplication",
     "LogProfileApplicationFacility",
+    "LogProfileApplicationFilter",
     "LogProfileApplicationFilterGuiConfigLevel",
+    "LogProfileApplicationFilterLinks",
+    "LogProfileApplicationFormat",
+    "LogProfileApplicationFormatType",
     "LogProfileApplicationGuiConfigLevel",
     "LogProfileApplicationLinks",
     "LogProfileApplicationLoggerType",
@@ -6285,13 +15651,83 @@ __all__ = [
     "LogProfileApplicationProtocol",
     "LogProfileApplicationRemoteStorage",
     "LogProfileApplicationResponseLogging",
+    "LogProfileApplicationServer",
+    "LogProfileApplicationServerLinks",
+    "LogProfileAutoDiscovery",
+    "LogProfileAutoDiscoveryLinks",
+    "LogProfileBotDefense",
+    "LogProfileBotDefenseFilter",
+    "LogProfileBotDefenseLinks",
+    "LogProfileClassification",
+    "LogProfileClassificationLinks",
+    "LogProfileDosApplication",
+    "LogProfileDosApplicationLinks",
+    "LogProfileFlowspec",
+    "LogProfileFlowspecLinks",
+    "LogProfileIpIntelligence",
+    "LogProfileIpIntelligenceLinks",
     "LogProfileLinks",
+    "LogProfileNat",
+    "LogProfileNatEndInboundSession",
+    "LogProfileNatEndOutboundSession",
+    "LogProfileNatEndOutboundSessionAction",
+    "LogProfileNatFormat",
+    "LogProfileNatFormatEndInboundSession",
+    "LogProfileNatFormatEndInboundSessionFieldList",
+    "LogProfileNatFormatEndInboundSessionType",
+    "LogProfileNatFormatEndOutboundSession",
+    "LogProfileNatFormatEndOutboundSessionFieldList",
+    "LogProfileNatFormatEndOutboundSessionType",
+    "LogProfileNatFormatErrors",
+    "LogProfileNatFormatErrorsFieldList",
+    "LogProfileNatFormatErrorsType",
+    "LogProfileNatFormatQuotaExceeded",
+    "LogProfileNatFormatQuotaExceededFieldList",
+    "LogProfileNatFormatQuotaExceededType",
+    "LogProfileNatFormatStartInboundSession",
+    "LogProfileNatFormatStartInboundSessionFieldList",
+    "LogProfileNatFormatStartInboundSessionType",
+    "LogProfileNatFormatStartOutboundSession",
+    "LogProfileNatFormatStartOutboundSessionFieldList",
+    "LogProfileNatFormatStartOutboundSessionType",
+    "LogProfileNatLinks",
+    "LogProfileNatRateLimit",
+    "LogProfileNatStartInboundSession",
+    "LogProfileNatStartOutboundSession",
+    "LogProfileNatStartOutboundSessionAction",
+    "LogProfileNetflow",
+    "LogProfileNetflowLinks",
     "LogProfileNetwork",
+    "LogProfileNetworkFilter",
+    "LogProfileNetworkFormat",
+    "LogProfileNetworkFormatFieldList",
+    "LogProfileNetworkFormatType",
     "LogProfileNetworkLinks",
+    "LogProfileNetworkRateLimit",
+    "LogProfilePacketFilter",
+    "LogProfilePacketFilterLinks",
+    "LogProfilePortMisuse",
+    "LogProfilePortMisuseLinks",
     "LogProfileProtocolDns",
+    "LogProfileProtocolDnsFilter",
+    "LogProfileProtocolDnsFormat",
+    "LogProfileProtocolDnsFormatFieldList",
+    "LogProfileProtocolDnsFormatType",
     "LogProfileProtocolDnsLinks",
+    "LogProfileProtocolInspection",
+    "LogProfileProtocolInspectionLinks",
     "LogProfileProtocolSip",
+    "LogProfileProtocolSipFilter",
+    "LogProfileProtocolSipFormat",
+    "LogProfileProtocolSipFormatFieldList",
+    "LogProfileProtocolSipFormatType",
     "LogProfileProtocolSipLinks",
+    "LogProfileProtocolTransfer",
+    "LogProfileProtocolTransferLinks",
+    "LogProfileSshProxy",
+    "LogProfileSshProxyLinks",
+    "LogProfileTrafficStatistics",
+    "LogProfileTrafficStatisticsLinks",
     "LogProtocolDnsStorageField",
     "LogProtocolDnsStorageFieldLinks",
     "LogProtocolSipStorageField",
@@ -6303,23 +15739,56 @@ __all__ = [
     "MaliciousSourcesDeviceIds",
     "MaliciousSourcesIpAddresses",
     "NatDestinationTranslation",
+    "NatDestinationTranslationAddress",
+    "NatDestinationTranslationAddressLinks",
     "NatDestinationTranslationLinks",
+    "NatDestinationTranslationPort",
+    "NatDestinationTranslationPortLinks",
     "NatDestinationTranslationType",
     "NatPbaDebug",
     "NatPolicy",
     "NatPolicyLinks",
     "NatPolicyRule",
+    "NatPolicyRuleDestination",
+    "NatPolicyRuleDestinationAddress",
+    "NatPolicyRuleDestinationAddressLinks",
+    "NatPolicyRuleDestinationLinks",
+    "NatPolicyRuleDestinationPort",
+    "NatPolicyRuleDestinationPortLinks",
     "NatPolicyRuleLinks",
+    "NatPolicyRuleNextHop",
+    "NatPolicyRuleNextHopLinks",
+    "NatPolicyRuleNextHopType",
+    "NatPolicyRuleSource",
+    "NatPolicyRuleSourceAddress",
+    "NatPolicyRuleSourceAddressLinks",
+    "NatPolicyRuleSourceLinks",
+    "NatPolicyRuleSourcePort",
+    "NatPolicyRuleSourcePortLinks",
+    "NatPolicyRuleTranslation",
+    "NatPolicyRuleTranslationLinks",
     "NatSourceTranslation",
+    "NatSourceTranslationAddress",
+    "NatSourceTranslationAddressLinks",
+    "NatSourceTranslationBackupAddress",
+    "NatSourceTranslationBackupAddressLinks",
     "NatSourceTranslationInboundMode",
     "NatSourceTranslationLinks",
+    "NatSourceTranslationMapping",
+    "NatSourceTranslationMappingMode",
     "NatSourceTranslationPatMode",
+    "NatSourceTranslationPcp",
+    "NatSourceTranslationPcpLinks",
+    "NatSourceTranslationPort",
+    "NatSourceTranslationPortBlockAllocation",
+    "NatSourceTranslationPortLinks",
     "NatSourceTranslationType",
     "PacketFilterDefaultRules",
     "PacketFilterDefaultRulesLinks",
     "PacketFilterPolicy",
     "PacketFilterPolicyRule",
     "PacketFilterPolicyRuleAction",
+    "PacketFilterPolicyRuleIpv6ExtensionHeader",
     "PacketFilterRuleStat",
     "PresentationTmuiAttacks",
     "PresentationTmuiAutoDiscoveredProtectedObject",
@@ -6327,10 +15796,19 @@ __all__ = [
     "PresentationTmuiNetflowList",
     "PresentationTmuiProfileDetails",
     "PresentationTmuiProfileList",
+    "PresentationTmuiProfileListCustomSignature",
+    "PresentationTmuiProfileListProfile",
+    "PresentationTmuiProfileListProfileLinks",
+    "PresentationTmuiProfileListUser",
+    "PresentationTmuiProfileListUserLinks",
     "PresentationTmuiSignatureDetails",
     "PresentationTmuiSignatureList",
     "PresentationTmuiVirtualDetails",
     "PresentationTmuiVirtualList",
+    "PresentationTmuiVirtualListBotProfile",
+    "PresentationTmuiVirtualListBotProfileLinks",
+    "PresentationTmuiVirtualListServer",
+    "PresentationTmuiVirtualListServerLinks",
     "ProtectedServersAutoDiscoveryProtectedServer",
     "ProtectedServersNetflowProtectedServer",
     "ProtectedServersNetflowTmcStat",
@@ -6341,6 +15819,7 @@ __all__ = [
     "ProtocolInspectionAutoUpdateStatus",
     "ProtocolInspectionCommonConfig",
     "ProtocolInspectionCommonConfigComplianceMeta",
+    "ProtocolInspectionCommonConfigComplianceMetaCompliance",
     "ProtocolInspectionCommonConfigLinks",
     "ProtocolInspectionCommonConfigServiceMeta",
     "ProtocolInspectionCompliance",
@@ -6356,8 +15835,16 @@ __all__ = [
     "ProtocolInspectionProfileCommonConfigMergeType",
     "ProtocolInspectionProfileComplianceEnable",
     "ProtocolInspectionProfileLinks",
+    "ProtocolInspectionProfileService",
+    "ProtocolInspectionProfileServiceCompliance",
+    "ProtocolInspectionProfileServiceComplianceAction",
+    "ProtocolInspectionProfileServicePort",
+    "ProtocolInspectionProfileServiceSignature",
+    "ProtocolInspectionProfileServiceSignatureAction",
     "ProtocolInspectionProfileSignatureEnable",
     "ProtocolInspectionProfileStatus",
+    "ProtocolInspectionProfileSystem",
+    "ProtocolInspectionProfileSystemAction",
     "ProtocolInspectionProfileSystemEnable",
     "ProtocolInspectionService",
     "ProtocolInspectionServiceConfigEnums",
@@ -6378,6 +15865,10 @@ __all__ = [
     "ScrubberDwblScrubberCategoryStats",
     "ScrubberDwblScrubberStat",
     "ScrubberProfile",
+    "ScrubberProfileAction",
+    "ScrubberProfileActionAdvertisementMethod",
+    "ScrubberProfileActionBgpFlowspecAdvertisementAction",
+    "ScrubberProfileActionLinks",
     "ScrubberProfileLinks",
     "ScrubberProfileScrubberCategory",
     "ScrubberProfileScrubberNetflowProtectedServer",
@@ -6387,19 +15878,78 @@ __all__ = [
     "ScrubberProfileScrubberRtDomain",
     "ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix",
     "ScrubberProfileScrubberVirtualServer",
+    "ScrubberProfileSilverline",
     "ScrubberUnredirect",
     "Security",
     "SharedObjectsAddressList",
     "SharedObjectsAddressListLinks",
     "SharedObjectsPortList",
     "SharedObjectsPortListLinks",
+    "SharedObjectsPortListPort",
     "SshCiphers",
+    "SshCiphersClient",
+    "SshCiphersServer",
     "SshProfile",
+    "SshProfileAction",
+    "SshProfileActionAgentAction",
+    "SshProfileActionAgentActionControl",
+    "SshProfileActionLinks",
+    "SshProfileActionLocalForwardAction",
+    "SshProfileActionLocalForwardActionControl",
+    "SshProfileActionOtherAction",
+    "SshProfileActionOtherActionControl",
+    "SshProfileActionRemoteForwardAction",
+    "SshProfileActionRemoteForwardActionControl",
+    "SshProfileActionRexecAction",
+    "SshProfileActionRexecActionControl",
+    "SshProfileActionScpDownAction",
+    "SshProfileActionScpDownActionControl",
+    "SshProfileActionScpUpAction",
+    "SshProfileActionScpUpActionControl",
+    "SshProfileActionSftpDownAction",
+    "SshProfileActionSftpDownActionControl",
+    "SshProfileActionSftpUpAction",
+    "SshProfileActionSftpUpActionControl",
+    "SshProfileActionShellAction",
+    "SshProfileActionShellActionControl",
+    "SshProfileActionSubSystemAction",
+    "SshProfileActionSubSystemActionControl",
+    "SshProfileActionX11ForwardAction",
+    "SshProfileActionX11ForwardActionControl",
     "SshProfileAuthInfo",
     "SshProfileAuthInfoLinks",
+    "SshProfileAuthInfoProxyClientAuth",
+    "SshProfileAuthInfoProxyServerAuth",
+    "SshProfileAuthInfoRealServerAuth",
     "SshProfileLangEnvTolerance",
     "SshProfileLinks",
     "SshProfileRule",
+    "SshProfileRuleAction",
+    "SshProfileRuleActionAgentAction",
+    "SshProfileRuleActionAgentActionControl",
+    "SshProfileRuleActionLinks",
+    "SshProfileRuleActionLocalForwardAction",
+    "SshProfileRuleActionLocalForwardActionControl",
+    "SshProfileRuleActionOtherAction",
+    "SshProfileRuleActionOtherActionControl",
+    "SshProfileRuleActionRemoteForwardAction",
+    "SshProfileRuleActionRemoteForwardActionControl",
+    "SshProfileRuleActionRexecAction",
+    "SshProfileRuleActionRexecActionControl",
+    "SshProfileRuleActionScpDownAction",
+    "SshProfileRuleActionScpDownActionControl",
+    "SshProfileRuleActionScpUpAction",
+    "SshProfileRuleActionScpUpActionControl",
+    "SshProfileRuleActionSftpDownAction",
+    "SshProfileRuleActionSftpDownActionControl",
+    "SshProfileRuleActionSftpUpAction",
+    "SshProfileRuleActionSftpUpActionControl",
+    "SshProfileRuleActionShellAction",
+    "SshProfileRuleActionShellActionControl",
+    "SshProfileRuleActionSubSystemAction",
+    "SshProfileRuleActionSubSystemActionControl",
+    "SshProfileRuleActionX11ForwardAction",
+    "SshProfileRuleActionX11ForwardActionControl",
     "SshProfileRuleLinks",
     "SshSshpluginStats",
     "Zone",

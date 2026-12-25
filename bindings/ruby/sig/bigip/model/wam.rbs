@@ -36,12 +36,41 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # ads.
+        def ads: () -> Hash[String, ::BigIP::Model::Wam::AdPolicyAd]
       end
 
       # The state of each link of a <tt>wam/ad-policy</tt>.
       class AdPolicyLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # wam/ad-policy/ads.
+      #
+      # Kind <tt>wam/ad-policy/ads</tt>. Access: read.
+      class AdPolicyAd < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AdPolicyAdLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # preroll. Default: <tt>no</tt>.
+        def preroll: () -> bool?
+        def preroll?: () -> bool
+
+        # url.
+        def url: () -> String?
+      end
+
+      # The state of each link of a <tt>wam/ad-policy/ads</tt>.
+      class AdPolicyAdLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/application.
@@ -124,6 +153,9 @@ module BigIP
 
         # send-metadata. Default: <tt>always</tt>.
         def send_metadata: () -> (:never | :always | :uncompressed | String)?
+
+        # hosts.
+        def hosts: () -> Hash[String, ::BigIP::Model::Wam::ApplicationHost]
       end
 
       # The state of each link of a <tt>wam/application</tt>.
@@ -132,6 +164,37 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def policy: () -> ::BigIP::Model::Link[::BigIP::Model::Wam::Policy]
         def roi_report_smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+      end
+
+      # wam/application/hosts.
+      #
+      # Kind <tt>wam/application/hosts</tt>. Access: read.
+      class ApplicationHost < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ApplicationHostLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # code.
+        def code: () -> String?
+
+        # subdomain-number-of-http.
+        def subdomain_number_of_http: () -> String?
+
+        # subdomain-number-of-https.
+        def subdomain_number_of_https: () -> String?
+
+        # subdomain-prefix. Default: <tt>wa</tt>.
+        def subdomain_prefix: () -> String?
+      end
+
+      # The state of each link of a <tt>wam/application/hosts</tt>.
+      class ApplicationHostLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/domain/list.
@@ -193,12 +256,56 @@ module BigIP
         # symmetric-compression.
         def symmetric_compression: () -> bool?
         def symmetric_compression?: () -> bool
+
+        # extensions.
+        def extensions: () -> Hash[String, ::BigIP::Model::Wam::ObjectTypeExtension]
+
+        # mime-types.
+        def mime_types: () -> Hash[String, ::BigIP::Model::Wam::ObjectTypeMimeType]
       end
 
       # The state of each link of a <tt>wam/object-type</tt>.
       class ObjectTypeLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # wam/object-type/extensions.
+      #
+      # Kind <tt>wam/object-type/extensions</tt>. Access: read.
+      class ObjectTypeExtension < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ObjectTypeExtensionLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>wam/object-type/extensions</tt>.
+      class ObjectTypeExtensionLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # wam/object-type/mime-types.
+      #
+      # Kind <tt>wam/object-type/mime-types</tt>. Access: read.
+      class ObjectTypeMimeType < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ObjectTypeMimeTypeLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>wam/object-type/mime-types</tt>.
+      class ObjectTypeMimeTypeLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/policy.
@@ -565,6 +672,9 @@ module BigIP
 
         # webp-quality.
         def webp_quality: () -> Integer?
+
+        # values.
+        def values: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesValue]
       end
 
       # The state of each link of a <tt>wam/policy/nodes</tt>.
@@ -655,10 +765,44 @@ module BigIP
         # value-case-sensitive. Default: <tt>no</tt>.
         def value_case_sensitive: () -> bool?
         def value_case_sensitive?: () -> bool
+
+        # values.
+        def values: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesInvalidationsCacheContentValue]
       end
 
       # The state of each link of a <tt>wam/policy/nodes/invalidations/cache-content</tt>.
       class PolicyNodesInvalidationsCacheContentLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # wam/policy/nodes/invalidations/cache-content/values.
+      #
+      # Kind <tt>wam/policy/nodes/invalidations/cache-content/values</tt>. Access: read.
+      class PolicyNodesInvalidationsCacheContentValue < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesInvalidationsCacheContentValueLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # can-be-empty. Default: <tt>no</tt>.
+        def can_be_empty: () -> bool?
+        def can_be_empty?: () -> bool
+
+        # can-be-missing. Default: <tt>no</tt>.
+        def can_be_missing: () -> bool?
+        def can_be_missing?: () -> bool
+
+        # invert-match. Default: <tt>no</tt>.
+        def invert_match: () -> bool?
+        def invert_match?: () -> bool
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/invalidations/cache-content/values</tt>.
+      class PolicyNodesInvalidationsCacheContentValueLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -692,10 +836,41 @@ module BigIP
 
         # value-case-sensitive. Default: <tt>no</tt>.
         def value_case_sensitive: () -> String?
+
+        # values.
+        def values: () -> ::BigIP::Model::Wam::PolicyNodesInvalidationsRequestValues?
       end
 
       # The state of each link of a <tt>wam/policy/nodes/invalidations/request</tt>.
       class PolicyNodesInvalidationsRequestLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # wam/policy/nodes/invalidations/request/values.
+      #
+      # Kind <tt>wam/policy/nodes/invalidations/request/values</tt>. Access: read.
+      class PolicyNodesInvalidationsRequestValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesInvalidationsRequestValuesLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # can-be-empty. Default: <tt>no</tt>.
+        def can_be_empty: () -> String?
+
+        # can-be-missing. Default: <tt>no</tt>.
+        def can_be_missing: () -> String?
+
+        # invert-match. Default: <tt>no</tt>.
+        def invert_match: () -> String?
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/invalidations/request/values</tt>.
+      class PolicyNodesInvalidationsRequestValuesLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -730,10 +905,44 @@ module BigIP
         # value-case-sensitive. Default: <tt>no</tt>.
         def value_case_sensitive: () -> bool?
         def value_case_sensitive?: () -> bool
+
+        # values.
+        def values: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesMatchingValue]
       end
 
       # The state of each link of a <tt>wam/policy/nodes/matching</tt>.
       class PolicyNodesMatchingLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # wam/policy/nodes/matching/values.
+      #
+      # Kind <tt>wam/policy/nodes/matching/values</tt>. Access: read.
+      class PolicyNodesMatchingValue < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesMatchingValueLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # can-be-empty. Default: <tt>no</tt>.
+        def can_be_empty: () -> bool?
+        def can_be_empty?: () -> bool
+
+        # can-be-missing. Default: <tt>no</tt>.
+        def can_be_missing: () -> bool?
+        def can_be_missing?: () -> bool
+
+        # invert-match. Default: <tt>no</tt>.
+        def invert_match: () -> bool?
+        def invert_match?: () -> bool
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/matching/values</tt>.
+      class PolicyNodesMatchingValueLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -767,6 +976,9 @@ module BigIP
 
         # value-case-sensitive. Default: <tt>no</tt>.
         def value_case_sensitive: () -> String?
+
+        # values.
+        def values: () -> ::BigIP::Model::Wam::PolicyNodesProxyValues?
       end
 
       # The state of each link of a <tt>wam/policy/nodes/proxy</tt>.
@@ -804,10 +1016,69 @@ module BigIP
 
         # value-case-sensitive. Default: <tt>no</tt>.
         def value_case_sensitive: () -> String?
+
+        # values.
+        def values: () -> ::BigIP::Model::Wam::PolicyNodesProxyOverrideValues?
       end
 
       # The state of each link of a <tt>wam/policy/nodes/proxy-override</tt>.
       class PolicyNodesProxyOverrideLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # wam/policy/nodes/proxy-override/values.
+      #
+      # Kind <tt>wam/policy/nodes/proxy-override/values</tt>. Access: read.
+      class PolicyNodesProxyOverrideValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesProxyOverrideValuesLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # can-be-empty. Default: <tt>no</tt>.
+        def can_be_empty: () -> String?
+
+        # can-be-missing. Default: <tt>no</tt>.
+        def can_be_missing: () -> String?
+
+        # invert-match. Default: <tt>no</tt>.
+        def invert_match: () -> String?
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/proxy-override/values</tt>.
+      class PolicyNodesProxyOverrideValuesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # wam/policy/nodes/proxy/values.
+      #
+      # Kind <tt>wam/policy/nodes/proxy/values</tt>. Access: read.
+      class PolicyNodesProxyValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesProxyValuesLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # can-be-empty. Default: <tt>no</tt>.
+        def can_be_empty: () -> String?
+
+        # can-be-missing. Default: <tt>no</tt>.
+        def can_be_missing: () -> String?
+
+        # invert-match. Default: <tt>no</tt>.
+        def invert_match: () -> String?
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/proxy/values</tt>.
+      class PolicyNodesProxyValuesLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -869,6 +1140,37 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
+      # wam/policy/nodes/values.
+      #
+      # Kind <tt>wam/policy/nodes/values</tt>. Access: read.
+      class PolicyNodesValue < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesValueLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # can-be-empty.
+        def can_be_empty: () -> bool?
+        def can_be_empty?: () -> bool
+
+        # can-be-missing.
+        def can_be_missing: () -> bool?
+        def can_be_missing?: () -> bool
+
+        # invert-match.
+        def invert_match: () -> bool?
+        def invert_match?: () -> bool
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/values</tt>.
+      class PolicyNodesValueLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # wam/policy/nodes/variation.
       #
       # Kind <tt>wam/policy/nodes/variation</tt>. Access: read.
@@ -908,10 +1210,51 @@ module BigIP
         # value-case-sensitive. Default: <tt>no</tt>.
         def value_case_sensitive: () -> bool?
         def value_case_sensitive?: () -> bool
+
+        # values.
+        def values: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesVariationValue]
       end
 
       # The state of each link of a <tt>wam/policy/nodes/variation</tt>.
       class PolicyNodesVariationLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # wam/policy/nodes/variation/values.
+      #
+      # Kind <tt>wam/policy/nodes/variation/values</tt>. Access: read.
+      class PolicyNodesVariationValue < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesVariationValueLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # cache-as.
+        def cache_as: () -> (:same | :different | String)?
+
+        # can-be-empty. Default: <tt>no</tt>.
+        def can_be_empty: () -> bool?
+        def can_be_empty?: () -> bool
+
+        # can-be-missing. Default: <tt>no</tt>.
+        def can_be_missing: () -> bool?
+        def can_be_missing?: () -> bool
+
+        # match-all. Default: <tt>no</tt>.
+        def match_all: () -> bool?
+        def match_all?: () -> bool
+
+        # invert-match.
+        def invert_match: () -> bool?
+        def invert_match?: () -> bool
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/variation/values</tt>.
+      class PolicyNodesVariationValueLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 

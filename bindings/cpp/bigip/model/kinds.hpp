@@ -64,6 +64,10 @@ class Object;
 class Users;
 template <typename Part>
 class Parts;
+template <typename Type>
+class Block;
+template <typename Type>
+class Blocks;
 template <typename Part>
 class PartsEdit;
 template <typename Target>
@@ -480,6 +484,46 @@ private:
     std::vector<Observation> parts_;
 };
 
+/**
+ * One nested block of an object, such as the `explicit-proxy` of an HTTP profile. It is false if the field is not set.
+ * Test it before `*` or `->`.
+ */
+template <typename Type>
+class Block {
+public:
+    explicit operator bool() const noexcept { return block_.has_value(); }
+    /** The block. @throws std::bad_optional_access If the field is not set. */
+    Type value() const { return Type(view_, block_.value()); }
+    Type operator*() const { return value(); }
+    detail::Arrow<Type> operator->() const { return detail::Arrow<Type>(value()); }
+
+private:
+    friend class Fields;
+    Block(View view, std::optional<Observation> block) : view_(std::move(view)), block_(std::move(block)) {}
+    View view_;
+    std::optional<Observation> block_;
+};
+
+/** The nested blocks of a field whose blocks have no name, in the order of the device: a range of the blocks. */
+template <typename Type>
+class Blocks {
+public:
+    using value_type = Type;
+    using const_iterator = detail::IndexIterator<Blocks>;
+
+    std::size_t size() const noexcept { return blocks_.size(); }
+    bool empty() const noexcept { return blocks_.empty(); }
+    Type operator[](std::size_t index) const { return Type(view_, blocks_[index]); }
+    const_iterator begin() const noexcept { return const_iterator(this, 0); }
+    const_iterator end() const noexcept { return const_iterator(this, size()); }
+
+private:
+    friend class Fields;
+    Blocks(View view, std::vector<Observation> blocks) : view_(std::move(view)), blocks_(std::move(blocks)) {}
+    View view_;
+    std::vector<Observation> blocks_;
+};
+
 /** An object with a link to another one. */
 struct User {
     Object object; /**< The object, or the part of an object, that has the link. */
@@ -686,6 +730,27 @@ protected:
             if (part.key().kind() == kind) parts.push_back(part);
         }
         return Parts<Part>(view(), std::move(parts));
+    }
+    /** The nested blocks of a field, in the order of the device. */
+    std::vector<Observation> blocks_in_(const char *field, const char *kind) const {
+        detail::control_call([&](bigip_error **error) {
+            return bigip_view_check_parts(detail::Handles::of(view()), detail::Handles::of(ref()), field, kind, error);
+        });
+        return observation().blocks(field);
+    }
+    template <typename Type>
+    Block<Type> block_(const char *field, const char *kind) const {
+        auto found = blocks_in_(field, kind);
+        if (found.empty()) return Block<Type>(view(), std::nullopt);
+        return Block<Type>(view(), std::move(found.front()));
+    }
+    template <typename Type>
+    Blocks<Type> blocks_(const char *field, const char *kind) const {
+        return Blocks<Type>(view(), blocks_in_(field, kind));
+    }
+    template <typename Type>
+    Parts<Type> block_map_(const char *field, const char *kind) const {
+        return Parts<Type>(view(), blocks_in_(field, kind));
     }
     bool is_pair_(const Object &key) const {
         bool pair = false;

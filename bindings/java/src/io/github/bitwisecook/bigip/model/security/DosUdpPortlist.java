@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -57,6 +58,17 @@ public final class DosUdpPortlist extends TypedObject implements Named<DosUdpPor
      */
     public Optional<ListType> listType() {
         return readWord("list-type", ListType.values());
+    }
+
+    /**
+     * entries.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DosUdpPortlistEntry> entries() {
+        return readParts("entries", DosUdpPortlistEntry.class);
     }
 
     /** The words of <code>list-type</code>. */

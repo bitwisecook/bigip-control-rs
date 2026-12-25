@@ -96,6 +96,72 @@ impl<'v> LtmPools<'v> {
     pub fn pool_member_references(&self) -> Result<Links<'v, LtmPoolMembers<'v>>, Error> {
         self.0.links("pool-member-references")
     }
+
+    /// stats-context.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn stats_context(&self) -> Result<Option<LtmPoolsStatsContext<'v>>, Error> {
+        self.0.block("stats-context")
+    }
+}
+
+read_kind! {
+    /// cloud/ltm/pools/stats-context.
+    ///
+    /// Kind `cloud/ltm/pools/stats-context`. Access: read.
+    LtmPoolsStatsContext, "cloud/ltm/pools/stats-context", Read
+}
+
+impl<'v> LtmPoolsStatsContext<'v> {
+    /// stats.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn stats(&self) -> Result<BTreeMap<&'v str, LtmPoolsStatsContextStat<'v>>, Error> {
+        self.0.block_map("stats")
+    }
+}
+
+read_kind! {
+    /// cloud/ltm/pools/stats-context/stats.
+    ///
+    /// Kind `cloud/ltm/pools/stats-context/stats`. Access: read.
+    LtmPoolsStatsContextStat, "cloud/ltm/pools/stats-context/stats", Read
+}
+
+impl<'v> LtmPoolsStatsContextStat<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// update-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn update_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("update-type")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
 }
 
 read_kind! {
@@ -179,6 +245,72 @@ impl<'v> LtmVirtualServers<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("port")
+    }
+
+    /// stats-context.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn stats_context(&self) -> Result<Option<LtmVirtualServersStatsContext<'v>>, Error> {
+        self.0.block("stats-context")
+    }
+}
+
+read_kind! {
+    /// cloud/ltm/virtual-servers/stats-context.
+    ///
+    /// Kind `cloud/ltm/virtual-servers/stats-context`. Access: read.
+    LtmVirtualServersStatsContext, "cloud/ltm/virtual-servers/stats-context", Read
+}
+
+impl<'v> LtmVirtualServersStatsContext<'v> {
+    /// stats.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn stats(&self) -> Result<BTreeMap<&'v str, LtmVirtualServersStatsContextStat<'v>>, Error> {
+        self.0.block_map("stats")
+    }
+}
+
+read_kind! {
+    /// cloud/ltm/virtual-servers/stats-context/stats.
+    ///
+    /// Kind `cloud/ltm/virtual-servers/stats-context/stats`. Access: read.
+    LtmVirtualServersStatsContextStat, "cloud/ltm/virtual-servers/stats-context/stats", Read
+}
+
+impl<'v> LtmVirtualServersStatsContextStat<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// update-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn update_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("update-type")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 

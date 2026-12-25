@@ -59,6 +59,9 @@ module BigIP
     attr_reader :fields
     # A frozen Hash from the name of each part, such as a pool member, to its Observation.
     attr_reader :parts
+    # A frozen Hash from each field with nested blocks, such as "explicit-proxy" of an HTTP profile, to
+    # an Array of an Observation for each block. A field with one block gives at most one.
+    attr_reader :blocks
     # A frozen Hash from each field that another driver of the device gave, because the driver of
     # #source does not give it, to that driver.
     attr_reader :sources
@@ -66,13 +69,14 @@ module BigIP
     # of [driver, Field]. The field keeps the value of the first driver in the order of the profile.
     attr_reader :differences
 
-    def initialize(key, source, presence, revision, fields, parts, sources, differences)
+    def initialize(key, source, presence, revision, fields, parts, blocks, sources, differences)
       @key = key
       @source = source
       @presence = presence
       @revision = revision
       @fields = fields
       @parts = parts
+      @blocks = blocks
       @sources = sources
       @differences = differences
       freeze
@@ -240,6 +244,7 @@ module BigIP
       observations.each do |observation|
         @index[observation.key] = observation
         index(observation.parts.each_value)
+        observation.blocks.each_value { |blocks| index(blocks) }
       end
     end
   end

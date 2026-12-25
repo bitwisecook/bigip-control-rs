@@ -43,7 +43,8 @@ class Node:
 
 Shape = Literal[
     "text", "integer", "integer-or-word", "flag", "switch", "words", "time", "address", "endpoint",
-    "network", "link", "link-or-word", "links", "list", "attachments", "parts", "monitors",
+    "network", "link", "link-or-word", "links", "list", "attachments", "parts",
+    "block", "block-list", "block-map", "monitors",
 ]
 
 class InterfaceField(TypedDict):

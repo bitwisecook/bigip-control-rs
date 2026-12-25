@@ -55,12 +55,46 @@ module BigIP
 
         # pool-member-references.
         def pool_member_references: () -> ::BigIP::Model::Links[::BigIP::Model::Cloud::LtmPoolMembers]
+
+        # stats-context.
+        def stats_context: () -> ::BigIP::Model::Cloud::LtmPoolsStatsContext?
       end
 
       # The state of each link of a <tt>cloud/ltm/pools</tt>.
       class LtmPoolsLinks < ::BigIP::Model::ObjectLinks
         def auth_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def pool_member_references: () -> Array[::BigIP::Model::Link[::BigIP::Model::Cloud::LtmPoolMembers]]
+      end
+
+      # cloud/ltm/pools/stats-context.
+      #
+      # Kind <tt>cloud/ltm/pools/stats-context</tt>. Access: read.
+      class LtmPoolsStatsContext < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # stats.
+        def stats: () -> Hash[String, ::BigIP::Model::Cloud::LtmPoolsStatsContextStat]
+      end
+
+      # cloud/ltm/pools/stats-context/stats.
+      #
+      # Kind <tt>cloud/ltm/pools/stats-context/stats</tt>. Access: read.
+      class LtmPoolsStatsContextStat < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # last-update-micros.
+        def last_update_micros: () -> Integer?
+
+        # update-type.
+        def update_type: () -> String?
+
+        # value.
+        def value: () -> String?
       end
 
       # cloud/ltm/virtual-servers.
@@ -93,12 +127,46 @@ module BigIP
 
         # port.
         def port: () -> Integer?
+
+        # stats-context.
+        def stats_context: () -> ::BigIP::Model::Cloud::LtmVirtualServersStatsContext?
       end
 
       # The state of each link of a <tt>cloud/ltm/virtual-servers</tt>.
       class LtmVirtualServersLinks < ::BigIP::Model::ObjectLinks
         def auth_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def pool_reference: () -> ::BigIP::Model::Link[::BigIP::Model::Cloud::LtmPools]
+      end
+
+      # cloud/ltm/virtual-servers/stats-context.
+      #
+      # Kind <tt>cloud/ltm/virtual-servers/stats-context</tt>. Access: read.
+      class LtmVirtualServersStatsContext < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # stats.
+        def stats: () -> Hash[String, ::BigIP::Model::Cloud::LtmVirtualServersStatsContextStat]
+      end
+
+      # cloud/ltm/virtual-servers/stats-context/stats.
+      #
+      # Kind <tt>cloud/ltm/virtual-servers/stats-context/stats</tt>. Access: read.
+      class LtmVirtualServersStatsContextStat < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+
+        # last-update-micros.
+        def last_update_micros: () -> Integer?
+
+        # update-type.
+        def update_type: () -> String?
+
+        # value.
+        def value: () -> String?
       end
 
       # cloud/services/iapp.

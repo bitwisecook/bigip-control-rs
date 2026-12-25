@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -152,6 +153,17 @@ public final class ResourceWebtopSection extends TypedObject
      */
     public Optional<ValueOrText<SortResources>> sortResources() {
         return readOpenWord("sort-resources", SortResources.values());
+    }
+
+    /**
+     * resources.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ResourceWebtopSectionResource> resources() {
+        return readParts("resources", ResourceWebtopSectionResource.class);
     }
 
     /** The words of <code>initial-state</code>. */
