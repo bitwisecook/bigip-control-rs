@@ -12,6 +12,7 @@ module BigIP
   # for each exchange, resolver, credentials function and error.
   module AdaptorNative # :nodoc:
     MAXIMUM_MS = 0xFFFF_FFFF
+    MAXIMUM_AGE = 0xFFFF_FFFF_FFFF
     # The version of the ABI in bindings/c/bigip/call.h.
     ABI_VERSION = 1
     @loaded = false
@@ -52,6 +53,17 @@ module BigIP
       raise ArgumentError, "timeout is too long" if milliseconds > MAXIMUM_MS
 
       milliseconds
+    end
+
+    # The seconds of an age of a cache to milliseconds, rounded up, so that only 0 is 0. nil is no age.
+    def self.age(seconds)
+      return nil if seconds.nil?
+      unless seconds.is_a?(Numeric) && seconds.real? && !seconds.to_f.nan?
+        raise TypeError, "an age is a number of seconds"
+      end
+      raise ArgumentError, "an age must not be negative" if seconds.negative?
+
+      seconds >= MAXIMUM_AGE ? MAXIMUM_AGE * 1000 : (seconds * 1000).ceil
     end
 
     # The answer of an exchange as [status, pairs of headers, body].

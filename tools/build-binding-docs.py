@@ -90,7 +90,7 @@ EXAMPLE_FILES = {
              "bindings/ruby/examples/profile/sample_timing.rb",
              "bindings/ruby/examples/profile/sample_connections.rb",
              "bindings/ruby/examples/driver/declared.rb", "bindings/ruby/examples/secret/secrets.rb", "bindings/ruby/examples/secret/write_secret.rb", "bindings/ruby/examples/driver/tmsh_change.rb", "bindings/ruby/examples/transport/driver.rb",
-             "bindings/ruby/examples/adaptor/pool_members.rb",
+             "bindings/ruby/examples/adaptor/pool_members.rb", "bindings/ruby/examples/adaptor/cached_drivers.rb",
              "bindings/ruby/examples/adaptor/monitor_timing.rb",
              "bindings/ruby/examples/adaptor/virtual_configuration.rb",
              "fixtures/archive-objects.scf"),

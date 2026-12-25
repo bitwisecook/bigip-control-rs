@@ -23,7 +23,8 @@ ID id_new, id_call, id_drive_answer, id_resolve, id_credentials, id_error, id_ra
  * The tls is [verify_tls, ca_file, ca_pem], with nil for no authorities of the caller.
  * The account, if not nil, is the account of bigip_connection_with_account(). A driver is
  * [kind, connection, tmui, asm, shell]: :rest, :tmsh, :archive or :tmui, with a tmui driver and
- * two connections, or nil. */
+ * two connections, or nil, the options of an archive, and a name or nil. A shim is
+ * [:cached, driver, max_age_ms, max_bytes] or [:list, drivers]. */
 
 static bool
 is(VALUE value, const char *name)
@@ -81,6 +82,20 @@ check_driver(arena *memory, VALUE spec)
 {
     Check_Type(spec, T_ARRAY);
     VALUE kind = rb_ary_entry(spec, 0);
+    if (is(kind, "cached")) {
+        NUM2ULL(rb_ary_entry(spec, 2));
+        NUM2SIZET(rb_ary_entry(spec, 3));
+        check_driver(memory, rb_ary_entry(spec, 1));
+        return;
+    }
+    if (is(kind, "list")) {
+        VALUE list = rb_ary_entry(spec, 1);
+        Check_Type(list, T_ARRAY);
+        for (long i = 0; i < RARRAY_LEN(list); ++i) {
+            check_driver(memory, rb_ary_entry(list, i));
+        }
+        return;
+    }
     if (!is(kind, "rest") && !is(kind, "tmsh") && !is(kind, "archive") && !is(kind, "tmui") && !is(kind, "tmctl")) {
         rb_raise(rb_eArgError, "the kind of a driver is not known");
     }
@@ -95,6 +110,7 @@ check_driver(arena *memory, VALUE spec)
             check_connection(memory, carrier);
         }
     }
+    arena_optional_text(memory, rb_ary_entry(spec, 6), "the name");
     if (is(kind, "archive")) {
         VALUE options = rb_ary_entry(spec, 5);
         Check_Type(options, T_ARRAY);
@@ -208,11 +224,59 @@ set_carrier(bigip_driver *driver, arena *memory, VALUE spec, group *owner, bigip
     return done;
 }
 
+static bigip_driver *make_driver(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE *message);
+
+static bigip_driver *
+make_cached(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE *message)
+{
+    const bigip_cache_options options = {
+        .max_age_ms = NUM2ULL(rb_ary_entry(spec, 2)),
+        .max_bytes = NUM2SIZET(rb_ary_entry(spec, 3)),
+    };
+    bigip_driver *inner = make_driver(memory, rb_ary_entry(spec, 1), owner, error, message);
+    if (inner == NULL) {
+        return NULL;
+    }
+    bigip_driver *made = NULL;
+    bigip_driver_cached(inner, &options, &made, error);
+    bigip_driver_free(inner);
+    return made;
+}
+
+static bigip_driver *
+make_list(arena *memory, VALUE list, group *owner, bigip_error **error, VALUE *message)
+{
+    const size_t count = (size_t) RARRAY_LEN(list);
+    bigip_driver **drivers = arena_alloc(memory, sizeof(bigip_driver *) * count);
+    size_t filled = 0;
+    while (filled < count) {
+        drivers[filled] = make_driver(memory, rb_ary_entry(list, (long) filled), owner, error, message);
+        if (drivers[filled] == NULL) {
+            break;
+        }
+        ++filled;
+    }
+    bigip_driver *made = NULL;
+    if (filled == count) {
+        bigip_driver_list((const bigip_driver *const *) drivers, count, &made, error);
+    }
+    for (size_t i = 0; i < filled; ++i) {
+        bigip_driver_free(drivers[i]);
+    }
+    return made;
+}
+
 /* A driver that check_driver() accepted, as make_connection() makes a connection. */
 static bigip_driver *
 make_driver(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE *message)
 {
     VALUE kind = rb_ary_entry(spec, 0);
+    if (is(kind, "cached")) {
+        return make_cached(memory, spec, owner, error, message);
+    }
+    if (is(kind, "list")) {
+        return make_list(memory, rb_ary_entry(spec, 1), owner, error, message);
+    }
     bigip_connection *connection = make_connection(memory, rb_ary_entry(spec, 1), owner, error, message);
     if (connection == NULL) {
         return NULL;
@@ -256,6 +320,8 @@ make_driver(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE 
     }
     done = done && set_carrier(made, memory, rb_ary_entry(spec, 3), owner, error, message, bigip_driver_set_asm);
     done = done && set_carrier(made, memory, rb_ary_entry(spec, 4), owner, error, message, bigip_driver_set_shell);
+    const char *name = arena_optional_text(memory, rb_ary_entry(spec, 6), "the name");
+    done = done && (name == NULL || bigip_driver_set_name(made, name, error) == BIGIP_SUCCEEDED);
     if (!done) {
         bigip_driver_free(made);
         if (*error == NULL && NIL_P(*message)) {
