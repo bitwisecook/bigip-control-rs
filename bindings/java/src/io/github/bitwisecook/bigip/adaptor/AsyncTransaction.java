@@ -19,6 +19,15 @@ public final class AsyncTransaction extends Draft {
     /** {@return a future that completes when the baseline of each object that the edits name is read} */
     public BigipFuture<Void> load() { return loadOn(device.executor); }
 
+    /**
+     * Compares each AS3 tenant with the device, and reads the baselines as {@link #load} does. AS3
+     * makes and removes objects of its own for a comparison, and a protected input goes to the device.
+     * So the account needs permission to change it.
+     *
+     * @return the end of the comparison
+     */
+    public BigipFuture<Void> compare() { return compareOn(device.executor); }
+
     /** {@return the preview after a new read of the footprint and a check. No effect} */
     public BigipFuture<Preview> qualify() { return qualifyOn(device.executor); }
 

@@ -218,6 +218,15 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      */
     public String stored() { return FromNative.text(handle.use(Native::transactionStored)); }
 
+    /**
+     * Returns what the last comparison found for each AS3 tenant. No I/O.
+     *
+     * @return the reviews, or an empty list before a comparison
+     */
+    public List<TenantReview> tenantReviews() {
+        return TenantReview.read(FromNative.text(handle.use(Native::transactionTenantReviews)));
+    }
+
     /** {@return every reason why the end result of the edits is not valid. No I/O} */
     public List<BigipException> check() {
         return List.copyOf(FromNative.problems(handle.use(Native::transactionCheck)));
@@ -286,6 +295,13 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     BigipFuture<Void> loadOn(Executor executor) {
         return NativeCall.start(executor, call -> handle.use(tx -> {
             Native.transactionLoad(tx, call);
+            return null;
+        }));
+    }
+
+    BigipFuture<Void> compareOn(Executor executor) {
+        return NativeCall.start(executor, call -> handle.use(tx -> {
+            Native.transactionCompare(tx, call);
             return null;
         }));
     }

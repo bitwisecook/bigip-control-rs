@@ -43,6 +43,15 @@ final class Native {
     static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);
     static native long deviceTransaction(long device, byte[] requestId);
     static native long deviceDeclaredWorkload(long device, byte[] document, byte[] owner, byte[] requestId);
+    static native long deviceAs3Workload(long device, byte[] declaration, byte[] tenant, byte[] owner,
+                                         byte[] requestId);
+    static native long deviceAs3Retirement(long device, byte[] tenant, byte[] owner, byte[] requestId);
+    static native long deviceFastRender(long device, byte[] request, long call);
+    static native long deviceFastWorkload(long device, long application, byte[] owner, byte[] requestId);
+    static native long deviceFastRetirement(long device, byte[] tenant, byte[] application, byte[] owner,
+                                            byte[] requestId);
+    static native void fastApplicationFree(long application);
+    static native Object[] fastApplicationTexts(long application);
     static native long deviceRestore(long device, byte[] stored);
     static native Object[] deviceAdopt(long device, byte[][][] keys, byte[] owner,
                                        byte[][] managed, byte[] actor, byte[] approval, long view, long call);
@@ -78,6 +87,8 @@ final class Native {
                                          byte[] secret, byte[] source, byte[] version);
     static native byte[] transactionStored(long tx);
     static native void transactionLoad(long tx, long call);
+    static native void transactionCompare(long tx, long call);
+    static native byte[] transactionTenantReviews(long tx);
     static native Object[] transactionPreview(long tx);
     static native Object[] transactionCheck(long tx);
     static native void transactionAcceptIrreversible(long tx);
@@ -99,6 +110,7 @@ final class Native {
     static native void runFree(long run);
     static native byte[] runId(long run);
     static native Object[] runStatus(long run, long call);
+    static native byte[] runTemporaryFiles(long run, long call);
     static native long runOutcome(long run, long call);
     static native Object[] runStop(long run, long call);
 
