@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.Draft
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.Preview
 import io.github.bitwisecook.bigip.adaptor.RunStatus
+import io.github.bitwisecook.bigip.adaptor.TenantReview
 import io.github.bitwisecook.bigip.adaptor.Value
 import io.github.bitwisecook.bigip.errors.BigipException
 import io.github.bitwisecook.bigip.model.Target
@@ -96,6 +97,18 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
     suspend fun load() {
         tx.load().await()
     }
+
+    /**
+     * Compares each AS3 tenant with the device, and reads the baselines as [load] does. AS3 makes and
+     * removes objects of its own for a comparison, and a protected input goes to the device. So the
+     * account needs permission to change it.
+     */
+    suspend fun compare() {
+        tx.compare().await()
+    }
+
+    /** What the last [compare] found for each AS3 tenant. No I/O. */
+    fun tenantReviews(): List<TenantReview> = tx.tenantReviews()
 
     /** Reads the footprint again and checks it. No effect. */
     suspend fun qualify(): Preview = tx.qualify().await()
