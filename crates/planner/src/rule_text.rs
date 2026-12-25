@@ -223,7 +223,9 @@ fn short(name: &str) -> String {
 fn is_set(kind: &Kind, field: &str) -> bool {
     matches!(
         (kind.path().as_str(), field),
-        ("ltm/virtual", "vlans") | ("ltm/snatpool", "members")
+        ("ltm/virtual", "vlans")
+            | ("ltm/snatpool", "members")
+            | ("ltm/profile/client-ssl", "cert-extension-includes")
     )
 }
 
@@ -260,6 +262,19 @@ fn all_of(text: &str) -> Option<BTreeSet<&str>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// BIG-IP gives these extensions in one order, whatever order was written.
+    #[test]
+    fn the_order_of_the_extensions_of_a_certificate_has_no_meaning() {
+        let list = |words: &[&str]| Value::List(words.iter().map(|w| (*w).into()).collect());
+        let kind = Kind::new("ltm/profile/client-ssl");
+        let written = list(&["key-usage", "basic-constraints"]);
+        let state = FieldState::explicit(list(&["basic-constraints", "key-usage"]));
+        assert!(shows(&kind, "cert-extension-includes", &state, &written));
+        let fewer = list(&["key-usage"]);
+        assert!(!shows(&kind, "cert-extension-includes", &state, &fewer));
+        assert!(!shows(&kind, "hello-extension-includes", &state, &written));
+    }
 
     #[test]
     fn a_time_as_text_is_the_same_as_its_seconds() {
