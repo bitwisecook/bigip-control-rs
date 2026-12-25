@@ -35,6 +35,8 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         {"deviceBaseline", device_baseline},
         {"deviceRestore", device_restore}, {"deviceAdopt", device_adopt},
         {"deviceClaims", device_claims}, {"deviceRelinquish", device_relinquish}, {"txSetOwner", tx_set_owner},
+        {"deviceFastRender", device_fast_render}, {"deviceFastDraft", device_fast_draft}, {"txCompare", tx_compare},
+        {"txTenantReviews", tx_tenant_reviews}, {"runTemporaryFiles", run_temporary_files},
         {"txSet", tx_set},
         {"txClear", tx_clear}, {"txPending", tx_pending}, {"txAdd", tx_add}, {"txDelete", tx_delete},
         {"txActivation", tx_activation},

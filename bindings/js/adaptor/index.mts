@@ -5,6 +5,8 @@ import "./native.mjs";
 
 export { Adaptor } from "./adaptor.mjs";
 export type { AdaptorOptions } from "./adaptor.mjs";
+export { FastApplication } from "./as3.mjs";
+export type { TemporaryFile, TenantChange, TenantReview } from "./as3.mjs";
 export { Claim } from "./claim.mjs";
 export type { AdoptOptions, RelinquishOptions } from "./claim.mjs";
 export { Device } from "./device.mjs";
