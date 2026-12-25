@@ -640,6 +640,8 @@ for (const status of await device.workloads.status(shop, { placement })) {
 |---|---|
 | `native(document, { placement, requestId })` | The objects of a document: an object, or YAML or JSON text |
 | `declared(document, { owner, requestId })` and `retireDeclared(path, …)` | An application of the Declarative API: text, an object, or the result of `parse` |
+| `as3(declaration, { tenant, owner, requestId })` and `retireAs3(tenant, …)` | One tenant of an AS3 declaration, with its full partition |
+| `fast(application, { owner, requestId })` and `retireFast({ tenant, application, … })` | An application that `renderFast(request)` gives |
 | `createIapp`, `reconfigureIapp` and `retireIapp` | An iApp service |
 | `createIappLx`, `updateIappLx` and `setIappLx` | An iApps LX block |
 
@@ -659,6 +661,31 @@ for (const status of await device.workloads.status(shop, { placement })) {
 - The parameters of an iApp and the inputs of an iApps LX block are a
   `SecretToken`. The resolver in `secrets` gives the value.
 - `device.restore(stored)` also gives a `Draft`.
+
+### Deploy an AS3 tenant or an application of FAST
+
+`device.workloads.as3` plans one tenant of an AS3 declaration: text, an object, or
+the result of `parse` of `bigip-control/document/as3`. AS3 owns the full partition of
+the tenant, and deletes each object that is there and not in the declaration. Call
+`compare` before the preview: only a comparison on the device shows what AS3 changes.
+
+```js
+// Draft the deployment of the tenant. This step does not use the device.
+const change = device.workloads.as3(declaration, { tenant: "Shop", owner: "example-shop", requestId: "shop-1" });
+
+// Compare the tenant with the device, and show each object that AS3 makes, changes or deletes.
+await change.compare();
+for (const { effect, key } of change.tenantReviews.flatMap(review => review.changes)) {
+  console.log(effect, key.kind, key.name);
+}
+```
+
+For FAST, `workloads.renderFast` renders a template, and `workloads.fast` plans the
+application. AS3 deploys it with the other applications of the tenant. The
+[example](examples/adaptor/as3_tenant.mjs) has all the steps. The
+[guide](../../docs/guides/managed-appliance.md) has the rules for secrets, a
+lost reply and an undo. A deployment needs a lab record for the exact versions of
+AS3 and of BIG-IP.
 
 ### The sync entry
 

@@ -150,11 +150,12 @@ static napi_value device_transaction(napi_env env, napi_callback_info info) {
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, transaction_value(env, tx)) : failed(env, error);
 }
 
-/* The drafts of the baseline and of a workload. `texts` has the arguments in the order of control.h, and the request
+/* The drafts of the baseline and of a workload. `texts` has the arguments in the order of the C header, and the request
  * ID last. `tokens` is the number of secret tokens. */
 typedef enum {
     NATIVE, DECLARED, DECLARED_RETIREMENT, IAPP, IAPP_CHANGE, IAPP_RETIREMENT, LX, LX_INPUTS, LX_ACTION,
-    PASSWORD, PROVISION, NETWORK, ONBOARD, PACKAGE, PACKAGE_CHANGE, PACKAGE_REMOVAL, SOFTWARE
+    PASSWORD, PROVISION, NETWORK, ONBOARD, PACKAGE, PACKAGE_CHANGE, PACKAGE_REMOVAL, SOFTWARE,
+    AS3, AS3_RETIREMENT, FAST_RETIREMENT
 } draft;
 
 static const struct {
@@ -180,6 +181,9 @@ static const struct {
     [PACKAGE_CHANGE] = {"upgradePackage", 4, false, 0},
     [PACKAGE_REMOVAL] = {"uninstallPackage", 2, false, 0},
     [SOFTWARE] = {"installSoftware", 4, false, 0},
+    [AS3] = {"as3", 4, false, 0},
+    [AS3_RETIREMENT] = {"retireAs3", 3, false, 0},
+    [FAST_RETIREMENT] = {"retireFast", 4, false, 0},
 };
 
 /* A secret token from [secret, source|null, version|null]. False with a pending exception. */
@@ -263,6 +267,11 @@ static napi_value device_draft(napi_env env, napi_callback_info info) {
     case PACKAGE_REMOVAL: result = bigip_device_extension_package(on, "uninstall", text[0], text[1], &tx, &error); break;
     case SOFTWARE:
         result = bigip_device_software_install(on, text[0], text[1], text[2], text[3], &tx, &error);
+        break;
+    case AS3: result = bigip_device_as3_workload(on, text[0], text[1], text[2], text[3], &tx, &error); break;
+    case AS3_RETIREMENT: result = bigip_device_as3_retirement(on, text[0], text[1], text[2], &tx, &error); break;
+    case FAST_RETIREMENT:
+        result = bigip_device_fast_retirement(on, text[0], text[1], text[2], text[3], &tx, &error);
         break;
     }
     arena_free(&texts);

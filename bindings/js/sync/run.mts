@@ -3,6 +3,8 @@
 
 // A durable run and its outcome, for the sync entry.
 
+import { temporaryFilesOf } from "../adaptor/as3.mjs";
+import type { TemporaryFile } from "../adaptor/as3.mjs";
 import { block, native } from "../adaptor/call.mjs";
 import type { OutcomeHandle, RawOutcome, RawRun, RunHandle } from "../adaptor/host.mjs";
 import { DECISION, OutcomeFacts, decisionOf, reviewOf, statusOf } from "../adaptor/run.mjs";
@@ -38,6 +40,14 @@ export class Run {
   /** Asks the core to stop the run at the next safe point. */
   stop(options?: SyncOptions): RunStatus {
     return block(options, (sync, call) => native().runStop(sync, call, this.#handle), statusOf);
+  }
+
+  /**
+   * The temporary files that the AS3 deployment made. The list is empty while the run has no result. It reads only
+   * the journal.
+   */
+  temporaryFiles(options?: SyncOptions): readonly TemporaryFile[] {
+    return block(options, (sync, call) => native().runTemporaryFiles(sync, call, this.#handle), temporaryFilesOf);
   }
 
   /**
