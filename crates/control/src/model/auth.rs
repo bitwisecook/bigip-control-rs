@@ -1209,11 +1209,9 @@ impl<'v> RemoteRole<'v> {
     }
 
     /// role-info.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn role_info(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("role-info")
+    #[must_use]
+    pub fn role_info(&self) -> BTreeMap<&'v str, RemoteRoleRoleInfo<'v>> {
+        self.0.parts()
     }
 }
 

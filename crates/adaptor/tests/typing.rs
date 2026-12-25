@@ -48,7 +48,8 @@ struct Exceptions {
 fn is_open(record: &Record, blocks: &BTreeSet<&str>) -> bool {
     let mut words = record.get("keywords").unwrap_or("none").split(',');
     match record.get("form").unwrap_or_default() {
-        "integer" | "flag" | "address" | "endpoint" | "network" | "list" | "code" => false,
+        "integer" | "flag" | "address" | "endpoint" | "network" | "list" | "code" | "time"
+        | "target" => false,
         "link" | "links" | "monitors" | "parts" => record.get("to").is_none(),
         "text" => record.get("content").is_none() && words.all(|word| word == "none"),
         "block" | "blocks" => !blocks.contains(&*record.id),
@@ -59,10 +60,7 @@ fn is_open(record: &Record, blocks: &BTreeSet<&str>) -> bool {
 /// Whether the codecs read this list as parts, which the bindings have a class for.
 fn has_own_reader(id: &str) -> bool {
     let (kind, path) = id.split_once('#').unwrap();
-    let kind = Kind::new(kind);
-    bigip_adaptor::codec::text_entries(&kind)
-        .chain(bigip_adaptor::codec::read_entries(&kind))
-        .any(|(field, _)| field == path)
+    bigip_adaptor::codec::text_entries(&Kind::new(kind)).any(|(field, _)| field == path)
 }
 
 #[test]

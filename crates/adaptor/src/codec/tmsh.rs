@@ -1358,15 +1358,6 @@ fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
         .target(key.to_string()));
     }
     Ok(match &*crate::codec::writable(kind, name, value) {
-        // tmsh takes the local time of the device, and does not give the zone.
-        Value::Integer(_) if field(kind, name).is_some_and(|f| f.form == Form::Time) => {
-            return Err(unsupported(
-                key,
-                format!(
-                    "tmsh takes {name} in the time zone of the device, which the SDK does not know: use the REST route"
-                ),
-            ));
-        }
         Value::Integer(n) => n.to_string(),
         Value::Flag(_) => {
             return Err(unsupported(
@@ -3286,26 +3277,6 @@ mod write_tests {
         );
         assert_eq!(units[0].needs[0].operation, "set-member-field");
         assert_eq!(units[0].key, pool.key);
-    }
-
-    #[test]
-    fn a_time_goes_in_utc_over_rest_and_not_over_tmsh() {
-        let known = crate::schema().kinds();
-        let times = known.flat_map(|kind| {
-            let times = kind.fields.iter().filter(|f| f.form == Form::Time);
-            times.map(|field| (&kind.kind, &*field.name))
-        });
-        let mut checked = 0;
-        for (kind, name) in times {
-            let key = ObjectRef::new(kind.clone(), "/P/one");
-            let change = Change::Set(Value::Integer(1_798_148_532));
-            let sent = crate::codec::rest::rest_change(kind, &key, name, &change).unwrap();
-            assert_eq!(sent, "2026-12-24T21:42:12Z", "{key} {name}");
-            let refused = tmsh_change(kind, &key, name, &change).unwrap_err();
-            assert_eq!(refused.code, "bigip.units.field", "{key} {name}");
-            checked += 1;
-        }
-        assert!(checked > 50, "{checked}");
     }
 
     #[test]

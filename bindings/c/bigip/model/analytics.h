@@ -7326,10 +7326,10 @@ static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_email_a
     bigip_analytics_afm_sweeper_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_first_time(
-    bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_afm_sweeper_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_frequency_text(
@@ -7352,10 +7352,10 @@ static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_include
     bigip_analytics_afm_sweeper_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_failure_time(
-    bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_afm_sweeper_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_run_error_message(
@@ -7367,20 +7367,20 @@ static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_ru
     bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_sent_time(
-    bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_afm_sweeper_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_module_name(
     bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_next_time(
-    bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_afm_sweeper_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_tm_partition(
@@ -7716,12 +7716,12 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_email_addres
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_scheduled_report_get_first_time(
-    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value,
+    bigip_analytics_application_security_anomalies_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -7752,12 +7752,12 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_include_tota
     bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_scheduled_report_get_last_failure_time(
-    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value,
+    bigip_analytics_application_security_anomalies_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -7773,12 +7773,12 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_last_run_sta
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_scheduled_report_get_last_sent_time(
-    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value,
+    bigip_analytics_application_security_anomalies_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -7787,12 +7787,12 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_module_name(
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_scheduled_report_get_next_time(
-    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value,
+    bigip_analytics_application_security_anomalies_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -8192,12 +8192,12 @@ bigip_analytics_application_security_network_scheduled_report_get_email_addresse
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_application_security_network_scheduled_report_get_first_time(
-    bigip_analytics_application_security_network_scheduled_report object, const char **value,
+    bigip_analytics_application_security_network_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -8226,12 +8226,12 @@ bigip_analytics_application_security_network_scheduled_report_get_include_total(
     bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_application_security_network_scheduled_report_get_last_failure_time(
-    bigip_analytics_application_security_network_scheduled_report object, const char **value,
+    bigip_analytics_application_security_network_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -8247,12 +8247,12 @@ bigip_analytics_application_security_network_scheduled_report_get_last_run_statu
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_application_security_network_scheduled_report_get_last_sent_time(
-    bigip_analytics_application_security_network_scheduled_report object, const char **value,
+    bigip_analytics_application_security_network_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -8261,11 +8261,11 @@ bigip_analytics_application_security_network_scheduled_report_get_module_name(
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_next_time(
-    bigip_analytics_application_security_network_scheduled_report object, const char **value,
+    bigip_analytics_application_security_network_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -8498,11 +8498,11 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_first_time(
-    bigip_analytics_application_security_scheduled_report object, const char **value,
+    bigip_analytics_application_security_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_frequency_text(
@@ -8527,11 +8527,11 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
     bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_failure_time(
-    bigip_analytics_application_security_scheduled_report object, const char **value,
+    bigip_analytics_application_security_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -8546,11 +8546,11 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_sent_time(
-    bigip_analytics_application_security_scheduled_report object, const char **value,
+    bigip_analytics_application_security_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_module_name(
@@ -8558,11 +8558,11 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_next_time(
-    bigip_analytics_application_security_scheduled_report object, const char **value,
+    bigip_analytics_application_security_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_tm_partition(
@@ -8796,10 +8796,10 @@ static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_email_ad
     bigip_analytics_asm_bypass_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_first_time(
-    bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_asm_bypass_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_frequency_text(
@@ -8822,10 +8822,10 @@ static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_include_
     bigip_analytics_asm_bypass_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_failure_time(
-    bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_asm_bypass_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_run_error_message(
@@ -8837,20 +8837,20 @@ static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_run
     bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_sent_time(
-    bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_asm_bypass_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_module_name(
     bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_next_time(
-    bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_asm_bypass_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_tm_partition(
@@ -9080,10 +9080,10 @@ static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_email_addre
     bigip_analytics_asm_cpu_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_first_time(
-    bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_asm_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_frequency_text(
@@ -9106,10 +9106,10 @@ static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_include_tot
     bigip_analytics_asm_cpu_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_failure_time(
-    bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_asm_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_run_error_message(
@@ -9121,20 +9121,20 @@ static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_run_st
     bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_sent_time(
-    bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_asm_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_module_name(
     bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_next_time(
-    bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_asm_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_tm_partition(
@@ -9598,10 +9598,10 @@ static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_email_ad
     bigip_analytics_asm_memory_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_first_time(
-    bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_asm_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_frequency_text(
@@ -9624,10 +9624,10 @@ static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_include_
     bigip_analytics_asm_memory_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_failure_time(
-    bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_asm_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_run_error_message(
@@ -9639,20 +9639,20 @@ static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_run
     bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_sent_time(
-    bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_asm_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_module_name(
     bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_next_time(
-    bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_asm_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_tm_partition(
@@ -10010,11 +10010,10 @@ static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_devic
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_first_time(
-    bigip_analytics_asm_violation_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_asm_violation_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_frequency_text(
@@ -10460,11 +10459,11 @@ static inline bigip_got bigip_analytics_cpu_scheduled_report_get_email_addresses
     bigip_analytics_cpu_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_cpu_scheduled_report_get_first_time(bigip_analytics_cpu_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -10489,10 +10488,10 @@ bigip_analytics_cpu_scheduled_report_get_include_total(bigip_analytics_cpu_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_failure_time(
-    bigip_analytics_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_run_error_message(
@@ -10504,11 +10503,11 @@ static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_run_status
     bigip_analytics_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_cpu_scheduled_report_get_last_sent_time(bigip_analytics_cpu_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -10516,11 +10515,11 @@ bigip_analytics_cpu_scheduled_report_get_module_name(bigip_analytics_cpu_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_cpu_scheduled_report_get_next_time(bigip_analytics_cpu_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -10709,11 +10708,10 @@ static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_devi
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_first_time(
-    bigip_analytics_device_traffic_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_device_traffic_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_frequency_text(
@@ -10929,10 +10927,10 @@ static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_email_add
     bigip_analytics_disk_info_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_first_time(
-    bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_disk_info_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_frequency_text(
@@ -10955,10 +10953,10 @@ static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_include_t
     bigip_analytics_disk_info_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_failure_time(
-    bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_disk_info_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_run_error_message(
@@ -10970,20 +10968,20 @@ static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_run_
     bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_sent_time(
-    bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_disk_info_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_module_name(
     bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_next_time(
-    bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_disk_info_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_tm_partition(
@@ -11559,10 +11557,10 @@ static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_device
     bigip_analytics_dns_protocol_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_first_time(
-    bigip_analytics_dns_protocol_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_dns_protocol_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_frequency_text(
@@ -11869,11 +11867,11 @@ static inline bigip_got bigip_analytics_dns_scheduled_report_get_email_addresses
     bigip_analytics_dns_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_dns_scheduled_report_get_first_time(bigip_analytics_dns_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -11898,10 +11896,10 @@ bigip_analytics_dns_scheduled_report_get_include_total(bigip_analytics_dns_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_failure_time(
-    bigip_analytics_dns_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_dns_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_run_error_message(
@@ -11913,11 +11911,11 @@ static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_run_status
     bigip_analytics_dns_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_dns_scheduled_report_get_last_sent_time(bigip_analytics_dns_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -11925,11 +11923,11 @@ bigip_analytics_dns_scheduled_report_get_module_name(bigip_analytics_dns_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_dns_scheduled_report_get_next_time(bigip_analytics_dns_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -12161,10 +12159,10 @@ static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_email_addres
     bigip_analytics_dos_l3_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_first_time(
-    bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_dos_l3_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_frequency_text(
@@ -12187,10 +12185,10 @@ static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_include_tota
     bigip_analytics_dos_l3_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_failure_time(
-    bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_dos_l3_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_run_error_message(
@@ -12202,20 +12200,20 @@ static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_run_sta
     bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_sent_time(
-    bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_dos_l3_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_module_name(
     bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_next_time(
-    bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_dos_l3_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_tm_partition(
@@ -12928,10 +12926,10 @@ static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_device_group
     bigip_analytics_fw_nat_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_first_time(
-    bigip_analytics_fw_nat_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_fw_nat_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_frequency_text(
@@ -13528,11 +13526,11 @@ static inline bigip_got bigip_analytics_http_scheduled_report_get_email_addresse
     bigip_analytics_http_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_http_scheduled_report_get_first_time(bigip_analytics_http_scheduled_report object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_http_scheduled_report_get_frequency_text(
@@ -13555,10 +13553,10 @@ static inline bigip_got bigip_analytics_http_scheduled_report_get_include_total(
     bigip_analytics_http_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_http_scheduled_report_get_last_failure_time(
-    bigip_analytics_http_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_http_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_http_scheduled_report_get_last_run_error_message(
@@ -13570,10 +13568,10 @@ static inline bigip_got bigip_analytics_http_scheduled_report_get_last_run_statu
     bigip_analytics_http_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_http_scheduled_report_get_last_sent_time(
-    bigip_analytics_http_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_http_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -13581,11 +13579,11 @@ bigip_analytics_http_scheduled_report_get_module_name(bigip_analytics_http_sched
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_http_scheduled_report_get_next_time(bigip_analytics_http_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -13817,11 +13815,10 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_ema
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_first_time(
-    bigip_analytics_ip_intelligence_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_ip_intelligence_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_frequency_text(
@@ -13845,11 +13842,10 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_inc
     bigip_analytics_ip_intelligence_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_failure_time(
-    bigip_analytics_ip_intelligence_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_ip_intelligence_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_run_error_message(
@@ -13863,11 +13859,10 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_las
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_sent_time(
-    bigip_analytics_ip_intelligence_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_ip_intelligence_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_module_name(
@@ -13875,11 +13870,10 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_mod
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_next_time(
-    bigip_analytics_ip_intelligence_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_ip_intelligence_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_tm_partition(
@@ -14102,10 +14096,10 @@ static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_email_addr
     bigip_analytics_ip_layer_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_first_time(
-    bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_ip_layer_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_frequency_text(
@@ -14128,10 +14122,10 @@ static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_include_to
     bigip_analytics_ip_layer_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_failure_time(
-    bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_ip_layer_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_run_error_message(
@@ -14143,20 +14137,20 @@ static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_run_s
     bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_sent_time(
-    bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_ip_layer_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_module_name(
     bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_next_time(
-    bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_ip_layer_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_tm_partition(
@@ -14374,10 +14368,10 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_email_addr
     bigip_analytics_lsn_pool_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_first_time(
-    bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_lsn_pool_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_frequency_text(
@@ -14400,10 +14394,10 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_include_to
     bigip_analytics_lsn_pool_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_failure_time(
-    bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_lsn_pool_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_run_error_message(
@@ -14415,20 +14409,20 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_run_s
     bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_sent_time(
-    bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_lsn_pool_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_module_name(
     bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_next_time(
-    bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_lsn_pool_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_tm_partition(
@@ -14741,10 +14735,10 @@ static inline bigip_got bigip_analytics_memory_scheduled_report_get_email_addres
     bigip_analytics_memory_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_first_time(
-    bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_frequency_text(
@@ -14767,10 +14761,10 @@ static inline bigip_got bigip_analytics_memory_scheduled_report_get_include_tota
     bigip_analytics_memory_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_failure_time(
-    bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_run_error_message(
@@ -14782,20 +14776,20 @@ static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_run_sta
     bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_sent_time(
-    bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_module_name(
     bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_next_time(
-    bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_memory_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_tm_partition(
@@ -15025,10 +15019,10 @@ static inline bigip_got bigip_analytics_network_scheduled_report_get_email_addre
     bigip_analytics_network_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_first_time(
-    bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_network_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_frequency_text(
@@ -15051,10 +15045,10 @@ static inline bigip_got bigip_analytics_network_scheduled_report_get_include_tot
     bigip_analytics_network_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_last_failure_time(
-    bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_network_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_last_run_error_message(
@@ -15066,20 +15060,20 @@ static inline bigip_got bigip_analytics_network_scheduled_report_get_last_run_st
     bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_last_sent_time(
-    bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_network_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_module_name(
     bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_next_time(
-    bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_network_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_tm_partition(
@@ -15365,11 +15359,11 @@ static inline bigip_got bigip_analytics_pem_scheduled_report_get_email_addresses
     bigip_analytics_pem_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_pem_scheduled_report_get_first_time(bigip_analytics_pem_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -15394,10 +15388,10 @@ bigip_analytics_pem_scheduled_report_get_include_total(bigip_analytics_pem_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_failure_time(
-    bigip_analytics_pem_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_pem_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_run_error_message(
@@ -15409,11 +15403,11 @@ static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_run_status
     bigip_analytics_pem_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_pem_scheduled_report_get_last_sent_time(bigip_analytics_pem_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -15421,11 +15415,11 @@ bigip_analytics_pem_scheduled_report_get_module_name(bigip_analytics_pem_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_pem_scheduled_report_get_next_time(bigip_analytics_pem_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -15658,10 +15652,10 @@ static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_email_
     bigip_analytics_pool_traffic_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_first_time(
-    bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_pool_traffic_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_frequency_text(
@@ -15684,10 +15678,10 @@ static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_includ
     bigip_analytics_pool_traffic_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_failure_time(
-    bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_pool_traffic_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_run_error_message(
@@ -15699,20 +15693,20 @@ static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_r
     bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_sent_time(
-    bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_pool_traffic_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_module_name(
     bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_next_time(
-    bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_pool_traffic_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_tm_partition(
@@ -16082,10 +16076,10 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_email_addr
     bigip_analytics_proc_cpu_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_first_time(
-    bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_proc_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_frequency_text(
@@ -16108,10 +16102,10 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_include_to
     bigip_analytics_proc_cpu_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_failure_time(
-    bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_proc_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_run_error_message(
@@ -16123,20 +16117,20 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_run_s
     bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_sent_time(
-    bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_proc_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_module_name(
     bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_next_time(
-    bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_proc_cpu_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_tm_partition(
@@ -16453,11 +16447,11 @@ static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_first_time(
-    bigip_analytics_protocol_security_http_scheduled_report object, const char **value,
+    bigip_analytics_protocol_security_http_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_frequency_text(
@@ -16483,12 +16477,12 @@ static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_
     bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_protocol_security_http_scheduled_report_get_last_failure_time(
-    bigip_analytics_protocol_security_http_scheduled_report object, const char **value,
+    bigip_analytics_protocol_security_http_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -16503,11 +16497,11 @@ static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_last_sent_time(
-    bigip_analytics_protocol_security_http_scheduled_report object, const char **value,
+    bigip_analytics_protocol_security_http_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_module_name(
@@ -16515,11 +16509,11 @@ static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_next_time(
-    bigip_analytics_protocol_security_http_scheduled_report object, const char **value,
+    bigip_analytics_protocol_security_http_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_tm_partition(
@@ -16756,11 +16750,10 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_e
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_first_time(
-    bigip_analytics_protocol_security_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_protocol_security_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_frequency_text(
@@ -16784,11 +16777,10 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_i
     bigip_analytics_protocol_security_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_failure_time(
-    bigip_analytics_protocol_security_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_protocol_security_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -16803,11 +16795,10 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_l
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_sent_time(
-    bigip_analytics_protocol_security_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_protocol_security_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_module_name(
@@ -16815,11 +16806,10 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_m
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_next_time(
-    bigip_analytics_protocol_security_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_protocol_security_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_tm_partition(
@@ -17185,10 +17175,10 @@ static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_email_addre
     bigip_analytics_sip_dos_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_first_time(
-    bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_sip_dos_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_frequency_text(
@@ -17211,10 +17201,10 @@ static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_include_tot
     bigip_analytics_sip_dos_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_failure_time(
-    bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_sip_dos_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_run_error_message(
@@ -17226,20 +17216,20 @@ static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_run_st
     bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_sent_time(
-    bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_sip_dos_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_module_name(
     bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_next_time(
-    bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_sip_dos_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_tm_partition(
@@ -17467,11 +17457,11 @@ static inline bigip_got bigip_analytics_sip_scheduled_report_get_email_addresses
     bigip_analytics_sip_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_sip_scheduled_report_get_first_time(bigip_analytics_sip_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -17496,10 +17486,10 @@ bigip_analytics_sip_scheduled_report_get_include_total(bigip_analytics_sip_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_failure_time(
-    bigip_analytics_sip_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_sip_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_run_error_message(
@@ -17511,11 +17501,11 @@ static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_run_status
     bigip_analytics_sip_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_sip_scheduled_report_get_last_sent_time(bigip_analytics_sip_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -17523,11 +17513,11 @@ bigip_analytics_sip_scheduled_report_get_module_name(bigip_analytics_sip_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_sip_scheduled_report_get_next_time(bigip_analytics_sip_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -17716,12 +17706,12 @@ bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_get_device_gro
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_get_first_time(
-    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report object, const char **value,
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -17957,11 +17947,10 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_em
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_first_time(
-    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_ssl_orchestrator_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_frequency_text(
@@ -17985,11 +17974,10 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_in
     bigip_analytics_ssl_orchestrator_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_failure_time(
-    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_ssl_orchestrator_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -18004,11 +17992,10 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_la
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_sent_time(
-    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_ssl_orchestrator_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_module_name(
@@ -18016,11 +18003,10 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_mo
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_next_time(
-    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_ssl_orchestrator_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_tm_partition(
@@ -18255,10 +18241,10 @@ static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_email_a
     bigip_analytics_swg_blocked_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_first_time(
-    bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_swg_blocked_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_frequency_text(
@@ -18281,10 +18267,10 @@ static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_include
     bigip_analytics_swg_blocked_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_failure_time(
-    bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_swg_blocked_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_run_error_message(
@@ -18296,20 +18282,20 @@ static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_ru
     bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_sent_time(
-    bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_swg_blocked_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_module_name(
     bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_next_time(
-    bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_swg_blocked_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_tm_partition(
@@ -18538,11 +18524,11 @@ static inline bigip_got bigip_analytics_swg_scheduled_report_get_email_addresses
     bigip_analytics_swg_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_swg_scheduled_report_get_first_time(bigip_analytics_swg_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -18567,10 +18553,10 @@ bigip_analytics_swg_scheduled_report_get_include_total(bigip_analytics_swg_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_failure_time(
-    bigip_analytics_swg_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_swg_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_run_error_message(
@@ -18582,11 +18568,11 @@ static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_run_status
     bigip_analytics_swg_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_swg_scheduled_report_get_last_sent_time(bigip_analytics_swg_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -18594,11 +18580,11 @@ bigip_analytics_swg_scheduled_report_get_module_name(bigip_analytics_swg_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_swg_scheduled_report_get_next_time(bigip_analytics_swg_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -18963,11 +18949,10 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_email
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_first_time(
-    bigip_analytics_tcp_analytics_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_tcp_analytics_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_frequency_text(
@@ -18991,11 +18976,10 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_inclu
     bigip_analytics_tcp_analytics_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_failure_time(
-    bigip_analytics_tcp_analytics_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_tcp_analytics_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_run_error_message(
@@ -19009,11 +18993,10 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_sent_time(
-    bigip_analytics_tcp_analytics_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_tcp_analytics_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_module_name(
@@ -19021,11 +19004,10 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_modul
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_next_time(
-    bigip_analytics_tcp_analytics_scheduled_report object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_tcp_analytics_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_tm_partition(
@@ -19258,11 +19240,11 @@ static inline bigip_got bigip_analytics_tcp_scheduled_report_get_email_addresses
     bigip_analytics_tcp_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_tcp_scheduled_report_get_first_time(bigip_analytics_tcp_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -19287,10 +19269,10 @@ bigip_analytics_tcp_scheduled_report_get_include_total(bigip_analytics_tcp_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_failure_time(
-    bigip_analytics_tcp_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_tcp_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_run_error_message(
@@ -19302,11 +19284,11 @@ static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_run_status
     bigip_analytics_tcp_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_tcp_scheduled_report_get_last_sent_time(bigip_analytics_tcp_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -19314,11 +19296,11 @@ bigip_analytics_tcp_scheduled_report_get_module_name(bigip_analytics_tcp_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_tcp_scheduled_report_get_next_time(bigip_analytics_tcp_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -19672,11 +19654,11 @@ static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_
     bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_first_time(
-    bigip_analytics_traffic_classification_scheduled_report object, const char **value,
+    bigip_analytics_traffic_classification_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_frequency_text(
@@ -19702,12 +19684,12 @@ static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_
     bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_traffic_classification_scheduled_report_get_last_failure_time(
-    bigip_analytics_traffic_classification_scheduled_report object, const char **value,
+    bigip_analytics_traffic_classification_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got
@@ -19722,11 +19704,11 @@ static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_
     bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_last_sent_time(
-    bigip_analytics_traffic_classification_scheduled_report object, const char **value,
+    bigip_analytics_traffic_classification_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_module_name(
@@ -19734,11 +19716,11 @@ static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_
     bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_next_time(
-    bigip_analytics_traffic_classification_scheduled_report object, const char **value,
+    bigip_analytics_traffic_classification_scheduled_report object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_tm_partition(
@@ -19975,11 +19957,11 @@ static inline bigip_got bigip_analytics_udp_scheduled_report_get_email_addresses
     bigip_analytics_udp_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_udp_scheduled_report_get_first_time(bigip_analytics_udp_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got
@@ -20004,10 +19986,10 @@ bigip_analytics_udp_scheduled_report_get_include_total(bigip_analytics_udp_sched
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_failure_time(
-    bigip_analytics_udp_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_udp_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_run_error_message(
@@ -20019,11 +20001,11 @@ static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_run_status
     bigip_analytics_udp_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got
 bigip_analytics_udp_scheduled_report_get_last_sent_time(bigip_analytics_udp_scheduled_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -20031,11 +20013,11 @@ bigip_analytics_udp_scheduled_report_get_module_name(bigip_analytics_udp_schedul
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_udp_scheduled_report_get_next_time(bigip_analytics_udp_scheduled_report object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -20309,11 +20291,11 @@ static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_email_addresse
     bigip_analytics_vcmp_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got
 bigip_analytics_vcmp_scheduled_report_get_first_time(bigip_analytics_vcmp_scheduled_report object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_frequency_text(
@@ -20336,10 +20318,10 @@ static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_include_total(
     bigip_analytics_vcmp_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_failure_time(
-    bigip_analytics_vcmp_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_vcmp_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_run_error_message(
@@ -20351,10 +20333,10 @@ static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_run_statu
     bigip_analytics_vcmp_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_sent_time(
-    bigip_analytics_vcmp_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_vcmp_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got
@@ -20362,11 +20344,11 @@ bigip_analytics_vcmp_scheduled_report_get_module_name(bigip_analytics_vcmp_sched
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_analytics_vcmp_scheduled_report_get_next_time(bigip_analytics_vcmp_scheduled_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -20588,10 +20570,10 @@ static inline bigip_got bigip_analytics_virtual_scheduled_report_get_email_addre
     bigip_analytics_virtual_scheduled_report object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "email-addresses", value, error);
 }
-/** first-time. */
+/** first-time. Unit: seconds since 1970. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_first_time(
-    bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "first-time", value, error);
+    bigip_analytics_virtual_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "first-time", value, error);
 }
 /** The word of `frequency`, also one that this version does not know. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_frequency_text(
@@ -20614,10 +20596,10 @@ static inline bigip_got bigip_analytics_virtual_scheduled_report_get_include_tot
     bigip_analytics_virtual_scheduled_report object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "include-total", value, error);
 }
-/** last-failure-time. Default: `0`. */
+/** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_failure_time(
-    bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-failure-time", value, error);
+    bigip_analytics_virtual_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-failure-time", value, error);
 }
 /** last-run-error-message. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_run_error_message(
@@ -20629,20 +20611,20 @@ static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_run_st
     bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-run-status", value, error);
 }
-/** last-sent-time. Default: `0`. */
+/** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_sent_time(
-    bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sent-time", value, error);
+    bigip_analytics_virtual_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-sent-time", value, error);
 }
 /** module-name. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_module_name(
     bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "module-name", value, error);
 }
-/** next-time. */
+/** next-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_next_time(
-    bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "next-time", value, error);
+    bigip_analytics_virtual_scheduled_report object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "next-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_tm_partition(

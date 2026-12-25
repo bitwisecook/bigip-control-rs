@@ -40,7 +40,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        priority_classes {priority-classes text 1 {} {} 0 {}}
+        priority_classes {priority-classes parts 1 net/bwc/priority-group/priority-classes {} 0 {}}
     }}
     BwcPriorityGroupPriorityClass {read {
         description {description text 1 {} {} 0 {}}
@@ -146,7 +146,7 @@
     FdbTunnel {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        records {records text 1 {} {} 0 {}}
+        records {records parts 1 net/fdb/tunnel/records {} 0 {}}
     }}
     FdbTunnelRecord {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -596,7 +596,7 @@
         router_lifetime {router-lifetime integer-or-word 1 {} default 0 {}}
         unmanaged {unmanaged flag 1 {} {} 0 {}}
         vlan {vlan link 1 net/vlan {} 0 {}}
-        prefixes {prefixes text 1 {} {} 0 {}}
+        prefixes {prefixes parts 1 net/router-advertisement/prefixes {} 0 {}}
     }}
     RouterAdvertisementPrefix {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1122,7 +1122,7 @@
         syn_flood_rate_limit {syn-flood-rate-limit integer 1 {} {} 0 {}}
         syncache_threshold {syncache-threshold integer 1 {} {} 0 {}}
         tag {tag integer-or-word 1 {} 4096 0 {}}
-        interfaces {interfaces text 1 {} {} 0 {}}
+        interfaces {interfaces parts 1 net/vlan/interfaces {} 0 {}}
         dag_adjustment {dag-adjustment words 1 {} {none bit-roll xor-5mid-xor-5low nibble-roll} 1 {}}
         fwd_mode {fwd-mode words 1 {} {l3 passive virtual-wire none} 1 {}}
         ipv6_prefix_len {ipv6-prefix-len integer 1 {} {} 0 {}}
@@ -1155,7 +1155,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_timeout {cache-timeout integer 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        services {services text 1 {} {} 0 {}}
+        services {services parts 1 net/wccp/services {} 0 {}}
     }}
     WccpService {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}

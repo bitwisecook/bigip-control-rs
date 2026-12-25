@@ -137,7 +137,7 @@
         dns_resolver {dns-resolver link 1 net/dns-resolver {} 0 {}}
         max_response_size {max-response-size integer 1 {} {} 0 {}}
         ssl_profile {ssl-profile link 1 ltm/profile/server-ssl {} 0 {}}
-        target_vs {target-vs text 1 {} {} 0 {}}
+        target_vs {target-vs link 1 ltm/virtual {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
     }}
     AaaKerberos {read {
@@ -154,9 +154,9 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         local_path {local-path text 1 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -164,7 +164,7 @@
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -210,7 +210,7 @@
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         transport_security_mode {transport-security-mode words 1 {} {cert open simple} 1 {}}
-        accessgates {accessgates text 1 {} {} 0 {}}
+        accessgates {accessgates parts 1 apm/aaa/oam/accessgates {} 0 {}}
     }}
     AaaOamAccessgate {refer {
     }}
@@ -226,8 +226,8 @@
         auto_jwt_config_name {auto-jwt-config-name link 1 apm/oauth/jwt-config {} 0 {}}
         discovery_interval {discovery-interval integer 1 {} {} 0 {}}
         ignore_expired_cert {ignore-expired-cert words 1 {} {true false} 0 {}}
-        introspect {introspect text 1 {} {} 0 {}}
-        last_discovery_time {last-discovery-time text 1 {} {} 0 {}}
+        introspect {introspect text 1 {} {supported unsupported} 0 {}}
+        last_discovery_time {last-discovery-time time 0 {} {} 0 {}}
         manual_jwt_config_name {manual-jwt-config-name link 1 apm/oauth/jwt-config {} 0 {}}
         max_json_nesting_layers {max-json-nesting-layers integer 1 {} {} 0 {}}
         max_response_size {max-response-size integer 1 {} {} 0 {}}
@@ -301,9 +301,9 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         local_path {local-path text 1 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -311,7 +311,7 @@
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     AaaRadius {read {
         acct_port {acct-port integer 1 {} {} 0 {}}
@@ -407,7 +407,7 @@
         serverssl_profile_name {serverssl-profile-name link 1 ltm/profile/server-ssl {} 0 {}}
         sign_artifact_resolution_rq {sign-artifact-resolution-rq switch 1 {} {true false} 1 {}}
         signature_type {signature-type words 1 {} {rsa-sha1 rsa-sha384 rsa-sha512} 0 {}}
-        single_logout_binding {single-logout-binding text 1 {} {} 0 {}}
+        single_logout_binding {single-logout-binding text 1 {} http-post 0 {}}
         single_logout_response_uri {single-logout-response-uri text 1 {} {} 0 {}}
         single_logout_uri {single-logout-uri text 1 {} {} 0 {}}
         sso_binding {sso-binding words 1 {} {http-post http-redirect} 1 {}}
@@ -422,7 +422,7 @@
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         source_ip {source-ip address 1 {} any6 0 {}}
-        config_files {config-files text 1 {} {} 0 {}}
+        config_files {config-files parts 1 apm/aaa/securid/config-files {} 0 {}}
     }}
     AaaSecuridConfigFile {refer {
     }}
@@ -550,7 +550,7 @@
     EphemeralAuthRadiusAuthClient {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        nas_ip {nas-ip text 1 {} {} 0 {}}
+        nas_ip {nas-ip address 1 {} any6 0 {}}
         vendor_name {vendor-name words 1 {} {cisco bluecoat f5 juniper paloalto} 0 {}}
     }}
     EphemeralAuthRadiusAuthClientHostGroup {read {
@@ -577,10 +577,10 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         local_path {local-path text 1 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         oesis_version {oesis-version text 1 {} {} 0 {}}
@@ -588,7 +588,7 @@
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         system_package {system-package text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         version {version text 1 {} {} 0 {}}
         server {server text 1 {} {} 0 {}}
     }}
@@ -1094,7 +1094,7 @@
         continuous_check {continuous-check switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         type {type words 1 {} {antivirus firewall patch-management antispyware peer-to-peer hard-disk-encryption health-agent} 1 {}}
-        items {items text 1 {} {} 0 {}}
+        items {items parts 1 apm/policy/agent/endpoint-check-software/items {} 0 {}}
     }}
     PolicyAgentEndpointCheckSoftwareItem {read {
         db_age {db-age integer 1 {} {} 0 {}}
@@ -1430,17 +1430,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         local_path {local-path text 1 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         type {type words 1 {} {logon aaa-f5-mfa-device-registration aaa-f5-mfa-user-verification decision-box message-box oauth-authz oauth-authz-client-app oauth-authz-scope okta-mfa resource-app-tunnel resource-network-access resource-portal-access resource-remote-desktop resource-saml resource-webssh resource-webtop-link resource-webtop-section secure-access-client webtop} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
-        templates {templates text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
+        templates {templates parts 1 apm/policy/customization-group/templates {} 0 {}}
         source {source link 1 apm/policy/customization-source {} 0 {}}
     }}
     PolicyCustomizationGroupSet {read {
@@ -1467,10 +1467,10 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         extension {extension text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         local_path {local-path text 1 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -1478,7 +1478,7 @@
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     PolicyPolicyItem {manage {
         caption {caption text 1 {} {} 0 {}}
@@ -1507,15 +1507,15 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         local_path {local-path text 1 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     PolicyPsyncDynamicResource {read {
         access_profile {access-profile link 1 apm/profile/access {} 0 {}}
@@ -1540,13 +1540,13 @@
     }}
     PolicyPsyncStatus {read {
         access_profile {access-profile text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         source_device {source-device text 1 {} {} 0 {}}
         sync_description {sync-description text 1 {} {} 0 {}}
         sync_status {sync-status text 1 {} {} 0 {}}
         target_device {target-device text 1 {} {} 0 {}}
-        update_time {update-time text 1 {} {} 0 {}}
+        update_time {update-time time 0 {} {} 0 {}}
     }}
     PolicyWindowsGroupPolicyFile {refer {
     }}
@@ -1590,7 +1590,7 @@
         type {type words 1 {} {all identity-service ltm-apm oauth-resource-server rdg-rap ssl-vpn sso swg-explicit swg-transparent system-authentication api-protection ssl-orchestrator} 0 {}}
         use_http_503_on_error {use-http-503-on-error switch 1 {} {true false} 1 {}}
         user_identity_method {user-identity-method words 1 {} {http ip-address credentials oauth-token} 0 {}}
-        domain_groups {domain-groups text 1 {} {} 0 {}}
+        domain_groups {domain-groups parts 1 apm/profile/access/domain-groups {} 0 {}}
         log_settings {log-settings links 1 apm/log-setting {} 0 {}}
     }}
     ProfileAccessDomainGroup {read {
@@ -1623,7 +1623,7 @@
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         tunnel_name {tunnel-name link 1 net/tunnels/tunnel {} 0 {}}
-        client_policy {client-policy text 1 {} {} 0 {}}
+        client_policy {client-policy parts 1 apm/profile/connectivity/client-policy {} 0 {}}
         allow_tls_fallback {allow-tls-fallback switch 1 {} {true false} 1 {}}
         apm_clients_log_level {apm-clients-log-level words 1 {} {debug error trace warning} 0 {}}
         from {from text 1 {} {} 0 {}}
@@ -1809,7 +1809,7 @@
         dns {dns texts 1 {} {} 0 {}}
         ipv4 {ipv4 networks 1 {} {} 0 {}}
         ipv6 {ipv6 networks 1 {} {} 0 {}}
-        last_discovery_time {last-discovery-time text 1 {} {} 0 {}}
+        last_discovery_time {last-discovery-time time 0 {} {} 0 {}}
         max_response_size {max-response-size integer 1 {} {} 0 {}}
         trusted_ca_bundle {trusted-ca-bundle link 1 sys/file/ssl-cert {} 0 {}}
         type {type words 1 {} {custom microsoft zoom} 0 {}}
@@ -1818,13 +1818,13 @@
         acl_order {acl-order integer 1 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         application_launch_warning {application-launch-warning switch 1 {} {true false} 1 {}}
-        customization_group {customization-group text 1 {} {} 0 {}}
+        customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         description {description text 1 {} {} 0 {}}
         java_tunnel {java-tunnel text 1 {} {} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         type {type words 1 {} {app-tunnel last network-access remote-desktop web-application saml webssh} 0 {}}
-        apps {apps text 1 {} {} 0 {}}
+        apps {apps parts 1 apm/resource/app-tunnel/apps {} 0 {}}
     }}
     ResourceAppTunnelApp {read {
         compression_adaptive {compression-adaptive text 1 {} true 0 {}}
@@ -1861,7 +1861,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        entries {entries text 1 {} {} 0 {}}
+        entries {entries parts 1 apm/resource/client-traffic-classifier/entries {} 0 {}}
     }}
     ResourceClientTrafficClassifierEntry {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1953,7 +1953,7 @@
         type {type words 1 {} {network-access app-tunnel last remote-desktop web-application saml webssh} 0 {}}
         wins_primary {wins-primary address 1 {} any6 0 {}}
         wins_secondary {wins-secondary address 1 {} any6 0 {}}
-        optimized_app {optimized-app text 1 {} {} 0 {}}
+        optimized_app {optimized-app parts 1 apm/resource/network-access/optimized-app {} 0 {}}
         address_space_exclude {address-space-exclude parts 1 apm/resource/network-access/address-space-exclude {} 0 {}}
         address_space_include {address-space-include parts 1 apm/resource/network-access/address-space-include {} 0 {}}
     }}
@@ -1995,7 +1995,7 @@
         publish_on_webtop {publish-on-webtop switch 1 {} {true false} 1 {}}
         sandbox_file {sandbox-file text 1 {} {} 0 {}}
         scheme_patching {scheme-patching switch 1 {} {true false} 1 {}}
-        items {items text 1 {} {} 0 {}}
+        items {items parts 1 apm/resource/portal-access/items {} 0 {}}
         ephemeral_auth {ephemeral-auth switch 1 {} {true false} 1 {}}
     }}
     ResourcePortalAccessItem {read {
@@ -2137,7 +2137,7 @@
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         max_size {max-size integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        files {files text 1 {} {} 0 {}}
+        files {files parts 1 apm/resource/sandbox/files {} 0 {}}
     }}
     ResourceSandboxFile {read {
         content_type {content-type text 1 {} {} 0 {}}
@@ -2153,7 +2153,7 @@
         customization_group {customization-group link 1 apm/policy/customization-group {} 0 {}}
         description {description text 1 {} {} 0 {}}
         host {host text 1 {} {} 0 {}}
-        ip {ip text 1 {} {} 0 {}}
+        ip {ip address 1 {} any6 0 {}}
         location_specific {location-specific switch 1 {} {true false} 1 {}}
         port {port integer 1 {} {} 0 {}}
         pua_auth_name {pua-auth-name link 1 apm/ephemeral-auth/auth-config {} 0 {}}
@@ -2276,7 +2276,7 @@
         log_level {log-level words 1 {} {alert crit debug emerg err info notice warn} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         passthrough_mode {passthrough-mode switch 1 {} {true false} 1 {}}
-        forms {forms text 1 {} {} 0 {}}
+        forms {forms parts 1 apm/sso/form-basedv2/forms {} 0 {}}
     }}
     SsoFormBasedv2Form {read {
         id_type {id-type words 1 {} {action id inputs name order} 0 {}}
@@ -2442,7 +2442,7 @@
         serverssl_profile_name {serverssl-profile-name text 1 {} {} 0 {}}
         sign_artifact_resolution_rq {sign-artifact-resolution-rq text 1 {} {} 0 {}}
         signature_type {signature-type words 1 {} {rsa-sha1 rsa-sha256 rsa-sha384 rsa-sha512} 1 {}}
-        single_logout_binding {single-logout-binding text 1 {} {} 0 {}}
+        single_logout_binding {single-logout-binding text 1 {} http-post 0 {}}
         single_logout_response_uri {single-logout-response-uri text 1 {} {} 0 {}}
         single_logout_uri {single-logout-uri text 1 {} {} 0 {}}
         sp_certificate {sp-certificate link 1 sys/file/ssl-cert {} 0 {}}
@@ -2472,7 +2472,7 @@
         swg_service_failure_action {swg-service-failure-action text 1 {} {} 0 {}}
     }}
     UrlFilter {read {
-        allowed_categories {allowed-categories texts 1 {} {} 0 {}}
+        allowed_categories {allowed-categories links 1 ltm/classification/category {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         blocked_categories {blocked-categories texts 1 {} {} 0 {}}
         confirmed_categories {confirmed-categories links 1 ltm/classification/category {} 0 {}}

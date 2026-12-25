@@ -4202,10 +4202,20 @@ static inline bigip_got bigip_gtm_listener_get_vlans_enabled(bigip_gtm_listener 
                                                              bigip_error **error) {
     return bigip_model_flag(object.object, "vlans-enabled", value, error);
 }
-/** profiles. */
-static inline bigip_got bigip_gtm_listener_get_profiles(bigip_gtm_listener object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "profiles", value, error);
+/** profiles. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_gtm_listener_get_profiles(bigip_gtm_listener object, const char *name,
+                                                        bigip_gtm_listener_profile *part,
+                                                        bigip_error **error) {
+    return bigip_model_part(object.object, "profiles", "gtm/listener/profiles", name, &part->object,
+                            error);
+}
+/** The next part of `profiles`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_gtm_listener_next_profiles(bigip_gtm_listener object, size_t *cursor,
+                                                         bigip_gtm_listener_profile *part,
+                                                         bigip_error **error) {
+    return bigip_model_next_part(object.object, "profiles", "gtm/listener/profiles", cursor,
+                                 &part->object, error);
 }
 /** rules. It gives the links, with the name of each target. bigip_links_count() counts them. */
 static inline bigip_got bigip_gtm_listener_get_rules(bigip_gtm_listener object,
@@ -11260,10 +11270,22 @@ bigip_gtm_prober_pool_get_load_balancing_mode(bigip_gtm_prober_pool object,
         *value = bigip_gtm_prober_pool_load_balancing_mode_from(text);
     return got;
 }
-/** members. */
+/** members. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_gtm_prober_pool_get_members(bigip_gtm_prober_pool object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "members", value, error);
+                                                          const char *name,
+                                                          bigip_gtm_prober_pool_member *part,
+                                                          bigip_error **error) {
+    return bigip_model_part(object.object, "members", "gtm/prober-pool/members", name,
+                            &part->object, error);
+}
+/** The next part of `members`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_gtm_prober_pool_next_members(bigip_gtm_prober_pool object,
+                                                           size_t *cursor,
+                                                           bigip_gtm_prober_pool_member *part,
+                                                           bigip_error **error) {
+    return bigip_model_next_part(object.object, "members", "gtm/prober-pool/members", cursor,
+                                 &part->object, error);
 }
 
 // gtm/prober-pool/members
@@ -12015,6 +12037,30 @@ static inline bigip_got
 bigip_gtm_server_virtual_server_get_translation_port(bigip_gtm_server_virtual_server object,
                                                      int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "translation-port", value, error);
+}
+/** from. */
+static inline bigip_got
+bigip_gtm_server_virtual_server_get_from(bigip_gtm_server_virtual_server object, bigip_texts *value,
+                                         bigip_error **error) {
+    return bigip_model_texts(object.object, "from", value, error);
+}
+/** min. */
+static inline bigip_got
+bigip_gtm_server_virtual_server_get_min(bigip_gtm_server_virtual_server object, int64_t *value,
+                                        bigip_error **error) {
+    return bigip_model_integer(object.object, "min", value, error);
+}
+/** of. */
+static inline bigip_got
+bigip_gtm_server_virtual_server_get_of(bigip_gtm_server_virtual_server object, bigip_texts *value,
+                                       bigip_error **error) {
+    return bigip_model_texts(object.object, "of", value, error);
+}
+/** require. */
+static inline bigip_got
+bigip_gtm_server_virtual_server_get_require(bigip_gtm_server_virtual_server object, int64_t *value,
+                                            bigip_error **error) {
+    return bigip_model_integer(object.object, "require", value, error);
 }
 
 // gtm/topology

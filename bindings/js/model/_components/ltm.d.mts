@@ -624,16 +624,10 @@ export type ClassificationSignatureDefinitionSpec<S extends $.Scope = $.Scope> =
   {
     /** last-attempt-automatic-mode. */
     readonly "last-attempt-automatic-mode"?: $.Value<S, string>;
-    /** last-attempt-datetime. */
-    readonly "last-attempt-datetime"?: $.Value<S, string>;
     /** last-attempt-user. */
     readonly "last-attempt-user"?: $.Value<S, string>;
     /** last-update-automatic-mode. */
     readonly "last-update-automatic-mode"?: $.Value<S, string>;
-    /** last-update-datetime. */
-    readonly "last-update-datetime"?: $.Value<S, string>;
-    /** last-update-user. */
-    readonly "last-update-user"?: $.Value<S, string>;
     /** message. */
     readonly "message"?: $.Value<S, string>;
     /** tm-partition. */
@@ -692,8 +686,6 @@ export type ClassificationSignatureVersionSpec<S extends $.Scope = $.Scope> = {
   readonly "qm-protocols-filename"?: $.Value<S, string>;
   /** qm-protocols-version. */
   readonly "qm-protocols-version"?: $.Value<S, string>;
-  /** updated-time. */
-  readonly "updated-time"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `ltm/classification/signature-version` uses. */
@@ -793,14 +785,8 @@ export type ClassificationUrldbFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -813,8 +799,6 @@ export type ClassificationUrldbFileSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -5470,8 +5454,6 @@ export type PolicySpec<S extends $.Scope = $.Scope> = {
   readonly "draft-copy"?: $.Link<S, "ltm/policy">;
   /** hints. Default: `0`. */
   readonly "hints"?: $.Value<S, string>;
-  /** last-modified. */
-  readonly "last-modified"?: $.Value<S, string>;
   /** legacy. */
   readonly "legacy"?: $.Value<S, boolean>;
   /** tm-partition. */
@@ -9227,14 +9209,8 @@ export type TacdbCustomdbFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -9247,8 +9223,6 @@ export type TacdbCustomdbFileSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -9264,8 +9238,6 @@ export type TacdbCustomdbFileUses<S extends $.Scope = $.Scope> = {
 
 /** The fields of a component of the kind `ltm/tacdb/licenseddb`. */
 export type TacdbLicenseddbSpec<S extends $.Scope = $.Scope> = {
-  /** last-sync-datetime. */
-  readonly "last-sync-datetime"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** poll-interval. Default: `0`. */
@@ -9287,14 +9259,8 @@ export type TacdbLicenseddbFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** is-dynamic. Default: `false`. */
   readonly "is-dynamic"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** mode. Default: `0`. */
   readonly "mode"?: $.Value<S, number>;
   /** tm-partition. */
@@ -9307,8 +9273,6 @@ export type TacdbLicenseddbFileSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `ltm/tacdb/licenseddb-file` uses. */
@@ -9365,7 +9329,7 @@ export type TrafficMatchingCriteriaSpec<S extends $.Scope = $.Scope> = {
   readonly "destination-port-list"?: $.Link<S, "net/port-list">;
   /** protocol. Default: `any`. */
   readonly "protocol"?: $.Value<S, string>;
-  /** route-domain. */
+  /** route-domain. Default: `any`. */
   readonly "route-domain"?: $.Link<S, "net/route-domain", "any">;
   /** source-address-inline. */
   readonly "source-address-inline"?: $.Value<S, string>;

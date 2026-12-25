@@ -83,7 +83,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         status {status switch 1 {} {enabled disabled} 1 {}}
         transactional {transactional switch 1 {} {enabled disabled} 1 {}}
-        rules {rules text 1 {} {} 0 {}}
+        rules {rules parts 1 pem/policy/rules {} 0 {}}
     }}
     PolicyRule {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -102,7 +102,7 @@
         tcp_analytics_enable {tcp-analytics-enable switch 1 {} {enabled disabled} 1 {}}
         tcp_optimization_downlink {tcp-optimization-downlink text 1 {} {} 0 {}}
         tcp_optimization_uplink {tcp-optimization-uplink text 1 {} {} 0 {}}
-        flow_info_filters {flow-info-filters text 1 {} {} 0 {}}
+        flow_info_filters {flow-info-filters parts 1 pem/policy/rules/flow-info-filters {} 0 {}}
     }}
     PolicyRuleFlowInfoFilter {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}

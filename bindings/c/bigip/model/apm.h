@@ -7353,10 +7353,14 @@ static inline bigip_got bigip_apm_aaa_http_connector_transport_get_ssl_profile_n
     return bigip_model_link_name(object.object, "ssl-profile", value, error);
 }
 /** target-vs. */
-static inline bigip_got
-bigip_apm_aaa_http_connector_transport_get_target_vs(bigip_apm_aaa_http_connector_transport object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "target-vs", value, error);
+static inline bigip_got bigip_apm_aaa_http_connector_transport_get_target_vs(
+    bigip_apm_aaa_http_connector_transport object, bigip_ltm_virtual *target, bigip_error **error) {
+    return bigip_model_link(object.object, "target-vs", &target->object, error);
+}
+/** The full path that `target-vs` gives. */
+static inline bigip_got bigip_apm_aaa_http_connector_transport_get_target_vs_name(
+    bigip_apm_aaa_http_connector_transport object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "target-vs", value, error);
 }
 /** timeout. Default: `5`. */
 static inline bigip_got
@@ -7518,23 +7522,29 @@ bigip_apm_aaa_kerberos_keytab_file_get_checksum(bigip_apm_aaa_kerberos_keytab_fi
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_apm_aaa_kerberos_keytab_file_get_create_time(bigip_apm_aaa_kerberos_keytab_file object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_apm_aaa_kerberos_keytab_file_get_created_by(bigip_apm_aaa_kerberos_keytab_file object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                                  bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
 }
-/** last-update-time. */
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_apm_aaa_kerberos_keytab_file_get_created_by_name(bigip_apm_aaa_kerberos_keytab_file object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
+}
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_apm_aaa_kerberos_keytab_file_get_last_update_time(bigip_apm_aaa_kerberos_keytab_file object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                        time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** local-path. */
 static inline bigip_got
@@ -7583,11 +7593,17 @@ bigip_apm_aaa_kerberos_keytab_file_get_system_path(bigip_apm_aaa_kerberos_keytab
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_apm_aaa_kerberos_keytab_file_get_updated_by(bigip_apm_aaa_kerberos_keytab_file object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                                  bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_apm_aaa_kerberos_keytab_file_get_updated_by_name(bigip_apm_aaa_kerberos_keytab_file object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got
@@ -7954,10 +7970,21 @@ bigip_apm_aaa_oam_get_transport_security_mode(bigip_apm_aaa_oam object,
         *value = bigip_apm_aaa_oam_transport_security_mode_from(text);
     return got;
 }
-/** accessgates. */
+/** accessgates. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_apm_aaa_oam_get_accessgates(bigip_apm_aaa_oam object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "accessgates", value, error);
+                                                          const char *name,
+                                                          bigip_apm_aaa_oam_accessgate *part,
+                                                          bigip_error **error) {
+    return bigip_model_part(object.object, "accessgates", "apm/aaa/oam/accessgates", name,
+                            &part->object, error);
+}
+/** The next part of `accessgates`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_apm_aaa_oam_next_accessgates(bigip_apm_aaa_oam object, size_t *cursor,
+                                                           bigip_apm_aaa_oam_accessgate *part,
+                                                           bigip_error **error) {
+    return bigip_model_next_part(object.object, "accessgates", "apm/aaa/oam/accessgates", cursor,
+                                 &part->object, error);
 }
 
 // apm/aaa/oam/accessgates
@@ -8107,11 +8134,11 @@ bigip_apm_aaa_oauth_provider_get_introspect(bigip_apm_aaa_oauth_provider object,
                                             bigip_error **error) {
     return bigip_model_text(object.object, "introspect", value, error);
 }
-/** last-discovery-time. */
+/** last-discovery-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_apm_aaa_oauth_provider_get_last_discovery_time(bigip_apm_aaa_oauth_provider object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-discovery-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-discovery-time", value, error);
 }
 /** manual-jwt-config-name. */
 static inline bigip_got bigip_apm_aaa_oauth_provider_get_manual_jwt_config_name(
@@ -8805,20 +8832,26 @@ static inline bigip_got bigip_apm_aaa_ping_access_properties_file_get_checksum(
     bigip_apm_aaa_ping_access_properties_file object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_apm_aaa_ping_access_properties_file_get_create_time(
-    bigip_apm_aaa_ping_access_properties_file object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+    bigip_apm_aaa_ping_access_properties_file object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got bigip_apm_aaa_ping_access_properties_file_get_created_by(
-    bigip_apm_aaa_ping_access_properties_file object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+    bigip_apm_aaa_ping_access_properties_file object, bigip_auth_user *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
 }
-/** last-update-time. */
-static inline bigip_got bigip_apm_aaa_ping_access_properties_file_get_last_update_time(
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_apm_aaa_ping_access_properties_file_get_created_by_name(
     bigip_apm_aaa_ping_access_properties_file object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    return bigip_model_link_name(object.object, "created-by", value, error);
+}
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_apm_aaa_ping_access_properties_file_get_last_update_time(
+    bigip_apm_aaa_ping_access_properties_file object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** local-path. */
 static inline bigip_got bigip_apm_aaa_ping_access_properties_file_get_local_path(
@@ -8863,10 +8896,16 @@ static inline bigip_got bigip_apm_aaa_ping_access_properties_file_get_system_pat
     bigip_apm_aaa_ping_access_properties_file object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got bigip_apm_aaa_ping_access_properties_file_get_updated_by(
+    bigip_apm_aaa_ping_access_properties_file object, bigip_auth_user *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_apm_aaa_ping_access_properties_file_get_updated_by_name(
     bigip_apm_aaa_ping_access_properties_file object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 
 // apm/aaa/radius
@@ -9846,11 +9885,22 @@ static inline bigip_got bigip_apm_aaa_securid_get_source_ip(bigip_apm_aaa_securi
                                                             bigip_error **error) {
     return bigip_model_address(object.object, "source-ip", value, error);
 }
-/** config-files. */
-static inline bigip_got bigip_apm_aaa_securid_get_config_files(bigip_apm_aaa_securid object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "config-files", value, error);
+/** config-files. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_aaa_securid_get_config_files(bigip_apm_aaa_securid object, const char *name,
+                                       bigip_apm_aaa_securid_config_file *part,
+                                       bigip_error **error) {
+    return bigip_model_part(object.object, "config-files", "apm/aaa/securid/config-files", name,
+                            &part->object, error);
+}
+/** The next part of `config-files`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_apm_aaa_securid_next_config_files(bigip_apm_aaa_securid object, size_t *cursor,
+                                        bigip_apm_aaa_securid_config_file *part,
+                                        bigip_error **error) {
+    return bigip_model_next_part(object.object, "config-files", "apm/aaa/securid/config-files",
+                                 cursor, &part->object, error);
 }
 
 // apm/aaa/securid/config-files
@@ -11068,8 +11118,9 @@ static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_client_get_descript
 }
 /** nas-ip. Default: `any6`. */
 static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_client_get_nas_ip(
-    bigip_apm_ephemeral_auth_radius_auth_client object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "nas-ip", value, error);
+    bigip_apm_ephemeral_auth_radius_auth_client object, const bigip_endpoint **value,
+    bigip_error **error) {
+    return bigip_model_address(object.object, "nas-ip", value, error);
 }
 /** The word of `vendor-name`, also one that this version does not know. */
 static inline bigip_got bigip_apm_ephemeral_auth_radius_auth_client_get_vendor_name_text(
@@ -11316,17 +11367,23 @@ bigip_apm_epsec_epsec_package_get_checksum(bigip_apm_epsec_epsec_package object,
                                            bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_apm_epsec_epsec_package_get_create_time(bigip_apm_epsec_epsec_package object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+bigip_apm_epsec_epsec_package_get_create_time(bigip_apm_epsec_epsec_package object, time_t *value,
+                                              bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_apm_epsec_epsec_package_get_created_by(bigip_apm_epsec_epsec_package object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                             bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_apm_epsec_epsec_package_get_created_by_name(bigip_apm_epsec_epsec_package object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** device-group. */
 static inline bigip_got
@@ -11340,11 +11397,11 @@ bigip_apm_epsec_epsec_package_get_device_group_name(bigip_apm_epsec_epsec_packag
                                                     const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_apm_epsec_epsec_package_get_last_update_time(bigip_apm_epsec_epsec_package object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** local-path. */
 static inline bigip_got
@@ -11394,11 +11451,17 @@ bigip_apm_epsec_epsec_package_get_system_package(bigip_apm_epsec_epsec_package o
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-package", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_apm_epsec_epsec_package_get_updated_by(bigip_apm_epsec_epsec_package object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                             bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_apm_epsec_epsec_package_get_updated_by_name(bigip_apm_epsec_epsec_package object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** version. */
 static inline bigip_got
@@ -16679,11 +16742,21 @@ static inline bigip_got bigip_apm_policy_agent_endpoint_check_software_get_type(
         *value = bigip_apm_policy_agent_endpoint_check_software_type_from(text);
     return got;
 }
-/** items. */
+/** items. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_apm_policy_agent_endpoint_check_software_get_items(
-    bigip_apm_policy_agent_endpoint_check_software object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "items", value, error);
+    bigip_apm_policy_agent_endpoint_check_software object, const char *name,
+    bigip_apm_policy_agent_endpoint_check_software_item *part, bigip_error **error) {
+    return bigip_model_part(object.object, "items",
+                            "apm/policy/agent/endpoint-check-software/items", name, &part->object,
+                            error);
+}
+/** The next part of `items`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_policy_agent_endpoint_check_software_next_items(
+    bigip_apm_policy_agent_endpoint_check_software object, size_t *cursor,
+    bigip_apm_policy_agent_endpoint_check_software_item *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "items",
+                                 "apm/policy/agent/endpoint-check-software/items", cursor,
+                                 &part->object, error);
 }
 
 // apm/policy/agent/endpoint-check-software/items
@@ -20397,22 +20470,27 @@ bigip_apm_policy_customization_group_get_checksum(bigip_apm_policy_customization
                                                   const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_apm_policy_customization_group_get_create_time(bigip_apm_policy_customization_group object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_apm_policy_customization_group_get_created_by(bigip_apm_policy_customization_group object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                                    bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
 }
-/** last-update-time. */
-static inline bigip_got bigip_apm_policy_customization_group_get_last_update_time(
+/** The full path that `created-by` gives. */
+static inline bigip_got bigip_apm_policy_customization_group_get_created_by_name(
     bigip_apm_policy_customization_group object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+    return bigip_model_link_name(object.object, "created-by", value, error);
+}
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_apm_policy_customization_group_get_last_update_time(
+    bigip_apm_policy_customization_group object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** local-path. */
 static inline bigip_got
@@ -20467,17 +20545,32 @@ bigip_apm_policy_customization_group_get_type(bigip_apm_policy_customization_gro
         *value = bigip_apm_policy_customization_group_type_from(text);
     return got;
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_apm_policy_customization_group_get_updated_by(bigip_apm_policy_customization_group object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                                    bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
 }
-/** templates. */
-static inline bigip_got
-bigip_apm_policy_customization_group_get_templates(bigip_apm_policy_customization_group object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "templates", value, error);
+/** The full path that `updated-by` gives. */
+static inline bigip_got bigip_apm_policy_customization_group_get_updated_by_name(
+    bigip_apm_policy_customization_group object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
+}
+/** templates. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_customization_group_get_templates(
+    bigip_apm_policy_customization_group object, const char *name,
+    bigip_apm_policy_customization_group_template *part, bigip_error **error) {
+    return bigip_model_part(object.object, "templates", "apm/policy/customization-group/templates",
+                            name, &part->object, error);
+}
+/** The next part of `templates`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_apm_policy_customization_group_next_templates(
+    bigip_apm_policy_customization_group object, size_t *cursor,
+    bigip_apm_policy_customization_group_template *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "templates",
+                                 "apm/policy/customization-group/templates", cursor, &part->object,
+                                 error);
 }
 /** source. */
 static inline bigip_got
@@ -20733,17 +20826,23 @@ static inline bigip_got bigip_apm_policy_image_file_get_checksum(bigip_apm_polic
                                                                  bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_apm_policy_image_file_get_create_time(bigip_apm_policy_image_file object, const char **value,
+bigip_apm_policy_image_file_get_create_time(bigip_apm_policy_image_file object, time_t *value,
                                             bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
-bigip_apm_policy_image_file_get_created_by(bigip_apm_policy_image_file object, const char **value,
-                                           bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+bigip_apm_policy_image_file_get_created_by(bigip_apm_policy_image_file object,
+                                           bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_apm_policy_image_file_get_created_by_name(bigip_apm_policy_image_file object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** extension. */
 static inline bigip_got
@@ -20751,11 +20850,11 @@ bigip_apm_policy_image_file_get_extension(bigip_apm_policy_image_file object, co
                                           bigip_error **error) {
     return bigip_model_text(object.object, "extension", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_apm_policy_image_file_get_last_update_time(bigip_apm_policy_image_file object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+bigip_apm_policy_image_file_get_last_update_time(bigip_apm_policy_image_file object, time_t *value,
+                                                 bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** local-path. */
 static inline bigip_got
@@ -20803,11 +20902,17 @@ bigip_apm_policy_image_file_get_system_path(bigip_apm_policy_image_file object, 
                                             bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
-bigip_apm_policy_image_file_get_updated_by(bigip_apm_policy_image_file object, const char **value,
-                                           bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+bigip_apm_policy_image_file_get_updated_by(bigip_apm_policy_image_file object,
+                                           bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_apm_policy_image_file_get_updated_by_name(bigip_apm_policy_image_file object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 
 // apm/policy/policy-item
@@ -21197,23 +21302,29 @@ bigip_apm_policy_psync_data_file_get_checksum(bigip_apm_policy_psync_data_file o
                                               const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_apm_policy_psync_data_file_get_create_time(bigip_apm_policy_psync_data_file object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                 time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_apm_policy_psync_data_file_get_created_by(bigip_apm_policy_psync_data_file object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                                bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
 }
-/** last-update-time. */
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_apm_policy_psync_data_file_get_created_by_name(bigip_apm_policy_psync_data_file object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
+}
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_apm_policy_psync_data_file_get_last_update_time(bigip_apm_policy_psync_data_file object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                      time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** local-path. */
 static inline bigip_got
@@ -21250,11 +21361,17 @@ bigip_apm_policy_psync_data_file_get_size(bigip_apm_policy_psync_data_file objec
                                           bigip_error **error) {
     return bigip_model_integer(object.object, "size", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_apm_policy_psync_data_file_get_updated_by(bigip_apm_policy_psync_data_file object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                                bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_apm_policy_psync_data_file_get_updated_by_name(bigip_apm_policy_psync_data_file object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 
 // apm/policy/psync-dynamic-resource
@@ -21480,11 +21597,11 @@ bigip_apm_policy_psync_status_get_access_profile(bigip_apm_policy_psync_status o
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "access-profile", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_apm_policy_psync_status_get_create_time(bigip_apm_policy_psync_status object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+bigip_apm_policy_psync_status_get_create_time(bigip_apm_policy_psync_status object, time_t *value,
+                                              bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -21522,11 +21639,11 @@ bigip_apm_policy_psync_status_get_target_device(bigip_apm_policy_psync_status ob
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "target-device", value, error);
 }
-/** update-time. */
+/** update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_apm_policy_psync_status_get_update_time(bigip_apm_policy_psync_status object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "update-time", value, error);
+bigip_apm_policy_psync_status_get_update_time(bigip_apm_policy_psync_status object, time_t *value,
+                                              bigip_error **error) {
+    return bigip_model_time(object.object, "update-time", value, error);
 }
 
 // apm/policy/windows-group-policy-file
@@ -21945,11 +22062,22 @@ static inline bigip_got bigip_apm_profile_access_get_user_identity_method(
         *value = bigip_apm_profile_access_user_identity_method_from(text);
     return got;
 }
-/** domain-groups. */
-static inline bigip_got bigip_apm_profile_access_get_domain_groups(bigip_apm_profile_access object,
-                                                                   const char **value,
-                                                                   bigip_error **error) {
-    return bigip_model_text(object.object, "domain-groups", value, error);
+/** domain-groups. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_profile_access_get_domain_groups(bigip_apm_profile_access object, const char *name,
+                                           bigip_apm_profile_access_domain_group *part,
+                                           bigip_error **error) {
+    return bigip_model_part(object.object, "domain-groups", "apm/profile/access/domain-groups",
+                            name, &part->object, error);
+}
+/** The next part of `domain-groups`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_apm_profile_access_next_domain_groups(bigip_apm_profile_access object, size_t *cursor,
+                                            bigip_apm_profile_access_domain_group *part,
+                                            bigip_error **error) {
+    return bigip_model_next_part(object.object, "domain-groups", "apm/profile/access/domain-groups",
+                                 cursor, &part->object, error);
 }
 /** log-settings. It gives the links, with the name of each target. bigip_links_count() counts them.
  */
@@ -22473,18 +22601,6 @@ bigip_apm_profile_access_clear_user_identity_method(bigip_apm_profile_access_edi
                                                     bigip_error **error) {
     return bigip_model_clear(&edit.edit, "user-identity-method", error);
 }
-/** Sets `domain-groups`. */
-static inline bigip_result
-bigip_apm_profile_access_set_domain_groups(bigip_apm_profile_access_edit edit, const char *value,
-                                           bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "domain-groups", value, error);
-}
-/** Gives `domain-groups` back its default. */
-static inline bigip_result
-bigip_apm_profile_access_clear_domain_groups(bigip_apm_profile_access_edit edit,
-                                             bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "domain-groups", error);
-}
 /** Sets `log-settings`. Give the full path of each target. */
 static inline bigip_result
 bigip_apm_profile_access_set_log_settings(bigip_apm_profile_access_edit edit,
@@ -22758,11 +22874,21 @@ bigip_apm_profile_connectivity_get_tunnel_name_name(bigip_apm_profile_connectivi
                                                     const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tunnel-name", value, error);
 }
-/** client-policy. */
-static inline bigip_got
-bigip_apm_profile_connectivity_get_client_policy(bigip_apm_profile_connectivity object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "client-policy", value, error);
+/** client-policy. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_profile_connectivity_get_client_policy(
+    bigip_apm_profile_connectivity object, const char *name,
+    bigip_apm_profile_connectivity_client_policy *part, bigip_error **error) {
+    return bigip_model_part(object.object, "client-policy",
+                            "apm/profile/connectivity/client-policy", name, &part->object, error);
+}
+/** The next part of `client-policy`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_apm_profile_connectivity_next_client_policy(
+    bigip_apm_profile_connectivity object, size_t *cursor,
+    bigip_apm_profile_connectivity_client_policy *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "client-policy",
+                                 "apm/profile/connectivity/client-policy", cursor, &part->object,
+                                 error);
 }
 /** allow-tls-fallback. */
 static inline bigip_got
@@ -24526,11 +24652,11 @@ bigip_apm_resource_address_space_get_ipv6(bigip_apm_resource_address_space objec
                                           bigip_networks *value, bigip_error **error) {
     return bigip_model_networks(object.object, "ipv6", value, error);
 }
-/** last-discovery-time. */
+/** last-discovery-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_apm_resource_address_space_get_last_discovery_time(bigip_apm_resource_address_space object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-discovery-time", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-discovery-time", value, error);
 }
 /** max-response-size. Default: `131072`. */
 static inline bigip_got
@@ -24619,8 +24745,14 @@ bigip_apm_resource_app_tunnel_get_application_launch_warning(bigip_apm_resource_
 /** customization-group. */
 static inline bigip_got
 bigip_apm_resource_app_tunnel_get_customization_group(bigip_apm_resource_app_tunnel object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "customization-group", value, error);
+                                                      bigip_apm_policy_customization_group *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "customization-group", &target->object, error);
+}
+/** The full path that `customization-group` gives. */
+static inline bigip_got bigip_apm_resource_app_tunnel_get_customization_group_name(
+    bigip_apm_resource_app_tunnel object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "customization-group", value, error);
 }
 /** description. */
 static inline bigip_got
@@ -24669,11 +24801,21 @@ bigip_apm_resource_app_tunnel_get_type(bigip_apm_resource_app_tunnel object,
         *value = bigip_apm_resource_app_tunnel_type_from(text);
     return got;
 }
-/** apps. */
-static inline bigip_got bigip_apm_resource_app_tunnel_get_apps(bigip_apm_resource_app_tunnel object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "apps", value, error);
+/** apps. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_resource_app_tunnel_get_apps(bigip_apm_resource_app_tunnel object, const char *name,
+                                       bigip_apm_resource_app_tunnel_app *part,
+                                       bigip_error **error) {
+    return bigip_model_part(object.object, "apps", "apm/resource/app-tunnel/apps", name,
+                            &part->object, error);
+}
+/** The next part of `apps`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_resource_app_tunnel_next_apps(bigip_apm_resource_app_tunnel object, size_t *cursor,
+                                        bigip_apm_resource_app_tunnel_app *part,
+                                        bigip_error **error) {
+    return bigip_model_next_part(object.object, "apps", "apm/resource/app-tunnel/apps", cursor,
+                                 &part->object, error);
 }
 
 // apm/resource/app-tunnel/apps
@@ -24998,10 +25140,22 @@ static inline bigip_got bigip_apm_resource_client_traffic_classifier_get_tm_part
     bigip_apm_resource_client_traffic_classifier object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** entries. */
+/** entries. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_apm_resource_client_traffic_classifier_get_entries(
-    bigip_apm_resource_client_traffic_classifier object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "entries", value, error);
+    bigip_apm_resource_client_traffic_classifier object, const char *name,
+    bigip_apm_resource_client_traffic_classifier_entry *part, bigip_error **error) {
+    return bigip_model_part(object.object, "entries",
+                            "apm/resource/client-traffic-classifier/entries", name, &part->object,
+                            error);
+}
+/** The next part of `entries`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_apm_resource_client_traffic_classifier_next_entries(
+    bigip_apm_resource_client_traffic_classifier object, size_t *cursor,
+    bigip_apm_resource_client_traffic_classifier_entry *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "entries",
+                                 "apm/resource/client-traffic-classifier/entries", cursor,
+                                 &part->object, error);
 }
 
 // apm/resource/client-traffic-classifier/entries
@@ -25715,11 +25869,22 @@ static inline bigip_got bigip_apm_resource_network_access_get_wins_secondary(
     bigip_apm_resource_network_access object, const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "wins-secondary", value, error);
 }
-/** optimized-app. */
-static inline bigip_got
-bigip_apm_resource_network_access_get_optimized_app(bigip_apm_resource_network_access object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "optimized-app", value, error);
+/** optimized-app. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_resource_network_access_get_optimized_app(
+    bigip_apm_resource_network_access object, const char *name,
+    bigip_apm_resource_network_access_optimized_app *part, bigip_error **error) {
+    return bigip_model_part(object.object, "optimized-app",
+                            "apm/resource/network-access/optimized-app", name, &part->object,
+                            error);
+}
+/** The next part of `optimized-app`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_apm_resource_network_access_next_optimized_app(
+    bigip_apm_resource_network_access object, size_t *cursor,
+    bigip_apm_resource_network_access_optimized_app *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "optimized-app",
+                                 "apm/resource/network-access/optimized-app", cursor, &part->object,
+                                 error);
 }
 /** address-space-exclude. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_apm_resource_network_access_get_address_space_exclude(
@@ -26050,11 +26215,20 @@ bigip_apm_resource_portal_access_get_scheme_patching(bigip_apm_resource_portal_a
                                                      bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "scheme-patching", value, error);
 }
-/** items. */
+/** items. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_resource_portal_access_get_items(
+    bigip_apm_resource_portal_access object, const char *name,
+    bigip_apm_resource_portal_access_item *part, bigip_error **error) {
+    return bigip_model_part(object.object, "items", "apm/resource/portal-access/items", name,
+                            &part->object, error);
+}
+/** The next part of `items`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
 static inline bigip_got
-bigip_apm_resource_portal_access_get_items(bigip_apm_resource_portal_access object,
-                                           const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "items", value, error);
+bigip_apm_resource_portal_access_next_items(bigip_apm_resource_portal_access object, size_t *cursor,
+                                            bigip_apm_resource_portal_access_item *part,
+                                            bigip_error **error) {
+    return bigip_model_next_part(object.object, "items", "apm/resource/portal-access/items", cursor,
+                                 &part->object, error);
 }
 /** ephemeral-auth. Default: `false`. */
 static inline bigip_got
@@ -27296,11 +27470,21 @@ bigip_apm_resource_sandbox_get_tm_partition_name(bigip_apm_resource_sandbox obje
                                                  const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** files. */
+/** files. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_apm_resource_sandbox_get_files(bigip_apm_resource_sandbox object,
-                                                             const char **value,
+                                                             const char *name,
+                                                             bigip_apm_resource_sandbox_file *part,
                                                              bigip_error **error) {
-    return bigip_model_text(object.object, "files", value, error);
+    return bigip_model_part(object.object, "files", "apm/resource/sandbox/files", name,
+                            &part->object, error);
+}
+/** The next part of `files`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_resource_sandbox_next_files(bigip_apm_resource_sandbox object,
+                                                              size_t *cursor,
+                                                              bigip_apm_resource_sandbox_file *part,
+                                                              bigip_error **error) {
+    return bigip_model_next_part(object.object, "files", "apm/resource/sandbox/files", cursor,
+                                 &part->object, error);
 }
 
 // apm/resource/sandbox/files
@@ -27446,8 +27630,8 @@ bigip_apm_resource_webssh_resource_get_host(bigip_apm_resource_webssh_resource o
 /** ip. Default: `any6`. */
 static inline bigip_got
 bigip_apm_resource_webssh_resource_get_ip(bigip_apm_resource_webssh_resource object,
-                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "ip", value, error);
+                                          const bigip_endpoint **value, bigip_error **error) {
+    return bigip_model_address(object.object, "ip", value, error);
 }
 /** location-specific. Default: `true`. */
 static inline bigip_got
@@ -28689,11 +28873,21 @@ bigip_apm_sso_form_basedv2_get_passthrough_mode(bigip_apm_sso_form_basedv2 objec
                                                 bigip_error **error) {
     return bigip_model_flag(object.object, "passthrough-mode", value, error);
 }
-/** forms. */
+/** forms. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_apm_sso_form_basedv2_get_forms(bigip_apm_sso_form_basedv2 object,
-                                                             const char **value,
+                                                             const char *name,
+                                                             bigip_apm_sso_form_basedv2_form *part,
                                                              bigip_error **error) {
-    return bigip_model_text(object.object, "forms", value, error);
+    return bigip_model_part(object.object, "forms", "apm/sso/form-basedv2/forms", name,
+                            &part->object, error);
+}
+/** The next part of `forms`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_sso_form_basedv2_next_forms(bigip_apm_sso_form_basedv2 object,
+                                                              size_t *cursor,
+                                                              bigip_apm_sso_form_basedv2_form *part,
+                                                              bigip_error **error) {
+    return bigip_model_next_part(object.object, "forms", "apm/sso/form-basedv2/forms", cursor,
+                                 &part->object, error);
 }
 
 // apm/sso/form-basedv2/forms
@@ -30551,11 +30745,21 @@ static inline bigip_got bigip_apm_url_filter_next(const bigip_view *view, size_t
                                                   bigip_error **error) {
     return bigip_model_next(view, "apm/url-filter", cursor, &object->object, error);
 }
-/** allowed-categories. */
+/** allowed-categories. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
 static inline bigip_got bigip_apm_url_filter_get_allowed_categories(bigip_apm_url_filter object,
-                                                                    bigip_texts *value,
+                                                                    const bigip_links **value,
                                                                     bigip_error **error) {
-    return bigip_model_texts(object.object, "allowed-categories", value, error);
+    return bigip_model_links(object.object, "allowed-categories", NULL, value, error);
+}
+/** The next target of `allowed-categories`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got
+bigip_apm_url_filter_next_allowed_categories(bigip_apm_url_filter object, size_t *cursor,
+                                             bigip_ltm_classification_category *target,
+                                             bigip_error **error) {
+    return bigip_model_next_link(object.object, "allowed-categories", NULL, NULL, cursor,
+                                 &target->object, error);
 }
 /** app-service. */
 static inline bigip_got bigip_apm_url_filter_get_app_service(bigip_apm_url_filter object,

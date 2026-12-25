@@ -137,7 +137,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["status", "status", "text", { switch: ["enabled", "disabled"] }],
     ["transactional", "transactional", "text", { switch: ["enabled", "disabled"] }],
-    ["rules", "rules", "structure"],
+    ["rules", "rules", "parts", { to: ["pem/policy/rules"], fixed: true }],
   ]],
   ["PolicyRule", "pem/policy/rules", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -156,7 +156,7 @@ export const {
     ["tcpAnalyticsEnable", "tcp-analytics-enable", "text", { switch: ["enabled", "disabled"] }],
     ["tcpOptimizationDownlink", "tcp-optimization-downlink", "text"],
     ["tcpOptimizationUplink", "tcp-optimization-uplink", "text"],
-    ["flowInfoFilters", "flow-info-filters", "structure"],
+    ["flowInfoFilters", "flow-info-filters", "parts", { to: ["pem/policy/rules/flow-info-filters"], fixed: true }],
   ]],
   ["PolicyRuleFlowInfoFilter", "pem/policy/rules/flow-info-filters", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],

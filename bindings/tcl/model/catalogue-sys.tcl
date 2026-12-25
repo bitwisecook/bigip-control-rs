@@ -77,7 +77,7 @@
         tmpl_signature {tmpl-signature text 1 {} {} 0 {}}
         total_signing_status {total-signing-status text 0 {} {} 0 {}}
         verification_status {verification-status text 0 {} {} 0 {}}
-        actions {actions text 1 {} {} 0 {}}
+        actions {actions parts 1 sys/application/template/actions {} 0 {}}
         state {state text 1 {} {} 0 {}}
     }}
     ApplicationTemplateAction {read {
@@ -178,7 +178,7 @@
         trusted_ca_bundle {trusted-ca-bundle link 1 sys/file/ssl-cert {} 0 {}}
         update_interval {update-interval integer 1 {} {} 0 {}}
         update_now {update-now switch 1 {} {yes no} 1 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         exclude_bundle {exclude-bundle links 1 sys/file/ssl-cert {} 0 {}}
         include_bundle {include-bundle links 1 sys/file/ssl-cert {} 0 {}}
         exclude_url {exclude-url texts 1 {} {} 0 {}}
@@ -201,7 +201,7 @@
         ou {ou text 1 {} {} 0 {}}
         state {state text 1 {} {} 0 {}}
         subject_alternative_name {subject-alternative-name text 1 {} {} 0 {}}
-        cert_validators {cert-validators text 1 {} {} 0 {}}
+        cert_validators {cert-validators parts 1 sys/crypto/cert/cert-validators {} 0 {}}
         fingerprint {fingerprint text 1 {} {} 0 {}}
     }}
     CryptoCertOrderManager {read {
@@ -437,7 +437,7 @@
         qkview_date {qkview-date integer 1 {} {} 0 {}}
         qkview_filename {qkview-filename text 1 {} {} 0 {}}
         qkview_size {qkview-size integer 1 {} {} 0 {}}
-        qkview_user {qkview-user text 1 {} {} 0 {}}
+        qkview_user {qkview-user link 0 auth/user {} 0 {}}
         status {status text 1 {} {} 0 {}}
         tcpdump_date {tcpdump-date integer 1 {} {} 0 {}}
         tcpdump_filename {tcpdump-filename text 1 {} {} 0 {}}
@@ -552,8 +552,8 @@
         certificate_key_curve_name {certificate-key-curve-name text 1 {} {} 0 {}}
         certificate_key_size {certificate-key-size integer 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         email {email text 1 {} {} 0 {}}
         not_after {expiration-date integer 1 {} {} 0 {}}
         expiration_string {expiration-string text 1 {} {} 0 {}}
@@ -562,7 +562,7 @@
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
         issuer {issuer text 1 {} {} 0 {}}
         key_type {key-type text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
@@ -572,7 +572,7 @@
         subject {subject text 1 {} {} 0 {}}
         subject_alternative_name {subject-alternative-name text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         version {version integer 1 {} {} 0 {}}
         bundle_certificates {bundle-certificates text 0 {} {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
@@ -584,17 +584,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -602,26 +602,26 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     FileDataGroup {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
@@ -630,7 +630,7 @@
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
         type {type words 1 {} {integer ip string} 1 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
         data_group_description {data-group-description text 1 {} {} 0 {}}
@@ -640,17 +640,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -658,17 +658,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -676,17 +676,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -694,17 +694,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -735,10 +735,10 @@
         cert_validation_options {cert-validation-options texts 1 {} ocsp 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         checksum {checksum text 0 {} {} 0 {}}
-        create_time {create-time text 0 {} {} 0 {}}
-        created_by {created-by text 0 {} {} 0 {}}
-        last_update_time {last-update-time text 0 {} {} 0 {}}
-        updated_by {updated-by text 0 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         mode {mode integer 0 {} {} 0 {}}
         revision {revision integer 0 {} {} 0 {}}
         size {size integer 0 {} {} 0 {}}
@@ -768,17 +768,17 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -788,14 +788,14 @@
         cache_path {cache-path text 1 {} {} 0 {}}
         challenge_password {challenge-password secret 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         email {email text 1 {} {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
         key_curve_name {key-curve-name text 1 {} {} 0 {}}
         key_size {key-size integer 1 {} {} 0 {}}
         key_type {key-type text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
@@ -804,7 +804,7 @@
         subject {subject text 1 {} {} 0 {}}
         subject_alternative_name {subject-alternative-name text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         version {version integer 1 {} {} 0 {}}
     }}
     FileSslKey {read {
@@ -816,10 +816,10 @@
         public_key {public-key text 0 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         passphrase {passphrase secret 1 {} {} 0 {}}
@@ -827,7 +827,7 @@
         security_type {security-type text 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     FileSslKeyAcmeProvider {refer {
     }}
@@ -843,8 +843,8 @@
         certificate_key_curve_name {certificate-key-curve-name text 1 {} {} 0 {}}
         certificate_key_size {certificate-key-size integer 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         email {email text 1 {} {} 0 {}}
         not_after {expiration-date integer 1 {} {} 0 {}}
         expiration_string {expiration-string text 1 {} {} 0 {}}
@@ -853,7 +853,7 @@
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
         issuer {issuer text 1 {} {} 0 {}}
         key_type {key-type text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
@@ -863,7 +863,7 @@
         subject {subject text 1 {} {} 0 {}}
         subject_alternative_name {subject-alternative-name text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
         version {version integer 1 {} {} 0 {}}
         bundle_certificates {bundle-certificates text 0 {} {} 0 {}}
     }}
@@ -873,13 +873,13 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
         curve_name {curve-name text 1 {} {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
         key_size {key-size integer 1 {} {} 0 {}}
         key_type {key-type text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         passphrase {passphrase secret 1 {} {} 0 {}}
@@ -888,7 +888,7 @@
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
         system_path {system-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     FixConnection {read {
         cs_client_addr {cs-client-addr text 1 {} {} 0 {}}
@@ -1024,9 +1024,9 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         arguments {arguments text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        first_occurrence {first-occurrence text 1 {} {} 0 {}}
+        first_occurrence {first-occurrence time 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
-        last_occurrence {last-occurrence text 1 {} {} 0 {}}
+        last_occurrence {last-occurrence time 1 {} {} 0 {}}
         script {script link 1 sys/icall/script {} 0 {}}
         status {status words 1 {} {active inactive} 1 {}}
     }}
@@ -1035,7 +1035,7 @@
         description {description text 1 {} {} 0 {}}
         script {script link 1 sys/icall/script {} 0 {}}
         status {status words 1 {} {active inactive suspend} 1 {}}
-        subscriptions {subscriptions text 1 {} {} 0 {}}
+        subscriptions {subscriptions parts 1 sys/icall/handler/perpetual/subscriptions {} 0 {}}
     }}
     IcallHandlerPerpetualSubscription {read {
         event_name {event-name text 1 {} {} 0 {}}
@@ -1045,7 +1045,7 @@
         description {description text 1 {} {} 0 {}}
         script {script link 1 sys/icall/script {} 0 {}}
         status {status words 1 {} {active inactive} 1 {}}
-        subscriptions {subscriptions text 1 {} {} 0 {}}
+        subscriptions {subscriptions parts 1 sys/icall/handler/triggered/subscriptions {} 0 {}}
     }}
     IcallHandlerTriggeredSubscription {read {
         event_name {event-name text 1 {} {} 0 {}}
@@ -1286,7 +1286,7 @@
         include {include text 1 {} {} 0 {}}
         servers {servers texts 1 {} {} 0 {}}
         timezone {timezone text 1 {} {} 0 {}}
-        restrict {restrict text 1 {} {} 0 {}}
+        restrict {restrict parts 1 sys/ntp/restrict {} 0 {}}
     }}
     NtpRestrict {read {
         address {address address 1 {} {} 0 {}}
@@ -1461,9 +1461,9 @@
         sys_services {sys-services integer 1 {} {} 0 {}}
         trap_community {trap-community secret 1 {} {} 0 {}}
         trap_source {trap-source address 1 {} {} 0 {}}
-        communities {communities text 1 {} {} 0 {}}
-        traps {traps text 1 {} {} 0 {}}
-        users {users text 1 {} {} 0 {}}
+        communities {communities parts 1 sys/snmp/communities {} 0 {}}
+        traps {traps parts 1 sys/snmp/traps {} 0 {}}
+        users {users parts 1 sys/snmp/users {} 0 {}}
         snmpv2 {snmpv2 switch 1 {} {enabled disabled} 1 {}}
     }}
     SnmpCommunities {read {

@@ -174,10 +174,10 @@ func TestANativePartitionDenialIsNeitherUnauthenticatedNorRetryable(t *testing.T
 }
 
 func TestTheInputsOfAnIAppGiveAWarning(t *testing.T) {
-	// A device with no iApp service, and a folder for it.
+	// A device with no iApp service and no AS3, and a folder for the service.
 	exchange := transport.ExchangeFunc(func(_ context.Context, request *transport.Request) (*transport.Response, error) {
 		status := http.StatusOK
-		if strings.Contains(request.Target, "/application/service/") {
+		if strings.Contains(request.Target, "/application/service/") || strings.Contains(request.Target, "~appsvcs") {
 			status = http.StatusNotFound
 		}
 		header := http.Header{"Content-Type": {"application/json"}}

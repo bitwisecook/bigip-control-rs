@@ -665,7 +665,7 @@ impl TmuiCodec {
             Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
             Err(cause) => Outcome::InDoubt {
                 receipt: Some(receipt),
-                next_check: std::time::SystemTime::now() + std::time::Duration::from_secs(5),
+                next_check: bigip_call::clock::wall_time() + std::time::Duration::from_secs(5),
                 cause,
             },
         }
@@ -768,16 +768,14 @@ fn resolve_at(
 fn pending(receipt: Option<&Receipt>, wait: u64, message: String) -> Outcome {
     Outcome::InDoubt {
         receipt: receipt.cloned(),
-        next_check: std::time::SystemTime::now() + std::time::Duration::from_secs(wait),
+        next_check: bigip_call::clock::wall_time() + std::time::Duration::from_secs(wait),
         cause: problem(Class::Unavailable, "bigip.tmui.pending", message),
     }
 }
 
 /// The time now, in seconds since the Unix epoch.
 fn unix_now() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
+    bigip_call::clock::since_epoch().as_secs()
 }
 
 #[cfg(test)]

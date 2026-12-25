@@ -140,8 +140,10 @@ func (o IlxPlugin) Revision() (int64, error) { return integer(o.node, "revision"
 // StagedDirectory returns staged-directory. staged-directory.
 func (o IlxPlugin) StagedDirectory() (string, error) { return text(o.node, "staged-directory") }
 
-// Extensions returns extensions. extensions.
-func (o IlxPlugin) Extensions() (string, error) { return text(o.node, "extensions") }
+// Extensions returns the parts extensions. extensions.
+func (o IlxPlugin) Extensions() (Parts[IlxPluginExtension], error) {
+	return partsOf[IlxPluginExtension](o.node, "extensions")
+}
 
 // IlxPluginExtensionConcurrencyMode is a word of the method ConcurrencyMode of [IlxPluginExtension]. A device of a later version
 // can give another word.

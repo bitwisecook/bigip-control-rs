@@ -1116,6 +1116,8 @@ reason = "The value is a URL or a part of one."
 "wam/ad-policy" = ["ads/url"]
 "wam/resource/concat-set" = ["url"]
 "wam/resource/url" = ["url"]
+"apm/profile/connectivity/client-policy" = ["oauth/done-uri"]
+"apm/profile/oauth" = ["client-registration-url"]
 
 [[exception]]
 reason = "The value is a checksum."
@@ -1157,6 +1159,8 @@ reason = "The value is a checksum."
 "sys/software/block-device-image" = ["checksum"]
 "sys/software/hotfix" = ["checksum"]
 "sys/software/image" = ["checksum"]
+"apm/epsec/epsec-package" = ["checksum"]
+"apm/policy/customization-group" = ["checksum"]
 
 [[exception]]
 reason = "The value is the name or the path of a file."
@@ -1709,6 +1713,96 @@ reason = "F5 writes the text of the signature data."
 reason = "A lab device takes any text."
 
 [exception.paths]
+"apm/aaa/active-directory" = ["service-name"]
+"apm/aaa/http" = ["headers/value"]
+"apm/aaa/http-connector-request" = [
+  "method",
+  "request-body",
+  "request-headers",
+  "response-headers",
+  "url",
+]
+"apm/aaa/kerberos" = ["spn"]
+"apm/aaa/oauth-request" = ["headers/value"]
+"apm/aaa/okta-connector" = ["domain"]
+"apm/aaa/radius" = ["nas-identifier"]
+"apm/client-packaging" = [
+  "win-dialup/phonebook-entry",
+  "wm-ec/server",
+]
+"apm/oauth/oauth-client-app" = [
+  "software-id",
+  "software-version",
+]
+"apm/policy/agent/aaa-managed-endpoint-notification" = [
+  "message",
+  "message-title",
+]
+"apm/policy/agent/email" = [
+  "email-body",
+  "email-cc",
+  "email-from",
+  "email-rcpt",
+  "email-subject",
+]
+"apm/policy/agent/endpoint-check-machine-cert" = [
+  "issuer",
+  "store-name",
+  "subject-alt-name",
+]
+"apm/policy/agent/endpoint-windows-check-process" = ["expression"]
+"apm/policy/agent/endpoint-windows-protected-workspace" = ["server-group-name"]
+"apm/policy/agent/localdb" = ["user-name"]
+"apm/policy/agent/logon-page" = [
+  "selectvalues1",
+  "selectvalues2",
+  "selectvalues3",
+  "selectvalues4",
+  "selectvalues5",
+  "vmware-view-auth-label",
+  "vmware-view-domains",
+]
+"apm/policy/agent/proxy-select" = ["username"]
+"apm/profile/connectivity/client-policy" = [
+  "android-ec/mobilesafe-server",
+  "android-ep/mobilesafe-server",
+  "ios-ec/mobilesafe-server",
+  "ios-ep/mobilesafe-server",
+  "oauth/client-id",
+]
+"apm/resource/app-tunnel/apps" = [
+  "host",
+  "param",
+  "path",
+]
+"apm/resource/network-access/optimized-app" = ["host"]
+"apm/resource/portal-access/items" = [
+  "host",
+  "paths",
+]
+"apm/resource/remote-desktop/citrix" = ["host"]
+"apm/resource/remote-desktop/rdp" = ["host"]
+"apm/resource/remote-desktop/vmware-view" = ["host"]
+"apm/resource/webssh-resource" = ["host"]
+"apm/sso/basic" = [
+  "headers/hname",
+  "headers/hvalue",
+]
+"apm/sso/form-based" = [
+  "form-action",
+  "headers/hname",
+  "headers/hvalue",
+]
+"apm/sso/kerberos" = ["headers/hvalue"]
+"apm/sso/ntlmv1" = ["headers/hvalue"]
+"apm/sso/ntlmv2" = ["headers/hvalue"]
+"apm/sso/oauth-bearer" = [
+  "headers/hname",
+  "headers/hvalue",
+  "issuer",
+  "scope",
+  "subject",
+]
 "ltm/auth/crldp-server" = ["base-dn"]
 "ltm/auth/radius-server" = ["server"]
 "ltm/auth/ssl-cc-ldap" = [
@@ -1830,3 +1924,31 @@ reason = "A lab device takes any text."
   "honeypot-page/headers",
 ]
 "security/bot-defense/profile/whitelist" = ["url"]
+
+[[exception]]
+reason = "The value names a session variable of the access policy."
+
+[exception.paths]
+"apm/ephemeral-auth/access-config" = ["user-ldap-dn-sess-var"]
+"apm/ephemeral-auth/radius-auth/profile" = ["radius-user-groups-sess-var"]
+"apm/kerberos/kerberos-auth" = ["group-sids-sess-var"]
+"apm/policy/agent/aaa-active-directory" = [
+  "group-names-sess-var",
+  "group-sids-sess-var",
+]
+"apm/policy/agent/aaa-saml" = ["force-authn-session-var"]
+"apm/policy/agent/kerberos" = ["group-sids-sess-var"]
+"apm/policy/agent/localdb" = ["entries/session-var"]
+"apm/policy/agent/logon-page" = [
+  "post-var-name1",
+  "post-var-name2",
+  "post-var-name3",
+  "post-var-name4",
+  "post-var-name5",
+  "sess-var-name1",
+  "sess-var-name2",
+  "sess-var-name3",
+  "sess-var-name4",
+  "sess-var-name5",
+]
+"apm/policy/agent/otp-verify" = ["otp-source"]

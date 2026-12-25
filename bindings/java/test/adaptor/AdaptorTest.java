@@ -441,8 +441,8 @@ public class AdaptorTest {
     }
 
     static void theInputsOfAnIappGiveAWarning() {
-        // A device with no iApp service, and a folder for it.
-        Exchange exchange = request -> RestResponse.of(request.target().contains("/application/service/") ? 404 : 200,
+        // A device with no iApp service and no AS3, and a folder for the service.
+        Exchange exchange = request -> RestResponse.of(request.target().matches(".*(/application/service/|~appsvcs).*") ? 404 : 200,
             Map.of("Content-Type", List.of("application/json")), "{\"fullPath\":\"/P\"}".getBytes(StandardCharsets.UTF_8));
         try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(exchange))))) {
             var device = adaptor.device("east-a");

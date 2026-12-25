@@ -60,11 +60,11 @@ bigip_live_update_asm_attack_signatures_installations_get_last_update_micros(
     bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** load-date-time. */
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_live_update_asm_attack_signatures_installations_get_load_date_time(
-    bigip_live_update_asm_attack_signatures_installations object, const char **value,
+    bigip_live_update_asm_attack_signatures_installations object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "load-date-time", value, error);
+    return bigip_model_time(object.object, "load-date-time", value, error);
 }
 /** status. */
 static inline bigip_got bigip_live_update_asm_attack_signatures_installations_get_status(
@@ -102,11 +102,11 @@ static inline bigip_got bigip_live_update_asm_attack_signatures_update_files_nex
     return bigip_model_next(view, "live-update/asm-attack-signatures/update-files", cursor,
                             &object->object, error);
 }
-/** create-date-time. */
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_live_update_asm_attack_signatures_update_files_get_create_date_time(
-    bigip_live_update_asm_attack_signatures_update_files object, const char **value,
+    bigip_live_update_asm_attack_signatures_update_files object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "create-date-time", value, error);
+    return bigip_model_time(object.object, "create-date-time", value, error);
 }
 /** filename. */
 static inline bigip_got bigip_live_update_asm_attack_signatures_update_files_get_filename(
@@ -182,11 +182,10 @@ static inline bigip_got bigip_live_update_behavioral_waf_installations_get_last_
     bigip_live_update_behavioral_waf_installations object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** load-date-time. */
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_live_update_behavioral_waf_installations_get_load_date_time(
-    bigip_live_update_behavioral_waf_installations object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "load-date-time", value, error);
+    bigip_live_update_behavioral_waf_installations object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "load-date-time", value, error);
 }
 /** status. */
 static inline bigip_got bigip_live_update_behavioral_waf_installations_get_status(
@@ -222,10 +221,10 @@ static inline bigip_got bigip_live_update_behavioral_waf_update_files_next(
     return bigip_model_next(view, "live-update/behavioral-waf/update-files", cursor,
                             &object->object, error);
 }
-/** create-date-time. */
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_live_update_behavioral_waf_update_files_get_create_date_time(
-    bigip_live_update_behavioral_waf_update_files object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-date-time", value, error);
+    bigip_live_update_behavioral_waf_update_files object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-date-time", value, error);
 }
 /** filename. */
 static inline bigip_got bigip_live_update_behavioral_waf_update_files_get_filename(
@@ -297,11 +296,10 @@ static inline bigip_got bigip_live_update_bot_signatures_installations_get_last_
     bigip_live_update_bot_signatures_installations object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** load-date-time. */
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_live_update_bot_signatures_installations_get_load_date_time(
-    bigip_live_update_bot_signatures_installations object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "load-date-time", value, error);
+    bigip_live_update_bot_signatures_installations object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "load-date-time", value, error);
 }
 /** status. */
 static inline bigip_got bigip_live_update_bot_signatures_installations_get_status(
@@ -337,10 +335,10 @@ static inline bigip_got bigip_live_update_bot_signatures_update_files_next(
     return bigip_model_next(view, "live-update/bot-signatures/update-files", cursor,
                             &object->object, error);
 }
-/** create-date-time. */
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_live_update_bot_signatures_update_files_get_create_date_time(
-    bigip_live_update_bot_signatures_update_files object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-date-time", value, error);
+    bigip_live_update_bot_signatures_update_files object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-date-time", value, error);
 }
 /** filename. */
 static inline bigip_got bigip_live_update_bot_signatures_update_files_get_filename(
@@ -414,11 +412,10 @@ static inline bigip_got bigip_live_update_browser_challenges_installations_get_l
     bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** load-date-time. */
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_live_update_browser_challenges_installations_get_load_date_time(
-    bigip_live_update_browser_challenges_installations object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "load-date-time", value, error);
+    bigip_live_update_browser_challenges_installations object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "load-date-time", value, error);
 }
 /** status. */
 static inline bigip_got bigip_live_update_browser_challenges_installations_get_status(
@@ -456,11 +453,10 @@ static inline bigip_got bigip_live_update_browser_challenges_update_files_next(
     return bigip_model_next(view, "live-update/browser-challenges/update-files", cursor,
                             &object->object, error);
 }
-/** create-date-time. */
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_live_update_browser_challenges_update_files_get_create_date_time(
-    bigip_live_update_browser_challenges_update_files object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "create-date-time", value, error);
+    bigip_live_update_browser_challenges_update_files object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-date-time", value, error);
 }
 /** filename. */
 static inline bigip_got bigip_live_update_browser_challenges_update_files_get_filename(
@@ -600,11 +596,11 @@ static inline bigip_got bigip_live_update_server_technologies_installations_get_
     bigip_error **error) {
     return bigip_model_integer(object.object, "last-update-micros", value, error);
 }
-/** load-date-time. */
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_live_update_server_technologies_installations_get_load_date_time(
-    bigip_live_update_server_technologies_installations object, const char **value,
+    bigip_live_update_server_technologies_installations object, time_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "load-date-time", value, error);
+    return bigip_model_time(object.object, "load-date-time", value, error);
 }
 /** status. */
 static inline bigip_got bigip_live_update_server_technologies_installations_get_status(
@@ -642,11 +638,10 @@ static inline bigip_got bigip_live_update_server_technologies_update_files_next(
     return bigip_model_next(view, "live-update/server-technologies/update-files", cursor,
                             &object->object, error);
 }
-/** create-date-time. */
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_live_update_server_technologies_update_files_get_create_date_time(
-    bigip_live_update_server_technologies_update_files object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "create-date-time", value, error);
+    bigip_live_update_server_technologies_update_files object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-date-time", value, error);
 }
 /** filename. */
 static inline bigip_got bigip_live_update_server_technologies_update_files_get_filename(

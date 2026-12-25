@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -219,12 +220,12 @@ public final class ApplicationTemplate extends TypedObject implements Named<Appl
     /**
      * actions.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> actions() {
-        return readText("actions");
+    public Map<String, ApplicationTemplateAction> actions() {
+        return readParts("actions", ApplicationTemplateAction.class);
     }
 
     /**

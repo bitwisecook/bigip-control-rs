@@ -9,12 +9,9 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::time::{Duration, SystemTime};
 
-use bigip_call::{Call, Class, DeviceIdentity, Problem};
+use bigip_call::{Call, Class, DeviceIdentity, Problem, clock};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{
-    Change, Operation,
-    parts::{is_in_text, is_made},
-};
+use bigip_planner::{Change, Operation, parts::is_made};
 use serde_json::{Map, Value as Json, json};
 use sha2::{Digest, Sha256};
 
@@ -941,10 +938,8 @@ fn feed(hash: &mut Sha256, object: &Observation) {
         hash.update(name.as_bytes());
         hash.update(format!("{state:?}"));
     }
-    // The next answer of DNS can change the entries that the device made. The
-    // text of the owner has the entries that are in it.
-    let own = |part: &&Observation| !is_made(part) && !is_in_text(&part.key.kind);
-    for part in object.parts.values().filter(own) {
+    // The next answer of DNS can change the entries that the device made.
+    for part in object.parts.values().filter(|part| !is_made(part)) {
         feed(hash, part);
     }
 }
@@ -1642,16 +1637,14 @@ pub(crate) fn possibly_delivered() -> Problem {
 
 /// The wall-clock time in seconds since the epoch.
 pub(crate) fn epoch_now() -> u64 {
-    SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .map_or(0, |time| time.as_secs())
+    clock::since_epoch().as_secs()
 }
 
 /// The wall-clock time of the next check of an attempt in doubt. It is a
 /// wall clock, so the journal keeps it.
 #[must_use]
 pub fn next_check() -> SystemTime {
-    SystemTime::now() + IN_DOUBT_CHECK
+    clock::wall_time() + IN_DOUBT_CHECK
 }
 
 /// A change of the instances of a workload engine: a classic iApp service, an
@@ -2559,7 +2552,7 @@ pub fn scope_digest(object: Option<&Observation>) -> String {
             };
             hash.update(format!("{name}{text}\n"));
         }
-        for part in object.parts.values().filter(|p| !is_in_text(&p.key.kind)) {
+        for part in object.parts.values() {
             feed(hash, part);
         }
     }

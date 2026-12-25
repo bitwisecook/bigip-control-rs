@@ -43,12 +43,15 @@ public final class UrlFilter extends TypedObject implements Named<UrlFilter> {
     /**
      * allowed-categories.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of each link, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> allowedCategories() {
-        return readList("allowed-categories", text -> text);
+    public Links<io.github.bitwisecook.bigip.model.ltm.ClassificationCategory> allowedCategories() {
+        return readLinks(
+                "allowed-categories",
+                null,
+                io.github.bitwisecook.bigip.model.ltm.ClassificationCategory.class);
     }
 
     /**

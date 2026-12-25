@@ -20,8 +20,8 @@ module BigIP
         # last-update-micros.
         def last_update_micros: () -> Integer?
 
-        # load-date-time.
-        def load_date_time: () -> String?
+        # load-date-time. Unit: seconds since 1970. The device sets it.
+        def load_date_time: () -> Time?
 
         # status.
         def status: () -> String?
@@ -34,8 +34,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # create-date-time.
-        def create_date_time: () -> String?
+        # create-date-time. Unit: seconds since 1970. The device sets it.
+        def create_date_time: () -> Time?
 
         # filename.
         def filename: () -> String?
@@ -72,8 +72,8 @@ module BigIP
         # last-update-micros.
         def last_update_micros: () -> Integer?
 
-        # load-date-time.
-        def load_date_time: () -> String?
+        # load-date-time. Unit: seconds since 1970. The device sets it.
+        def load_date_time: () -> Time?
 
         # status.
         def status: () -> String?
@@ -86,8 +86,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # create-date-time.
-        def create_date_time: () -> String?
+        # create-date-time. Unit: seconds since 1970. The device sets it.
+        def create_date_time: () -> Time?
 
         # filename.
         def filename: () -> String?
@@ -124,8 +124,8 @@ module BigIP
         # last-update-micros.
         def last_update_micros: () -> Integer?
 
-        # load-date-time.
-        def load_date_time: () -> String?
+        # load-date-time. Unit: seconds since 1970. The device sets it.
+        def load_date_time: () -> Time?
 
         # status.
         def status: () -> String?
@@ -138,8 +138,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # create-date-time.
-        def create_date_time: () -> String?
+        # create-date-time. Unit: seconds since 1970. The device sets it.
+        def create_date_time: () -> Time?
 
         # filename.
         def filename: () -> String?
@@ -176,8 +176,8 @@ module BigIP
         # last-update-micros.
         def last_update_micros: () -> Integer?
 
-        # load-date-time.
-        def load_date_time: () -> String?
+        # load-date-time. Unit: seconds since 1970. The device sets it.
+        def load_date_time: () -> Time?
 
         # status.
         def status: () -> String?
@@ -190,8 +190,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # create-date-time.
-        def create_date_time: () -> String?
+        # create-date-time. Unit: seconds since 1970. The device sets it.
+        def create_date_time: () -> Time?
 
         # filename.
         def filename: () -> String?
@@ -244,8 +244,8 @@ module BigIP
         # last-update-micros.
         def last_update_micros: () -> Integer?
 
-        # load-date-time.
-        def load_date_time: () -> String?
+        # load-date-time. Unit: seconds since 1970. The device sets it.
+        def load_date_time: () -> Time?
 
         # status.
         def status: () -> String?
@@ -258,8 +258,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # create-date-time.
-        def create_date_time: () -> String?
+        # create-date-time. Unit: seconds since 1970. The device sets it.
+        def create_date_time: () -> Time?
 
         # filename.
         def filename: () -> String?

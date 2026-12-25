@@ -10,8 +10,9 @@
 //!   names the attempt. A higher active generation alone never resolves it,
 //!   and it is never sent again.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use bigip_call::clock::{self, Instant};
 use bigip_call::{Call, Problem};
 use bigip_driver_rest::is_absent;
 use bigip_object::ObjectRef;
@@ -96,7 +97,7 @@ impl<E: HttpExchange> RestCodec<E> {
         let settle = crate::cycle::owned_by(&owner.kind).map_or(0, |c| c.settle);
         let wait = Duration::from_secs(settle);
         let end = Instant::now() + wait * 2;
-        std::thread::sleep(wait);
+        clock::sleep(wait).ok()?;
         loop {
             let reply = self
                 .driver
@@ -108,7 +109,7 @@ impl<E: HttpExchange> RestCodec<E> {
             match marker {
                 Some(bigip_object::Unapplied::No) => return Some("no"),
                 Some(bigip_object::Unapplied::Yes) if Instant::now() < end => {
-                    std::thread::sleep(Duration::from_secs(1));
+                    clock::sleep(Duration::from_secs(1)).ok()?;
                 }
                 Some(bigip_object::Unapplied::Yes) => return Some("yes"),
                 _ => return None,

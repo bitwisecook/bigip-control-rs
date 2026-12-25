@@ -3002,6 +3002,14 @@ export type ServerVirtualServerEntry = {
   readonly "translation-address"?: string | null;
   /** translation-port. Default: `0`. */
   readonly "translation-port"?: number | null;
+  /** from. */
+  readonly "from"?: string | null;
+  /** min. */
+  readonly "min"?: number | null;
+  /** of. */
+  readonly "of"?: string | null;
+  /** require. */
+  readonly "require"?: number | null;
 };
 
 /** The fields of a component of the kind `gtm/server`. */

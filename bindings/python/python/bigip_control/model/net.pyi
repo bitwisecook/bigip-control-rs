@@ -185,7 +185,7 @@ class BwcPriorityGroup(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def priority_classes(self) -> str | None:
+    def priority_classes(self) -> Mapping[str, BwcPriorityGroupPriorityClass]:
         """priority-classes."""
 
 class BwcPriorityGroupPriorityClass(Object):
@@ -729,7 +729,7 @@ class FdbTunnel(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def records(self) -> str | None:
+    def records(self) -> Mapping[str, FdbTunnelRecord]:
         """records."""
 
 class FdbTunnelRecordLinks(ObjectLinks):
@@ -1386,16 +1386,16 @@ class IpsecIkePeer(Object):
         """ip-macro."""
     @property
     def ip4_dhcp(self) -> addresses.Address | None:
-        """ip4-dhcp."""
+        """ip4-dhcp. Default: ``any6``."""
     @property
     def ip4_dns(self) -> addresses.Address | None:
-        """ip4-dns."""
+        """ip4-dns. Default: ``any6``."""
     @property
     def ip6_dhcp(self) -> addresses.Address | None:
-        """ip6-dhcp."""
+        """ip6-dhcp. Default: ``any6``."""
     @property
     def ip6_dns(self) -> addresses.Address | None:
-        """ip6-dns."""
+        """ip6-dns. Default: ``any6``."""
     @property
     def is_access_ipsec(self) -> IpsecIkePeerIsAccessIpsec | None:
         """is-access-ipsec. Default: ``false``."""
@@ -1421,7 +1421,7 @@ class IpsecIkePeer(Object):
         """ocsp-reauth-fail-open. Default: ``false``."""
     @property
     def peer_dynamic_ip(self) -> addresses.Address | None:
-        """peer-dynamic-ip."""
+        """peer-dynamic-ip. Default: ``any6``."""
     @property
     def phase1_encrypt_algorithms(self) -> tuple[str, ...] | None:
         """phase1-encrypt-algorithms."""
@@ -2849,7 +2849,7 @@ class RouterAdvertisement(Object):
     def vlan(self) -> Vlan | None:
         """vlan."""
     @property
-    def prefixes(self) -> str | None:
+    def prefixes(self) -> Mapping[str, RouterAdvertisementPrefix]:
         """prefixes."""
 
 class RouterAdvertisementPrefixLinks(ObjectLinks):
@@ -3161,7 +3161,7 @@ class RoutingBgp(Object):
         """route-domain."""
     @property
     def router_id(self) -> addresses.Address | None:
-        """router-id."""
+        """router-id. Default: ``any6``."""
     @property
     def scan_time(self) -> int | None:
         """scan-time. Default: ``60``."""
@@ -4213,7 +4213,7 @@ class SfcSf(Object):
         """ingress-interface."""
     @property
     def ip_address(self) -> addresses.Address | None:
-        """ip-address."""
+        """ip-address. Default: ``any6``."""
     @property
     def nsh_aware(self) -> bool | None:
         """nsh-aware. Default: ``disabled``."""
@@ -5440,7 +5440,7 @@ class Vlan(Object):
     def tag(self) -> int | str | None:
         """tag. Default: ``0``."""
     @property
-    def interfaces(self) -> str | None:
+    def interfaces(self) -> Mapping[str, VlanInterface]:
         """interfaces."""
     @property
     def dag_adjustment(self) -> VlanDagAdjustment | None:
@@ -5606,7 +5606,7 @@ class Wccp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def services(self) -> str | None:
+    def services(self) -> Mapping[str, WccpService]:
         """services."""
 
 class WccpServiceHashFields(Word):

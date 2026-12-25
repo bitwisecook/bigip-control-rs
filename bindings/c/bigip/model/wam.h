@@ -2049,10 +2049,18 @@ static inline bigip_got bigip_wam_policy_get_state(bigip_wam_policy object, cons
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "state", value, error);
 }
-/** nodes. */
-static inline bigip_got bigip_wam_policy_get_nodes(bigip_wam_policy object, const char **value,
+/** nodes. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_wam_policy_get_nodes(bigip_wam_policy object, const char *name,
+                                                   bigip_wam_policy_nodes *part,
                                                    bigip_error **error) {
-    return bigip_model_text(object.object, "nodes", value, error);
+    return bigip_model_part(object.object, "nodes", "wam/policy/nodes", name, &part->object, error);
+}
+/** The next part of `nodes`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_wam_policy_next_nodes(bigip_wam_policy object, size_t *cursor,
+                                                    bigip_wam_policy_nodes *part,
+                                                    bigip_error **error) {
+    return bigip_model_next_part(object.object, "nodes", "wam/policy/nodes", cursor, &part->object,
+                                 error);
 }
 
 // wam/policy/nodes
@@ -2079,17 +2087,39 @@ static inline bigip_got bigip_wam_policy_nodes_next(const bigip_view *view, size
                                                     bigip_error **error) {
     return bigip_model_next(view, "wam/policy/nodes", cursor, &object->object, error);
 }
-/** invalidations. */
-static inline bigip_got bigip_wam_policy_nodes_get_invalidations(bigip_wam_policy_nodes object,
-                                                                 const char **value,
-                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "invalidations", value, error);
+/** invalidations. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_invalidations(bigip_wam_policy_nodes object, const char *name,
+                                         bigip_wam_policy_nodes_invalidations *part,
+                                         bigip_error **error) {
+    return bigip_model_part(object.object, "invalidations", "wam/policy/nodes/invalidations", name,
+                            &part->object, error);
 }
-/** matching. */
+/** The next part of `invalidations`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_wam_policy_nodes_next_invalidations(bigip_wam_policy_nodes object, size_t *cursor,
+                                          bigip_wam_policy_nodes_invalidations *part,
+                                          bigip_error **error) {
+    return bigip_model_next_part(object.object, "invalidations", "wam/policy/nodes/invalidations",
+                                 cursor, &part->object, error);
+}
+/** matching. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_wam_policy_nodes_get_matching(bigip_wam_policy_nodes object,
-                                                            const char **value,
+                                                            const char *name,
+                                                            bigip_wam_policy_nodes_matching *part,
                                                             bigip_error **error) {
-    return bigip_model_text(object.object, "matching", value, error);
+    return bigip_model_part(object.object, "matching", "wam/policy/nodes/matching", name,
+                            &part->object, error);
+}
+/** The next part of `matching`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_wam_policy_nodes_next_matching(bigip_wam_policy_nodes object,
+                                                             size_t *cursor,
+                                                             bigip_wam_policy_nodes_matching *part,
+                                                             bigip_error **error) {
+    return bigip_model_next_part(object.object, "matching", "wam/policy/nodes/matching", cursor,
+                                 &part->object, error);
 }
 /** proxy. */
 static inline bigip_got bigip_wam_policy_nodes_get_proxy(bigip_wam_policy_nodes object,
@@ -2102,17 +2132,38 @@ static inline bigip_got bigip_wam_policy_nodes_get_proxy_override(bigip_wam_poli
                                                                   bigip_error **error) {
     return bigip_model_text(object.object, "proxy-override", value, error);
 }
-/** substitutions. */
-static inline bigip_got bigip_wam_policy_nodes_get_substitutions(bigip_wam_policy_nodes object,
-                                                                 const char **value,
-                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "substitutions", value, error);
+/** substitutions. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_substitutions(bigip_wam_policy_nodes object, const char *name,
+                                         bigip_wam_policy_nodes_substitutions *part,
+                                         bigip_error **error) {
+    return bigip_model_part(object.object, "substitutions", "wam/policy/nodes/substitutions", name,
+                            &part->object, error);
 }
-/** variation. */
+/** The next part of `substitutions`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_wam_policy_nodes_next_substitutions(bigip_wam_policy_nodes object, size_t *cursor,
+                                          bigip_wam_policy_nodes_substitutions *part,
+                                          bigip_error **error) {
+    return bigip_model_next_part(object.object, "substitutions", "wam/policy/nodes/substitutions",
+                                 cursor, &part->object, error);
+}
+/** variation. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_wam_policy_nodes_get_variation(bigip_wam_policy_nodes object,
-                                                             const char **value,
+                                                             const char *name,
+                                                             bigip_wam_policy_nodes_variation *part,
                                                              bigip_error **error) {
-    return bigip_model_text(object.object, "variation", value, error);
+    return bigip_model_part(object.object, "variation", "wam/policy/nodes/variation", name,
+                            &part->object, error);
+}
+/** The next part of `variation`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_wam_policy_nodes_next_variation(bigip_wam_policy_nodes object, size_t *cursor,
+                                      bigip_wam_policy_nodes_variation *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "variation", "wam/policy/nodes/variation", cursor,
+                                 &part->object, error);
 }
 /** always-proxy. */
 static inline bigip_got bigip_wam_policy_nodes_get_always_proxy(bigip_wam_policy_nodes object,
@@ -3067,11 +3118,22 @@ bigip_wam_policy_nodes_invalidations_get_description(bigip_wam_policy_nodes_inva
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** cache-content. */
-static inline bigip_got
-bigip_wam_policy_nodes_invalidations_get_cache_content(bigip_wam_policy_nodes_invalidations object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "cache-content", value, error);
+/** cache-content. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_get_cache_content(
+    bigip_wam_policy_nodes_invalidations object, const char *name,
+    bigip_wam_policy_nodes_invalidations_cache_content *part, bigip_error **error) {
+    return bigip_model_part(object.object, "cache-content",
+                            "wam/policy/nodes/invalidations/cache-content", name, &part->object,
+                            error);
+}
+/** The next part of `cache-content`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_next_cache_content(
+    bigip_wam_policy_nodes_invalidations object, size_t *cursor,
+    bigip_wam_policy_nodes_invalidations_cache_content *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "cache-content",
+                                 "wam/policy/nodes/invalidations/cache-content", cursor,
+                                 &part->object, error);
 }
 /** request. */
 static inline bigip_got

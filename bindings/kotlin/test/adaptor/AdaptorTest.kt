@@ -183,9 +183,9 @@ suspend fun aNamedEntryIsAddedOrDeleted() {
 }
 
 suspend fun theInputsOfAnIappGiveAWarning() {
-    // A device with no iApp service, and a folder for it.
+    // A device with no iApp service and no AS3, and a folder for the service.
     val exchange = Exchange { request ->
-        RestResponse.of(if ("/application/service/" in request.target()) 404 else 200,
+        RestResponse.of(if ("/application/service/" in request.target() || "~appsvcs" in request.target()) 404 else 200,
             mapOf("Content-Type" to listOf("application/json")), """{"fullPath":"/P"}""".toByteArray())
     }
     Adaptor.open(mapOf("east-a" to RestDriver(Connection.exchange(exchange)))).use { adaptor ->

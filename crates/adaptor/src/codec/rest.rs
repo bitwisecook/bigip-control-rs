@@ -325,6 +325,16 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         for rule in items(reply, "rules") {
             let mut part = read_object(&Kind::new("ltm/policy/rules"), &rule, crate::schema())
                 .map_err(unfit)?;
+            for action in items(&rule, "actions") {
+                part.parts.push(
+                    read_object(
+                        &Kind::new("ltm/policy/rules/actions"),
+                        &action,
+                        crate::schema(),
+                    )
+                    .map_err(unfit)?,
+                );
+            }
             crate::codec::ltm_policy::from_rest(&mut part, &rule);
             input.parts.push(part);
         }
@@ -1025,11 +1035,11 @@ pub(super) fn unsupported(key: &ObjectRef, message: String) -> Problem {
 fn rest_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result<Json, Problem> {
     let known = field(kind, name);
     Ok(match &*crate::codec::writable(kind, name, value) {
-        Value::Integer(n) if known.is_some_and(|f| f.form == Form::Time) => {
-            let text = bigip_object::utc_text(*n).ok_or_else(|| {
-                unsupported(key, format!("{name} needs a year from 0000 to 9999"))
-            })?;
-            json!(text)
+        Value::Integer(_) if known.is_some_and(|f| f.form == Form::Time) => {
+            return Err(unsupported(
+                key,
+                format!("{name} is a time, which cannot be written"),
+            ));
         }
         Value::Integer(n) => json!(n),
         Value::Flag(b) => match known.and_then(|f| f.opposite.as_ref()) {

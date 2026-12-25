@@ -181,6 +181,40 @@ pub fn find<'v>(view: &'v View, key: &ObjectRef) -> Result<Option<Object<'v>>, E
     ))
 }
 
+/// The object with a full path and one of some kinds, such as the target of a
+/// link in a document. `ltm/monitor/*` is each kind of monitor, and an empty
+/// list is each kind.
+///
+/// # Errors
+/// `bigip.view.not-loaded` if the load did not read a kind that the object can
+/// have, or `bigip.view.not-found` if the source does not have the object.
+pub fn named<'v>(view: &'v View, kinds: &[&str], path: &str) -> Result<Object<'v>, Error> {
+    let is_wanted = |kind: &str| {
+        let mut own = kinds.iter();
+        kinds.is_empty()
+            || own.any(|one| match one.strip_suffix('*') {
+                Some(family) => kind.starts_with(family),
+                None => kind == *one,
+            })
+    };
+    let mut objects = view.objects();
+    let found =
+        objects.find(|object| object.name() == Some(path) && is_wanted(&object.kind().path()));
+    if let Some(object) = found {
+        return Ok(object);
+    }
+    let (open, single): (Vec<&str>, Vec<&str>) = kinds.iter().partition(|one| one.ends_with('*'));
+    for kind in &single {
+        find(view, &ObjectRef::new(*kind, path))?;
+    }
+    let one = kinds.first().copied().unwrap_or("object");
+    if single.is_empty() || !open.is_empty() {
+        return Err(not_loaded(one, path, "the load did not read it"));
+    }
+    let text = format!("{} {path}: the source does not have it", kinds.join(" or "));
+    Err(Problem::new(Class::NotFound, "bigip.view.not-found", text).into())
+}
+
 /// Whether a key belongs to a certificate.
 ///
 /// # Errors

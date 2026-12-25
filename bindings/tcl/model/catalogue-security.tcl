@@ -28,13 +28,13 @@
         current_version_create_datetime {current-version-create-datetime text 1 {} {} 0 {}}
         download_available {download-available text 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        install_datetime {install-datetime text 1 {} {} 0 {}}
-        install_user {install-user text 1 {} {} 0 {}}
+        install_datetime {install-datetime time 0 {} {} 0 {}}
+        install_user {install-user link 0 auth/user {} 0 {}}
         message {message text 1 {} {} 0 {}}
         tm_name {tm-name text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         progress_status {progress-status text 1 {} {} 0 {}}
-        progress_status_datetime {progress-status-datetime text 1 {} {} 0 {}}
+        progress_status_datetime {progress-status-datetime time 0 {} {} 0 {}}
         readme {readme text 1 {} {} 0 {}}
     }}
     AntiFraudProfile {read {
@@ -62,7 +62,7 @@
         suggested_username_header {suggested-username-header text 1 {} {} 0 {}}
         trigger_irule {trigger-irule words 1 {} {enabled disabled} 0 {}}
         whitelist_custom_alerts {whitelist-custom-alerts texts 1 {} {} 0 {}}
-        users {users text 1 {} {} 0 {}}
+        users {users parts 1 security/anti-fraud/profile/users {} 0 {}}
         dummy_alert_html_maximum_length {dummy-alert-html-maximum-length integer 1 {} {} 0 {}}
         geolocation {geolocation switch 1 {} {enabled disabled} 1 {}}
         javascript_grace_threshold {javascript-grace-threshold integer 1 {} {} 0 {}}
@@ -71,12 +71,32 @@
         referrer_info_header {referrer-info-header text 1 {} {} 0 {}}
         risk_engine_path {risk-engine-path text 1 {} {} 0 {}}
     }}
-    AntiFraudProfileRule {refer {
+    AntiFraudProfileRule {read {
+        action {action text 1 {} {} 0 {}}
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        duration {duration integer 1 {} {} 0 {}}
+        enforce_policy {enforce-policy text 1 {} {} 0 {}}
+        min_score {min-score integer 1 {} {} 0 {}}
+        payload {payload text 1 {} {} 0 {}}
+        pool {pool link 1 ltm/pool {} 0 {}}
+        publisher {publisher link 1 sys/log-config/publisher {} 0 {}}
+        url {url text 1 {} {} 0 {}}
     }}
-    AntiFraudProfileUrl {refer {
+    AntiFraudProfileUrl {read {
+        name_value {name text 1 {} {} 0 {}}
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        include_query_string {include-query-string words 1 {} {enabled disabled} 0 {}}
+        inject_javascript {inject-javascript words 1 {} {enabled disabled} 0 {}}
+        mobilesafe_encryption {mobilesafe-encryption words 1 {} {enabled disabled} 0 {}}
+        priority {priority integer 1 {} {} 0 {}}
+        type {type words 1 {} {explicit wildcard} 1 {}}
+        before_load_function {before-load-function text 1 {} {} 0 {}}
+        destination_urls {destination-urls texts 1 {} {} 0 {}}
+        fallback_to_base_url {fallback-to-base-url switch 1 {} {enabled disabled} 1 {}}
     }}
     AntiFraudProfileUser {read {
-        modes {modes text 1 {} {} 0 {}}
+        modes {modes parts 1 security/anti-fraud/profile/users/modes {} 0 {}}
     }}
     AntiFraudProfileUserMode {read {
         duration {duration integer 1 {} {} 0 {}}
@@ -87,13 +107,13 @@
         current_version_create_datetime {current-version-create-datetime text 1 {} {} 0 {}}
         download_available {download-available text 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
-        install_datetime {install-datetime text 1 {} {} 0 {}}
-        install_user {install-user text 1 {} {} 0 {}}
+        install_datetime {install-datetime time 0 {} {} 0 {}}
+        install_user {install-user link 0 auth/user {} 0 {}}
         message {message text 1 {} {} 0 {}}
         tm_name {tm-name text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         progress_status {progress-status text 1 {} {} 0 {}}
-        progress_status_datetime {progress-status-datetime text 1 {} {} 0 {}}
+        progress_status_datetime {progress-status-datetime time 0 {} {} 0 {}}
         readme {readme text 1 {} {} 0 {}}
         update_automatically {update-automatically switch 1 {} {enabled disabled} 1 {}}
     }}
@@ -367,18 +387,18 @@
     DatasyncUpdateFile {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
-        create_time {create-time text 1 {} {} 0 {}}
-        created_by {created-by text 1 {} {} 0 {}}
-        last_update_time {last-update-time text 1 {} {} 0 {}}
+        create_time {create-time time 0 {} {} 0 {}}
+        created_by {created-by link 0 auth/user {} 0 {}}
+        last_update_time {last-update-time time 0 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
         original_create_comment {original-create-comment text 1 {} {} 0 {}}
         original_create_device {original-create-device text 1 {} {} 0 {}}
-        original_create_time {original-create-time text 1 {} {} 0 {}}
+        original_create_time {original-create-time time 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         revision {revision integer 1 {} {} 0 {}}
         size {size integer 1 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
-        updated_by {updated-by text 1 {} {} 0 {}}
+        updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     DebugDropRedirectStats {refer {
     }}
@@ -521,15 +541,15 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         threshold_sensitivity {threshold-sensitivity words 1 {} {medium high low} 0 {}}
         whitelist {whitelist link 1 {net/address-list security/firewall/address-list} {} 0 {}}
-        application {application text 1 {} {} 0 {}}
-        dos_network {dos-network text 1 {} {} 0 {}}
-        protocol_dns {protocol-dns text 1 {} {} 0 {}}
-        protocol_sip {protocol-sip text 1 {} {} 0 {}}
+        application {application parts 1 security/dos/profile/application {} 0 {}}
+        dos_network {dos-network parts 1 security/dos/profile/dos-network {} 0 {}}
+        protocol_dns {protocol-dns parts 1 security/dos/profile/protocol-dns {} 0 {}}
+        protocol_sip {protocol-sip parts 1 security/dos/profile/protocol-sip {} 0 {}}
         creation_time {creation-time text 1 {} {} 0 {}}
-        creation_user {creation-user text 1 {} {} 0 {}}
+        creation_user {creation-user link 0 auth/user {} 0 {}}
         custom_signatures {custom-signatures parts 1 security/dos/profile/custom-signatures {} 0 {}}
         last_modified_time {last-modified-time text 1 {} {} 0 {}}
-        modify_user {modify-user text 1 {} {} 0 {}}
+        modify_user {modify-user link 0 auth/user {} 0 {}}
     }}
     DosProfileApplication {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -637,7 +657,7 @@
     FirewallManagementIpRules {read {
         description {description text 1 {} {} 0 {}}
         tm_name {tm-name text 1 {} {} 0 {}}
-        rules {rules text 1 {} {} 0 {}}
+        rules {rules parts 1 security/firewall/management-ip-rules/rules {} 0 {}}
     }}
     FirewallManagementIpRulesRules {read {
         action {action text 1 {} {accept accept-decisively drop reject} 0 {}}
@@ -707,7 +727,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        rules {rules text 1 {} {} 0 {}}
+        rules {rules parts 1 security/firewall/rule-list/rules {} 0 {}}
     }}
     FirewallRuleListRule {read {
         action {action words 1 {} {none accept accept-decisively drop reject} 0 {}}
@@ -863,10 +883,10 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         protocol_dns_dos_publisher {protocol-dns-dos-publisher link 1 sys/log-config/publisher {} 0 {}}
         protocol_sip_dos_publisher {protocol-sip-dos-publisher link 1 sys/log-config/publisher {} 0 {}}
-        application {application text 1 {} {} 0 {}}
-        network {network text 1 {} {} 0 {}}
-        protocol_dns {protocol-dns text 1 {} {} 0 {}}
-        protocol_sip {protocol-sip text 1 {} {} 0 {}}
+        application {application parts 1 security/log/profile/application {} 0 {}}
+        network {network parts 1 security/log/profile/network {} 0 {}}
+        protocol_dns {protocol-dns parts 1 security/log/profile/protocol-dns {} 0 {}}
+        protocol_sip {protocol-sip parts 1 security/log/profile/protocol-sip {} 0 {}}
         antifraud {antifraud parts 1 security/log/profile/antifraud {} 0 {}}
         hidden {hidden text 1 {} {} 0 {}}
     }}
@@ -942,7 +962,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        rules {rules text 1 {} {} 0 {}}
+        rules {rules parts 1 security/nat/policy/rules {} 0 {}}
     }}
     NatPolicyRule {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1120,7 +1140,7 @@
         direction {direction words 1 {} {any to-client to-server} 1 {}}
         documentation {documentation text 1 {} {} 0 {}}
         id {id integer 1 {} {} 0 {}}
-        last_updated {last-updated text 1 {} {} 0 {}}
+        last_updated {last-updated time 1 {} {} 0 {}}
         log {log switch 1 {} {yes no} 1 {}}
         performance_impact {performance-impact words 1 {} {high low medium} 1 {}}
         protocol {protocol words 1 {} {any tcp udp} 0 {}}
@@ -1205,8 +1225,8 @@
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
-        auth_info {auth-info text 1 {} {} 0 {}}
-        rules {rules text 1 {} {} 0 {}}
+        auth_info {auth-info parts 1 security/ssh/profile/auth-info {} 0 {}}
+        rules {rules parts 1 security/ssh/profile/rules {} 0 {}}
         lang_env_tolerance {lang-env-tolerance words 1 {} {any common default-value none} 1 {}}
     }}
     SshProfileAuthInfo {read {

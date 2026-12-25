@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -72,25 +73,36 @@ public final class AntiFraudSignaturesUpdate extends TypedObject
     }
 
     /**
-     * install-datetime.
+     * install-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> installDatetime() {
-        return readText("install-datetime");
+    public Optional<Instant> installDatetime() {
+        return readTime("install-datetime");
     }
 
     /**
-     * install-user.
+     * install-user. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> installUser() {
-        return readText("install-user");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> installUser() {
+        return installUserLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #installUser}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> installUserLink() {
+        return readLink("install-user", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /**
@@ -149,14 +161,14 @@ public final class AntiFraudSignaturesUpdate extends TypedObject
     }
 
     /**
-     * progress-status-datetime.
+     * progress-status-datetime. Unit: seconds since 1970. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> progressStatusDatetime() {
-        return readText("progress-status-datetime");
+    public Optional<Instant> progressStatusDatetime() {
+        return readTime("progress-status-datetime");
     }
 
     /**

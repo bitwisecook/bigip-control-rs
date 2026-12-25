@@ -89,8 +89,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -99,8 +99,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -108,14 +108,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -254,8 +254,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -264,8 +264,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -273,14 +273,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -436,8 +436,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -446,8 +446,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -455,14 +455,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -560,8 +560,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -570,8 +570,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -579,14 +579,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -684,8 +684,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -694,8 +694,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -703,14 +703,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -808,8 +808,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -818,8 +818,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -827,14 +827,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -1048,8 +1048,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -1058,8 +1058,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -1067,14 +1067,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -1224,8 +1224,8 @@ module BigIP
         # device-group.
         def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -1406,8 +1406,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -1416,8 +1416,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -1425,14 +1425,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -1501,8 +1501,8 @@ module BigIP
         # device-group.
         def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -1598,8 +1598,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -1608,8 +1608,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -1617,14 +1617,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -1893,8 +1893,8 @@ module BigIP
         # device-group.
         def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -2022,8 +2022,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -2032,8 +2032,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -2041,14 +2041,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -2146,8 +2146,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -2156,8 +2156,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -2165,14 +2165,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -2473,8 +2473,8 @@ module BigIP
         # device-group.
         def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -2756,8 +2756,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -2766,8 +2766,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -2775,14 +2775,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -2880,8 +2880,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -2890,8 +2890,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -2899,14 +2899,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -3004,8 +3004,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -3014,8 +3014,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -3023,14 +3023,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -3128,8 +3128,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -3138,8 +3138,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -3147,14 +3147,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -3284,8 +3284,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -3294,8 +3294,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -3303,14 +3303,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -3408,8 +3408,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -3418,8 +3418,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -3427,14 +3427,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -3555,8 +3555,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -3565,8 +3565,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -3574,14 +3574,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -3679,8 +3679,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -3689,8 +3689,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -3698,14 +3698,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -3871,8 +3871,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -3881,8 +3881,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -3890,14 +3890,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -4027,8 +4027,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -4037,8 +4037,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -4046,14 +4046,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -4151,8 +4151,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -4161,8 +4161,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -4170,14 +4170,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -4333,8 +4333,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -4343,8 +4343,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -4352,14 +4352,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -4457,8 +4457,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -4467,8 +4467,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -4476,14 +4476,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -4552,8 +4552,8 @@ module BigIP
         # device-group.
         def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -4649,8 +4649,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -4659,8 +4659,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -4668,14 +4668,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -4773,8 +4773,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -4783,8 +4783,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -4792,14 +4792,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -4897,8 +4897,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -4907,8 +4907,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -4916,14 +4916,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -5079,8 +5079,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -5089,8 +5089,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -5098,14 +5098,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -5203,8 +5203,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -5213,8 +5213,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -5222,14 +5222,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -5385,8 +5385,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -5395,8 +5395,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -5404,14 +5404,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -5509,8 +5509,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -5519,8 +5519,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -5528,14 +5528,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -5655,8 +5655,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -5665,8 +5665,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -5674,14 +5674,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -5779,8 +5779,8 @@ module BigIP
         # email-addresses.
         def email_addresses: () -> Array[String]?
 
-        # first-time.
-        def first_time: () -> String?
+        # first-time. Unit: seconds since 1970.
+        def first_time: () -> Time?
 
         # frequency.
         def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
@@ -5789,8 +5789,8 @@ module BigIP
         def include_total: () -> bool?
         def include_total?: () -> bool
 
-        # last-failure-time. Default: <tt>0</tt>.
-        def last_failure_time: () -> String?
+        # last-failure-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_failure_time: () -> Time?
 
         # last-run-error-message.
         def last_run_error_message: () -> String?
@@ -5798,14 +5798,14 @@ module BigIP
         # last-run-status. Default: <tt>none</tt>.
         def last_run_status: () -> String?
 
-        # last-sent-time. Default: <tt>0</tt>.
-        def last_sent_time: () -> String?
+        # last-sent-time. Unit: seconds since 1970. Default: <tt>0</tt>. The device sets it.
+        def last_sent_time: () -> Time?
 
         # module-name.
         def module_name: () -> String?
 
-        # next-time.
-        def next_time: () -> String?
+        # next-time. Unit: seconds since 1970. The device sets it.
+        def next_time: () -> Time?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?

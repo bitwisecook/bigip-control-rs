@@ -312,6 +312,18 @@ facts = { name = "collect" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/anti-fraud/engine-update#install-datetime"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/engine-update#progress-status-datetime"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/anti-fraud/profile#alert-client-side-caching"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -4662,6 +4674,18 @@ facts = { name = "firstLoginTime" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/anti-fraud/signatures-update#install-datetime"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/signatures-update#progress-status-datetime"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/anti-fraud/signatures-update#update-automatically"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -7115,6 +7139,12 @@ facts = { keywords = ["enable", "disable", "disabled", "enabled"] }
 
 [[record]]
 part = "model"
+record = "field"
+id = "security/datasync/update-file#original-create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "security/debug/matcher#matcher"
 facts = { form = "block" }
@@ -7285,7 +7315,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "security/device-id/attribute#collect"
-facts = { form = "list", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+facts = { form = "list", keywords = ["enabled", "disabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -8869,7 +8899,7 @@ facts = { name = "creationTime" }
 part = "model"
 record = "field"
 id = "security/dos/profile#creation-user"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", mention = "true", to = ["auth/user"], unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -8917,7 +8947,7 @@ facts = { name = "lastModifiedTime" }
 part = "model"
 record = "field"
 id = "security/dos/profile#modify-user"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", mention = "true", to = ["auth/user"], unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -19189,7 +19219,7 @@ facts = { name = "user" }
 part = "model"
 record = "member"
 id = "security/presentation/tmui/profile-list#user/creation-time"
-facts = { form = "text" }
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "rest"
@@ -19201,7 +19231,7 @@ facts = { name = "creationTime" }
 part = "model"
 record = "member"
 id = "security/presentation/tmui/profile-list#user/creation-user"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["auth/user"], device = "true" }
 
 [[record]]
 part = "rest"
@@ -19213,7 +19243,7 @@ facts = { name = "creationUser" }
 part = "model"
 record = "member"
 id = "security/presentation/tmui/profile-list#user/modify-time"
-facts = { form = "text" }
+facts = { form = "time", device = "true" }
 
 [[record]]
 part = "rest"
@@ -19225,7 +19255,7 @@ facts = { name = "modifyTime" }
 part = "model"
 record = "member"
 id = "security/presentation/tmui/profile-list#user/modify-user"
-facts = { form = "text" }
+facts = { form = "link", mention = "true", to = ["auth/user"], device = "true" }
 
 [[record]]
 part = "rest"
@@ -20701,7 +20731,7 @@ facts = { name = "id" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/signature#last-updated"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread" }
 
 [[record]]
 part = "rest"

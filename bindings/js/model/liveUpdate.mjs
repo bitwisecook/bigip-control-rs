@@ -32,11 +32,11 @@ export const {
   ["AsmAttackSignaturesInstallations", "live-update/asm-attack-signatures/installations", "read", [
     ["id", "id", "text"],
     ["lastUpdateMicros", "last-update-micros", "integer"],
-    ["loadDateTime", "load-date-time", "text"],
+    ["loadDateTime", "load-date-time", "time", { fixed: true }],
     ["status", "status", "text"],
   ]],
   ["AsmAttackSignaturesUpdateFiles", "live-update/asm-attack-signatures/update-files", "read", [
-    ["createDateTime", "create-date-time", "text"],
+    ["createDateTime", "create-date-time", "time", { fixed: true }],
     ["filename", "filename", "text"],
     ["id", "id", "text"],
     ["isFileAvailable", "is-file-available", "flag"],
@@ -47,11 +47,11 @@ export const {
   ["BehavioralWafInstallations", "live-update/behavioral-waf/installations", "read", [
     ["id", "id", "text"],
     ["lastUpdateMicros", "last-update-micros", "integer"],
-    ["loadDateTime", "load-date-time", "text"],
+    ["loadDateTime", "load-date-time", "time", { fixed: true }],
     ["status", "status", "text"],
   ]],
   ["BehavioralWafUpdateFiles", "live-update/behavioral-waf/update-files", "read", [
-    ["createDateTime", "create-date-time", "text"],
+    ["createDateTime", "create-date-time", "time", { fixed: true }],
     ["filename", "filename", "text"],
     ["id", "id", "text"],
     ["isFileAvailable", "is-file-available", "flag"],
@@ -62,11 +62,11 @@ export const {
   ["BotSignaturesInstallations", "live-update/bot-signatures/installations", "read", [
     ["id", "id", "text"],
     ["lastUpdateMicros", "last-update-micros", "integer"],
-    ["loadDateTime", "load-date-time", "text"],
+    ["loadDateTime", "load-date-time", "time", { fixed: true }],
     ["status", "status", "text"],
   ]],
   ["BotSignaturesUpdateFiles", "live-update/bot-signatures/update-files", "read", [
-    ["createDateTime", "create-date-time", "text"],
+    ["createDateTime", "create-date-time", "time", { fixed: true }],
     ["filename", "filename", "text"],
     ["id", "id", "text"],
     ["isFileAvailable", "is-file-available", "flag"],
@@ -77,11 +77,11 @@ export const {
   ["BrowserChallengesInstallations", "live-update/browser-challenges/installations", "read", [
     ["id", "id", "text"],
     ["lastUpdateMicros", "last-update-micros", "integer"],
-    ["loadDateTime", "load-date-time", "text"],
+    ["loadDateTime", "load-date-time", "time", { fixed: true }],
     ["status", "status", "text"],
   ]],
   ["BrowserChallengesUpdateFiles", "live-update/browser-challenges/update-files", "read", [
-    ["createDateTime", "create-date-time", "text"],
+    ["createDateTime", "create-date-time", "time", { fixed: true }],
     ["filename", "filename", "text"],
     ["id", "id", "text"],
     ["isFileAvailable", "is-file-available", "flag"],
@@ -94,11 +94,11 @@ export const {
   ["ServerTechnologiesInstallations", "live-update/server-technologies/installations", "read", [
     ["id", "id", "text"],
     ["lastUpdateMicros", "last-update-micros", "integer"],
-    ["loadDateTime", "load-date-time", "text"],
+    ["loadDateTime", "load-date-time", "time", { fixed: true }],
     ["status", "status", "text"],
   ]],
   ["ServerTechnologiesUpdateFiles", "live-update/server-technologies/update-files", "read", [
-    ["createDateTime", "create-date-time", "text"],
+    ["createDateTime", "create-date-time", "time", { fixed: true }],
     ["filename", "filename", "text"],
     ["id", "id", "text"],
     ["isFileAvailable", "is-file-available", "flag"],

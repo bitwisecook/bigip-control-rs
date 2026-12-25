@@ -22,14 +22,15 @@ change which routes are available and the shapes of the fields.
 - `tmm-opcodes.json` names the iRule bytecode instructions. It is a table of
   the profiler, not a part of the catalogue.
 - `capabilities.toml` is the capability part: the operations that have
-  evidence of a live write.
+  evidence of a live write. A deployment through AS3 (`deploy@VERSION` or
+  `deploy-application@VERSION`) gets a record only together with
+  `restore@VERSION` and `remove@VERSION` for the same build, and only after two
+  or more changes of a tenant that exists.
 - `ltm-adaptor.toml` adds reviewed facts of the adaptor to the LTM pack.
 - `lists.toml` names the fields that hold a list of words, such as the content
   types that a profile compresses.
 - `times.toml` names the fields that hold a point in time.
 - `accounts.toml` names the fields that say which account did something.
-- `policy-rules.toml` gives forms to the conditions and the actions of a rule of
-  an LTM policy.
 - `statistics.toml` is the tmstat part. For each kind with statistics, it
   gives the rows: the REST route, the tmsh command and the tmctl table, with
   the key columns that join a row to an object. For each statistic, it gives

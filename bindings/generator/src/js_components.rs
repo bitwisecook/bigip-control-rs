@@ -114,6 +114,8 @@ fn scalar(field: &Field) -> String {
     let or_words = |form: &str| union([form.to_owned()].into_iter().chain(words(field)));
     match &field.form {
         Form::Integer => or_words("number"),
+        // Also a text such as `2026-12-24T21:42:12Z`.
+        Form::Time => "number | string".into(),
         Form::Flag => or_words("boolean"),
         Form::List(Item::Integer) => "readonly number[]".into(),
         Form::List(_) => match text(field) {
@@ -123,7 +125,11 @@ fn scalar(field: &Field) -> String {
             words => format!("readonly {words}[]"),
         },
         Form::Link(_) | Form::Links(_) | Form::Monitors(_) | Form::Parts(_) => union(words(field)),
-        Form::Text | Form::Network | Form::Address | Form::Endpoint(_) => text(field),
+        Form::Text | Form::Network | Form::Target | Form::Address | Form::Endpoint(_) => {
+            text(field)
+        }
+        // `component` leaves out a nested block, because no change of one is possible yet.
+        Form::Block(_) | Form::Blocks(_) => "never".into(),
     }
 }
 

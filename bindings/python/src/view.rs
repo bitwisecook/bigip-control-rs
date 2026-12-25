@@ -148,7 +148,7 @@ fn class_of<'py>(py: Python<'py>, kind: &str) -> PyResult<Bound<'py, PyAny>> {
         .call_method1("class_of", (kind,))
 }
 
-fn typed<'py>(py: Python<'py>, object: Object<'_>) -> PyResult<Bound<'py, PyAny>> {
+pub(crate) fn typed<'py>(py: Python<'py>, object: Object<'_>) -> PyResult<Bound<'py, PyAny>> {
     class_of(py, &object.kind().path())?.call1((PyNode(object.shared()),))
 }
 

@@ -2473,8 +2473,7 @@ impl HttpExchange for Device {
             Some(Point::AfterApply) => Err(lost_reply("the connection closed before the reply")),
             Some(Point::ReplyAfterApply(status, message)) => Ok(error(status, message)),
             Some(Point::Delay(delay)) => {
-                call.sleep(delay);
-                if call.check().is_err() {
+                if call.sleep(delay).is_err() || call.check().is_err() {
                     return Err(Problem::new(
                         bigip_call::Class::Unavailable,
                         "bigip.transport.no-reply",
@@ -2905,8 +2904,8 @@ impl TmshCarrier for Device {
             }
             Some(Point::Delay(delay)) => {
                 let reply = self.answer_tmsh(request);
-                call.sleep(delay);
-                call.check()
+                call.sleep(delay)
+                    .and_then(|()| call.check())
                     .map_err(|problem| problem.delivered(bigip_call::Delivery::MaybeDelivered))?;
                 Ok(reply)
             }

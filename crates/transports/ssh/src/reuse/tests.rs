@@ -196,7 +196,7 @@ fn wait_for(what: &str, done: impl Fn() -> bool) {
     let start = Instant::now();
     while !done() {
         assert!(start.elapsed() < Duration::from_secs(20), "{what}");
-        std::thread::sleep(Duration::from_millis(10));
+        bigip_call::clock::sleep(Duration::from_millis(10)).unwrap();
     }
 }
 

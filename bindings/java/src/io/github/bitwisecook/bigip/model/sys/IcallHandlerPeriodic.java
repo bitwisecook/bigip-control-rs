@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -84,14 +85,14 @@ public final class IcallHandlerPeriodic extends TypedObject implements Named<Ica
     }
 
     /**
-     * first-occurrence. Default: <code>0</code>.
+     * first-occurrence. Unit: seconds since 1970. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> firstOccurrence() {
-        return readText("first-occurrence");
+    public Optional<Instant> firstOccurrence() {
+        return readTime("first-occurrence");
     }
 
     /**
@@ -106,14 +107,14 @@ public final class IcallHandlerPeriodic extends TypedObject implements Named<Ica
     }
 
     /**
-     * last-occurrence. Default: <code>-1</code>.
+     * last-occurrence. Unit: seconds since 1970. Default: <code>-1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lastOccurrence() {
-        return readText("last-occurrence");
+    public Optional<Instant> lastOccurrence() {
+        return readTime("last-occurrence");
     }
 
     /**

@@ -690,8 +690,8 @@ extension Wam {
         }
 
         /// nodes.
-        public var nodes: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("nodes") }
+        public var nodes: BigipModel.Parts<BigipModel.Wam.PolicyNodes> {
+            get throws(BigipErrors.BigipError) { try _parts("nodes") }
         }
     }
 
@@ -711,13 +711,13 @@ extension Wam {
         }
 
         /// invalidations.
-        public var invalidations: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("invalidations") }
+        public var invalidations: BigipModel.Parts<BigipModel.Wam.PolicyNodesInvalidations> {
+            get throws(BigipErrors.BigipError) { try _parts("invalidations") }
         }
 
         /// matching.
-        public var matching: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("matching") }
+        public var matching: BigipModel.Parts<BigipModel.Wam.PolicyNodesMatching> {
+            get throws(BigipErrors.BigipError) { try _parts("matching") }
         }
 
         /// proxy.
@@ -731,13 +731,13 @@ extension Wam {
         }
 
         /// substitutions.
-        public var substitutions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("substitutions") }
+        public var substitutions: BigipModel.Parts<BigipModel.Wam.PolicyNodesSubstitutions> {
+            get throws(BigipErrors.BigipError) { try _parts("substitutions") }
         }
 
         /// variation.
-        public var variation: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("variation") }
+        public var variation: BigipModel.Parts<BigipModel.Wam.PolicyNodesVariation> {
+            get throws(BigipErrors.BigipError) { try _parts("variation") }
         }
 
         /// always-proxy.
@@ -2442,8 +2442,8 @@ extension Wam {
         }
 
         /// cache-content.
-        public var cacheContent: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cache-content") }
+        public var cacheContent: BigipModel.Parts<BigipModel.Wam.PolicyNodesInvalidationsCacheContent> {
+            get throws(BigipErrors.BigipError) { try _parts("cache-content") }
         }
 
         /// request.

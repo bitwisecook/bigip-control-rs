@@ -763,7 +763,7 @@ facts = { name = "sslProfile" }
 part = "model"
 record = "field"
 id = "apm/aaa/http-connector-transport#target-vs"
-facts = { form = "text" }
+facts = { form = "link", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -1045,7 +1045,7 @@ facts = { name = "ignoreExpiredCert" }
 part = "model"
 record = "field"
 id = "apm/aaa/oauth-provider#introspect"
-facts = { form = "text", default = "undefined" }
+facts = { form = "text", keywords = ["supported", "unsupported"], default = "undefined" }
 
 [[record]]
 part = "rest"
@@ -1057,7 +1057,7 @@ facts = { name = "introspect" }
 part = "model"
 record = "field"
 id = "apm/aaa/oauth-provider#last-discovery-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -1916,6 +1916,12 @@ part = "model"
 record = "field"
 id = "apm/aaa/saml-idp-connector#signature-type"
 facts = { keywords = ["rsa-sha1", "rsa-sha384", "rsa-sha512"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/saml-idp-connector#single-logout-binding"
+facts = { keywords = ["http-post"] }
 
 [[record]]
 part = "model"
@@ -2911,7 +2917,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "apm/ephemeral-auth/radius-auth/client#nas-ip"
-facts = { form = "text", default = "any6" }
+facts = { form = "address", keywords = ["any6"], default = "any6" }
 
 [[record]]
 part = "rest"
@@ -3601,7 +3607,7 @@ facts = { name = "publisher" }
 part = "model"
 record = "member"
 id = "apm/log-setting#access/type"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["access", "ssl-orchestrator"] }
 
 [[record]]
 part = "rest"
@@ -7578,6 +7584,18 @@ facts = { keywords = ["not-initiated", "aborted", "completed", "create-failed-on
 [[record]]
 part = "model"
 record = "field"
+id = "apm/policy/psync-status#create-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/psync-status#update-time"
+facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/profile/access#accept-languages"
 facts = { form = "list" }
 
@@ -9673,7 +9691,7 @@ facts = { items = "network" }
 part = "model"
 record = "field"
 id = "apm/resource/address-space#last-discovery-time"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "time", unstated = "unread", device = "true" }
 
 [[record]]
 part = "rest"
@@ -9728,6 +9746,12 @@ part = "model"
 record = "field"
 id = "apm/resource/app-tunnel#apps"
 facts = { to = ["apm/resource/app-tunnel/apps"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/app-tunnel#customization-group"
+facts = { to = ["apm/policy/customization-group"], form = "link" }
 
 [[record]]
 part = "model"
@@ -11527,7 +11551,7 @@ facts = { name = "host" }
 part = "model"
 record = "field"
 id = "apm/resource/webssh-resource#ip"
-facts = { form = "text", default = "any6" }
+facts = { form = "address", keywords = ["any6"], default = "any6" }
 
 [[record]]
 part = "rest"
@@ -13363,7 +13387,7 @@ facts = { name = "index" }
 part = "model"
 record = "member"
 id = "apm/sso/saml-sp-connector#assertion-consumer-services/is-default"
-facts = { form = "text" }
+facts = { form = "text", closed = true, keywords = ["true", "false"] }
 
 [[record]]
 part = "rest"
@@ -13440,6 +13464,12 @@ facts = { keywords = ["rsa-sha1", "rsa-sha256", "rsa-sha384", "rsa-sha512"], clo
 [[record]]
 part = "model"
 record = "field"
+id = "apm/sso/saml-sp-connector#single-logout-binding"
+facts = { keywords = ["http-post"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/sso/saml-sp-connector#single-logout-uri-path"
 facts = { form = "text", unstated = "unread" }
 
@@ -13507,7 +13537,7 @@ facts = { keywords = ["true", "false"], closed = true }
 part = "model"
 record = "field"
 id = "apm/url-filter#allowed-categories"
-facts = { form = "list" }
+facts = { to = ["ltm/classification/category"], form = "links" }
 
 [[record]]
 part = "model"

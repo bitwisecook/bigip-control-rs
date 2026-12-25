@@ -169,7 +169,7 @@ export const {
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["description", "description", "text"],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
-    ["priorityClasses", "priority-classes", "structure"],
+    ["priorityClasses", "priority-classes", "parts", { to: ["net/bwc/priority-group/priority-classes"], fixed: true }],
   ]],
   ["BwcPriorityGroupPriorityClass", "net/bwc/priority-group/priority-classes", "read", [
     ["description", "description", "text"],
@@ -274,7 +274,7 @@ export const {
   ["FdbTunnel", "net/fdb/tunnel", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
-    ["records", "records", "structure"],
+    ["records", "records", "parts", { to: ["net/fdb/tunnel/records"], fixed: true }],
   ]],
   ["FdbTunnelRecord", "net/fdb/tunnel/records", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -717,7 +717,7 @@ export const {
     ["routerLifetime", "router-lifetime", "integer", { words: ["default"] }],
     ["unmanaged", "unmanaged", "flag"],
     ["vlan", "vlan", "link", { to: ["net/vlan"] }],
-    ["prefixes", "prefixes", "structure"],
+    ["prefixes", "prefixes", "parts", { to: ["net/router-advertisement/prefixes"], fixed: true }],
   ]],
   ["RouterAdvertisementPrefix", "net/router-advertisement/prefixes", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -1240,7 +1240,7 @@ export const {
     ["synFloodRateLimit", "syn-flood-rate-limit", "integer"],
     ["syncacheThreshold", "syncache-threshold", "integer"],
     ["tag", "tag", "integer", { words: ["4096"] }],
-    ["interfaces", "interfaces", "structure"],
+    ["interfaces", "interfaces", "parts", { to: ["net/vlan/interfaces"], fixed: true }],
     ["dagAdjustment", "dag-adjustment", "text", { words: ["none", "bit-roll", "xor-5mid-xor-5low", "nibble-roll"] }],
     ["fwdMode", "fwd-mode", "text", { words: ["l3", "passive", "virtual-wire", "none"] }],
     ["ipv6PrefixLen", "ipv6-prefix-len", "integer"],
@@ -1272,7 +1272,7 @@ export const {
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["cacheTimeout", "cache-timeout", "integer"],
     ["description", "description", "text"],
-    ["services", "services", "structure"],
+    ["services", "services", "parts", { to: ["net/wccp/services"], fixed: true }],
   ]],
   ["WccpService", "net/wccp/services", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],

@@ -245,7 +245,7 @@ module BigIP
         def state: () -> String?
 
         # nodes.
-        def nodes: () -> String?
+        def nodes: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodes]
       end
 
       # The state of each link of a <tt>wam/policy</tt>.
@@ -266,10 +266,10 @@ module BigIP
         def links: () -> PolicyNodesLinks
 
         # invalidations.
-        def invalidations: () -> String?
+        def invalidations: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesInvalidations]
 
         # matching.
-        def matching: () -> String?
+        def matching: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesMatching]
 
         # proxy.
         def proxy: () -> String?
@@ -278,10 +278,10 @@ module BigIP
         def proxy_override: () -> String?
 
         # substitutions.
-        def substitutions: () -> String?
+        def substitutions: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesSubstitutions]
 
         # variation.
-        def variation: () -> String?
+        def variation: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesVariation]
 
         # always-proxy.
         def always_proxy: () -> bool?
@@ -598,7 +598,7 @@ module BigIP
         def description: () -> String?
 
         # cache-content.
-        def cache_content: () -> String?
+        def cache_content: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesInvalidationsCacheContent]
 
         # request.
         def request: () -> String?

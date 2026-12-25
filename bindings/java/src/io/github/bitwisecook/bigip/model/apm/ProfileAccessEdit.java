@@ -958,27 +958,6 @@ public final class ProfileAccessEdit extends Edit {
     }
 
     /**
-     * Sets: domain-groups.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public ProfileAccessEdit setDomainGroups(String value) {
-        change("domain-groups", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>domain-groups</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public ProfileAccessEdit clearDomainGroups() {
-        clearField("domain-groups");
-        return this;
-    }
-
-    /**
      * Sets: log-settings.
      *
      * @param value the value

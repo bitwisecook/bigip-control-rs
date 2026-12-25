@@ -12,6 +12,7 @@ import {
   Adaptor, BigipError, Connection, ConflictError, FixtureDevice, InvalidError, Prepared, RestDriver,
   SecretToken, StaleError, TmshDriver, UnsupportedError, WaitTimeoutError,
 } from "bigip-control/sync";
+import { asksForAs3 } from "./lab.mjs";
 
 // The adaptor needs the native module, which tools/node_binding.py builds.
 let skip = false;
@@ -300,10 +301,10 @@ test("a sync adoption claims, blocks another owner and relinquishes", { skip }, 
 });
 
 test("the inputs of an iApp give a warning", { skip }, () => {
-  // A device with no iApp service, and a folder for it.
+  // A device with no iApp service and no AS3, and a folder for the service.
   const exchange = {
-    send: ({ target }) => ({
-      status: target.includes("/application/service/") ? 404 : 200,
+    send: request => ({
+      status: request.target.includes("/application/service/") || asksForAs3(request) ? 404 : 200,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fullPath: "/P" }),
     }),

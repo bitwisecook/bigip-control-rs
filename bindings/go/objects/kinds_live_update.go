@@ -5,6 +5,10 @@
 
 package objects
 
+import (
+	"time"
+)
+
 // LiveUpdateASMAttackSignaturesInstallations is an object of the kind live-update/asm-attack-signatures/installations.
 //
 // live-update/asm-attack-signatures/installations.
@@ -33,9 +37,9 @@ func (o LiveUpdateASMAttackSignaturesInstallations) LastUpdateMicros() (int64, e
 	return integer(o.node, "last-update-micros")
 }
 
-// LoadDateTime returns load-date-time. load-date-time.
-func (o LiveUpdateASMAttackSignaturesInstallations) LoadDateTime() (string, error) {
-	return text(o.node, "load-date-time")
+// LoadDateTime returns load-date-time. load-date-time. Unit: seconds since 1970. The device sets it.
+func (o LiveUpdateASMAttackSignaturesInstallations) LoadDateTime() (time.Time, error) {
+	return moment(o.node, "load-date-time")
 }
 
 // Status returns status. status.
@@ -63,9 +67,9 @@ func (o LiveUpdateASMAttackSignaturesUpdateFiles) Ref() Ref[LiveUpdateASMAttackS
 	return Ref[LiveUpdateASMAttackSignaturesUpdateFiles]{o.NativeKey()}
 }
 
-// CreateDateTime returns create-date-time. create-date-time.
-func (o LiveUpdateASMAttackSignaturesUpdateFiles) CreateDateTime() (string, error) {
-	return text(o.node, "create-date-time")
+// CreateDateTime returns create-date-time. create-date-time. Unit: seconds since 1970. The device sets it.
+func (o LiveUpdateASMAttackSignaturesUpdateFiles) CreateDateTime() (time.Time, error) {
+	return moment(o.node, "create-date-time")
 }
 
 // Filename returns filename. filename.
@@ -122,9 +126,9 @@ func (o LiveUpdateBehavioralWAFInstallations) LastUpdateMicros() (int64, error) 
 	return integer(o.node, "last-update-micros")
 }
 
-// LoadDateTime returns load-date-time. load-date-time.
-func (o LiveUpdateBehavioralWAFInstallations) LoadDateTime() (string, error) {
-	return text(o.node, "load-date-time")
+// LoadDateTime returns load-date-time. load-date-time. Unit: seconds since 1970. The device sets it.
+func (o LiveUpdateBehavioralWAFInstallations) LoadDateTime() (time.Time, error) {
+	return moment(o.node, "load-date-time")
 }
 
 // Status returns status. status.
@@ -150,9 +154,9 @@ func (o LiveUpdateBehavioralWAFUpdateFiles) Ref() Ref[LiveUpdateBehavioralWAFUpd
 	return Ref[LiveUpdateBehavioralWAFUpdateFiles]{o.NativeKey()}
 }
 
-// CreateDateTime returns create-date-time. create-date-time.
-func (o LiveUpdateBehavioralWAFUpdateFiles) CreateDateTime() (string, error) {
-	return text(o.node, "create-date-time")
+// CreateDateTime returns create-date-time. create-date-time. Unit: seconds since 1970. The device sets it.
+func (o LiveUpdateBehavioralWAFUpdateFiles) CreateDateTime() (time.Time, error) {
+	return moment(o.node, "create-date-time")
 }
 
 // Filename returns filename. filename.
@@ -209,9 +213,9 @@ func (o LiveUpdateBotSignaturesInstallations) LastUpdateMicros() (int64, error) 
 	return integer(o.node, "last-update-micros")
 }
 
-// LoadDateTime returns load-date-time. load-date-time.
-func (o LiveUpdateBotSignaturesInstallations) LoadDateTime() (string, error) {
-	return text(o.node, "load-date-time")
+// LoadDateTime returns load-date-time. load-date-time. Unit: seconds since 1970. The device sets it.
+func (o LiveUpdateBotSignaturesInstallations) LoadDateTime() (time.Time, error) {
+	return moment(o.node, "load-date-time")
 }
 
 // Status returns status. status.
@@ -237,9 +241,9 @@ func (o LiveUpdateBotSignaturesUpdateFiles) Ref() Ref[LiveUpdateBotSignaturesUpd
 	return Ref[LiveUpdateBotSignaturesUpdateFiles]{o.NativeKey()}
 }
 
-// CreateDateTime returns create-date-time. create-date-time.
-func (o LiveUpdateBotSignaturesUpdateFiles) CreateDateTime() (string, error) {
-	return text(o.node, "create-date-time")
+// CreateDateTime returns create-date-time. create-date-time. Unit: seconds since 1970. The device sets it.
+func (o LiveUpdateBotSignaturesUpdateFiles) CreateDateTime() (time.Time, error) {
+	return moment(o.node, "create-date-time")
 }
 
 // Filename returns filename. filename.
@@ -296,9 +300,9 @@ func (o LiveUpdateBrowserChallengesInstallations) LastUpdateMicros() (int64, err
 	return integer(o.node, "last-update-micros")
 }
 
-// LoadDateTime returns load-date-time. load-date-time.
-func (o LiveUpdateBrowserChallengesInstallations) LoadDateTime() (string, error) {
-	return text(o.node, "load-date-time")
+// LoadDateTime returns load-date-time. load-date-time. Unit: seconds since 1970. The device sets it.
+func (o LiveUpdateBrowserChallengesInstallations) LoadDateTime() (time.Time, error) {
+	return moment(o.node, "load-date-time")
 }
 
 // Status returns status. status.
@@ -326,9 +330,9 @@ func (o LiveUpdateBrowserChallengesUpdateFiles) Ref() Ref[LiveUpdateBrowserChall
 	return Ref[LiveUpdateBrowserChallengesUpdateFiles]{o.NativeKey()}
 }
 
-// CreateDateTime returns create-date-time. create-date-time.
-func (o LiveUpdateBrowserChallengesUpdateFiles) CreateDateTime() (string, error) {
-	return text(o.node, "create-date-time")
+// CreateDateTime returns create-date-time. create-date-time. Unit: seconds since 1970. The device sets it.
+func (o LiveUpdateBrowserChallengesUpdateFiles) CreateDateTime() (time.Time, error) {
+	return moment(o.node, "create-date-time")
 }
 
 // Filename returns filename. filename.
@@ -421,9 +425,9 @@ func (o LiveUpdateServerTechnologiesInstallations) LastUpdateMicros() (int64, er
 	return integer(o.node, "last-update-micros")
 }
 
-// LoadDateTime returns load-date-time. load-date-time.
-func (o LiveUpdateServerTechnologiesInstallations) LoadDateTime() (string, error) {
-	return text(o.node, "load-date-time")
+// LoadDateTime returns load-date-time. load-date-time. Unit: seconds since 1970. The device sets it.
+func (o LiveUpdateServerTechnologiesInstallations) LoadDateTime() (time.Time, error) {
+	return moment(o.node, "load-date-time")
 }
 
 // Status returns status. status.
@@ -451,9 +455,9 @@ func (o LiveUpdateServerTechnologiesUpdateFiles) Ref() Ref[LiveUpdateServerTechn
 	return Ref[LiveUpdateServerTechnologiesUpdateFiles]{o.NativeKey()}
 }
 
-// CreateDateTime returns create-date-time. create-date-time.
-func (o LiveUpdateServerTechnologiesUpdateFiles) CreateDateTime() (string, error) {
-	return text(o.node, "create-date-time")
+// CreateDateTime returns create-date-time. create-date-time. Unit: seconds since 1970. The device sets it.
+func (o LiveUpdateServerTechnologiesUpdateFiles) CreateDateTime() (time.Time, error) {
+	return moment(o.node, "create-date-time")
 }
 
 // Filename returns filename. filename.

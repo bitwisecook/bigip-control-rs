@@ -55,7 +55,7 @@ fn lock(path: &Path, call: &Call, shared: bool) -> Result<File, Problem> {
         };
         match result {
             Ok(()) => return Ok(file),
-            Err(TryLockError::WouldBlock) => call.sleep(Duration::from_millis(25)),
+            Err(TryLockError::WouldBlock) => call.sleep(Duration::from_millis(25))?,
             Err(TryLockError::Error(error)) => return Err(store_problem(error)),
         }
     }

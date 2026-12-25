@@ -319,13 +319,10 @@ impl<'v> User<'v> {
 }
 
 /// The users of an object. The text of a list can name an object that an entry
-/// of the list links to, at any depth, and then only the entry is a user.
+/// of the list links to, and then only the entry is a user.
 pub(crate) fn users(object: Object<'_>) -> Vec<User<'_>> {
     let found: Vec<_> = object.used_by().collect();
-    let parents = found.iter().map(|user| user.object.parent());
-    let entries: Vec<_> = parents
-        .flat_map(|parent| std::iter::successors(parent, |object| object.parent()))
-        .collect();
+    let entries: Vec<_> = found.iter().filter_map(|u| u.object.parent()).collect();
     let users = found
         .iter()
         .filter(|user| user.via != Via::Text || !entries.contains(&user.object));

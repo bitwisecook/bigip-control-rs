@@ -1098,8 +1098,8 @@ extension Auth {
         }
 
         /// role-info.
-        public var roleInfo: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("role-info") }
+        public var roleInfo: BigipModel.Parts<BigipModel.Auth.RemoteRoleRoleInfo> {
+            get throws(BigipErrors.BigipError) { try _parts("role-info") }
         }
     }
 

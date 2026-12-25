@@ -65,8 +65,8 @@ export type AfmSweeperScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -78,18 +78,12 @@ export type AfmSweeperScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -195,8 +189,8 @@ export type ApplicationSecurityAnomaliesScheduledReportSpec<
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -208,18 +202,12 @@ export type ApplicationSecurityAnomaliesScheduledReportSpec<
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -349,8 +337,8 @@ export type ApplicationSecurityNetworkScheduledReportSpec<
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -362,18 +350,12 @@ export type ApplicationSecurityNetworkScheduledReportSpec<
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -448,7 +430,8 @@ export type ApplicationSecurityReportSpec<S extends $.Scope = $.Scope> = {
     | "url"
     | "virus"
     | "username"
-    | "policy response-code"
+    | "policy"
+    | "response-code"
   >;
 };
 
@@ -465,8 +448,8 @@ export type ApplicationSecurityScheduledReportSpec<
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -478,18 +461,12 @@ export type ApplicationSecurityScheduledReportSpec<
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -562,8 +539,8 @@ export type AsmBypassScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -575,18 +552,12 @@ export type AsmBypassScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -655,8 +626,8 @@ export type AsmCpuScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -668,18 +639,12 @@ export type AsmCpuScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -838,8 +803,8 @@ export type AsmMemoryScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -851,18 +816,12 @@ export type AsmMemoryScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -977,8 +936,8 @@ export type AsmViolationScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** device-group. */
   readonly "device-group"?: $.Link<S, "cm/device-group">;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -1119,8 +1078,8 @@ export type CpuScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -1132,18 +1091,12 @@ export type CpuScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -1209,8 +1162,8 @@ export type DeviceTrafficReportSpec<S extends $.Scope = $.Scope> = {
 export type DeviceTrafficScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** device-group. */
   readonly "device-group"?: $.Link<S, "cm/device-group">;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -1290,8 +1243,8 @@ export type DiskInfoScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -1303,18 +1256,12 @@ export type DiskInfoScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -1539,8 +1486,8 @@ export type DnsProtocolReportUses<S extends $.Scope = $.Scope> = {
 export type DnsProtocolScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** device-group. */
   readonly "device-group"?: $.Link<S, "cm/device-group">;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -1650,8 +1597,8 @@ export type DnsScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -1663,18 +1610,12 @@ export type DnsScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -1772,8 +1713,8 @@ export type DosL3ScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -1785,18 +1726,12 @@ export type DosL3ScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -2178,8 +2113,8 @@ export type FwNatReportSpec<S extends $.Scope = $.Scope> = {
 export type FwNatScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** device-group. */
   readonly "device-group"?: $.Link<S, "cm/device-group">;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -2451,8 +2386,8 @@ export type HttpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -2464,18 +2399,12 @@ export type HttpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -2555,8 +2484,8 @@ export type IpIntelligenceScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -2568,18 +2497,12 @@ export type IpIntelligenceScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -2664,8 +2587,8 @@ export type IpLayerScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -2677,18 +2600,12 @@ export type IpLayerScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -2774,8 +2691,8 @@ export type LsnPoolScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -2787,18 +2704,12 @@ export type LsnPoolScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -2884,8 +2795,8 @@ export type MemoryScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -2897,18 +2808,12 @@ export type MemoryScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -3020,8 +2925,8 @@ export type NetworkScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -3033,18 +2938,12 @@ export type NetworkScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -3155,8 +3054,8 @@ export type PemScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -3168,18 +3067,12 @@ export type PemScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -3256,8 +3149,8 @@ export type PoolTrafficScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -3269,18 +3162,12 @@ export type PoolTrafficScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -3390,8 +3277,8 @@ export type ProcCpuScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -3403,18 +3290,12 @@ export type ProcCpuScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -3538,8 +3419,8 @@ export type ProtocolSecurityHttpScheduledReportSpec<
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -3551,18 +3432,12 @@ export type ProtocolSecurityHttpScheduledReportSpec<
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -3641,8 +3516,8 @@ export type ProtocolSecurityScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -3654,18 +3529,12 @@ export type ProtocolSecurityScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -3863,8 +3732,8 @@ export type SipDosScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -3876,18 +3745,12 @@ export type SipDosScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -3975,8 +3838,8 @@ export type SipScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -3988,18 +3851,12 @@ export type SipScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -4059,8 +3916,8 @@ export type SslOrchestratorServiceVirtualScheduledReportSpec<
 > = {
   /** device-group. */
   readonly "device-group"?: $.Link<S, "cm/device-group">;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -4161,8 +4018,8 @@ export type SslOrchestratorScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -4174,18 +4031,12 @@ export type SslOrchestratorScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -4262,8 +4113,8 @@ export type SwgBlockedScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -4275,18 +4126,12 @@ export type SwgBlockedScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -4363,8 +4208,8 @@ export type SwgScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -4376,18 +4221,12 @@ export type SwgScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -4551,8 +4390,8 @@ export type TcpAnalyticsScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -4564,18 +4403,12 @@ export type TcpAnalyticsScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -4662,8 +4495,8 @@ export type TcpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -4675,18 +4508,12 @@ export type TcpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -4841,8 +4668,8 @@ export type TrafficClassificationScheduledReportSpec<
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -4854,18 +4681,12 @@ export type TrafficClassificationScheduledReportSpec<
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -4950,8 +4771,8 @@ export type UdpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -4963,18 +4784,12 @@ export type UdpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -5112,8 +4927,8 @@ export type VcmpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -5125,18 +4940,12 @@ export type VcmpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */
@@ -5225,8 +5034,8 @@ export type VirtualScheduledReportSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
-  /** first-time. */
-  readonly "first-time"?: $.Value<S, string>;
+  /** first-time. Unit: seconds since 1970. */
+  readonly "first-time"?: $.Value<S, number | string>;
   /** frequency. */
   readonly "frequency"?: $.Value<
     S,
@@ -5238,18 +5047,12 @@ export type VirtualScheduledReportSpec<S extends $.Scope = $.Scope> = {
   >;
   /** include-total. Default: `disabled`. */
   readonly "include-total"?: $.Value<S, "enabled" | "disabled">;
-  /** last-failure-time. Default: `0`. */
-  readonly "last-failure-time"?: $.Value<S, string>;
   /** last-run-error-message. */
   readonly "last-run-error-message"?: $.Value<S, string>;
   /** last-run-status. Default: `none`. */
   readonly "last-run-status"?: $.Value<S, string>;
-  /** last-sent-time. Default: `0`. */
-  readonly "last-sent-time"?: $.Value<S, string>;
   /** module-name. */
   readonly "module-name"?: $.Value<S, string>;
-  /** next-time. */
-  readonly "next-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** predefined-report-name. */

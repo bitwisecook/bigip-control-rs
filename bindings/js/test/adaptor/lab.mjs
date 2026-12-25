@@ -33,3 +33,6 @@ export async function rejectsWith(promise, code) {
     return true;
   });
 }
+
+/** Whether a request asks for the folder that AS3 makes. A device without AS3 answers 404. */
+export const asksForAs3 = ({ target }) => target.split("?")[0] === "/mgmt/tm/sys/folder/~Common~appsvcs";

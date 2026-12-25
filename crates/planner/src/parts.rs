@@ -751,8 +751,7 @@ fn is_read_only(kind: &Kind, name: &str) -> bool {
 
 /// Whether an entry is also in a text field of its owner, so that the owner gives
 /// it back: the conditions and the actions of a rule of an LTM policy.
-#[must_use]
-pub fn is_in_text(kind: &Kind) -> bool {
+pub(crate) fn is_in_text(kind: &Kind) -> bool {
     matches!(
         kind.path().as_str(),
         "ltm/policy/rules/actions" | "ltm/policy/rules/conditions"

@@ -16,7 +16,8 @@
 
 namespace bigip::model::auth {
 class Partition;
-}
+class User;
+} // namespace bigip::model::auth
 namespace bigip::model::cm {
 class TrafficGroup;
 }
@@ -350,10 +351,12 @@ class AntiFraudEngineUpdate : public ::bigip::model::Typed<AntiFraudEngineUpdate
     ::std::optional<::std::string> download_available() const { return text_("download-available"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** install-datetime. */
-    ::std::optional<::std::string> install_datetime() const { return text_("install-datetime"); }
-    /** install-user. */
-    ::std::optional<::std::string> install_user() const { return text_("install-user"); }
+    /** install-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> install_datetime() const { return time_("install-datetime"); }
+    /** install-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> install_user() const {
+        return link_<::bigip::model::auth::User>("install-user");
+    }
     /** message. */
     ::std::optional<::std::string> message() const { return text_("message"); }
     /** tm-name. */
@@ -364,8 +367,8 @@ class AntiFraudEngineUpdate : public ::bigip::model::Typed<AntiFraudEngineUpdate
     }
     /** progress-status. Default: `none`. */
     ::std::optional<::std::string> progress_status() const { return text_("progress-status"); }
-    /** progress-status-datetime. */
-    ::std::optional<::std::string> progress_status_datetime() const { return text_("progress-status-datetime"); }
+    /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> progress_status_datetime() const { return time_("progress-status-datetime"); }
     /** readme. */
     ::std::optional<::std::string> readme() const { return text_("readme"); }
 };
@@ -462,7 +465,9 @@ class AntiFraudProfile : public ::bigip::model::Typed<AntiFraudProfile> {
         return list_<::std::string>("whitelist-custom-alerts");
     }
     /** users. */
-    ::std::optional<::std::string> users() const { return text_("users"); }
+    ::bigip::model::Parts<::bigip::model::security::AntiFraudProfileUser> users() const {
+        return parts_<::bigip::model::security::AntiFraudProfileUser>("users", "security/anti-fraud/profile/users");
+    }
     /** dummy-alert-html-maximum-length. */
     ::std::optional<::std::int64_t> dummy_alert_html_maximum_length() const {
         return integer_("dummy-alert-html-maximum-length");
@@ -488,33 +493,138 @@ class AntiFraudProfile : public ::bigip::model::Typed<AntiFraudProfile> {
 /**
  * security/anti-fraud/profile/rules.
  *
- * Kind `security/anti-fraud/profile/rules`. Access: refer.
+ * Kind `security/anti-fraud/profile/rules`. Access: read.
  */
 class AntiFraudProfileRule : public ::bigip::model::Typed<AntiFraudProfileRule> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/profile/rules";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AntiFraudProfileRule(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AntiFraudProfileRule>(::std::move(view), observation) {}
+    /** action. Default: `web-service`. */
+    ::std::optional<::std::string> action() const { return text_("action"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** duration. Default: `1440`. */
+    ::std::optional<::std::int64_t> duration() const { return integer_("duration"); }
+    /** enforce-policy. Default: `time-limited`. */
+    ::std::optional<::std::string> enforce_policy() const { return text_("enforce-policy"); }
+    /** min-score. */
+    ::std::optional<::std::int64_t> min_score() const { return integer_("min-score"); }
+    /** payload. Default:
+     * `username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%`.
+     */
+    ::std::optional<::std::string> payload() const { return text_("payload"); }
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
+    /** publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("publisher");
+    }
+    /** url. */
+    ::std::optional<::std::string> url() const { return text_("url"); }
 };
+
+/** The words of `include-query-string` of `security/anti-fraud/profile/urls`. A field gives them as a
+ * bigip::model::Word. */
+enum class AntiFraudProfileUrlIncludeQueryString {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AntiFraudProfileUrlIncludeQueryString) noexcept {
+    return {{"enabled", "disabled"}};
+}
+
+/** The words of `inject-javascript` of `security/anti-fraud/profile/urls`. A field gives them as a bigip::model::Word.
+ */
+enum class AntiFraudProfileUrlInjectJavascript {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AntiFraudProfileUrlInjectJavascript) noexcept {
+    return {{"enabled", "disabled"}};
+}
+
+/** The words of `mobilesafe-encryption` of `security/anti-fraud/profile/urls`. A field gives them as a
+ * bigip::model::Word. */
+enum class AntiFraudProfileUrlMobilesafeEncryption {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AntiFraudProfileUrlMobilesafeEncryption) noexcept {
+    return {{"enabled", "disabled"}};
+}
+
+/** The words of `type` of `security/anti-fraud/profile/urls`. A field gives them as a bigip::model::Word. */
+enum class AntiFraudProfileUrlType {
+    explicit_,   /**< `explicit` */
+    wildcard,    /**< `wildcard` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AntiFraudProfileUrlType) noexcept {
+    return {{"explicit", "wildcard"}};
+}
 
 /**
  * security/anti-fraud/profile/urls.
  *
- * Kind `security/anti-fraud/profile/urls`. Access: refer.
+ * Kind `security/anti-fraud/profile/urls`. Access: read.
  */
 class AntiFraudProfileUrl : public ::bigip::model::Typed<AntiFraudProfileUrl> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/profile/urls";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     AntiFraudProfileUrl(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AntiFraudProfileUrl>(::std::move(view), observation) {}
+    /** name. */
+    ::std::optional<::std::string> name_value() const { return text_("name"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** include-query-string. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<AntiFraudProfileUrlIncludeQueryString>> include_query_string() const {
+        return word_<AntiFraudProfileUrlIncludeQueryString>("include-query-string");
+    }
+    /** inject-javascript. Default: `enabled`. */
+    ::std::optional<::bigip::model::Word<AntiFraudProfileUrlInjectJavascript>> inject_javascript() const {
+        return word_<AntiFraudProfileUrlInjectJavascript>("inject-javascript");
+    }
+    /** mobilesafe-encryption. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<AntiFraudProfileUrlMobilesafeEncryption>> mobilesafe_encryption() const {
+        return word_<AntiFraudProfileUrlMobilesafeEncryption>("mobilesafe-encryption");
+    }
+    /** priority. */
+    ::std::optional<::std::int64_t> priority() const { return integer_("priority"); }
+    /** type. Default: `explicit`. */
+    ::std::optional<::bigip::model::Word<AntiFraudProfileUrlType>> type() const {
+        return word_<AntiFraudProfileUrlType>("type");
+    }
+    /** before-load-function. */
+    ::std::optional<::std::string> before_load_function() const { return text_("before-load-function"); }
+    /** destination-urls. */
+    ::std::optional<::std::vector<::std::string>> destination_urls() const {
+        return list_<::std::string>("destination-urls");
+    }
+    /** fallback-to-base-url. */
+    ::std::optional<bool> fallback_to_base_url() const { return flag_("fallback-to-base-url"); }
 };
 
 /**
@@ -532,7 +642,10 @@ class AntiFraudProfileUser : public ::bigip::model::Typed<AntiFraudProfileUser> 
     AntiFraudProfileUser(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AntiFraudProfileUser>(::std::move(view), observation) {}
     /** modes. */
-    ::std::optional<::std::string> modes() const { return text_("modes"); }
+    ::bigip::model::Parts<::bigip::model::security::AntiFraudProfileUserMode> modes() const {
+        return parts_<::bigip::model::security::AntiFraudProfileUserMode>("modes",
+                                                                          "security/anti-fraud/profile/users/modes");
+    }
 };
 
 /**
@@ -579,10 +692,12 @@ class AntiFraudSignaturesUpdate : public ::bigip::model::Typed<AntiFraudSignatur
     ::std::optional<::std::string> download_available() const { return text_("download-available"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
-    /** install-datetime. */
-    ::std::optional<::std::string> install_datetime() const { return text_("install-datetime"); }
-    /** install-user. */
-    ::std::optional<::std::string> install_user() const { return text_("install-user"); }
+    /** install-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> install_datetime() const { return time_("install-datetime"); }
+    /** install-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> install_user() const {
+        return link_<::bigip::model::auth::User>("install-user");
+    }
     /** message. */
     ::std::optional<::std::string> message() const { return text_("message"); }
     /** tm-name. */
@@ -593,8 +708,8 @@ class AntiFraudSignaturesUpdate : public ::bigip::model::Typed<AntiFraudSignatur
     }
     /** progress-status. Default: `none`. */
     ::std::optional<::std::string> progress_status() const { return text_("progress-status"); }
-    /** progress-status-datetime. */
-    ::std::optional<::std::string> progress_status_datetime() const { return text_("progress-status-datetime"); }
+    /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> progress_status_datetime() const { return time_("progress-status-datetime"); }
     /** readme. */
     ::std::optional<::std::string> readme() const { return text_("readme"); }
     /** update-automatically. Default: `disabled`. */
@@ -2080,20 +2195,22 @@ class DatasyncUpdateFile : public ::bigip::model::Typed<DatasyncUpdateFile> {
     }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** create-time. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** last-update-time. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
     /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** original-create-comment. */
     ::std::optional<::std::string> original_create_comment() const { return text_("original-create-comment"); }
     /** original-create-device. */
     ::std::optional<::std::string> original_create_device() const { return text_("original-create-device"); }
-    /** original-create-time. */
-    ::std::optional<::std::string> original_create_time() const { return text_("original-create-time"); }
+    /** original-create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> original_create_time() const { return time_("original-create-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -2104,8 +2221,10 @@ class DatasyncUpdateFile : public ::bigip::model::Typed<DatasyncUpdateFile> {
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
     /** source-path. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** updated-by. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /**
@@ -2191,7 +2310,7 @@ class DeviceIdAttribute : public ::bigip::model::Typed<DeviceIdAttribute> {
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
-    /** collect. */
+    /** collect. Default: `enabled`. */
     ::std::optional<::std::vector<::bigip::model::Word<DeviceIdAttributeCollect>>> collect() const {
         return list_<::bigip::model::Word<DeviceIdAttributeCollect>>("collect");
     }
@@ -2978,17 +3097,31 @@ class DosProfile : public ::bigip::model::Typed<DosProfile> {
         return link_<::bigip::model::Object>("whitelist");
     }
     /** application. */
-    ::std::optional<::std::string> application() const { return text_("application"); }
+    ::bigip::model::Parts<::bigip::model::security::DosProfileApplication> application() const {
+        return parts_<::bigip::model::security::DosProfileApplication>("application",
+                                                                       "security/dos/profile/application");
+    }
     /** dos-network. */
-    ::std::optional<::std::string> dos_network() const { return text_("dos-network"); }
+    ::bigip::model::Parts<::bigip::model::security::DosProfileDosNetwork> dos_network() const {
+        return parts_<::bigip::model::security::DosProfileDosNetwork>("dos-network",
+                                                                      "security/dos/profile/dos-network");
+    }
     /** protocol-dns. */
-    ::std::optional<::std::string> protocol_dns() const { return text_("protocol-dns"); }
+    ::bigip::model::Parts<::bigip::model::security::DosProfileProtocolDns> protocol_dns() const {
+        return parts_<::bigip::model::security::DosProfileProtocolDns>("protocol-dns",
+                                                                       "security/dos/profile/protocol-dns");
+    }
     /** protocol-sip. */
-    ::std::optional<::std::string> protocol_sip() const { return text_("protocol-sip"); }
+    ::bigip::model::Parts<::bigip::model::security::DosProfileProtocolSip> protocol_sip() const {
+        return parts_<::bigip::model::security::DosProfileProtocolSip>("protocol-sip",
+                                                                       "security/dos/profile/protocol-sip");
+    }
     /** creation-time. */
     ::std::optional<::std::string> creation_time() const { return text_("creation-time"); }
-    /** creation-user. */
-    ::std::optional<::std::string> creation_user() const { return text_("creation-user"); }
+    /** creation-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> creation_user() const {
+        return link_<::bigip::model::auth::User>("creation-user");
+    }
     /** custom-signatures. */
     ::bigip::model::Parts<::bigip::model::security::DosProfileCustomSignature> custom_signatures() const {
         return parts_<::bigip::model::security::DosProfileCustomSignature>("custom-signatures",
@@ -2996,8 +3129,10 @@ class DosProfile : public ::bigip::model::Typed<DosProfile> {
     }
     /** last-modified-time. */
     ::std::optional<::std::string> last_modified_time() const { return text_("last-modified-time"); }
-    /** modify-user. */
-    ::std::optional<::std::string> modify_user() const { return text_("modify-user"); }
+    /** modify-user. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> modify_user() const {
+        return link_<::bigip::model::auth::User>("modify-user");
+    }
 };
 
 /**
@@ -3596,7 +3731,10 @@ class FirewallManagementIpRules : public ::bigip::model::Typed<FirewallManagemen
     /** tm-name. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::bigip::model::Parts<::bigip::model::security::FirewallManagementIpRulesRules> rules() const {
+        return parts_<::bigip::model::security::FirewallManagementIpRulesRules>(
+            "rules", "security/firewall/management-ip-rules/rules");
+    }
 };
 
 /** The words of `status` of `security/firewall/management-ip-rules/rules`. A field gives them as a bigip::model::Word.
@@ -4172,7 +4310,9 @@ class FirewallRuleList : public ::bigip::model::Typed<FirewallRuleList> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::bigip::model::Parts<::bigip::model::security::FirewallRuleListRule> rules() const {
+        return parts_<::bigip::model::security::FirewallRuleListRule>("rules", "security/firewall/rule-list/rules");
+    }
 };
 
 /** The words of `action` of `security/firewall/rule-list/rules`. A field gives them as a bigip::model::Word. */
@@ -5058,13 +5198,24 @@ class LogProfile : public ::bigip::model::Typed<LogProfile> {
         return link_<::bigip::model::sys::LogConfigPublisher>("protocol-sip-dos-publisher");
     }
     /** application. */
-    ::std::optional<::std::string> application() const { return text_("application"); }
+    ::bigip::model::Parts<::bigip::model::security::LogProfileApplication> application() const {
+        return parts_<::bigip::model::security::LogProfileApplication>("application",
+                                                                       "security/log/profile/application");
+    }
     /** network. */
-    ::std::optional<::std::string> network() const { return text_("network"); }
+    ::bigip::model::Parts<::bigip::model::security::LogProfileNetwork> network() const {
+        return parts_<::bigip::model::security::LogProfileNetwork>("network", "security/log/profile/network");
+    }
     /** protocol-dns. */
-    ::std::optional<::std::string> protocol_dns() const { return text_("protocol-dns"); }
+    ::bigip::model::Parts<::bigip::model::security::LogProfileProtocolDns> protocol_dns() const {
+        return parts_<::bigip::model::security::LogProfileProtocolDns>("protocol-dns",
+                                                                       "security/log/profile/protocol-dns");
+    }
     /** protocol-sip. */
-    ::std::optional<::std::string> protocol_sip() const { return text_("protocol-sip"); }
+    ::bigip::model::Parts<::bigip::model::security::LogProfileProtocolSip> protocol_sip() const {
+        return parts_<::bigip::model::security::LogProfileProtocolSip>("protocol-sip",
+                                                                       "security/log/profile/protocol-sip");
+    }
     /** antifraud. */
     ::bigip::model::Parts<::bigip::model::security::LogProfileAntifraud> antifraud() const {
         return parts_<::bigip::model::security::LogProfileAntifraud>("antifraud", "security/log/profile/antifraud");
@@ -5588,7 +5739,9 @@ class NatPolicy : public ::bigip::model::Typed<NatPolicy> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::bigip::model::Parts<::bigip::model::security::NatPolicyRule> rules() const {
+        return parts_<::bigip::model::security::NatPolicyRule>("rules", "security/nat/policy/rules");
+    }
 };
 
 /**
@@ -6693,8 +6846,8 @@ class ProtocolInspectionSignature : public ::bigip::model::Typed<ProtocolInspect
     ::std::optional<::std::string> documentation() const { return text_("documentation"); }
     /** id. */
     ::std::optional<::std::int64_t> id() const { return integer_("id"); }
-    /** last-updated. */
-    ::std::optional<::std::string> last_updated() const { return text_("last-updated"); }
+    /** last-updated. Unit: seconds since 1970. */
+    ::std::optional<::bigip::model::Time> last_updated() const { return time_("last-updated"); }
     /** log. */
     ::std::optional<bool> log() const { return flag_("log"); }
     /** performance-impact. */
@@ -7150,9 +7303,13 @@ class SshProfile : public ::bigip::model::Typed<SshProfile> {
     /** timeout. Default: `0`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** auth-info. */
-    ::std::optional<::std::string> auth_info() const { return text_("auth-info"); }
+    ::bigip::model::Parts<::bigip::model::security::SshProfileAuthInfo> auth_info() const {
+        return parts_<::bigip::model::security::SshProfileAuthInfo>("auth-info", "security/ssh/profile/auth-info");
+    }
     /** rules. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    ::bigip::model::Parts<::bigip::model::security::SshProfileRule> rules() const {
+        return parts_<::bigip::model::security::SshProfileRule>("rules", "security/ssh/profile/rules");
+    }
     /** lang-env-tolerance. */
     ::std::optional<::bigip::model::Word<SshProfileLangEnvTolerance>> lang_env_tolerance() const {
         return word_<SshProfileLangEnvTolerance>("lang-env-tolerance");

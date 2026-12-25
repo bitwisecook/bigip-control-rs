@@ -25,6 +25,11 @@
 //!
 //! Each line of the output is one JSON record of a step.
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "this program runs on a host with a clock and threads"
+)]
+
 mod support;
 
 use std::collections::BTreeMap;

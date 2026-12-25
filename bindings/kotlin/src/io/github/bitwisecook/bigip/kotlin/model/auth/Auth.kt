@@ -528,8 +528,8 @@ val RemoteRole.description: String?
     get() = description().orElse(null)
 
 /** role-info. */
-val RemoteRole.roleInfo: String?
-    get() = roleInfo().orElse(null)
+val RemoteRole.roleInfo: Map<String, RemoteRoleRoleInfo>
+    get() = roleInfo()
 
 /** attribute. */
 val RemoteRoleRoleInfo.attribute: String?

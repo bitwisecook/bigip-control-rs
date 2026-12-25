@@ -1029,14 +1029,14 @@ impl<E: HttpExchange> RestDriver<E> {
         follow: std::time::Duration,
         done: fn(&Value) -> bool,
     ) -> Result<Value, Problem> {
-        let start = std::time::Instant::now();
+        let start = bigip_call::clock::Instant::now();
         loop {
             let task = self.get(call, path)?;
             if done(&task) || start.elapsed() >= follow {
                 return Ok(task);
             }
             call.check()?;
-            std::thread::sleep(std::time::Duration::from_millis(500));
+            bigip_call::clock::sleep(std::time::Duration::from_millis(500))?;
         }
     }
 
@@ -1391,14 +1391,9 @@ fn retry_after(headers: &[(String, String)]) -> Option<std::time::Duration> {
     let at = httpdate::parse_http_date(value).ok()?;
     let now = match header("date").map(httpdate::parse_http_date) {
         Some(Ok(now)) => now,
-        _ => now()?,
+        _ => bigip_call::clock::wall_time(),
     };
     Some(at.duration_since(now).unwrap_or_default())
-}
-
-/// The clock of this host. A WebAssembly host has no clock here.
-fn now() -> Option<std::time::SystemTime> {
-    (!cfg!(target_family = "wasm")).then(std::time::SystemTime::now)
 }
 
 fn json_reply(body: &[u8]) -> Result<Value, Problem> {

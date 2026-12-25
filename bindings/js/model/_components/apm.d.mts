@@ -446,7 +446,7 @@ export type AaaHttpConnectorTransportSpec<S extends $.Scope = $.Scope> = {
   /** ssl-profile. */
   readonly "ssl-profile"?: $.Link<S, "ltm/profile/server-ssl">;
   /** target-vs. */
-  readonly "target-vs"?: $.Value<S, string>;
+  readonly "target-vs"?: $.Link<S, "ltm/virtual">;
   /** timeout. Default: `5`. */
   readonly "timeout"?: $.Value<S, number>;
 };
@@ -456,6 +456,7 @@ export type AaaHttpConnectorTransportUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "dns-resolver"?: $.NameOf<S, "net/dns-resolver">;
   readonly "ssl-profile"?: $.NameOf<S, "ltm/profile/server-ssl">;
+  readonly "target-vs"?: $.NameOf<S, "ltm/virtual">;
 };
 
 /** The fields of a component of the kind `apm/aaa/kerberos`. */
@@ -496,12 +497,6 @@ export type AaaKerberosKeytabFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -516,8 +511,6 @@ export type AaaKerberosKeytabFileSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** ca-file. */
   readonly "ca-file"?: $.Link<S, "sys/file/ssl-cert">;
   /** certificate-verification. */
@@ -675,9 +668,7 @@ export type AaaOauthProviderSpec<S extends $.Scope = $.Scope> = {
   /** ignore-expired-cert. Default: `false`. */
   readonly "ignore-expired-cert"?: $.Value<S, $.Word<"true" | "false">>;
   /** introspect. Default: `undefined`. */
-  readonly "introspect"?: $.Value<S, string>;
-  /** last-discovery-time. */
-  readonly "last-discovery-time"?: $.Value<S, string>;
+  readonly "introspect"?: $.Value<S, $.Word<"supported" | "unsupported">>;
   /** manual-jwt-config-name. */
   readonly "manual-jwt-config-name"?: $.Link<S, "apm/oauth/jwt-config">;
   /** max-json-nesting-layers. Default: `8`. */
@@ -885,12 +876,6 @@ export type AaaPingAccessPropertiesFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -905,8 +890,6 @@ export type AaaPingAccessPropertiesFileSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `apm/aaa/ping-access-properties-file` uses. */
@@ -1182,7 +1165,7 @@ export type AaaSamlIdpConnectorSpec<S extends $.Scope = $.Scope> = {
     $.Word<"rsa-sha1" | "rsa-sha384" | "rsa-sha512">
   >;
   /** single-logout-binding. Default: `http-post`. */
-  readonly "single-logout-binding"?: $.Value<S, string>;
+  readonly "single-logout-binding"?: $.Value<S, $.Word<"http-post">>;
   /** single-logout-response-uri. */
   readonly "single-logout-response-uri"?: $.Value<S, string>;
   /** single-logout-uri. */
@@ -1616,7 +1599,7 @@ export type EphemeralAuthRadiusAuthClientSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** nas-ip. Default: `any6`. */
-  readonly "nas-ip"?: $.Value<S, string>;
+  readonly "nas-ip"?: $.Value<S, $.Word<"any6">>;
   /** vendor-name. Default: `cisco`. */
   readonly "vendor-name"?: $.Value<
     S,
@@ -1680,14 +1663,8 @@ export type EpsecEpsecPackageSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** device-group. */
   readonly "device-group"?: $.Link<S, "cm/device-group">;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -1702,8 +1679,6 @@ export type EpsecEpsecPackageSpec<S extends $.Scope = $.Scope> = {
   readonly "size"?: $.Value<S, number>;
   /** system-package. Default: `false`. */
   readonly "system-package"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** version. */
   readonly "version"?: $.Value<S, string>;
   /** server. */
@@ -4253,12 +4228,6 @@ export type PolicyCustomizationGroupSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -4294,8 +4263,6 @@ export type PolicyCustomizationGroupSpec<S extends $.Scope = $.Scope> = {
       | "webtop"
     >
   >;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
   /** source. */
   readonly "source"?: $.Link<S, "apm/policy/customization-source">;
 };
@@ -4370,14 +4337,8 @@ export type PolicyImageFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
   /** extension. */
   readonly "extension"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -4392,8 +4353,6 @@ export type PolicyImageFileSpec<S extends $.Scope = $.Scope> = {
   readonly "source-path"?: $.Value<S, string>;
   /** system-path. */
   readonly "system-path"?: $.Value<S, string>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `apm/policy/image-file` uses. */
@@ -4460,12 +4419,6 @@ export type PolicyPsyncDataFileSpec<S extends $.Scope = $.Scope> = {
   readonly "cache-path"?: $.Value<S, string>;
   /** checksum. */
   readonly "checksum"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
-  /** created-by. */
-  readonly "created-by"?: $.Value<S, string>;
-  /** last-update-time. */
-  readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
   readonly "local-path"?: $.Value<S, string>;
   /** mode. Default: `0`. */
@@ -4476,8 +4429,6 @@ export type PolicyPsyncDataFileSpec<S extends $.Scope = $.Scope> = {
   readonly "revision"?: $.Value<S, number>;
   /** size. */
   readonly "size"?: $.Value<S, number>;
-  /** updated-by. */
-  readonly "updated-by"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `apm/policy/psync-data-file` uses. */
@@ -4559,8 +4510,6 @@ export type PolicyPsyncHistoryUses<S extends $.Scope = $.Scope> = {
 export type PolicyPsyncStatusSpec<S extends $.Scope = $.Scope> = {
   /** access-profile. */
   readonly "access-profile"?: $.Value<S, string>;
-  /** create-time. */
-  readonly "create-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** source-device. */
@@ -4571,8 +4520,6 @@ export type PolicyPsyncStatusSpec<S extends $.Scope = $.Scope> = {
   readonly "sync-status"?: $.Value<S, string>;
   /** target-device. */
   readonly "target-device"?: $.Value<S, string>;
-  /** update-time. */
-  readonly "update-time"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `apm/policy/psync-status` uses. */
@@ -5111,8 +5058,6 @@ export type ResourceAddressSpaceSpec<S extends $.Scope = $.Scope> = {
   readonly "ipv4"?: $.Value<S, readonly string[]>;
   /** ipv6. */
   readonly "ipv6"?: $.Value<S, readonly string[]>;
-  /** last-discovery-time. */
-  readonly "last-discovery-time"?: $.Value<S, string>;
   /** max-response-size. Default: `131072`. */
   readonly "max-response-size"?: $.Value<S, number>;
   /** trusted-ca-bundle. */
@@ -5136,7 +5081,7 @@ export type ResourceAppTunnelSpec<S extends $.Scope = $.Scope> = {
   /** application-launch-warning. Default: `true`. */
   readonly "application-launch-warning"?: $.Value<S, "true" | "false">;
   /** customization-group. */
-  readonly "customization-group"?: $.Value<S, string>;
+  readonly "customization-group"?: $.Link<S, "apm/policy/customization-group">;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** java-tunnel. Default: `false`. */
@@ -5163,6 +5108,10 @@ export type ResourceAppTunnelSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `apm/resource/app-tunnel` uses. */
 export type ResourceAppTunnelUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "customization-group"?: $.NameOf<
+    S,
+    "apm/policy/customization-group"
+  >;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
 };
 
@@ -5851,7 +5800,7 @@ export type ResourceWebsshResourceSpec<S extends $.Scope = $.Scope> = {
   /** host. */
   readonly "host"?: $.Value<S, string>;
   /** ip. Default: `any6`. */
-  readonly "ip"?: $.Value<S, string>;
+  readonly "ip"?: $.Value<S, $.Word<"any6">>;
   /** location-specific. Default: `true`. */
   readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** port. Default: `0`. */
@@ -6595,7 +6544,7 @@ export type SsoSamlSpConnectorSpec<S extends $.Scope = $.Scope> = {
     "rsa-sha1" | "rsa-sha256" | "rsa-sha384" | "rsa-sha512"
   >;
   /** single-logout-binding. Default: `http-post`. */
-  readonly "single-logout-binding"?: $.Value<S, string>;
+  readonly "single-logout-binding"?: $.Value<S, $.Word<"http-post">>;
   /** single-logout-response-uri. */
   readonly "single-logout-response-uri"?: $.Value<S, string>;
   /** single-logout-uri. */
@@ -6679,7 +6628,7 @@ export type SwgSchemeUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `apm/url-filter`. */
 export type UrlFilterSpec<S extends $.Scope = $.Scope> = {
   /** allowed-categories. */
-  readonly "allowed-categories"?: $.Value<S, readonly string[]>;
+  readonly "allowed-categories"?: $.Links<S, "ltm/classification/category">;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** blocked-categories. */
@@ -6702,6 +6651,7 @@ export type UrlFilterSpec<S extends $.Scope = $.Scope> = {
 
 /** The components that a component of the kind `apm/url-filter` uses. */
 export type UrlFilterUses<S extends $.Scope = $.Scope> = {
+  readonly "allowed-categories"?: $.Names<S, "ltm/classification/category">;
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "confirmed-categories"?: $.Names<S, "ltm/classification/category">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;

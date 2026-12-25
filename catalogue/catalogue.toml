@@ -49,10 +49,6 @@ path = "accounts.toml"
 form = "pack"
 
 [[input]]
-path = "policy-rules.toml"
-form = "pack"
-
-[[input]]
 path = "declared.toml"
 form = "pack"
 

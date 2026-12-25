@@ -8951,10 +8951,10 @@ bigip_ltm_classification_signature_definition_get_last_attempt_automatic_mode(
     bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-attempt-automatic-mode", value, error);
 }
-/** last-attempt-datetime. */
+/** last-attempt-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_last_attempt_datetime(
-    bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-attempt-datetime", value, error);
+    bigip_ltm_classification_signature_definition object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-attempt-datetime", value, error);
 }
 /** last-attempt-user. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_last_attempt_user(
@@ -8967,15 +8967,21 @@ bigip_ltm_classification_signature_definition_get_last_update_automatic_mode(
     bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "last-update-automatic-mode", value, error);
 }
-/** last-update-datetime. */
+/** last-update-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_last_update_datetime(
-    bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-datetime", value, error);
+    bigip_ltm_classification_signature_definition object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-datetime", value, error);
 }
-/** last-update-user. */
+/** last-update-user. The device sets it. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_last_update_user(
+    bigip_ltm_classification_signature_definition object, bigip_auth_user *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "last-update-user", &target->object, error);
+}
+/** The full path that `last-update-user` gives. */
+static inline bigip_got bigip_ltm_classification_signature_definition_get_last_update_user_name(
     bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-user", value, error);
+    return bigip_model_link_name(object.object, "last-update-user", value, error);
 }
 /** message. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_message(
@@ -9163,10 +9169,10 @@ static inline bigip_got bigip_ltm_classification_signature_version_get_qm_protoc
     bigip_ltm_classification_signature_version object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "qm-protocols-version", value, error);
 }
-/** updated-time. */
+/** updated-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_ltm_classification_signature_version_get_updated_time(
-    bigip_ltm_classification_signature_version object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-time", value, error);
+    bigip_ltm_classification_signature_version object, time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "updated-time", value, error);
 }
 
 // ltm/classification/signatures
@@ -9657,17 +9663,23 @@ bigip_ltm_classification_urldb_file_get_checksum(bigip_ltm_classification_urldb_
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_ltm_classification_urldb_file_get_create_time(bigip_ltm_classification_urldb_file object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                    time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_classification_urldb_file_get_created_by(bigip_ltm_classification_urldb_file object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                                   bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_ltm_classification_urldb_file_get_created_by_name(bigip_ltm_classification_urldb_file object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got
@@ -9675,11 +9687,11 @@ bigip_ltm_classification_urldb_file_get_is_dynamic(bigip_ltm_classification_urld
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_ltm_classification_urldb_file_get_last_update_time(bigip_ltm_classification_urldb_file object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                         time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -9721,11 +9733,17 @@ bigip_ltm_classification_urldb_file_get_system_path(bigip_ltm_classification_url
                                                     const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_classification_urldb_file_get_updated_by(bigip_ltm_classification_urldb_file object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                                   bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_ltm_classification_urldb_file_get_updated_by_name(bigip_ltm_classification_urldb_file object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got
@@ -24315,11 +24333,10 @@ static inline bigip_got bigip_ltm_policy_get_hints(bigip_ltm_policy object, cons
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "hints", value, error);
 }
-/** last-modified. */
-static inline bigip_got bigip_ltm_policy_get_last_modified(bigip_ltm_policy object,
-                                                           const char **value,
+/** last-modified. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_ltm_policy_get_last_modified(bigip_ltm_policy object, time_t *value,
                                                            bigip_error **error) {
-    return bigip_model_text(object.object, "last-modified", value, error);
+    return bigip_model_time(object.object, "last-modified", value, error);
 }
 /** legacy. */
 static inline bigip_got bigip_ltm_policy_get_legacy(bigip_ltm_policy object, bool *value,
@@ -24451,11 +24468,22 @@ bigip_ltm_policy_strategy_get_strategy(bigip_ltm_policy_strategy object,
         *value = bigip_ltm_policy_strategy_strategy_from(text);
     return got;
 }
-/** operands. */
-static inline bigip_got bigip_ltm_policy_strategy_get_operands(bigip_ltm_policy_strategy object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "operands", value, error);
+/** operands. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_policy_strategy_get_operands(bigip_ltm_policy_strategy object, const char *name,
+                                       bigip_ltm_policy_strategy_operand *part,
+                                       bigip_error **error) {
+    return bigip_model_part(object.object, "operands", "ltm/policy-strategy/operands", name,
+                            &part->object, error);
+}
+/** The next part of `operands`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_ltm_policy_strategy_next_operands(bigip_ltm_policy_strategy object, size_t *cursor,
+                                        bigip_ltm_policy_strategy_operand *part,
+                                        bigip_error **error) {
+    return bigip_model_next_part(object.object, "operands", "ltm/policy-strategy/operands", cursor,
+                                 &part->object, error);
 }
 
 // ltm/policy-strategy/operands
@@ -27590,17 +27618,38 @@ bigip_ltm_profile_analytics_get_smtp_config_name(bigip_ltm_profile_analytics obj
                                                  const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config", value, error);
 }
-/** alerts. */
-static inline bigip_got bigip_ltm_profile_analytics_get_alerts(bigip_ltm_profile_analytics object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "alerts", value, error);
-}
-/** traffic-capture. */
+/** alerts. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_ltm_profile_analytics_get_traffic_capture(bigip_ltm_profile_analytics object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "traffic-capture", value, error);
+bigip_ltm_profile_analytics_get_alerts(bigip_ltm_profile_analytics object, const char *name,
+                                       bigip_ltm_profile_analytics_alert *part,
+                                       bigip_error **error) {
+    return bigip_model_part(object.object, "alerts", "ltm/profile/analytics/alerts", name,
+                            &part->object, error);
+}
+/** The next part of `alerts`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_ltm_profile_analytics_next_alerts(bigip_ltm_profile_analytics object, size_t *cursor,
+                                        bigip_ltm_profile_analytics_alert *part,
+                                        bigip_error **error) {
+    return bigip_model_next_part(object.object, "alerts", "ltm/profile/analytics/alerts", cursor,
+                                 &part->object, error);
+}
+/** traffic-capture. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_profile_analytics_get_traffic_capture(
+    bigip_ltm_profile_analytics object, const char *name,
+    bigip_ltm_profile_analytics_traffic_capture *part, bigip_error **error) {
+    return bigip_model_part(object.object, "traffic-capture",
+                            "ltm/profile/analytics/traffic-capture", name, &part->object, error);
+}
+/** The next part of `traffic-capture`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_ltm_profile_analytics_next_traffic_capture(bigip_ltm_profile_analytics object, size_t *cursor,
+                                                 bigip_ltm_profile_analytics_traffic_capture *part,
+                                                 bigip_error **error) {
+    return bigip_model_next_part(object.object, "traffic-capture",
+                                 "ltm/profile/analytics/traffic-capture", cursor, &part->object,
+                                 error);
 }
 /** countries-for-stat-collection. */
 static inline bigip_got bigip_ltm_profile_analytics_get_countries_for_stat_collection(
@@ -38157,11 +38206,22 @@ bigip_ltm_profile_rewrite_get_split_tunneling(bigip_ltm_profile_rewrite object, 
                                               bigip_error **error) {
     return bigip_model_flag(object.object, "split-tunneling", value, error);
 }
-/** uri-rules. */
-static inline bigip_got bigip_ltm_profile_rewrite_get_uri_rules(bigip_ltm_profile_rewrite object,
-                                                                const char **value,
-                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "uri-rules", value, error);
+/** uri-rules. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_get_uri_rules(bigip_ltm_profile_rewrite object, const char *name,
+                                        bigip_ltm_profile_rewrite_uri_rule *part,
+                                        bigip_error **error) {
+    return bigip_model_part(object.object, "uri-rules", "ltm/profile/rewrite/uri-rules", name,
+                            &part->object, error);
+}
+/** The next part of `uri-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_ltm_profile_rewrite_next_uri_rules(bigip_ltm_profile_rewrite object, size_t *cursor,
+                                         bigip_ltm_profile_rewrite_uri_rule *part,
+                                         bigip_error **error) {
+    return bigip_model_next_part(object.object, "uri-rules", "ltm/profile/rewrite/uri-rules",
+                                 cursor, &part->object, error);
 }
 
 // ltm/profile/rewrite/uri-rules
@@ -45461,17 +45521,23 @@ bigip_ltm_tacdb_customdb_file_get_checksum(bigip_ltm_tacdb_customdb_file object,
                                            bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_ltm_tacdb_customdb_file_get_create_time(bigip_ltm_tacdb_customdb_file object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+bigip_ltm_tacdb_customdb_file_get_create_time(bigip_ltm_tacdb_customdb_file object, time_t *value,
+                                              bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_customdb_file_get_created_by(bigip_ltm_tacdb_customdb_file object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                             bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_ltm_tacdb_customdb_file_get_created_by_name(bigip_ltm_tacdb_customdb_file object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got
@@ -45479,11 +45545,11 @@ bigip_ltm_tacdb_customdb_file_get_is_dynamic(bigip_ltm_tacdb_customdb_file objec
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_customdb_file_get_last_update_time(bigip_ltm_tacdb_customdb_file object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                   time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got bigip_ltm_tacdb_customdb_file_get_mode(bigip_ltm_tacdb_customdb_file object,
@@ -45527,11 +45593,17 @@ bigip_ltm_tacdb_customdb_file_get_system_path(bigip_ltm_tacdb_customdb_file obje
                                               const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_customdb_file_get_updated_by(bigip_ltm_tacdb_customdb_file object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                             bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_ltm_tacdb_customdb_file_get_updated_by_name(bigip_ltm_tacdb_customdb_file object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 /** ca-file. */
 static inline bigip_got
@@ -45577,11 +45649,11 @@ static inline bigip_got bigip_ltm_tacdb_licenseddb_next(const bigip_view *view, 
                                                         bigip_error **error) {
     return bigip_model_next(view, "ltm/tacdb/licenseddb", cursor, &object->object, error);
 }
-/** last-sync-datetime. */
+/** last-sync-datetime. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
-bigip_ltm_tacdb_licenseddb_get_last_sync_datetime(bigip_ltm_tacdb_licenseddb object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-sync-datetime", value, error);
+bigip_ltm_tacdb_licenseddb_get_last_sync_datetime(bigip_ltm_tacdb_licenseddb object, time_t *value,
+                                                  bigip_error **error) {
+    return bigip_model_time(object.object, "last-sync-datetime", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
@@ -45658,17 +45730,23 @@ bigip_ltm_tacdb_licenseddb_file_get_checksum(bigip_ltm_tacdb_licenseddb_file obj
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** create-time. */
+/** create-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_licenseddb_file_get_create_time(bigip_ltm_tacdb_licenseddb_file object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "create-time", value, error);
+                                                time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "create-time", value, error);
 }
-/** created-by. */
+/** created-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_licenseddb_file_get_created_by(bigip_ltm_tacdb_licenseddb_file object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "created-by", value, error);
+                                               bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "created-by", &target->object, error);
+}
+/** The full path that `created-by` gives. */
+static inline bigip_got
+bigip_ltm_tacdb_licenseddb_file_get_created_by_name(bigip_ltm_tacdb_licenseddb_file object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "created-by", value, error);
 }
 /** is-dynamic. Default: `false`. */
 static inline bigip_got
@@ -45676,11 +45754,11 @@ bigip_ltm_tacdb_licenseddb_file_get_is_dynamic(bigip_ltm_tacdb_licenseddb_file o
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** last-update-time. */
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_licenseddb_file_get_last_update_time(bigip_ltm_tacdb_licenseddb_file object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "last-update-time", value, error);
+                                                     time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "last-update-time", value, error);
 }
 /** mode. Default: `0`. */
 static inline bigip_got
@@ -45723,11 +45801,17 @@ bigip_ltm_tacdb_licenseddb_file_get_system_path(bigip_ltm_tacdb_licenseddb_file 
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
 }
-/** updated-by. */
+/** updated-by. The device sets it. */
 static inline bigip_got
 bigip_ltm_tacdb_licenseddb_file_get_updated_by(bigip_ltm_tacdb_licenseddb_file object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "updated-by", value, error);
+                                               bigip_auth_user *target, bigip_error **error) {
+    return bigip_model_link(object.object, "updated-by", &target->object, error);
+}
+/** The full path that `updated-by` gives. */
+static inline bigip_got
+bigip_ltm_tacdb_licenseddb_file_get_updated_by_name(bigip_ltm_tacdb_licenseddb_file object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "updated-by", value, error);
 }
 
 // ltm/tacdb/query
@@ -45941,7 +46025,7 @@ bigip_ltm_traffic_matching_criteria_get_protocol(bigip_ltm_traffic_matching_crit
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "protocol", value, error);
 }
-/** route-domain. It gives BIGIP_GOT_WORD for a word in place of the link. */
+/** route-domain. Default: `any`. It gives BIGIP_GOT_WORD for a word in place of the link. */
 static inline bigip_got
 bigip_ltm_traffic_matching_criteria_get_route_domain(bigip_ltm_traffic_matching_criteria object,
                                                      bigip_net_route_domain *target,
@@ -46724,17 +46808,16 @@ static inline bigip_got bigip_ltm_virtual_next_traffic_classes(bigip_ltm_virtual
     return bigip_model_next_link(object.object, "traffic-classes", NULL, NULL, cursor,
                                  &target->object, error);
 }
-/** creation-time. The device sets it. */
-static inline bigip_got bigip_ltm_virtual_get_creation_time(bigip_ltm_virtual object,
-                                                            const char **value,
+/** creation-time. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_ltm_virtual_get_creation_time(bigip_ltm_virtual object, time_t *value,
                                                             bigip_error **error) {
-    return bigip_model_text(object.object, "creation-time", value, error);
+    return bigip_model_time(object.object, "creation-time", value, error);
 }
-/** last-modified-time. The device sets it. */
+/** last-modified-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_ltm_virtual_get_last_modified_time(bigip_ltm_virtual object,
-                                                                 const char **value,
+                                                                 time_t *value,
                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "last-modified-time", value, error);
+    return bigip_model_time(object.object, "last-modified-time", value, error);
 }
 
 /** True, and the edit, if the key has the kind `ltm/virtual`. The edit borrows the transaction and
