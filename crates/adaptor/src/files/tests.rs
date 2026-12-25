@@ -241,8 +241,8 @@ impl Disk {
                     self.stat_size.lock().unwrap().unwrap_or(file.len())
                 )),
                 None => Ok(ShellReply {
-                    stdout: vec![],
-                    stderr: format!("stat: cannot stat '{path}': {}", self.why()).into(),
+                    stdout: format!("stat: cannot stat '{path}': {}\n", self.why()).into(),
+                    stderr: vec![],
                     exit: Some(1),
                 }),
             }
@@ -1300,6 +1300,7 @@ fn the_shell_shows_a_missing_file_and_a_refused_one() {
         let other = transfer.download(&call, &file, 100).unwrap_err();
         for problem in [one, other] {
             assert_eq!((&*problem.code, problem.class), (code, class));
+            assert!(problem.message.contains(disk.why()), "{problem}");
         }
     }
 }
@@ -1369,6 +1370,8 @@ fn the_size_and_the_limit_of_a_link_are_those_of_its_file() {
     assert!(disk.files.lock().unwrap().contains_key(target));
 
     disk.files.lock().unwrap().remove(target);
-    assert!(transfer.download(&call, &file, 100).is_err());
-    assert!(transfer.describe(&call, &file).is_err());
+    let lost = transfer.download(&call, &file, 100).unwrap_err();
+    assert_eq!(lost.code, "bigip.file.absent");
+    let lost = transfer.describe(&call, &file).unwrap_err();
+    assert_eq!(lost.code, "bigip.file.absent");
 }
